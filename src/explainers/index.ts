@@ -11,6 +11,8 @@ export type MountExplainer = (root: HTMLElement, close: () => void, ctx: Explain
 const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   'parmigiano-reggiano': () => import('./parmigiano'),
   'roman-pasta': () => import('./roman-pasta'),
+  families: () => import('./families'),
+  'pasta-shapes': () => import('./pasta-atlas'),
 };
 
 let active: { close: () => void } | null = null;

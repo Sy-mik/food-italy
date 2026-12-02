@@ -4,6 +4,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { RegionFileSchema } from '../src/schema';
+import { FAMILIES } from '../src/explainers/families/data';
+import { FAMILY_OF } from '../src/explainers/families/members';
+import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
+import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -50,6 +54,25 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     urls.push(...d.sources);
   }
 }
+// Rodziny dań: węzły „dish” muszą istnieć w bazie i zgadzać się z lekkim indeksem members.ts.
+for (const [key, fam] of Object.entries(FAMILIES)) {
+  const nodeIds = new Set(fam.nodes.map((n) => n.id));
+  for (const e of fam.edges) for (const id of [e.from, e.to]) if (!nodeIds.has(id)) errors.push(`rodzina ${key}: krawędź do nieznanego węzła "${id}"`);
+  for (const n of fam.nodes) {
+    if (n.kind === 'dish' && !ids.has(n.id)) errors.push(`rodzina ${key}: danie "${n.id}" nie istnieje w bazie`);
+    if (n.kind !== 'dish' && ids.has(n.id)) errors.push(`rodzina ${key}: "${n.id}" jest w bazie, oznacz węzeł jako dish`);
+    if (n.kind === 'dish' && FAMILY_OF[n.id] !== key) errors.push(`rodzina ${key}: dopisz "${n.id}": '${key}' w src/explainers/families/members.ts`);
+  }
+}
+for (const [id, key] of Object.entries(FAMILY_OF))
+  if (!FAMILIES[key].nodes.some((n) => n.kind === 'dish' && n.id === id)) errors.push(`members.ts: "${id}" nie ma węzła w rodzinie ${key}`);
+// Atlas kształtów makaronu: dania z list `canon` muszą być w bazie, a indeks members.ts zgadzać się z tymi listami.
+for (const s of SHAPES) for (const id of s.canon) if (!ids.has(id)) errors.push(`pasta-atlas ${s.id}: danie "${id}" nie istnieje w bazie`);
+for (const [id, shape] of Object.entries(SHAPE_OF)) {
+  if (!ids.has(id)) errors.push(`pasta-atlas members.ts: danie "${id}" nie istnieje w bazie`);
+  if (!SHAPES.find((s) => s.id === shape)?.canon.includes(id)) errors.push(`pasta-atlas members.ts: dopisz "${id}" do canon kształtu ${shape} w shapes.ts`);
+}
+
 const known = new Set([...provs.values()]);
 for (const code of known) if (!regions.has(code)) console.warn(`Uwaga: brak pliku dla regionu ${code}`);
 

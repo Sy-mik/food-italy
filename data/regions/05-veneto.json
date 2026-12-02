@@ -193,6 +193,7 @@
     },
     {
       "id": "asiago",
+      "scene": "roll",
       "name": {
         "it": "Asiago"
       },

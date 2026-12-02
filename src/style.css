@@ -47,6 +47,26 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .ql-label-plain { margin: 0 0 0 2px; font: 600 12px var(--font-ui); }
 .ql-label-plain ~ .ql-label { margin-left: 10px; }
 .ql-pixel { font-family: var(--font-display); font-style: italic; }
+/* Menu scen 8-bit: przycisk sceny rozwija listę jej dań */
+.ql-menu { position: relative; }
+.ql-scene { cursor: pointer; list-style: none; gap: 6px; font: 9px/1 'Press Start 2P', ui-monospace, monospace; }
+.ql-scene::-webkit-details-marker { display: none; }
+.ql-scene::after { content: '▾'; font: 11px var(--font-ui); }
+.ql-scene small { font: 600 11px var(--font-ui); color: var(--ink-muted); }
+.ql-menu[open] > .ql-scene { background: var(--ink); color: var(--paper-light); }
+.ql-menu[open] > .ql-scene small { color: inherit; }
+.ql-pop {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max-content; min-width: 260px; max-width: 340px; max-height: min(60vh, 420px); overflow-y: auto;
+  display: grid; padding: 4px; background: var(--paper-light); border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow-frame, 4px 4px 0 var(--ink));
+}
+.ql-item {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 8px; border-radius: 2px;
+  color: var(--ink); text-decoration: none; font: italic 14px var(--font-display);
+}
+.ql-item small { font: 11px var(--font-ui); color: var(--ink-muted); white-space: nowrap; }
+.ql-item:hover, .ql-item:focus-visible { background: var(--ink); color: var(--paper-light); }
+.ql-item:hover small, .ql-item:focus-visible small { color: inherit; }
+.ql-item:first-child { font-weight: 600; }
 
 /* ---------- układ ---------- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; }
@@ -234,6 +254,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
   .intro-shortcuts .ql { min-height: 40px; font-size: 14px; }
   .intro-shortcuts .ql-label { margin: 4px 0 0; flex-basis: 100%; font-size: 9px; }
   .intro-shortcuts .ql-label-plain { font-size: 12px; }
+  .intro-shortcuts .ql-menu[open] { flex-basis: 100%; }
+  .intro-shortcuts .ql-pop { position: static; margin-top: 6px; max-height: none; box-shadow: none; }
+  .intro-shortcuts .ql-item { min-height: 40px; align-items: center; }
   .controls button { width: 42px; height: 42px; }
 }
 

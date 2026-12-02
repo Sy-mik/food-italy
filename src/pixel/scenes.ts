@@ -1,11 +1,14 @@
 import type { SceneId } from './ids';
 import {
-  C, FPS, W, type Ctx, R, P, disc, ellipse, clipped, lerp, seg, ease, rnd, mixHex, label, sparkle, showLabel, person, hop,
-  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna,
+  C, FPS, W, H, type Ctx, R, P, disc, ellipse, clipped, lerp, seg, ease, rnd, mixHex, label, sparkle, showLabel, person, hop,
+  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, type Backdrop,
 } from './engine';
 
 /** Dane z karty dania, których scena może potrzebować (scena zapasowa pokazuje ikonę dania). */
-export interface SceneEnv { icon?: CanvasImageSource }
+/** Dane z karty dania: ikona (dla REVEAL), tło regionu (sceny plenerowe) i id dania (warianty kolorów). */
+export interface SceneEnv { icon?: CanvasImageSource; bg?: Backdrop; dish?: string }
+/** Wariant sceny dla dania albo domyślny. */
+const pick = <T>(table: Record<string, T>, env: SceneEnv, fallback: T): T => (env.dish && table[env.dish]) || fallback;
 /** Akcja po kliknięciu: `a` to sekundy od jej startu, `n` to numer akcji (1, 2, 3…), żeby efekty mogły się kumulować. */
 export interface Act { a: number; n: number }
 export interface Scene {
@@ -33,23 +36,31 @@ function rollDist(n: number) {
   return d;
 }
 
+/** Kolory kręgu: skórka, miąższ, środek. Domyślnie Parmigiano. */
+const CHEESE: Record<string, [string, string, string]> = {};
+for (const id of ['pecorino-romano', 'pecorino-toscano', 'fiore-sardo', 'canestrato-di-moliterno', 'casciotta-urbino', 'castelmagno'])
+  CHEESE[id] = ['#c9b98a', '#e8dcb5', '#f7f0da'];
+for (const id of ['fontina', 'fromadzo', 'puzzone-di-moena', 'asiago', 'montasio'])
+  CHEESE[id] = ['#a8682a', '#d9a85a', '#f3d891'];
+
 /** ROLL: serowar toczy wielki krąg sera (Parmigiano Reggiano, Grana Padano…). */
 const roll: Scene = {
   word: 'ROLL!', dur: 3.6, alt: 'A cheesemaker rolls a huge wheel of cheese',
   act: { verb: 'ROLL', hint: 'Push the wheel further', dur: 1.5 },
-  draw(ctx, t, idle, _env, act) {
-    bgPoValley(ctx, t);
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgPoValley)(ctx, t);
     const r = 12, gy = 52, cy = gy - r;
+    const [rind, body, inner] = pick(CHEESE, env, [C.gold2, C.gold, C.gold3]);
     // każde pchnięcie przetacza krąg do następnego punktu postoju
     let dist: number, walking: boolean, cheer: boolean;
     if (!act) { const p = ease(seg(t, 0.1, 2.7)); dist = lerp(-16, 70, p); walking = p > 0 && p < 1; cheer = t > 2.8; }
     else { const k = ease(seg(act.a, 0, 1.1)); dist = lerp(rollDist(act.n - 1), rollDist(act.n), k); walking = k < 1; cheer = act.a > 1.15; }
     const wx = act ? wrapX(dist, ROLL_MARGIN) : dist;
     if (walking) for (let i = 0; i < 4; i++) { const a = (t * 3 + i * 0.25) % 1; P(ctx, wx - r - 2 - a * 12, gy - 1 - a * 4 - (i % 2), mixHex(C.sand, '#ffffff', a)); }
-    R(ctx, wx - r + 2, gy, r * 2 - 3, 1, C.gold2);
-    disc(ctx, wx, cy, r, C.gold2); disc(ctx, wx, cy, r - 1, C.gold); disc(ctx, wx, cy, r - 4, C.gold3);
+    R(ctx, wx - r + 2, gy, r * 2 - 3, 1, rind);
+    disc(ctx, wx, cy, r, rind); disc(ctx, wx, cy, r - 1, body); disc(ctx, wx, cy, r - 4, inner);
     const ang = (dist + 16) / r;
-    for (let i = 0; i < 10; i++) { const a = ang + (i * Math.PI * 2) / 10; P(ctx, wx + Math.cos(a) * (r - 2.5), cy + Math.sin(a) * (r - 2.5), C.gold2); }
+    for (let i = 0; i < 10; i++) { const a = ang + (i * Math.PI * 2) / 10; P(ctx, wx + Math.cos(a) * (r - 2.5), cy + Math.sin(a) * (r - 2.5), rind); }
     R(ctx, wx + Math.cos(ang) * 4 - 1, cy + Math.sin(ang) * 4 - 1, 3, 3, C.red2);
     P(ctx, wx - 5, cy - 6, C.w); P(ctx, wx - 6, cy - 5, C.w);
     person(ctx, wx - r - 10, gy - 16 + hop(t, cheer), {
@@ -63,16 +74,24 @@ const roll: Scene = {
   },
 };
 
+/** Piec opalany drewnem po prawej (otwór w punkcie 100, 38). `roar` > 0 podnosi płomienie. */
+function woodOven(ctx: Ctx, t: number, roar = 0) {
+  disc(ctx, 100, 38, 18, '#c9b8a2'); R(ctx, 80, 38, 40, 6, '#c9b8a2'); R(ctx, 78, 41, 44, 3, C.grey2);
+  ellipse(ctx, 100, 38, 8, 5, C.k);
+  for (let i = 0; i < 7; i++) {
+    const fh = Math.min(9, 2 + Math.floor(rnd(i + Math.floor(t * FPS)) * 4) + Math.round(roar * 3));
+    R(ctx, 94 + i * 2, 42 - fh, 2, fh, i % 2 ? C.orange : C.yellow);
+  }
+  R(ctx, 99, 14, 3, 7, C.grey2);
+}
+
 /** TOSS: pizzaiolo podrzuca ciasto, potem dodatki (pizza, focaccia…). */
 const toss: Scene = {
   word: 'TOSS!', dur: 3.8, alt: 'A pizzaiolo tosses pizza dough in the air',
   act: { verb: 'TOSS', hint: 'Toss the dough again', dur: 1.3 },
   draw(ctx, t, idle, _env, act) {
     bgKitchen(ctx, 'bricks');
-    disc(ctx, 100, 38, 18, '#c9b8a2'); R(ctx, 80, 38, 40, 6, '#c9b8a2'); R(ctx, 78, 41, 44, 3, C.grey2);
-    ellipse(ctx, 100, 38, 8, 5, C.k);
-    for (let i = 0; i < 7; i++) { const fh = 2 + Math.floor(rnd(i + Math.floor(t * FPS)) * 4); R(ctx, 94 + i * 2, 42 - fh, 2, fh, i % 2 ? C.orange : C.yellow); }
-    R(ctx, 99, 14, 3, 7, C.grey2);
+    woodOven(ctx, t);
     const cx = 36, gy = 44;
     // intro: dwa rzuty, potem gotowa pizza na blacie; akcja: kolejny rzut, co trzeci najwyższy
     let k: number, height: number;
@@ -104,8 +123,8 @@ const toss: Scene = {
 const pound: Scene = {
   word: 'POUND!', dur: 3.6, alt: 'A nonna pounds basil in a marble mortar',
   act: { verb: 'POUND', hint: 'Add basil and pound again', dur: 1.6 },
-  draw(ctx, t, idle, _env, act) {
-    bgLiguria(ctx, t);
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgLiguria)(ctx, t);
     const mx = 70, gy = 52;
     clipped(ctx, 0, gy - 7, W, 20, () => ellipse(ctx, mx, gy - 6, 13, 8, '#e9e5dc'));
     ellipse(ctx, mx, gy - 7, 11, 2, '#bdb6aa');
@@ -138,16 +157,24 @@ const pound: Scene = {
   },
 };
 
+/** Kolory makaronu w misce i na widelcu: makaron, cień, dodatki. Domyślnie cacio e pepe. */
+const PASTA: Record<string, [string, string, string]> = {
+  carbonara: ['#f6d77e', '#e8b64a', '#8f2316'],
+  amatriciana: ['#e8894a', '#cf3b22', '#8f2316'],
+  'spaghetti-alle-vongole': ['#f3e3b8', '#d9c48a', '#5b9a2e'],
+};
+
 /** TWIRL: pieprz z młynka, potem makaron nawija się na widelec (cacio e pepe, carbonara…). */
 const twirl: Scene = {
   word: 'TWIRL!', dur: 3.8, alt: 'Pepper rains on a bowl of pasta, then a fork twirls it',
   act: { verb: 'TWIRL', hint: 'Dip the fork and twirl again', dur: 1.6 },
-  draw(ctx, t, idle, _env, act) {
-    bgRome(ctx);
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgRome)(ctx, t);
+    const [pasta, shade, bits] = pick(PASTA, env, [C.gold3, C.gold2, C.gold2]);
     const bx = 64, by = 50;
     clipped(ctx, 0, by - 1, W, 20, () => ellipse(ctx, bx, by - 1, 16, 7, C.w));
-    ellipse(ctx, bx, by - 1, 14, 2, C.gold3);
-    for (let i = 0; i < 9; i++) P(ctx, bx - 12 + i * 3, by - 1 + (i % 2), C.gold2);
+    ellipse(ctx, bx, by - 1, 14, 2, pasta);
+    for (let i = 0; i < 9; i++) P(ctx, bx - 12 + i * 3, by - 1 + (i % 2), i % 3 ? shade : bits);
     const pep = act ? 0 : seg(t, 0.2, 1.4);
     if (pep > 0 && pep < 1) for (let i = 0; i < 8; i++) { const k = (pep * 3 + i / 8) % 1; P(ctx, bx - 4 + ((i * 5) % 9), lerp(18, by - 2, k), C.k); }
     if (t > 0.6) for (let i = 0; i < Math.min(10, Math.floor((t - 0.6) * 10)); i++) P(ctx, bx - 10 + ((i * 7) % 21), by - 1 - (i % 2), C.k);
@@ -166,9 +193,9 @@ const twirl: Scene = {
       const fx = bx, turns = act && act.a < 1.4 ? t * 22 : t * 10;
       R(ctx, fx, fy - 12, 1, 10, C.grey3); R(ctx, fx - 2, fy - 3, 5, 1, C.grey3);
       for (let i = 0; i < 3; i++) R(ctx, fx - 2 + i * 2, fy - 2, 1, 2, C.grey3);
-      ellipse(ctx, fx, fy + 1, 4, 3, C.gold3);
-      for (let i = 0; i < 6; i++) { const a = turns + i; P(ctx, fx + Math.round(Math.cos(a) * 3), fy + 1 + Math.round(Math.sin(a) * 2), C.gold2); }
-      for (const ox of [-3, 0, 2]) for (let y = fy + 3; y < by - 1; y++) P(ctx, fx + ox + Math.round(Math.sin(y / 3 + turns)), y, C.gold3);
+      ellipse(ctx, fx, fy + 1, 4, 3, pasta);
+      for (let i = 0; i < 6; i++) { const a = turns + i; P(ctx, fx + Math.round(Math.cos(a) * 3), fy + 1 + Math.round(Math.sin(a) * 2), shade); }
+      for (const ox of [-3, 0, 2]) for (let y = fy + 3; y < by - 1; y++) P(ctx, fx + ox + Math.round(Math.sin(y / 3 + turns)), y, pasta);
       if (act ? act.a > 1.4 : t > 2.8) {
         sparkle(ctx, fx + 7, fy - 4, t); sparkle(ctx, fx - 8, fy + 3, t + 0.4, C.yellow);
         if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
@@ -181,8 +208,8 @@ const twirl: Scene = {
 const fry: Scene = {
   word: 'FRY!', dur: 3.8, alt: 'A rice ball drops into hot oil and jumps out golden',
   act: { verb: 'FRY', hint: 'Fry one more rice ball', dur: 2.4 },
-  draw(ctx, t, idle, _env, act) {
-    bgEtna(ctx, t);
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgEtna)(ctx, t);
     const potX = 60, potY = 44;
     for (let i = 0; i < 6; i++) { const h = 1 + Math.floor(rnd(i * 3 + Math.floor(t * FPS)) * 3); R(ctx, potX - 8 + i * 3, potY + 9 - h, 2, h, i % 2 ? C.orange : C.yellow); }
     R(ctx, potX - 12, potY + 9, 25, 2, C.k);
@@ -223,40 +250,51 @@ const fry: Scene = {
   },
 };
 
+/** Warstwy od dołu (kolor, prążki, jasna krawędź) i posypka. Domyślnie tiramisù. */
+interface Layers { layers: [string, string | null, string | null][]; dust: string }
+const RAGU_LASAGNE: Layers = { layers: [['#f2d27a', null, '#f8e4a6'], ['#b8321f', '#8f2316', null], ['#f2d27a', null, '#f8e4a6'], ['#fbf1d6', null, '#efdcae']], dust: '#f6d77e' };
+const LAYERS: Record<string, Layers> = {
+  'lasagne-alla-bolognese': RAGU_LASAGNE,
+  vincisgrassi: RAGU_LASAGNE,
+  'timballo-teramano': RAGU_LASAGNE,
+  'parmigiana-di-melanzane': { layers: [['#a8652a', '#5b2a4a', null], ['#cf3b22', null, '#fbf1d6'], ['#a8652a', '#5b2a4a', null], ['#cf3b22', null, '#fbf1d6']], dust: '#f6d77e' },
+  pizzoccheri: { layers: [['#8a6a4a', '#6b4f34', null], ['#cfd99a', null, '#e6edbf'], ['#8a6a4a', '#6b4f34', null], ['#f3e3b8', null, '#fbf4e4']], dust: '#3d6e1f' },
+};
+const TIRAMISU: Layers = { layers: [['#c98a4a', C.coffee, '#e0b07a'], ['#fbf1d6', null, '#efdcae'], ['#c98a4a', C.coffee, '#e0b07a'], ['#fbf1d6', null, '#efdcae']], dust: C.cocoa };
+
 /** STACK: warstwy spadają do naczynia, na końcu kakao (tiramisù, lasagne…). */
 const stack: Scene = {
   word: 'STACK!', dur: 3.8, alt: 'Layers of biscuit and cream stack up in a dish, dusted with cocoa',
   act: { verb: 'DUST', hint: 'Dust more cocoa on top', dur: 1.4 },
-  draw(ctx, t, idle, _env, act) {
+  draw(ctx, t, idle, env, act) {
     bgKitchen(ctx, 'tiles');
+    const { layers, dust } = pick(LAYERS, env, TIRAMISU);
     const dx = 64, base = 46, dw = 36;
     R(ctx, dx - dw / 2 - 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx + dw / 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx - dw / 2 - 2, base + 1, dw + 4, 2, '#bfe0ea');
     let top = base + 1;
-    for (const [kind, t0] of [['bisc', 0.2], ['cream', 0.7], ['bisc', 1.2], ['cream', 1.7]] as const) {
-      const h = kind === 'bisc' ? 4 : 5, k = act ? 1 : seg(t, t0, t0 + 0.4);
-      if (k === 0) continue;
+    layers.forEach(([fill, stripe, edge], i) => {
+      const t0 = 0.2 + i * 0.5, h = i % 2 ? 5 : 4, k = act ? 1 : seg(t, t0, t0 + 0.4);
+      if (k === 0) return;
       const yFinal = top - h, y = lerp(-6, yFinal, k * k);
-      if (kind === 'bisc') {
-        R(ctx, dx - dw / 2, y, dw, h, '#c98a4a');
-        for (let x = 0; x < dw; x += 6) R(ctx, dx - dw / 2 + x, y, 1, h, C.coffee);
-        R(ctx, dx - dw / 2, y, dw, 1, '#e0b07a');
-      } else { R(ctx, dx - dw / 2, y, dw, h, '#fbf1d6'); R(ctx, dx - dw / 2, y + h - 1, dw, 1, '#efdcae'); }
+      R(ctx, dx - dw / 2, y, dw, h, fill);
+      if (stripe) for (let x = 0; x < dw; x += 6) R(ctx, dx - dw / 2 + x, y, 1, h, stripe);
+      if (edge) R(ctx, dx - dw / 2, stripe ? y : y + h - 1, dw, 1, edge);
       if (k >= 1) top = yFinal;
-    }
+    });
     // akcja: sitko wraca i dosypuje kakao; drobinki zostają i z każdym razem jest ich więcej
     const sift = act ? seg(act.a, 0, 1.0) : seg(t, 2.3, 3.1);
     if (act || sift > 0) {
       if (sift > 0 && sift < 1) {
         const sx = lerp(dx - 14, dx + 10, Math.abs(Math.sin(sift * Math.PI * 2)));
         R(ctx, sx - 5, 6, 11, 3, C.grey2); R(ctx, sx + 6, 7, 6, 1, C.grey2); R(ctx, sx - 4, 9, 9, 1, C.grey3);
-        for (let i = 0; i < 6; i++) { const k = (t * 3 + i / 6) % 1; P(ctx, sx - 4 + i * 2, lerp(10, top - 1, k), C.cocoa); }
+        for (let i = 0; i < 6; i++) { const k = (t * 3 + i / 6) % 1; P(ctx, sx - 4 + i * 2, lerp(10, top - 1, k), dust); }
       }
       const cw = act ? dw : Math.round(dw * Math.min(1, sift * 1.2));
-      R(ctx, dx - dw / 2, top - 1, cw, 1, C.cocoa);
-      for (let x = 0; x < cw; x += 3) P(ctx, dx - dw / 2 + x, top - 2, C.cocoa);
+      R(ctx, dx - dw / 2, top - 1, cw, 1, dust);
+      for (let x = 0; x < cw; x += 3) P(ctx, dx - dw / 2 + x, top - 2, dust);
       if (act) {
         const specks = Math.min(60, Math.round(12 * (act.n - 1 + sift)));
-        for (let i = 0; i < specks; i++) P(ctx, dx - dw / 2 + Math.floor(rnd(i + 0.5) * dw), top - 2 - Math.floor(rnd(i + 99) * Math.min(3, 1 + i / 20)), C.cocoa);
+        for (let i = 0; i < specks; i++) P(ctx, dx - dw / 2 + Math.floor(rnd(i + 0.5) * dw), top - 2 - Math.floor(rnd(i + 99) * Math.min(3, 1 + i / 20)), dust);
       }
     }
     const cheer = act ? act.a > 1.0 : t > 3.1;
@@ -264,6 +302,219 @@ const stack: Scene = {
     if (cheer) {
       sparkle(ctx, dx - 14, top - 8, t); sparkle(ctx, dx + 8, top - 10, t + 0.4, C.yellow);
       if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+    }
+  },
+};
+
+/** Odcinki [a0, a1] z kolejnymi powtórzeniami czynności: w intrze kilka, w akcji jedno. Zwraca postęp bieżącego i liczbę skończonych. */
+function reps(u: number, spans: number[][], landAt: number) {
+  let done = 0, cur = -1, p = 0;
+  for (const [a0, a1] of spans) {
+    const k = seg(u, a0, a1);
+    if (k >= landAt) done++;
+    if (k > 0 && k < landAt) { cur = done; p = k; }
+  }
+  return { done, cur, p };
+}
+
+/* ---------- SLICE: krajalnica w sklepie z wędlinami ---------- */
+/** Kolory wędliny: mięso, tłuszcz albo skórka, kropki (tłuszcz w salami i mortadeli). Domyślnie prosciutto. */
+const CURED: Record<string, [string, string, string | null]> = {
+  'speck-alto-adige': ['#a8413a', '#5e3a17', null],
+  'culatello-di-zibello': ['#c4505a', '#fbf1e6', null],
+  'mortadella-bologna': ['#f2a7a7', '#e98f8f', '#fbf1e6'],
+  'mortadella-di-campotosto': ['#e98f8f', '#d9707a', '#fbf1e6'],
+  'lardo-di-arnad': ['#fbf4ea', '#e9b8b0', null],
+  'lardo-di-colonnata': ['#fbf4ea', '#e9b8b0', null],
+  'soppressata-di-calabria': ['#b8321f', '#8f2316', '#fbf1e6'],
+  lucanica: ['#a8413a', '#7e3019', '#fbf1e6'],
+};
+for (const id of ['bresaola-valtellina', 'carne-salada', 'mocetta']) CURED[id] = ['#8f2316', '#6b1d12', null];
+
+function bgDeli(ctx: Ctx) {
+  R(ctx, 0, 0, W, H, '#f3e3b8'); R(ctx, 0, 30, W, 14, '#d9c48a'); R(ctx, 0, 30, W, 1, '#c4ad73');
+  R(ctx, 0, 4, W, 1, C.brown2);
+  // pod sufitem wiszą szynki i salami
+  [[8, 'ham'], [20, 'sal'], [30, 'sal'], [100, 'ham'], [112, 'sal'], [122, 'ham']].forEach(([x, k]) => {
+    const hx = x as number;
+    R(ctx, hx, 5, 1, 3, C.brown2);
+    if (k === 'ham') { ellipse(ctx, hx, 14, 4, 6, '#b8734a'); R(ctx, hx - 1, 7, 3, 2, '#fbf1e6'); }
+    else { R(ctx, hx - 1, 8, 3, 13, '#8f2316'); P(ctx, hx, 11, '#fbf1e6'); P(ctx, hx - 1, 16, '#fbf1e6'); }
+  });
+  R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, '#7a4e22');
+  for (let x = 6; x < W; x += 30) R(ctx, x, 50, 22, 11, '#8f5d28');
+}
+
+/** SLICE: wędliniarz kręci kołem krajalnicy, plastry spadają na papier (prosciutto, speck, mortadella…). */
+const slice: Scene = {
+  word: 'SLICE!', dur: 3.6, alt: 'A deli worker slices cured meat on a hand-cranked slicer',
+  act: { verb: 'SLICE', hint: 'Cut one more slice', dur: 1.4 },
+  draw(ctx, t, idle, env, act) {
+    bgDeli(ctx);
+    const [meat, fat, dots] = pick<[string, string, string | null]>(CURED, env, ['#d9707a', '#fbf1e6', null]);
+    const u = act ? act.a : t;
+    const spans = act ? [[0, 0.8]] : [[0.3, 1.1], [1.2, 2.0], [2.1, 2.9]];
+    // plaster odpada w połowie ruchu wózka i leci jeszcze przez 0.35 s, więc liczymy go jako „gotowy” po locie
+    let cx = 70, moving = false, landed = act ? 2 + act.n : 0, fly: [number, number] | null = null;
+    for (const [a0, a1] of spans) {
+      const p = seg(u, a0, a1), mid = (a0 + a1) / 2, f = seg(u, mid, mid + 0.35);
+      if (p > 0 && p < 1) { cx = 70 - Math.round(Math.sin(p * Math.PI) * 8); moving = true; }
+      if (f >= 1) landed++; else if (f > 0) fly = [f, landed];
+    }
+    const spot = (i: number): [number, number] => { const j = Math.min(i, 14); return [16 + (j % 5) * 5, 42 - Math.floor(j / 5)]; };
+    const sliceAt = (x: number, y: number) => { ellipse(ctx, x, y, 3, 1, meat); P(ctx, x + 3, y, fat); P(ctx, x - 3, y, fat); if (dots) P(ctx, x - 1, y, dots); };
+    R(ctx, 11, 42, 34, 2, '#b89a6a'); R(ctx, 11, 42, 34, 1, '#c9ad7d');
+    for (let i = 0; i < Math.min(landed, 15); i++) { const [x, y] = spot(i); sliceAt(x, y); }
+    // krajalnica: czerwona podstawa, ostrze, koło z korbą
+    R(ctx, 46, 36, 40, 8, C.red); R(ctx, 46, 36, 40, 1, '#e06a4f'); R(ctx, 44, 43, 44, 1, C.red2);
+    disc(ctx, 58, 28, 9, C.grey2); disc(ctx, 58, 28, 8, C.grey3); disc(ctx, 58, 28, 2, C.grey2);
+    if (moving) P(ctx, 58 + Math.round(Math.cos(t * 20) * 5), 28 + Math.round(Math.sin(t * 20) * 5), C.grey2);
+    R(ctx, cx - 1, 34, 13, 2, C.grey2);
+    R(ctx, cx, 24, 10, 10, meat); R(ctx, cx + 8, 24, 2, 10, fat);
+    if (dots) for (const [ox, oy] of [[2, 3], [5, 6], [3, 8], [6, 2]]) P(ctx, cx + ox, 24 + oy, dots);
+    disc(ctx, 86, 34, 4, C.red2); R(ctx, 86 + Math.round(Math.cos(t * 9) * 3) * (moving ? 1 : 0), 33, 1, 2, C.k);
+    if (fly) { const [f, i] = fly, [sx, sy] = spot(i); sliceAt(lerp(50, sx, f), lerp(30, sy, f) - Math.sin(f * Math.PI) * 6); }
+    const cheer = act ? act.a > 1.15 : t > 3.0;
+    person(ctx, 92, 28 + hop(t, cheer), { face: -1, hat: 'cap', apron: C.w, belt: C.red, pants: C.ink, mustache: true, arms: cheer ? 'up' : 'forward' });
+    if (cheer) {
+      const [px, py] = spot(Math.max(0, Math.min(landed, 15) - 1));
+      sparkle(ctx, px, py - 6, t); sparkle(ctx, 30, 34, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 8, C.ink, C.w);
+    }
+  },
+};
+
+/* ---------- FOLD: pierożki na stolnicy ---------- */
+type FoldShape = 'ring' | 'plin' | 'ear' | 'candy' | 'square' | 'triangle' | 'half';
+/** Kształt gotowego pierożka i kolor nadzienia. Domyślnie tortellini. */
+const FOLD: Record<string, [FoldShape, string]> = {
+  tortellini: ['ring', '#b8734a'],
+  'cappellacci-di-zucca': ['ring', C.orange],
+  'agnolotti-del-plin': ['plin', '#b8734a'],
+  culurgiones: ['ear', '#efe0a8'],
+  casoncelli: ['candy', '#b8734a'],
+  'tortelli-di-zucca': ['square', C.orange],
+  pansoti: ['triangle', C.green],
+  cjarsons: ['half', '#8f5d28'],
+};
+const DOUGH = '#f6e2a8', DOUGH2 = '#e3c47a';
+function foldPiece(ctx: Ctx, shape: FoldShape, x: number, y: number) {
+  switch (shape) {
+    case 'ring': disc(ctx, x, y, 2, DOUGH); P(ctx, x, y, DOUGH2); R(ctx, x - 2, y + 2, 5, 1, DOUGH2); break;
+    case 'plin': R(ctx, x - 2, y - 1, 5, 3, DOUGH); P(ctx, x, y - 1, DOUGH2); P(ctx, x, y + 1, DOUGH2); break;
+    case 'ear': ellipse(ctx, x, y, 3, 2, DOUGH); for (let i = -2; i <= 2; i++) P(ctx, x + i, y - 1 + (i % 2 ? 0 : -1), DOUGH2); break;
+    case 'candy': R(ctx, x - 2, y - 1, 5, 3, DOUGH); P(ctx, x - 3, y - 1, DOUGH); P(ctx, x - 3, y + 1, DOUGH); P(ctx, x + 3, y - 1, DOUGH); P(ctx, x + 3, y + 1, DOUGH); break;
+    case 'square': R(ctx, x - 3, y - 2, 6, 5, DOUGH); for (let i = 0; i < 6; i += 2) { P(ctx, x - 3 + i, y - 2, DOUGH2); P(ctx, x - 3 + i, y + 2, DOUGH2); } break;
+    case 'triangle': for (let i = 0; i < 4; i++) R(ctx, x - i, y - 2 + i, i * 2 + 1, 1, DOUGH); R(ctx, x - 3, y + 1, 7, 1, DOUGH2); break;
+    case 'half': for (let i = 0; i < 3; i++) R(ctx, x - 1 - i, y - 1 + i, 3 + i * 2, 1, DOUGH); R(ctx, x - 3, y + 2, 7, 1, DOUGH2); break;
+  }
+}
+
+/** FOLD: nonna nakłada nadzienie i zawija pierożki, gotowe trafiają na tacę (tortellini, agnolotti, culurgiones…). */
+const fold: Scene = {
+  word: 'FOLD!', dur: 3.8, alt: 'A nonna fills and folds fresh pasta parcels on a wooden board',
+  act: { verb: 'FOLD', hint: 'Fold one more', dur: 1.3 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'bricks');
+    const [shape, filling] = pick<[FoldShape, string]>(FOLD, env, ['ring', '#b8734a']);
+    const u = act ? act.a : t;
+    const spans = act ? [[0, 1.0]] : [[0.3, 1.3], [1.4, 2.4], [2.5, 3.3]];
+    const { done, cur, p } = reps(u, spans, 1);
+    // w intrze powstają 3 pierożki, każda akcja dokłada jeden
+    const placed = (act ? 2 + act.n : 0) + done;
+    // stolnica i taca posypana mąką
+    R(ctx, 26, 40, 42, 4, '#c98a4a'); R(ctx, 26, 40, 42, 1, '#e0b07a');
+    for (let i = 0; i < 6; i++) P(ctx, 30 + i * 6, 40, C.w);
+    R(ctx, 74, 42, 50, 2, '#6b4a2a'); R(ctx, 74, 42, 50, 1, '#8a6a4a');
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 13); return [78 + (j % 7) * 7, 39 - Math.floor(j / 7) * 5]; };
+    const shown = Math.min(placed, 14);
+    for (let i = 0; i < shown; i++) { const [x, y] = slot(i); foldPiece(ctx, shape, x, y); }
+    if (cur >= 0) {
+      const wx = 46, wy = 39;
+      if (p < 0.55) {
+        // płat ciasta, nadzienie spada, potem płat składa się na pół
+        const h = p < 0.25 ? 6 : Math.round(lerp(6, 3, seg(p, 0.25, 0.55)));
+        R(ctx, wx - 5, wy - h, 11, h, DOUGH); R(ctx, wx - 5, wy - h, 11, 1, DOUGH2);
+        const fy = p < 0.25 ? lerp(20, wy - 4, seg(p, 0, 0.25)) : wy - 2;
+        if (p < 0.4) disc(ctx, wx, fy, 1, filling);
+      } else if (p < 0.75) foldPiece(ctx, shape, wx, wy - 2);
+      else { const k = seg(p, 0.75, 1), [sx, sy] = slot(placed); foldPiece(ctx, shape, lerp(wx, sx, k), lerp(wy - 2, sy, k) - Math.sin(k * Math.PI) * 8); }
+    }
+    const busy = cur >= 0 && p > 0.25 && p < 0.55, cheer = act ? act.a > 1.05 : t > 3.3;
+    person(ctx, 24, 28 + hop(t, cheer), {
+      hat: 'bun', hair: C.grey3, coat: '#7a3b5a', apron: C.w, pants: '#7a3b5a', belt: '#7a3b5a',
+      arms: cheer ? 'up' : busy && Math.floor(t * 8) % 2 ? 'forward' : 'forwardLow',
+    });
+    if (!act && t < 0.3) for (let i = 0; i < 5; i++) P(ctx, 36 + i * 4, 36 - Math.round(rnd(i) * 4) - Math.round(t * 10), C.w);
+    if (cheer) {
+      const [px, py] = slot(Math.max(0, shown - 1));
+      sparkle(ctx, px, py - 6, t); sparkle(ctx, 46, 30, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+    }
+  },
+};
+
+/* ---------- BAKE: łopata do pieca opalanego drewnem ---------- */
+type BreadShape = 'boule' | 'focaccia' | 'flat' | 'sticks' | 'pan';
+/** Kształt, kolor surowy, kolor upieczony, dodatek na wierzchu. Domyślnie bochenek. */
+const BREAD: Record<string, [BreadShape, string, string, string | null]> = {
+  'pane-di-altamura': ['boule', '#f0dcae', '#b8732e', null],
+  'pane-di-matera': ['boule', '#f0dcae', '#a8652a', null],
+  'focaccia-genovese': ['focaccia', '#f3dfa0', '#d9a040', '#f6d77e'],
+  'focaccia-barese': ['focaccia', '#f3dfa0', '#d9a040', C.red],
+  'focaccia-di-recco': ['focaccia', '#f7ecd0', '#e6c27a', C.w],
+  sardenaira: ['focaccia', '#f3dfa0', '#d9a040', C.red2],
+  'piadina-romagnola': ['flat', '#f7ecd0', '#ecd08a', C.brown],
+  'torta-al-testo': ['flat', '#f7ecd0', '#e6c27a', C.brown],
+  'pane-carasau': ['flat', '#f7ecd0', '#e0b866', null],
+  schuttelbrot: ['flat', '#d9b98a', '#8f5d28', null],
+  'grissini-torinesi': ['sticks', '#f3dfa0', '#d9a040', null],
+  farinata: ['pan', '#f2d27a', '#d9771f', null],
+};
+function bread(ctx: Ctx, shape: BreadShape, x: number, y: number, col: string, top: string | null) {
+  switch (shape) {
+    case 'boule': ellipse(ctx, x, y - 3, 5, 3, col); R(ctx, x - 2, y - 5, 4, 1, mixHex(col, C.w, 0.4)); break;
+    case 'focaccia': R(ctx, x - 6, y - 2, 12, 2, col); if (top) for (let i = -5; i < 6; i += 3) P(ctx, x + i, y - 2, top); break;
+    case 'flat': R(ctx, x - 6, y - 1, 12, 1, col); if (top) for (let i = -4; i < 6; i += 4) P(ctx, x + i, y - 1, top); break;
+    case 'sticks': for (let i = 0; i < 3; i++) R(ctx, x - 6 + i, y - 1 - i, 12, 1, i % 2 ? mixHex(col, C.k, 0.1) : col); break;
+    case 'pan': R(ctx, x - 7, y - 1, 14, 1, '#b87333'); R(ctx, x - 6, y - 2, 12, 1, col); P(ctx, x - 7, y - 2, '#b87333'); P(ctx, x + 6, y - 2, '#b87333'); break;
+  }
+}
+
+/** BAKE: piekarz wsuwa łopatą chleb do pieca, wyjmuje upieczony i odkłada na półkę (chleby, focacce, farinata…). */
+const bake: Scene = {
+  word: 'BAKE!', dur: 3.8, alt: 'A baker slides bread into a wood-fired oven and pulls it out golden',
+  act: { verb: 'BAKE', hint: 'Bake one more', dur: 2.1 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'bricks');
+    const [shape, raw, baked, top] = pick<[BreadShape, string, string, string | null]>(BREAD, env, ['boule', '#f0dcae', '#b8732e', null]);
+    const u = act ? act.a : t;
+    // fazy: wsuwanie, pieczenie, wyjmowanie, odłożenie na półkę
+    const T = act ? { in: [0, 0.4], bake: [0.4, 1.0], out: [1.0, 1.4], hop: [1.4, 1.8], cheer: 1.8 }
+      : { in: [0.2, 1.0], bake: [1.0, 2.0], out: [2.0, 2.6], hop: [2.6, 3.1], cheer: 3.1 };
+    const kin = seg(u, T.in[0], T.in[1]), kb = seg(u, T.bake[0], T.bake[1]), kout = seg(u, T.out[0], T.out[1]), khop = seg(u, T.hop[0], T.hop[1]);
+    woodOven(ctx, t, kb > 0 && kb < 1 ? 1 : 0);
+    R(ctx, 2, 24, 41, 2, C.brown2); R(ctx, 2, 13, 41, 2, C.brown2);
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 5); return [9 + (j % 3) * 13, j < 3 ? 24 : 13]; };
+    const shelved = Math.min(6, (act ? act.n : 0) + (khop >= 1 ? 1 : 0));
+    for (let i = 0; i < shelved; i++) { const [x, y] = slot(i); bread(ctx, shape, x, y, baked, top); }
+    const cheer = u > T.cheer;
+    const tip = kout > 0 ? lerp(98, 66, ease(kout)) : lerp(66, 98, ease(kin));
+    const col = mixHex(raw, baked, kb);
+    if (!cheer) {
+      R(ctx, 54, 34, tip - 60, 1, C.brown);
+      clipped(ctx, 0, 0, 93, H, () => {
+        R(ctx, tip - 6, 34, 12, 1, '#c98a4a');
+        if (khop === 0) bread(ctx, shape, tip, 34, col, kb > 0.5 ? top : null);
+      });
+    }
+    if (khop > 0 && khop < 1) { const [sx, sy] = slot(shelved); bread(ctx, shape, lerp(66, sx, khop), lerp(34, sy, khop) - Math.sin(khop * Math.PI) * 10, baked, top); }
+    if (kb > 0 && kb < 1) for (let i = 0; i < 3; i++) { const a = (t * 1.5 + i / 3) % 1; P(ctx, 96 + i * 3, 30 - a * 12, '#fff8e6aa'); }
+    person(ctx, 44, 28 + hop(t, cheer), { hat: 'chef', apron: C.w, pants: C.ink, belt: C.gold2, arms: cheer ? 'up' : 'forward' });
+    if (cheer) {
+      const [px, py] = slot(Math.max(0, shelved - 1));
+      sparkle(ctx, px + 6, py - 8, t); sparkle(ctx, px - 6, py - 5, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
     }
   },
 };
@@ -297,4 +548,4 @@ export const reveal: Scene = {
   },
 };
 
-export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack };
+export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack, slice, fold, bake };

@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "culurgiones",
+      "scene": "fold",
       "name": {
         "it": "Culurgionis d'Ogliastra"
       },
@@ -49,6 +50,7 @@
     },
     {
       "id": "pane-carasau",
+      "scene": "bake",
       "name": {
         "it": "Pane carasau",
         "en": "Carasau flatbread",
@@ -125,6 +127,7 @@
     },
     {
       "id": "fiore-sardo",
+      "scene": "roll",
       "name": {
         "it": "Fiore sardo"
       },

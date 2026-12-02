@@ -47,6 +47,7 @@
     },
     {
       "id": "agnolotti-del-plin",
+      "scene": "fold",
       "name": {
         "it": "Agnolotti del plin",
         "en": "Pinched agnolotti",
@@ -147,6 +148,7 @@
     },
     {
       "id": "castelmagno",
+      "scene": "roll",
       "name": {
         "it": "Castelmagno"
       },
@@ -191,6 +193,7 @@
     },
     {
       "id": "grissini-torinesi",
+      "scene": "bake",
       "name": {
         "it": "Grissini torinesi",
         "en": "Turin breadsticks"

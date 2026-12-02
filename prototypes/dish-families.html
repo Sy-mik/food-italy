@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dish Families</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #2a1c12; --ink-muted: #76604a; --paper: #f6ead2; --paper-light: #fbf4e4; --accent: #b8321f;
+    --rule: #d9c7a5;
+    --doc: #2a1c12; --told: #b8321f; --kin: #2f6f86;
+    --serif: 'Bodoni Moda', 'Didot', Georgia, serif; --sans: 'Libre Franklin', system-ui, sans-serif;
+    --cat-primo: #d99a14; --cat-secondo: #6e2a22; --cat-pizza: #cf3b22; --cat-street: #e0782a; --cat-pane: #8f5d28;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .page { max-width: 1480px; margin: 0 auto; padding: 28px 44px 40px; }
+  .kicker { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  h1 { margin: 2px 0 6px; font: italic 600 34px/1.1 var(--serif); }
+  .lede { margin: 0 0 18px; max-width: 760px; color: var(--ink-muted); }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab { background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: 4px; padding: 8px 14px 7px; text-align: left; box-shadow: 3px 3px 0 var(--ink); }
+  .tab b { display: block; font: 700 17px/1.2 var(--serif); }
+  .tab span { font-size: 12.5px; color: var(--ink-muted); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper-light); }
+  .tab[aria-selected="true"] span { color: #e6d6b8; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; }
+  .board { background: var(--paper-light); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 14px 16px 10px; }
+  .boardhead { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .boardhead h2 { margin: 0; font: italic 600 24px/1.2 var(--serif); }
+  .tally { font-size: 13px; color: var(--ink-muted); }
+  .tally b { color: var(--ink); }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; border: 1.5px solid var(--ink); border-radius: 4px; padding: 5px 10px; background: var(--paper); }
+  .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); }
+  .intro { margin: 2px 0 6px; font-size: 14.5px; color: var(--ink-muted); max-width: 820px; }
+  .scroll { overflow-x: auto; }
+  svg.graph { display: block; width: 100%; min-width: 980px; height: auto; }
+
+  /* axis */
+  .axis line { stroke: var(--rule); stroke-width: 1; }
+  .axis text { font: 11.5px var(--sans); fill: var(--ink-muted); }
+  .axis .break { stroke-dasharray: 2 4; }
+
+  /* edges */
+  .edge path { fill: none; stroke-width: 1.8; transition: opacity .2s; }
+  .edge.doc path { stroke: var(--doc); }
+  .edge.told path { stroke: var(--told); stroke-dasharray: 7 5; }
+  .edge.kin path { stroke: var(--kin); stroke-dasharray: 1.5 4.5; stroke-linecap: round; stroke-width: 2.2; }
+  .edge text { font: 12px var(--sans); paint-order: stroke; stroke: var(--paper-light); stroke-width: 5px; stroke-linejoin: round; }
+  .edge.doc text { fill: var(--doc); }
+  .edge.told text { fill: var(--told); }
+  .edge.kin text { fill: var(--kin); }
+  .edge { transition: opacity .2s; }
+  .dim .edge, .dim .node { opacity: .16; }
+  .dim .edge.on, .dim .node.on { opacity: 1; }
+  .doconly .edge:not(.doc) { opacity: .07; }
+  .doconly .edge:not(.doc) text { display: none; }
+
+  /* nodes */
+  .node { cursor: pointer; transition: opacity .2s; }
+  .node .range { fill: var(--ink); opacity: .08; }
+  .node .range-end { stroke: var(--ink); opacity: .25; }
+  .node rect.card { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; }
+  .node rect.shadow { fill: var(--ink); }
+  .node .chip { }
+  .node text.n { font: 700 14px var(--serif); fill: var(--ink); }
+  .node text.s { font: 11.5px var(--sans); fill: var(--ink-muted); }
+  .node.ghost rect.card { fill: var(--paper); stroke-dasharray: 4 3; }
+  .node.ghost rect.shadow { display: none; }
+  .node.idea rect.card { fill: transparent; stroke: var(--ink-muted); stroke-width: 1; rx: 23; }
+  .node.idea rect.shadow { display: none; }
+  .node.idea text.n { font: italic 500 15px var(--serif); }
+  .node.jump rect.card { fill: var(--paper); stroke: var(--kin); }
+  .node.jump rect.shadow { display: none; }
+  .node.jump text.n { fill: var(--kin); font: 600 13.5px var(--sans); }
+  .node.sel rect.card { stroke-width: 2.6; }
+  .node:focus { outline: none; }
+  .node:focus-visible rect.card { stroke: var(--accent); stroke-width: 2.6; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 2px 2px; font-size: 13px; color: var(--ink-muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend svg { overflow: visible; }
+
+  /* side panel */
+  .panel { background: var(--paper-light); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px 20px; position: sticky; top: 16px; }
+  .panel .k { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+  .panel h3 { margin: 2px 0 0; font: 700 28px/1.15 var(--serif); }
+  .panel .it { margin: 0 0 10px; font: italic 500 16px var(--serif); color: var(--ink-muted); }
+  .panel p { margin: 0 0 12px; }
+  .panel h4 { margin: 16px 0 8px; font: 700 17px var(--serif); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  .rel { list-style: none; margin: 0; padding: 0; }
+  .rel li { padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+  .rel li:last-child { border-bottom: 0; }
+  .rel .who { font-weight: 600; }
+  .rel .why { display: block; color: var(--ink-muted); margin-top: 2px; }
+  .rel a { color: var(--ink-muted); font-size: 12.5px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; border-radius: 3px; padding: 1px 6px 0; margin-right: 6px; vertical-align: 1px; }
+  .badge.doc { background: var(--doc); color: var(--paper-light); }
+  .badge.told { background: transparent; color: var(--told); border: 1.2px dashed var(--told); }
+  .badge.kin { background: transparent; color: var(--kin); border: 1.2px dotted var(--kin); }
+  .status { display: inline-block; font-size: 12.5px; border: 1.2px solid var(--ink); border-radius: 3px; padding: 1px 7px; margin-bottom: 10px; }
+  .status.out { border-style: dashed; color: var(--ink-muted); }
+  .cta { display: inline-block; margin-top: 8px; border: 1.5px solid var(--ink); border-radius: 4px; padding: 6px 12px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); text-decoration: none; color: var(--ink); font-size: 14px; }
+  .empty { color: var(--ink-muted); }
+  .note { margin-top: 22px; font-size: 13.5px; color: var(--ink-muted); max-width: 900px; }
+
+  @media (max-width: 1080px) {
+    .page { padding: 20px 16px 32px; }
+    .layout { grid-template-columns: 1fr; }
+    .panel { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="kicker">Italy · Dish families</p>
+  <h1>Who begat whom</h1>
+  <p class="lede">Dishes placed on a timeline at their first reliable record. Each line says what changed between relatives, and how sure we are about it.</p>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="layout">
+    <section class="board">
+      <div class="boardhead">
+        <h2 id="ftitle"></h2>
+        <span class="tally" id="tally"></span>
+        <button class="toggle" id="doconly" aria-pressed="false">Documented links only</button>
+      </div>
+      <p class="intro" id="fintro"></p>
+      <div class="scroll"><svg class="graph" id="graph" role="img"></svg></div>
+      <div class="legend">
+        <span><svg width="34" height="8"><path d="M0 4H34" stroke="var(--doc)" stroke-width="1.8"/></svg>Documented: a dated recipe, register or law</span>
+        <span><svg width="34" height="8"><path d="M0 4H34" stroke="var(--told)" stroke-width="1.8" stroke-dasharray="7 5"/></svg>Told, not proven: a story everyone repeats</span>
+        <span><svg width="34" height="8"><path d="M1 4H34" stroke="var(--kin)" stroke-width="2.2" stroke-dasharray="1.5 4.5" stroke-linecap="round"/></svg>Kin by ingredients: alike, no known descent</span>
+        <span><svg width="34" height="10"><rect x="0" y="2" width="34" height="6" fill="var(--ink)" opacity=".1"/></svg>When it may have appeared</span>
+        <span><svg width="34" height="12"><rect x="1" y="1" width="32" height="10" fill="none" stroke="var(--ink)" stroke-dasharray="4 3"/></svg>Not on the map yet</span>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <p class="note">Prototype. Dates are the earliest record we could point to, not the day a dish was invented. Most family dishes were cooked long before anyone wrote them down, so a missing solid line means “no paper trail”, not “not related”.</p>
+</div>
+
+<script>
+const REGION = { '03': 'Lombardy', '05': 'Veneto', '07': 'Liguria', '08': 'Emilia-Romagna', '12': 'Lazio', '13': 'Abruzzo', '15': 'Campania', '16': 'Apulia', '19': 'Sicily' };
+const KIND_LABEL = { doc: 'Documented', told: 'Told, not proven', kin: 'Kin' };
+
+/* kind: dish (in the Canon) | ghost (real dish, not on the map yet) | idea (technique, root or legend) | jump (link to another family)
+   at: year of the first reliable record (x position). range: span in which it plausibly appeared. lane: row. */
+const FAMILIES = {
+  ragu: {
+    tab: 'Ragù', sub: 'slow meat sauces',
+    title: 'The ragù family',
+    intro: 'Two great branches that share a name and a long simmer, but little else: Bologna minces the meat, Naples cooks it whole.',
+    lanes: 7,
+    nodes: [
+      { id: 'ragout', kind: 'idea', name: 'Ragoût', sub: 'French stew', at: 1680, lane: 2,
+        note: 'A French dish of meat stewed in its own sauce. Italian borrowed the word.',
+        facts: [
+          { t: 'doc', text: 'Antonio Latini prints a Neapolitan “raù” in 1692, with no tomato.', src: 'https://en.wikipedia.org/wiki/Neapolitan_rag%C3%B9' },
+          { t: 'doc', text: '“Ragù” for a meat sauce on pasta first appears in 1804, in “La cucina casereccia”.', src: 'https://en.wikipedia.org/wiki/Neapolitan_rag%C3%B9' },
+        ] },
+      { id: 'lasagne-old', kind: 'idea', name: 'Lasagne', sub: 'layered sheets, medieval', at: 1450, lane: 5,
+        note: 'Sheets of pasta layered with cheese appear in Italian cookbooks of the Middle Ages, long before tomato or ragù.' },
+      { id: 'bechamel', kind: 'idea', name: 'Béchamel', sub: 'white sauce', at: 1690, lane: 4,
+        note: 'Milk thickened with butter and flour. Called “besciamella” in Italy. Who invented it is itself disputed.' },
+      { id: 'bolognese', kind: 'ghost', name: 'Ragù bolognese', sub: 'the sauce', at: 1891, range: [1790, 1891], lane: 2,
+        note: 'Minced beef and pork, soffritto, a little tomato, wine and milk, cooked for hours.',
+        facts: [
+          { t: 'doc', text: 'Earliest known ragù served with pasta: Alberto Alvisi, cook to the Bishop of Imola, late 18th century.', src: 'https://en.wikipedia.org/wiki/Bolognese_sauce' },
+          { t: 'doc', text: 'Pellegrino Artusi prints “Maccheroni alla bolognese” in 1891.', src: 'https://en.wikipedia.org/wiki/Bolognese_sauce' },
+          { t: 'doc', text: 'The Accademia Italiana della Cucina deposited a reference recipe in Bologna in 1982.', src: 'https://en.wikipedia.org/wiki/Bolognese_sauce' },
+        ] },
+      { id: 'tagliatelle-al-ragu', kind: 'dish', region: '08', cat: 'primo', name: 'Tagliatelle al ragù', it: 'Tagliatelle al ragù', sub: 'Emilia-Romagna', at: 1975, range: [1891, 1980], undated: true, lane: 3,
+        note: 'The way Bologna actually eats its ragù: on fresh egg tagliatelle, never spaghetti.',
+        facts: [{ t: 'doc', text: 'A golden tagliatella kept at Bologna’s Chamber of Commerce fixes the cooked width at 8 mm.', src: 'https://en.wikipedia.org/wiki/Tagliatelle' }] },
+      { id: 'lasagne-alla-bolognese', kind: 'dish', region: '08', cat: 'primo', name: 'Lasagne bolognese', it: 'Lasagne alla bolognese', sub: 'Emilia-Romagna', at: 1935, range: [1891, 1960], undated: true, lane: 4,
+        note: 'Green spinach pasta, ragù, béchamel and Parmigiano, baked in layers. Three parents, which is why a simple family tree can’t draw it.' },
+      { id: 'vincisgrassi', kind: 'dish', region: '11', cat: 'primo', name: 'Vincisgrassi', it: 'Vincisgrassi', sub: 'Marche', at: 1779, lane: 6,
+        note: 'A rich baked lasagne from the Marche, with a ragù that traditionally includes chicken giblets.',
+        facts: [
+          { t: 'doc', text: 'Antonio Nebbia’s cookbook “Il cuoco maceratese” (1779) has a rich lasagne called “princisgrass”.', src: 'https://en.wikipedia.org/wiki/Vincisgrassi' },
+          { t: 'told', text: 'Named after the Austrian general Windisch-Graetz, who besieged Ancona in 1799. The 1779 recipe is 20 years older than the siege.', src: 'https://en.wikipedia.org/wiki/Vincisgrassi' },
+        ] },
+      { id: 'ragu-napoletano', kind: 'dish', region: '15', cat: 'primo', name: 'Ragù napoletano', it: 'Ragù napoletano', sub: 'Campania', at: 1807, lane: 1,
+        note: 'Whole cuts of beef and pork, braciole and sausage, simmered for hours in tomato. The sauce dresses the pasta, the meat is the second course.',
+        facts: [{ t: 'doc', text: 'Around 1807 a new edition of “L’Apicio moderno” updates its “Maccaroni alla napolitana” to include tomatoes.', src: 'https://en.wikipedia.org/wiki/Neapolitan_rag%C3%B9' }] },
+      { id: 'genovese', kind: 'ghost', name: 'Genovese', sub: 'Naples, onion ragù', at: 1837, range: [1500, 1837], lane: 0,
+        note: 'Beef cooked down with a mountain of onions until they melt. Neapolitan, not from Genoa.',
+        facts: [
+          { t: 'doc', text: 'Earliest known recipe: Ippolito Cavalcanti, 1837. It does not look much like today’s.', src: 'https://en.wikipedia.org/wiki/Genovese_sauce' },
+          { t: 'told', text: 'Came to Naples in the 15th or 16th century, before tomatoes did.', src: 'https://en.wikipedia.org/wiki/Genovese_sauce' },
+          { t: 'told', text: 'Why it’s called “Genoese” nobody knows. Theories point to Genoese cooks in Naples or to an inventor’s name.', src: 'https://en.wikipedia.org/wiki/Genovese_sauce' },
+        ] },
+      { id: 'scrippelle-mbusse', kind: 'dish', region: '13', cat: 'primo', name: 'Scrippelle ’mbusse', it: 'Scrippelle ’mbusse', sub: 'Abruzzo', at: 1910, range: [1820, 1930], undated: true, lane: 0,
+        note: 'Thin crêpes rolled with pecorino and served in chicken broth, from Teramo.' },
+      { id: 'timballo-teramano', kind: 'dish', region: '13', cat: 'primo', name: 'Timballo teramano', it: 'Timballo teramano', sub: 'Abruzzo', at: 1920, range: [1870, 1960], undated: true, lane: 1,
+        note: 'Scrippelle layered like lasagne sheets with a ragù of tiny meatballs, cheese and vegetables. Two parents from two different families.' },
+    ],
+    edges: [
+      { from: 'ragout', to: 'bolognese', t: 'doc', label: 'the name', why: '“Ragù” is borrowed from French “ragoût”. The cooking itself grew up in Italy.' },
+      { from: 'ragout', to: 'ragu-napoletano', t: 'doc', label: 'the name', why: 'Neapolitans say “rraù”. Same borrowed word, a very different dish.' },
+      { from: 'bolognese', to: 'tagliatelle-al-ragu', t: 'doc', label: '+ fresh egg tagliatelle', why: 'Bologna’s own pairing, on record with the Accademia.' },
+      { from: 'bolognese', to: 'lasagne-alla-bolognese', t: 'doc', label: '+ layered & baked', why: 'The ragù is the filling.' },
+      { from: 'bechamel', to: 'lasagne-alla-bolognese', t: 'doc', label: '+ béchamel', why: 'The second sauce between the layers.' },
+      { from: 'lasagne-old', to: 'lasagne-alla-bolognese', t: 'told', label: 'the layering', why: 'The idea of layered sheets is old, but there is no paper trail linking a medieval recipe to Bologna’s.' },
+      { from: 'lasagne-old', to: 'vincisgrassi', t: 'doc', label: '+ rich ragù, baked', why: 'Nebbia’s 18th-century recipe is a layered, baked pasta.' },
+      { from: 'vincisgrassi', to: 'lasagne-alla-bolognese', t: 'kin', label: 'cousins', why: 'Both are baked layers of pasta and ragù. Neither is known to come from the other.' },
+      { from: 'bolognese', to: 'ragu-napoletano', t: 'kin', label: 'minced vs whole cuts', why: 'Same name and long cooking. Different meat, different method, different role in the meal.' },
+      { from: 'genovese', to: 'ragu-napoletano', t: 'kin', label: 'onions instead of tomato', why: 'The same pot and the same hours. Neapolitans hold genovese up as the older one, from before tomatoes; the first recipes for both are 19th-century.' },
+      { from: 'ragu-napoletano', to: 'timballo-teramano', t: 'kin', label: 'a southern ragù', why: 'Teramo’s ragù uses tiny meatballs. It belongs to the southern, whole-meat school, not to Bologna’s.' },
+      { from: 'scrippelle-mbusse', to: 'timballo-teramano', t: 'kin', label: 'crêpes as pasta sheets', why: 'The same crêpes, layered instead of rolled in broth.' },
+    ],
+    also: [{ fam: 'rice', label: 'Arancine and supplì use ragù too → Rice family' }],
+  },
+
+  rice: {
+    tab: 'Rice', sub: 'risotto & rice balls',
+    title: 'The rice family',
+    intro: 'Rice came to Italy late and stayed in two places: the wet plains of the north, and Sicily. The two branches look alike in the pan and share almost no history.',
+    lanes: 7,
+    nodes: [
+      { id: 'po-rice', kind: 'idea', name: 'Rice in the Po plain', sub: 'Lombardy & Piedmont', at: 1475, lane: 3,
+        note: 'Rice was grown on a large scale in the Po valley from the 15th century.',
+        facts: [{ t: 'doc', text: 'A 1475 letter of Galeazzo Maria Sforza, Duke of Milan, promises sacks of rice seed to the Duke of Ferrara.' }] },
+      { id: 'saffron-legend', kind: 'idea', name: 'The glazier’s saffron', sub: 'legend, 1574', at: 1574, lane: 1,
+        note: 'A glass-painter working on Milan Cathedral colours a wedding rice with saffron, the story goes.' },
+      { id: 'risotto-method', kind: 'idea', name: 'Risotto method', sub: 'toast, then feed broth', at: 1745, range: [1700, 1809], undated: true, lane: 2,
+        note: 'Rice toasted in fat, then cooked by adding hot broth a ladle at a time and stirring the starch out.' },
+      { id: 'risotto-alla-milanese', kind: 'dish', region: '03', cat: 'primo', name: 'Risotto milanese', it: 'Risotto alla milanese', sub: 'Lombardy', at: 1809, lane: 1,
+        note: 'Saffron, beef marrow, butter and Grana. The yellow risotto.',
+        facts: [
+          { t: 'doc', text: '“Riso giallo in padella” first appears in a cookbook in 1809.', src: 'https://italymagazine.com/news/history-risotto-alla-milanese' },
+          { t: 'doc', text: 'The name “risotto alla milanese giallo” is given by the Milanese chef Felice Luraschi in 1929.', src: 'https://italymagazine.com/news/history-risotto-alla-milanese' },
+        ] },
+      { id: 'ossobuco', kind: 'dish', region: '03', cat: 'secondo', name: 'Ossobuco', it: 'Ossobuco alla milanese', sub: 'Lombardy', at: 1880, range: [1800, 1900], undated: true, lane: 0,
+        note: 'Braised veal shank with gremolata. Not a relative, a partner: the one main course traditionally served with a risotto.' },
+      { id: 'risi-e-bisi', kind: 'dish', region: '05', cat: 'primo', name: 'Risi e bisi', it: 'Risi e bisi', sub: 'Veneto', at: 1850, range: [1700, 1900], undated: true, lane: 3,
+        note: 'Rice and young peas, so loose it is eaten with a spoon. Venice says it is a soup, not a risotto.',
+        facts: [{ t: 'told', text: 'Served to the Doge on St Mark’s Day, 25 April, when the first peas arrive.' }] },
+      { id: 'riso-patate-e-cozze', kind: 'dish', region: '16', cat: 'primo', name: 'Riso, patate e cozze', it: 'Tiella barese', sub: 'Apulia', at: 1850, range: [1700, 1920], undated: true, lane: 4,
+        note: 'Raw rice, potatoes and mussels layered in a dish and baked. No stirring, no broth.',
+        facts: [{ t: 'told', text: 'A relative of Spanish paella, from the centuries of Spanish rule in the south.' }] },
+      { id: 'arancine', kind: 'dish', region: '19', cat: 'street', name: 'Arancine', it: 'Arancine / arancini', sub: 'Sicily', at: 1780, range: [1700, 1900], undated: true, lane: 5,
+        note: 'Saffron rice balls, stuffed, breaded and fried. Palermo says arancina, Catania arancino.',
+        facts: [
+          { t: 'told', text: 'Born in 10th-century Sicily under Arab rule, which brought rice and saffron.', src: 'https://en.wikipedia.org/wiki/Arancini' },
+          { t: 'told', text: 'The food historian Annette Condello places the origin in 18th-century southern Italy instead.', src: 'https://en.wikipedia.org/wiki/Arancini' },
+        ] },
+      { id: 'suppli', kind: 'dish', region: '12', cat: 'street', name: 'Supplì', it: 'Supplì al telefono', sub: 'Lazio', at: 1850, range: [1800, 1900], lane: 6,
+        note: 'Rome’s rice croquette: rice cooked in a tomato ragù, a core of mozzarella that pulls into “telephone wires”.',
+        facts: [
+          { t: 'doc', text: 'The name is first recorded in the 19th century, an Italianised French “surprise”.', src: 'https://en.wikipedia.org/wiki/Suppl%C3%AC' },
+          { t: 'doc', text: 'Early supplì were filled with chicken giblets, minced meat or provatura cheese.', src: 'https://en.wikipedia.org/wiki/Suppl%C3%AC' },
+          { t: 'told', text: 'They came to Rome as French croquettes with Napoleon’s troops.', src: 'https://en.wikipedia.org/wiki/Suppl%C3%AC' },
+        ] },
+      { id: 'jump-ragu', kind: 'jump', name: 'Ragù family →', at: 1700, lane: 6, jump: 'ragu',
+        note: 'Both rice balls are filled with, or cooked in, a meat ragù.' },
+    ],
+    edges: [
+      { from: 'po-rice', to: 'risotto-method', t: 'kin', label: 'northern rice', why: 'The method grew up where the rice was grown, but no single first recipe is known.' },
+      { from: 'risotto-method', to: 'risotto-alla-milanese', t: 'doc', label: '+ saffron, marrow', why: 'The 1809 “riso giallo in padella” is cooked in a pan, the risotto way.' },
+      { from: 'saffron-legend', to: 'risotto-alla-milanese', t: 'told', label: 'the yellow', why: 'A lovely story (8 September 1574) with no mention of the dish again until the 1800s.' },
+      { from: 'risotto-alla-milanese', to: 'ossobuco', t: 'kin', label: 'served together', why: 'Not descent: the two are simply eaten together in Milan.' },
+      { from: 'risotto-method', to: 'risi-e-bisi', t: 'kin', label: 'looser, + peas', why: 'Venetian rice is cooked “all’onda”, almost a soup.' },
+      { from: 'po-rice', to: 'riso-patate-e-cozze', t: 'kin', label: 'baked, not stirred', why: 'Rice, but none of the risotto technique.' },
+      { from: 'risotto-alla-milanese', to: 'arancine', t: 'kin', label: 'saffron rice', why: 'Yellow rice in both, but no known link between Milan and Palermo. A classic false relative.' },
+      { from: 'arancine', to: 'suppli', t: 'kin', label: 'Roman cousin', why: 'Both are fried rice balls with a hidden centre. Rome’s grew up separately.' },
+      { from: 'jump-ragu', to: 'arancine', t: 'kin', label: 'ragù filling', why: 'The meat-ragù filling is one of several, and probably not the oldest.' },
+      { from: 'jump-ragu', to: 'suppli', t: 'kin', label: 'rice cooked in ragù', why: 'Older Roman recipes used giblets in the ragù.' },
+    ],
+  },
+
+  pizza: {
+    tab: 'Pizza & flatbreads', sub: 'focaccia to al taglio',
+    title: 'The flatbread family',
+    intro: 'Pizza is one branch of a very old tree of flat breads baked hot. Some relatives share only a name, or an oven.',
+    lanes: 6,
+    nodes: [
+      { id: 'focaccia', kind: 'idea', name: 'Focaccia', sub: 'flat bread, ancient', at: 1450, lane: 2,
+        note: 'From Latin “panis focacius”, bread baked on the hearth (focus). Flat, oiled, often topped.' },
+      { id: 'focaccia-genovese', kind: 'dish', region: '07', cat: 'pane', name: 'Focaccia genovese', it: 'Fugassa', sub: 'Liguria', at: 1750, range: [1600, 1900], undated: true, lane: 1,
+        note: 'Soft, dimpled, glossy with oil and brine. Eaten for breakfast dipped in caffè latte.' },
+      { id: 'farinata', kind: 'dish', region: '07', cat: 'street', name: 'Farinata', it: 'Farinata di ceci', sub: 'Liguria', at: 1600, range: [1400, 1900], undated: true, lane: 0,
+        note: 'A thin pancake of chickpea flour, water and oil, baked in a wood oven. No wheat and no yeast.' },
+      { id: 'focaccia-di-recco', kind: 'dish', region: '07', cat: 'pizza', name: 'Focaccia di Recco', it: 'Focaccia di Recco col formaggio', sub: 'Liguria', at: 2015, range: [1900, 2015], lane: 0,
+        note: 'Two paper-thin sheets of unleavened dough with fresh cheese in between.',
+        facts: [{ t: 'doc', text: 'Registered as an EU Protected Geographical Indication in 2015.', src: 'https://eur-lex.europa.eu/eli/reg_impl/2015/39/oj/eng' }] },
+      { id: 'sardenaira', kind: 'dish', region: '07', cat: 'pizza', name: 'Sardenaira', it: 'Sardenaira / pizza all’Andrea', sub: 'Liguria', at: 1880, range: [1800, 1950], undated: true, lane: 1,
+        note: 'Thick Ligurian bread with tomato, anchovies, olives and garlic. A neighbour of Nice’s pissaladière.' },
+      { id: 'sfincione', kind: 'ghost', name: 'Sfincione', sub: 'Palermo', at: 1800, range: [1600, 1870], undated: true, lane: 3,
+        note: 'Thick and spongy (the name is related to “sponge”), topped with tomato, onion, anchovy and breadcrumbs.',
+        facts: [
+          { t: 'told', text: 'First baked by the nuns of San Vito in Palermo for Christmas.' },
+          { t: 'doc', text: 'Sicilian pizza of this kind was popular in western Sicily by the mid-19th century.', src: 'https://en.wikipedia.org/wiki/Sicilian_pizza' },
+        ] },
+      { id: 'pizza-napoletana', kind: 'dish', region: '15', cat: 'pizza', name: 'Pizza napoletana', it: 'Pizza napoletana', sub: 'Campania', at: 1830, range: [1730, 1889], undated: true, lane: 2,
+        note: 'Soft, thin centre, puffy charred rim, two minutes in a wood oven.',
+        facts: [
+          { t: 'doc', text: 'EU Traditional Speciality Guaranteed (STG) since 2010.', src: 'https://eur-lex.europa.eu/eli/reg/2010/97/oj' },
+          { t: 'doc', text: 'The art of the Neapolitan pizzaiuolo is on UNESCO’s intangible heritage list since 2017.', src: 'https://ich.unesco.org/en/RL/art-of-neapolitan-pizzaiuolo-00722' },
+          { t: 'told', text: 'The Margherita was created for Queen Margherita in 1889. The letter that backs the story is disputed.' },
+        ] },
+      { id: 'pizza-fritta', kind: 'dish', region: '15', cat: 'street', name: 'Pizza fritta', it: 'Pizza fritta', sub: 'Campania', at: 1930, range: [1880, 1950], undated: true, lane: 4,
+        note: 'Folded pizza dough stuffed with ricotta, ciccioli and tomato, fried instead of baked.' },
+      { id: 'panzerotti', kind: 'dish', region: '16', cat: 'street', name: 'Panzerotti', it: 'Panzerotti', sub: 'Apulia', at: 1930, range: [1880, 1960], undated: true, lane: 5,
+        note: 'Half-moons of dough filled with mozzarella and tomato, fried.' },
+      { id: 'focaccia-barese', kind: 'dish', region: '16', cat: 'pane', name: 'Focaccia barese', it: 'Focaccia barese', sub: 'Apulia', at: 1840, range: [1780, 1950], undated: true, lane: 5,
+        note: 'Potato in the dough, cherry tomatoes and olives pressed into the top, baked in a round oiled pan.' },
+      { id: 'pizza-romana', kind: 'ghost', name: 'Pizza romana', sub: 'Rome, round & thin', at: 1960, range: [1945, 1975], undated: true, lane: 1,
+        note: 'Rolled thin with a pin, oil in the dough, baked until it cracks (“scrocchiarella”).' },
+      { id: 'pizza-al-taglio', kind: 'ghost', name: 'Pizza al taglio', sub: 'Rome, by the slice', at: 1975, range: [1950, 1990], undated: true, lane: 3,
+        note: 'Baked in long trays, cut with scissors and sold by weight.' },
+    ],
+    edges: [
+      { from: 'focaccia', to: 'focaccia-genovese', t: 'kin', label: 'the Ligurian form', why: 'A local focaccia. How old its exact form is, nobody has dated.' },
+      { from: 'focaccia-genovese', to: 'farinata', t: 'kin', label: 'same bakeries, no wheat', why: 'Sold side by side in Ligurian bakeries. A completely different batter.' },
+      { from: 'focaccia-genovese', to: 'focaccia-di-recco', t: 'kin', label: 'same name, no yeast', why: 'Called focaccia, but unleavened. A name-only relative.' },
+      { from: 'focaccia-genovese', to: 'sardenaira', t: 'kin', label: '+ tomato, anchovy', why: 'A thicker Ligurian bread with a topping. Cousin of the pissaladière across the French border.' },
+      { from: 'focaccia', to: 'sfincione', t: 'kin', label: 'thick & spongy', why: 'A focaccia-style bread with a topping. Older than Neapolitan pizza by some accounts.' },
+      { from: 'focaccia', to: 'pizza-napoletana', t: 'told', label: '+ tomato, hot oven', why: 'A topped flatbread becomes pizza when tomato arrives in Naples (18th–19th century). The general story is safe, the details are not.' },
+      { from: 'focaccia', to: 'focaccia-barese', t: 'kin', label: '+ potato in the dough', why: 'Apulian focaccia. Nothing ties it to Naples.' },
+      { from: 'pizza-napoletana', to: 'pizza-fritta', t: 'told', lt: 0.78, label: 'fried, not baked', why: 'The same dough, fried. Cheap street food in Naples, especially in hard times.' },
+      { from: 'pizza-fritta', to: 'panzerotti', t: 'kin', label: 'folded, filled, fried', why: 'Same idea in Apulia. No known line between them.' },
+      { from: 'pizza-napoletana', to: 'pizza-romana', t: 'kin', label: 'thinner, crisper', why: 'Rome’s answer to the round pizza. A different dough and method.' },
+      { from: 'pizza-napoletana', to: 'pizza-al-taglio', t: 'kin', label: 'the toppings', why: 'Pizza toppings on a tray-baked bread.' },
+      { from: 'sfincione', to: 'pizza-al-taglio', t: 'kin', lt: 0.18, label: 'baked in a tray', why: 'Tray-baked, thick, sold in squares. A likeness, not a lineage.' },
+    ],
+  },
+
+  roman: {
+    tab: 'Roman pastas', sub: 'already in “What’s in it”',
+    title: 'The Roman pastas',
+    intro: 'The anatomy diagram tells this family as a recipe: add guanciale, add egg, add tomato. On a timeline the order holds, but almost none of it is written down.',
+    lanes: 3,
+    anatomy: 'roman-pasta-anatomy.html',
+    nodes: [
+      { id: 'cacio-e-pepe', kind: 'dish', region: '12', cat: 'primo', name: 'Cacio e pepe', it: 'Tonnarelli cacio e pepe', sub: 'Lazio', at: 1650, range: [1400, 1900], undated: true, lane: 1,
+        note: 'Pecorino, pepper and pasta water. Shepherds’ food, with no recorded beginning.' },
+      { id: 'gricia', kind: 'ghost', name: 'Gricia', sub: 'Lazio', at: 1800, range: [1700, 1900], undated: true, lane: 1,
+        note: 'Cacio e pepe with guanciale. In the anatomy diagram, not yet in the Canon.' },
+      { id: 'amatriciana', kind: 'dish', region: '12', cat: 'primo', name: 'Amatriciana', it: 'Bucatini all’amatriciana', sub: 'Lazio', at: 1870, range: [1790, 1900], undated: true, lane: 2,
+        note: 'Gricia with tomato and a splash of white wine, from Amatrice.',
+        facts: [{ t: 'doc', text: '“Amatriciana tradizionale” is an EU Traditional Speciality Guaranteed since 2020.' }] },
+      { id: 'carbonara', kind: 'dish', region: '12', cat: 'primo', name: 'Carbonara', it: 'Spaghetti alla carbonara', sub: 'Lazio', at: 1952, lane: 0,
+        note: 'Gricia with egg. The youngest of the four.',
+        facts: [
+          { t: 'doc', text: 'First appears in print in the early 1950s.' },
+          { t: 'told', text: 'Invented by charcoal burners, or for American soldiers in 1944. Neither is proven.' },
+        ] },
+    ],
+    edges: [
+      { from: 'cacio-e-pepe', to: 'gricia', t: 'told', label: '+ guanciale', why: 'The usual story. It is the logic of the recipe, not a recorded event.' },
+      { from: 'gricia', to: 'carbonara', t: 'told', label: '+ egg', why: 'The recipe logic is clear, the history is not.' },
+      { from: 'gricia', to: 'amatriciana', t: 'told', label: '+ tomato, white wine', why: 'Tomato reached the mountain kitchens of Amatrice in the 18th–19th century.' },
+    ],
+  },
+};
+
+/* ---------- layout ---------- */
+const W = 1120, NW = 160, NH = 46, LANE = 76, TOP = 46;
+const x = (y) => y < 1700 ? 82 + (y - 1400) / 300 * 120 : 202 + (y - 1700) / 325 * (W - 202 - 82);
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let current = 'ragu', selected = null;
+const graph = document.getElementById('graph');
+const panel = document.getElementById('panel');
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  for (const [key, f] of Object.entries(FAMILIES)) {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', key === current);
+    b.innerHTML = `<b>${esc(f.tab)}</b><span>${esc(f.sub)}</span>`;
+    b.onclick = () => show(key);
+    tabs.appendChild(b);
+  }
+}
+
+function anchor(a, b, t = 0.5) {
+  // connect a -> b; returns path d and label point
+  const ax = x(a.at), ay = TOP + a.lane * LANE + 30, bx = x(b.at), by = TOP + b.lane * LANE + 30;
+  const pt = (p0, p1, p2, p3) => { const u = 1 - t; return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3; };
+  if (bx - ax > NW + 24) {
+    const sx = ax + NW / 2, ex = bx - NW / 2, mx = (sx + ex) / 2;
+    return { d: `M${sx},${ay} C${mx},${ay} ${mx},${by} ${ex},${by}`, lx: pt(sx, mx, mx, ex), ly: pt(ay, ay, by, by) };
+  }
+  const down = by > ay;
+  const sy = ay + (down ? NH / 2 : -NH / 2), ey = by + (down ? -NH / 2 : NH / 2), my = (sy + ey) / 2;
+  return { d: `M${ax},${sy} C${ax},${my} ${bx},${my} ${bx},${ey}`, lx: pt(ax, ax, bx, bx), ly: pt(sy, my, my, ey) };
+}
+
+function renderGraph() {
+  const f = FAMILIES[current];
+  const H = TOP + f.lanes * LANE + 34;
+  graph.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  graph.setAttribute('aria-label', f.title);
+  graph.innerHTML = '';
+  graph.classList.toggle('doconly', document.getElementById('doconly').getAttribute('aria-pressed') === 'true');
+
+  const defs = el('defs', {}, graph);
+  for (const t of ['doc', 'told']) {
+    const m = el('marker', { id: 'arr-' + t, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,1 L9,5 L0,9 z', fill: t === 'doc' ? 'var(--doc)' : 'var(--told)' }, m);
+  }
+
+  // axis
+  const ax = el('g', { class: 'axis' }, graph);
+  const ticks = [['earlier', 1550], ['1700', 1700], ['1750', 1750], ['1800', 1800], ['1850', 1850], ['1900', 1900], ['1950', 1950], ['2000', 2000]];
+  for (const [lab, yr] of ticks) {
+    const tx = x(yr);
+    el('line', { x1: tx, x2: tx, y1: 22, y2: H - 6, class: yr === 1550 ? 'break' : '' }, ax);
+    const t = el('text', { x: tx, y: 14, 'text-anchor': 'middle' }, ax); t.textContent = lab;
+  }
+
+  const byId = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
+  const eg = el('g', {}, graph), ng = el('g', {}, graph);
+
+  f.edges.forEach((e, i) => {
+    let a = byId[e.from], b = byId[e.to];
+    const p = anchor(a, b, e.lt);
+    const g = el('g', { class: `edge ${e.t}`, 'data-from': e.from, 'data-to': e.to }, eg);
+    const path = el('path', { d: p.d }, g);
+    if (e.t !== 'kin') path.setAttribute('marker-end', `url(#arr-${e.t})`);
+    const t = el('text', { x: p.lx, y: p.ly + 4, 'text-anchor': 'middle' }, g); t.textContent = e.label;
+  });
+
+  for (const n of f.nodes) {
+    const cx = x(n.at), cy = TOP + n.lane * LANE + 30;
+    const g = el('g', { class: `node ${n.kind}`, tabindex: 0, role: 'button', 'data-id': n.id, 'aria-label': n.name }, ng);
+    if (n.range) {
+      const r0 = x(n.range[0]), r1 = x(n.range[1]);
+      el('rect', { class: 'range', x: r0, y: cy - 4, width: Math.max(2, r1 - r0), height: 8, rx: 4 }, g);
+    }
+    el('rect', { class: 'shadow', x: cx - NW / 2 + 3, y: cy - NH / 2 + 3, width: NW, height: NH, rx: 3 }, g);
+    el('rect', { class: 'card', x: cx - NW / 2, y: cy - NH / 2, width: NW, height: NH, rx: 3 }, g);
+    if (n.kind === 'dish') el('rect', { x: cx - NW / 2 + 1, y: cy - NH / 2 + 1, width: 5, height: NH - 2, fill: `var(--cat-${n.cat})` }, g);
+    const t1 = el('text', { class: 'n', x: cx + (n.kind === 'dish' ? 3 : 0), y: n.kind === 'jump' ? cy + 5 : cy - 2, 'text-anchor': 'middle' }, g); t1.textContent = n.name;
+    if (n.sub && n.kind !== 'jump') { const t2 = el('text', { class: 's', x: cx + (n.kind === 'dish' ? 3 : 0), y: cy + 14, 'text-anchor': 'middle' }, g); t2.textContent = n.sub; }
+    g.addEventListener('click', () => (n.jump ? show(n.jump) : select(n.id)));
+    g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); n.jump ? show(n.jump) : select(n.id); } });
+    g.addEventListener('mouseenter', () => highlight(n.id));
+    g.addEventListener('mouseleave', () => highlight(selected));
+  }
+
+  const c = { doc: 0, told: 0, kin: 0 };
+  f.edges.forEach((e) => c[e.t]++);
+  document.getElementById('tally').innerHTML = `<b>${c.doc}</b> documented · <b>${c.told}</b> told · <b>${c.kin}</b> kin`;
+  document.getElementById('ftitle').textContent = f.title;
+  document.getElementById('fintro').textContent = f.intro;
+}
+
+function highlight(id) {
+  graph.classList.toggle('dim', !!id);
+  graph.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
+  graph.querySelectorAll('.node.sel').forEach((e) => e.classList.remove('sel'));
+  if (!id) return;
+  graph.querySelector(`.node[data-id="${id}"]`)?.classList.add('on');
+  if (id === selected) graph.querySelector(`.node[data-id="${id}"]`)?.classList.add('sel');
+  graph.querySelectorAll(`.edge[data-from="${id}"], .edge[data-to="${id}"]`).forEach((e) => {
+    e.classList.add('on');
+    for (const k of ['from', 'to']) graph.querySelector(`.node[data-id="${e.dataset[k]}"]`)?.classList.add('on');
+  });
+}
+
+function select(id) {
+  selected = id;
+  highlight(id);
+  renderPanel();
+}
+
+function renderPanel() {
+  const f = FAMILIES[current];
+  if (!selected) {
+    const rel = f.anatomy ? `<a class="cta" href="${f.anatomy}">Open the anatomy diagram →</a>` : '';
+    const also = (f.also || []).map((a) => `<p><button class="cta" data-fam="${a.fam}">${esc(a.label)}</button></p>`).join('');
+    panel.innerHTML = `<p class="k">${esc(f.tab)}</p><h3>${esc(f.title)}</h3><p class="it">${f.nodes.filter((n) => n.kind === 'dish').length} dishes on the map</p>
+      <p>${esc(f.intro)}</p><p class="empty">Pick a dish to see what it took from its relatives, and how sure we are.</p>${rel}${also}`;
+    panel.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => show(b.dataset.fam)));
+    return;
+  }
+  const n = f.nodes.find((n) => n.id === selected);
+  const byId = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
+  const status = n.kind === 'dish' ? `<span class="status">On the map · ${REGION[n.region] || ''} · Canon 200</span>`
+    : n.kind === 'ghost' ? `<span class="status out">Not on the map yet</span>`
+    : `<span class="status out">Technique or idea, not a dish</span>`;
+  const yr = (y) => (y < 1700 ? 'before 1700' : y);
+  const when = n.kind === 'idea' && !n.range ? '' : n.undated ? `No dated first record found. Placed by estimate, somewhere between ${yr(n.range[0])} and ${n.range[1]}.` : n.range ? `First dated record: ${n.at}. Probably older, possibly from ${yr(n.range[0])}.` : `First dated record: ${n.at}.`;
+  const rels = f.edges.filter((e) => e.from === n.id || e.to === n.id).map((e) => {
+    const other = byId[e.from === n.id ? e.to : e.from];
+    const dir = e.t === 'kin' ? 'Kin of' : e.to === n.id ? 'From' : 'Gave rise to';
+    return `<li><span class="badge ${e.t}">${KIND_LABEL[e.t]}</span><span class="who">${dir} ${esc(other.name)}</span>: ${esc(e.label)}<span class="why">${esc(e.why)}</span></li>`;
+  }).join('');
+  const facts = (n.facts || []).map((ft) => `<li><span class="badge ${ft.t}">${KIND_LABEL[ft.t]}</span>${esc(ft.text)}${ft.src ? ` <a href="${ft.src}" target="_blank" rel="noopener">source</a>` : ''}</li>`).join('');
+  panel.innerHTML = `<p class="k"><a href="#" id="back" style="color:var(--accent);text-decoration:none">← ${esc(f.title)}</a></p>
+    <h3>${esc(n.name)}</h3><p class="it">${esc(n.it || n.sub || '')}</p>${status}
+    <p>${esc(n.note)}</p>${when ? `<p class="k">${when}</p>` : ''}
+    ${rels ? `<h4>Relatives</h4><ul class="rel">${rels}</ul>` : ''}
+    ${facts ? `<h4>On the record</h4><ul class="rel">${facts}</ul>` : ''}
+    ${n.kind === 'dish' ? `<span class="cta" title="In the app this opens the dish card">Open dish card</span>` : ''}
+    ${f.anatomy && n.kind !== 'idea' ? ` <a class="cta" href="${f.anatomy}">What’s in it →</a>` : ''}`;
+  panel.querySelector('#back').onclick = (ev) => { ev.preventDefault(); select(null); };
+}
+
+function show(key) {
+  current = key; selected = null;
+  renderTabs(); renderGraph(); renderPanel();
+}
+
+document.getElementById('doconly').onclick = (ev) => {
+  const b = ev.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on);
+  graph.classList.toggle('doconly', on);
+};
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selected) select(null); });
+
+const fromHash = location.hash.slice(1);
+show(FAMILIES[fromHash] ? fromHash : 'ragu');
+</script>
+</body>
+</html>

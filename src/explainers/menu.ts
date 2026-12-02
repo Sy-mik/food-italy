@@ -6,6 +6,7 @@ import { isExplainerId } from './ids';
 const MENU: { id: string; title: string; sub: string; glyph: string; dish?: string }[] = [
   { id: 'roman-pasta', title: 'Roman pastas', sub: 'What goes into gricia, carbonara, cacio e pepe and amatriciana', glyph: '◎' },
   { id: 'families', title: 'Dish families', sub: 'Who descends from whom, on a timeline', glyph: '⋔' },
+  { id: 'pasta-shapes', title: 'Pasta shapes', sub: 'Twenty shapes: where they come from and which sauce', glyph: '∿' },
   { id: 'parmigiano-reggiano', title: 'Parmigiano Reggiano', sub: 'How it is made: a 3D tour of the dairy', glyph: '▶', dish: 'parmigiano-reggiano' },
 ];
 

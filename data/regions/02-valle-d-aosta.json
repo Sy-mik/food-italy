@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "fontina",
+      "scene": "roll",
       "name": {
         "it": "Fontina"
       },
@@ -45,6 +46,7 @@
     },
     {
       "id": "lardo-di-arnad",
+      "scene": "slice",
       "name": {
         "it": "Lardo di Arnad",
         "en": "Arnad lard",
@@ -111,6 +113,7 @@
     },
     {
       "id": "jambon-de-bosses",
+      "scene": "slice",
       "name": {
         "it": "Vallée d'Aoste Jambon de Bosses",
         "en": "Bosses ham"
@@ -138,6 +141,7 @@
     },
     {
       "id": "fromadzo",
+      "scene": "roll",
       "name": {
         "it": "Valle d'Aosta Fromadzo"
       },
@@ -159,6 +163,7 @@
     },
     {
       "id": "mocetta",
+      "scene": "slice",
       "name": {
         "it": "Mocetta"
       },

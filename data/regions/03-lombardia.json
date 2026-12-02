@@ -50,6 +50,7 @@
     },
     {
       "id": "pizzoccheri",
+      "scene": "stack",
       "name": {
         "it": "Pizzoccheri della Valtellina"
       },
@@ -110,6 +111,7 @@
     },
     {
       "id": "casoncelli",
+      "scene": "fold",
       "name": {
         "it": "Casoncelli"
       },
@@ -129,6 +131,7 @@
     },
     {
       "id": "tortelli-di-zucca",
+      "scene": "fold",
       "name": {
         "it": "Tortelli di zucca",
         "en": "Pumpkin tortelli"
@@ -183,6 +186,7 @@
     },
     {
       "id": "bresaola-valtellina",
+      "scene": "slice",
       "name": {
         "it": "Bresaola della Valtellina"
       },

@@ -34,6 +34,7 @@
     },
     {
       "id": "pane-di-matera",
+      "scene": "bake",
       "name": {
         "it": "Pane di Matera",
         "en": "Matera bread",
@@ -57,6 +58,7 @@
     },
     {
       "id": "lucanica",
+      "scene": "slice",
       "name": {
         "it": "Lucanica"
       },
@@ -146,6 +148,7 @@
     },
     {
       "id": "canestrato-di-moliterno",
+      "scene": "roll",
       "name": {
         "it": "Canestrato di Moliterno"
       },

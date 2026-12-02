@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "carbonara",
+      "scene": "twirl",
       "name": {
         "it": "Spaghetti alla carbonara"
       },
@@ -69,6 +70,7 @@
     },
     {
       "id": "amatriciana",
+      "scene": "twirl",
       "name": {
         "it": "Bucatini all'amatriciana"
       },
@@ -133,6 +135,7 @@
     },
     {
       "id": "suppli",
+      "scene": "fry",
       "name": {
         "it": "Supplì"
       },
@@ -215,6 +218,7 @@
     },
     {
       "id": "pecorino-romano",
+      "scene": "roll",
       "name": {
         "it": "Pecorino romano"
       },

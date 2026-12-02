@@ -2,8 +2,11 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, dishesByRegion, regionsMeta, iconFor, catVars, type DishEntry } from './data';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
 import { diagrams } from './explainers/menu';
+import { FAMILY_OF } from './explainers/families/members';
+import { SHAPE_OF } from './explainers/pasta-atlas/members';
 import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
+import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
 
 export type PanelState =
@@ -68,10 +71,18 @@ function list(items: DishEntry[]) {
 /** Skróty: interaktywne diagramy (explainers/menu.ts) i dania ze scenami 8-bit. Prawdziwe linki (można je
  *  skopiować i wysłać). Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
 export function shortcutsHtml() {
-  const scened = dishes.filter((d) => d.scene);
+  // jedno rozwijane menu na scenę: wizytówka na górze, potem pozostałe dania tej sceny
+  const menus = SCENE_IDS.map((id) => {
+    const all = dishes.filter((d) => d.scene === id);
+    const first = all.find((d) => d.id === SCENE_SHOWCASE[id]);
+    return { id, list: first ? [first, ...all.filter((d) => d !== first)] : all };
+  }).filter((m) => m.list.length);
   const xs = diagrams();
   return `${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
-    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<a class="ql ql-pixel" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}</a>`).join('')}` : ''}`;
+    ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
+      <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
+      <div class="ql-pop">${m.list.map((d) => `<a class="ql-item" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`).join('')}</div>
+    </details>`).join('')}` : ''}`;
 }
 
 const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
@@ -112,12 +123,16 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   } else {
     const d = dishes.find((x) => x.id === p.id)!;
     const xp = d.explainer ? EXPLAINER_META[d.explainer] : null;
+    const fam = FAMILY_OF[d.id] && d.explainer !== 'families' ? EXPLAINER_META.families : null;
+    const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
     html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
       ${pixelStageHtml(d)}
       <div class="dish-head">${stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
       ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
+      ${fam ? `<button class="how-btn how-family" data-explainer="families" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${fam.glyph}</span><span><strong>${esc(fam.label)}</strong><small>${esc(fam.sub)}</small></span></button>` : ''}
+      ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}
       ${tasteHtml(d)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
@@ -139,9 +154,21 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
 
 /** Linki #… obsługujemy bez przeładowania; z klawiszem (nowa karta) działają normalnie. */
 export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
-  root.querySelectorAll<HTMLAnchorElement>('a.ql').forEach((a) => (a.onclick = (e) => {
+  root.querySelectorAll<HTMLAnchorElement>('a.ql, a.ql-item').forEach((a) => (a.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
+    a.closest('details')?.removeAttribute('open');
     onRoute(a.getAttribute('href')!);
   }));
+  // otwarte jest najwyżej jedno menu scen
+  root.querySelectorAll<HTMLDetailsElement>('details.ql-menu').forEach((d) => d.addEventListener('toggle', () => {
+    if (d.open) root.querySelectorAll<HTMLDetailsElement>('details.ql-menu[open]').forEach((o) => o !== d && (o.open = false));
+  }));
+  if (!menusOutsideClick) {
+    menusOutsideClick = true;
+    document.addEventListener('click', (e) => {
+      document.querySelectorAll<HTMLDetailsElement>('details.ql-menu[open]').forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; });
+    });
+  }
 }
+let menusOutsideClick = false;

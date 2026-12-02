@@ -23,6 +23,7 @@
     },
     {
       "id": "prosciutto-san-daniele",
+      "scene": "slice",
       "name": {
         "it": "Prosciutto di San Daniele",
         "en": "San Daniele ham",
@@ -69,6 +70,7 @@
     },
     {
       "id": "montasio",
+      "scene": "roll",
       "name": {
         "it": "Montasio"
       },
@@ -91,6 +93,7 @@
     },
     {
       "id": "cjarsons",
+      "scene": "fold",
       "name": {
         "it": "Cjarsons"
       },
@@ -128,6 +131,7 @@
     },
     {
       "id": "prosciutto-di-sauris",
+      "scene": "slice",
       "name": {
         "it": "Prosciutto di Sauris",
         "en": "Sauris ham"

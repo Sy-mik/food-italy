@@ -166,6 +166,7 @@
     },
     {
       "id": "pecorino-toscano",
+      "scene": "roll",
       "name": {
         "it": "Pecorino toscano"
       },
@@ -184,6 +185,7 @@
     },
     {
       "id": "lardo-di-colonnata",
+      "scene": "slice",
       "name": {
         "it": "Lardo di Colonnata",
         "en": "Colonnata lard"

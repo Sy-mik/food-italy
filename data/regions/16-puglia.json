@@ -63,6 +63,7 @@
     },
     {
       "id": "pane-di-altamura",
+      "scene": "bake",
       "name": {
         "it": "Pane di Altamura",
         "en": "Altamura bread",
@@ -107,6 +108,7 @@
     },
     {
       "id": "focaccia-barese",
+      "scene": "bake",
       "name": {
         "it": "Focaccia barese"
       },
@@ -180,6 +182,7 @@
     },
     {
       "id": "panzerotti",
+      "scene": "fry",
       "name": {
         "it": "Panzerotti"
       },

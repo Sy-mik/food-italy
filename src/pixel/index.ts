@@ -1,7 +1,7 @@
 import './pixel.css';
 import { ICONS, iconFor } from '../data';
 import type { Dish } from '../schema';
-import { H, PIXEL_FONT, W } from './engine';
+import { H, PIXEL_FONT, W, backdropFor } from './engine';
 import { SCENES, reveal, type Act, type Scene, type SceneEnv } from './scenes';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -35,7 +35,7 @@ const fontReady = document.fonts
 let stopActive: (() => void) | null = null;
 
 /** Uruchamia scenę w karcie (po wstawieniu HTML z pixelStageHtml). Poprzednia scena jest zatrzymywana. */
-export function mountPixelStage(root: HTMLElement, d: Dish) {
+export function mountPixelStage(root: HTMLElement, d: Dish & { region?: string }) {
   stopActive?.();
   stopActive = null;
   const fig = root.querySelector<HTMLElement>('.pixel-stage');
@@ -44,7 +44,7 @@ export function mountPixelStage(root: HTMLElement, d: Dish) {
   if (!fig || !canvas || !ctx) return;
   ctx.imageSmoothingEnabled = false;
   const scene = sceneFor(d);
-  const env: SceneEnv = { icon: d.scene ? undefined : loadIcon(d) };
+  const env: SceneEnv = { icon: d.scene ? undefined : loadIcon(d), bg: backdropFor(d.region), dish: d.id };
   const still = reduceMotion();
   // start: początek intra; actStart: początek ostatniej akcji; n: ile akcji było; queued: kliknięcie czekające na koniec akcji
   let start = performance.now(), actStart = 0, n = 0, queued = false, last = '', raf = 0, stopped = false;

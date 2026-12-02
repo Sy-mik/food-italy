@@ -248,4 +248,45 @@ Pomysł z 2 grudnia 2026: po otwarciu karty dania nad nazwą gra krótka scena w
 
 **Stan (2 grudnia 2026):** wpięte w aplikację (decyzja Szymona: „Wpiąć w aplikację”). Kod w `src/pixel/` (`engine.ts`: rysowanie, postać, tła; `scenes.ts`: sceny; `index.ts`: wstawienie w kartę), pole `scene` w `src/schema.ts` (enum w `src/pixel/ids.ts`: roll, toss, pound, twirl, fry, stack). Scena stoi nad nagłówkiem karty w `src/panel.ts`. Własną scenę ma 6 dań: parmigiano-reggiano (roll), pizza-napoletana (toss), pesto-genovese (pound), cacio-e-pepe (twirl), arancine (fry), tiramisu (stack). Pozostałe dostają scenę REVEAL z własną ikoną dania pod kopułą. Dźwięku z prototypu w aplikacji nie ma.
 
-**Następny krok:** parametry sceny (tło i kolory zależne od regionu, np. „roll” dla Pecorino na Sardynii) i kolejne czynności: slice/hang, bake, stir, pour, pick.
+**Interakcja (2 grudnia 2026):** po intrze kliknięcie w scenę albo przycisk akcji (np. „▶ TOSS”) odgrywa krótką akcję na stanie końcowym, bez restartu. Część akcji się kumuluje: ser toczy się dalej, arancini piętrzą się na talerzu, przybywa kakao. Kliknięcie w trakcie intra przeskakuje do jego końca, w trakcie akcji czeka w kolejce (najwyżej jedno). „↻ REPLAY” gra całość od nowa. Każda scena ma w `scenes.ts` pole `act` (czasownik, opis, czas trwania).
+
+**Linki:** każde danie i objaśnienie ma adres do udostępnienia: `#dish/<id>`, `#explainer/<id>[/<dishId>]`. Pasek skrótów w nagłówku prowadzi do anatomii past rzymskich i do dań ze scenami 8-bit.
+
+### Kolejne sceny: lista (2 grudnia 2026)
+
+Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kolejność według liczby dań i wyróżnionych (★), które obejmie. Każda ma intro i akcję po kliknięciu.
+
+| # | Scena | Intro | Akcja po kliknięciu | Tło | Dania |
+|---|---|---|---|---|---|
+| 1 | **SLICE** | Wędliniarz kroi na krajalnicy z kołem, plasterki opadają na papier | kolejny plaster, stosik rośnie | sklep z wędlinami pod sufitem | ~16: speck★, San Daniele★, Norcia★, lucanica★, Parma, culatello, mortadella, bresaola, lardo… |
+| 2 | **FOLD** | Nonna zawija nadzienie w ciasto na stolnicy | kolejny pierożek w rzędzie | wiejska kuchnia | 8: tortellini★, agnolotti del plin★, culurgiones★, cappellacci, pansoti, casoncelli… |
+| 3 | **BAKE** | Piekarz wsuwa łopatą chleb do pieca i go wyjmuje | kolejny bochenek z pieca | piekarnia z ceglanym piecem | ~12: farinata★, piadina★, focaccia, pane di Altamura, carasau, grissini… |
+| 4 | **CATCH** | Rybak w łódce wyciąga sieć, ryby podskakują | kolejny rzut sieci, czasem „dziwny” połów (but, ośmiornica) | laguna, port | ~12: sarde in saor★, cacciucco, brodetto, vongole, baccalà, bottarga… |
+| 5 | **PICK** | Rolnik zbiera do kosza papryki, cebule, pomidory | kolejny owoc w koszu | pole z rzędami upraw | ~11: peperoni cruschi★, cipolla di Tropea★, San Marzano, radicchio, szafran… |
+| 6 | **STRETCH** | Serowar ciągnie masę serową w gorącej wodzie | mocniej, zawiązanie kulki, plusk | mleczarnia | 5: mozzarella★, burrata★, caciocavallo★… |
+| 7 | **STIR** | Mieszanie w garnku, szafran barwi risotto | chochla bulionu, kłąb pary | kuchnia | ~10: risotto alla milanese★, ribollita★, risi e bisi, zupy… |
+| 8 | **GRILL** | Mięso na węglach, płomienie | przewrócenie, buchają płomienie | podwórko z grillem | 5: bistecca★, arrosticini★, bombette, abbacchio… |
+| 9 | **SHAPE** | Nonna w Bari przeciąga nożem kawałki ciasta | kolejna orecchietta wylatuje na sito | zaułek w Bari | 4: orecchiette★, cavatelli★, malloreddus, strascinati |
+| 10 | **STRUM** | Arkusz ciasta na strunach *chitarry* daje spaghetti | „brzdęk” strun gra nutę 8-bit | kuchnia w Abruzji | spaghetti alla chitarra★, pici, tajarin, inne cięte ręcznie |
+| 11 | **DIG** | Pies węszy i wykopuje trufle | pies kopie znowu | las dębowy | 3: strangozzi al tartufo★, trufle z Alby i Molise |
+| 12 | **PIPE** | Cukiernik wyciska ricottę do rurek cannoli | kolejna rurka z wisienką | cukiernia | cannolo★, maritozzo, pasticciotto, cassata |
+| 13 | **RISE** | Ciasto rośnie w formie, panettone wisi do góry nogami | ciasto podskakuje, bąbel | cukiernia | panettone, pandoro, pandolce, zelten, parrozzo… |
+| 14 | **SPICE** | Ktoś je chleb z 'nduja, z ust bucha ogień | kolejny gryz, większy płomień | kalabryjski taras | 'nduja★, ventricina, soppressata |
+| 15 | **DRIP** (żart) | Jedna kropla octu balsamicznego z beczki | „12 YEARS LATER…”, kolejna kropla | strych z beczkami | aceto balsamico tradizionale |
+
+**Szybkie zyski:** istniejące sceny pasują do kolejnych dań: ROLL (fontina, montasio, asiago, pecorino, castelmagno, fiore sardo…), TWIRL (carbonara★, amatriciana★, vongole), STACK (lasagne, vincisgrassi★, parmigiana, pizzoccheri★), FRY (supplì, olive ascolane★, panzerotti, pizza fritta). Warunek: tło sceny brane z regionu dania, a nie przypięte do sceny (supplì pod Etną byłoby nie na miejscu), i kolory warstw zależne od dania (lasagne to nie tiramisù).
+
+**Kolejność prac (decyzja Szymona 2 grudnia: „róbmy wg tego”):**
+
+1. Tła zależne od regionu (Alpy, dolina Padu, Liguria, wzgórza środkowych Włoch, Rzym, południe z morzem, Wezuwiusz/Etna) dla scen plenerowych.
+2. Przypisanie istniejących scen kolejnym daniom (szybkie zyski powyżej), z wariantami kolorów.
+3. Sceny SLICE, FOLD i BAKE (razem ok. 36 dań, w tym 9 wyróżnionych).
+4. Potem CATCH, PICK, STRETCH i dalej według tabeli.
+
+**Stan (2 grudnia 2026, kroki 1–3 zrobione):**
+
+- **Tła regionalne** w `src/pixel/engine.ts`: doszły Alpy (też Abruzja), wzgórza środkowych Włoch (Toskania, Umbria, Marche, Molise) i południe z morzem (Apulia, Basilicata, Kalabria, Sardynia). Mapowanie kod regionu → tło w `backdropFor`. Sceny plenerowe (ROLL, POUND, TWIRL, FRY) biorą tło z regionu dania, sceny „pod dachem” mają własne wnętrza.
+- **Warianty dań** w `src/pixel/scenes.ts`: kolory kręgu sera (pecorino jasne, fontina i asiago ciemniejsza skórka), makaronu (carbonara, amatriciana, vongole), warstw (lasagne, parmigiana, pizzoccheri), wędliny, kształt pierożka i pieczywa.
+- **Nowe sceny:** SLICE (krajalnica, plastry na papierze), FOLD (nonna zawija pierożki, rząd na tacy), BAKE (łopata do pieca, pieczywo na półkach). Każda ma akcję po kliknięciu.
+- **Dane:** własną scenę ma 65 z 200 dań (wcześniej 6): roll 12, slice 16, bake 12, fold 8, stack 6, fry 5, twirl 4, toss 1, pound 1.
+- **Skróty „8-bit”** w nagłówku: jedno danie-wizytówka na scenę (`SCENE_SHOWCASE` w `src/pixel/ids.ts`).

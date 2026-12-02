@@ -1,5 +1,5 @@
 /** Identyfikatory dostępnych objaśnień. Danie wskazuje je polem "explainer". */
-export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta'] as const;
+export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes'] as const;
 export type ExplainerId = (typeof EXPLAINER_IDS)[number];
 export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.includes(v as ExplainerId);
 
@@ -7,4 +7,8 @@ export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.inc
 export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; glyph: string; loading: string }> = {
   'parmigiano-reggiano': { label: "How it's made", sub: 'Interactive 3D model, step by step', glyph: '▶', loading: 'Loading the 3D model…' },
   'roman-pasta': { label: "What's in it", sub: 'Interactive anatomy of the Roman pastas', glyph: '◎', loading: 'Loading the diagram…' },
+  // „Family” nie jest wpisywane w pole explainer dania: przycisk pokazuje się sam dla dań z families/members.ts.
+  families: { label: 'Family', sub: 'Its relatives on a timeline, and how sure we are', glyph: '⋔', loading: 'Loading the family…' },
+  // „Pasta shape” też nie jest w polu explainer: przycisk pokazuje się dla dań z pasta-atlas/members.ts.
+  'pasta-shapes': { label: 'Pasta shape', sub: 'Where the shape comes from, and why this sauce', glyph: '∿', loading: 'Loading the pasta atlas…' },
 };

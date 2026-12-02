@@ -163,3 +163,62 @@ export function bgEtna(ctx: Ctx, t: number) {
   R(ctx, 0, 44, W, 3, '#3b6ea5'); R(ctx, 0, 47, W, 17, '#2d5a8a');
   for (let x = 0; x < W; x += 10) for (let y = 49; y < 64; y += 8) R(ctx, x + ((y / 8) % 2) * 5, y, 3, 3, C.yellow);
 }
+export function bgAlps(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#bfe3f0'); R(ctx, 0, 0, W, 8, '#a9d8ea');
+  const cx = ((t * 2) % (W + 40)) - 20;
+  R(ctx, cx, 6, 12, 3, C.w); R(ctx, cx + 3, 4, 6, 2, C.w);
+  // szczyty ze śniegiem powyżej linii y = 17
+  const peaks = [[18, 8], [56, 4], [92, 11], [124, 7]];
+  for (let x = 0; x < W; x++) {
+    let top = 99;
+    for (const [px, py] of peaks) top = Math.min(top, py + Math.abs(x - px) * 0.95);
+    top = Math.round(top);
+    if (top < 40) { R(ctx, x, top, 1, 40 - top, x % 9 < 4 ? '#7d8fa3' : '#71839a'); if (top < 17) R(ctx, x, top, 1, 17 - top, '#f4f8fb'); }
+  }
+  for (let x = 0; x < W; x++) { const h = 34 + Math.round(Math.sin(x / 9) * 2 + Math.sin(x / 4)); R(ctx, x, h, 1, 44 - h, C.green2); }
+  for (const p of [8, 28, 104, 118]) { for (let i = 0; i < 9; i++) R(ctx, p - Math.floor(i / 2), 25 + i, 1 + Math.floor(i / 2) * 2, 1, '#2f5a1a'); R(ctx, p, 34, 1, 3, C.brown2); }
+  R(ctx, 0, 44, W, 20, C.green); R(ctx, 0, 49, W, 8, '#d9c79a');
+  for (let x = 2; x < W; x += 11) { P(ctx, x, 46, C.w); P(ctx, x + 5, 60, C.yellow); }
+}
+/** Wzgórza środkowych Włoch: cyprysy, winnice, miasteczko na wzgórzu. */
+export function bgHills(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#ffe7b0'); R(ctx, 0, 0, W, 10, '#ffd890');
+  const cx = ((t * 1.5) % (W + 40)) - 20;
+  R(ctx, cx, 7, 12, 2, '#fff3d6');
+  for (let x = 0; x < W; x++) { const h = 24 + Math.round(Math.sin(x / 16) * 4 + Math.sin(x / 7)); R(ctx, x, h, 1, 44 - h, '#a9b86a'); }
+  // miasteczko z wieżą na szczycie wzgórza
+  for (const [hx, hy, w] of [[84, 17, 6], [91, 15, 5], [97, 18, 7], [105, 19, 5]]) { R(ctx, hx, hy, w, 6, C.cream); R(ctx, hx, hy - 1, w, 1, C.brick); P(ctx, hx + 2, hy + 3, C.brown2); }
+  R(ctx, 95, 8, 3, 8, C.cream); R(ctx, 95, 7, 3, 1, C.brick);
+  for (let x = 0; x < W; x++) { const h = 33 + Math.round(Math.sin(x / 11 + 2) * 3); R(ctx, x, h, 1, 44 - h, '#8aa04a'); }
+  for (let y = 37; y < 44; y += 3) for (let x = (y % 2) * 3; x < W; x += 6) R(ctx, x, y, 3, 1, C.green2);
+  for (const p of [12, 20, 58, 118]) { R(ctx, p, 22, 3, 14, '#2f5a1a'); R(ctx, p + 1, 19, 1, 3, '#2f5a1a'); }
+  R(ctx, 0, 44, W, 20, '#d9b77a'); R(ctx, 0, 44, W, 2, '#c79a55');
+  for (let x = 3; x < W; x += 13) R(ctx, x, 55, 6, 1, '#c79a55');
+}
+/** Południe: morze, białe domy, trullo, drzewo oliwne, jasny bruk. */
+export function bgSouth(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#bfe6f5'); R(ctx, 0, 0, W, 9, '#a6dcf2');
+  disc(ctx, 88, 9, 5, C.yellow);
+  R(ctx, 0, 28, W, 16, '#2f8fb0');
+  for (let x = 0; x < W; x += 8) R(ctx, (x + Math.floor(t * 3)) % W, 31 + (x % 3) * 4, 4, 1, '#7cc3d8');
+  for (const [hx, hy, w, h] of [[0, 24, 12, 20], [10, 28, 10, 16], [19, 31, 8, 13]]) { R(ctx, hx, hy, w, h, C.w); R(ctx, hx, hy, w, 1, '#e3dccb'); R(ctx, hx + 3, hy + h - 6, 3, 6, C.blue); }
+  // trullo: stożkowy kamienny dach
+  R(ctx, 28, 34, 12, 10, C.w);
+  for (let i = 0; i < 9; i++) R(ctx, 28 + Math.floor(i * 0.6), 34 - i, 12 - Math.floor(i * 1.2), 1, i % 2 ? '#8a8a84' : '#9b9b94');
+  R(ctx, 33, 24, 2, 2, C.w); R(ctx, 32, 38, 3, 6, C.brown2);
+  R(ctx, 108, 30, 3, 14, C.brown2); R(ctx, 106, 34, 2, 1, C.brown2);
+  ellipse(ctx, 109, 26, 12, 6, '#7d9a5a');
+  for (const [ox, oy] of [[-8, -2], [-3, 1], [2, -3], [6, 0], [9, -2], [-6, 3]]) P(ctx, 109 + ox, 26 + oy, '#c4d1a8');
+  R(ctx, 0, 44, W, 20, '#efe4cc');
+  for (let y = 47; y < H; y += 5) { R(ctx, 0, y, W, 1, '#ddd0b1'); for (let x = (y % 2) * 5; x < W; x += 10) R(ctx, x, y - 4, 1, 4, '#ddd0b1'); }
+}
+
+/** Tło sceny plenerowej. */
+export type Backdrop = (ctx: Ctx, t: number) => void;
+/** Tło według kodu ISTAT regionu dania. */
+const REGION_BACKDROP: Record<string, Backdrop> = {
+  '01': bgPoValley, '02': bgAlps, '03': bgPoValley, '04': bgAlps, '05': bgPoValley, '06': bgPoValley, '07': bgLiguria,
+  '08': bgPoValley, '09': bgHills, '10': bgHills, '11': bgHills, '12': (ctx) => bgRome(ctx), '13': bgAlps, '14': bgHills,
+  '15': bgEtna, '16': bgSouth, '17': bgSouth, '18': bgSouth, '19': bgEtna, '20': bgSouth,
+};
+export const backdropFor = (region: string | undefined): Backdrop | undefined => (region ? REGION_BACKDROP[region] : undefined);

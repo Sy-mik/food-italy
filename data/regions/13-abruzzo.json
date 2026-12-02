@@ -87,6 +87,7 @@
     },
     {
       "id": "timballo-teramano",
+      "scene": "stack",
       "name": {
         "it": "Timballo teramano",
         "en": "Teramo crêpe timbale"
@@ -148,6 +149,7 @@
     },
     {
       "id": "mortadella-di-campotosto",
+      "scene": "slice",
       "name": {
         "it": "Mortadella di Campotosto"
       },

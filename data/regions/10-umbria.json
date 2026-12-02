@@ -54,6 +54,7 @@
     },
     {
       "id": "prosciutto-di-norcia",
+      "scene": "slice",
       "name": {
         "it": "Prosciutto di Norcia",
         "en": "Norcia ham",
@@ -81,6 +82,7 @@
     },
     {
       "id": "torta-al-testo",
+      "scene": "bake",
       "name": {
         "it": "Torta al testo",
         "en": "Umbrian griddle bread"

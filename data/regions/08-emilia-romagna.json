@@ -46,6 +46,7 @@
     },
     {
       "id": "prosciutto-di-parma",
+      "scene": "slice",
       "name": {
         "it": "Prosciutto di Parma",
         "en": "Parma ham",
@@ -70,6 +71,7 @@
     },
     {
       "id": "tortellini",
+      "scene": "fold",
       "name": {
         "it": "Tortellini"
       },
@@ -144,6 +146,7 @@
     },
     {
       "id": "piadina-romagnola",
+      "scene": "bake",
       "name": {
         "it": "Piadina romagnola"
       },
@@ -168,6 +171,7 @@
     },
     {
       "id": "mortadella-bologna",
+      "scene": "slice",
       "name": {
         "it": "Mortadella Bologna"
       },
@@ -190,6 +194,7 @@
     },
     {
       "id": "lasagne-alla-bolognese",
+      "scene": "stack",
       "name": {
         "it": "Lasagne alla bolognese"
       },
@@ -208,6 +213,7 @@
     },
     {
       "id": "culatello-di-zibello",
+      "scene": "slice",
       "name": {
         "it": "Culatello di Zibello"
       },
@@ -234,6 +240,7 @@
     },
     {
       "id": "cappellacci-di-zucca",
+      "scene": "fold",
       "name": {
         "it": "Cappellacci di zucca ferraresi",
         "en": "Ferrara pumpkin cappellacci"

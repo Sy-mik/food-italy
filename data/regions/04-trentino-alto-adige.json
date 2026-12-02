@@ -26,6 +26,7 @@
     },
     {
       "id": "speck-alto-adige",
+      "scene": "slice",
       "name": {
         "it": "Speck Alto Adige"
       },
@@ -67,6 +68,7 @@
     },
     {
       "id": "schuttelbrot",
+      "scene": "bake",
       "name": {
         "it": "Schüttelbrot",
         "en": "South Tyrolean crisp rye bread"
@@ -121,6 +123,7 @@
     },
     {
       "id": "puzzone-di-moena",
+      "scene": "roll",
       "name": {
         "it": "Puzzone di Moena"
       },
@@ -180,6 +183,7 @@
     },
     {
       "id": "carne-salada",
+      "scene": "slice",
       "name": {
         "it": "Carne salada",
         "en": "Salt-cured beef"

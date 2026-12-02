@@ -105,6 +105,7 @@
     },
     {
       "id": "spaghetti-alle-vongole",
+      "scene": "twirl",
       "name": {
         "it": "Spaghetti alle vongole",
         "en": "Spaghetti with clams"
@@ -124,6 +125,7 @@
     },
     {
       "id": "parmigiana-di-melanzane",
+      "scene": "stack",
       "name": {
         "it": "Parmigiana di melanzane",
         "en": "Aubergine parmigiana"
@@ -176,6 +178,7 @@
     },
     {
       "id": "pizza-fritta",
+      "scene": "fry",
       "name": {
         "it": "Pizza fritta",
         "en": "Fried pizza"
