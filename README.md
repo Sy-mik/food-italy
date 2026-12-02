@@ -17,6 +17,9 @@ npm run geo      # ponowne wygenerowanie granic (pobiera dane ISTAT)
 ```
 data/regions/NN-nazwa.json   ← baza wiedzy: jeden plik na region (NN = kod ISTAT)
 src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
+src/icon-palette.ts          ← paleta i limity ikon (npm run check:icons)
+src/tokens.css               ← tokeny stylu (docs/STYL.md)
+dev/icons.html               ← arkusz kontaktowy ikon (tylko w trybie dev)
 src/schema.ts                ← schemat danych (zod)
 src/categories.ts            ← kategorie dań
 src/main.ts                  ← mapa, zoom, układ ikon
@@ -62,7 +65,7 @@ scripts/                     ← generowanie granic i walidacja danych
 
 ### Nowa ikona
 
-Dodaj plik `src/icons/<nazwa>.svg` z `viewBox="0 0 64 64"`, w stylu pozostałych ikon (kontur `#3b2a1e`, grubość 2.5). Ikona zostanie wczytana automatycznie i możesz jej użyć w polu `icon`.
+Dodaj plik `src/icons/<nazwa>.svg` z `viewBox="0 0 64 64"`, w stylu pozostałych ikon: kontur `#2a1c12` o grubości 2.5 i kolory tylko z palety w `src/icon-palette.ts` (zasady w `docs/STYL.md`). Ikona zostanie wczytana automatycznie i możesz jej użyć w polu `icon`. Sprawdź ją poleceniem `npm run check:icons` i obejrzyj na arkuszu kontaktowym: `npm run dev`, potem http://localhost:5173/dev/icons.html.
 
 ## Objaśnienia „How it's made”
 

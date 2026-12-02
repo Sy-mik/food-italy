@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check && tsc && vite build",
+    "build": "npm run check && npm run check:icons && tsc && vite build",
     "preview": "vite preview",
     "geo": "node scripts/build-geo.mjs",
-    "check": "tsx scripts/check-data.ts"
+    "check": "tsx scripts/check-data.ts",
+    "check:icons": "tsx scripts/check-icons.ts"
   },
   "keywords": [],
   "author": "",

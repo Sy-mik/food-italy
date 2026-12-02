@@ -61,7 +61,7 @@ Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papi
 ## Znaczniki i ikony
 
 - **Znacznik = pieczątka.** Krążek w kolorze kategorii, w środku jasny krążek `--paper-light`, kontur atramentem 1,6 px i płaski cień-elipsa pod spodem. Rozmiar 26 px na widoku kraju i 34 px po przybliżeniu. Wybrany znacznik ×1,35.
-- **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z palety ikon (do ustalenia przy arkuszu kontaktowym; dziś ikony mają około 40 odcieni). Ikona zajmuje 62% średnicy znacznika.
+- **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z 12-kolorowej palety ikon w `src/icon-palette.ts` (talerze i miski w kolorze `plate`, ciemniejszym niż środek znacznika, żeby nie znikały). Waga do 2 kB. Pilnuje tego `npm run check:icons`, a wszystkie ikony obok siebie pokazuje arkusz kontaktowy `dev/icons.html`. Ikona zajmuje 62% średnicy znacznika.
 - **Chipy filtrów:** włączony ma pełne tło w kolorze kategorii i tekst `--cat-*-on`. Wyłączony jest przezroczysty, ma przekreślony tekst i krycie 55%.
 
 ## Furtka na styl 4X

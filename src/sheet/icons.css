@@ -1,0 +1,35 @@
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--size-ui)/1.5 var(--font-ui); }
+.sheet { max-width: 1240px; margin: 0 auto; padding: 32px max(3vw, 16px) 64px; }
+h1 { font: 700 40px/1.05 var(--font-display); margin: 0 0 6px; }
+h2 { font: 700 var(--size-heading) var(--font-display); margin: 36px 0 12px; }
+#summary, .note { color: var(--ink-muted); margin: 0; }
+.note { margin-bottom: 12px; }
+
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pal { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+.pal span { grid-row: span 2; width: 32px; height: 32px; border: var(--line); border-radius: var(--radius); }
+.pal code { font-size: 12px; color: var(--ink-muted); }
+
+.strip {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 18px; border: var(--line-strong); border-radius: var(--radius);
+  background: var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='12'%3E%3Cpath d='M0 8q6.5-6 13 0t13 0' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.card { background: var(--paper-light); border: var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-press); padding: 14px; }
+.card.bad { border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+.big { display: grid; place-items: center; height: 128px; background: var(--land-1); border-radius: var(--radius); }
+.big svg { width: 112px; height: 112px; }
+.sizes { display: flex; align-items: end; gap: 10px; padding: 10px 0 4px; }
+.card h3 { font: 700 18px var(--font-display); margin: 6px 0 0; }
+.meta { margin: 2px 0 6px; color: var(--ink-muted); font-size: 13px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; }
+.sw { width: 16px; height: 16px; border: 1px solid var(--ink); border-radius: 3px; }
+.sw.off { outline: 2px solid var(--accent); outline-offset: 1px; }
+.issues { color: var(--accent); font-weight: 600; font-size: 13px; margin: 8px 0 0; }
+
+details { border-top: 1px solid #2a1c1233; padding: 6px 0; }
+summary { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+summary span { color: var(--ink-muted); }
+details ul { columns: 3 220px; margin: 4px 0 8px; padding-left: 20px; }
+details i { font-style: normal; font-size: 12px; color: var(--accent); }
