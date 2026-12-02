@@ -80,6 +80,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .marker:focus-visible .ring { stroke-width: 3px; }
 .marker.selected .marker-inner { transform: scale(var(--marker-selected-scale)); }
 .marker.selected .stamp-inner { fill: #fff; }
+.marker.selected { isolation: isolate; }
+/* podpis dania pod ikoną (przy większym zoomie, tylko gdy jest miejsce) */
+.marker .dish-label {
+  font: 600 11px var(--font-ui); fill: var(--ink); pointer-events: none;
+  paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round;
+}
+/* plakietka: liczba dań regionu albo „+N” ukrytych dań obok */
+.marker .badge rect { fill: var(--ink); stroke: var(--paper-light); stroke-width: 1.5px; }
+.marker .badge text { font: 700 10px var(--font-ui); text-anchor: middle; fill: var(--paper-light); pointer-events: none; }
+.marker .badge { cursor: zoom-in; }
+.marker.region-stamp .badge { cursor: pointer; }
 
 .controls { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 6px; }
 .controls button {

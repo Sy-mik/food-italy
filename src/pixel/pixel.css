@@ -3,10 +3,12 @@
 /* Scena 8-bit na górze karty dania (src/pixel) */
 .pixel-stage { position: relative; margin: 10px 0 4px; border: 2px solid var(--ink); border-radius: var(--radius, 4px); overflow: hidden; background: #1b1410; box-shadow: 3px 3px 0 var(--ink); }
 .pixel-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
-.pixel-replay {
-  position: absolute; right: 6px; bottom: 6px; font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #fff8e6;
+.pixel-buttons { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 6px; }
+.pixel-act, .pixel-replay {
+  font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #fff8e6;
   background: #2a1c12cc; border: 2px solid #fff8e6; border-radius: 0; padding: 5px 6px; cursor: pointer; opacity: 0; transition: opacity 0.15s;
 }
-.pixel-stage:hover .pixel-replay, .pixel-replay:focus-visible { opacity: 1; }
-.pixel-replay:hover { background: var(--accent); }
+.pixel-act { opacity: 0.9; }
+.pixel-stage:hover :is(.pixel-act, .pixel-replay), :is(.pixel-act, .pixel-replay):focus-visible { opacity: 1; }
+.pixel-act:hover, .pixel-replay:hover { background: var(--accent); }
 @media (hover: none) { .pixel-replay { opacity: 0.85; } }

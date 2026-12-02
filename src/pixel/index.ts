@@ -2,16 +2,20 @@ import './pixel.css';
 import { ICONS, iconFor } from '../data';
 import type { Dish } from '../schema';
 import { H, PIXEL_FONT, W } from './engine';
-import { SCENES, reveal, type Scene, type SceneEnv } from './scenes';
+import { SCENES, reveal, type Act, type Scene, type SceneEnv } from './scenes';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const sceneFor = (d: Dish): Scene => (d.scene ? SCENES[d.scene] : reveal);
 
 /** Znacznik sceny do wstawienia w kartę dania. Każde danie ma scenę: własną (pole "scene") albo zapasową REVEAL. */
 export function pixelStageHtml(d: Dish): string {
+  const sc = sceneFor(d);
   return `<figure class="pixel-stage" data-pixel-dish="${esc(d.id)}">
-    <canvas width="${W}" height="${H}" role="img" aria-label="${esc(sceneFor(d).alt)}"></canvas>
-    <button type="button" class="pixel-replay" aria-label="Replay animation">↻ REPLAY</button>
+    <canvas width="${W}" height="${H}" role="img" aria-label="${esc(sc.alt)}. Click to play: ${esc(sc.act.hint.toLowerCase())}." title="${esc(sc.act.hint)}"></canvas>
+    <div class="pixel-buttons">
+      <button type="button" class="pixel-act" aria-label="${esc(sc.act.hint)}">▶ ${esc(sc.act.verb)}</button>
+      <button type="button" class="pixel-replay" aria-label="Replay animation from the start">↻ REPLAY</button>
+    </div>
   </figure>`;
 }
 
@@ -42,24 +46,42 @@ export function mountPixelStage(root: HTMLElement, d: Dish) {
   const scene = sceneFor(d);
   const env: SceneEnv = { icon: d.scene ? undefined : loadIcon(d) };
   const still = reduceMotion();
-  let start = performance.now(), last = -1, raf = 0, stopped = false;
+  // start: początek intra; actStart: początek ostatniej akcji; n: ile akcji było; queued: kliknięcie czekające na koniec akcji
+  let start = performance.now(), actStart = 0, n = 0, queued = false, last = '', raf = 0, stopped = false;
+  const q = (sec: number) => Math.floor(sec * 12) / 12;
 
   const frame = (now: number) => {
     if (stopped || !canvas.isConnected) return;
-    const tq = still ? scene.dur + 0.5 : Math.floor(((now - start) / 1000) * 12) / 12;
-    if (tq !== last) {
-      last = tq;
+    const t = still ? scene.dur + 0.5 : q((now - start) / 1000);
+    let act: Act | null = null;
+    if (n > 0) {
+      let a = still ? scene.act.dur : (now - actStart) / 1000;
+      if (queued && a >= scene.act.dur) { queued = false; n++; actStart = now; a = 0; }
+      act = { a: q(a), n };
+    }
+    const key = `${t}|${act?.a}|${n}`;
+    if (key !== last) {
+      last = key;
       ctx.clearRect(0, 0, W, H);
-      scene.draw(ctx, tq, tq > scene.dur, env);
+      scene.draw(ctx, t, t > scene.dur, env, act);
     }
     if (!still) raf = requestAnimationFrame(frame);
   };
-  const restart = () => { start = performance.now(); last = -1; if (still) frame(start); };
-  canvas.addEventListener('click', restart);
+  const redraw = () => { last = ''; if (still) frame(performance.now()); };
+  const restart = () => { start = performance.now(); n = 0; queued = false; redraw(); };
+  /** Akcja nie restartuje sceny: intro przeskakuje do końca, a w trakcie akcji następne kliknięcie czeka w kolejce. */
+  const doAction = () => {
+    const now = performance.now();
+    if ((now - start) / 1000 < scene.dur) start = now - scene.dur * 1000;
+    if (n > 0 && !still && (now - actStart) / 1000 < scene.act.dur) { queued = true; return; }
+    n++; actStart = now; redraw();
+  };
+  canvas.addEventListener('click', doAction);
+  fig.querySelector('.pixel-act')?.addEventListener('click', doAction);
   fig.querySelector('.pixel-replay')?.addEventListener('click', restart);
   stopActive = () => { stopped = true; cancelAnimationFrame(raf); };
   // Rysujemy od razu (zanim font się wczyta), a scenę zaczynamy od zera, gdy font jest gotowy.
   frame(start);
-  void fontReady.then(() => { if (!stopped) { start = performance.now(); last = -1; if (still) frame(start); } });
-  if (env.icon instanceof HTMLImageElement) env.icon.onload = () => { last = -1; if (still) frame(performance.now()); };
+  void fontReady.then(() => { if (!stopped && n === 0) { start = performance.now(); redraw(); } });
+  if (env.icon instanceof HTMLImageElement) env.icon.onload = redraw;
 }
