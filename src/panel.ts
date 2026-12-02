@@ -10,7 +10,7 @@ import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
-import { illustrationFor } from './illustrations';
+import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 
 export type PanelState =
@@ -34,8 +34,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const catShort = (c: Category) => CATEGORIES[c].split(' (')[0];
 
 /** Pieczątka dania jak na mapie: krążek w kolorze kategorii, jasny środek, ikona. */
-const stamp = (d: DishEntry, size = 40) =>
-  `<span class="dish-icon" style="${catVars(d.category)};width:${size}px;height:${size}px"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-${iconFor(d)}"/></svg></span></span>`;
+const stamp = (d: DishEntry, size = 40, cls = '') => dishStamp(d, size, cls);
 /** Druga nazwa pod włoską: angielska, a gdy jej brak, polska. */
 const alt = (d: DishEntry) => d.name.en ?? d.name.pl;
 const tags = (d: DishEntry) => (d.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
@@ -170,16 +169,14 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
     const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
     const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
-    // ilustracja otwiera kartę jak strona z przepisem; scena 8-bit idzie wtedy pod opis
-    const illo = illustrationFor(d.id);
-    const illoHtml = illo ? `<figure class="dish-illustration"><img src="${illo}" alt="Illustration of ${esc(d.name.it)}" width="768" height="768"></figure>` : '';
+    // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
+    const plate = hasIllustration(d);
     html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
-      ${illo ? illoHtml : pixelStageHtml(d)}
-      <div class="dish-head">${stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
+      ${pixelStageHtml(d)}
+      <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       ${markRowHtml(d)}
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
-      ${illo ? pixelStageHtml(d) : ''}
       ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
       ${fam ? `<button class="how-btn how-family" data-explainer="families" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${fam.glyph}</span><span><strong>${esc(fam.label)}</strong><small>${esc(fam.sub)}</small></span></button>` : ''}
       ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}

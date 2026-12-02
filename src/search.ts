@@ -3,6 +3,7 @@
 import { CATEGORIES } from './categories';
 import { dishes, regionsMeta, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
+import { dishStamp } from './stamp';
 
 const MAX_RESULTS = 8;
 
@@ -110,7 +111,7 @@ export function initSearch(root: HTMLElement, h: SearchHandlers) {
     list.innerHTML = results.length
       ? results.map((r, i) => r.kind === 'dish'
         ? `<li role="option" id="sr-${i}" aria-selected="false" data-i="${i}">
-            <span class="dish-icon" style="${catVars(r.dish.category)}"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-${iconFor(r.dish)}"/></svg></span></span>
+            ${dishStamp(r.dish)}
             <span class="sr-text"><strong>${highlight(r.dish.name.it, q)}</strong>
             <small>${esc(CATEGORIES[r.dish.category].split(' (')[0])} · ${esc(r.dish.place ?? regionName(r.dish.region))}</small></span></li>`
         : `<li role="option" id="sr-${i}" aria-selected="false" data-i="${i}" class="sr-region">
