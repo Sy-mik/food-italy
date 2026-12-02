@@ -143,7 +143,7 @@ Nie każde danie potrzebuje własnego znacznika. Wystarczą znaczniki kategorii 
 - Strona regionu: pieczątka wjazdowa (tło regionu ze sceny 8-bit przepuszczone przez dithering, jednokolorowy tusz, data pierwszego dania, stolica), 10 miejsc na pieczątki dań w kolorze kategorii, złota pieczęć „10” za komplet. Kliknięcie dania pozwala oznaczyć je wprost z paszportu, a pieczątka „uderza” w stronę.
 - 12 odznak (`src/passport/rules.ts`): Primo timbro, Dieci assaggi, Da nord a sud, Isolano, Via dei formaggi (5 serów DOP), Pastaio, Dolce vita, Cibo di strada, Regione completa, Cinquanta, Grand Tour, Tutto!. Rangi: Turista → Assaggiatore → Buongustaio → Intenditore → Maestro → Leggenda.
 - Po oznaczeniu dania na mapie pojawia się powiadomienie „NEW STAMP” albo „BADGE” z linkiem do paszportu.
-- Następny krok do rozważenia: szlaki (gotowe trasy do odhaczania, np. Via Emilia w weekend, street food Palermo) jako dodatkowe strony paszportu.
+- Szlaki (zrobione 2 grudnia 2026, `src/passport/trails.ts`): 9 gotowych tras jako strony paszportu za odznakami: Via Emilia (weekend), Palermo di strada, Roma in quattro primi, Una giornata a Napoli, Bacari di Venezia, Colline toscane e umbre, Da Bari al Salento, La via dei prosciutti, Formaggi delle Alpi. Każda ma przystanki (miasto, współrzędne, dania z Kanonu 200), mapkę trasy w pikselach i złotą pieczęć „OK” za komplet; po ukończeniu trasy pojawia się powiadomienie „TRAIL DONE”. Adres strony: `#explainer/passport/trail-<id>`.
 - Panel startowy: postęp ogólny z paskiem, rozwijana lista „Want to try”, przy regionach liczba spróbowanych („3/10”). Panel regionu: pasek postępu.
 - Listy dań i pinezki na mapie: znaczek ✓ (zielony) albo ☆ (żółty).
 - Dalej: odznaki, eksport/import postępu i obrazek do udostępnienia.

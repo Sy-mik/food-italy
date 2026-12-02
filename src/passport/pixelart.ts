@@ -153,7 +153,7 @@ export async function dishStamp(d: DishEntry): Promise<HTMLCanvasElement> {
 }
 
 /** Złota pieczęć „10/10” za komplet dań regionu, 44×52 px. */
-export function goldSeal(): HTMLCanvasElement {
+export function goldSeal(text = '10'): HTMLCanvasElement {
   const out = canvas(44, 52), g = ctx2d(out);
   const R = (x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   // wstążki
@@ -170,7 +170,8 @@ export function goldSeal(): HTMLCanvasElement {
     R(x, y, 1, 1, c);
   }
   g.font = PIXEL_FONT; g.textBaseline = 'top'; g.fillStyle = C.gold2;
-  g.fillText('10', 15, 14); g.fillStyle = C.brown2; g.fillText('10', 14, 13);
+  const tx = Math.round(22 - g.measureText(text).width / 2);
+  g.fillText(text, tx + 1, 14); g.fillStyle = C.brown2; g.fillText(text, tx, 13);
   for (const [x, y] of [[10, 8], [31, 9], [9, 30], [33, 28]]) R(x, y, 1, 1, '#fff8e6');
   return out;
 }

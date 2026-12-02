@@ -105,7 +105,7 @@
 .pp-fields dt { font: 6px/1.4 var(--pixel); color: var(--pp-muted); text-transform: uppercase; margin-top: 4px; }
 .pp-fields dd { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 1rem; line-height: 1.2; }
 .pp-fields dd small { font: 0.74rem var(--font-ui, sans-serif); color: var(--pp-muted); }
-.pp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pp-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pp-stats li { border: 1.5px solid var(--pp-ink); background: #fffaf0aa; padding: 5px 6px; display: flex; flex-direction: column; gap: 3px; }
 .pp-stats b { font: 14px/1 var(--pixel); color: var(--pp-red); }
 .pp-stats span { font-size: 0.66rem; line-height: 1.2; color: var(--pp-muted); }
@@ -216,3 +216,31 @@
   .pp-cover, .slam, .pp-page { transition: none !important; animation: none !important; }
   .pp-cover-open { animation: none; }
 }
+
+/* ---------- szlaki ---------- */
+.pp-trails-lede { margin-top: -4px; }
+.pp-trails { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pp-trail-row { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+  border: 1.5px solid #c9b48c; background: #fffaf080; padding: 5px 8px 6px; }
+.pp-trail-row:hover { border-color: var(--pp-ink); background: #fffaf0; box-shadow: 2px 2px 0 var(--pp-ink); }
+.pp-trail-row.done { border-color: #c98d2b; background: #f6e3b0; }
+.pp-trail-time { font: 6px/1 var(--pixel); color: var(--pp-red); }
+.pp-trail-name b { display: block; font: 700 0.92rem/1.1 var(--font-display, Georgia, serif); }
+.pp-trail-name small { display: block; font-size: 0.66rem; line-height: 1.2; color: var(--pp-muted); }
+.pp-trail-count { font: 6px var(--pixel); color: var(--pp-ink); margin-top: auto; }
+.pp-trail-row .pp-pips { flex-wrap: wrap; }
+.pp-trail-row .pp-pips i { width: 7px; height: 7px; }
+.pp-trail-map { position: relative; border: 2px solid var(--pp-ink); box-shadow: 3px 3px 0 #2a1c1240; }
+.pp-trail-map canvas { display: block; width: 100%; aspect-ratio: 118 / 52; image-rendering: pixelated; }
+.pp-trail-label { position: absolute; transform: translate(-50%, -165%); white-space: nowrap; font: 7px/1 var(--pixel);
+  background: #fffaf0; border: 1.5px solid var(--pp-ink); padding: 3px 3px 2px; }
+.pp-trail-label.below { transform: translate(-50%, 65%); }
+.pp-trail-seal { right: 6px; top: 6px; bottom: auto; }
+.pp-trail-seal canvas { width: 44px; height: 52px; }
+.pp-trail-stops { margin: -2px 0 0; display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; font-size: 0.74rem; }
+.pp-trail-stops b { font: 6px var(--pixel); color: var(--pp-red); }
+.pp-trail-stops i { font-style: normal; color: var(--pp-muted); }
+.pp-trail-blurb { margin: 0; font-size: 0.76rem; line-height: 1.35; }
+.pp-trail-dishes .pp-slot-mark { width: 48px; height: 48px; }
+.pp-trail-dishes .pp-slot-mark canvas { width: 48px; height: 48px; }
+.pp-trail-dishes { gap: 2px 4px; margin-top: 0; }

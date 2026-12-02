@@ -12,6 +12,7 @@ import { markOf, onProgressChange, toggleMark, triedAt, type Mark } from '../pro
 import { BADGES, MACRO, RANKS, canon, completeRegions, rankFor, regionCodes, stampedRegions, triedCount, triedIn, unlocked } from './rules';
 import { avatar, badgeSprite, dishStamp, goldSeal, inkFor, regionStamp, stampDate, tiltFor } from './pixelart';
 import { PIXEL_FONT } from '../pixel/engine';
+import { TRAILS, doneTrails, trailDishes, trailDone, trailTried, type Trail } from './trails';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,7 +22,7 @@ const TAB: Record<string, string> = {
 };
 const MACRO_EN = { north: 'North', centre: 'Centre', south: 'South', islands: 'Islands' } as const;
 
-type Page = { kind: 'holder' } | { kind: 'badges' } | { kind: 'region'; code: string };
+type Page = { kind: 'holder' } | { kind: 'badges' } | { kind: 'trails' } | { kind: 'trail'; id: string } | { kind: 'region'; code: string };
 
 const LAYOUT = `<div class="pp">
   <header class="pp-top">
@@ -52,12 +53,14 @@ const LAYOUT = `<div class="pp">
 
 /* ---------- mapa 8-bit na stronie posiadacza: siatka komórek, każda należy do jednego regionu ---------- */
 const MW = 84, MH = 96;
-interface Grid { cells: (string | null)[]; ready: boolean }
+type RegionFC = FeatureCollection<Polygon | MultiPolygon, { reg_istat_code: string }>;
+interface Grid { cells: (string | null)[]; ready: boolean; fc?: RegionFC }
 const grid: Grid = { cells: [], ready: false };
 let gridPromise: Promise<void> | null = null;
 function loadGrid() {
   gridPromise ??= fetch(`${import.meta.env.BASE_URL}data/regions.topo.json`).then((r) => r.json()).then((topo) => {
-    const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<Polygon | MultiPolygon, { reg_istat_code: string }>;
+    const fc = feature(topo, topo.objects.regions) as unknown as RegionFC;
+    grid.fc = fc;
     const proj = geoConicConformal().parallels([38, 46]).rotate([-12.5, 0]).fitExtent([[1, 1], [MW - 1, MH - 1]], fc);
     const c = document.createElement('canvas');
     c.width = MW; c.height = MH;
@@ -140,6 +143,7 @@ function holderHtml() {
       <li><b>${n}</b><span>of ${total}<br>dishes tried</span></li>
       <li><b>${stamps}</b><span>of ${regions}<br>stamps</span></li>
       <li><b>${badges}</b><span>of ${BADGES.length}<br>badges</span></li>
+      <li><b>${doneTrails().length}</b><span>of ${TRAILS.length}<br>trails</span></li>
       <li><b>${wants}</b><span>on your<br>list</span></li>
     </ul>
     <figure class="pp-map">
@@ -168,6 +172,130 @@ function badgesHtml(sel: string) {
     </div>`;
 }
 
+/** Miejsce na pieczątkę dania (strony regionów i szlaków). `note`: podpis, gdy danie nie ma jeszcze daty. */
+function slotHtml(d: DishEntry, i: number, seed: number, focus?: string, mark: string = String(i + 1), note?: string) {
+  const m = markOf(d.id);
+  const date = m === 'tried' ? stampDate(triedAt(d.id)) : null;
+  const sub = date ? date.slice(0, 6) : note;
+  return `<li><button type="button" class="pp-slot ${m ?? 'none'}${d.id === focus ? ' focus' : ''}" data-dish="${esc(d.id)}" aria-label="${esc(d.name.it)}: ${m === 'tried' ? 'tried' : m === 'want' ? 'on your list' : 'not tried yet'}">
+    <span class="pp-slot-mark" style="--tilt:${tiltFor(i * 7 + seed, 12)}deg">${m === 'want' ? '☆' : m === 'tried' ? '' : `<i>${esc(mark)}</i>`}</span>
+    <span class="pp-slot-name">${esc(d.name.it)}</span>${sub ? `<span class="pp-slot-date">${esc(sub)}</span>` : ''}</button></li>`;
+}
+
+/* ---------- szlaki ---------- */
+function trailsHtml() {
+  return `${head('Itinerari', 'Trails')}
+    <h2 class="pp-h2">Trails <small>${doneTrails().length} of ${TRAILS.length} completed</small></h2>
+    <p class="pp-small pp-trails-lede">Ready-made routes to tick off. Each one is a few days of eating, town by town.</p>
+    <ul class="pp-trails">${TRAILS.map((t) => {
+      const all = trailDishes(t), n = trailTried(t);
+      return `<li><button type="button" class="pp-trail-row${trailDone(t) ? ' done' : ''}" data-trail="${t.id}">
+        <span class="pp-trail-time">${esc(t.time)}</span>
+        <span class="pp-trail-name"><b>${esc(t.it)}</b><small>${esc(t.en)}</small></span>
+        <span class="pp-trail-count">${trailDone(t) ? 'DONE' : `${n}/${all.length}`}</span>
+        <span class="pp-pips" aria-hidden="true">${all.map((d) => `<i class="${markOf(d.id) ?? ''}"></i>`).join('')}</span>
+      </button></li>`;
+    }).join('')}</ul>`;
+}
+
+function trailHtml(t: Trail, focus?: string) {
+  const all = trailDishes(t), n = trailTried(t);
+  const k = TRAILS.indexOf(t);
+  let i = 0;
+  const slots = t.stops.flatMap((s, si) => s.dishes.map((id) => slotHtml(dishes.find((d) => d.id === id)!, i++, k * 13 + 5, focus, String(si + 1), s.town.toUpperCase().slice(0, 10))));
+  return `${head('Itinerari · Trails', `${String(k + 1).padStart(2, '0')} / ${TRAILS.length}`)}
+    <h2 class="pp-h2">${esc(t.it)} <small>${esc(t.en)} · ${esc(t.time.toLowerCase())}</small></h2>
+    <div class="pp-trail-map" data-trail-map="${t.id}"><canvas width="${TW}" height="${TH}" role="img" aria-label="Route: ${esc(t.stops.map((s) => s.town).join(', '))}"></canvas>
+      ${trailDone(t) ? `<span class="pp-seal pp-trail-seal" data-seal="OK" title="Trail completed"></span>` : ''}</div>
+    <p class="pp-trail-stops">${t.stops.map((st, si) => `<span><b>${si + 1}</b> ${esc(st.town)}</span>`).join('<i aria-hidden="true">→</i>')}</p>
+    <p class="pp-small pp-trail-blurb">${esc(t.blurb)}</p>
+    <ol class="pp-dishes pp-trail-dishes">${slots.join('')}</ol>
+    <div class="pp-pg-foot">
+      <span class="pp-pips" aria-hidden="true">${all.map((d) => `<i class="${markOf(d.id) ?? ''}"></i>`).join('')}</span>
+      <span><b>${n}</b> of ${all.length} tried${trailDone(t) ? ' · trail completed' : ''}</span>
+    </div>`;
+}
+
+/* mapka trasy: wycinek Włoch wokół przystanków, w pikselach, z przerywaną linią trasy */
+const TW = 118, TH = 52;
+function drawTrail(cv: HTMLCanvasElement, t: Trail) {
+  const fc = grid.fc;
+  if (!fc) return;
+  const lons = t.stops.map((s) => s.at[0]), lats = t.stops.map((s) => s.at[1]);
+  let [x0, x1, y0, y1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  const padX = Math.max(0.35, (x1 - x0) * 0.25), padY = Math.max(0.2, (y1 - y0) * 0.25);
+  x0 -= padX; x1 += padX; y0 -= padY; y1 += padY;
+  const box = { type: 'MultiPoint' as const, coordinates: [[x0, y0], [x1, y1], [x0, y1], [x1, y0]] };
+  const proj = geoConicConformal().parallels([38, 46]).rotate([-12.5, 0]).fitExtent([[4, 4], [TW - 4, TH - 4]], box);
+  const off = document.createElement('canvas');
+  off.width = TW; off.height = TH;
+  const g = off.getContext('2d', { willReadFrequently: true })!;
+  const path = geoPath(proj, g);
+  const cells: (string | null)[] = new Array(TW * TH).fill(null);
+  for (const f of fc.features) {
+    g.clearRect(0, 0, TW, TH);
+    g.beginPath(); path(f); g.fillStyle = '#000'; g.fill();
+    const a = g.getImageData(0, 0, TW, TH).data;
+    for (let i = 0; i < TW * TH; i++) if (a[i * 4 + 3] >= 110) cells[i] = f.properties.reg_istat_code;
+  }
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= TW || y >= TH ? null : cells[y * TW + x]);
+  const c = cv.getContext('2d')!;
+  const img = c.createImageData(TW, TH);
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const code = at(x, y);
+    let rgb: number[];
+    if (!code) rgb = (x + y * 3) % 7 === 0 && y % 3 === 0 ? [176, 204, 200] : [205, 223, 219];
+    else {
+      const edge = at(x + 1, y) !== code || at(x, y + 1) !== code;
+      rgb = edge ? [190, 165, 118] : (x * 3 + y * 5) % 11 === 0 ? [214, 193, 146] : [227, 208, 165];
+    }
+    const k = (y * TW + x) * 4;
+    img.data[k] = rgb[0]; img.data[k + 1] = rgb[1]; img.data[k + 2] = rgb[2]; img.data[k + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  const pts = t.stops.map((s) => proj(s.at)!.map(Math.round) as [number, number]);
+  // przerywana linia trasy (Bresenham), co trzeci piksel przerwy
+  c.fillStyle = '#b8321f';
+  let step = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let [x, y] = pts[i - 1];
+    const [xe, ye] = pts[i];
+    const dx = Math.abs(xe - x), dy = -Math.abs(ye - y), sx = x < xe ? 1 : -1, sy = y < ye ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      if (step++ % 3 !== 2) c.fillRect(x, y, 1, 1);
+      if (x === xe && y === ye) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x += sx; }
+      if (e2 <= dx) { err += dx; y += sy; }
+    }
+  }
+  t.stops.forEach((s, i) => {
+    const [x, y] = pts[i];
+    const done = s.dishes.length > 0 && s.dishes.every((id) => markOf(id) === 'tried');
+    c.fillStyle = '#2a1c12'; c.fillRect(x - 2, y - 2, 5, 5);
+    c.fillStyle = done ? '#e8b64a' : '#fbf4e4'; c.fillRect(x - 1, y - 1, 3, 3);
+  });
+  // podpisy przystanków jako HTML (ostry tekst); bliskie przystanki dzielą jeden podpis
+  const wrap = cv.parentElement!;
+  wrap.querySelectorAll('.pp-trail-label').forEach((n) => n.remove());
+  const groups: { x: number; y: number; nums: number[]; towns: string[] }[] = [];
+  pts.forEach(([x, y], i) => {
+    const gr = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 4.5);
+    if (gr) { gr.nums.push(i + 1); gr.towns.push(t.stops[i].town); } else groups.push({ x, y, nums: [i + 1], towns: [t.stops[i].town] });
+  });
+  for (const q of groups) {
+    const el = document.createElement('span');
+    el.className = 'pp-trail-label';
+    el.style.left = `${((q.x + 0.5) / TW) * 100}%`;
+    el.style.top = `${((q.y + 0.5) / TH) * 100}%`;
+    el.classList.toggle('below', q.y < TH * 0.35);
+    el.textContent = q.nums.length > 2 ? `${q.nums[0]}–${q.nums[q.nums.length - 1]}` : q.nums.join('·');
+    el.title = q.towns.join(', ');
+    wrap.append(el);
+  }
+}
+
 function regionHtml(code: string, focus?: string) {
   const list = canon(dishesByRegion(code));
   const tried = list.filter((d) => markOf(d.id) === 'tried');
@@ -175,13 +303,7 @@ function regionHtml(code: string, focus?: string) {
   const meta = regionsMeta.get(code);
   const idx = regionCodes().indexOf(code) + 1;
   const complete = tried.length === list.length && list.length > 0;
-  const slot = (d: DishEntry, i: number) => {
-    const m = markOf(d.id);
-    const date = m === 'tried' ? stampDate(triedAt(d.id)) : null;
-    return `<li><button type="button" class="pp-slot ${m ?? 'none'}${d.id === focus ? ' focus' : ''}" data-dish="${esc(d.id)}" aria-label="${esc(d.name.it)}: ${m === 'tried' ? 'tried' : m === 'want' ? 'on your list' : 'not tried yet'}">
-      <span class="pp-slot-mark" style="--tilt:${tiltFor(i * 7 + Number(code), 12)}deg">${m === 'want' ? '☆' : m === 'tried' ? '' : `<i>${i + 1}</i>`}</span>
-      <span class="pp-slot-name">${esc(d.name.it)}</span>${date ? `<span class="pp-slot-date">${esc(date.slice(0, 6))}</span>` : ''}</button></li>`;
-  };
+  const slot = (d: DishEntry, i: number) => slotHtml(d, i, Number(code), focus);
   return `${head('Visti · Visas', `${String(idx).padStart(2, '0')} / ${regionCodes().length}`)}
     <h2 class="pp-h2 pp-rname">${esc(regionName(code))} <small>${meta && meta.name.it !== regionName(code) ? `${esc(meta.name.it)} · ` : ''}${MACRO_EN[MACRO[code] ?? 'north']}</small></h2>
     <div class="pp-visa${tried.length ? ' stamped' : ''}" data-code="${code}">
@@ -205,9 +327,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
   $<HTMLElement>('.pp-close span').textContent = fromDish ? 'Back to the dish' : 'Back to the map';
   $<HTMLButtonElement>('.pp-close').onclick = close;
 
-  const pages: Page[] = [{ kind: 'holder' }, { kind: 'badges' }, ...regionCodes().map((code) => ({ kind: 'region' as const, code }))];
-  let idx = startRegion ? pages.findIndex((p) => p.kind === 'region' && p.code === startRegion) : 0;
-  let opened = !!startRegion;
+  const pages: Page[] = [{ kind: 'holder' }, { kind: 'badges' }, { kind: 'trails' }, ...TRAILS.map((t) => ({ kind: 'trail' as const, id: t.id })),
+    ...regionCodes().map((code) => ({ kind: 'region' as const, code }))];
+  const startTrail = ctx.dishId?.startsWith('trail-') ? ctx.dishId.slice(6) : undefined;
+  let idx = startRegion ? pages.findIndex((p) => p.kind === 'region' && p.code === startRegion)
+    : startTrail ? Math.max(0, pages.findIndex((p) => p.kind === 'trail' && p.id === startTrail)) : 0;
+  let opened = !!startRegion || !!startTrail;
   let badgeSel = BADGES.find((b) => !unlocked(b))?.id ?? BADGES[0].id;
   let focusDish = fromDish?.id;
   let hover: string | null = null;
@@ -219,6 +344,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function pageHtml(p: Page) {
     if (p.kind === 'holder') return holderHtml();
     if (p.kind === 'badges') return badgesHtml(badgeSel);
+    if (p.kind === 'trails') return trailsHtml();
+    if (p.kind === 'trail') return trailHtml(TRAILS.find((t) => t.id === p.id)!, focusDish);
     return regionHtml(p.code, focusDish);
   }
 
@@ -228,7 +355,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const b = BADGES.find((x) => x.id === s.dataset.sprite)!;
       s.replaceChildren(badgeSprite(b, unlocked(b)));
     });
-    el.querySelectorAll<HTMLElement>('.pp-seal').forEach((s) => s.replaceChildren(goldSeal()));
+    el.querySelectorAll<HTMLElement>('.pp-seal').forEach((s) => s.replaceChildren(goldSeal(s.dataset.seal)));
     el.querySelectorAll<HTMLElement>('[data-stamp]').forEach((s) => {
       const code = s.dataset.stamp!;
       const first = Math.min(...triedIn(code).map((d) => triedAt(d.id) ?? Infinity));
@@ -237,6 +364,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     });
     const map = el.querySelector<HTMLCanvasElement>('.pp-map canvas');
     if (map) { await loadGrid(); drawMap(map, hover); wireMap(map); }
+    for (const tm of el.querySelectorAll<HTMLElement>('[data-trail-map]')) {
+      await loadGrid();
+      drawTrail(tm.querySelector('canvas')!, TRAILS.find((t) => t.id === tm.dataset.trailMap)!);
+    }
     await Promise.all([...el.querySelectorAll<HTMLElement>('.pp-slot.tried')].map(async (b) => {
       const d = dishes.find((x) => x.id === b.dataset.dish)!;
       const mark = b.querySelector<HTMLElement>('.pp-slot-mark')!;
@@ -299,11 +430,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function renderTabs() {
     const stamped = new Set(stampedRegions()), full = new Set(completeRegions());
     const vis = new Set(visible());
+    const onTrail = [...vis].some((i) => pages[i]?.kind === 'trail');
     $<HTMLElement>('.pp-tabs').innerHTML = pages.map((p, i) => {
-      const lab = p.kind === 'holder' ? 'ID' : p.kind === 'badges' ? 'BDG' : TAB[p.code] ?? p.code;
-      const title = p.kind === 'holder' ? 'Holder page' : p.kind === 'badges' ? 'Badges' : regionName(p.code);
-      const st = p.kind === 'region' ? (full.has(p.code) ? ' full' : stamped.has(p.code) ? ' stamped' : '') : '';
-      return `<button type="button" class="pp-tab${st}" data-page="${i}" title="${esc(title)}" aria-label="${esc(title)}" ${vis.has(i) && opened ? 'aria-current="page"' : ''}
+      if (p.kind === 'trail') return ''; // szlaki mają jedną zakładkę (spis)
+      const lab = p.kind === 'holder' ? 'ID' : p.kind === 'badges' ? 'BDG' : p.kind === 'trails' ? 'TRL' : TAB[p.code] ?? p.code;
+      const title = p.kind === 'holder' ? 'Holder page' : p.kind === 'badges' ? 'Badges' : p.kind === 'trails' ? 'Trails' : regionName(p.code);
+      const st = p.kind === 'region' ? (full.has(p.code) ? ' full' : stamped.has(p.code) ? ' stamped' : '') : p.kind === 'trails' && doneTrails().length ? ' full' : '';
+      const cur = opened && (vis.has(i) || (p.kind === 'trails' && onTrail));
+      return `<button type="button" class="pp-tab${st}" data-page="${i}" title="${esc(title)}" aria-label="${esc(title)}" ${cur ? 'aria-current="page"' : ''}
         ${p.kind === 'region' ? `style="--ink:${inkFor(p.code)}"` : ''}>${esc(lab)}</button>`;
     }).join('');
     $<HTMLElement>('.pp-tabs').querySelectorAll<HTMLButtonElement>('[data-page]').forEach((b) => (b.onclick = () => go(Number(b.dataset.page))));
@@ -313,6 +447,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function wirePages() {
     pagesEl.querySelectorAll<HTMLButtonElement>('[data-badge]').forEach((b) => (b.onclick = () => { badgeSel = b.dataset.badge!; render(); }));
     pagesEl.querySelectorAll<HTMLButtonElement>('.pp-slot').forEach((b) => (b.onclick = () => showPop(b)));
+    pagesEl.querySelectorAll<HTMLButtonElement>('[data-trail]').forEach((b) => (b.onclick = () => go(pages.findIndex((p) => p.kind === 'trail' && p.id === b.dataset.trail))));
   }
 
   function go(i: number) {
