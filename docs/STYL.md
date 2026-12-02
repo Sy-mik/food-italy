@@ -65,6 +65,27 @@ Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papi
 - **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z 12-kolorowej palety ikon w `src/icon-palette.ts` (talerze i miski w kolorze `plate`, ciemniejszym niż środek znacznika, żeby nie znikały). Waga do 2 kB. Pilnuje tego `npm run check:icons`, a wszystkie ikony obok siebie pokazuje arkusz kontaktowy `dev/icons.html`. Ikona zajmuje 62% średnicy znacznika.
 - **Chipy filtrów:** włączony ma pełne tło w kolorze kategorii i tekst `--cat-*-on`. Wyłączony jest przezroczysty, ma przekreślony tekst i krycie 55%.
 
+## Ilustracje dań (styl A, „Flat print”, wybrany 2 grudnia 2026)
+
+Pilotaż: `prototypes/illustration-pilot.html`. Ilustracja to drugi poziom grafiki: karta dania, udostępnianie, odznaki. Na mapie zostają ręcznie rysowane pieczątki.
+
+**Zasady:**
+- **Styl:** płaski druk jak plakat turystyczny z lat 50. Płaskie plamy koloru bez gradientów, ciemnobrązowy kontur atramentem (`#2a1c12`) o równej grubości, lekkie ziarno papieru i drobne przesunięcie druku.
+- **Paleta:** szafranowy żółty, pomidorowa czerwień, oliwkowa zieleń, terakota i krem, a gdy danie tego wymaga, brąz kakao lub słomkowy.
+- **Kompozycja:** widok 3/4 z góry, światło z lewej góry (prosty płaski cień), danie na środku z szerokim marginesem, jeden obiekt.
+- **Podstawa:** kremowy talerz z cienkim terakotowym rantem. Sery i wędliny leżą na okrągłej drewnianej desce.
+- **Tło:** jednolite, w kolorze papieru `#f6ead2`. Bez tekstu, stołu i rekwizytów (wyjątek: widelczyk lub nóż, gdy pomaga zrozumieć danie).
+- **Plik:** generacja 1024×1024 (Figma AI, model gpt-image-2.5-flare), w projekcie WebP 768 px, jakość 82, zwykle 50–85 kB.
+- **W karcie:** ramka passe-partout, czyli 2 px atramentu, wewnętrzna cienka linia i twardy cień `6px 6px 0`.
+
+**Stały prompt.** W miejsce `{opis}` wpisz, co widać na talerzu, konkretnie i ze składnikami. Nie zmieniaj reszty:
+
+> Flat vintage illustration of {opis} on a round cream ceramic plate with a thin terracotta rim. Style: 1950s Italian travel poster and vintage cookbook print. Flat colour shapes, no gradients, bold dark-brown ink outline (#2a1c12) of even weight, limited palette of saffron yellow, tomato red, olive green, terracotta and cream, subtle paper grain and slight print misregistration. Three-quarter view from above, light from top left shown by a simple flat shadow. Plate centred with generous margin, single object, plain warm paper background colour #f6ead2, no text, no table, no props.
+
+Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terracotta rim” na „on a round wooden board”.
+
+**Kontrola:** każdą nową ilustrację porównaj z serią na stronie pilotażu, w zakładce „Series”. Szukaj innego kąta, światła, palety albo tła i odrzucaj obrazy, które odstają.
+
 ## Telefon
 
 - **Do 800 px szerokości:** mapa zajmuje cały ekran, a panel jest kartą wysuwaną od dołu (src/bottom-sheet.ts). Karta ma trzy pozycje: pasek (108 px), pół ekranu i pełny ekran. Przeciąga się ją za uchwyt albo za treść, a stuknięcie w uchwyt przechodzi do następnej pozycji. Wybór regionu lub dania podnosi kartę do połowy, a mapa kadruje się w części nad kartą.

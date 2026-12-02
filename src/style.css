@@ -287,6 +287,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .sources li { margin: 2px 0; }
 .sources a { color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
 
+/* Ilustracja dania (src/illustrations.ts): passe-partout z karty stylu, kadr 4:3 bez pustego papieru nad i pod talerzem */
+.dish-illustration { margin: 10px 6px 14px 0; padding: 6px; background: var(--paper); border: var(--line-strong); box-shadow: var(--shadow-frame); }
+.dish-illustration img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+
 /* Przycisk objaśnienia w karcie dania (src/explainers) */
 .how-btn {
   display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 8px; padding: 10px 14px; text-align: left;
