@@ -4,6 +4,7 @@ import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/id
 import { diagrams } from './explainers/menu';
 import { FAMILY_OF } from './explainers/families/members';
 import { SHAPE_OF } from './explainers/pasta-atlas/members';
+import { SEASON_OF } from './explainers/seasons/members';
 import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
@@ -125,6 +126,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const xp = d.explainer ? EXPLAINER_META[d.explainer] : null;
     const fam = FAMILY_OF[d.id] && d.explainer !== 'families' ? EXPLAINER_META.families : null;
     const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
+    const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
     html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
       ${pixelStageHtml(d)}
       <div class="dish-head">${stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
@@ -133,6 +135,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
       ${fam ? `<button class="how-btn how-family" data-explainer="families" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${fam.glyph}</span><span><strong>${esc(fam.label)}</strong><small>${esc(fam.sub)}</small></span></button>` : ''}
       ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}
+      ${season ? `<button class="how-btn how-family" data-explainer="seasons" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${season.glyph}</span><span><strong>${esc(season.label)}</strong><small>${esc(season.sub)}</small></span></button>` : ''}
       ${tasteHtml(d)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;

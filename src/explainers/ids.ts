@@ -1,5 +1,5 @@
 /** Identyfikatory dostępnych objaśnień. Danie wskazuje je polem "explainer". */
-export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes'] as const;
+export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons'] as const;
 export type ExplainerId = (typeof EXPLAINER_IDS)[number];
 export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.includes(v as ExplainerId);
 
@@ -11,4 +11,6 @@ export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; g
   families: { label: 'Family', sub: 'Its relatives on a timeline, and how sure we are', glyph: '⋔', loading: 'Loading the family…' },
   // „Pasta shape” też nie jest w polu explainer: przycisk pokazuje się dla dań z pasta-atlas/members.ts.
   'pasta-shapes': { label: 'Pasta shape', sub: 'Where the shape comes from, and why this sauce', glyph: '∿', loading: 'Loading the pasta atlas…' },
+  // „In season” też nie jest w polu explainer: przycisk pokazuje się dla dań z seasons/members.ts.
+  seasons: { label: 'In season', sub: 'When it is at its best, and the festivals for it', glyph: '◷', loading: 'Loading the calendar…' },
 };

@@ -8,6 +8,8 @@ import { FAMILIES } from '../src/explainers/families/data';
 import { FAMILY_OF } from '../src/explainers/families/members';
 import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
+import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
+import { SEASON_OF } from '../src/explainers/seasons/members';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -71,6 +73,21 @@ for (const s of SHAPES) for (const id of s.canon) if (!ids.has(id)) errors.push(
 for (const [id, shape] of Object.entries(SHAPE_OF)) {
   if (!ids.has(id)) errors.push(`pasta-atlas members.ts: danie "${id}" nie istnieje w bazie`);
   if (!SHAPES.find((s) => s.id === shape)?.canon.includes(id)) errors.push(`pasta-atlas members.ts: dopisz "${id}" do canon kształtu ${shape} w shapes.ts`);
+}
+
+// kalendarz sezonów: dania istnieją, pozycje z members.ts istnieją, sagra „confirmed” ma daty i źródło
+const seasonKeys = new Set([...PRODUCE.map((p) => 'produce:' + p.id), ...SAGRE.map((s) => 'sagra:' + s.id), ...FEASTS.map((f) => 'feast:' + f.id)]);
+for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.push(`seasons ${p.id}: danie "${id}" nie istnieje w bazie`);
+for (const f of FEASTS) for (const id of f.dishes) if (!ids.has(id)) errors.push(`seasons ${f.id}: danie "${id}" nie istnieje w bazie`);
+for (const s of SAGRE) {
+  if (s.dish && !ids.has(s.dish)) errors.push(`seasons ${s.id}: danie "${s.dish}" nie istnieje w bazie`);
+  if (s.product && !PRODUCE.some((p) => p.id === s.product)) errors.push(`seasons ${s.id}: brak produktu "${s.product}"`);
+  if (s.confirmed && !(s.d2026 && s.end)) errors.push(`seasons ${s.id}: confirmed wymaga d2026 i end`);
+  if (!s.src.length) errors.push(`seasons ${s.id}: sagra bez źródła`);
+}
+for (const [id, key] of Object.entries(SEASON_OF)) {
+  if (!ids.has(id)) errors.push(`seasons members.ts: danie "${id}" nie istnieje w bazie`);
+  if (!seasonKeys.has(key)) errors.push(`seasons members.ts: brak pozycji "${key}" w seasons/data.ts`);
 }
 
 const known = new Set([...provs.values()]);
