@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Strange Pizza Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Prototype: "The Strange Pizza Menu". Pizzas that surprise visitors but are ordinary in Italian pizzerias.
+   Single light theme on purpose: the app's "Vintage ricettario" tokens (src/tokens.css, docs/STYL.md). */
+:root {
+  --ink: #2a1c12; --ink-muted: #76604a; --paper: #f6ead2; --paper-light: #fbf4e4; --accent: #b8321f;
+  --cat-pizza: #cf3b22; --cat-antipasto: #5b7a1e; --cat-primo: #d99a14; --cat-formaggio: #2f7ca3;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Libre Franklin', system-ui, sans-serif;
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --radius: 4px; --shadow-press: 3px 3px 0 var(--ink); --shadow-frame: 6px 6px 0 var(--ink);
+  --ok: #2f6b58; --gen: #a8700c; --told: #76604a;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--font-ui);
+  padding: 28px 16px 64px; }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5.4vw, 48px); line-height: 1.05; }
+h1 em { font-weight: 500; color: var(--accent); }
+.kicker { font: 400 10px/1 var(--font-pixel); color: var(--accent); margin-bottom: 14px; }
+.lede { max-width: 68ch; color: var(--ink-muted); margin: 12px 0 0; font-size: 17px; }
+a { color: var(--accent); }
+
+/* ---------- layout ---------- */
+.wrap { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+
+/* ---------- menu card ---------- */
+.menu { background: var(--paper-light); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-frame);
+  padding: 8px; position: sticky; top: 16px; }
+@media (max-width: 860px) { .menu { position: static; } }
+.menu-inner { border: 1px solid var(--ink); padding: 18px 16px 14px; }
+.menu-head { text-align: center; margin-bottom: 12px; }
+.menu-head .est { font: italic 500 14px/1 var(--font-display); color: var(--ink-muted); }
+.menu-head h2 { font-size: 30px; font-style: italic; font-weight: 600; margin: 4px 0 2px; }
+.menu-head .rule { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--accent); font-size: 12px; }
+.menu-head .rule::before, .menu-head .rule::after { content: ""; height: 1px; background: var(--ink); flex: 1; max-width: 80px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 10px; }
+.chips button { font: 600 12.5px/1 var(--font-ui); padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 99px;
+  background: transparent; color: var(--ink); cursor: pointer; min-height: 32px; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li + li { border-top: 1px dashed #c9b48e; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; background: none; border: 0;
+  padding: 10px 8px; cursor: pointer; color: var(--ink); font: inherit; border-radius: var(--radius); }
+.item:hover { background: #f3e6c8; }
+.item[aria-current="true"] { background: var(--cat-pizza); color: #fff; }
+.item[aria-current="true"] .it, .item[aria-current="true"] .shock-lbl { color: #ffe9d6; }
+.item .nm { font: 700 18px/1.2 var(--font-display); display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.item .nm::after { content: ""; flex: 1; border-bottom: 2px dotted currentColor; opacity: .45; transform: translateY(-4px); min-width: 12px; }
+.item .it { grid-column: 1 / -1; font-size: 13px; color: var(--ink-muted); font-style: italic; }
+.item[hidden] { display: none; }
+.shock { display: inline-flex; gap: 2px; align-self: center; }
+.shock i { width: 8px; height: 8px; border: 1.5px solid currentColor; display: block; }
+.shock i.on { background: currentColor; }
+.shock-lbl { font-size: 11.5px; color: var(--ink-muted); text-align: center; margin-top: 10px; }
+.menu-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn { font: 600 13.5px/1 var(--font-ui); padding: 10px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius);
+  background: var(--paper-light); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-press); transition: transform .08s, box-shadow .08s; min-height: 40px; }
+.btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--accent); color: #fff; }
+
+/* ---------- detail ---------- */
+.detail { display: grid; gap: 22px; }
+.top { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 1040px) { .top { grid-template-columns: 1fr; } }
+.plate-wrap { position: relative; }
+.plate-wrap svg.pizza { width: 100%; height: auto; display: block; filter: drop-shadow(6px 6px 0 rgba(42,28,18,.9)); }
+.plate-wrap svg.pizza g.layer { transition: opacity .35s; }
+.flip { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; }
+.flip[hidden] { display: none; }
+.pizza-anim { animation: drop .45s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 50%; }
+@keyframes drop { from { transform: scale(.85) rotate(-18deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.title h2 { font-size: var(--size-dish, 34px); line-height: 1.1; }
+.title .it { font: italic 500 18px/1.3 var(--font-display); color: var(--ink-muted); margin-top: 2px; }
+.title .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.tag { font: 600 12px/1 var(--font-ui); padding: 5px 8px; border-radius: 99px; border: 1.5px solid var(--ink); background: var(--paper-light); }
+.blurb { font-size: 17px; margin: 14px 0 0; max-width: 62ch; }
+
+/* meters */
+.meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; max-width: 460px; }
+.meter { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 8px 10px; background: var(--paper-light); }
+.meter b { display: block; font: 400 8px/1.4 var(--font-pixel); color: var(--ink-muted); margin-bottom: 6px; }
+.meter .bar { display: flex; gap: 3px; }
+.meter .bar i { width: 14px; height: 14px; border: 2px solid var(--ink); }
+.meter.shock .bar i.on { background: var(--accent); }
+.meter.shrug .bar i.on { background: var(--cat-antipasto); }
+.meter-note { grid-column: 1 / -1; font-size: 12px; color: var(--ink-muted); margin: 0; }
+
+/* 8-bit stage */
+.stage { position: relative; border: 2px solid var(--ink); border-radius: var(--radius); background: #2f6f86; overflow: hidden;
+  height: 172px; image-rendering: pixelated; }
+.stage .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+  background: repeating-linear-gradient(90deg, #d8b98a 0 16px, #c9a676 16px 32px); border-top: 4px solid var(--ink); }
+.stage .sun { position: absolute; right: 24px; top: 16px; width: 24px; height: 24px; background: #f6d34a; box-shadow: 0 0 0 4px #f6d34a55; }
+.stage .tower { position: absolute; left: 46%; bottom: 34px; width: 40px; height: 90px; opacity: .3; }
+.actor { position: absolute; bottom: 30px; width: 64px; height: 64px; }
+.actor svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+.actor.tourist { left: 18%; }
+.actor.chef { right: 18%; }
+.actor.jump { animation: jump .9s steps(3) 2; }
+@keyframes jump { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+.bubble { position: absolute; bottom: 104px; font: 400 9.5px/1.5 var(--font-pixel); color: var(--ink); background: #fff;
+  border: 3px solid var(--ink); padding: 6px 8px; max-width: 46%; }
+.bubble::after { content: ""; position: absolute; bottom: -9px; width: 10px; height: 10px; background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+.bubble.t { left: 8%; } .bubble.t::after { left: 24px; }
+.bubble.c { right: 8%; text-align: right; } .bubble.c::after { right: 24px; }
+.bubble.pop { animation: pop .3s steps(3); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 520px) { .bubble { font-size: 8px; max-width: 48%; } .actor.tourist { left: 10%; } .actor.chef { right: 10%; } }
+
+/* facts */
+.facts h3, .where h3 { font-size: 22px; margin-bottom: 8px; }
+.facts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.facts li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.badge { font: 600 11px/1 var(--font-ui); padding: 4px 7px; border-radius: 3px; white-space: nowrap; margin-top: 3px; color: #fff; }
+.badge.src { background: var(--ok); }
+.badge.gen { background: var(--gen); }
+.badge.told { background: transparent; color: var(--told); border: 1.5px dashed var(--told); }
+.badge.unk { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.facts li a { font-size: 13px; white-space: nowrap; }
+.where { border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--paper-light); padding: 14px 16px; }
+.where .row { display: flex; gap: 10px; align-items: flex-start; }
+.where p { margin: 0; }
+
+/* how we checked */
+.method { border-top: 2px solid var(--ink); padding-top: 22px; display: grid; gap: 14px; max-width: 900px; }
+.method h2 { font-size: 26px; }
+.method ul { margin: 0; padding-left: 20px; }
+.method li { margin: 4px 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13.5px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend .badge { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">PROTOTYPE · NOT IN THE APP YET</div>
+    <h1>The Strange Pizza Menu <em>(strange to you, normal to Italy)</em></h1>
+    <p class="lede">Eleven pizzas that make visitors stop and stare, and that Italians order without a second thought. No pineapple. The joke is on the tourist's expectations, never on the pizza: every one of these is on real menus, and each claim below says whether it has a source.</p>
+  </header>
+
+  <div class="wrap">
+    <nav class="menu" aria-label="Pizza menu">
+      <div class="menu-inner">
+        <div class="menu-head">
+          <div class="est">Pizzeria</div>
+          <h2>del Turista Confuso</h2>
+          <div class="rule">✦ menù ✦</div>
+        </div>
+        <div class="chips" role="group" aria-label="Filter">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="kids">Kids' table</button>
+          <button type="button" data-f="names">Name traps</button>
+          <button type="button" data-f="fish">Fish + cheese</button>
+          <button type="button" data-f="regional">Regional</button>
+          <button type="button" data-f="sweet">Fruit &amp; sweet</button>
+        </div>
+        <ul class="items" id="items"></ul>
+        <div class="shock-lbl">▪▪▪ = tourist shock (our joke, not data)</div>
+        <div class="menu-foot">
+          <span style="font-size:12.5px;color:var(--ink-muted)">↑ ↓ to browse</span>
+          <button type="button" class="btn primary" id="surprise">Waiter, surprise me</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="detail" aria-live="polite">
+      <div class="top">
+        <div class="plate-wrap">
+          <svg class="pizza" id="pizza" viewBox="0 0 360 360" role="img" aria-label=""></svg>
+          <button type="button" class="btn flip" id="flip" hidden></button>
+        </div>
+        <div>
+          <div class="title">
+            <h2 id="name"></h2>
+            <div class="it" id="it"></div>
+            <div class="tags" id="tags"></div>
+          </div>
+          <p class="blurb" id="blurb"></p>
+          <div class="meters">
+            <div class="meter shock"><b>TOURIST SHOCK</b><div class="bar" id="m-shock"></div></div>
+            <div class="meter shrug"><b>ITALIAN SHRUG</b><div class="bar" id="m-shrug"></div></div>
+            <p class="meter-note">Both meters are editorial jokes, not measurements. "Italian shrug" is how little anyone in Italy would blink.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="sun"></div>
+        <svg class="tower" viewBox="0 0 10 24" preserveAspectRatio="none"><rect x="1" y="0" width="8" height="24" fill="#fff"/><rect x="0" y="4" width="10" height="1" fill="#fff"/><rect x="0" y="10" width="10" height="1" fill="#fff"/><rect x="0" y="16" width="10" height="1" fill="#fff"/></svg>
+        <div class="floor"></div>
+        <div class="bubble t" id="b-t"></div>
+        <div class="bubble c" id="b-c"></div>
+        <div class="actor tourist" id="tourist"></div>
+        <div class="actor chef" id="chef"></div>
+      </div>
+
+      <div class="where">
+        <h3>Where you'll find it</h3>
+        <div class="row"><span class="badge" id="where-badge"></span><p id="where"></p></div>
+      </div>
+
+      <div class="facts">
+        <h3>What we can actually say</h3>
+        <ul id="facts"></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="method">
+    <h2>How this was checked</h2>
+    <div class="legend">
+      <span><span class="badge src">Sourced</span> linked article says it</span>
+      <span><span class="badge gen">General knowledge</span> widely known, no source checked here</span>
+      <span><span class="badge told">Told</span> popular story, unverified</span>
+      <span><span class="badge unk">Not established</span> we couldn't find out</span>
+    </div>
+    <ul>
+      <li>The only hard popularity data found is Deliveroo's 2023 Italian delivery ranking, as reported by Sky TG24: Margherita, Diavola, Capricciosa, Marinara, Margherita with buffalo mozzarella, Napoli, <strong>würstel e patatine</strong>, Quattro formaggi, salsiccia, ortolana. Tonno e cipolla and kebab aren't in that top ten.</li>
+      <li>Italian Wikipedia was blocked by the network proxy, so nothing here comes from it. One article (La Sicilia, on regional ordering) refused automated reading.</li>
+      <li>Regional spread is the weakest part. Where a pizza is tied to a city (friarielli and pizza fritta in Naples, potatoes in Roman pizza al taglio) that's general knowledge, not a checked source. For kebab, Bismarck and pear-and-gorgonzola we couldn't establish where they're most common.</li>
+      <li>Shock and shrug meters, speech bubbles and the pizzeria name are jokes, and are labelled as such.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+/* ---------------- sources ---------------- */
+const SRC = {
+  sky:   { label: 'Sky TG24, 2023 (Deliveroo ranking)', url: 'https://tg24.sky.it/lifestyle/2023/01/17/giornata-mondiale-pizza-piu-amate-italia' },
+  sdgW:  { label: 'Scatti di Gusto, 2021', url: 'https://www.scattidigusto.it/pizza-wurstel-patatine-pizzeria-pizza-napoletana' },
+  sdgW2: { label: 'Scatti di Gusto, 2015', url: 'https://www.scattidigusto.it/migliore-pizza-wurstel-patatine' },
+  lnk:   { label: 'Linkiesta, 2024', url: 'https://www.linkiesta.it/2024/11/per-ordinare-una-napoletana-serve-un-vocabolario/' },
+  sdgK:  { label: 'Scatti di Gusto, 2021', url: 'https://www.scattidigusto.it/pizza-kebab-fatta-in-casa' },
+  sdgT:  { label: 'Scatti di Gusto, 2023', url: 'https://www.scattidigusto.it/2023/05/31/pizza-tonno-e-cipolla-palazzo-petrucci-napoli/' },
+};
+
+/* ---------------- content ---------------- */
+const PIZZAS = [
+  { id: 'wurstel', name: 'Würstel e patatine', it: 'frankfurters and french fries',
+    tags: ['kids'], shock: 5, shrug: 3,
+    blurb: 'Tomato, mozzarella, sliced frankfurters and a heap of fries, baked right on top. It is on almost every pizzeria menu, and children order it.',
+    tourist: 'FRIES?! ON A PIZZA?!', chef: 'Seventh most ordered. Next!',
+    where: ['src', 'All over Italy, as the standard kids\' pizza. It was 7th in Deliveroo\'s 2023 Italian delivery ranking.'],
+    facts: [
+      ['src', 'Deliveroo\'s 2023 Italian delivery ranking puts it 7th, "loved above all by children".', 'sky'],
+      ['src', 'Called "a passe-partout needed on any menu to attract children, and their parents with them".', 'sdgW'],
+      ['src', 'Not everyone shrugs: pizzaiolo Gino Sorbillo campaigned to take it off menus, calling it "pizza spazzatura" (junk pizza).', 'sdgW2'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['wurstel', 10], ['fry', 20]] } },
+
+  { id: 'tonno', name: 'Tonno e cipolla', it: 'tuna and onion',
+    tags: ['fish'], shock: 4, shrug: 1,
+    blurb: 'Canned tuna and sliced (often red) onion over tomato and mozzarella. Breaks the "no fish with cheese" rule visitors were told about, and nobody minds.',
+    tourist: 'TUNA. FROM A CAN?', chef: 'Since forever, signore.',
+    where: ['gen', 'Standard on menus across Italy, north and south. No ranking data found for it; it isn\'t in the 2023 delivery top ten.'],
+    facts: [
+      ['gen', 'A fixture of ordinary pizzeria menus, often with sweetcorn as "tonno e mais" too.'],
+      ['src', 'A Naples pizzeria (Palazzo Petrucci) put a Tonno e cipolla on its 2023 menu, built on the Sicilian dish "tunnina ca\' cipuddata".', 'sdgT'],
+      ['gen', 'The "never cheese with fish" rule is real for pasta, but pizzerias happily ignore it.'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['tuna', 15], ['onion', 11]] } },
+
+  { id: 'diavola', name: 'Diavola', it: '"the devil\'s one": spicy salami',
+    tags: ['names'], shock: 3, shrug: 0,
+    blurb: 'What visitors call a pepperoni pizza. Ask for "peperoni" in Italy and you get bell peppers, because that\'s what the word means. The spicy salami one is the Diavola.',
+    tourist: 'I ORDERED PEPPERONI!', chef: 'And peperoni you got.',
+    expect: { label: 'Show what "peperoni" gets you', back: 'Back to the Diavola',
+      draw: { sauce: 'red', cheese: 'mozz', top: [['pepper', 16]] } },
+    where: ['src', 'Everywhere. The Diavola was the 2nd most ordered delivery pizza in Italy in 2023, after the Margherita.'],
+    facts: [
+      ['src', 'Second only to the Margherita in Deliveroo\'s 2023 Italian ranking.', 'sky'],
+      ['gen', 'Peperoni = bell peppers; peperoncino = chilli. "Pepperoni" with a double p isn\'t an Italian word.'],
+      ['gen', 'The salami is usually salame piccante; in Naples, often spicy Neapolitan salami.'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['salame', 13], ['chili', 30]] } },
+
+  { id: 'napoletana', name: 'Napoletana', it: 'means something else in Naples',
+    tags: ['names', 'fish'], shock: 3, shrug: 1,
+    blurb: 'Outside Naples, a "Napoletana" is a Margherita with anchovies and oregano. In Naples, add capers and they call it a "Romana". In parts of the North, a "Romana" is tomato, garlic and olives with no mozzarella at all.',
+    tourist: 'NAPOLETANA... IN NAPLES?', chef: 'Here? That\'s a Romana.',
+    expect: { label: 'Show the Naples "Romana"', back: 'Back to the Napoletana',
+      draw: { sauce: 'red', cheese: 'mozz', top: [['anchovy', 7], ['caper', 22], ['oregano', 40]] } },
+    where: ['src', 'Rome and the North use "Napoletana" for the anchovy pizza. In Naples the same pizza, with capers, is a "Romana".'],
+    facts: [
+      ['src', '"A Napoletana is a Margherita with anchovies and oregano, which in Naples, with capers added, becomes a Romana."', 'lnk'],
+      ['src', 'Pizzaiolo Peppe Starita: "in Naples the Napoletana doesn\'t exist". The local flagship is the Marinara.', 'lnk'],
+      ['src', 'In the North a "Romana" can be red only, with garlic and olives and no mozzarella.', 'lnk'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['anchovy', 7], ['oregano', 40]] } },
+
+  { id: 'kebab', name: 'Pizza kebab', it: 'with kebab meat, sauce and fries',
+    tags: ['kids'], shock: 5, shrug: 4, plate: 'box',
+    blurb: 'Kebab meat on a pizza, often finished with mayonnaise, ketchup and fries. Italians argue about it too, which is why the shrug meter is high: here even locals raise an eyebrow.',
+    tourist: 'IS THIS... ALLOWED?', chef: 'Allowed? It\'s trending.',
+    where: ['unk', 'Not established. Sold by many pizzerias and pizza-kebab shops, but we found no data on where it\'s most common.'],
+    facts: [
+      ['src', 'Described in 2021 as "a trend, growing", "served in many pizzerias with mayonnaise, ketchup and fries".', 'sdgK'],
+      ['src', 'The same article credits a Domino\'s "Beef Doner Kebab Pizza" (late 2020) with part of the boom.', 'sdgK'],
+      ['gen', 'Pizza-and-kebab takeaways are a common sight in Italian towns.'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['kebab', 18], ['fry', 8], ['drizzle', 1]] } },
+
+  { id: 'patate', name: 'Patate e rosmarino', it: 'potato and rosemary, no tomato',
+    tags: ['regional'], shock: 4, shrug: 0,
+    blurb: 'Thin slices of potato, olive oil, salt and rosemary on a white base. Carbs on carbs, and one of the best things in a Roman pizza al taglio shop.',
+    tourist: 'POTATOES ON BREAD??', chef: 'Best slice in the shop.',
+    where: ['gen', 'Most at home in Rome\'s pizza al taglio (by-the-slice) shops; also common in bakeries elsewhere.'],
+    facts: [
+      ['gen', 'A classic of Roman pizza al taglio, sold by weight.'],
+      ['gen', 'Usually a "pizza bianca": no tomato. Some versions add mozzarella.'],
+    ],
+    draw: { sauce: 'white', cheese: 'none', top: [['potato', 16], ['rosemary', 22]] } },
+
+  { id: 'bismarck', name: 'Bismarck', it: 'ham and a whole egg',
+    tags: [], shock: 3, shrug: 0,
+    blurb: 'Tomato, mozzarella, cooked ham and an egg cracked on top before baking, so the yolk stays runny. Breakfast that wandered into dinner.',
+    tourist: 'THERE\'S AN EGG LOOKING AT ME', chef: 'Break the yolk. Dip the crust.',
+    where: ['unk', 'On many menus across Italy. We couldn\'t establish where it\'s most common.'],
+    facts: [
+      ['gen', 'Egg on pizza is a standard menu option in Italy; "Bismarck" is the usual name.'],
+      ['told', 'The name is said to come from Otto von Bismarck\'s liking for fried eggs on everything. We found no source for this.'],
+    ],
+    draw: { sauce: 'red', cheese: 'mozz', top: [['ham', 6], ['egg', 1]] } },
+
+  { id: 'friarielli', name: 'Salsiccia e friarielli', it: 'sausage and bitter greens',
+    tags: ['regional'], shock: 2, shrug: 0,
+    blurb: 'Crumbled sausage and friarielli, a bitter leafy green cooked with garlic and chilli, usually on a white base with smoked provola. Less "weird" than "why is my pizza green?".',
+    tourist: 'WHY IS IT GREEN?', chef: 'Because it\'s Naples.',
+    where: ['gen', 'Naples and Campania above all. Elsewhere you\'ll see it with "cime di rapa" (turnip tops).'],
+    facts: [
+      ['gen', 'Friarielli is the Neapolitan name for the young shoots of broccoli rabe.'],
+      ['src', 'Sausage pizzas ("salsiccia") were 9th in Deliveroo\'s 2023 Italian ranking.', 'sky'],
+    ],
+    draw: { sauce: 'white', cheese: 'provola', top: [['leaf', 22], ['sausage', 14]] } },
+
+  { id: 'pere', name: 'Pere e gorgonzola', it: 'pear, gorgonzola and walnuts',
+    tags: ['sweet'], shock: 4, shrug: 1,
+    blurb: 'Fruit on pizza is not banned in Italy. It just tends to be pear, with blue cheese and walnuts. The Italian saying "al contadino non far sapere quanto è buono il formaggio con le pere" is about exactly this pairing.',
+    tourist: 'FRUIT?! BUT YOU SAID...', chef: 'Pineapple. I said pineapple.',
+    where: ['unk', 'Common on menus with "gourmet" or white pizzas. We couldn\'t establish a region.'],
+    facts: [
+      ['gen', 'Pear with gorgonzola (or pecorino) is a classic Italian pairing; on pizza it\'s usually a white base.'],
+      ['src', 'Even pineapple appears on some menus, filed under "American style" with ham or pancetta.', 'sky'],
+    ],
+    draw: { sauce: 'white', cheese: 'mozz-light', top: [['pear', 8], ['gorgo', 11], ['walnut', 8]] } },
+
+  { id: 'fritta', name: 'Pizza fritta', it: 'deep-fried pizza',
+    tags: ['regional'], shock: 3, shrug: 0, shape: 'fritta',
+    blurb: 'A stuffed dough half-moon dropped in hot oil: ricotta, pork cracklings (cicoli), provola, a little tomato. Older than many baked pizzas you know.',
+    tourist: 'THEY FRIED IT?!', chef: 'Who said pizza needs an oven?',
+    where: ['gen', 'Naples, as street food from friggitorie and pizzerias.'],
+    facts: [
+      ['gen', 'A Neapolitan street-food classic, often sold folded in paper.'],
+      ['gen', 'Typical filling: ricotta, cicoli, provola and tomato.'],
+    ],
+    draw: {} },
+
+  { id: 'nutella', name: 'Pizza alla Nutella', it: 'pizza dough with hazelnut cream',
+    tags: ['sweet', 'kids'], shock: 2, shrug: 0,
+    blurb: 'Plain baked dough, spread with Nutella and dusted with sugar, or folded into a calzone. The pizzeria\'s answer to dessert.',
+    tourist: 'DESSERT... PIZZA?', chef: 'Leave room.',
+    where: ['gen', 'Dessert pizzas with Nutella are common across Italy.'],
+    facts: [
+      ['gen', 'Sold as a pizza or folded calzone with Nutella, sometimes with powdered sugar or fruit.'],
+    ],
+    draw: { sauce: 'dough', cheese: 'none', top: [['nutella', 1], ['sugar', 90]] } },
+];
+
+const TAGNAMES = { kids: "Kids' table", names: 'Name trap', fish: 'Fish + cheese', regional: 'Regional', sweet: 'Fruit & sweet' };
+const BADGE = { src: ['src', 'Sourced'], gen: ['gen', 'General knowledge'], told: ['told', 'Told'], unk: ['unk', 'Not established'] };
+
+/* ---------------- drawing ---------------- */
+const INK = '#2a1c12';
+function rng(seed) { let a = 0; for (const c of seed) a = (a * 31 + c.charCodeAt(0)) >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const CX = 180, CY = 180, R = 150, SR = 132;
+function blob(x, y, r, jit, rand, n = 8) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rand() * .3; const rr = r * (1 - jit / 2 + rand() * jit); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  let d = '';
+  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    if (i === 0) { const l = pts[n - 1]; d += `M${((l[0] + p[0]) / 2).toFixed(1)},${((l[1] + p[1]) / 2).toFixed(1)}`; }
+    d += `Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}`; }
+  return d + 'Z';
+}
+function scatter(n, rMax, minD, rand) {
+  const out = []; let tries = 0;
+  while (out.length < n && tries < n * 200) { tries++;
+    const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * rMax, x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r;
+    if (out.every(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 > minD * minD)) out.push([x, y]); }
+  return out;
+}
+const T = {
+  mozz: (x, y, rand, col = '#fff6e2') => `<path d="${blob(x, y, 13 + rand() * 7, .5, rand)}" fill="${col}" stroke="${INK}" stroke-width="1.2"/><ellipse cx="${x - 3}" cy="${y - 3}" rx="4" ry="2" fill="#fff" opacity=".8"/>`,
+  wurstel: (x, y, rand) => `<g transform="rotate(${rand() * 360} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="12" ry="11" fill="#cf7a62" stroke="${INK}" stroke-width="1.4"/><ellipse cx="${x}" cy="${y}" rx="8" ry="7.5" fill="#eaa58c"/><path d="M${x - 4} ${y - 2}h3M${x + 1} ${y + 3}h3M${x - 1} ${y - 5}h2" stroke="#b9604a" stroke-width="1.2"/></g>`,
+  fry: (x, y, rand) => { const L = 26 + rand() * 12; return `<g transform="rotate(${rand() * 180} ${x} ${y})"><rect x="${x - L / 2}" y="${y - 3.5}" width="${L}" height="7" rx="1.5" fill="#f2c14e" stroke="${INK}" stroke-width="1.2"/><path d="M${x - L / 2 + 2} ${y - 1}h${L * .6}" stroke="#fbe39a" stroke-width="1.5"/><rect x="${x + L / 2 - 4}" y="${y - 3.5}" width="4" height="7" fill="#c98d2a"/></g>`; },
+  tuna: (x, y, rand) => `<path d="${blob(x, y, 8 + rand() * 4, .7, rand, 7)}" fill="#c9a27e" stroke="${INK}" stroke-width="1"/><path d="M${x - 5} ${y - 1}l9 -2M${x - 4} ${y + 3}l8 -1" stroke="#8f6a4a" stroke-width="1"/>`,
+  onion: (x, y, rand) => { const r = 10 + rand() * 6; return `<g transform="rotate(${rand() * 180} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .75}" fill="none" stroke="${INK}" stroke-width="5.5"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .75}" fill="none" stroke="#a24f8a" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="${r - 3}" ry="${r * .75 - 3}" fill="none" stroke="#f1d9e6" stroke-width="1.2"/></g>`; },
+  salame: (x, y, rand) => { let s = `<circle cx="${x}" cy="${y}" r="16" fill="#a92f24" stroke="${INK}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="13" fill="#c23c2c"/>`;
+    for (let i = 0; i < 7; i++) { const a = rand() * 6.28, r = rand() * 10; s += `<ellipse cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" rx="1.8" ry="1.3" fill="#f3d2b8"/>`; }
+    return s + `<path d="M${x - 9} ${y - 9}a13 13 0 0 1 10 -4" stroke="#e06a50" stroke-width="2" fill="none"/>`; },
+  chili: (x, y, rand) => `<rect x="${x}" y="${y}" width="3" height="2" fill="#7a1a0c" transform="rotate(${rand() * 90} ${x} ${y})"/>`,
+  pepper: (x, y, rand) => { const c = ['#e8b21a', '#d64124', '#4f8a2a'][Math.floor(rand() * 3)], a = rand() * 360;
+    const d = `M${x - 14} ${y}q14 -12 28 0`; return `<g transform="rotate(${a} ${x} ${y})"><path d="${d}" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${x - 8} ${y - 5}q8 -5 16 0" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" fill="none"/></g>`; },
+  anchovy: (x, y, rand) => `<g transform="rotate(${rand() * 360} ${x} ${y})"><path d="M${x - 24} ${y}q24 -9 48 0q-24 7 -48 0z" fill="#7d5a4a" stroke="${INK}" stroke-width="1.2"/><path d="M${x - 18} ${y - 1}q18 -4 36 0" stroke="#d9d4cc" stroke-width="1.4" fill="none"/></g>`,
+  caper: (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#6d7d3a" stroke="${INK}" stroke-width=".9"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#a8b46a"/>`,
+  oregano: (x, y, rand) => `<rect x="${x}" y="${y}" width="2.4" height="1.6" fill="#4a5d1a" transform="rotate(${rand() * 90} ${x} ${y})"/>`,
+  kebab: (x, y, rand) => { const L = 18 + rand() * 10; return `<g transform="rotate(${rand() * 360} ${x} ${y})"><path d="M${x - L / 2} ${y - 4}l${L} -1l-1 9l${-L + 2} 1z" fill="#9a5a32" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M${x - L / 2 + 3} ${y - 1}h${L - 6}M${x - L / 2 + 4} ${y + 2.5}h${L - 9}" stroke="#5e3218" stroke-width="1.2"/></g>`; },
+  drizzle: (x, y, rand) => { let d1 = `M${CX - 110} ${CY - 70}`, d2 = `M${CX - 105} ${CY - 20}`;
+    for (let i = 0; i < 9; i++) { d1 += `q12 ${i % 2 ? 26 : -26} 24 ${i % 2 ? 4 : 10}`; d2 += `q11 ${i % 2 ? -22 : 22} 22 ${i % 2 ? 9 : 4}`; }
+    return `<path d="${d1}" stroke="${INK}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="${d1}" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${d2}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(0 70)"/><path d="${d2}" stroke="#f08a6c" stroke-width="3.5" fill="none" stroke-linecap="round" transform="translate(0 70)"/>`; },
+  potato: (x, y, rand) => { const r = 17 + rand() * 5; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .82}" fill="#f1d48a" stroke="${INK}" stroke-width="1.2" transform="rotate(${rand() * 180} ${x} ${y})"/><ellipse cx="${x}" cy="${y}" rx="${r - 3}" ry="${r * .82 - 3}" fill="none" stroke="#c98d3a" stroke-width="2.5" stroke-dasharray="6 5" transform="rotate(${rand() * 180} ${x} ${y})"/><ellipse cx="${x - 4}" cy="${y - 3}" rx="5" ry="2.5" fill="#fbecc0"/>`; },
+  rosemary: (x, y, rand) => { const a = rand() * 360; let s = `<g transform="rotate(${a} ${x} ${y})">`; for (let i = 0; i < 3; i++) s += `<path d="M${x - 6 + i * 4} ${y - 5 + i * 2}l7 2" stroke="#2f4a1e" stroke-width="2.4" stroke-linecap="round"/>`; return s + '</g>'; },
+  ham: (x, y, rand) => { const a = rand() * 360; const d = `M${x - 26} ${y}c8 -12 16 8 26 -2s18 8 26 0l2 14c-8 8 -18 -8 -28 2s-18 -8 -26 2z`; return `<path d="${d}" fill="#e7a3a0" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" transform="rotate(${a} ${x} ${y})"/><path d="M${x - 24} ${y + 10}c8 -8 18 6 28 -2" stroke="#fff3ee" stroke-width="2.5" fill="none" transform="rotate(${a} ${x} ${y})"/>`; },
+  egg: () => `<path d="${blob(CX + 4, CY - 2, 46, .3, rng('egg'), 9)}" fill="#fffaf0" stroke="${INK}" stroke-width="1.6"/><circle cx="${CX + 2}" cy="${CY}" r="17" fill="#f2a81e" stroke="${INK}" stroke-width="1.6"/><circle cx="${CX - 4}" cy="${CY - 6}" r="5" fill="#fde39a"/>`,
+  leaf: (x, y, rand) => { const a = rand() * 360, L = 14 + rand() * 8; return `<g transform="rotate(${a} ${x} ${y})"><path d="M${x - L} ${y}q${L} -${L * .6} ${L * 2} 0q-${L} ${L * .55} -${L * 2} 0z" fill="#3d6b2a" stroke="${INK}" stroke-width="1.1"/><path d="M${x - L + 3} ${y}h${L * 2 - 6}" stroke="#7da55a" stroke-width="1.2"/></g>`; },
+  sausage: (x, y, rand) => `<path d="${blob(x, y, 7 + rand() * 3, .6, rand, 7)}" fill="#a8664a" stroke="${INK}" stroke-width="1.1"/><circle cx="${x + 2}" cy="${y - 2}" r="1.2" fill="#e6c8a0"/><circle cx="${x - 2}" cy="${y + 2}" r="1" fill="#6f3e28"/>`,
+  pear: (x, y, rand) => { const a = rand() * 360; const d = `M${x} ${y - 22}C${x + 9} ${y - 22} ${x + 13} ${y - 6} ${x + 11} ${y + 2}C${x + 18} ${y + 10} ${x + 14} ${y + 24} ${x} ${y + 24}C${x - 14} ${y + 24} ${x - 18} ${y + 10} ${x - 11} ${y + 2}C${x - 13} ${y - 6} ${x - 9} ${y - 22} ${x} ${y - 22}Z`;
+    return `<g transform="rotate(${a} ${x} ${y})"><path d="${d}" fill="#f4ebbf" stroke="#b5a23a" stroke-width="4"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="1"/><path d="M${x} ${y - 16}v26" stroke="#e2d38c" stroke-width="2"/><path d="M${x} ${y - 22}l-2 -7" stroke="#5a3a1e" stroke-width="2" stroke-linecap="round"/></g>`; },
+  gorgo: (x, y, rand) => { let s = `<path d="${blob(x, y, 9 + rand() * 4, .6, rand, 7)}" fill="#f4ebd0" stroke="${INK}" stroke-width="1"/>`;
+    for (let i = 0; i < 4; i++) s += `<path d="M${(x - 5 + rand() * 6).toFixed(1)} ${(y - 5 + rand() * 8).toFixed(1)}l${(rand() * 5).toFixed(1)} ${(rand() * 3).toFixed(1)}" stroke="#4f7a7a" stroke-width="1.6" stroke-linecap="round"/>`; return s; },
+  walnut: (x, y, rand) => `<path d="${blob(x, y, 7, .4, rand, 6)}" fill="#8a5a2c" stroke="${INK}" stroke-width="1.1"/><path d="M${x} ${y - 6}v12M${x - 5} ${y - 2}q5 3 10 0" stroke="#5a3418" stroke-width="1.2" fill="none"/>`,
+  nutella: (x, y, rand) => { let o = `<path d="${blob(CX, CY, SR - 16, .12, rand, 14)}" fill="#5a2e1a" stroke="${INK}" stroke-width="1.6"/>`;
+    for (let r = 20; r < SR - 30; r += 22) o += `<path d="M${CX + r} ${CY}a${r} ${r * .95} 0 1 1 -${r * .3} -${r * .95}" stroke="#7a4430" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(${(r * 7) % 360} ${CX} ${CY})"/>`;
+    return o + `<path d="M${CX - 70} ${CY - 60}q30 -24 70 -18" stroke="#a0644a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`; },
+  sugar: (x, y, rand) => `<circle cx="${x}" cy="${y}" r="${.8 + rand() * 1.4}" fill="#fff"/>`,
+};
+const SPACING = { wurstel: 30, fry: 22, tuna: 18, onion: 26, salame: 34, chili: 6, pepper: 28, anchovy: 40, caper: 16, oregano: 6,
+  kebab: 24, potato: 30, rosemary: 18, ham: 52, leaf: 24, sausage: 20, pear: 44, gorgo: 26, walnut: 22, nutella: 56, sugar: 4 };
+
+function plate(box) {
+  if (box) return `<rect x="10" y="10" width="340" height="340" rx="6" fill="#c9a06a" stroke="${INK}" stroke-width="2"/><rect x="22" y="22" width="316" height="316" fill="#b88d58"/><path d="M10 10l12 12M350 10l-12 12M10 350l12 -12M350 350l-12 -12" stroke="${INK}" stroke-width="1.4"/><text x="180" y="344" text-anchor="middle" font-family="Libre Franklin" font-weight="600" font-size="9" fill="#7a5530">PIZZA · KEBAB · TAKEAWAY</text>`;
+  return `<circle cx="${CX}" cy="${CY}" r="174" fill="#fbf4e4" stroke="${INK}" stroke-width="2"/><circle cx="${CX}" cy="${CY}" r="164" fill="none" stroke="#2f6f86" stroke-width="2" stroke-dasharray="2 6"/><circle cx="${CX}" cy="${CY}" r="159" fill="none" stroke="#2f6f86" stroke-width="1"/>`;
+}
+function crust(rand, dough) {
+  let s = `<path d="${blob(CX, CY, R, .06, rand, 16)}" fill="${dough ? '#e8b66c' : '#e3a85c'}" stroke="${INK}" stroke-width="2"/>`;
+  s += `<circle cx="${CX}" cy="${CY}" r="${R - 9}" fill="none" stroke="#f0c47e" stroke-width="5" opacity=".8"/>`;
+  for (let i = 0; i < 22; i++) { const a = rand() * 6.28, r = R - 6 - rand() * 8; s += `<ellipse cx="${(CX + Math.cos(a) * r).toFixed(1)}" cy="${(CY + Math.sin(a) * r).toFixed(1)}" rx="${(2 + rand() * 4).toFixed(1)}" ry="${(1.5 + rand() * 2).toFixed(1)}" fill="#5a3420" opacity=".75" transform="rotate(${(a * 57).toFixed(0)} ${(CX + Math.cos(a) * r).toFixed(1)} ${(CY + Math.sin(a) * r).toFixed(1)})"/>`; }
+  return s;
+}
+function base(kind, rand) {
+  if (kind === 'red') { let s = `<path d="${blob(CX, CY, SR, .07, rand, 18)}" fill="#c8361f" stroke="#8e2414" stroke-width="1.5"/>`;
+    for (let i = 0; i < 14; i++) { const [x, y] = scatter(1, SR - 20, 0, rand)[0]; s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${6 + rand() * 10}" ry="${3 + rand() * 4}" fill="#de4a2c" opacity=".7"/>`; } return s; }
+  if (kind === 'white') { let s = `<path d="${blob(CX, CY, SR, .07, rand, 18)}" fill="#f4e7c4" stroke="#c9ad74" stroke-width="1.5"/>`;
+    for (let i = 0; i < 18; i++) { const [x, y] = scatter(1, SR - 10, 0, rand)[0]; s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${3 + rand() * 6}" ry="${2 + rand() * 3}" fill="#e2c27a" opacity=".55"/>`; } return s; }
+  if (kind === 'dough') { let s = `<path d="${blob(CX, CY, SR, .07, rand, 18)}" fill="#f0cd8c"/>`;
+    for (let i = 0; i < 26; i++) { const [x, y] = scatter(1, SR - 10, 0, rand)[0]; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.5 + rand() * 3}" fill="#c98d3a" opacity=".5"/>`; } return s; }
+  return '';
+}
+function cheese(kind, rand) {
+  if (kind === 'none') return '';
+  const n = kind === 'mozz-light' ? 6 : 11, col = kind === 'provola' ? '#f2d9a0' : '#fff6e2';
+  return scatter(n, SR - 22, 34, rand).map(([x, y]) => T.mozz(x, y, rand, col)).join('');
+}
+function fritta(rand) {
+  let s = `<path d="M60 220 C60 100 300 100 300 220 Q180 250 60 220Z" fill="#d9a446" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  s += `<path d="M66 218 Q180 246 294 218" stroke="#a8702a" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  for (let i = 0; i < 9; i++) s += `<path d="M${70 + i * 27} 220 q6 10 14 2" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
+  for (let i = 0; i < 26; i++) { const x = 90 + rand() * 180, y = 130 + rand() * 80; if ((x - 180) ** 2 / 14400 + (y - 220) ** 2 / 10000 > 1) continue;
+    s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${3 + rand() * 6}" ry="${2 + rand() * 4}" fill="${rand() > .5 ? '#f0c470' : '#b87a2e'}" stroke="${INK}" stroke-width=".6" opacity=".9"/>`; }
+  s += `<path d="M110 268h140" stroke="${INK}" stroke-width="1.2" stroke-dasharray="3 4"/><text x="180" y="292" text-anchor="middle" font-family="Bodoni Moda" font-style="italic" font-size="14" fill="${INK}">ricotta · cicoli · provola · tomato</text>`;
+  return s;
+}
+function drawPizza(p, alt) {
+  const rand = rng(p.id + (alt ? 'x' : ''));
+  const d = alt ? p.expect.draw : p.draw;
+  let s = plate(p.plate === 'box');
+  if (p.shape === 'fritta') { s += `<g class="pizza-anim"><g transform="translate(180 175) scale(1.15) translate(-180 -175)">${fritta(rand)}</g></g>`; return s; }
+  s += `<g class="pizza-anim">${crust(rand, d.sauce === 'dough')}${base(d.sauce, rand)}${cheese(d.cheese, rand)}`;
+  for (const [type, n] of d.top) {
+    if (type === 'egg' || type === 'drizzle' || type === 'nutella') { s += T[type](CX, CY, rand); continue; }
+    const pts = scatter(n, SR - (SPACING[type] > 30 ? 30 : 16), SPACING[type], rand);
+    s += pts.map(([x, y]) => T[type](+x.toFixed(1), +y.toFixed(1), rand)).join('');
+  }
+  return s + '</g>';
+}
+
+/* ---------------- 8-bit actors ---------------- */
+const PAL = { k: INK, s: '#f0c08a', h: '#e0a23a', g: '#2a1c12', w: '#ffffff', r: '#b8321f', b: '#2f7ca3', y: '#f6d34a', c: '#cf3b22' };
+const TOURIST = { calm: [
+  '................', '.....hhhhhh.....', '....hhhhhhhh....', '..hhhhcchhhhhh..', '....ssssssss....', '...ssssssssss...',
+  '...sggggsggggs..', '...sgggssgggss..', '...ssssssssss...', '....ssskksss....', '....ssssssss....', '.....ssssss.....',
+  '...bbbbyybbbb...', '..bbbybbbbybbb..', '..bbbbbbbbbbbb..', '..bbbbbbbbbbbb..'],
+  shock: [
+  '.....hhhhhh.....', '....hhhhhhhh....', '..hhhhcchhhhhh..', '................', '....ssssssss....', '...ssssssssss...',
+  '...sggggsggggs..', '...sgggssgggss..', '...ssssssssss...', '....sssrrsss....', '....sssrrsss....', '.....ssssss.....',
+  's..bbbbyybbbb..s', 'sb.bybbbbbyb.bs', '.bbbbbbbbbbbbbb.', '..bbbbbbbbbbbb..'] };
+const CHEF = { a: [
+  '......wwww......', '....wwwwwwww....', '....wwwwwwww....', '.....wwwwww.....', '....ssssssss....', '....skssssks....',
+  '....ssssssss....', '....kkkkkkkk....', '.....ssrrss.....', '......ssss......', '...wwwwwwwwww...', '..wwwwwkwwwww...',
+  '..swwwwwwwwwws..', '...wwwwkwwwww...', '...wwwwwwwwww...', '...kkkk..kkkk...'],
+  b: [
+  '......wwww......', '....wwwwwwww....', '....wwwwwwww....', '.....wwwwww.....', '...k........k...', '....skssssks....',
+  '....ssssssss....', '....kkkkkkkk....', '......kkkk......', '......ssss......', 's..wwwwwwwwww..s', 'sw.wwwwkwwwww.ws',
+  '.wwwwwwwwwwwwww.', '...wwwwkwwwww...', '...wwwwwwwwww...', '...kkkk..kkkk...'] };
+function sprite(rows) {
+  let s = '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">';
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) s += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; }));
+  return s + '</svg>';
+}
+
+/* ---------------- UI ---------------- */
+const $ = id => document.getElementById(id);
+const list = $('items');
+let current = null, showAlt = false, shrugTimer = null, filter = 'all';
+
+PIZZAS.forEach(p => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button" class="item" data-id="${p.id}"><span class="nm">${p.name}</span><span class="shock" title="Tourist shock ${p.shock}/5" aria-label="Tourist shock ${p.shock} of 5">${'<i class="on"></i>'.repeat(p.shock)}${'<i></i>'.repeat(5 - p.shock)}</span><span class="it">${p.it}</span></button>`;
+  list.appendChild(li);
+});
+list.addEventListener('click', e => { const b = e.target.closest('.item'); if (b) select(b.dataset.id, true); });
+list.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const vis = [...list.querySelectorAll('.item')].filter(b => !b.parentElement.hidden);
+  const i = vis.findIndex(b => b.dataset.id === current?.id);
+  const n = vis[(i + (e.key === 'ArrowDown' ? 1 : -1) + vis.length) % vis.length];
+  select(n.dataset.id, true); n.focus();
+});
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const vis = [];
+  list.querySelectorAll('li').forEach(li => { const p = PIZZAS.find(q => q.id === li.firstChild.dataset.id);
+    li.hidden = !(filter === 'all' || p.tags.includes(filter)); if (!li.hidden) vis.push(p.id); });
+  if (!vis.includes(current?.id)) select(vis[0], true);
+}));
+$('surprise').addEventListener('click', () => {
+  const vis = [...list.querySelectorAll('li')].filter(li => !li.hidden).map(li => li.firstChild.dataset.id).filter(id => id !== current?.id);
+  select(vis[Math.floor(Math.random() * vis.length)], true);
+});
+$('flip').addEventListener('click', () => { showAlt = !showAlt; renderPizza(); bubbles(true); });
+
+function meter(el, v) { el.innerHTML = '<i class="on"></i>'.repeat(v) + '<i></i>'.repeat(5 - v); }
+function renderPizza() {
+  const p = current, svg = $('pizza');
+  svg.innerHTML = drawPizza(p, showAlt);
+  svg.setAttribute('aria-label', showAlt ? `${p.expect.label.replace('Show ', '')}: illustration` : `${p.name}: illustration`);
+  const f = $('flip');
+  if (p.expect) { f.hidden = false; f.textContent = showAlt ? p.expect.back : p.expect.label; } else f.hidden = true;
+}
+function bubbles(alt) {
+  const p = current, t = $('b-t'), c = $('b-c');
+  t.textContent = alt && showAlt ? (p.id === 'diavola' ? 'BELL PEPPERS?!' : 'CAPERS = ROMANA?') : p.tourist;
+  c.textContent = alt && showAlt ? (p.id === 'diavola' ? 'Peperoni. As ordered.' : 'In Naples, sì.') : p.chef;
+  [t, c].forEach(el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
+  const tour = $('tourist'); tour.innerHTML = sprite(TOURIST.shock); tour.classList.remove('jump'); void tour.offsetWidth; tour.classList.add('jump');
+  clearInterval(shrugTimer); let k = 0;
+  shrugTimer = setInterval(() => { $('chef').innerHTML = sprite(k++ % 2 ? CHEF.a : CHEF.b); if (k > 6) { clearInterval(shrugTimer); $('chef').innerHTML = sprite(CHEF.b); setTimeout(() => { tour.innerHTML = sprite(TOURIST.calm); }, 600); } }, 260);
+}
+function select(id, user) {
+  const p = PIZZAS.find(q => q.id === id); if (!p) return;
+  current = p; showAlt = false;
+  list.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+  renderPizza();
+  $('name').textContent = p.name; $('it').textContent = p.it;
+  $('tags').innerHTML = p.tags.map(t => `<span class="tag">${TAGNAMES[t]}</span>`).join('');
+  $('blurb').textContent = p.blurb;
+  meter($('m-shock'), p.shock); meter($('m-shrug'), p.shrug);
+  const [bk, txt] = p.where; $('where-badge').className = 'badge ' + BADGE[bk][0]; $('where-badge').textContent = BADGE[bk][1]; $('where').textContent = txt;
+  $('facts').innerHTML = p.facts.map(([k, t, s]) => `<li><span class="badge ${BADGE[k][0]}">${BADGE[k][1]}</span><span>${t}${s ? ` <a href="${SRC[s].url}" target="_blank" rel="noopener">${SRC[s].label} ↗</a>` : ''}</span></li>`).join('');
+  bubbles(false);
+  if (user) history.replaceState(null, '', '#' + id);
+}
+$('chef').innerHTML = sprite(CHEF.a); $('tourist').innerHTML = sprite(TOURIST.calm);
+const fromHash = () => PIZZAS.some(p => p.id === location.hash.slice(1)) ? location.hash.slice(1) : 'wurstel';
+addEventListener('hashchange', () => { if (fromHash() !== current?.id) select(fromHash(), false); });
+select(fromHash(), false);
+</script>
+</body>
+</html>

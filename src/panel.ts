@@ -5,10 +5,12 @@ import { diagrams } from './explainers/menu';
 import { FAMILY_OF } from './explainers/families/members';
 import { SHAPE_OF } from './explainers/pasta-atlas/members';
 import { SEASON_OF } from './explainers/seasons/members';
+import { AGING_OF } from './explainers/aging/members';
 import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
+import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -58,11 +60,47 @@ function sourceLabel(url: string) {
   }
 }
 
+/* ---------- postęp: „tried” / „want to try” (src/progress.ts) ---------- */
+const MARK_GLYPH: Record<Mark, string> = { tried: '✓', want: '☆' };
+const MARK_TEXT: Record<Mark, string> = { tried: 'Tried', want: 'Want to try' };
+const markDot = (d: DishEntry) => { const m = markOf(d.id); return m ? `<span class="mark-dot mark-${m}" title="${MARK_TEXT[m]}" aria-label="${MARK_TEXT[m]}">${MARK_GLYPH[m]}</span>` : ''; };
+function progressHtml(list: DishEntry[], what: string) {
+  const t = tally(list), pct = t.total ? Math.round((t.tried / t.total) * 100) : 0;
+  return `<div class="progress-box">
+    <p><b>${t.tried}</b> of ${t.total} ${what} tried${t.want ? ` <span class="muted">· ${t.want} on your list</span>` : ''}</p>
+    <div class="progress-bar" role="progressbar" aria-label="Dishes tried" aria-valuemin="0" aria-valuemax="${t.total}" aria-valuenow="${t.tried}"><span style="width:${pct}%"></span></div>
+  </div>`;
+}
+const regionNote = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${regionName(d.region)}: ${t.tried} of ${t.total} tried`; };
+function markRowHtml(d: DishEntry) {
+  const m = markOf(d.id);
+  return `<div class="mark-row" role="group" aria-label="Your list" data-dish="${esc(d.id)}">
+    <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
+    <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
+    <span class="mark-note">${esc(regionNote(d))}</span>
+  </div>`;
+}
+/** Odświeża przyciski w otwartej karcie bez przerysowania panelu (scena 8-bit gra dalej). */
+export function refreshMarks(el: HTMLElement) {
+  el.querySelectorAll<HTMLElement>('.mark-row').forEach((row) => {
+    const d = dishes.find((x) => x.id === row.dataset.dish);
+    if (!d) return;
+    const m = markOf(d.id);
+    row.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mark === m)));
+    row.querySelector('.mark-note')!.textContent = regionNote(d);
+  });
+}
+
 function list(items: DishEntry[]) {
   if (!items.length) return `<p class="muted">No dishes in the selected categories.</p>`;
+  return dishRowsHtml(items);
+}
+
+/** Wiersze dań (pieczątka, znacznik postępu, nazwy, kategoria i miejsce). Też w widoku listy (src/listview.ts). */
+export function dishRowsHtml(items: DishEntry[]) {
   return `<ul class="dish-list">${items
     .map(
-      (d) => `<li><button class="dish-row" data-id="${esc(d.id)}">${stamp(d)}<span class="dish-text">
+      (d) => `<li><button class="dish-row" data-id="${esc(d.id)}">${stamp(d)}${markDot(d)}<span class="dish-text">
         <strong>${esc(d.name.it)}</strong>${alt(d) ? `<small>${esc(alt(d)!)}</small>` : ''}
         <em>${esc(catShort(d.category))} · ${esc(where(d))}</em></span>${tags(d)}</button></li>`,
     )
@@ -102,15 +140,18 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .sort((a, b) => a.code.localeCompare(b.code));
     html = `<h2>Benvenuti</h2>
       <p class="lede">A map of what Italy eats, region by region. Pick a region on the map or below; zoom in to see where each dish comes from.</p>
-      <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions.</p>
+      <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
+      ${progressHtml(dishes, 'dishes')}
+      ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
-      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${n}</b></button></li>`).join('')}</ul>
+      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
     const items = dishesByRegion(p.code).filter(vis);
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
+      ${progressHtml(dishesByRegion(p.code), 'dishes')}
       <p class="hint">The map shows a few dishes per province and more as you zoom in. Every dish is listed here.</p>
       ${list(items)}`;
   } else if (p.kind === 'province') {
@@ -127,15 +168,18 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const fam = FAMILY_OF[d.id] && d.explainer !== 'families' ? EXPLAINER_META.families : null;
     const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
     const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
+    const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
     html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
       ${pixelStageHtml(d)}
       <div class="dish-head">${stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
+      ${markRowHtml(d)}
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
       ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
       ${fam ? `<button class="how-btn how-family" data-explainer="families" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${fam.glyph}</span><span><strong>${esc(fam.label)}</strong><small>${esc(fam.sub)}</small></span></button>` : ''}
       ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}
       ${season ? `<button class="how-btn how-family" data-explainer="seasons" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${season.glyph}</span><span><strong>${esc(season.label)}</strong><small>${esc(season.sub)}</small></span></button>` : ''}
+      ${aging ? `<button class="how-btn how-family" data-explainer="aging" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${aging.glyph}</span><span><strong>${esc(aging.label)}</strong><small>${esc(aging.sub)}</small></span></button>` : ''}
       ${tasteHtml(d)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
@@ -148,6 +192,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {
+    const id = b.closest<HTMLElement>('.mark-row')!.dataset.dish!;
+    toggleMark(id, b.dataset.mark as Mark);
+  }));
   wireLinks(el, ctx.onRoute);
   el.querySelectorAll<HTMLButtonElement>('[data-explainer]').forEach((b) => {
     const id = b.dataset.explainer;

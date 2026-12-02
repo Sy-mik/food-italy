@@ -10,6 +10,8 @@ import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { SEASON_OF } from '../src/explainers/seasons/members';
+import { AGING_OF } from '../src/explainers/aging/members';
+import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -85,6 +87,11 @@ for (const s of SAGRE) {
   if (s.confirmed && !(s.d2026 && s.end)) errors.push(`seasons ${s.id}: confirmed wymaga d2026 i end`);
   if (!s.src.length) errors.push(`seasons ${s.id}: sagra bez źródła`);
 }
+for (const [id, pid] of Object.entries(AGING_OF)) {
+  if (!ids.has(id)) errors.push(`aging members.ts: danie "${id}" nie istnieje w bazie`);
+  if (!AGING.some((p) => p.id === pid)) errors.push(`aging members.ts: brak produktu "${pid}" w aging/data.ts`);
+}
+for (const p of AGING) if (!ids.has(p.dish)) errors.push(`aging ${p.id}: danie "${p.dish}" nie istnieje w bazie`);
 for (const [id, key] of Object.entries(SEASON_OF)) {
   if (!ids.has(id)) errors.push(`seasons members.ts: danie "${id}" nie istnieje w bazie`);
   if (!seasonKeys.has(key)) errors.push(`seasons members.ts: brak pozycji "${key}" w seasons/data.ts`);

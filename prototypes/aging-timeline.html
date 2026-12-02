@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aging Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* local copy of src/tokens.css values */
+  :root {
+    --ink: #2a1c12;
+    --ink-muted: #76604a;
+    --paper: #f6ead2;
+    --paper-light: #fbf4e4;
+    --accent: #b8321f;
+    --rule: #dcc9a6;
+    --serif: 'Bodoni Moda', 'Didot', Georgia, serif;
+    --sans: 'Libre Franklin', system-ui, sans-serif;
+    --cat-formaggio: #2f7ca3;
+    --cat-salume: #9c2f55;
+    --cat-prodotto: #2f6b58;
+    --spec: #2f6b58;
+    --cons: #2f7ca3;
+    --est: #a8620f;
+    --cat: var(--cat-formaggio);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
+  a { color: var(--accent); }
+
+  header { max-width: 1320px; margin: 0 auto; padding: 20px 24px 4px; }
+  .kicker { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  h1 { margin: 2px 0 4px; font: italic 600 38px/1.1 var(--serif); }
+  .lead { margin: 0 0 14px; max-width: 780px; color: var(--ink-muted); font-size: 16px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+  .products { display: flex; flex-wrap: wrap; gap: 8px; }
+  .prod { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); background: var(--paper-light); border-radius: 4px; padding: 4px 12px 5px 6px; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); transition: transform .1s, box-shadow .1s; }
+  .prod:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .prod i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--c); display: grid; place-items: center; }
+  .prod i::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--paper-light); }
+  .prod b { font-weight: 600; }
+  .prod small { color: var(--ink-muted); font-size: 13px; }
+  .prod[aria-pressed='true'] { background: var(--c); color: #fff; }
+  .prod[aria-pressed='true'] small { color: #fff; opacity: .85; }
+  .views { display: inline-flex; border: 2px solid var(--ink); border-radius: 4px; box-shadow: 3px 3px 0 var(--ink); overflow: hidden; }
+  .views button { border: 0; background: var(--paper-light); padding: 5px 14px; font-size: 14px; font-weight: 600; }
+  .views button + button { border-left: 2px solid var(--ink); }
+  .views button[aria-pressed='true'] { background: var(--ink); color: var(--paper-light); }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 14px 24px 30px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 26px; align-items: start; }
+  .frame { position: relative; background: var(--paper-light); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 4px; padding: 14px 16px 16px; }
+  .frame::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--rule); pointer-events: none; }
+
+  .stage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; position: relative; }
+  .stage-head h2 { margin: 0; font: 700 28px/1.15 var(--serif); }
+  .stage-head h2 em { font-weight: 500; color: var(--ink-muted); font-size: 18px; margin-left: 8px; }
+  .stage-head .where { font-size: 14px; color: var(--ink-muted); text-align: right; }
+  #art { display: block; width: 100%; height: auto; margin-top: 4px; }
+
+  /* timeline */
+  .timeline { position: relative; margin: 6px 4px 0; padding-top: 46px; }
+  .track { position: relative; height: 34px; border: 1.5px solid var(--ink); border-radius: 4px; background: repeating-linear-gradient(135deg, #0000 0 6px, #2a1c1212 6px 7.5px), var(--paper); overflow: hidden; }
+  .band { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); display: flex; align-items: center; padding: 0 6px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; color: var(--ink); }
+  .band:nth-child(odd) { background: color-mix(in srgb, var(--cat) 22%, var(--paper-light)); }
+  .band:nth-child(even) { background: color-mix(in srgb, var(--cat) 38%, var(--paper-light)); }
+  .fill { position: absolute; top: 0; bottom: 0; left: 0; background: #2a1c1214; pointer-events: none; border-right: 2px solid var(--ink); }
+  .ticks { position: relative; height: 26px; }
+  .ticks span { white-space: nowrap; position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; color: var(--ink-muted); padding-top: 7px; }
+  .ticks span::before { content: ''; position: absolute; left: 50%; top: 0; width: 1.5px; height: 6px; background: var(--ink); }
+  .ticks span.minor::before { height: 4px; background: var(--ink-muted); }
+  .ticks span.minor { font-size: 0; }
+  .pins { position: absolute; left: 0; right: 0; top: 0; height: 44px; }
+  .pin { position: absolute; bottom: 0; transform: translateX(-50%); border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper-light); font-size: 13px; font-weight: 600; padding: 1px 7px 2px; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); }
+  .pin::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 1.5px; height: 7px; background: var(--ink); }
+  .pin.up { bottom: 22px; }
+  .pin.up::after { height: 29px; bottom: -30px; }
+  .pin.passed { background: var(--spec); color: #fff; }
+  .pin:hover { transform: translateX(-50%) translateY(-1px); }
+  input[type=range] { position: absolute; left: -10px; right: -10px; width: calc(100% + 20px); top: 46px; height: 34px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: ew-resize; }
+  input[type=range]::-webkit-slider-runnable-track { height: 34px; background: none; }
+  input[type=range]::-moz-range-track { height: 34px; background: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 46px; margin-top: -6px; border: 2px solid var(--ink); border-radius: 4px; background: var(--accent); box-shadow: 2px 2px 0 var(--ink); }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 42px; border: 2px solid var(--ink); border-radius: 4px; background: var(--accent); box-shadow: 2px 2px 0 var(--ink); }
+  .play-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 14px; color: var(--ink-muted); }
+  .btn { white-space: nowrap; border: 2px solid var(--ink); background: var(--paper-light); border-radius: 4px; padding: 4px 14px; font-size: 14px; font-weight: 600; box-shadow: 3px 3px 0 var(--ink); }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* side card */
+  aside .frame { padding: 18px 20px; }
+  .age { font: 700 34px/1.1 var(--serif); margin: 0; }
+  .age small { display: block; font: 400 14px/1.4 var(--sans); color: var(--ink-muted); margin-top: 4px; }
+  .cls { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cls strong { font: italic 600 22px/1.2 var(--serif); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 4px; padding: 0 6px 1px; color: #fff; vertical-align: 2px; }
+  .badge.spec { background: var(--spec); }
+  .badge.cons { background: var(--cons); }
+  .badge.est { background: var(--est); }
+  .sect { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 10px; }
+  .sect h3 { margin: 0 0 4px; font: italic 600 18px/1.3 var(--serif); display: flex; gap: 8px; align-items: center; }
+  .sect p { margin: 0; font-size: 16px; }
+  .sect p + p { margin-top: 6px; }
+  .sect q { font-style: italic; }
+  .sect q::before, .sect q::after { content: '“'; }
+  .sect q::after { content: '”'; }
+  .hexwrap { display: flex; justify-content: center; }
+  .taste-hex { width: 100%; max-width: 330px; height: auto; overflow: visible; }
+  .taste-hex .grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .taste-hex .grid.outer { stroke: var(--ink-muted); }
+  .taste-hex .ghost { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .taste-hex .val { fill: color-mix(in srgb, var(--cat) 35%, transparent); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .taste-hex .dot { fill: var(--ink); }
+  .taste-hex text { font: 13px var(--sans); fill: var(--ink); }
+  .taste-hex .num { font-weight: 600; }
+  .taste-hex.muted .val { fill: none; stroke-dasharray: 3 3; stroke: var(--ink-muted); }
+  .legend { font-size: 13px; color: var(--ink-muted); text-align: center; margin-top: -4px; }
+  .legend i { display: inline-block; width: 18px; border-top: 1.5px dashed var(--ink-muted); vertical-align: 4px; margin-right: 4px; }
+  .steps { list-style: none; margin: 4px 0 0; padding: 0; font-size: 15px; }
+  .steps li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 2px 0; color: var(--ink-muted); }
+  .steps li::before { content: '○'; }
+  .steps li.done { color: var(--ink); }
+  .steps li.done::before { content: '●'; color: var(--spec); }
+  .steps li button { all: unset; cursor: pointer; }
+  .steps li button:hover { text-decoration: underline; }
+
+  /* compare */
+  .compare { display: none; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 6px; }
+  .compare.on { display: grid; }
+  .snap { border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); padding: 8px 10px 10px; text-align: left; box-shadow: 3px 3px 0 var(--ink); }
+  .snap:hover { background: #fff8e8; }
+  .snap h4 { margin: 0; font: 700 20px/1.2 var(--serif); }
+  .snap h4 small { font: italic 500 15px var(--serif); color: var(--ink-muted); margin-left: 6px; }
+  .snap svg { display: block; width: 100%; height: auto; }
+  .snap p { margin: 2px 0 0; font-size: 14px; color: var(--ink-muted); }
+  .single.off { display: none; }
+
+  /* sources */
+  .sources { max-width: 1320px; margin: 0 auto; padding: 0 24px 50px; }
+  .sources .frame { padding: 18px 22px; }
+  .sources h2 { margin: 0 0 6px; font: italic 600 24px/1.2 var(--serif); }
+  .sources .cols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; }
+  .sources h3 { margin: 6px 0 4px; font-size: 15px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .sources ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .sources li { margin: 3px 0; }
+  .sources .note { font-size: 14px; color: var(--ink-muted); margin: 12px 0 0; }
+
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+    .sources .cols { grid-template-columns: 1fr; }
+    .compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    header, main, .sources { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 30px; }
+    .stage-head { flex-direction: column; gap: 0; }
+    .stage-head .where { text-align: left; }
+    .band { font-size: 0; }
+    .pin { font-size: 12px; padding: 0 5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Prototype · Aging timeline · for Parmigiano, ham, pecorino, Montasio and balsamic</p>
+  <h1>Time in the cellar</h1>
+  <p class="lead">Drag the pin along the timeline to age the product. The drawing, the class name and the taste profile change with it. Green stamps are rules from the official DOP specification. Orange notes are our own estimates.</p>
+  <div class="bar">
+    <div class="products" id="products" role="group" aria-label="Product"></div>
+    <div class="views" role="group" aria-label="View">
+      <button id="vSlider" aria-pressed="true">Timeline</button>
+      <button id="vCompare" aria-pressed="false">Side by side</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="frame">
+    <div class="stage-head">
+      <h2 id="pName"></h2>
+      <div class="where" id="pWhere"></div>
+    </div>
+    <div class="single" id="single">
+      <svg id="art" viewBox="0 0 640 380" role="img" aria-label=""></svg>
+      <div class="timeline" id="timeline">
+        <div class="pins" id="pins"></div>
+        <div class="track" id="track"><div class="fill" id="fill"></div></div>
+        <div class="ticks" id="ticks"></div>
+        <input type="range" id="slider" min="0" max="48" step="1" value="12" aria-label="Age" />
+      </div>
+      <div class="play-row">
+        <button class="btn" id="play">▶ Age it</button>
+        <span id="hint">Arrow keys move one step. Click a stamp to jump to it.</span>
+      </div>
+    </div>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <aside>
+    <div class="frame">
+      <p class="age" id="age"></p>
+      <div class="cls" id="cls"></div>
+      <div class="sect">
+        <h3>What it looks like <span class="badge est">Estimate</span></h3>
+        <p id="look"></p>
+      </div>
+      <div class="sect">
+        <h3>How it tastes <span id="tasteBadge"></span></h3>
+        <div id="tasteText"></div>
+        <div class="hexwrap" id="hex"></div>
+        <div class="legend" id="hexLegend"></div>
+      </div>
+      <div class="sect">
+        <h3>Official steps <span id="stepsBadge"></span></h3>
+        <ul class="steps" id="steps"></ul>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="sources">
+  <div class="frame">
+    <h2>What is checked and what is not</h2>
+    <div class="cols">
+      <div>
+        <h3><span class="badge spec">Spec</span> From the official specifications</h3>
+        <ul>
+          <li>Parmigiano Reggiano: at least 12 months; “Export” mark from 18 months, “Premium” from 24; age descriptors delicato 12–19, armonico ~20–26, aromatico ~27–34, intenso ~35–45 months. <a href="https://backend.parmigianoreggiano.com/uploads/Disciplinare_Parmigiano_Reggiano_1a92c5e19a.pdf" target="_blank" rel="noopener">Disciplinare (art. 3, 9, 15)</a></li>
+          <li>Montasio: fresco ≥ 60 days, mezzano ≥ 120 days, stagionato ≥ 10 months, stravecchio ≥ 18 months; “tending to sharp” when long-aged. <a href="https://unionalimentari.com/wp-content/uploads/2024/09/Mipaaf-provv-6.9.2017-disciplinare-Montasio.pdf" target="_blank" rel="noopener">Disciplinare 2017 (art. 2, 5)</a></li>
+          <li>Prosciutto di Parma: at least 14 months (raised from 12); salting 4–7 + 10–21 days; cold phase ≥ 90 days; lard seal from month 5; ducal crown brand after 14 months and inspection. <a href="https://www.prosciuttodiparma.com/wp-content/uploads/2025/05/Disciplinare_Prosciutto_di_Parma_17_5_2025.pdf" target="_blank" rel="noopener">Disciplinare 17.5.2025 (art. 2, 5.4)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3><span class="badge cons">Official sheet</span> Consortium and regional pages</h3>
+        <ul>
+          <li>Pecorino Romano: ≥ 5 months for the table, ≥ 8 months for grating; taste “aromatic and lightly sharp” vs “sharp, intense”. <a href="https://www.arsial.it/wp-content/uploads/2025/06/PecorinoRomanoDOP.pdf" target="_blank" rel="noopener">ARSIAL product sheet</a> (not the legal text)</li>
+          <li>Aceto Balsamico Tradizionale di Modena: Affinato ≥ 12 years, Extravecchio ≥ 25 years, tasting notes quoted in the card, Giugiaro bottle. <a href="https://www.balsamicotradizionale.it/en/ageing-and-use/" target="_blank" rel="noopener">Consortium: ageing and use</a>, <a href="https://www.balsamicotradizionale.it/en/the-product/" target="_blank" rel="noopener">the product</a></li>
+          <li>Gold cap for Extravecchio: <a href="https://www.unioneareanord.mo.it/territori/i-prodotti-tipici-modenesi/laceto-balsamico-tradizionale-di-modena" target="_blank" rel="noopener">Unione Area Nord (municipal tourism page)</a>, one secondary source.</li>
+          <li>Tyrosine crystals as a sign of aging: <a href="https://backend.parmigianoreggiano.com/uploads/Guidelines_ITA_Pd_V_2025_02a_0d135798fa.pdf" target="_blank" rel="noopener">Parmigiano Reggiano consortium guidelines</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3><span class="badge est">Estimate</span> Our own judgement, no source</h3>
+        <ul>
+          <li>All colours, crystal counts, crack patterns, eye sizes and the drop’s thickness in the drawings.</li>
+          <li>All “What it looks like” texts and every taste profile value (0–5), except Parmigiano at 24 months and balsamic at 12 years, which reuse the app’s current values.</li>
+          <li>Taste texts that are not in quotation marks.</li>
+          <li>The number and size of barrels in the balsamic battery, and the cream cap colour for Affinato.</li>
+        </ul>
+        <h3>Not checked</h3>
+        <ul>
+          <li>The date the 14-month Parma ham rule took effect.</li>
+          <li>Parmigiano’s coloured age seals (red, silver, gold): not in the specification or guidelines I read, so left out.</li>
+          <li>Culatello di Zibello: the 2025 specification change has no clear new minimum, so it is not in this prototype.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">In the app this could open from the dish card of these five products, next to “How it’s made”. The hexagon uses the same six axes as the card’s taste profile.</p>
+  </div>
+</section>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function rgb2hex(r) { return '#' + r.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map((v, i) => lerp(v, B[i], t))); }
+function shade(c, k) { return k < 0 ? mix(c, '#2a1c12', -k) : mix(c, '#ffffff', k); }
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+/* interpolate numbers and #colours between keyframes {at, ...} */
+function interp(kfs, x) {
+  if (x <= kfs[0].at) return { ...kfs[0] };
+  for (let i = 1; i < kfs.length; i++) {
+    const a = kfs[i - 1], b = kfs[i];
+    if (x <= b.at) {
+      const t = (x - a.at) / (b.at - a.at), o = {};
+      for (const k in b) {
+        if (typeof b[k] === 'number') o[k] = lerp(a[k], b[k], t);
+        else if (typeof b[k] === 'string' && b[k][0] === '#') o[k] = mix(a[k], b[k], t);
+        else if (b[k] && typeof b[k] === 'object') { o[k] = {}; for (const j in b[k]) o[k][j] = lerp(a[k][j], b[k][j], t); }
+        else o[k] = b[k];
+      }
+      return o;
+    }
+  }
+  return { ...kfs[kfs.length - 1] };
+}
+const pickBy = (list, x) => { let r = list[0]; for (const it of list) if (x >= it.from) r = it; return r; };
+
+/* ---------- data ---------- */
+/* spec = official DOP specification; cons = consortium / regional sheet; est = our estimate */
+const PRODUCTS = [
+  {
+    id: 'parmigiano', name: 'Parmigiano Reggiano', tag: 'DOP', cat: '--cat-formaggio', region: 'Emilia-Romagna · cow’s milk',
+    unit: 'mo', max: 48, step: 1, start: 24, min: 12, minNote: 'Not sold before 12 months', draw: 'cheese',
+    compare: [12, 24, 36],
+    classes: [
+      { from: 12, to: 20, name: 'Delicato', src: 'spec', note: 'specification descriptor, 12–19 months' },
+      { from: 20, to: 27, name: 'Armonico', src: 'spec', note: 'specification descriptor, about 20–26 months' },
+      { from: 27, to: 35, name: 'Aromatico', src: 'spec', note: 'specification descriptor, about 27–34 months' },
+      { from: 35, to: 46, name: 'Intenso', src: 'spec', note: 'specification descriptor, about 35–45 months' },
+      { from: 46, to: 48, name: 'Beyond Intenso', src: 'est', note: 'no descriptor in the specification' },
+    ],
+    pins: [
+      { at: 12, label: '12 · DOP minimum', step: 'Minimum aging of 12 months, then inspection by hammer test' },
+      { at: 18, label: '18 · Export', step: 'Optional “Export” mark allowed from 18 months', up: true },
+      { at: 24, label: '24 · Premium', step: 'Optional “Premium” mark allowed from 24 months (with sensory test)' },
+    ],
+    looks: [
+      { from: 0, text: 'Still in the aging room. The paste is pale and springy, the rind thin and light. It cannot be sold as Parmigiano Reggiano yet.' },
+      { from: 12, text: 'Pale straw paste, still a little elastic and moist. Few or no crystals.' },
+      { from: 20, text: 'Golden paste that breaks into flakes. The first white, crunchy specks of tyrosine appear.' },
+      { from: 27, text: 'Deeper gold, drier and crumbly along the grain. Crystals are common.' },
+      { from: 35, text: 'Amber and very dry, breaks into hard grains. Crystals all through the paste, rind dark and thick.' },
+    ],
+    tastes: [
+      { from: 0, src: 'est', text: 'Not tasted at this age.' },
+      { from: 12, src: 'est', text: 'Milky and buttery with a light, yogurt-like tang.' },
+      { from: 20, src: 'est', text: 'Nutty and broth-like, the balance most people know.' },
+      { from: 24, src: 'cons', text: '<q>It is around 24 months that Parmigiano Reggiano reaches its most suitable maturity</q> says the consortium. Our note: nutty, savoury, broth-like.' },
+      { from: 27, src: 'est', text: 'Toasted nuts and spice, saltier and more savoury.' },
+      { from: 35, src: 'est', text: 'Strong, savoury and slightly sharp. Small pieces, not shavings.' },
+    ],
+    kf: [
+      { at: 0, paste: '#f6ebc4', rind: '#ead6a0', rindW: 7, crystals: 0, flakes: 0.05, eyes: 0, gloss: 0.7, taste: { sweet: 2, sour: 2, bitter: 0, salty: 2, umami: 1, rich: 3 } },
+      { at: 12, paste: '#f1dc9c', rind: '#dcb265', rindW: 10, crystals: 0.08, flakes: 0.25, eyes: 0, gloss: 0.4, taste: { sweet: 2, sour: 1, bitter: 0, salty: 3, umami: 3, rich: 3 } },
+      { at: 24, paste: '#e9cb7a', rind: '#c69246', rindW: 13, crystals: 0.45, flakes: 0.55, eyes: 0, gloss: 0.2, taste: { sweet: 1, sour: 1, bitter: 0, salty: 4, umami: 5, rich: 3 } },
+      { at: 36, paste: '#e1bb5f', rind: '#ae7735', rindW: 15, crystals: 0.75, flakes: 0.8, eyes: 0, gloss: 0.1, taste: { sweet: 1, sour: 1, bitter: 1, salty: 4, umami: 5, rich: 4 } },
+      { at: 48, paste: '#d8ac4f', rind: '#9a6529', rindW: 17, crystals: 1, flakes: 1, eyes: 0, gloss: 0, taste: { sweet: 1, sour: 1, bitter: 1, salty: 5, umami: 5, rich: 4 } },
+    ],
+    dots: 'PARMIGIANO REGGIANO',
+  },
+  {
+    id: 'montasio', name: 'Montasio', tag: 'DOP', cat: '--cat-formaggio', region: 'Friuli-Venezia Giulia & Veneto · cow’s milk',
+    unit: 'mo', max: 24, step: 0.5, start: 10, min: 2, minNote: 'Not sold before 60 days', draw: 'cheese',
+    compare: [2, 10, 18],
+    classes: [
+      { from: 2, to: 4, name: 'Fresco', src: 'spec', note: 'at least 60 days' },
+      { from: 4, to: 10, name: 'Mezzano', src: 'spec', note: 'at least 120 days' },
+      { from: 10, to: 18, name: 'Stagionato', src: 'spec', note: 'at least 10 months' },
+      { from: 18, to: 24, name: 'Stravecchio', src: 'spec', note: 'at least 18 months' },
+    ],
+    pins: [
+      { at: 2, label: '60 days · Fresco', step: 'Minimum 60 days: may be sold as “fresco”' },
+      { at: 4, label: '120 days · Mezzano', step: 'From 120 days: “mezzano”', up: true },
+      { at: 10, label: '10 · Stagionato', step: 'From 10 months: “stagionato”' },
+      { at: 18, label: '18 · Stravecchio', step: 'From 18 months: “stravecchio”', up: true },
+    ],
+    looks: [
+      { from: 0, text: 'Freshly salted wheel, soft and white. Not yet Montasio for sale.' },
+      { from: 2, text: 'Ivory paste with small, even eyes and a smooth, elastic rind (the specification describes it at 60 days as compact with light eyes, straw-tinted).' },
+      { from: 4, text: 'Firmer and more straw-coloured, eyes still visible, rind darkening.' },
+      { from: 10, text: 'Hard and slightly crumbly at the edge. Golden paste, eyes smaller and drier.' },
+      { from: 18, text: 'Hard, grainy and golden, good for grating. A few crystals, a dark brown rind.' },
+    ],
+    tastes: [
+      { from: 0, src: 'est', text: 'Not tasted at this age.' },
+      { from: 2, src: 'est', text: 'Mild, milky and a little sweet. The young cheese for frico.' },
+      { from: 4, src: 'est', text: 'Fuller and lightly nutty, still gentle.' },
+      { from: 10, src: 'spec', text: 'The specification: <q>pleasant, tending to sharp in long-aged Montasio</q>. Our note: savoury and nutty with the first bite.' },
+      { from: 18, src: 'est', text: 'Intense, salty and sharp, close to a grating cheese.' },
+    ],
+    kf: [
+      { at: 0, paste: '#fbf3da', rind: '#f1e3b8', rindW: 5, crystals: 0, flakes: 0, eyes: 1, eyeSize: 1, gloss: 0.8, taste: { sweet: 2, sour: 2, bitter: 0, salty: 1, umami: 1, rich: 3 } },
+      { at: 2, paste: '#f7ebc6', rind: '#e8d39b', rindW: 6, crystals: 0, flakes: 0, eyes: 1, eyeSize: 1, gloss: 0.6, taste: { sweet: 2, sour: 2, bitter: 0, salty: 2, umami: 1, rich: 3 } },
+      { at: 4, paste: '#f2e0a8', rind: '#dcbd78', rindW: 7, crystals: 0, flakes: 0.1, eyes: 0.9, eyeSize: 0.9, gloss: 0.4, taste: { sweet: 2, sour: 1, bitter: 0, salty: 2, umami: 2, rich: 3 } },
+      { at: 10, paste: '#ead08a', rind: '#c79a52', rindW: 9, crystals: 0.05, flakes: 0.35, eyes: 0.75, eyeSize: 0.7, gloss: 0.2, taste: { sweet: 1, sour: 1, bitter: 0, salty: 3, umami: 3, rich: 3 } },
+      { at: 18, paste: '#e2c06c', rind: '#a87638', rindW: 11, crystals: 0.25, flakes: 0.6, eyes: 0.6, eyeSize: 0.55, gloss: 0.05, taste: { sweet: 1, sour: 1, bitter: 1, salty: 4, umami: 4, rich: 3 } },
+      { at: 24, paste: '#dbb75e', rind: '#9a6a30', rindW: 12, crystals: 0.35, flakes: 0.7, eyes: 0.55, eyeSize: 0.5, gloss: 0, taste: { sweet: 1, sour: 1, bitter: 1, salty: 4, umami: 4, rich: 3 } },
+    ],
+    dots: 'MONTASIO',
+  },
+  {
+    id: 'pecorino', name: 'Pecorino Romano', tag: 'DOP', cat: '--cat-formaggio', region: 'Sardinia, Lazio & Grosseto · sheep’s milk',
+    unit: 'mo', max: 14, step: 0.5, start: 8, stepsSrc: 'cons', min: 5, minNote: 'Not sold before 5 months', draw: 'cheese',
+    compare: [5, 8, 12],
+    classes: [
+      { from: 5, to: 8, name: 'Table cheese', src: 'cons', note: 'at least 5 months' },
+      { from: 8, to: 14, name: 'Grating cheese', src: 'cons', note: 'at least 8 months' },
+    ],
+    pins: [
+      { at: 5, label: '5 · table', step: 'At least 5 months for table cheese' },
+      { at: 8, label: '8 · grating', step: 'At least 8 months for grating cheese' },
+    ],
+    looks: [
+      { from: 0, text: 'Salted and drying. The paste is white and moist. Not yet for sale.' },
+      { from: 5, text: 'Compact white paste, sometimes with a few small eyes, under a thin ivory rind (often coated black or neutral for export).' },
+      { from: 8, text: 'Harder, drier and faintly straw-coloured. Breaks into sharp-edged chips.' },
+    ],
+    tastes: [
+      { from: 0, src: 'est', text: 'Not tasted at this age.' },
+      { from: 5, src: 'cons', text: 'Regional sheet: <q>aromatic and lightly sharp</q>. Our note: salty and tangy, the sheep’s milk is clear.' },
+      { from: 8, src: 'cons', text: 'Regional sheet: <q>sharp, intense and pleasant when well aged</q>. Our note: very salty, the cheese of cacio e pepe and carbonara.' },
+    ],
+    kf: [
+      { at: 0, paste: '#fdfaf0', rind: '#f4ead0', rindW: 5, crystals: 0, flakes: 0, eyes: 0.35, eyeSize: 0.6, gloss: 0.7, taste: { sweet: 1, sour: 2, bitter: 0, salty: 3, umami: 1, rich: 3 } },
+      { at: 5, paste: '#fbf5e3', rind: '#eee0b8', rindW: 6, crystals: 0, flakes: 0.15, eyes: 0.3, eyeSize: 0.55, gloss: 0.35, taste: { sweet: 0, sour: 2, bitter: 0, salty: 4, umami: 3, rich: 3 } },
+      { at: 8, paste: '#f6ecca', rind: '#e2cf98', rindW: 7, crystals: 0.05, flakes: 0.4, eyes: 0.25, eyeSize: 0.5, gloss: 0.15, taste: { sweet: 0, sour: 1, bitter: 0, salty: 5, umami: 4, rich: 3 } },
+      { at: 14, paste: '#efe0b0', rind: '#d4bb7c', rindW: 8, crystals: 0.15, flakes: 0.6, eyes: 0.2, eyeSize: 0.45, gloss: 0, taste: { sweet: 0, sour: 1, bitter: 1, salty: 5, umami: 4, rich: 3 } },
+    ],
+    dots: 'PECORINO ROMANO',
+  },
+  {
+    id: 'parma', name: 'Prosciutto di Parma', tag: 'DOP', cat: '--cat-salume', region: 'Emilia-Romagna · hills south of Parma',
+    unit: 'mo', max: 36, step: 0.5, start: 14, min: 14, minNote: 'Not sold before 14 months', draw: 'ham',
+    compare: [14, 24, 36],
+    classes: [
+      { from: 0, to: 1, name: 'Salting', src: 'spec', note: 'sea salt, about 2–4 weeks in the cold room' },
+      { from: 1, to: 3, name: 'Resting', src: 'spec', note: 'cold phase, salting + resting at least 90 days' },
+      { from: 3, to: 14, name: 'Curing', src: 'spec', note: 'ventilated rooms, then cellars' },
+      { from: 14, to: 36, name: 'Prosciutto di Parma', src: 'spec', note: 'crown brand after 14 months' },
+    ],
+    pins: [
+      { at: 0, label: 'Salt', step: 'Salting starts curing: first salt 4–7 days, second salt 10–21 days by weight' },
+      { at: 3, label: '90 days', step: 'Cold phase (salting + resting) of at least 90 days', up: true },
+      { at: 5, label: '5 · lard seal', step: 'From month 5 the lean face is sealed with lard paste (sugnatura)' },
+      { at: 14, label: '14 · crown', step: 'After 14 months and an inspection, the ducal crown is branded on the ham', up: true },
+    ],
+    looks: [
+      { from: 0, text: 'A fresh leg under sea salt: pale pink lean, white fat, the skin trimmed to a rounded “chicken drumstick” shape.' },
+      { from: 1, text: 'Salt washed off; the ham rests in the cold while the salt spreads to the centre. The meat darkens and firms.' },
+      { from: 3, text: 'Hanging in ventilated rooms. From month 5 the exposed lean is sealed with a paste of lard, salt and pepper.' },
+      { from: 14, text: 'Rosy red slices with pure white fat. Soft and moist.' },
+      { from: 24, text: 'Deeper red, firmer slice, fat turning creamy. Small white specks (tyrosine) may show in the lean.' },
+    ],
+    tastes: [
+      { from: 0, src: 'est', text: 'Raw meat in curing: not tasted at this stage.' },
+      { from: 14, src: 'est', text: 'Sweet, delicate and gently salty. The fat melts on the tongue.' },
+      { from: 24, src: 'est', text: 'More savoury and nutty, a longer finish.' },
+      { from: 30, src: 'est', text: 'Deep, savoury and slightly gamey. The sweetness steps back.' },
+    ],
+    kf: [
+      { at: 0, lean: '#e57f86', fat: '#fdfbf6', skin: '#f0d2b6', salt: 1, sugna: 0, crown: 0, specks: 0, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 2, rich: 3 } },
+      { at: 1, lean: '#d86a73', fat: '#fcf8f0', skin: '#ebc8a8', salt: 0, sugna: 0, crown: 0, specks: 0, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 2, rich: 3 } },
+      { at: 5, lean: '#cc5660', fat: '#fbf6ec', skin: '#e2bb92', salt: 0, sugna: 0, crown: 0, specks: 0, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 2, rich: 3 } },
+      { at: 6, lean: '#c9525c', fat: '#fbf5ea', skin: '#dfb78c', salt: 0, sugna: 1, crown: 0, specks: 0, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 3, rich: 3 } },
+      { at: 14, lean: '#c0444f', fat: '#faf2e2', skin: '#d6a876', salt: 0, sugna: 1, crown: 1, specks: 0, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 3, rich: 3 } },
+      { at: 24, lean: '#ab3843', fat: '#f6e8cc', skin: '#c99a63', salt: 0, sugna: 1, crown: 1, specks: 0.4, taste: { sweet: 3, sour: 0, bitter: 0, salty: 3, umami: 4, rich: 4 } },
+      { at: 36, lean: '#953040', fat: '#f1ddb6', skin: '#b88653', salt: 0, sugna: 1, crown: 1, specks: 1, taste: { sweet: 2, sour: 0, bitter: 1, salty: 3, umami: 5, rich: 4 } },
+    ],
+  },
+  {
+    id: 'balsamico', name: 'Aceto Balsamico Tradizionale di Modena', tag: 'DOP', cat: '--cat-prodotto', region: 'Emilia-Romagna · cooked grape must',
+    unit: 'yr', max: 30, step: 0.5, start: 12, stepsSrc: 'cons', min: 12, minNote: 'Not sold before 12 years', draw: 'balsamic',
+    compare: [6, 12, 25],
+    classes: [
+      { from: 0, to: 12, name: 'In the battery', src: 'est', note: 'not yet Tradizionale' },
+      { from: 12, to: 25, name: 'Affinato', src: 'cons', note: 'at least 12 years' },
+      { from: 25, to: 30, name: 'Extravecchio', src: 'cons', note: 'at least 25 years' },
+    ],
+    pins: [
+      { at: 12, label: '12 yr · Affinato', step: 'At least 12 years: Affinato' },
+      { at: 25, label: '25 yr · Extravecchio', step: 'At least 25 years: Extravecchio (gold cap)' },
+    ],
+    looks: [
+      { from: 0, text: 'Cooked must turning to vinegar, moved down the battery from bigger to smaller barrels every year as it evaporates. Brown-red and runny.' },
+      { from: 12, text: 'Very dark brown and glossy. Coats a spoon and falls in a slow, thick stream.' },
+      { from: 25, text: 'Almost black with a ruby edge, syrupy. A drop holds its shape on the plate.' },
+    ],
+    tastes: [
+      { from: 0, src: 'est', text: 'Sharp and fruity, more vinegar than syrup.' },
+      { from: 12, src: 'cons', text: 'Consortium: <q>an even balance of acidity and sweetness, with slight hints of wood and ripe fruit</q>.' },
+      { from: 25, src: 'cons', text: 'Consortium: <q>the apex of intensity and complexity</q>, with <q>deep notes of fine wood, dried fruit and spicy nuances</q>.' },
+    ],
+    kf: [
+      { at: 0, liquid: '#7a3a17', visc: 0.05, level: 0.95, bottle: 0, gold: 0, taste: { sweet: 2, sour: 5, bitter: 0, salty: 0, umami: 0, rich: 0 } },
+      { at: 6, liquid: '#5a2a12', visc: 0.3, level: 0.8, bottle: 0, gold: 0, taste: { sweet: 3, sour: 5, bitter: 0, salty: 0, umami: 1, rich: 0 } },
+      { at: 12, liquid: '#3d1c0d', visc: 0.6, level: 0.7, bottle: 1, gold: 0, taste: { sweet: 4, sour: 4, bitter: 1, salty: 0, umami: 1, rich: 0 } },
+      { at: 25, liquid: '#22100a', visc: 0.9, level: 0.6, bottle: 1, gold: 1, taste: { sweet: 5, sour: 3, bitter: 1, salty: 0, umami: 1, rich: 1 } },
+      { at: 30, liquid: '#1c0d08', visc: 1, level: 0.58, bottle: 1, gold: 1, taste: { sweet: 5, sour: 3, bitter: 1, salty: 0, umami: 1, rich: 1 } },
+    ],
+  },
+];
+
+/* ---------- drawings ---------- */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const INK = '#2a1c12';
+
+/* cheese: a wedge with its cut face toward us, plus a loupe on the paste */
+function drawCheese(svg, p, v, opts = {}) {
+  const r = rng(p.id.length * 97 + 13);
+  const defs = el('defs', {}, svg);
+  const uid = p.id + (opts.uid || '');
+  // table shadow
+  el('ellipse', { cx: 300, cy: 338, rx: 250, ry: 18, fill: '#2a1c1222' }, svg);
+  // geometry: top face, front cut face, right rind face
+  const T = [70, 168], R1 = [420, 92], R2 = [520, 170];          // top face
+  const H = 150;                                                   // height
+  const top = `M${T} L${R1} Q${R1[0] + 92},${R1[1] + 8} ${R2} Z`;
+  const front = `M${T} L${R2} L${R2[0]},${R2[1] + H} L${T[0]},${T[1] + H} Z`;
+  // clip for the front face
+  const cp = el('clipPath', { id: 'f' + uid }, defs); el('path', { d: front }, cp);
+  const pasteShade = shade(v.paste, -0.06);
+  el('path', { d: front, fill: v.paste }, svg);
+  const g = el('g', { 'clip-path': `url(#f${uid})` }, svg);
+  // vertical shading gradient on face
+  const lg = el('linearGradient', { id: 'g' + uid, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0.25 * (0.4 + v.gloss) }, lg);
+  el('stop', { offset: 1, 'stop-color': INK, 'stop-opacity': 0.08 }, lg);
+  el('rect', { x: 0, y: 0, width: 640, height: 400, fill: `url(#g${uid})` }, g);
+  // flakes: short irregular breaks along a grain that radiates from the tip
+  const nFlakes = 70;
+  for (let i = 0; i < nFlakes; i++) {
+    const th = r(), x = lerp(T[0] + 30, R2[0] - 20, r()), y = lerp(T[1] + 15, T[1] + H - 10, r()) + (x - T[0]) * 0.02;
+    const len = 6 + r() * 16, ang = -0.25 + r() * 0.5;
+    if (th < v.flakes) {
+      el('path', { d: `M${x},${y} q${len / 2},${(r() - 0.5) * 6} ${len * Math.cos(ang)},${len * Math.sin(ang)}`, fill: 'none', stroke: shade(v.paste, -0.35), 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.4 + 0.6 * clamp((v.flakes - th) * 4, 0, 1) }, g);
+    }
+  }
+  // eyes
+  if (v.eyes) {
+    const nEyes = 26;
+    for (let i = 0; i < nEyes; i++) {
+      const th = r(), x = lerp(T[0] + 40, R2[0] - 30, r()), y = lerp(T[1] + 20, T[1] + H - 16, r()) + (x - T[0]) * 0.02;
+      const rr = (2.5 + r() * 4.5) * v.eyeSize;
+      if (th < v.eyes) {
+        el('ellipse', { cx: x, cy: y, rx: rr * 1.25, ry: rr, fill: shade(v.paste, -0.2) }, g);
+        el('ellipse', { cx: x + rr * 0.2, cy: y + rr * 0.25, rx: rr * 0.95, ry: rr * 0.7, fill: shade(v.paste, -0.08) }, g);
+      }
+    }
+  }
+  // crystals: white specks appearing one by one
+  const nCr = 120;
+  for (let i = 0; i < nCr; i++) {
+    const th = r(), x = lerp(T[0] + 30, R2[0] - 20, r()), y = lerp(T[1] + 12, T[1] + H - 8, r()) + (x - T[0]) * 0.02, s = 1.1 + r() * 1.8;
+    if (th < v.crystals) el('circle', { cx: x, cy: y, r: s, fill: '#fffdf5', stroke: shade(v.paste, -0.25), 'stroke-width': 0.6 }, g);
+  }
+  // rind band on the front face (right edge, and along the top edge near the rind)
+  el('path', { d: `M${R2[0] - v.rindW},${R2[1]} L${R2[0]},${R2[1]} L${R2[0]},${R2[1] + H} L${R2[0] - v.rindW},${R2[1] + H} Z`, fill: v.rind }, g);
+  el('path', { d: `M${T[0]},${T[1] + H - 4} L${R2[0]},${R2[1] + H - 4} L${R2[0]},${R2[1] + H} L${T[0]},${T[1] + H} Z`, fill: v.rind, opacity: 0.85 }, g);
+  el('path', { d: `M${T} L${R2} L${R2[0]},${R2[1] + 4} L${T[0]},${T[1] + 4} Z`, fill: v.rind, opacity: 0.85 }, g);
+  el('path', { d: front, fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  // top face
+  el('path', { d: top, fill: shade(v.paste, 0.12), stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  el('path', { d: `M${R1} Q${R1[0] + 92},${R1[1] + 8} ${R2}`, fill: 'none', stroke: v.rind, 'stroke-width': v.rindW * 0.9, 'stroke-linecap': 'round', transform: `translate(-${v.rindW * 0.35},${v.rindW * 0.25})` }, svg);
+  el('path', { d: top, fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  // rind side (curved outer face, slightly visible to the right)
+  const side = `M${R2} Q${R1[0] + 92},${R1[1] + 8} ${R1} L${R1[0] + 6},${R1[1] + 10} Q${R1[0] + 104},${R1[1] + 22} ${R2[0] + 14},${R2[1] + 20} L${R2[0] + 14},${R2[1] + H - 8} L${R2[0]},${R2[1] + H} Z`;
+  el('path', { d: side, fill: shade(v.rind, -0.12), stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  // pin-dot lettering on the rind side (only a hint)
+  if (p.dots) for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++)
+    el('circle', { cx: R2[0] + 4 + j * 3.2, cy: R2[1] + 28 + i * 11 + j * 2, r: 0.9, fill: shade(v.rind, -0.45) }, svg);
+
+  if (opts.mini) return;
+  // loupe on the paste
+  const L = { x: 118, y: 84, r: 62 }, src = { x: 250, y: 262 }, k = 3.2;
+  const lc = el('clipPath', { id: 'l' + uid }, defs); el('circle', { cx: L.x, cy: L.y, r: L.r }, lc);
+  el('line', { x1: src.x, y1: src.y, x2: L.x + 36, y2: L.y + 50, stroke: INK, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, svg);
+  el('circle', { cx: src.x, cy: src.y, r: 9, fill: 'none', stroke: INK, 'stroke-width': 1.5 }, svg);
+  const lg2 = el('g', { 'clip-path': `url(#l${uid})` }, svg);
+  el('circle', { cx: L.x, cy: L.y, r: L.r, fill: v.paste }, lg2);
+  const r2 = rng(7 + p.id.length);
+  for (let i = 0; i < 26; i++) { // grain flakes, big
+    const th = r2(), x = L.x - L.r + r2() * L.r * 2, y = L.y - L.r + r2() * L.r * 2, len = 14 + r2() * 30;
+    if (th < v.flakes) el('path', { d: `M${x},${y} q${len / 2},${(r2() - 0.5) * 14} ${len},${(r2() - 0.5) * 10}`, fill: 'none', stroke: shade(v.paste, -0.35), 'stroke-width': 2, 'stroke-linecap': 'round' }, lg2);
+  }
+  if (v.eyes) for (let i = 0; i < 6; i++) {
+    const th = r2(), x = L.x - L.r + 15 + r2() * (L.r * 2 - 30), y = L.y - L.r + 15 + r2() * (L.r * 2 - 30), rr = (6 + r2() * 9) * v.eyeSize;
+    if (th < v.eyes) { el('ellipse', { cx: x, cy: y, rx: rr * 1.25, ry: rr, fill: shade(v.paste, -0.2) }, lg2); el('ellipse', { cx: x + 2, cy: y + 2, rx: rr, ry: rr * 0.75, fill: shade(v.paste, -0.07) }, lg2); }
+  }
+  for (let i = 0; i < 30; i++) { // crystals, faceted
+    const th = r2(), x = L.x - L.r + r2() * L.r * 2, y = L.y - L.r + r2() * L.r * 2, s = 2.2 + r2() * 3.4;
+    if (th < v.crystals) {
+      el('path', { d: `M${x},${y - s} L${x + s * 0.9},${y - s * 0.2} L${x + s * 0.5},${y + s} L${x - s * 0.6},${y + s * 0.8} L${x - s},${y - s * 0.1} Z`, fill: '#fffef8', stroke: shade(v.paste, -0.3), 'stroke-width': 0.9 }, lg2);
+      el('path', { d: `M${x},${y - s} L${x + s * 0.1},${y + s * 0.2} L${x + s * 0.9},${y - s * 0.2} M${x + s * 0.1},${y + s * 0.2} L${x - s * 0.6},${y + s * 0.8}`, fill: 'none', stroke: shade(v.paste, -0.15), 'stroke-width': 0.6 }, lg2);
+    }
+  }
+  if (v.gloss > 0.25) el('ellipse', { cx: L.x - 22, cy: L.y - 26, rx: 26, ry: 10, fill: '#fff', opacity: (v.gloss - 0.25) * 0.8, transform: `rotate(-25 ${L.x - 22} ${L.y - 26})` }, lg2);
+  el('circle', { cx: L.x, cy: L.y, r: L.r, fill: 'none', stroke: INK, 'stroke-width': 2.5 }, svg);
+  el('circle', { cx: L.x, cy: L.y, r: L.r - 5, fill: 'none', stroke: INK, 'stroke-width': 0.8, opacity: 0.5 }, svg);
+  const t = el('text', { x: L.x + L.r + 10, y: L.y - 30, 'text-anchor': 'start', 'font-size': 13, 'font-family': 'Libre Franklin, sans-serif', fill: '#76604a' }, svg);
+  t.textContent = 'close-up of the paste';
+}
+
+/* ham: whole leg on the left, a slice on the right */
+function drawHam(svg, p, v, opts = {}) {
+  const r = rng(41);
+  const defs = el('defs', {}, svg);
+  const uid = p.id + (opts.uid || '');
+  el('ellipse', { cx: 200, cy: 345, rx: 170, ry: 16, fill: '#2a1c1222' }, svg);
+  // leg (pear shape, hock up-left)
+  const leg = 'M98,70 C84,60 72,72 78,88 C88,120 96,150 92,186 C86,240 104,300 168,326 C236,352 320,330 344,276 C366,226 340,170 290,140 C240,110 190,104 150,94 C126,88 112,82 98,70 Z';
+  el('path', { d: leg, fill: v.skin, stroke: INK, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+  // exposed lean face (the “open” side, with fat rim)
+  const face = 'M160,128 C220,128 300,150 322,212 C340,262 304,312 236,316 C178,320 134,282 130,226 C126,176 132,140 160,128 Z';
+  el('path', { d: face, fill: v.fat, stroke: INK, 'stroke-width': 1.6 }, svg);
+  const lean = 'M168,146 C222,148 290,168 306,218 C318,258 290,296 238,300 C190,302 152,272 148,226 C144,186 148,154 168,146 Z';
+  el('path', { d: lean, fill: v.lean, stroke: shade(v.lean, -0.3), 'stroke-width': 1 }, svg);
+  // muscle seams
+  el('path', { d: 'M190,160 C210,200 214,240 196,292 M228,152 C250,190 262,230 262,296 M150,214 C190,220 240,214 304,206', fill: 'none', stroke: v.fat, 'stroke-width': 2.2, opacity: 0.8 }, svg);
+  // hock knuckle
+  el('ellipse', { cx: 88, cy: 76, rx: 13, ry: 9, fill: v.fat, stroke: INK, 'stroke-width': 1.8, transform: 'rotate(-30 88 76)' }, svg);
+  // string loop
+  el('path', { d: 'M86,66 C80,40 104,30 110,50 C114,62 100,70 92,70', fill: 'none', stroke: INK, 'stroke-width': 1.6 }, svg);
+  // salt crystals
+  if (v.salt > 0.02) {
+    const sg = el('g', { opacity: v.salt }, svg);
+    for (let i = 0; i < 110; i++) {
+      const x = 110 + r() * 220, y = 120 + r() * 200;
+      el('rect', { x, y, width: 3 + r() * 2.5, height: 3 + r() * 2.5, fill: '#fff', stroke: '#b9b2a8', 'stroke-width': 0.6, transform: `rotate(${r() * 90} ${x} ${y})` }, sg);
+    }
+  }
+  // sugna (lard paste) over the lean face
+  if (v.sugna > 0.02) {
+    const sg = el('g', { opacity: v.sugna }, svg);
+    el('path', { d: lean, fill: '#ece4d4', stroke: '#c8bca6', 'stroke-width': 1 }, sg);
+    for (let i = 0; i < 40; i++) { const x = 160 + r() * 140, y = 158 + r() * 130; el('circle', { cx: x, cy: y, r: 0.9 + r(), fill: '#5c4a3a', opacity: 0.6 }, sg); }
+    el('path', { d: 'M170,170 q30,-8 60,4 M160,230 q40,10 90,-6 M200,280 q30,6 70,-10', fill: 'none', stroke: '#d6ccb8', 'stroke-width': 3, 'stroke-linecap': 'round' }, sg);
+  }
+  // crown brand on the skin
+  if (v.age >= 14) {
+    const cg = el('g', { opacity: 1, transform: 'translate(108,200) rotate(-12)' }, svg);
+    el('circle', { cx: 0, cy: 0, r: 22, fill: 'none', stroke: '#5b3a1e', 'stroke-width': 2.4 }, cg);
+    el('path', { d: 'M-13,6 L-15,-9 L-7,-2 L0,-12 L7,-2 L15,-9 L13,6 Z', fill: 'none', stroke: '#5b3a1e', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, cg);
+    el('path', { d: 'M-12,11 H12', stroke: '#5b3a1e', 'stroke-width': 2.2 }, cg);
+    const tt = el('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'Libre Franklin, sans-serif', fill: '#5b3a1e', 'font-weight': 600 }, cg); tt.textContent = 'PARMA';
+  }
+  el('path', { d: leg, fill: 'none', stroke: INK, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+
+  // slice on a board (right)
+  const ox = opts.mini ? 0 : 0;
+  el('rect', { x: 392, y: 288, width: 220, height: 26, rx: 4, fill: '#c89a5e', stroke: INK, 'stroke-width': 2 }, svg);
+  el('path', { d: 'M396,300 H608', stroke: '#a77b44', 'stroke-width': 1 }, svg);
+  const slice = 'M402,210 C404,140 470,92 540,98 C600,104 622,150 612,206 C602,262 548,286 486,282 C430,278 400,252 402,210 Z';
+  const sc = el('clipPath', { id: 's' + uid }, defs); el('path', { d: slice }, sc);
+  el('path', { d: slice, fill: v.fat, transform: 'translate(0,0)' }, svg);
+  const sg = el('g', { 'clip-path': `url(#s${uid})` }, svg);
+  const sLean = 'M418,206 C420,150 474,114 536,118 C588,122 600,160 594,204 C588,250 544,266 490,262 C444,258 416,238 418,206 Z';
+  el('path', { d: sLean, fill: v.lean }, sg);
+  // lean texture, darker muscle groups
+  el('path', { d: 'M470,124 C460,170 466,220 492,262 M540,120 C560,170 556,220 520,262', fill: 'none', stroke: v.fat, 'stroke-width': 2, opacity: 0.85 }, sg);
+  el('path', { d: 'M500,140 C520,170 530,200 510,240 C490,220 482,180 500,140 Z', fill: shade(v.lean, -0.08) }, sg);
+  // translucency sheen
+  el('path', { d: 'M440,170 C460,140 500,126 530,128', fill: 'none', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.25 }, sg);
+  // tyrosine specks in long-aged ham
+  for (let i = 0; i < 26; i++) { const th = r(), x = 440 + r() * 140, y = 140 + r() * 110; if (th < v.specks) el('circle', { cx: x, cy: y, r: 1.3 + r() * 1.2, fill: '#fffaf0', stroke: shade(v.lean, -0.2), 'stroke-width': 0.5 }, sg); }
+  el('path', { d: slice, fill: 'none', stroke: INK, 'stroke-width': 2 }, svg);
+  // fold of the slice
+  el('path', { d: 'M560,276 C590,268 612,240 612,206', fill: 'none', stroke: INK, 'stroke-width': 1.2, opacity: 0.6 }, svg);
+  if (!opts.mini) {
+    const t1 = el('text', { x: 220, y: 368, 'text-anchor': 'middle', 'font-size': 13, 'font-family': 'Libre Franklin, sans-serif', fill: '#76604a' }, svg); t1.textContent = 'the whole leg';
+    const t2 = el('text', { x: 506, y: 336, 'text-anchor': 'middle', 'font-size': 13, 'font-family': 'Libre Franklin, sans-serif', fill: '#76604a' }, svg); t2.textContent = v.age >= 14 ? 'a slice' : 'a slice (not ready to eat)';
+  }
+  if (v.age < 14) svg.querySelectorAll('path[d^="M402,210"]').forEach((n) => n.setAttribute('opacity', 0.55));
+}
+
+/* balsamic: battery of barrels, a spoon with a drop, the bottle */
+function drawBalsamic(svg, p, v, opts = {}) {
+  const defs = el('defs', {}, svg);
+  const uid = p.id + (opts.uid || '');
+  // battery: five barrels, biggest first (sizes illustrative)
+  const sizes = [1, 0.86, 0.74, 0.63, 0.54];
+  let x = 22;
+  el('rect', { x: 10, y: 196, width: 345, height: 10, fill: '#8f5d28', stroke: INK, 'stroke-width': 1.6 }, svg);
+  sizes.forEach((s, i) => {
+    const w = 80 * s, h = 92 * s, y = 196 - h;
+    const g = el('g', {}, svg);
+    const body = `M${x},${y + h * 0.12} Q${x - w * 0.08},${y + h / 2} ${x},${y + h * 0.88} Q${x + w / 2},${y + h * 1.04} ${x + w},${y + h * 0.88} Q${x + w * 1.08},${y + h / 2} ${x + w},${y + h * 0.12} Q${x + w / 2},${y - h * 0.04} ${x},${y + h * 0.12} Z`;
+    el('path', { d: body, fill: ['#9b6a3a', '#8a5c30', '#a87645', '#7d5229', '#94653a'][i], stroke: INK, 'stroke-width': 1.8 }, g);
+    for (let k = 1; k < 5; k++) el('path', { d: `M${x + (w * k) / 5},${y + h * 0.02} Q${x + (w * k) / 5 + (k - 2.5) * 1.5},${y + h / 2} ${x + (w * k) / 5},${y + h * 0.98}`, fill: 'none', stroke: INK, 'stroke-width': 0.6, opacity: 0.35 }, g);
+    [0.22, 0.78].forEach((f) => el('path', { d: `M${x + w * f},${y + h * 0.02} Q${x + w * f + (f < 0.5 ? -3 : 3)},${y + h / 2} ${x + w * f},${y + h * 0.98}`, fill: 'none', stroke: '#3b3a38', 'stroke-width': 3 }, g));
+    // bung hole with cloth
+    el('ellipse', { cx: x + w / 2, cy: y + h * 0.06, rx: 8 * s + 3, ry: 3, fill: '#efe6d2', stroke: INK, 'stroke-width': 1 }, g);
+    // sight window with level
+    const wx = x + w * 0.36, ww = w * 0.28, wy = y + h * 0.22, wh = h * 0.56;
+    el('rect', { x: wx, y: wy, width: ww, height: wh, rx: 2, fill: '#f6ead2', stroke: INK, 'stroke-width': 1 }, g);
+    const lvl = clamp(v.level - i * 0.06, 0.25, 1);
+    el('rect', { x: wx + 1, y: wy + wh * (1 - lvl), width: ww - 2, height: wh * lvl - 1, fill: mix(v.liquid, '#7a3a17', i * 0.12) }, g);
+    x += w + 6;
+  });
+  if (!opts.mini) {
+    const t = el('text', { x: 180, y: 226, 'text-anchor': 'middle', 'font-size': 13, 'font-family': 'Libre Franklin, sans-serif', fill: '#76604a' }, svg); t.textContent = 'the battery: topped up each year from the next bigger barrel';
+    el('path', { d: 'M300,96 C270,70 220,70 196,96', fill: 'none', stroke: INK, 'stroke-width': 1.4, 'marker-end': `url(#ar${uid})` }, svg);
+    const m = el('marker', { id: 'ar' + uid, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 Z', fill: INK }, m);
+  }
+  // plate + spoon + drop
+  el('ellipse', { cx: 190, cy: 318, rx: 150, ry: 34, fill: '#fbf8f0', stroke: INK, 'stroke-width': 2 }, svg);
+  el('ellipse', { cx: 190, cy: 318, rx: 112, ry: 22, fill: 'none', stroke: '#d9cdb3', 'stroke-width': 1.2 }, svg);
+  // spoon
+  el('path', { d: 'M48,250 C90,246 150,254 196,258', fill: 'none', stroke: '#8b8b8b', 'stroke-width': 7, 'stroke-linecap': 'round' }, svg);
+  el('path', { d: 'M48,250 C90,246 150,254 196,258', fill: 'none', stroke: INK, 'stroke-width': 1.2, opacity: 0.6 }, svg);
+  el('ellipse', { cx: 222, cy: 260, rx: 32, ry: 13, fill: '#d6d6d2', stroke: INK, 'stroke-width': 1.8 }, svg);
+  el('ellipse', { cx: 224, cy: 260, rx: 24, ry: 8, fill: v.liquid }, svg);
+  el('ellipse', { cx: 216, cy: 257, rx: 9, ry: 2.5, fill: '#fff', opacity: 0.3 + v.visc * 0.4 }, svg);
+  // falling stream: thin & broken when young, thick & continuous when old
+  const sx = 252, sy = 264, len = 30 + v.visc * 18, wTop = 2 + v.visc * 4;
+  if (v.visc > 0.35) {
+    el('path', { d: `M${sx - wTop},${sy} C${sx - wTop * 0.6},${sy + len * 0.5} ${sx - 1.5},${sy + len * 0.8} ${sx - 1},${sy + len} L${sx + 1},${sy + len} C${sx + 1.5},${sy + len * 0.8} ${sx + wTop * 0.6},${sy + len * 0.5} ${sx + wTop},${sy} Z`, fill: v.liquid }, svg);
+  } else {
+    [0, 1, 2].forEach((k) => el('ellipse', { cx: sx, cy: sy + 8 + k * 14, rx: 2.2, ry: 3.2, fill: v.liquid }, svg));
+  }
+  // pool on the plate: flat & spread when young, domed & round when old
+  const pr = lerp(38, 24, v.visc), ph = lerp(4, 9, v.visc);
+  el('ellipse', { cx: sx, cy: 318, rx: pr, ry: ph + 4, fill: v.liquid }, svg);
+  el('ellipse', { cx: sx - pr * 0.3, cy: 316 - ph * 0.3, rx: pr * 0.35, ry: 1.8 + v.visc * 1.5, fill: '#fff', opacity: 0.18 + v.visc * 0.4 }, svg);
+  el('ellipse', { cx: sx, cy: 318, rx: pr, ry: ph + 4, fill: 'none', stroke: mix(v.liquid, '#a0522d', 0.4), 'stroke-width': 1.2 }, svg);
+
+  // bottle: sphere on a square base
+  const bx = 500, by = 200;
+  const bg = el('g', { opacity: lerp(0.35, 1, v.bottle) }, svg);
+  el('rect', { x: bx - 62, y: by + 64, width: 124, height: 40, rx: 3, fill: '#f2efe6', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': v.bottle < 0.5 ? '5 4' : 'none' }, bg);
+  el('path', { d: `M${bx - 62},${by + 64} L${bx - 50},${by + 56} L${bx + 74},${by + 56} L${bx + 62},${by + 64}`, fill: '#e3ded0', stroke: INK, 'stroke-width': 1.6 }, bg);
+  el('circle', { cx: bx, cy: by + 6, r: 58, fill: v.bottle > 0.5 ? v.liquid : '#f6ead2', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': v.bottle < 0.5 ? '5 4' : 'none' }, bg);
+  el('ellipse', { cx: bx - 22, cy: by - 22, rx: 16, ry: 9, fill: '#fff', opacity: v.bottle > 0.5 ? 0.35 : 0, transform: `rotate(-35 ${bx - 22} ${by - 22})` }, bg);
+  el('rect', { x: bx - 11, y: by - 76, width: 22, height: 28, fill: v.bottle > 0.5 ? v.liquid : '#f6ead2', stroke: INK, 'stroke-width': 2 }, bg);
+  const cap = v.gold > 0.5 ? '#d4a52a' : '#efe3c4';
+  el('rect', { x: bx - 15, y: by - 98, width: 30, height: 26, rx: 3, fill: v.bottle > 0.5 ? cap : 'none', stroke: INK, 'stroke-width': 2 }, bg);
+  if (v.gold > 0.5) el('path', { d: `M${bx - 9},${by - 92} v14 M${bx - 2},${by - 92} v14`, stroke: '#fff3c4', 'stroke-width': 2 }, bg);
+  if (!opts.mini) {
+    const t = el('text', { x: bx, y: by + 130, 'text-anchor': 'middle', 'font-size': 13, 'font-family': 'Libre Franklin, sans-serif', fill: '#76604a' }, svg);
+    t.textContent = v.bottle < 0.5 ? 'not yet bottled as Tradizionale' : v.gold > 0.5 ? 'Extravecchio: gold cap' : 'Affinato (cap colour illustrative)';
+  }
+}
+
+const DRAW = { cheese: drawCheese, ham: drawHam, balsamic: drawBalsamic };
+
+/* DOP stamp in the corner of the drawing */
+function stamp(svg, p, m, x, y, s = 1) {
+  const ok = m >= p.min;
+  const g = el('g', { transform: `translate(${x},${y}) rotate(${ok ? -10 : -6}) scale(${s})`, opacity: ok ? 0.92 : 0.75 }, svg);
+  const col = ok ? '#2f6b58' : '#b8321f';
+  el('circle', { cx: 0, cy: 0, r: 34, fill: 'none', stroke: col, 'stroke-width': 3 }, g);
+  el('circle', { cx: 0, cy: 0, r: 28, fill: 'none', stroke: col, 'stroke-width': 1 }, g);
+  const t = el('text', { x: 0, y: ok ? 6 : 1, 'text-anchor': 'middle', 'font-size': ok ? 18 : 11, 'font-weight': 700, 'font-family': 'Libre Franklin, sans-serif', fill: col }, g);
+  t.textContent = ok ? p.tag : 'NOT YET';
+  if (!ok) { const t2 = el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'Libre Franklin, sans-serif', fill: col }, g); t2.textContent = p.tag; }
+}
+
+/* ---------- taste hexagon (same axes as src/taste.ts) ---------- */
+const AXES = ['sweet', 'sour', 'bitter', 'salty', 'umami', 'rich'];
+const LABEL = { sweet: 'Sweet', sour: 'Sour', bitter: 'Bitter', salty: 'Salty', umami: 'Umami', rich: 'Richness' };
+function hexSvg(t, ghost, muted, small) {
+  const size = 300, c = size / 2, R = 92, ex = 46;
+  const pt = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 6; return [c + (Math.cos(a) * R * v) / 5, c + (Math.sin(a) * R * v) / 5]; };
+  const poly = (vals) => vals.map((v, i) => pt(i, v).map((x) => x.toFixed(1)).join(',')).join(' ');
+  let s = `<svg class="taste-hex${muted ? ' muted' : ''}" viewBox="${-ex} 0 ${size + 2 * ex} ${size}" role="img" aria-label="Estimated taste profile: ${AXES.map((a) => `${LABEL[a]} ${Math.round(t[a])} of 5`).join(', ')}">`;
+  for (let k = 5; k >= 1; k--) s += `<polygon points="${poly(AXES.map(() => k))}" class="${k === 5 ? 'grid outer' : 'grid'}"/>`;
+  AXES.forEach((_, i) => { const [x, y] = pt(i, 5); s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" class="grid"/>`; });
+  if (ghost) s += `<polygon class="ghost" points="${poly(AXES.map((a) => Math.max(ghost[a], 0.25)))}"/>`;
+  s += `<polygon class="val" points="${poly(AXES.map((a) => Math.max(t[a], 0.25)))}"/>`;
+  if (!muted) AXES.forEach((a, i) => { const [x, y] = pt(i, Math.max(t[a], 0.25)); s += `<circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`; });
+  if (!small) AXES.forEach((a, i) => {
+    const [x, y] = pt(i, 6.2); const anchor = Math.abs(x - c) < 2 ? 'middle' : x > c ? 'start' : 'end';
+    s += `<text x="${x}" y="${y + 5}" text-anchor="${anchor}">${LABEL[a]}<tspan class="num"> ${muted ? '–' : Math.round(t[a])}</tspan></text>`;
+  });
+  return s + '</svg>';
+}
+
+/* ---------- formatting ---------- */
+function fmtAge(p, m) {
+  m = Math.round(m / p.step) * p.step;
+  if (p.unit === 'yr') return m === 0 ? 'Year 0' : `${+m.toFixed(1)} ${m === 1 ? 'year' : 'years'}`;
+  if (m === 0) return 'Day 0';
+  if (m < 4 && p.id === 'montasio') return `${Math.round(m * 30)} days`;
+  if (m < 1) return `${Math.round(m * 30)} days`;
+  return `${+m.toFixed(1)} ${m === 1 ? 'month' : 'months'}`;
+}
+const SRC = { spec: '<span class="badge spec">Spec</span>', cons: '<span class="badge cons">Official sheet</span>', est: '<span class="badge est">Estimate</span>' };
+
+/* ---------- state & render ---------- */
+let P = PRODUCTS[0], M = P.start, view = 'slider', playing = null;
+const slider = $('#slider');
+
+function renderProducts() {
+  const box = $('#products'); box.innerHTML = '';
+  PRODUCTS.forEach((p) => {
+    const b = document.createElement('button');
+    b.className = 'prod'; b.style.setProperty('--c', `var(${p.cat})`);
+    b.setAttribute('aria-pressed', p === P);
+    b.innerHTML = `<i></i><b>${p.name.replace('Aceto Balsamico Tradizionale di Modena', 'Balsamico Tradizionale')}</b><small>${p.unit === 'yr' ? '0–30 yr' : `0–${p.max} mo`}</small>`;
+    b.onclick = () => { stop(); P = p; M = p.start; history.replaceState(null, '', '#' + p.id); setup(); };
+    box.appendChild(b);
+  });
+}
+
+function setup() {
+  document.documentElement.style.setProperty('--cat', `var(${P.cat})`);
+  renderProducts();
+  $('#pName').innerHTML = `${P.name}<em>${P.tag}</em>`;
+  $('#pWhere').textContent = P.region;
+  slider.min = 0; slider.max = P.max; slider.step = P.step; slider.value = M;
+  const pct = (x) => (x / P.max) * 100 + '%';
+  // bands
+  const track = $('#track'); track.querySelectorAll('.band').forEach((n) => n.remove());
+  P.classes.forEach((c) => {
+    const d = document.createElement('div'); d.className = 'band';
+    d.style.left = pct(c.from); d.style.width = `calc(${pct(c.to - c.from)})`;
+    d.textContent = c.name; d.title = `${c.name}: ${c.note}`;
+    track.insertBefore(d, $('#fill'));
+  });
+  // ticks
+  const ticks = $('#ticks'); ticks.innerHTML = '';
+  const major = P.unit === 'yr' ? 5 : P.max > 30 ? 6 : P.max > 16 ? 2 : 1;
+  for (let x = 0; x <= P.max; x += major / (P.max > 16 && P.unit !== 'yr' ? 2 : 1)) {
+    const s = document.createElement('span'); s.style.left = pct(x);
+    const isMajor = Math.abs(x / major - Math.round(x / major)) < 1e-6;
+    if (!isMajor) s.className = 'minor';
+    s.textContent = isMajor ? (x + (x === P.max ? (P.unit === 'yr' ? ' yr' : ' mo') : '')) : '';
+    ticks.appendChild(s);
+  }
+  // pins
+  const pins = $('#pins'); pins.innerHTML = '';
+  P.pins.forEach((pin) => {
+    const b = document.createElement('button'); b.className = 'pin' + (pin.up ? ' up' : '');
+    b.style.left = pct(pin.at); b.textContent = pin.label; b.title = pin.step;
+    b.onclick = () => { stop(); setAge(pin.at); };
+    pins.appendChild(b);
+  });
+  renderCompare();
+  update();
+}
+
+function setAge(m) { M = clamp(m, 0, P.max); slider.value = M; update(); }
+
+function update() {
+  const v = interp(P.kf, M); v.age = M;
+  // drawing
+  const svg = $('#art'); svg.innerHTML = '';
+  DRAW[P.draw](svg, P, v);
+  stamp(svg, P, M, P.draw === 'balsamic' ? 596 : P.draw === 'ham' ? 586 : 590, P.draw === 'ham' ? 46 : 46);
+  svg.setAttribute('aria-label', `${P.name} at ${fmtAge(P, M)}`);
+  $('#fill').style.width = (M / P.max) * 100 + '%';
+  document.querySelectorAll('.pin').forEach((b, i) => b.classList.toggle('passed', M >= P.pins[i].at));
+  // card
+  const sold = M >= P.min;
+  $('#age').innerHTML = `${fmtAge(P, M)}<small>${sold ? 'Old enough to be sold as ' + P.name + ' ' + P.tag : P.minNote}</small>`;
+  const c = P.classes.find((k) => M >= k.from && (M < k.to || k.to === P.max));
+  $('#cls').innerHTML = c ? `<strong>${c.name}</strong>${SRC[c.src]}<span style="font-size:14px;color:var(--ink-muted)">${c.note}</span>` : `<strong>Too young</strong><span style="font-size:14px;color:var(--ink-muted)">no class yet</span>`;
+  $('#look').textContent = pickBy(P.looks, M).text;
+  const ts = pickBy(P.tastes, M);
+  $('#tasteBadge').innerHTML = SRC[ts.src];
+  $('#tasteText').innerHTML = `<p>${ts.text}</p>`;
+  const notTasted = P.draw === 'ham' ? M < P.min : (M < P.min && P.draw !== 'balsamic');
+  const ghost = interp(P.kf, P.min).taste;
+  $('#hex').innerHTML = hexSvg(v.taste, M > P.min + 0.01 && !notTasted ? ghost : null, notTasted);
+  $('#hexLegend').innerHTML = notTasted ? 'No profile before the minimum age' : `Profile <span class="badge est">Estimate</span>` + (M > P.min + 0.01 ? ` · <i></i>at ${fmtAge(P, P.min)}` : '');
+  // steps
+  $('#stepsBadge').innerHTML = SRC[P.stepsSrc || 'spec'];
+  const steps = $('#steps'); steps.innerHTML = '';
+  P.pins.forEach((pin) => {
+    const li = document.createElement('li'); li.className = M >= pin.at ? 'done' : '';
+    const b = document.createElement('button'); b.textContent = pin.step; b.onclick = () => { stop(); setAge(pin.at); };
+    li.appendChild(b); steps.appendChild(li);
+  });
+}
+
+function renderCompare() {
+  const box = $('#compare'); box.innerHTML = '';
+  P.compare.forEach((m, i) => {
+    const v = interp(P.kf, m); v.age = m;
+    const b = document.createElement('button'); b.className = 'snap';
+    const c = P.classes.find((k) => m >= k.from && (m < k.to || k.to === P.max));
+    b.innerHTML = `<h4>${fmtAge(P, m)}<small>${c ? c.name : ''}</small></h4>`;
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 640 380');
+    DRAW[P.draw](svg, P, v, { mini: false, uid: 'c' + i });
+    stamp(svg, P, m, 590, 46, 1.1);
+    b.appendChild(svg);
+    const hx = document.createElement('div'); hx.innerHTML = hexSvg(v.taste, null, P.draw === 'ham' && m < P.min, false); hx.style.maxWidth = '230px'; hx.style.margin = '0 auto';
+    b.appendChild(hx);
+    const pp = document.createElement('p'); pp.textContent = pickBy(P.looks, m).text; b.appendChild(pp);
+    b.onclick = () => { setView('slider'); setAge(m); };
+    box.appendChild(b);
+  });
+}
+
+function setView(v) {
+  view = v;
+  $('#vSlider').setAttribute('aria-pressed', v === 'slider');
+  $('#vCompare').setAttribute('aria-pressed', v === 'compare');
+  $('#single').classList.toggle('off', v !== 'slider');
+  $('#compare').classList.toggle('on', v === 'compare');
+}
+$('#vSlider').onclick = () => setView('slider');
+$('#vCompare').onclick = () => { stop(); setView('compare'); };
+slider.addEventListener('input', () => { stop(); M = +slider.value; update(); });
+
+function stop() { if (playing) { cancelAnimationFrame(playing); playing = null; $('#play').textContent = '▶ Age it'; } }
+$('#play').onclick = () => {
+  if (playing) return stop();
+  if (M >= P.max) setAge(0);
+  $('#play').textContent = '❚❚ Pause';
+  let last = performance.now();
+  const dur = 9000; // whole range in 9 s
+  const tick = (now) => {
+    const dm = ((now - last) / dur) * P.max; last = now;
+    M = Math.min(P.max, M + dm); slider.value = M; update();
+    if (M >= P.max) { stop(); return; }
+    playing = requestAnimationFrame(tick);
+  };
+  playing = requestAnimationFrame(tick);
+};
+
+const hash = location.hash.slice(1);
+const fromHash = PRODUCTS.find((p) => p.id === hash);
+if (fromHash) { P = fromHash; M = P.start; }
+setup();
+window.addEventListener('hashchange', () => { const q = PRODUCTS.find((p) => p.id === location.hash.slice(1)); if (q) { stop(); P = q; M = q.start; setup(); } });
+</script>
+</body>
+</html>

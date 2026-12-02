@@ -12,6 +12,11 @@
         <h1>Flavours of Italy</h1>
         <p id="brand-sub">Regional dishes on the map</p>
       </div>
+      <div class="search" id="search" role="search">
+        <input id="search-input" type="search" placeholder="Search dishes, towns, regions" autocomplete="off" spellcheck="false"
+          role="combobox" aria-label="Search dishes, towns and regions" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
+        <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
+      </div>
       <nav class="quicklinks" id="quicklinks" aria-label="Shortcuts"></nav>
       <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters<span id="filters-count"></span></button>
       <div class="filters-panel" id="filters-panel">
@@ -29,6 +34,11 @@
           <button id="zoom-reset" title="All of Italy" aria-label="Show all of Italy">⌂</button>
         </div>
         <div class="tooltip" id="tooltip" hidden></div>
+        <div class="view-toggle" id="view-toggle" role="group" aria-label="View">
+          <button type="button" data-view="map" aria-pressed="true">Map</button>
+          <button type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+        <div class="list-view" id="list-view" hidden></div>
         <div class="level-badge" id="level-badge">Regions · click one to explore</div>
       </div>
       <aside class="sheet" id="sheet">

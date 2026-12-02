@@ -10,8 +10,11 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
-import { renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
+import { refreshMarks, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet } from './bottom-sheet';
+import { initSearch } from './search';
+import { renderList, type GroupBy } from './listview';
+import { markOf, onProgressChange } from './progress';
 import { diagrams } from './explainers/menu';
 import { openExplainer } from './explainers';
 import { isExplainerId, type ExplainerId } from './explainers/ids';
@@ -358,7 +361,9 @@ function render() {
   // na małych ekranach ikony widoku krajowego są proporcjonalnie mniejsze
   COUNTRY_SCALE = Math.max(0.8, Math.min(1, Math.min(width, height) / 700));
   // na telefonie dół mapy zasłania karta panelu (zwinięta), więc Włochy mieszczą się nad nią
-  projection.fitExtent([[pad, pad], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
+  // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
+  const top = matchMedia('(max-width: 800px)').matches ? 58 : pad;
+  projection.fitExtent([[pad, top], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
@@ -425,11 +430,20 @@ function drawMarkers() {
   const badge = enter.append('g').attr('class', 'badge').attr('transform', `translate(${r * 0.78},${-r * 0.78})`);
   badge.append('rect').attr('y', -8).attr('height', 16).attr('rx', 8);
   badge.append('text').attr('y', 3.8);
+  // znacznik postępu na pinezce: ✓ spróbowane, ☆ chcę spróbować
+  const mk = enter.append('g').attr('class', 'mark-badge').attr('transform', `translate(${-r * 0.74},${r * 0.62})`);
+  mk.append('circle').attr('r', 7);
+  mk.append('text').attr('y', 3.6);
   enter.append('title');
   const all = enter.merge(sel);
   all.attr('aria-label', (m) => (m.region ? `${regionName(m.region)}: ${m.count} dishes` : m.dish.name.it))
     .classed('selected', (m) => !m.region && state.panel.kind === 'dish' && state.panel.id === m.dish.id)
     .classed('region-stamp', (m) => !!m.region);
+  all.select('g.mark-badge').each(function (m) {
+    const mark = m.region ? undefined : markOf(m.dish.id);
+    select(this).attr('display', mark ? null : 'none').attr('class', `mark-badge${mark ? ` mark-${mark}` : ''}`)
+      .select('text').text(mark === 'tried' ? '✓' : mark === 'want' ? '☆' : '');
+  });
   all.select('title').text((m) => m.region
     ? `${regionName(m.region)} · ${m.count} dishes`
     : m.dish.name.it + ((m.dish.name.en ?? m.dish.name.pl) ? ` — ${m.dish.name.en ?? m.dish.name.pl}` : '') + (m.badge ? ` (${m.badge.slice(1)} more nearby, zoom in)` : ''));
@@ -523,6 +537,7 @@ function setPanel(p: PanelState) {
   renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h) });
   highlight();
   syncHash();
+  renderListView();
 }
 
 function selectRegion(code: string, zoomIn: boolean) {
@@ -602,6 +617,46 @@ function route(hash = location.hash) {
   }
 }
 window.addEventListener('hashchange', () => route());
+
+// ---------- postęp: przerysowanie pinezek i panelu po zmianie (także z innej karty przeglądarki) ----------
+onProgressChange(() => {
+  drawMarkers();
+  if (state.panel.kind === 'dish') { refreshMarks(panelEl); renderListView(); }
+  else { const top = panelEl.scrollTop; setPanel(state.panel); panelEl.scrollTop = top; }
+});
+
+// ---------- widok: mapa albo lista (wybór i grupowanie zapamiętane w przeglądarce) ----------
+type View = 'map' | 'list';
+const VIEW_KEY = 'flavours-of-italy:view:v1';
+const listEl = document.getElementById('list-view')!;
+const viewPrefs = (() => {
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: ['region', 'category', 'mine'].includes(v.groupBy) ? v.groupBy : 'region' } as { view: View; groupBy: GroupBy }; }
+  catch { return { view: 'map' as View, groupBy: 'region' as GroupBy }; }
+})();
+const saveViewPrefs = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewPrefs)); } catch { /* bez zapisu */ } };
+function renderListView() {
+  if (viewPrefs.view !== 'list') return;
+  renderList(listEl, {
+    activeCats: state.activeCats,
+    selectedId: state.panel.kind === 'dish' ? state.panel.id : null,
+    groupBy: viewPrefs.groupBy,
+    onGroupBy: (g) => { viewPrefs.groupBy = g; saveViewPrefs(); listEl.scrollTop = 0; renderListView(); },
+    onDish: openDish,
+  });
+}
+function setView(v: View) {
+  viewPrefs.view = v;
+  saveViewPrefs();
+  wrap.classList.toggle('listing', v === 'list');
+  listEl.hidden = v !== 'list';
+  document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  renderListView();
+}
+document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => (b.onclick = () => setView(b.dataset.view as View)));
+setView(viewPrefs.view);
+
+// ---------- wyszukiwarka w nagłówku ----------
+initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (code) => selectRegion(code, true) });
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;

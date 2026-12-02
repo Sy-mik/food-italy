@@ -31,6 +31,10 @@ Fundament jest dobry: dane są oddzielone od kodu, mają schemat i walidację ź
 
 Bez tego reszta nie ma sensu. Wyszukiwarka po stronie klienta (np. MiniSearch lub Fuse.js) po nazwie włoskiej i polskiej, aliasach (arancina/arancino), składnikach i miejscowości. Do tego routing w URL (`#/danie/pesto-genovese`, `#/region/07`), żeby dało się udostępnić danie. Przy kilkuset daniach indeks to kilkadziesiąt kB, więc backend nie jest potrzebny.
 
+**Stan (2 grudnia 2026):** zrobione bez zewnętrznej biblioteki, w `src/search.ts` (około 150 linii). Pole w nagłówku, na telefonie zwinięte do lupy. Szuka po nazwie włoskiej, angielskiej i polskiej, miejscowości, regionie, kategorii, oznaczeniach (DOP, IGP…) i opisie, bez akcentów i apostrofów („ragu” → ragù, „nduja” → 'nduja). Wyniki to dania i regiony (region pasujący od początku słowa jest pierwszy), z obsługą strzałek, Enter i Escape. Klawisz „/” przenosi do wyszukiwarki. Linki do dań działają jako `#dish/<id>`. Jeszcze brakuje aliasów (arancina/arancino, „gnocchi” dla canederli) i wyszukiwania po składnikach; do tego potrzebne byłoby nowe pole w danych.
+
+**Widok listy (2 grudnia 2026, prośba Szymona):** przełącznik „Map / List” na górze obszaru mapy. Lista pokazuje wszystkie dania z filtrem kategorii, domyślnie pogrupowane po regionie (z postępem „3/10 tried”), do wyboru też po kategorii i „Your list” (Want to try, Tried, Not tried yet). Kliknięcie otwiera kartę dania jak na mapie, otwarte danie jest podświetlone. Wybór widoku i grupowania zapamiętany w przeglądarce. Kod: `src/listview.ts`.
+
 ### Model danych miejsc
 
 Miejsca jako osobna kolekcja, a nie pole w daniu. Jedno miejsce serwuje wiele dań, a jedno danie ma wiele miejsc. Proponuję pliki `data/places/NN-region.json`:
@@ -124,6 +128,14 @@ Nie każde danie potrzebuje własnego znacznika. Wystarczą znaczniki kategorii 
 - **Odznaki:** np. „Cała Sycylia”, „Szlak serów DOP”, „Północ–Południe”, „20 regionów”.
 - **Eksport/import** postępu do pliku i obrazek do udostępnienia („Spróbowałem 47 ze 200 dań”).
 - Później: bonus za zjedzenie w polecanym miejscu, zdjęcie jako pamiątka.
+
+**Stan (2 grudnia 2026):** zrobione „Spróbowane / Chcę spróbować” i postęp. Mgłę wojny pominęliśmy (decyzja Szymona: „pomińmy mgłę wojny”).
+
+- Zapis w `src/progress.ts`: localStorage pod kluczem `flavours-of-italy:progress:v1`, jeden znacznik na danie (`tried` albo `want`, wzajemnie się wykluczają), synchronizacja między kartami przeglądarki.
+- Karta dania: przyciski „✓ Tried it” i „☆ Want to try” oraz postęp regionu („Lazio: 4 of 10 tried”). Kliknięcie nie restartuje sceny 8-bit.
+- Panel startowy: postęp ogólny z paskiem, rozwijana lista „Want to try”, przy regionach liczba spróbowanych („3/10”). Panel regionu: pasek postępu.
+- Listy dań i pinezki na mapie: znaczek ✓ (zielony) albo ☆ (żółty).
+- Dalej: odznaki, eksport/import postępu i obrazek do udostępnienia.
 
 ### Warunek: zamknięty „kanon”
 
