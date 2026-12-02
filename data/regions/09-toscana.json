@@ -9,6 +9,7 @@
       "id": "bistecca-fiorentina",
       "name": {
         "it": "Bistecca alla fiorentina",
+        "en": "Florentine T-bone steak",
         "pl": "Stek po florencku"
       },
       "category": "secondo",
@@ -16,7 +17,10 @@
         "FI"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "bistecca",
       "description": {
+        "en": "A thick T-bone steak grilled over charcoal and served rare, with salt and olive oil.",
         "pl": "Gruby stek T-bone grillowany na węglu drzewnym, podawany krwisty, z solą i oliwą."
       },
       "sources": [
@@ -30,7 +34,10 @@
       },
       "category": "primo",
       "featured": true,
+      "canon": true,
+      "icon": "zuppa",
       "description": {
+        "en": "A thick soup of stale bread, beans, Tuscan kale (cavolo nero) and vegetables. The name means \"boiled again\".",
         "pl": "Gęsta zupa z czerstwego chleba, fasoli, jarmużu toskańskiego (cavolo nero) i warzyw — „gotowana ponownie”."
       },
       "sources": [
@@ -46,7 +53,10 @@
       "provinces": [
         "SI"
       ],
+      "canon": true,
+      "icon": "spaghetti",
       "description": {
+        "en": "Thick hand-rolled spaghetti from around Siena, for example with aglione, a garlicky tomato sauce.",
         "pl": "Grube, ręcznie wałkowane spaghetti z okolic Sieny, np. z sosem aglione (czosnkowo-pomidorowym)."
       },
       "sources": [
@@ -62,14 +72,141 @@
       "provinces": [
         "SI"
       ],
+      "icon": "panettone",
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A dense, spiced cake of candied fruit, nuts and honey, known since the Middle Ages.",
         "pl": "Gęsty, korzenny placek z bakaliami, orzechami i miodem, znany od średniowiecza."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Panforte"
+      ]
+    },
+    {
+      "id": "pappa-al-pomodoro",
+      "name": {
+        "it": "Pappa al pomodoro",
+        "en": "Tomato and bread soup"
+      },
+      "category": "primo",
+      "provinces": [
+        "FI"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A thick soup of stale Tuscan bread, ripe tomatoes, garlic, basil and olive oil, eaten hot or warm."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pappa_al_pomodoro"
+      ]
+    },
+    {
+      "id": "lampredotto",
+      "name": {
+        "it": "Panino con il lampredotto",
+        "en": "Lampredotto sandwich"
+      },
+      "category": "street",
+      "provinces": [
+        "FI"
+      ],
+      "canon": true,
+      "icon": "panino",
+      "description": {
+        "en": "A sandwich of slow-cooked cow's fourth stomach, dipped in its broth and topped with green sauce and chilli. Sold from Florentine street carts."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lampredotto"
+      ]
+    },
+    {
+      "id": "cacciucco",
+      "name": {
+        "it": "Cacciucco alla livornese",
+        "en": "Livorno fish stew"
+      },
+      "category": "secondo",
+      "provinces": [
+        "LI"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A thick, spicy tomato stew of many kinds of fish and shellfish, served over garlic-rubbed toast."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cacciucco"
+      ]
+    },
+    {
+      "id": "cantucci",
+      "name": {
+        "it": "Cantucci toscani",
+        "en": "Tuscan almond biscuits"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PO"
+      ],
+      "icon": "cantucci",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Twice-baked almond biscuits, traditionally dipped in Vin Santo. Prato is their best-known home."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cantuccio"
+      ]
+    },
+    {
+      "id": "pecorino-toscano",
+      "name": {
+        "it": "Pecorino toscano"
+      },
+      "category": "formaggio",
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A sheep's milk cheese, soft and milky when young and firm and nutty when aged."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pecorino_toscano"
+      ]
+    },
+    {
+      "id": "lardo-di-colonnata",
+      "name": {
+        "it": "Lardo di Colonnata",
+        "en": "Colonnata lard"
+      },
+      "category": "salume",
+      "provinces": [
+        "MS"
+      ],
+      "coords": [
+        10.15,
+        44.08
+      ],
+      "place": "Colonnata",
+      "icon": "mortadella",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Pork back fat cured with salt, herbs and spices in marble basins in a quarry village above Carrara."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lardo_di_Colonnata"
       ]
     }
   ]

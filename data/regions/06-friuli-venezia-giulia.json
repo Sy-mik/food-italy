@@ -12,7 +12,9 @@
       },
       "category": "secondo",
       "featured": true,
+      "canon": true,
       "description": {
+        "en": "A cake of Montasio cheese fried with potatoes and onion, crisp outside and soft inside.",
         "pl": "Placek z sera Montasio smażonego z ziemniakami i cebulą — chrupiący z zewnątrz, miękki w środku."
       },
       "sources": [
@@ -23,6 +25,7 @@
       "id": "prosciutto-san-daniele",
       "name": {
         "it": "Prosciutto di San Daniele",
+        "en": "San Daniele ham",
         "pl": "Szynka z San Daniele"
       },
       "category": "salume",
@@ -32,10 +35,13 @@
       ],
       "place": "San Daniele del Friuli",
       "featured": true,
+      "icon": "prosciutto",
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "A sweet, long-aged cured ham from the town of San Daniele del Friuli.",
         "pl": "Słodkawa, długo dojrzewająca szynka surowa z miasteczka San Daniele del Friuli."
       },
       "sources": [
@@ -51,11 +57,157 @@
       "provinces": [
         "TS"
       ],
+      "canon": true,
+      "icon": "zuppa",
       "description": {
+        "en": "A thick soup of beans, sauerkraut and potatoes, typical of Trieste.",
         "pl": "Gęsta zupa z fasoli, kiszonej kapusty i ziemniaków, typowa dla Triestu."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Jota_(gastronomia)"
+      ]
+    },
+    {
+      "id": "montasio",
+      "name": {
+        "it": "Montasio"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "UD"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A cow's milk mountain cheese first made by monks in the 13th century, eaten fresh or aged, and the main ingredient of frico."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montasio",
+        "https://www.formaggiomontasio.net"
+      ]
+    },
+    {
+      "id": "cjarsons",
+      "name": {
+        "it": "Cjarsons"
+      },
+      "category": "primo",
+      "provinces": [
+        "UD"
+      ],
+      "place": "Carnia",
+      "canon": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "en": "Half-moon pasta from Carnia with a sweet-savoury filling that can include potato, raisins, herbs, cinnamon and chocolate, dressed with smoked ricotta and butter."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cjarsons"
+      ]
+    },
+    {
+      "id": "gubana",
+      "name": {
+        "it": "Gubana"
+      },
+      "category": "dolce",
+      "provinces": [
+        "UD"
+      ],
+      "canon": true,
+      "icon": "sfogliatella",
+      "description": {
+        "en": "A spiral cake of sweet dough rolled around walnuts, raisins and pine nuts, from the Natisone valleys."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gubana"
+      ]
+    },
+    {
+      "id": "prosciutto-di-sauris",
+      "name": {
+        "it": "Prosciutto di Sauris",
+        "en": "Sauris ham"
+      },
+      "category": "salume",
+      "provinces": [
+        "UD"
+      ],
+      "coords": [
+        12.71,
+        46.47
+      ],
+      "place": "Sauris",
+      "icon": "prosciutto",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A lightly beechwood-smoked cured ham from a high mountain village of German-speaking origin."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Sauris"
+      ]
+    },
+    {
+      "id": "brovada-e-muset",
+      "name": {
+        "it": "Brovada e muset",
+        "en": "Fermented turnip with cotechino"
+      },
+      "category": "secondo",
+      "provinces": [
+        "UD"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "Turnips fermented in grape pomace (brovada), grated and cooked, served with muset, a spiced pork sausage similar to cotechino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brovada"
+      ]
+    },
+    {
+      "id": "presnitz",
+      "name": {
+        "it": "Presnitz"
+      },
+      "category": "dolce",
+      "provinces": [
+        "TS"
+      ],
+      "canon": true,
+      "icon": "sfogliatella",
+      "description": {
+        "en": "A spiral of puff pastry filled with walnuts, pine nuts, raisins, spices and rum, typical of Trieste at Easter."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Presnitz"
+      ]
+    },
+    {
+      "id": "pitina",
+      "name": {
+        "it": "Pitina"
+      },
+      "category": "salume",
+      "provinces": [
+        "PN"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Smoked meatballs of game or mutton rolled in cornmeal, once a way to keep meat through winter in the Val Tramontina."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pitina"
       ]
     }
   ]

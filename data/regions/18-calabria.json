@@ -17,7 +17,19 @@
       ],
       "place": "Spilinga",
       "featured": true,
+      "canon": true,
+      "icon": "peperoncino",
+      "taste": {
+        "sweet": 0,
+        "salty": 4,
+        "sour": 1,
+        "bitter": 0,
+        "umami": 3,
+        "rich": 5,
+        "heat": 5
+      },
       "description": {
+        "en": "A spicy, spreadable pork salume made with plenty of Calabrian chilli.",
         "pl": "Pikantna, smarowna kiełbasa wieprzowa z dużą ilością kalabryjskiej papryczki chili."
       },
       "sources": [
@@ -28,6 +40,7 @@
       "id": "cipolla-tropea",
       "name": {
         "it": "Cipolla rossa di Tropea",
+        "en": "Tropea red onion",
         "pl": "Czerwona cebula z Tropei"
       },
       "category": "prodotto",
@@ -40,11 +53,13 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A sweet, mild red onion from the coast around Tropea, good enough to eat raw.",
         "pl": "Słodka, łagodna czerwona cebula z wybrzeża wokół Tropei, jadana nawet na surowo."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea"
+        "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea_Calabria"
       ]
     },
     {
@@ -56,11 +71,173 @@
       "provinces": [
         "VV"
       ],
+      "canon": true,
+      "icon": "spaghetti",
       "description": {
+        "en": "Hand-rolled pasta twisted around a thin rod, from around Vibo Valentia, often served with 'nduja sauce.",
         "pl": "Ręcznie zwijany makaron (na drucie) z okolic Vibo Valentia, często z sosem z 'nduji."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Fileja"
+      ]
+    },
+    {
+      "id": "caciocavallo-silano",
+      "name": {
+        "it": "Caciocavallo Silano"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "CS",
+        "CZ",
+        "KR",
+        "VV"
+      ],
+      "icon": "caciocavallo",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A stretched-curd cow's milk cheese shaped like a gourd and tied in pairs, made across southern Italy and named after the Sila plateau."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Caciocavallo_silano"
+      ]
+    },
+    {
+      "id": "soppressata-di-calabria",
+      "name": {
+        "it": "Soppressata di Calabria"
+      },
+      "category": "salume",
+      "icon": "peperoncino",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A pressed pork salami flattened into a slightly oval shape, sweet or spicy with Calabrian chilli."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Soppressata_di_Calabria"
+      ]
+    },
+    {
+      "id": "liquirizia-di-calabria",
+      "name": {
+        "it": "Liquirizia di Calabria",
+        "en": "Calabrian liquorice"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "CS"
+      ],
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Liquorice root growing wild along the Ionian coast, boiled down into an intensely flavoured pure extract."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Liquirizia_di_Calabria"
+      ]
+    },
+    {
+      "id": "bergamotto",
+      "name": {
+        "it": "Bergamotto di Reggio Calabria",
+        "en": "Reggio Calabria bergamot"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "RC"
+      ],
+      "canon": true,
+      "taste": {
+        "sweet": 1,
+        "salty": 0,
+        "sour": 5,
+        "bitter": 3,
+        "umami": 0,
+        "rich": 0,
+        "heat": 0
+      },
+      "description": {
+        "en": "A fragrant citrus fruit grown almost only on the coast of Reggio Calabria, used in Earl Grey tea, perfumes and local sweets."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Citrus_×_bergamia",
+        "https://it.wikipedia.org/wiki/Bergamotto_di_Reggio_Calabria_-_Olio_essenziale"
+      ]
+    },
+    {
+      "id": "morzello",
+      "name": {
+        "it": "Morzeddhu alla catanzarese",
+        "en": "Catanzaro tripe sandwich"
+      },
+      "category": "street",
+      "provinces": [
+        "CZ"
+      ],
+      "canon": true,
+      "icon": "panino",
+      "description": {
+        "en": "A spicy stew of veal tripe and offal with tomato and chilli, served inside a round pitta bread."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Morzello"
+      ]
+    },
+    {
+      "id": "pitta-mpigliata",
+      "name": {
+        "it": "Pitta 'mpigliata"
+      },
+      "category": "dolce",
+      "provinces": [
+        "CS"
+      ],
+      "coords": [
+        16.7,
+        39.26
+      ],
+      "place": "San Giovanni in Fiore",
+      "canon": true,
+      "description": {
+        "en": "A rose-shaped pastry of thin strips of dough rolled around walnuts, raisins, honey and spices, made for weddings and Christmas."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pitta_'mpigliata"
+      ]
+    },
+    {
+      "id": "tartufo-di-pizzo",
+      "name": {
+        "it": "Tartufo di Pizzo",
+        "en": "Pizzo ice-cream truffle"
+      },
+      "category": "dolce",
+      "provinces": [
+        "VV"
+      ],
+      "coords": [
+        16.16,
+        38.73
+      ],
+      "place": "Pizzo",
+      "icon": "granita",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A ball of hazelnut and chocolate ice cream with a molten chocolate centre, dusted with cocoa, created in Pizzo in the 1950s."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tartufo_di_Pizzo"
       ]
     }
   ]

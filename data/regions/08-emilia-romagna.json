@@ -7,8 +7,10 @@
   "dishes": [
     {
       "id": "parmigiano-reggiano",
+      "scene": "roll",
       "name": {
         "it": "Parmigiano Reggiano",
+        "en": "Parmesan",
         "pl": "Parmezan"
       },
       "category": "formaggio",
@@ -20,10 +22,22 @@
       ],
       "featured": true,
       "explainer": "parmigiano-reggiano",
+      "icon": "forma",
       "tags": [
         "DOP"
       ],
+      "canon": true,
+      "taste": {
+        "sweet": 1,
+        "salty": 4,
+        "sour": 1,
+        "bitter": 0,
+        "umami": 5,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
+        "en": "Hard cow's milk cheese aged for at least 12 months. The production area covers Parma, Reggio Emilia, Modena, part of Bologna and part of Mantua in Lombardy.",
         "pl": "Twardy ser z krowiego mleka dojrzewający co najmniej 12 miesięcy. Strefa produkcji obejmuje prowincje Parma, Reggio Emilia, Modena, część Bolonii (oraz część Mantui w Lombardii)."
       },
       "sources": [
@@ -34,16 +48,20 @@
       "id": "prosciutto-di-parma",
       "name": {
         "it": "Prosciutto di Parma",
+        "en": "Parma ham",
         "pl": "Szynka parmeńska"
       },
       "category": "salume",
       "provinces": [
         "PR"
       ],
+      "icon": "prosciutto",
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "Cured ham salted only with sea salt and aged in the hills around Parma.",
         "pl": "Szynka surowa solona wyłącznie solą morską i dojrzewająca na wzgórzach wokół Parmy."
       },
       "sources": [
@@ -62,7 +80,9 @@
       ],
       "featured": true,
       "icon": "pasta-ripiena",
+      "canon": true,
       "description": {
+        "en": "Small meat-filled pasta traditionally served in broth (in brodo). Their home is Bologna and Modena.",
         "pl": "Małe pierożki z nadzieniem mięsnym, tradycyjnie podawane w rosole (in brodo). Ich ojczyzną są Bolonia i Modena."
       },
       "sources": [
@@ -73,23 +93,28 @@
       "id": "tagliatelle-al-ragu",
       "name": {
         "it": "Tagliatelle al ragù",
+        "en": "Tagliatelle with Bolognese ragù",
         "pl": "Tagliatelle z ragù bolońskim"
       },
       "category": "primo",
       "provinces": [
         "BO"
       ],
+      "canon": true,
+      "icon": "spaghetti",
       "description": {
+        "en": "Ribbons of fresh egg pasta with a slow-cooked meat sauce, the real \"bolognese\".",
         "pl": "Wstążki świeżego makaronu jajecznego z długo duszonym sosem mięsnym — prawdziwa „bolognese”."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ragù_alla_bolognese"
+        "https://it.wikipedia.org/wiki/Ragù_bolognese"
       ]
     },
     {
       "id": "aceto-balsamico-tradizionale",
       "name": {
         "it": "Aceto balsamico tradizionale di Modena",
+        "en": "Traditional balsamic vinegar of Modena",
         "pl": "Tradycyjny ocet balsamiczny z Modeny"
       },
       "category": "prodotto",
@@ -99,11 +124,22 @@
       "tags": [
         "DOP"
       ],
+      "canon": true,
+      "taste": {
+        "sweet": 4,
+        "salty": 0,
+        "sour": 4,
+        "bitter": 1,
+        "umami": 1,
+        "rich": 0,
+        "heat": 0
+      },
       "description": {
+        "en": "A dense vinegar made from cooked grape must, aged for years in a series of barrels of different woods.",
         "pl": "Gęsty ocet z gotowanego moszczu winogronowego, dojrzewający latami w szeregu beczek z różnych gatunków drewna."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Aceto_balsamico_tradizionale_di_Modena"
+        "https://it.wikipedia.org/wiki/Aceto_Balsamico_Tradizionale"
       ]
     },
     {
@@ -121,11 +157,101 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A thin flatbread cooked on a griddle (testo) and folded around a filling, for example squacquerone cheese and rocket.",
         "pl": "Cienki placek pieczony na płycie (testo), składany z nadzieniem — np. squacquerone i rukolą."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Piadina"
+        "https://it.wikipedia.org/wiki/Piadina_romagnola"
+      ]
+    },
+    {
+      "id": "mortadella-bologna",
+      "name": {
+        "it": "Mortadella Bologna"
+      },
+      "category": "salume",
+      "provinces": [
+        "BO"
+      ],
+      "icon": "mortadella",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A large, finely ground cooked pork sausage studded with cubes of fat, sometimes with pistachios."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Mortadella_Bologna",
+        "https://www.mortadellabologna.com"
+      ]
+    },
+    {
+      "id": "lasagne-alla-bolognese",
+      "name": {
+        "it": "Lasagne alla bolognese"
+      },
+      "category": "primo",
+      "provinces": [
+        "BO"
+      ],
+      "canon": true,
+      "icon": "lasagne",
+      "description": {
+        "en": "Layers of green spinach egg pasta, ragù and béchamel with Parmigiano, baked until golden."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lasagne_al_forno"
+      ]
+    },
+    {
+      "id": "culatello-di-zibello",
+      "name": {
+        "it": "Culatello di Zibello"
+      },
+      "category": "salume",
+      "provinces": [
+        "PR"
+      ],
+      "coords": [
+        10.13,
+        45.02
+      ],
+      "place": "Zibello",
+      "icon": "prosciutto",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "The heart of the pork thigh, cured in a pig's bladder and aged in the damp, foggy lowlands along the Po."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Culatello_di_Zibello"
+      ]
+    },
+    {
+      "id": "cappellacci-di-zucca",
+      "name": {
+        "it": "Cappellacci di zucca ferraresi",
+        "en": "Ferrara pumpkin cappellacci"
+      },
+      "category": "primo",
+      "provinces": [
+        "FE"
+      ],
+      "icon": "pasta-ripiena",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Large filled pasta with a sweet pumpkin and Parmigiano filling, served with butter and sage or meat sauce."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cappellacci_di_zucca"
       ]
     }
   ]

@@ -7,8 +7,10 @@
   "dishes": [
     {
       "id": "pizza-napoletana",
+      "scene": "toss",
       "name": {
         "it": "Pizza napoletana",
+        "en": "Neapolitan pizza",
         "pl": "Pizza neapolitańska"
       },
       "category": "pizza",
@@ -16,10 +18,22 @@
         "NA"
       ],
       "featured": true,
+      "icon": "pizza",
       "tags": [
         "STG"
       ],
+      "canon": true,
+      "taste": {
+        "sweet": 1,
+        "salty": 3,
+        "sour": 2,
+        "bitter": 0,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
+        "en": "Soft pizza with a puffy rim (cornicione), baked for 60 to 90 seconds in a wood-fired oven. The classics are Margherita and Marinara.",
         "pl": "Miękka pizza z wysokim brzegiem (cornicione), pieczona ok. 60–90 s w piecu opalanym drewnem; klasyki to Margherita i Marinara."
       },
       "sources": [
@@ -30,6 +44,7 @@
       "id": "mozzarella-di-bufala",
       "name": {
         "it": "Mozzarella di bufala campana",
+        "en": "Buffalo mozzarella",
         "pl": "Mozzarella z mleka bawolego"
       },
       "category": "formaggio",
@@ -42,7 +57,9 @@
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "A delicate buffalo-milk cheese, made mostly around Caserta and Salerno.",
         "pl": "Delikatny ser z mleka bawolego, produkowany głównie w okolicach Caserty i Salerno."
       },
       "sources": [
@@ -58,7 +75,10 @@
       "provinces": [
         "NA"
       ],
+      "canon": true,
+      "icon": "sfogliatella",
       "description": {
+        "en": "A shell-shaped pastry of many crisp layers, filled with ricotta, semolina and candied fruit.",
         "pl": "Wielowarstwowe, chrupiące ciastko w kształcie muszli z nadzieniem z ricotty, semoliny i kandyzowanych owoców."
       },
       "sources": [
@@ -74,11 +94,127 @@
       "provinces": [
         "NA"
       ],
+      "canon": true,
       "description": {
+        "en": "An Easter tart of ricotta, cooked wheat berries, orange blossom water and candied fruit.",
         "pl": "Wielkanocna tarta z ricottą, gotowaną pszenicą, kwiatem pomarańczy i kandyzowanymi owocami."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pastiera"
+        "https://it.wikipedia.org/wiki/Pastiera_napoletana"
+      ]
+    },
+    {
+      "id": "spaghetti-alle-vongole",
+      "name": {
+        "it": "Spaghetti alle vongole",
+        "en": "Spaghetti with clams"
+      },
+      "category": "primo",
+      "provinces": [
+        "NA"
+      ],
+      "canon": true,
+      "icon": "spaghetti",
+      "description": {
+        "en": "Spaghetti tossed with fresh clams, garlic, olive oil, parsley and a little chilli, with or without tomato."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spaghetti_alle_vongole"
+      ]
+    },
+    {
+      "id": "parmigiana-di-melanzane",
+      "name": {
+        "it": "Parmigiana di melanzane",
+        "en": "Aubergine parmigiana"
+      },
+      "category": "secondo",
+      "canon": true,
+      "icon": "lasagne",
+      "description": {
+        "en": "Layers of fried aubergine, tomato sauce, mozzarella and grated cheese, baked. Campania and Sicily both claim it."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Parmigiana_di_melanzane"
+      ]
+    },
+    {
+      "id": "ragu-napoletano",
+      "name": {
+        "it": "Ragù napoletano",
+        "en": "Neapolitan Sunday ragù"
+      },
+      "category": "primo",
+      "provinces": [
+        "NA"
+      ],
+      "canon": true,
+      "icon": "orecchiette",
+      "description": {
+        "en": "Whole cuts of meat simmered for hours in tomato sauce. The sauce dresses ziti or other pasta and the meat follows as a main course."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ragù_napoletano"
+      ]
+    },
+    {
+      "id": "baba",
+      "name": {
+        "it": "Babà"
+      },
+      "category": "dolce",
+      "provinces": [
+        "NA"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A light yeasted cake shaped like a mushroom and soaked in rum syrup."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Babà"
+      ]
+    },
+    {
+      "id": "pizza-fritta",
+      "name": {
+        "it": "Pizza fritta",
+        "en": "Fried pizza"
+      },
+      "category": "street",
+      "provinces": [
+        "NA"
+      ],
+      "canon": true,
+      "icon": "arancino",
+      "description": {
+        "en": "A folded pizza filled with ricotta, cicoli, provola and tomato, deep-fried and eaten on the street."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pizza_fritta"
+      ]
+    },
+    {
+      "id": "pomodoro-san-marzano",
+      "name": {
+        "it": "Pomodoro San Marzano dell'Agro Sarnese-Nocerino",
+        "en": "San Marzano tomato"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "SA",
+        "NA",
+        "AV"
+      ],
+      "icon": "pomodoro",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Long, fleshy plum tomatoes grown in volcanic soil between Naples and Salerno, the classic tomato for sauces and peeled tomatoes."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pomodoro_di_San_Marzano_dell'agro_sarnese-nocerino"
       ]
     }
   ]

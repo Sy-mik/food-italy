@@ -17,6 +17,9 @@ const ids = new Set<string>();
 const regions = new Set<string>();
 const urls: string[] = [];
 let count = 0;
+let canonCount = 0;
+let tasteCount = 0;
+const CANON_PER_REGION = 10;
 
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   const parsed = RegionFileSchema.safeParse(JSON.parse(readFileSync(join(dir, file), 'utf8')));
@@ -28,8 +31,14 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (!file.startsWith(r.region + '-')) errors.push(`${file}: nazwa pliku powinna zaczynać się od "${r.region}-"`);
   if (regions.has(r.region)) errors.push(`${file}: region ${r.region} zdefiniowany ponownie`);
   regions.add(r.region);
+  const canon = r.dishes.filter((d) => d.canon);
+  if (canon.length !== CANON_PER_REGION)
+    errors.push(`${file}: kanon ma ${canon.length} dań, a powinien mieć ${CANON_PER_REGION}`);
+  for (const d of canon) if (!d.description.en) errors.push(`${file}/${d.id}: danie z kanonu nie ma opisu po angielsku (description.en)`);
+  canonCount += canon.length;
   for (const d of r.dishes) {
     count++;
+    if (d.taste) tasteCount++;
     if (ids.has(d.id)) errors.push(`${file}: zduplikowane id "${d.id}"`);
     ids.add(d.id);
     for (const p of d.provinces ?? []) {
@@ -51,9 +60,12 @@ if (process.argv.includes('--links')) {
   }
 }
 
+// Profil smaku: na razie ostrzeżenie. Gdy cały kanon będzie miał `taste`, zamienić na błąd.
+if (tasteCount < canonCount) console.warn(`Uwaga: profil smaku (taste) ma ${tasteCount} z ${canonCount} dań kanonu`);
+
 if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));
   process.exit(1);
 }
-console.log(`✓ ${regions.size} regionów, ${count} dań — dane poprawne.`);
+console.log(`✓ ${regions.size} regionów, ${count} dań (kanon: ${canonCount}, profil smaku: ${tasteCount}) — dane poprawne.`);
 if (!existsSync(join(root, 'public/data/regions.topo.json'))) console.warn('Brak granic — uruchom npm run geo');

@@ -9,11 +9,14 @@
       "id": "vitello-tonnato",
       "name": {
         "it": "Vitello tonnato",
+        "en": "Veal in tuna sauce",
         "pl": "Cielęcina w sosie tuńczykowym"
       },
       "category": "antipasto",
       "featured": true,
+      "canon": true,
       "description": {
+        "en": "Thin slices of poached veal served cold under a creamy sauce of tuna, capers and anchovies.",
         "pl": "Cienkie plastry gotowanej cielęciny podane na zimno z kremowym sosem z tuńczyka, kaparów i anchois."
       },
       "sources": [
@@ -24,6 +27,7 @@
       "id": "bagna-cauda",
       "name": {
         "it": "Bagna càuda",
+        "en": "Hot garlic and anchovy dip",
         "pl": "Gorący sos czosnkowo-anchois"
       },
       "category": "antipasto",
@@ -31,7 +35,10 @@
         "AT",
         "CN"
       ],
+      "canon": true,
+      "icon": "polenta",
       "description": {
+        "en": "A hot dip of garlic, anchovies and olive oil kept warm over a flame, with raw and cooked vegetables for dipping. An autumn ritual.",
         "pl": "Gorący sos z czosnku, anchois i oliwy, podawany w naczyniu z podgrzewaczem; macza się w nim surowe i gotowane warzywa. Typowy dla jesieni."
       },
       "sources": [
@@ -42,6 +49,7 @@
       "id": "agnolotti-del-plin",
       "name": {
         "it": "Agnolotti del plin",
+        "en": "Pinched agnolotti",
         "pl": "Pierożki „uszczypnięte”"
       },
       "category": "primo",
@@ -51,17 +59,20 @@
       ],
       "featured": true,
       "icon": "pasta-ripiena",
+      "canon": true,
       "description": {
+        "en": "Tiny meat-filled pasta parcels sealed with a characteristic pinch (plin), typical of the Langhe and Monferrato.",
         "pl": "Małe pierożki z nadzieniem mięsnym, zamykane charakterystycznym „uszczypnięciem” (plin). Kojarzone z Langhe i Monferrato."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Agnolotti"
+        "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
       ]
     },
     {
       "id": "tartufo-bianco-alba",
       "name": {
         "it": "Tartufo bianco d'Alba",
+        "en": "White truffle of Alba",
         "pl": "Biała trufla z Alby"
       },
       "category": "prodotto",
@@ -70,11 +81,131 @@
         44.7
       ],
       "place": "Alba",
+      "canon": true,
+      "icon": "tartufo",
       "description": {
+        "en": "The white truffle (Tuber magnatum) of the hills around Alba, sold at the famous autumn fair and shaved raw over tajarin or eggs.",
         "pl": "Biała trufla (Tuber magnatum) z okolic Alby, sprzedawana jesienią na słynnym targu; podawana na surowo, startą na tajarin lub jajka."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Tuber_magnatum"
+      ]
+    },
+    {
+      "id": "tajarin",
+      "name": {
+        "it": "Tajarin",
+        "en": "Tajarin egg noodles"
+      },
+      "category": "primo",
+      "provinces": [
+        "CN"
+      ],
+      "place": "Langhe",
+      "canon": true,
+      "icon": "spaghetti",
+      "description": {
+        "en": "Very thin egg noodles made with a high number of yolks, served with butter and sage, meat sauce or shaved white truffle."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tagliolini"
+      ]
+    },
+    {
+      "id": "brasato-al-barolo",
+      "name": {
+        "it": "Brasato al Barolo",
+        "en": "Beef braised in Barolo"
+      },
+      "category": "secondo",
+      "provinces": [
+        "CN"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Beef marinated and then slowly braised in Barolo wine with vegetables and spices, usually served with polenta or mashed potatoes."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brasato_al_barolo"
+      ]
+    },
+    {
+      "id": "bollito-misto-piemontese",
+      "name": {
+        "it": "Bollito misto alla piemontese",
+        "en": "Piedmontese mixed boiled meats"
+      },
+      "category": "secondo",
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A feast of several cuts of beef, veal, tongue and cotechino boiled together and served with green sauce (bagnet verd) and other condiments."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bollito_misto"
+      ]
+    },
+    {
+      "id": "castelmagno",
+      "name": {
+        "it": "Castelmagno"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "CN"
+      ],
+      "coords": [
+        7.21,
+        44.41
+      ],
+      "place": "Castelmagno",
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A crumbly, semi-hard blue-veined cheese from three mountain villages of the Valle Grana, one of Italy's oldest named cheeses."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castelmagno_(formaggio)"
+      ]
+    },
+    {
+      "id": "gianduiotto",
+      "name": {
+        "it": "Gianduiotto"
+      },
+      "category": "dolce",
+      "provinces": [
+        "TO"
+      ],
+      "canon": true,
+      "icon": "cantucci",
+      "description": {
+        "en": "An upturned-boat-shaped chocolate made from cocoa and Piedmont hazelnuts, created in Turin in the 19th century."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gianduiotto"
+      ]
+    },
+    {
+      "id": "grissini-torinesi",
+      "name": {
+        "it": "Grissini torinesi",
+        "en": "Turin breadsticks"
+      },
+      "category": "pane",
+      "provinces": [
+        "TO"
+      ],
+      "canon": true,
+      "icon": "taralli",
+      "description": {
+        "en": "Long, crisp breadsticks, traditionally stretched by hand (stirati) or rolled (rubatà), said to have been invented in Turin in the 17th century."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grissino"
       ]
     }
   ]

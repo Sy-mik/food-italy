@@ -9,11 +9,15 @@
       "id": "canederli",
       "name": {
         "it": "Canederli",
+        "en": "Bread dumplings (Knödel)",
         "pl": "Knedle (Knödel)"
       },
       "category": "primo",
       "featured": true,
+      "canon": true,
+      "icon": "gnocchi",
       "description": {
+        "en": "Large dumplings of stale bread, often with speck, served in broth or with melted butter.",
         "pl": "Duże knedle z czerstwego chleba, często ze speckiem, podawane w rosole lub z masłem."
       },
       "sources": [
@@ -30,10 +34,13 @@
         "BZ"
       ],
       "featured": true,
+      "icon": "prosciutto",
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A lightly smoked, spiced and air-dried ham typical of South Tyrol.",
         "pl": "Lekko wędzona, dojrzewająca szynka z przyprawami, typowa dla Górnej Adygi."
       },
       "sources": [
@@ -44,14 +51,149 @@
       "id": "strudel-di-mele",
       "name": {
         "it": "Strudel di mele",
+        "en": "Apple strudel",
         "pl": "Strudel jabłkowy"
       },
       "category": "dolce",
+      "canon": true,
+      "icon": "sfogliatella",
       "description": {
+        "en": "Thin rolled pastry filled with apples, raisins, cinnamon and pine nuts or walnuts.",
         "pl": "Cienkie ciasto zawijane z jabłkami, rodzynkami, cynamonem i orzechami."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Strudel"
+      ]
+    },
+    {
+      "id": "schuttelbrot",
+      "name": {
+        "it": "Schüttelbrot",
+        "en": "South Tyrolean crisp rye bread"
+      },
+      "category": "pane",
+      "provinces": [
+        "BZ"
+      ],
+      "canon": true,
+      "icon": "taralli",
+      "description": {
+        "en": "A thin, crisp rye flatbread flavoured with fennel, cumin and fenugreek, shaken (geschüttelt) into shape before baking."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Schüttelbrot"
+      ]
+    },
+    {
+      "id": "spatzle",
+      "name": {
+        "it": "Spätzle",
+        "en": "Spätzle"
+      },
+      "category": "primo",
+      "canon": true,
+      "icon": "gnocchi",
+      "description": {
+        "en": "Small soft egg dumplings pushed through a grater into boiling water, often made green with spinach and served with cream and speck."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spätzle"
+      ]
+    },
+    {
+      "id": "strangolapreti",
+      "name": {
+        "it": "Strangolapreti trentini",
+        "en": "Spinach and bread gnocchi"
+      },
+      "category": "primo",
+      "provinces": [
+        "TN"
+      ],
+      "canon": true,
+      "icon": "gnocchi",
+      "description": {
+        "en": "Gnocchi of stale bread and spinach or chard, dressed with melted butter, sage and grated cheese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Strangolapreti"
+      ]
+    },
+    {
+      "id": "puzzone-di-moena",
+      "name": {
+        "it": "Puzzone di Moena"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "TN"
+      ],
+      "coords": [
+        11.66,
+        46.38
+      ],
+      "place": "Moena",
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A strong-smelling washed-rind cow's milk cheese from the Val di Fassa and Val di Fiemme, whose name means \"big stinker\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Puzzone_di_Moena"
+      ]
+    },
+    {
+      "id": "kaiserschmarrn",
+      "name": {
+        "it": "Kaiserschmarrn",
+        "en": "Shredded pancake"
+      },
+      "category": "dolce",
+      "provinces": [
+        "BZ"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A thick, fluffy pancake torn into pieces in the pan, dusted with icing sugar and served with cranberry or plum jam."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Kaiserschmarrn"
+      ]
+    },
+    {
+      "id": "zelten",
+      "name": {
+        "it": "Zelten"
+      },
+      "category": "dolce",
+      "canon": true,
+      "icon": "panettone",
+      "description": {
+        "en": "A dense Christmas cake packed with dried figs, raisins, nuts and candied fruit."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Zelten"
+      ]
+    },
+    {
+      "id": "carne-salada",
+      "name": {
+        "it": "Carne salada",
+        "en": "Salt-cured beef"
+      },
+      "category": "salume",
+      "provinces": [
+        "TN"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Beef rump cured for weeks with salt, garlic, juniper and bay, served raw and thinly sliced or seared, often with beans."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carne_salada_del_Trentino"
       ]
     }
   ]

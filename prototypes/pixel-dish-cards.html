@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-bit Dish Cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Libre+Franklin:wght@400;600&family=Press+Start+2P&display=swap">
+<style>
+/* Prototype: a short 8-bit "verb" animation plays at the top of a dish card when it opens.
+   Single light theme on purpose: the app's "Vintage ricettario" tokens (src/tokens.css). */
+:root {
+  --ink: #2a1c12; --ink-muted: #76604a; --paper: #f6ead2; --paper-light: #fbf4e4; --accent: #b8321f;
+  --cat-antipasto: #5b7a1e; --cat-primo: #d99a14; --cat-secondo: #6e2a22; --cat-pizza: #cf3b22;
+  --cat-street: #e0782a; --cat-dolce: #b3437a; --cat-formaggio: #2f7ca3;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Libre Franklin', system-ui, sans-serif;
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --radius: 4px; --shadow-press: 3px 3px 0 var(--ink); --shadow-frame: 6px 6px 0 var(--ink);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--font-ui);
+  padding: 32px max(16px, env(safe-area-inset-left, 0px)) 64px; }
+main { max-width: 1080px; margin: 0 auto; display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.1; }
+h2 { font-size: 24px; margin-bottom: 6px; }
+.lede { max-width: 66ch; color: var(--ink-muted); margin: 10px 0 0; }
+.kicker { font: 400 10px/1 var(--font-pixel); color: var(--accent); letter-spacing: .04em; margin-bottom: 12px; }
+.sub { color: var(--ink-muted); margin: 0 0 18px; max-width: 70ch; }
+
+/* ---------- demo: list + card ---------- */
+.demo { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 430px); gap: 28px; align-items: start; }
+.picker { display: grid; gap: 8px; }
+.picker button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 9px 12px;
+  font: 600 14px/1.2 var(--font-ui); color: var(--ink); box-shadow: var(--shadow-press); transition: transform .08s, box-shadow .08s; }
+.picker button:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.picker button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.picker button[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); }
+.picker .dot { width: 12px; height: 12px; border-radius: 2px; flex: none; border: 1.5px solid currentColor; }
+.picker small { display: block; font-weight: 400; font-size: 12px; opacity: .75; margin-top: 2px; }
+.picker .verb { margin-left: auto; font: 400 8px/1 var(--font-pixel); opacity: .8; }
+
+.card-slot { min-height: 520px; }
+.card { background: var(--paper-light); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-frame); overflow: hidden; }
+.card.opening { animation: cardIn .32s steps(6) both; }
+@keyframes cardIn { from { transform: translateY(18px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.stage { position: relative; background: #1b1410; border-bottom: 2px solid var(--ink); }
+.stage canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.stage .tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.pxbtn { font: 400 8px/1 var(--font-pixel); color: #fff8e6; background: #2a1c12cc; border: 2px solid #fff8e6; padding: 6px 7px; cursor: pointer; border-radius: 0; }
+.pxbtn:hover { background: var(--accent); }
+.pxbtn[aria-pressed="false"] { opacity: .65; }
+.card-body { padding: 18px 22px 22px; }
+.meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-muted); }
+.badge { font: 600 11px/1 var(--font-ui); text-transform: uppercase; letter-spacing: .06em; padding: 5px 8px; border-radius: 3px; color: #fff; }
+.card h3 { font-size: 30px; line-height: 1.1; margin: 10px 0 2px; }
+.card .it { font-family: var(--font-display); font-style: italic; color: var(--ink-muted); margin: 0 0 12px; }
+.card p.desc { margin: 0 0 16px; line-height: 1.55; }
+.card .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.card .row button { font: 600 13px/1 var(--font-ui); padding: 10px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius);
+  background: var(--paper); box-shadow: var(--shadow-press); cursor: pointer; color: var(--ink); }
+.card .row button.primary { background: var(--accent); color: #fff; }
+
+.options { display: grid; gap: 10px; align-content: start; }
+.opt { border-top: 1.5px solid var(--ink); padding-top: 10px; }
+.opt b { font-family: var(--font-display); font-size: 17px; }
+.opt p { margin: 4px 0 0; color: var(--ink-muted); font-size: 14px; }
+
+/* ---------- contact sheet ---------- */
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.tile { background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-press); overflow: hidden; cursor: pointer; }
+.tile canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-bottom: 1.5px solid var(--ink); }
+.tile .cap { padding: 10px 12px 12px; }
+.tile .cap b { font-family: var(--font-display); font-size: 17px; }
+.tile .cap span { display: block; font-size: 13px; color: var(--ink-muted); }
+.tile .cap .verb { display: inline-block; font: 400 8px/1 var(--font-pixel); color: var(--accent); margin-top: 6px; }
+
+/* ---------- notes ---------- */
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.note { border-top: 2px solid var(--ink); padding-top: 12px; }
+.note h3 { font-size: 19px; margin-bottom: 6px; }
+.note p, .note li { color: var(--ink-muted); margin: 0 0 6px; }
+.note ul { padding-left: 18px; margin: 0; }
+code { font-size: 13px; background: #2a1c120f; padding: 1px 4px; border-radius: 3px; }
+
+@media (max-width: 760px) {
+  .demo { grid-template-columns: 1fr; }
+  .picker { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .picker .verb { display: none; }
+  .card-slot { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .card.opening { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">PROTOTYPE · 8-BIT</div>
+    <h1>Dish cards that open with a tiny 8‑bit scene</h1>
+    <p class="lede">Each dish gets one verb: the cheesemaker <em>rolls</em> a wheel of Parmigiano, the pizzaiolo <em>tosses</em> dough, a nonna <em>pounds</em> pesto. The scene plays once (about 3 seconds) when the card opens, then settles into a quiet idle loop. Tap the scene to replay it.</p>
+  </header>
+
+  <section>
+    <h2>Open a card</h2>
+    <p class="sub">Pick a dish on the left. This is how the card in the side panel would look, with the pixel scene as its header.</p>
+    <div class="demo">
+      <div class="picker" id="picker"></div>
+      <div class="card-slot" id="cardSlot"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All scenes at once</h2>
+    <p class="sub">Six hand-made scenes plus one fallback that works for any of the 200 dishes. Click a tile to replay it.</p>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <section>
+    <h2>How this scales to other dishes</h2>
+    <div class="notes">
+      <div class="note">
+        <h3>One verb per dish</h3>
+        <p>Every scene is the same recipe: a 128×64 pixel stage, a regional backdrop, one character and one action from how the dish is made.</p>
+        <ul>
+          <li>roll: Parmigiano, Grana Padano, Pecorino</li>
+          <li>toss: pizza, focaccia, piadina</li>
+          <li>pound / stir: pesto, polenta, risotto</li>
+          <li>fry: arancini, supplì, frittelle</li>
+          <li>stack / fill: tiramisù, lasagne, cannoli</li>
+          <li>slice / hang: prosciutto, culatello, salami</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Shared parts</h3>
+        <p>The character, backdrops (Po valley, Ligurian coast, Rome, Etna, kitchen) and props are reusable code, so a new scene is mostly a timeline of about 30–60 lines. About 10 verbs would cover most of the canon with small swaps of colour and props.</p>
+      </div>
+      <div class="note">
+        <h3>Fallback for everything else</h3>
+        <p>Dishes without their own scene get the <b>cloche reveal</b>: a waiter brings a dome, lifts it, and the dish's category icon appears in its colour. Nothing breaks while custom scenes are added one by one.</p>
+      </div>
+      <div class="note">
+        <h3>Behaviour</h3>
+        <ul>
+          <li>Plays once on open, then idles; tap to replay.</li>
+          <li>Reduced motion: shows the final frame, no autoplay.</li>
+          <li>Sound is off by default (chiptune blips if turned on).</li>
+          <li>Pure canvas, no images: each scene is a few kB of code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ======================================================================
+   Tiny pixel engine. Everything is drawn on a 128x64 canvas with fillRect
+   and scaled up with image-rendering: pixelated. Time is quantised to 12 fps
+   for a choppy, 8-bit feel.
+   ====================================================================== */
+const W = 128, H = 64, FPS = 12;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const C = {
+  k: '#1b1410', ink: '#2a1c12', w: '#fff8e6', cream: '#f3e3b8', skin: '#f0b98a', skin2: '#c98a5e',
+  red: '#cf3b22', red2: '#8f2316', gold: '#e8b64a', gold2: '#c98d2b', gold3: '#f6d77e',
+  green: '#5b9a2e', green2: '#3d6e1f', green3: '#8cc63f', blue: '#2f7ca3', blue2: '#1f5672',
+  sky: '#9fd3e6', sky2: '#c9ecf2', sea: '#2f6f86', sand: '#e8cf9f', brown: '#8f5d28', brown2: '#5e3a17',
+  grey: '#9a9a96', grey2: '#6a6a66', grey3: '#cfcfc8', orange: '#e0782a', yellow: '#ffd23f', pink: '#b3437a',
+  brick: '#a8452a', brick2: '#7e3019', coffee: '#4a2a14', cocoa: '#6b3d1f'
+};
+
+function R(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function P(ctx, x, y, c) { R(ctx, x, y, 1, 1, c); }
+function disc(ctx, cx, cy, r, c) {
+  ctx.fillStyle = c;
+  for (let dy = -r; dy <= r; dy++) {
+    const dx = Math.floor(Math.sqrt(r * r - dy * dy + r * 0.8));
+    ctx.fillRect(Math.round(cx - dx), Math.round(cy + dy), dx * 2 + 1, 1);
+  }
+}
+function ellipse(ctx, cx, cy, rx, ry, c) {
+  ctx.fillStyle = c;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + .5) * (ry + .5)))));
+    ctx.fillRect(Math.round(cx - dx), Math.round(cy + dy), dx * 2 + 1, 1);
+  }
+}
+function clipped(ctx, x, y, w, h, fn) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);           // 0..1 progress within [a,b]
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function rnd(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function mixHex(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = s => (((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t) | 0;
+  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+function text(ctx, s, x, y, c, shadow = C.k) {
+  ctx.font = '8px "Press Start 2P"'; ctx.textBaseline = 'top';
+  if (shadow) { ctx.fillStyle = shadow; ctx.fillText(s, x + 1, y + 1); }
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function textCenter(ctx, s, y, c) { ctx.font = '8px "Press Start 2P"'; const w = ctx.measureText(s).width; text(ctx, s, Math.round((W - w) / 2), y, c); }
+function sparkle(ctx, x, y, t, c = C.w) {
+  const f = Math.floor(t * FPS) % 4;
+  if (f === 3) return;
+  P(ctx, x, y, c);
+  if (f >= 1) { P(ctx, x - 1, y, c); P(ctx, x + 1, y, c); P(ctx, x, y - 1, c); P(ctx, x, y + 1, c); }
+  if (f === 2) { P(ctx, x - 2, y, c); P(ctx, x + 2, y, c); P(ctx, x, y - 2, c); P(ctx, x, y + 2, c); }
+}
+
+/* ---------- the little person ----------
+   Box is 10x16, (x,y) = top-left, feet on y+16. Facing right unless face = -1. */
+function person(ctx, x, y, o = {}) {
+  const f = o.face === -1 ? -1 : 1;
+  const px = (lx, ly, w, h, c) => {
+    const X = f === 1 ? x + lx : x + 9 - lx - (w - 1);
+    R(ctx, X, y + ly, w, h, c);
+  };
+  const coat = o.coat || C.w, pants = o.pants || C.blue2, hair = o.hair || C.brown2, skin = o.skin || C.skin;
+  const frame = o.frame || 0, arms = o.arms || 'down';
+  // back arm (behind body)
+  if (arms === 'up') { px(2, 2, 1, 4, coat); px(2, 1, 1, 1, skin); }
+  // legs
+  if (frame === 1) {
+    px(3, 11, 2, 1, pants); px(2, 12, 2, 1, pants); px(1, 13, 2, 2, pants);
+    px(5, 11, 2, 1, pants); px(6, 12, 2, 1, pants); px(7, 13, 2, 2, pants);
+    px(0, 15, 3, 1, C.k); px(7, 15, 3, 1, C.k);
+  } else {
+    px(3, 11, 2, 4, pants); px(5, 11, 2, 4, pants);
+    px(3, 15, 2, 1, C.k); px(5, 15, 3, 1, C.k);
+  }
+  // body
+  px(2, 5, 6, 6, coat);
+  if (o.apron) px(3, 7, 5, 4, o.apron);
+  px(2, 10, 6, 1, o.belt || C.red);
+  // head
+  px(3, 1, 4, 4, skin); px(7, 3, 1, 1, skin);          // face + nose
+  px(5, 2, 1, 1, C.k);                                  // eye
+  if (o.mustache) px(5, 4, 3, 1, C.k);
+  px(3, 0, 4, 1, hair); px(2, 0, 1, 3, hair);
+  if (o.hat === 'chef') { px(2, -4, 6, 3, C.w); px(3, -1, 4, 1, C.w); px(2, -4, 1, 1, C.grey3); }
+  else if (o.hat === 'cap') { px(2, -1, 5, 1, C.w); px(3, -2, 3, 1, C.w); px(7, -1, 2, 1, C.w); }
+  else if (o.hat === 'bun') { px(1, -1, 3, 2, hair); }
+  else if (o.hat === 'beret') { px(2, -1, 6, 1, o.hatColor || C.red); px(3, -2, 4, 1, o.hatColor || C.red); }
+  // front arm
+  if (arms === 'down') { px(7, 5, 1, 4, coat); px(7, 9, 1, 1, skin); }
+  else if (arms === 'forward') { px(7, 6, 3, 1, coat); px(10, 6, 1, 1, skin); }
+  else if (arms === 'forwardLow') { px(7, 7, 3, 1, coat); px(10, 7, 1, 2, skin); }
+  else if (arms === 'push') { px(7, 6, 2, 2, coat); px(9, 6, 2, 2, skin); }
+  else if (arms === 'up') { px(7, 2, 1, 4, coat); px(7, 1, 1, 1, skin); }
+  else if (arms === 'tray') { px(7, 6, 2, 1, coat); px(8, 5, 1, 1, coat); px(9, 4, 1, 1, skin); }
+}
+
+/* ---------- reusable backdrops ---------- */
+function bgPoValley(ctx, t) {
+  R(ctx, 0, 0, W, H, C.sky);
+  R(ctx, 0, 0, W, 10, C.sky2);
+  // clouds drift
+  const cx = (t * 2) % (W + 40) - 20;
+  R(ctx, cx, 8, 14, 3, C.w); R(ctx, cx + 3, 6, 8, 2, C.w);
+  R(ctx, (cx + 70) % (W + 40) - 20, 14, 10, 2, C.w);
+  // hills
+  for (let x = 0; x < W; x++) {
+    const h1 = 36 + Math.round(Math.sin(x / 14) * 3 + Math.sin(x / 5) * 1);
+    R(ctx, x, h1, 1, H - h1, C.green);
+  }
+  // poplars
+  for (const px of [12, 18, 96, 104, 110]) { R(ctx, px, 26, 3, 10, C.green2); R(ctx, px + 1, 24, 1, 2, C.green2); }
+  // caseificio (dairy) building
+  R(ctx, 64, 26, 22, 12, C.cream); R(ctx, 62, 24, 26, 3, C.brick); R(ctx, 66, 22, 18, 2, C.brick);
+  R(ctx, 72, 31, 5, 7, C.brown2); R(ctx, 66, 29, 3, 3, C.blue2); R(ctx, 80, 29, 3, 3, C.blue2);
+  // ground + path
+  R(ctx, 0, 46, W, 18, C.green3); R(ctx, 0, 48, W, 10, C.sand); R(ctx, 0, 58, W, 6, C.green);
+  for (let x = 0; x < W; x += 7) P(ctx, x + 3, 52, C.gold2);
+}
+function bgKitchen(ctx, t, wall = 'tiles') {
+  if (wall === 'bricks') {
+    R(ctx, 0, 0, W, H, C.brick);
+    for (let y = 0; y < 44; y += 4) {
+      R(ctx, 0, y + 3, W, 1, C.brick2);
+      for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) R(ctx, x, y, 1, 3, C.brick2);
+    }
+  } else {
+    R(ctx, 0, 0, W, H, C.w);
+    for (let y = 0; y < 44; y += 6) for (let x = 0; x < W; x += 6) if (((x + y) / 6) % 2 === 0) R(ctx, x, y, 6, 6, '#bfe0ea');
+  }
+  R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, C.brown2);
+  for (let x = 4; x < W; x += 16) R(ctx, x, 50, 10, 1, C.brown);
+}
+function bgLiguria(ctx, t) {
+  R(ctx, 0, 0, W, H, '#ffe2a8'); R(ctx, 0, 0, W, 12, '#ffd08a');
+  disc(ctx, 100, 12, 6, C.yellow);
+  R(ctx, 0, 30, W, 14, C.sea);
+  for (let x = 0; x < W; x += 9) R(ctx, (x + Math.floor(t * 4)) % W, 34 + (x % 3) * 3, 4, 1, '#5fa3bb');
+  // terraced village on a cliff
+  for (let i = 0; i < 6; i++) R(ctx, 0, 18 + i * 3, 34 - i * 2, 3, i % 2 ? C.green2 : C.green);
+  const houses = [[2, 22, C.orange], [8, 20, C.yellow], [14, 23, C.pink], [20, 21, C.red], [5, 27, C.gold]];
+  for (const [hx, hy, c] of houses) { R(ctx, hx, hy, 5, 5, c); R(ctx, hx + 2, hy + 3, 1, 2, C.brown2); }
+  R(ctx, 0, 44, W, 3, '#d8d4cc'); R(ctx, 0, 47, W, 17, '#b9b3a8');
+}
+function bgRome(ctx, t) {
+  R(ctx, 0, 0, W, H, '#ffc98a'); R(ctx, 0, 0, W, 10, '#ffb36b');
+  // Colosseum
+  R(ctx, 70, 14, 50, 26, '#d9a66b'); R(ctx, 70, 14, 50, 2, '#b8834e');
+  for (let r = 0; r < 3; r++) for (let a = 0; a < 7; a++) R(ctx, 73 + a * 7, 18 + r * 7, 3, 4, '#8f5d28');
+  R(ctx, 112, 10, 8, 30, '#d9a66b');
+  // pines
+  for (const [px, py] of [[14, 18], [40, 22]]) { R(ctx, px, py + 4, 2, 16, C.brown2); ellipse(ctx, px + 1, py + 2, 8, 3, C.green2); }
+  R(ctx, 0, 40, W, 4, '#c58b5c');
+  R(ctx, 0, 44, W, 20, '#f0e2c2');
+  for (let x = 0; x < W; x += 8) for (let y = 46; y < 64; y += 6) if (((x + y) / 2) % 4 < 2) R(ctx, x, y, 8, 3, '#d33d2a'); // checked tablecloth
+}
+function bgEtna(ctx, t) {
+  R(ctx, 0, 0, W, H, '#ffb87a'); R(ctx, 0, 0, W, 8, '#ff9a6b');
+  // volcano
+  for (let x = 0; x < W; x++) {
+    const d = Math.abs(x - 88);
+    const top = d < 6 ? 16 : 16 + (d - 6) * 0.7;
+    if (top < 44) R(ctx, x, Math.round(top), 1, 44 - Math.round(top), d < 30 ? '#6a4a3a' : '#7d5a44');
+  }
+  R(ctx, 84, 16, 9, 2, C.w);  // snow cap
+  // smoke puffs rise
+  for (let i = 0; i < 4; i++) {
+    const p = ((t * 0.5 + i / 4) % 1);
+    ellipse(ctx, 88 + Math.sin(p * 4 + i) * 3 + p * 8, 14 - p * 14, 2 + Math.round(p * 3), 1 + Math.round(p * 2), mixHex('#8a7a72', '#ffb87a', p * 0.6));
+  }
+  // lemon tree
+  R(ctx, 12, 26, 2, 18, C.brown2); disc(ctx, 13, 22, 7, C.green2);
+  for (const [lx, ly] of [[9, 20], [15, 18], [17, 24], [10, 25]]) R(ctx, lx, ly, 2, 2, C.yellow);
+  R(ctx, 0, 44, W, 3, '#3b6ea5'); R(ctx, 0, 47, W, 17, '#2d5a8a');
+  for (let x = 0; x < W; x += 10) for (let y = 49; y < 64; y += 8) R(ctx, x + ((y / 8) % 2) * 5, y, 3, 3, C.yellow); // majolica tiles
+}
+
+/* ---------- scenes ---------- */
+const SCENES = [];
+
+/* 1. Parmigiano Reggiano: roll the wheel */
+SCENES.push({
+  id: 'parmigiano', name: 'Parmigiano Reggiano', it: 'Parmigiano Reggiano DOP', region: 'Emilia-Romagna',
+  cat: 'Cheese', catColor: 'var(--cat-formaggio)', verb: 'ROLL', dur: 3.6,
+  desc: 'Hard cow’s-milk cheese aged at least 12 months in 40 kg wheels. Every wheel is tapped with a hammer and fire-branded before it may carry the name.',
+  extra: 'How it’s made',
+  sfx: [[0.3, 220, .05], [0.8, 247, .05], [1.3, 220, .05], [1.8, 247, .05], [2.3, 220, .05], [2.8, 523, .08], [2.95, 659, .08], [3.1, 784, .16]],
+  draw(ctx, t, idle) {
+    bgPoValley(ctx, t);
+    const r = 12, gy = 52;                               // wheel radius, ground line (bottom of wheel)
+    const p = ease(seg(t, 0.1, 2.7));
+    const wx = lerp(-16, 70, p);                          // wheel centre x
+    const cy = gy - r;
+    // dust behind the wheel while moving
+    if (p > 0 && p < 1) for (let i = 0; i < 4; i++) {
+      const a = (t * 3 + i * .25) % 1;
+      P(ctx, wx - r - 2 - a * 12, gy - 1 - a * 4 - (i % 2), mixHex(C.sand, '#ffffff', a));
+    }
+    // shadow
+    R(ctx, wx - r + 2, gy, r * 2 - 3, 1, C.gold2);
+    // the wheel (side view: a big round face)
+    disc(ctx, wx, cy, r, C.gold2);
+    disc(ctx, wx, cy, r - 1, C.gold);
+    disc(ctx, wx, cy, r - 4, C.gold3);
+    // pin-dot lettering ring + brand mark rotate as it rolls
+    const ang = (wx + 16) / r;
+    for (let i = 0; i < 10; i++) {
+      const a = ang + i * Math.PI * 2 / 10;
+      P(ctx, wx + Math.cos(a) * (r - 2.5), cy + Math.sin(a) * (r - 2.5), C.gold2);
+    }
+    const bx = wx + Math.cos(ang) * 4, by = cy + Math.sin(ang) * 4;
+    R(ctx, bx - 1, by - 1, 3, 3, C.red2);                  // fire brand
+    P(ctx, wx - 5, cy - 6, C.w); P(ctx, wx - 6, cy - 5, C.w); // shine
+    // cheesemaker pushing from behind, then cheering
+    const walking = p > 0 && p < 1;
+    const manX = wx - r - 10;
+    const frame = walking ? Math.floor(t * 6) % 2 : 0;
+    const cheer = t > 2.8;
+    person(ctx, manX, gy - 16 + (cheer && Math.floor(t * 4) % 2 ? -2 : 0), {
+      hat: 'cap', coat: C.w, apron: '#dfe7ea', pants: C.blue2, belt: C.blue,
+      arms: cheer ? 'up' : 'push', frame, mustache: true
+    });
+    if (cheer) {
+      sparkle(ctx, wx - 8, cy - 15, t); sparkle(ctx, wx + 9, cy - 13, t + .3, C.yellow); sparkle(ctx, wx + 15, cy - 4, t + .6);
+      if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'ROLL!', 4, C.w);
+    }
+  }
+});
+
+/* 2. Pizza napoletana: toss the dough */
+SCENES.push({
+  id: 'pizza', name: 'Pizza Napoletana', it: 'Pizza napoletana STG', region: 'Campania',
+  cat: 'Pizza', catColor: 'var(--cat-pizza)', verb: 'TOSS', dur: 3.8,
+  desc: 'Soft, blistered dough stretched by hand and baked for about 90 seconds in a wood-fired oven at 450 °C. Margherita and marinara are the classics.',
+  sfx: [[0.2, 392, .06], [0.7, 523, .06], [1.4, 392, .06], [1.9, 523, .06], [2.5, 330, .05], [2.7, 392, .05], [2.9, 494, .05], [3.3, 784, .18]],
+  draw(ctx, t, idle) {
+    bgKitchen(ctx, t, 'bricks');
+    // dome oven
+    disc(ctx, 100, 38, 18, '#c9b8a2'); R(ctx, 80, 38, 40, 6, '#c9b8a2'); R(ctx, 78, 41, 44, 3, C.grey2);
+    ellipse(ctx, 100, 38, 8, 5, C.k);
+    for (let i = 0; i < 7; i++) {
+      const fx = 94 + i * 2, fh = 2 + Math.floor(rnd(i + Math.floor(t * FPS)) * 4);
+      R(ctx, fx, 42 - fh, 2, fh, i % 2 ? C.orange : C.yellow);
+    }
+    R(ctx, 99, 14, 3, 7, C.grey2);
+    // pizzaiolo
+    const cx = 36, gy = 44;
+    const toss1 = seg(t, 0.2, 1.2), toss2 = seg(t, 1.3, 2.4);
+    const flying = (toss1 > 0 && toss1 < 1) || (toss2 > 0 && toss2 < 1);
+    const k = toss1 < 1 ? toss1 : toss2;
+    const height = toss2 > 0 ? 26 : 18;
+    person(ctx, cx, gy - 16, { hat: 'chef', mustache: true, apron: C.w, coat: C.w, pants: C.ink, belt: C.green,
+      arms: t < 2.4 ? 'up' : 'forwardLow', frame: 0 });
+    // dough
+    if (t < 2.4) {
+      const hy = gy - 16 + 1;
+      const dy = flying ? hy - 4 - Math.sin(k * Math.PI) * height : hy - 4;
+      const spin = Math.abs(Math.cos(t * 14));
+      const rx = flying ? Math.max(1, Math.round(7 * spin)) : 7;
+      ellipse(ctx, cx + 7, dy, rx, 1, C.cream); R(ctx, cx + 7 - rx, dy, rx * 2 + 1, 1, '#e3cfa0');
+      if (flying && toss2 > 0) { P(ctx, cx + 1, dy - 2, C.w); P(ctx, cx + 13, dy + 2, C.w); }
+    } else {
+      // on the counter, toppings appear
+      const px = 60, py = 46;
+      ellipse(ctx, px, py, 12, 3, '#e3c48a'); ellipse(ctx, px, py, 10, 2, C.cream);
+      if (t > 2.6) ellipse(ctx, px, py, 9, 2, C.red);
+      if (t > 2.85) for (const [mx, my] of [[-6, 0], [-1, -1], [4, 1], [7, -1], [1, 1]]) R(ctx, px + mx, py + my, 2, 1, C.w);
+      if (t > 3.1) for (const [bx, by] of [[-3, -1], [3, 0], [-7, 1]]) P(ctx, px + bx, py + by, C.green2);
+      if (t > 3.3) {
+        for (let i = 0; i < 3; i++) { const a = (t * 0.8 + i / 3) % 1; P(ctx, px - 4 + i * 4 + Math.sin(a * 6) , py - 4 - a * 12, '#fff8e6aa'); }
+        if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'TOSS!', 4, C.w);
+      }
+    }
+  }
+});
+
+/* 3. Pesto alla genovese: pound it */
+SCENES.push({
+  id: 'pesto', name: 'Pesto alla Genovese', it: 'Pesto alla genovese', region: 'Liguria',
+  cat: 'Sauce', catColor: 'var(--cat-antipasto)', verb: 'POUND', dur: 3.6,
+  desc: 'Young basil, garlic, pine nuts, Parmigiano, Pecorino and Ligurian olive oil, ground in a marble mortar with a wooden pestle. Served with trofie or trenette.',
+  sfx: [[0.3, 880, .03], [0.5, 988, .03], [0.7, 880, .03], [1.2, 131, .06], [1.5, 131, .06], [1.8, 131, .06], [2.1, 131, .06], [2.4, 131, .06], [2.7, 131, .06], [3.0, 659, .08], [3.15, 880, .16]],
+  draw(ctx, t, idle) {
+    bgLiguria(ctx, t);
+    const mx = 70, gy = 52;
+    // marble mortar
+    clipped(ctx, 0, gy - 7, W, 20, () => ellipse(ctx, mx, gy - 6, 13, 8, '#e9e5dc'));
+    ellipse(ctx, mx, gy - 7, 11, 2, '#bdb6aa');
+    const fill = seg(t, 1.1, 3.0);
+    ellipse(ctx, mx, gy - 7, Math.round(lerp(4, 10, fill)), 1, mixHex(C.green3, '#3f8f2a', fill));
+    R(ctx, mx - 6, gy, 13, 2, '#cfc9bd'); R(ctx, mx - 13, gy - 6, 1, 4, '#cfc9bd');
+    // falling ingredients
+    const leaves = [[60, 0.1], [74, 0.3], [66, 0.5], [78, 0.65], [70, 0.8]];
+    for (const [lx, t0] of leaves) {
+      const k = seg(t, t0, t0 + 0.55);
+      if (k > 0 && k < 1) { const y = lerp(-4, 42, k); R(ctx, lx + Math.sin(k * 9) * 2, y, 3, 2, C.green3); P(ctx, lx + 1 + Math.sin(k * 9) * 2, y + 2, C.green2); }
+    }
+    const nuts = seg(t, 0.9, 1.25);
+    if (nuts > 0 && nuts < 1) { R(ctx, 68, lerp(-2, 42, nuts), 2, 1, C.cream); R(ctx, 73, lerp(-6, 42, nuts), 2, 1, C.cream); }
+    // nonna with the pestle
+    const pounding = t > 1.1 && t < 3.0;
+    const bob = pounding ? (Math.floor(t * 6) % 2) * 3 : 0;
+    const nx = mx - 26;
+    person(ctx, nx, gy - 16, { hat: 'bun', hair: C.grey3, coat: '#3f4f7a', apron: C.w, pants: '#3f4f7a', belt: '#3f4f7a', arms: 'forwardLow', frame: 0 });
+    // pestle (from her hand into the bowl)
+    const tipX = mx - 2 + (pounding ? Math.round(Math.sin(t * 5) * 3) : 0), tipY = gy - 9 + bob - 3;
+    for (let i = 0; i < 10; i++) R(ctx, lerp(nx + 11, tipX, i / 9), lerp(gy - 9 - 2, tipY, i / 9), 2, 2, C.brown);
+    if (pounding && bob === 0) { P(ctx, mx - 6, gy - 11, C.green3); P(ctx, mx + 5, gy - 12, C.green3); }
+    if (t > 3.0) {
+      sparkle(ctx, mx + 9, gy - 14, t); sparkle(ctx, mx - 9, gy - 16, t + .5, C.yellow);
+      if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'POUND!', 4, C.w);
+    }
+  }
+});
+
+/* 4. Cacio e pepe: grind and twirl */
+SCENES.push({
+  id: 'cacio', name: 'Cacio e Pepe', it: 'Tonnarelli cacio e pepe', region: 'Lazio',
+  cat: 'Pasta', catColor: 'var(--cat-primo)', verb: 'TWIRL', dur: 3.8,
+  desc: 'Thick tonnarelli tossed with Pecorino Romano, black pepper and a splash of starchy cooking water until it turns into a glossy cream.',
+  sfx: [[0.3, 1200, .02], [0.45, 1100, .02], [0.6, 1200, .02], [0.75, 1100, .02], [0.9, 1200, .02], [1.6, 440, .05], [1.8, 494, .05], [2.0, 554, .05], [2.2, 587, .05], [2.4, 659, .05], [3.2, 880, .16]],
+  draw(ctx, t, idle) {
+    bgRome(ctx, t);
+    const bx = 64, by = 50;
+    // bowl with pasta
+    clipped(ctx, 0, by - 1, W, 20, () => ellipse(ctx, bx, by - 1, 16, 7, C.w));
+    ellipse(ctx, bx, by - 1, 14, 2, C.gold3);
+    for (let i = 0; i < 9; i++) P(ctx, bx - 12 + i * 3, by - 1 + (i % 2), C.gold2);
+    // pepper falling
+    const pep = seg(t, 0.2, 1.4);
+    if (pep > 0 && pep < 1) for (let i = 0; i < 8; i++) {
+      const k = (pep * 3 + i / 8) % 1;
+      P(ctx, bx - 4 + ((i * 5) % 9), lerp(18, by - 2, k), C.k);
+    }
+    if (t > 0.6) for (let i = 0; i < Math.min(10, Math.floor((t - .6) * 10)); i++) P(ctx, bx - 10 + ((i * 7) % 21), by - 1 - (i % 2), C.k);
+    // chef with a giant grinder, then a fork
+    const cxp = bx + 20, gy = 44;
+    person(ctx, cxp, gy - 16, { hat: 'chef', face: -1, apron: C.w, pants: C.ink, belt: C.red, arms: 'up', frame: 0, mustache: true });
+    if (t < 1.5) {
+      const shake = Math.floor(t * 8) % 2;
+      R(ctx, bx - 2 + shake, 8, 5, 10, C.brown2); R(ctx, bx - 1 + shake, 6, 3, 2, C.k); R(ctx, bx - 1 + shake, 18, 3, 1, C.k);
+      for (let i = 0; i < 5; i++) R(ctx, lerp(bx + 3, cxp + 2, i / 4), lerp(12, gy - 15, i / 4), 1, 1, C.w);
+    }
+    // fork rises with a twirled nest
+    const rise = ease(seg(t, 1.5, 2.8));
+    if (t >= 1.5) {
+      const fy = lerp(by - 2, 18, rise);
+      const fx = bx;
+      R(ctx, fx, fy - 12, 1, 10, C.grey3);
+      R(ctx, fx - 2, fy - 3, 5, 1, C.grey3); for (let i = 0; i < 3; i++) R(ctx, fx - 2 + i * 2, fy - 2, 1, 2, C.grey3);
+      // nest
+      const turns = t * 10;
+      ellipse(ctx, fx, fy + 1, 4, 3, C.gold3);
+      for (let i = 0; i < 6; i++) { const a = turns + i; P(ctx, fx + Math.round(Math.cos(a) * 3), fy + 1 + Math.round(Math.sin(a) * 2), C.gold2); }
+      // strands hanging down to the bowl
+      for (const ox of [-3, 0, 2]) for (let y = fy + 3; y < by - 1; y++) P(ctx, fx + ox + Math.round(Math.sin(y / 3 + turns) * 1), y, C.gold3);
+      if (t > 2.8) {
+        sparkle(ctx, fx + 7, fy - 4, t); sparkle(ctx, fx - 8, fy + 3, t + .4, C.yellow);
+        if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'TWIRL!', 4, C.w);
+      }
+    }
+  }
+});
+
+/* 5. Arancini: fry until golden */
+SCENES.push({
+  id: 'arancini', name: 'Arancini', it: 'Arancine / arancini', region: 'Sicily',
+  cat: 'Street food', catColor: 'var(--cat-street)', verb: 'FRY', dur: 3.8,
+  desc: 'Saffron rice balls (or cones, in Catania) filled with ragù, peas and caciocavallo, breaded and deep-fried. Palermo says arancina, Catania says arancino.',
+  sfx: [[0.6, 196, .1], [1.0, 1500, .015], [1.2, 1700, .015], [1.4, 1500, .015], [1.6, 1800, .015], [1.8, 1600, .015], [2.6, 523, .06], [2.8, 659, .06], [3.0, 784, .06], [3.2, 1047, .18]],
+  draw(ctx, t, idle) {
+    bgEtna(ctx, t);
+    const potX = 60, potY = 44;
+    // stove flames
+    for (let i = 0; i < 6; i++) { const h = 1 + Math.floor(rnd(i * 3 + Math.floor(t * FPS)) * 3); R(ctx, potX - 8 + i * 3, potY + 9 - h, 2, h, i % 2 ? C.orange : C.yellow); }
+    R(ctx, potX - 12, potY + 9, 25, 2, C.k);
+    // pot (back rim, oil, front)
+    R(ctx, potX - 11, potY - 4, 23, 13, C.grey2); R(ctx, potX - 10, potY - 3, 21, 2, '#d9a83a');
+    R(ctx, potX - 13, potY - 3, 2, 2, C.grey2); R(ctx, potX + 12, potY - 3, 2, 2, C.grey2);
+    // arancino
+    const drop = seg(t, 0.1, 0.6), out = seg(t, 2.4, 3.0);
+    const color = mixHex('#f2d98c', '#d9771f', seg(t, 0.8, 2.3));
+    let ax, ay, inPot = false;
+    if (t < 0.6) { ax = lerp(potX - 16, potX, drop); ay = lerp(18, potY - 4, drop * drop) - Math.sin(drop * Math.PI) * 10; }
+    else if (out === 0) { ax = potX; ay = potY - 3 + (Math.floor(t * 6) % 2); inPot = true; }
+    else { ax = lerp(potX, potX + 34, out); ay = lerp(potY - 4, potY + 2, out) - Math.sin(out * Math.PI) * 18; }
+    if (!inPot) { disc(ctx, ax, ay - 4, 4, color); P(ctx, ax - 2, ay - 6, '#fff3c4'); }
+    else { R(ctx, ax - 4, ay - 4, 9, 3, color); P(ctx, ax - 2, ay - 4, '#fff3c4'); }
+    // bubbles and splash
+    if (t > 0.6 && t < 2.4) for (let i = 0; i < 7; i++) {
+      const k = (t * 2 + i / 7) % 1;
+      P(ctx, potX - 9 + ((i * 5) % 19), potY - 4 - Math.round(k * 5), k > .7 ? '#fff3c4' : '#f6d56a');
+    }
+    const sp = seg(t, 0.6, 0.95);
+    if (sp > 0 && sp < 1) for (let i = 0; i < 6; i++) P(ctx, potX + (i - 3) * (2 + sp * 4), potY - 5 - Math.sin(sp * Math.PI) * (4 + (i % 3) * 2), '#f6d56a');
+    // plate on the right
+    ellipse(ctx, potX + 34, potY + 7, 9, 2, C.w); ellipse(ctx, potX + 34, potY + 7, 6, 1, C.grey3);
+    // cook on the left
+    const cheer = t > 3.0;
+    person(ctx, potX - 30, potY - 16 + 4 + (cheer && Math.floor(t * 4) % 2 ? -2 : 0), { hat: 'beret', hatColor: C.blue2, coat: C.w, apron: C.yellow, pants: C.blue2, belt: C.red, hair: C.k,
+      arms: t < 0.3 ? 'forward' : cheer ? 'up' : 'down', frame: 0 });
+    if (cheer) {
+      sparkle(ctx, potX + 28, potY - 6, t, C.yellow); sparkle(ctx, potX + 40, potY - 2, t + .4);
+      if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'FRY!', 4, C.w);
+    }
+  }
+});
+
+/* 6. Tiramisù: stack the layers */
+SCENES.push({
+  id: 'tiramisu', name: 'Tiramisù', it: 'Tiramisù', region: 'Veneto',
+  cat: 'Dessert', catColor: 'var(--cat-dolce)', verb: 'STACK', dur: 3.8,
+  desc: 'Savoiardi biscuits dipped in espresso, layered with mascarpone cream and finished with a thick dusting of bitter cocoa. Treviso claims it from the 1960s.',
+  sfx: [[0.5, 262, .06], [1.0, 330, .06], [1.5, 392, .06], [2.0, 523, .06], [2.4, 1400, .02], [2.55, 1400, .02], [2.7, 1400, .02], [3.2, 1047, .18]],
+  draw(ctx, t, idle) {
+    bgKitchen(ctx, t, 'tiles');
+    const dx = 64, base = 46, dw = 36;
+    // glass dish (sides)
+    R(ctx, dx - dw / 2 - 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx + dw / 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx - dw / 2 - 2, base + 1, dw + 4, 2, '#bfe0ea');
+    const layers = [['bisc', 0.2], ['cream', 0.7], ['bisc', 1.2], ['cream', 1.7]];
+    let top = base + 1;
+    layers.forEach(([kind, t0], i) => {
+      const h = kind === 'bisc' ? 4 : 5;
+      const k = seg(t, t0, t0 + 0.4);
+      if (k === 0) return;
+      const yFinal = top - h;
+      const y = lerp(-6, yFinal, k * k);
+      if (kind === 'bisc') {
+        R(ctx, dx - dw / 2, y, dw, h, '#c98a4a');
+        for (let x = 0; x < dw; x += 6) R(ctx, dx - dw / 2 + x, y, 1, h, C.coffee);
+        R(ctx, dx - dw / 2, y, dw, 1, '#e0b07a');
+      } else {
+        R(ctx, dx - dw / 2, y, dw, h, '#fbf1d6'); R(ctx, dx - dw / 2, y + h - 1, dw, 1, '#efdcae');
+      }
+      if (k >= 1) top = yFinal;
+    });
+    // cocoa sifter + dust
+    const sift = seg(t, 2.3, 3.1);
+    if (sift > 0) {
+      const sx = lerp(dx - 14, dx + 10, sift < 1 ? Math.abs(Math.sin(sift * Math.PI * 2)) : .5);
+      if (sift < 1) {
+        R(ctx, sx - 5, 6, 11, 3, C.grey2); R(ctx, sx + 6, 7, 6, 1, C.grey2); R(ctx, sx - 4, 9, 9, 1, C.grey3);
+        for (let i = 0; i < 6; i++) { const k = (t * 3 + i / 6) % 1; P(ctx, sx - 4 + i * 2, lerp(10, top - 1, k), C.cocoa); }
+      }
+      R(ctx, dx - dw / 2, top - 1, Math.round(dw * Math.min(1, sift * 1.2)), 1, C.cocoa);
+      for (let x = 0; x < Math.round(dw * Math.min(1, sift * 1.2)); x += 3) P(ctx, dx - dw / 2 + x, top - 2, C.cocoa);
+    }
+    // a pastry chef watching, cheers at the end
+    const cheer = t > 3.1;
+    person(ctx, dx + 26, base - 16 - 2 + (cheer && Math.floor(t * 4) % 2 ? -2 : 0), { hat: 'chef', face: -1, apron: '#f3c4d8', coat: C.w, pants: C.ink, belt: C.pink, hair: C.gold2, arms: cheer ? 'up' : 'down', frame: 0 });
+    if (cheer) {
+      sparkle(ctx, dx - 14, top - 8, t); sparkle(ctx, dx + 8, top - 10, t + .4, C.yellow);
+      if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'STACK!', 4, C.ink, C.w);
+    }
+  }
+});
+
+/* 7. Fallback for any dish: cloche reveal with the category colour */
+SCENES.push({
+  id: 'fallback', name: 'Bistecca alla Fiorentina', it: 'Bistecca alla fiorentina', region: 'Tuscany',
+  cat: 'Main', catColor: 'var(--cat-secondo)', verb: 'REVEAL', dur: 3.4, fallback: true, iconColor: '#6e2a22',
+  desc: 'A thick T-bone of Chianina beef, grilled over embers and served rare. Shown here with the generic “cloche reveal” scene that any dish can use.',
+  sfx: [[0.2, 196, .04], [0.6, 220, .04], [1.0, 196, .04], [1.4, 220, .04], [1.9, 392, .06], [2.1, 523, .06], [2.3, 659, .06], [2.5, 1047, .2]],
+  draw(ctx, t, idle) {
+    bgKitchen(ctx, t, 'tiles');
+    // table
+    R(ctx, 54, 36, 30, 2, C.red); R(ctx, 54, 38, 30, 1, C.red2); R(ctx, 57, 39, 2, 7, C.brown2); R(ctx, 79, 39, 2, 7, C.brown2);
+    const walk = ease(seg(t, 0, 1.6));
+    const wx = lerp(-12, 40, walk), gy = 46;
+    const walking = walk > 0 && walk < 1;
+    const lifted = seg(t, 1.9, 2.3);
+    const onTable = t >= 1.6;
+    const plX = onTable ? 68 : wx + 13, plY = onTable ? 35 : gy - 12;
+    ellipse(ctx, plX, plY, 8, 1, C.w); R(ctx, plX - 8, plY + 1, 17, 1, C.grey3);
+    if (lifted > 0) {
+      // the dish's category icon; here a T-bone steak in the "main" colour
+      ellipse(ctx, plX, plY - 3, 6, 2, this.iconColor); R(ctx, plX - 6, plY - 3, 1, 2, C.cream); R(ctx, plX + 6, plY - 4, 1, 2, C.cream);
+      R(ctx, plX - 1, plY - 5, 1, 4, C.w); R(ctx, plX - 3, plY - 5, 5, 1, C.w);
+      R(ctx, plX + 2, plY - 3, 2, 1, '#a84a3e'); R(ctx, plX - 4, plY - 2, 2, 1, '#a84a3e');
+    }
+    // cloche (lifted up and to the side)
+    const clY = plY - 1 - Math.round(lifted * 12);
+    const clX = plX - Math.round(lifted * 10);
+    clipped(ctx, 0, clY - 12, W, 12, () => ellipse(ctx, clX, clY, 7, 8, C.grey3));
+    R(ctx, clX - 7, clY, 15, 1, C.grey2); R(ctx, clX - 1, clY - 10, 3, 2, C.grey2); P(ctx, clX - 3, clY - 6, C.w); P(ctx, clX - 4, clY - 5, C.w);
+    person(ctx, onTable ? 44 : wx, gy - 16, { hat: 'none', coat: C.w, pants: C.k, belt: C.k, hair: C.k, mustache: true,
+      arms: onTable ? (lifted > 0 ? 'up' : 'forward') : 'tray', frame: walking ? Math.floor(t * 6) % 2 : 0 });
+    if (t > 2.3) {
+      sparkle(ctx, plX - 9, plY - 9, t); sparkle(ctx, plX + 11, plY - 6, t + .5, C.yellow);
+      if (!idle || Math.floor(t * 2) % 2) textCenter(ctx, 'BUON APPETITO!', 4, C.ink, C.w);
+    }
+  }
+});
+
+/* ---------- sound (off by default) ---------- */
+let audio = null, soundOn = false;
+function blip(freq, len) {
+  if (!soundOn) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'square'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.06, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + len + 0.05);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + len + 0.06);
+}
+
+/* ---------- player: binds a scene to a canvas ---------- */
+class Player {
+  constructor(canvas, scene, { sound = false } = {}) {
+    this.c = canvas; this.ctx = canvas.getContext('2d'); this.scene = scene; this.sound = sound;
+    canvas.width = W; canvas.height = H;
+    this.start = performance.now(); this.fired = new Set();
+    if (reduceMotion) this.start -= scene.dur * 1000;
+  }
+  restart() { this.start = performance.now(); this.fired.clear(); }
+  tick(now) {
+    const raw = (now - this.start) / 1000;
+    const tq = Math.floor(raw * FPS) / FPS;
+    if (tq === this.last) return; this.last = tq;
+    const s = this.scene, idle = tq > s.dur;
+    // after the scene, keep animating only the background bits (clouds, fire, smoke) and blink the label
+    const t = idle && reduceMotion ? s.dur + 0.5 : tq;
+    if (this.sound && !idle) for (const [at, f, len] of s.sfx || []) if (tq >= at && !this.fired.has(at)) { this.fired.add(at); blip(f, len); }
+    this.ctx.clearRect(0, 0, W, H);
+    s.draw(this.ctx, t, idle);
+  }
+}
+const players = new Set();
+function loop(now) { for (const p of players) if (p.c.isConnected) p.tick(now); else players.delete(p); requestAnimationFrame(loop); }
+
+/* ---------- page wiring ---------- */
+const picker = document.getElementById('picker');
+const slot = document.getElementById('cardSlot');
+let cardPlayer = null;
+
+function openCard(scene) {
+  for (const b of picker.children) b.setAttribute('aria-pressed', b.dataset.id === scene.id);
+  slot.innerHTML = `
+    <article class="card opening">
+      <div class="stage">
+        <canvas aria-label="8-bit animation: ${scene.verb.toLowerCase()} – ${scene.name}" role="img"></canvas>
+        <div class="tools">
+          <button class="pxbtn" data-act="replay">↻ REPLAY</button>
+          <button class="pxbtn" data-act="sound" aria-pressed="${soundOn}">♪ ${soundOn ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="meta"><span class="badge" style="background:${scene.catColor}">${scene.cat}</span><span>${scene.region}</span>${scene.fallback ? '<span>· fallback scene</span>' : ''}</div>
+        <h3>${scene.name}</h3>
+        <p class="it">${scene.it}</p>
+        <p class="desc">${scene.desc}</p>
+        <div class="row">
+          ${scene.extra ? `<button class="primary">${scene.extra}</button>` : ''}
+          <button>Mark as tasted</button>
+        </div>
+      </div>
+    </article>`;
+  const canvas = slot.querySelector('canvas');
+  if (cardPlayer) players.delete(cardPlayer);
+  cardPlayer = new Player(canvas, scene, { sound: true });
+  players.add(cardPlayer);
+  canvas.addEventListener('click', () => cardPlayer.restart());
+  slot.querySelector('[data-act=replay]').addEventListener('click', () => cardPlayer.restart());
+  slot.querySelector('[data-act=sound]').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.textContent = `♪ ${soundOn ? 'ON' : 'OFF'}`;
+    if (soundOn) cardPlayer.restart();
+  });
+}
+
+for (const s of SCENES) {
+  const b = document.createElement('button');
+  b.dataset.id = s.id;
+  b.innerHTML = `<span class="dot" style="background:${s.catColor}"></span><span>${s.name}<small>${s.region}${s.fallback ? ' · fallback' : ''}</small></span><span class="verb">${s.verb}</span>`;
+  b.addEventListener('click', () => openCard(s));
+  picker.appendChild(b);
+
+  const tile = document.createElement('figure');
+  tile.className = 'tile'; tile.style.margin = 0;
+  tile.innerHTML = `<canvas role="img" aria-label="8-bit animation: ${s.name}"></canvas><figcaption class="cap"><b>${s.name}</b><span>${s.region}${s.fallback ? ' · generic scene for any dish' : ''}</span><span class="verb">${s.verb}</span></figcaption>`;
+  document.getElementById('sheet').appendChild(tile);
+  const p = new Player(tile.querySelector('canvas'), s);
+  // stagger the tiles a little so they don't all cheer at once
+  p.start -= SCENES.indexOf(s) * 300;
+  players.add(p);
+  tile.addEventListener('click', () => p.restart());
+}
+
+(document.fonts ? document.fonts.load('8px "Press Start 2P"') : Promise.resolve()).finally(() => {
+  openCard(SCENES[0]);
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

@@ -7,23 +7,28 @@
   "dishes": [
     {
       "id": "arancine",
+      "scene": "fry",
       "name": {
-        "it": "Arancine / arancini"
+        "it": "Arancine / arancini",
+        "en": "Arancine / arancini"
       },
       "category": "street",
       "featured": true,
       "icon": "arancino",
+      "canon": true,
       "description": {
+        "en": "Fried balls or cones of rice with a filling of ragù, peas or cheese. In Palermo it is a round \"arancina\", in Catania a conical \"arancino\".",
         "pl": "Smażone kule lub stożki z ryżu z nadzieniem (ragù, groszek, ser). W Palermo „arancina” — okrągła, w Katanii „arancino” — stożkowy."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Arancina"
+        "https://it.wikipedia.org/wiki/Arancino"
       ]
     },
     {
       "id": "cannolo",
       "name": {
-        "it": "Cannolo siciliano"
+        "it": "Cannolo siciliano",
+        "en": "Sicilian cannolo"
       },
       "category": "dolce",
       "provinces": [
@@ -31,7 +36,18 @@
       ],
       "featured": true,
       "icon": "cannolo",
+      "canon": true,
+      "taste": {
+        "sweet": 5,
+        "salty": 0,
+        "sour": 0,
+        "bitter": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
+        "en": "A crisp fried pastry tube filled with sweetened sheep's milk ricotta, with candied fruit or pistachios.",
         "pl": "Chrupiąca smażona rurka z ciasta wypełniona słodką ricottą owczą, z kandyzowanymi owocami lub pistacjami."
       },
       "sources": [
@@ -47,7 +63,10 @@
       "provinces": [
         "CT"
       ],
+      "canon": true,
+      "icon": "orecchiette",
       "description": {
+        "en": "Pasta with tomato sauce, fried aubergine and grated salted ricotta (ricotta salata).",
         "pl": "Makaron z sosem pomidorowym, smażonym bakłażanem i tartą soloną ricottą (ricotta salata)."
       },
       "sources": [
@@ -58,33 +77,140 @@
       "id": "cuscus-trapanese",
       "name": {
         "it": "Cùscusu trapanese",
+        "en": "Trapani couscous",
         "pl": "Kuskus z Trapani"
       },
       "category": "secondo",
       "provinces": [
         "TP"
       ],
+      "canon": true,
+      "icon": "pesce",
       "description": {
+        "en": "Couscous served with a fragrant fish broth, a trace of Arab influence in western Sicily.",
         "pl": "Kuskus podawany z aromatycznym bulionem rybnym — ślad wpływów arabskich na zachodzie wyspy."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cuscus_alla_trapanese"
+        "https://it.wikipedia.org/wiki/Cuscus_di_pesce"
       ]
     },
     {
       "id": "cassata",
       "name": {
-        "it": "Cassata siciliana"
+        "it": "Cassata siciliana",
+        "en": "Sicilian cassata"
       },
       "category": "dolce",
       "provinces": [
         "PA"
       ],
+      "canon": true,
       "description": {
+        "en": "A cake of sponge, sweetened ricotta and marzipan, richly decorated with candied fruit.",
         "pl": "Tort z biszkoptu, słodkiej ricotty i marcepanu, bogato dekorowany kandyzowanymi owocami."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cassata"
+        "https://it.wikipedia.org/wiki/Cassata_siciliana"
+      ]
+    },
+    {
+      "id": "pani-ca-meusa",
+      "name": {
+        "it": "Pani câ meusa",
+        "en": "Spleen sandwich"
+      },
+      "category": "street",
+      "provinces": [
+        "PA"
+      ],
+      "canon": true,
+      "icon": "panino",
+      "description": {
+        "en": "A soft sesame bun filled with slices of veal spleen and lung fried in lard, plain or with ricotta and caciocavallo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pani_câ_mèusa"
+      ]
+    },
+    {
+      "id": "pasta-con-le-sarde",
+      "name": {
+        "it": "Pasta con le sarde",
+        "en": "Pasta with sardines and wild fennel"
+      },
+      "category": "primo",
+      "provinces": [
+        "PA"
+      ],
+      "canon": true,
+      "icon": "spaghetti",
+      "description": {
+        "en": "Bucatini with fresh sardines, wild fennel, raisins, pine nuts and saffron, topped with toasted breadcrumbs."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pasta_con_le_sarde"
+      ]
+    },
+    {
+      "id": "sarde-a-beccafico",
+      "name": {
+        "it": "Sarde a beccafico",
+        "en": "Stuffed sardines"
+      },
+      "category": "secondo",
+      "provinces": [
+        "PA"
+      ],
+      "canon": true,
+      "icon": "pesce",
+      "description": {
+        "en": "Sardines rolled around a filling of breadcrumbs, raisins, pine nuts and herbs, baked with bay leaves."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sarde_a_beccafico"
+      ]
+    },
+    {
+      "id": "caponata",
+      "name": {
+        "it": "Caponata"
+      },
+      "category": "antipasto",
+      "canon": true,
+      "taste": {
+        "sweet": 3,
+        "salty": 2,
+        "sour": 4,
+        "bitter": 1,
+        "umami": 2,
+        "rich": 2,
+        "heat": 0
+      },
+      "description": {
+        "en": "A sweet-and-sour stew of fried aubergine, celery, onion, olives and capers in a tomato sauce with vinegar and sugar."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Caponata"
+      ]
+    },
+    {
+      "id": "granita-siciliana",
+      "name": {
+        "it": "Granita siciliana",
+        "en": "Sicilian granita with brioche"
+      },
+      "category": "dolce",
+      "provinces": [
+        "CT",
+        "ME"
+      ],
+      "canon": true,
+      "icon": "granita",
+      "description": {
+        "en": "A smooth semi-frozen ice of almond, lemon, coffee or mulberry, eaten for breakfast with a soft brioche col tuppo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Granita"
       ]
     }
   ]

@@ -9,6 +9,7 @@
       "id": "sarde-in-saor",
       "name": {
         "it": "Sarde in saór",
+        "en": "Sardines in saor",
         "pl": "Sardynki w marynacie"
       },
       "category": "antipasto",
@@ -16,7 +17,19 @@
         "VE"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "pesce",
+      "taste": {
+        "sweet": 2,
+        "salty": 3,
+        "sour": 4,
+        "bitter": 0,
+        "umami": 3,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
+        "en": "Fried sardines marinated in sweet-and-sour onions with vinegar, raisins and pine nuts. A Venetian classic.",
         "pl": "Smażone sardynki marynowane w słodko-kwaśnej cebuli z octem, rodzynkami i orzeszkami pinii — wenecka klasyka."
       },
       "sources": [
@@ -27,13 +40,17 @@
       "id": "baccala-alla-vicentina",
       "name": {
         "it": "Baccalà alla vicentina",
+        "en": "Vicenza-style stockfish",
         "pl": "Sztokfisz po wicentyńsku"
       },
       "category": "secondo",
       "provinces": [
         "VI"
       ],
+      "canon": true,
+      "icon": "pesce",
       "description": {
+        "en": "Dried cod (stockfish) slowly stewed in milk and olive oil with onion and anchovies, served with polenta.",
         "pl": "Suszony dorsz (sztokfisz) duszony długo w mleku i oliwie z cebulą i anchois, podawany z polentą."
       },
       "sources": [
@@ -42,6 +59,7 @@
     },
     {
       "id": "tiramisu",
+      "scene": "stack",
       "name": {
         "it": "Tiramisù"
       },
@@ -50,11 +68,168 @@
         "TV"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "granita",
+      "taste": {
+        "sweet": 4,
+        "salty": 0,
+        "sour": 0,
+        "bitter": 2,
+        "umami": 0,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
+        "en": "Coffee-soaked ladyfingers layered with mascarpone cream and dusted with cocoa. Treviso is most often named as its birthplace, though Friuli disputes it.",
         "pl": "Deser z biszkoptów nasączonych kawą i kremu z mascarpone, posypany kakao. Za miejsce narodzin najczęściej uznaje się Treviso (spór o pochodzenie trwa z Friuli)."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Tiramisù"
+      ]
+    },
+    {
+      "id": "risi-e-bisi",
+      "name": {
+        "it": "Risi e bisi",
+        "en": "Rice and peas"
+      },
+      "category": "primo",
+      "provinces": [
+        "VE"
+      ],
+      "canon": true,
+      "icon": "risotto",
+      "description": {
+        "en": "A soupy rice dish of young spring peas cooked in a broth made with their pods, once served to the Doge on St Mark's Day."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Risi_e_bisi"
+      ]
+    },
+    {
+      "id": "bigoli-in-salsa",
+      "name": {
+        "it": "Bigoli in salsa",
+        "en": "Bigoli with anchovy and onion sauce"
+      },
+      "category": "primo",
+      "provinces": [
+        "VE"
+      ],
+      "canon": true,
+      "icon": "spaghetti",
+      "description": {
+        "en": "Thick wholewheat noodles in a sauce of onions slowly stewed with salted anchovies or sardines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bigoli"
+      ]
+    },
+    {
+      "id": "fegato-alla-veneziana",
+      "name": {
+        "it": "Fegato alla veneziana",
+        "en": "Venetian-style liver"
+      },
+      "category": "secondo",
+      "provinces": [
+        "VE"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Thin strips of calf's liver quickly cooked with a large amount of slowly softened onions, served with polenta."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fegato_alla_veneziana"
+      ]
+    },
+    {
+      "id": "pandoro",
+      "name": {
+        "it": "Pandoro"
+      },
+      "category": "dolce",
+      "provinces": [
+        "VR"
+      ],
+      "canon": true,
+      "icon": "panettone",
+      "description": {
+        "en": "A tall, star-shaped, buttery Christmas cake from Verona, dusted with icing sugar."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pandoro"
+      ]
+    },
+    {
+      "id": "radicchio-di-treviso",
+      "name": {
+        "it": "Radicchio rosso di Treviso tardivo",
+        "en": "Late red radicchio of Treviso"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "TV"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "taste": {
+        "sweet": 1,
+        "salty": 0,
+        "sour": 0,
+        "bitter": 4,
+        "umami": 0,
+        "rich": 0,
+        "heat": 0
+      },
+      "description": {
+        "en": "A winter chicory with long, curled crimson-and-white leaves, forced in spring water. Bitter and crunchy, eaten raw, grilled or in risotto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso"
+      ]
+    },
+    {
+      "id": "asiago",
+      "name": {
+        "it": "Asiago"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "VI"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Cow's milk cheese from the Asiago plateau, sold fresh and mild (pressato) or aged and sharp (d'allevo)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Asiago_(formaggio)",
+        "https://www.asiagocheese.it"
+      ]
+    },
+    {
+      "id": "moeche",
+      "name": {
+        "it": "Moeche fritte",
+        "en": "Fried soft-shell crabs"
+      },
+      "category": "secondo",
+      "provinces": [
+        "VE"
+      ],
+      "canon": true,
+      "icon": "pesce",
+      "description": {
+        "en": "Small lagoon crabs caught right after moulting, soaked in egg and fried whole. A short spring and autumn season."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moeche_e_masanete"
       ]
     }
   ]

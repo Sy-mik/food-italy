@@ -17,7 +17,9 @@
       ],
       "featured": true,
       "icon": "secondo",
+      "canon": true,
       "description": {
+        "en": "Small skewers of mutton grilled over a narrow brazier (fornacella).",
         "pl": "Małe szaszłyki z baraniny grillowane na wąskim grillu (fornacella)."
       },
       "sources": [
@@ -31,17 +33,21 @@
       },
       "category": "primo",
       "featured": true,
+      "canon": true,
+      "icon": "spaghetti",
       "description": {
+        "en": "Square-cut egg pasta cut on a \"guitar\" of steel strings, often served with a ragù of tiny meatballs.",
         "pl": "Kwadratowy w przekroju makaron jajeczny krojony na „gitarze” ze stalowych strun, często z ragù z małymi pulpecikami."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Maccheroni_alla_chitarra"
+        "https://it.wikipedia.org/wiki/Spaghetti_alla_chitarra"
       ]
     },
     {
       "id": "confetti-di-sulmona",
       "name": {
         "it": "Confetti di Sulmona",
+        "en": "Sulmona sugared almonds",
         "pl": "Migdały w cukrze z Sulmony"
       },
       "category": "dolce",
@@ -50,11 +56,157 @@
         42.048
       ],
       "place": "Sulmona",
+      "canon": true,
+      "icon": "cantucci",
       "description": {
+        "en": "Almonds in a hard sugar shell, often arranged into flowers. A speciality of Sulmona.",
         "pl": "Migdały w twardej cukrowej skorupce, często układane w kwiaty — specjalność Sulmony."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Confetti_di_Sulmona"
+        "https://it.wikipedia.org/wiki/Confetto_di_Sulmona"
+      ]
+    },
+    {
+      "id": "scrippelle-mbusse",
+      "name": {
+        "it": "Scrippelle 'mbusse",
+        "en": "Crêpes in broth"
+      },
+      "category": "primo",
+      "provinces": [
+        "TE"
+      ],
+      "canon": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "en": "Thin crêpes sprinkled with pecorino, rolled up and served in hot chicken broth, a speciality of Teramo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Scrippelle"
+      ]
+    },
+    {
+      "id": "timballo-teramano",
+      "name": {
+        "it": "Timballo teramano",
+        "en": "Teramo crêpe timbale"
+      },
+      "category": "primo",
+      "provinces": [
+        "TE"
+      ],
+      "canon": true,
+      "icon": "lasagne",
+      "description": {
+        "en": "A baked timbale of layered crêpes (scrippelle) with tiny meatballs, cheese and tomato sauce."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Timballo_alla_teramana"
+      ]
+    },
+    {
+      "id": "pallotte-cacio-e-ova",
+      "name": {
+        "it": "Pallotte cacio e ova",
+        "en": "Cheese and egg balls in tomato sauce"
+      },
+      "category": "secondo",
+      "canon": true,
+      "icon": "gnocchi",
+      "description": {
+        "en": "Fried balls of cheese, egg and breadcrumbs simmered in tomato sauce, a meatless shepherd dish."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pallotte_cacio_e_ova"
+      ]
+    },
+    {
+      "id": "zafferano-dell-aquila",
+      "name": {
+        "it": "Zafferano dell'Aquila",
+        "en": "L'Aquila saffron"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "AQ"
+      ],
+      "coords": [
+        13.73,
+        42.24
+      ],
+      "place": "Navelli",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Saffron grown on the Navelli plateau since the 13th century, prized for its strong colour and aroma."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Zafferano_dell'Aquila"
+      ]
+    },
+    {
+      "id": "mortadella-di-campotosto",
+      "name": {
+        "it": "Mortadella di Campotosto"
+      },
+      "category": "salume",
+      "provinces": [
+        "AQ"
+      ],
+      "coords": [
+        13.37,
+        42.56
+      ],
+      "place": "Campotosto",
+      "icon": "mortadella",
+      "tags": [
+        "Slow Food"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A small, oval cured pork salami with a stick of lard in the centre, hung in pairs, nicknamed \"mule's balls\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Mortadella_di_Campotosto"
+      ]
+    },
+    {
+      "id": "parrozzo",
+      "name": {
+        "it": "Parrozzo"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PE"
+      ],
+      "canon": true,
+      "icon": "panettone",
+      "description": {
+        "en": "A dome-shaped almond cake covered in dark chocolate, created in Pescara in 1920 and praised by the poet D'Annunzio."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Parrozzo"
+      ]
+    },
+    {
+      "id": "ventricina-vastese",
+      "name": {
+        "it": "Ventricina vastese"
+      },
+      "category": "salume",
+      "provinces": [
+        "CH"
+      ],
+      "place": "Vasto",
+      "canon": true,
+      "icon": "peperoncino",
+      "description": {
+        "en": "A coarse, chunky pork salami seasoned with sweet and hot peppers and fennel, from the hills around Vasto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ventricina"
       ]
     }
   ]

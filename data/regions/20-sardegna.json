@@ -19,7 +19,9 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Pasta parcels filled with potato, pecorino and mint, sealed with a decorative wheat-ear braid.",
         "pl": "Pierogi z nadzieniem z ziemniaków, sera pecorino i mięty, zamykane ozdobnym „kłosem”."
       },
       "sources": [
@@ -30,11 +32,15 @@
       "id": "porceddu",
       "name": {
         "it": "Porceddu",
+        "en": "Roast suckling pig",
         "pl": "Prosię pieczone"
       },
       "category": "secondo",
       "featured": true,
+      "canon": true,
+      "icon": "porchetta",
       "description": {
+        "en": "Suckling pig roasted slowly on a spit beside a fire of myrtle wood.",
         "pl": "Prosię pieczone powoli na rożnie przy ogniu z drewna z mirtem."
       },
       "sources": [
@@ -45,13 +51,17 @@
       "id": "pane-carasau",
       "name": {
         "it": "Pane carasau",
+        "en": "Carasau flatbread",
         "pl": "Chleb carasau"
       },
       "category": "pane",
       "provinces": [
         "NU"
       ],
+      "canon": true,
+      "icon": "focaccia",
       "description": {
+        "en": "A very thin, crisp shepherds' flatbread from Barbagia that keeps for months.",
         "pl": "Bardzo cienki, chrupiący, długo trwały chleb pasterski z Barbagii."
       },
       "sources": [
@@ -64,11 +74,135 @@
         "it": "Seadas"
       },
       "category": "dolce",
+      "canon": true,
+      "icon": "sfogliatella",
       "description": {
+        "en": "A fried pastry filled with cheese and lemon zest, drizzled with hot honey.",
         "pl": "Smażony pieróg z serem i skórką cytryny, polany gorącym miodem."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Seadas"
+        "https://it.wikipedia.org/wiki/Seada"
+      ]
+    },
+    {
+      "id": "malloreddus",
+      "name": {
+        "it": "Malloreddus alla campidanese",
+        "en": "Sardinian gnocchetti"
+      },
+      "category": "primo",
+      "provinces": [
+        "CA",
+        "VS"
+      ],
+      "canon": true,
+      "icon": "orecchiette",
+      "description": {
+        "en": "Small ridged semolina pasta flavoured with saffron, served with a sausage and tomato sauce and pecorino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malloreddus"
+      ]
+    },
+    {
+      "id": "fregola-con-arselle",
+      "name": {
+        "it": "Fregola con arselle",
+        "en": "Fregola with clams"
+      },
+      "category": "primo",
+      "provinces": [
+        "CA"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "Small toasted beads of semolina pasta cooked like a risotto with clams, tomato and parsley."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fregola"
+      ]
+    },
+    {
+      "id": "fiore-sardo",
+      "name": {
+        "it": "Fiore sardo"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "NU"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A raw sheep's milk cheese made by shepherds, lightly smoked and aged, with a flavour that grows sharp with time."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fiore_Sardo"
+      ]
+    },
+    {
+      "id": "bottarga-di-cabras",
+      "name": {
+        "it": "Bottarga di muggine",
+        "en": "Cured mullet roe"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "OR"
+      ],
+      "coords": [
+        8.53,
+        39.93
+      ],
+      "place": "Cabras",
+      "canon": true,
+      "icon": "pesce",
+      "description": {
+        "en": "Salted and dried grey mullet roe from the Cabras lagoon, grated over pasta or sliced thin with olive oil."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bottarga"
+      ]
+    },
+    {
+      "id": "zuppa-gallurese",
+      "name": {
+        "it": "Zuppa gallurese",
+        "en": "Gallura bread and cheese bake"
+      },
+      "category": "primo",
+      "provinces": [
+        "OT"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "Despite the name, not a soup but a bake of stale bread soaked in meat broth and layered with fresh cheese and pecorino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Zuppa_gallurese"
+      ]
+    },
+    {
+      "id": "pardulas",
+      "name": {
+        "it": "Pardulas"
+      },
+      "category": "dolce",
+      "provinces": [
+        "CA"
+      ],
+      "canon": true,
+      "icon": "sfogliatella",
+      "description": {
+        "en": "Small star-shaped pastries filled with ricotta or fresh cheese and scented with saffron and orange, made for Easter."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pardulas"
       ]
     }
   ]

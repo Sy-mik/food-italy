@@ -9,6 +9,7 @@
       "id": "olive-ascolane",
       "name": {
         "it": "Olive all'ascolana",
+        "en": "Ascoli stuffed olives",
         "pl": "Oliwki po askolańsku"
       },
       "category": "street",
@@ -17,11 +18,13 @@
       ],
       "featured": true,
       "icon": "arancino",
+      "canon": true,
       "description": {
+        "en": "Large green olives stuffed with meat, breaded and fried.",
         "pl": "Duże zielone oliwki nadziewane mięsem, panierowane i smażone."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Olive_all'ascolana"
+        "https://it.wikipedia.org/wiki/Olive_ascolane"
       ]
     },
     {
@@ -34,7 +37,10 @@
         "MC"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "lasagne",
       "description": {
+        "en": "A rich baked lasagne with a ragù that includes giblets, and béchamel, typical of Macerata.",
         "pl": "Bogata lasagne z ragù z podrobami i beszamelem, typowa dla Macerata i okolic."
       },
       "sources": [
@@ -45,17 +51,161 @@
       "id": "brodetto",
       "name": {
         "it": "Brodetto all'anconetana",
+        "en": "Ancona fish stew",
         "pl": "Brodetto z Ankony"
       },
       "category": "secondo",
       "provinces": [
         "AN"
       ],
+      "canon": true,
+      "icon": "zuppa",
       "description": {
+        "en": "A soupy stew made with many kinds of Adriatic fish.",
         "pl": "Rybna zupa-gulasz z wielu gatunków ryb Adriatyku."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Brodetto"
+      ]
+    },
+    {
+      "id": "ciauscolo",
+      "name": {
+        "it": "Ciauscolo"
+      },
+      "category": "salume",
+      "provinces": [
+        "MC"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A soft, spreadable pork salami flavoured with garlic and pepper, typical of the Macerata hills."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ciauscolo"
+      ]
+    },
+    {
+      "id": "casciotta-urbino",
+      "name": {
+        "it": "Casciotta d'Urbino"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "PU"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A soft cheese made mostly from sheep's milk with some cow's milk, said to have been a favourite of Michelangelo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Casciotta_d'Urbino"
+      ]
+    },
+    {
+      "id": "maccheroncini-di-campofilone",
+      "name": {
+        "it": "Maccheroncini di Campofilone"
+      },
+      "category": "primo",
+      "provinces": [
+        "FM"
+      ],
+      "coords": [
+        13.82,
+        43.08
+      ],
+      "place": "Campofilone",
+      "icon": "spaghetti",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Extremely thin egg noodles cut by hand, usually served with a meat ragù."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Maccheroncini_di_Campofilone"
+      ]
+    },
+    {
+      "id": "stoccafisso-anconetana",
+      "name": {
+        "it": "Stoccafisso all'anconetana",
+        "en": "Ancona-style stockfish"
+      },
+      "category": "secondo",
+      "provinces": [
+        "AN"
+      ],
+      "canon": true,
+      "icon": "pesce",
+      "description": {
+        "en": "Stockfish slowly baked with potatoes, tomatoes, olives, anchovies and Verdicchio wine."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Stoccafisso_all'anconitana"
+      ]
+    },
+    {
+      "id": "formaggio-di-fossa",
+      "name": {
+        "it": "Formaggio di fossa di Sogliano",
+        "en": "Pit-aged cheese"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "PU"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Cheese sealed in cloth bags and aged in underground pits dug into tuff, where it becomes crumbly and pungent. Shared with Romagna."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
+      ]
+    },
+    {
+      "id": "frustingo",
+      "name": {
+        "it": "Frustingo"
+      },
+      "category": "dolce",
+      "canon": true,
+      "description": {
+        "en": "A dark Christmas cake of dried figs, nuts, cocoa, coffee and spices, with origins in peasant cooking."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frustingo"
+      ]
+    },
+    {
+      "id": "lonzino-di-fico",
+      "name": {
+        "it": "Lonzino di fico",
+        "en": "Fig salami"
+      },
+      "category": "dolce",
+      "provinces": [
+        "AN"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Dried figs minced with almonds, walnuts, aniseed and sapa, shaped like a small salami and wrapped in fig leaves."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lonzino_di_fico"
       ]
     }
   ]

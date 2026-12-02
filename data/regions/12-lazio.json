@@ -15,28 +15,56 @@
         "RM"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "salty": 4,
+        "sour": 0,
+        "bitter": 0,
+        "umami": 4,
+        "rich": 5,
+        "heat": 1
+      },
+      "explainer": "roman-pasta",
       "description": {
+        "en": "Pasta with guanciale, egg yolks, Pecorino Romano and black pepper. No cream.",
         "pl": "Makaron z guanciale, żółtkami, pecorino romano i czarnym pieprzem — bez śmietany."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Spaghetti_alla_carbonara"
+        "https://it.wikipedia.org/wiki/Pasta_alla_carbonara"
       ]
     },
     {
       "id": "cacio-e-pepe",
+      "scene": "twirl",
       "name": {
         "it": "Cacio e pepe",
+        "en": "Cheese and pepper pasta",
         "pl": "Ser i pieprz"
       },
       "category": "primo",
       "provinces": [
         "RM"
       ],
+      "canon": true,
+      "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "salty": 5,
+        "sour": 0,
+        "bitter": 0,
+        "umami": 4,
+        "rich": 4,
+        "heat": 2
+      },
+      "explainer": "roman-pasta",
       "description": {
+        "en": "Tonnarelli or spaghetti in a creamy sauce of Pecorino Romano and plenty of black pepper.",
         "pl": "Tonnarelli lub spaghetti z kremem z pecorino romano i dużą ilością czarnego pieprzu."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cacio_e_pepe"
+        "https://it.wikipedia.org/wiki/Pasta_cacio_e_pepe"
       ]
     },
     {
@@ -51,10 +79,14 @@
       ],
       "place": "Amatrice",
       "featured": true,
+      "icon": "spaghetti",
       "tags": [
         "STG"
       ],
+      "canon": true,
+      "explainer": "roman-pasta",
       "description": {
+        "en": "Pasta with a sauce of guanciale, tomato and pecorino, from the town of Amatrice.",
         "pl": "Makaron z sosem z guanciale, pomidorów i pecorino, pochodzący z miasteczka Amatrice."
       },
       "sources": [
@@ -65,17 +97,139 @@
       "id": "carciofi-alla-giudia",
       "name": {
         "it": "Carciofi alla giudia",
+        "en": "Jewish-style artichokes",
         "pl": "Karczochy po żydowsku"
       },
       "category": "antipasto",
       "provinces": [
         "RM"
       ],
+      "canon": true,
       "description": {
+        "en": "Whole artichokes deep-fried until they open like a flower. A dish of Rome's Jewish quarter.",
         "pl": "Całe karczochy smażone w głębokim oleju aż się otworzą jak kwiat — specjalność rzymskiej kuchni żydowskiej."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Carciofi_alla_giudia"
+      ]
+    },
+    {
+      "id": "saltimbocca",
+      "name": {
+        "it": "Saltimbocca alla romana"
+      },
+      "category": "secondo",
+      "provinces": [
+        "RM"
+      ],
+      "canon": true,
+      "icon": "bistecca",
+      "description": {
+        "en": "Thin veal escalopes topped with prosciutto and sage, quickly pan-fried and finished with white wine. The name means \"jumps in the mouth\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Saltimbocca"
+      ]
+    },
+    {
+      "id": "suppli",
+      "name": {
+        "it": "Supplì"
+      },
+      "category": "street",
+      "provinces": [
+        "RM"
+      ],
+      "canon": true,
+      "icon": "arancino",
+      "description": {
+        "en": "Fried croquettes of rice cooked in tomato sauce with a mozzarella centre that stretches like a telephone cord (al telefono)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Supplì"
+      ]
+    },
+    {
+      "id": "porchetta-di-ariccia",
+      "name": {
+        "it": "Porchetta di Ariccia"
+      },
+      "category": "salume",
+      "provinces": [
+        "RM"
+      ],
+      "coords": [
+        12.67,
+        41.72
+      ],
+      "place": "Ariccia",
+      "icon": "porchetta",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Boned whole pork roasted with rosemary, garlic and pepper until the skin crackles, sold in the fraschette of the Castelli Romani."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Porchetta_di_Ariccia"
+      ]
+    },
+    {
+      "id": "abbacchio",
+      "name": {
+        "it": "Abbacchio alla scottadito",
+        "en": "Grilled milk-fed lamb chops"
+      },
+      "category": "secondo",
+      "icon": "bistecca",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Chops of milk-fed Roman lamb grilled and eaten so hot they \"burn the fingers\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Abbacchio"
+      ]
+    },
+    {
+      "id": "maritozzo",
+      "name": {
+        "it": "Maritozzo con la panna",
+        "en": "Cream-filled bun"
+      },
+      "category": "dolce",
+      "provinces": [
+        "RM"
+      ],
+      "canon": true,
+      "icon": "granita",
+      "description": {
+        "en": "A soft sweet bun split open and filled with a generous amount of whipped cream, a Roman breakfast."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Maritozzo"
+      ]
+    },
+    {
+      "id": "pecorino-romano",
+      "name": {
+        "it": "Pecorino romano"
+      },
+      "category": "formaggio",
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A hard, salty sheep's milk cheese with roots in ancient Rome, the cheese of carbonara and cacio e pepe. Today made mostly in Sardinia, as well as Lazio and Tuscany."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pecorino_romano",
+        "https://www.pecorinoromano.com"
       ]
     }
   ]

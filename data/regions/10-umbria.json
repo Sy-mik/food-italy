@@ -9,6 +9,7 @@
       "id": "strangozzi-al-tartufo",
       "name": {
         "it": "Strangozzi al tartufo nero",
+        "en": "Strangozzi with black truffle",
         "pl": "Strangozzi z czarną truflą"
       },
       "category": "primo",
@@ -16,7 +17,10 @@
         "PG"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "spaghetti",
       "description": {
+        "en": "Simple flour-and-water pasta served with black truffle from around Norcia and Spoleto.",
         "pl": "Prosty makaron z mąki i wody, podawany z czarną truflą z okolic Norcii i Spoleto."
       },
       "sources": [
@@ -27,6 +31,7 @@
       "id": "lenticchie-castelluccio",
       "name": {
         "it": "Lenticchia di Castelluccio di Norcia",
+        "en": "Castelluccio lentils",
         "pl": "Soczewica z Castelluccio"
       },
       "category": "prodotto",
@@ -38,7 +43,9 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Small, fragrant lentils grown on the Castelluccio plateau. They need no soaking.",
         "pl": "Drobna, aromatyczna soczewica uprawiana na płaskowyżu Castelluccio, nie wymaga moczenia."
       },
       "sources": [
@@ -49,6 +56,7 @@
       "id": "prosciutto-di-norcia",
       "name": {
         "it": "Prosciutto di Norcia",
+        "en": "Norcia ham",
         "pl": "Szynka z Norcii"
       },
       "category": "salume",
@@ -58,14 +66,151 @@
       ],
       "place": "Norcia",
       "featured": true,
+      "icon": "prosciutto",
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A boldly flavoured cured ham from the town famous for its butchery tradition (norcineria).",
         "pl": "Szynka surowa o wyrazistym smaku, z miasta słynącego z tradycji rzeźnickiej (norcineria)."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Prosciutto_di_Norcia"
+      ]
+    },
+    {
+      "id": "torta-al-testo",
+      "name": {
+        "it": "Torta al testo",
+        "en": "Umbrian griddle bread"
+      },
+      "category": "pane",
+      "provinces": [
+        "PG"
+      ],
+      "canon": true,
+      "icon": "focaccia",
+      "description": {
+        "en": "A flat round bread cooked on a hot griddle (testo), split and filled with cured meats, cheese or sautéed greens."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torta_al_testo"
+      ]
+    },
+    {
+      "id": "palomba-alla-ghiotta",
+      "name": {
+        "it": "Palomba alla ghiotta",
+        "en": "Spit-roast wood pigeon with ghiotta sauce"
+      },
+      "category": "secondo",
+      "provinces": [
+        "PG"
+      ],
+      "place": "Spoleto",
+      "canon": true,
+      "description": {
+        "en": "Wood pigeon roasted on a spit and basted with a sauce of wine, olives, capers, sage and the bird's own giblets, a speciality of Spoleto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cucina_umbra"
+      ]
+    },
+    {
+      "id": "pasta-alla-norcina",
+      "name": {
+        "it": "Pasta alla norcina"
+      },
+      "category": "primo",
+      "provinces": [
+        "PG"
+      ],
+      "canon": true,
+      "icon": "orecchiette",
+      "description": {
+        "en": "Pasta with crumbled Norcia pork sausage, cream or ricotta and, in many versions, black truffle."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cucina_umbra"
+      ]
+    },
+    {
+      "id": "porchetta-umbra",
+      "name": {
+        "it": "Porchetta",
+        "en": "Roast stuffed pork"
+      },
+      "category": "street",
+      "provinces": [
+        "PG"
+      ],
+      "canon": true,
+      "icon": "porchetta",
+      "description": {
+        "en": "A whole boned pig seasoned with wild fennel, garlic and pepper, slow-roasted and sold in sandwiches at markets and fairs. Umbria and Lazio both claim it."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Porchetta"
+      ]
+    },
+    {
+      "id": "torcolo-di-san-costanzo",
+      "name": {
+        "it": "Torcolo di San Costanzo"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PG"
+      ],
+      "place": "Perugia",
+      "canon": true,
+      "icon": "panettone",
+      "description": {
+        "en": "A ring cake with candied citron, raisins, pine nuts and aniseed, made for the feast of Perugia's patron saint in January."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torcolo_di_San_Costanzo"
+      ]
+    },
+    {
+      "id": "rocciata",
+      "name": {
+        "it": "Rocciata"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PG"
+      ],
+      "canon": true,
+      "icon": "sfogliatella",
+      "description": {
+        "en": "A rolled pastry filled with apples, nuts, raisins and cinnamon, often tinted red with Alchermes, from around Foligno and Assisi."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rocciata"
+      ]
+    },
+    {
+      "id": "fagiolina-del-trasimeno",
+      "name": {
+        "it": "Fagiolina del Trasimeno",
+        "en": "Lake Trasimeno beans"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "PG"
+      ],
+      "tags": [
+        "Slow Food"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Tiny multicoloured beans grown around Lake Trasimeno since Etruscan times, served simply with olive oil."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castiglione_del_Lago",
+        "https://it.wikipedia.org/wiki/Cucina_umbra"
       ]
     }
   ]

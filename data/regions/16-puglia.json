@@ -9,6 +9,7 @@
       "id": "orecchiette-cime-di-rapa",
       "name": {
         "it": "Orecchiette alle cime di rapa",
+        "en": "Orecchiette with turnip greens",
         "pl": "Orecchiette z liśćmi rzepy"
       },
       "category": "primo",
@@ -16,7 +17,19 @@
         "BA"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "orecchiette",
+      "taste": {
+        "sweet": 0,
+        "salty": 3,
+        "sour": 0,
+        "bitter": 3,
+        "umami": 2,
+        "rich": 2,
+        "heat": 1
+      },
       "description": {
+        "en": "\"Little ear\" pasta with slightly bitter turnip greens, garlic, anchovies and chilli. A symbol of Bari.",
         "pl": "Makaron w kształcie „uszek” z gorzkawą natką rzepy, czosnkiem, anchois i chili — symbol Bari."
       },
       "sources": [
@@ -39,7 +52,9 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "A pouch of mozzarella filled with stracciatella, shreds of curd in cream.",
         "pl": "Sakiewka z mozzarelli wypełniona stracciatellą (strzępkami sera w śmietanie)."
       },
       "sources": [
@@ -50,6 +65,7 @@
       "id": "pane-di-altamura",
       "name": {
         "it": "Pane di Altamura",
+        "en": "Altamura bread",
         "pl": "Chleb z Altamury"
       },
       "category": "pane",
@@ -61,7 +77,9 @@
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "Durum wheat semolina bread with a thick, crunchy crust and a yellow crumb.",
         "pl": "Chleb z semoliny z pszenicy twardej o grubej, chrupiącej skórce i żółtym miąższu."
       },
       "sources": [
@@ -77,11 +95,121 @@
       "provinces": [
         "LE"
       ],
+      "canon": true,
+      "icon": "sfogliatella",
       "description": {
+        "en": "An oval shortcrust pastry made with lard and filled with custard.",
         "pl": "Owalne ciastko z kruchego ciasta na smalcu, wypełnione kremem budyniowym."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Pasticciotto"
+      ]
+    },
+    {
+      "id": "focaccia-barese",
+      "name": {
+        "it": "Focaccia barese"
+      },
+      "category": "pane",
+      "provinces": [
+        "BA"
+      ],
+      "canon": true,
+      "icon": "focaccia",
+      "description": {
+        "en": "A soft focaccia made with durum wheat and potato in the dough, topped with cherry tomatoes, olives and oregano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Focaccia_barese"
+      ]
+    },
+    {
+      "id": "taralli",
+      "name": {
+        "it": "Taralli pugliesi"
+      },
+      "category": "pane",
+      "canon": true,
+      "icon": "taralli",
+      "description": {
+        "en": "Crunchy ring-shaped snacks made with olive oil and white wine, often flavoured with fennel seeds or chilli. Boiled, then baked."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tarallo"
+      ]
+    },
+    {
+      "id": "riso-patate-e-cozze",
+      "name": {
+        "it": "Riso, patate e cozze",
+        "en": "Rice, potato and mussel bake"
+      },
+      "category": "primo",
+      "provinces": [
+        "BA"
+      ],
+      "canon": true,
+      "icon": "risotto",
+      "description": {
+        "en": "A baked dish (tiella) of layered rice, potatoes, mussels in their shells, tomato, onion and pecorino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tiella_barese"
+      ]
+    },
+    {
+      "id": "bombette",
+      "name": {
+        "it": "Bombette",
+        "en": "Stuffed pork rolls"
+      },
+      "category": "secondo",
+      "provinces": [
+        "BR",
+        "TA"
+      ],
+      "place": "Valle d'Itria",
+      "canon": true,
+      "icon": "bistecca",
+      "description": {
+        "en": "Small rolls of pork filled with cheese, salt and pepper, grilled on skewers at the butcher-grills (fornelli) of the Valle d'Itria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bombette"
+      ]
+    },
+    {
+      "id": "panzerotti",
+      "name": {
+        "it": "Panzerotti"
+      },
+      "category": "street",
+      "provinces": [
+        "BA"
+      ],
+      "canon": true,
+      "icon": "arancino",
+      "description": {
+        "en": "Small half-moon turnovers filled with tomato and mozzarella, deep-fried until golden."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Panzerotto"
+      ]
+    },
+    {
+      "id": "fave-e-cicorie",
+      "name": {
+        "it": "Fave e cicorie",
+        "en": "Fava bean purée with wild chicory"
+      },
+      "category": "antipasto",
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A smooth purée of dried broad beans served with boiled wild chicory and a generous pour of olive oil."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fave_bianche_e_cicorie"
       ]
     }
   ]

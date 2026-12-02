@@ -9,6 +9,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, CATEGORY_COLORS, ICONS, iconFor, type DishEntry } from './data';
 import { renderPanel, type PanelState } from './panel';
+import { openExplainer } from './explainers';
 
 /** Powyżej tej skali pokazujemy prowincje i wszystkie dania w ich dokładnych miejscach. */
 const PROVINCE_K = 2.2;
@@ -258,7 +259,7 @@ function drawMarkers() {
   const all = enter.merge(sel);
   all.attr('aria-label', (m) => m.dish.name.it)
     .classed('selected', (m) => state.panel.kind === 'dish' && state.panel.id === m.dish.id);
-  all.select('title').text((m) => m.dish.name.it + (m.dish.name.pl ? ` — ${m.dish.name.pl}` : ''));
+  all.select('title').text((m) => m.dish.name.it + ((m.dish.name.en ?? m.dish.name.pl) ? ` — ${m.dish.name.en ?? m.dish.name.pl}` : ''));
   all.select('circle').attr('stroke', (m) => CATEGORY_COLORS[m.dish.category]);
   all.select('use').attr('href', (m) => `#ic-${iconFor(m.dish)}`);
   all.on('click', (e, m) => { e.stopPropagation(); openDish(m.dish); })
@@ -356,6 +357,18 @@ document.getElementById('zoom-in')!.onclick = () => svg.transition().duration(30
 document.getElementById('zoom-out')!.onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
 document.getElementById('zoom-reset')!.onclick = resetView;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') resetView(); });
+
+// ---------- skróty w nagłówku: anatomia past rzymskich i dania ze scenami 8-bit ----------
+function renderQuicklinks() {
+  const nav = document.getElementById('quicklinks')!;
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const scened = dishes.filter((d) => d.scene);
+  nav.innerHTML = `<button type="button" class="ql ql-xp" data-ql-xp="roman-pasta">◎ Roman pastas: anatomy</button>
+    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<button type="button" class="ql ql-pixel" data-ql-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('')}` : ''}`;
+  nav.querySelector<HTMLButtonElement>('[data-ql-xp]')!.onclick = (e) => void openExplainer('roman-pasta', e.currentTarget as HTMLElement);
+  nav.querySelectorAll<HTMLButtonElement>('[data-ql-dish]').forEach((b) => (b.onclick = () => openDish(dishes.find((d) => d.id === b.dataset.qlDish)!)));
+}
+renderQuicklinks();
 
 // ---------- filtr kategorii ----------
 function renderFilters() {

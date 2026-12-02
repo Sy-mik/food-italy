@@ -9,6 +9,7 @@
       "id": "peperoni-cruschi",
       "name": {
         "it": "Peperoni cruschi",
+        "en": "Crispy dried peppers",
         "pl": "Chrupiące papryki"
       },
       "category": "prodotto",
@@ -18,10 +19,13 @@
       ],
       "place": "Senise",
       "featured": true,
+      "icon": "peperoncino",
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Sweet peppers from Senise, sun-dried and briefly fried until crisp. The \"red gold\" of Basilicata.",
         "pl": "Suszone na słońcu słodkie papryki z Senise, krótko smażone na chrupko — „czerwone złoto” Basilicaty."
       },
       "sources": [
@@ -32,6 +36,7 @@
       "id": "pane-di-matera",
       "name": {
         "it": "Pane di Matera",
+        "en": "Matera bread",
         "pl": "Chleb z Matery"
       },
       "category": "pane",
@@ -41,7 +46,9 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Durum wheat semolina bread with a distinctive horn (cornetto) shape and a long shelf life.",
         "pl": "Chleb z semoliny z charakterystycznym kształtem „cornetto”, o długiej trwałości."
       },
       "sources": [
@@ -55,11 +62,165 @@
       },
       "category": "salume",
       "featured": true,
+      "canon": true,
       "description": {
+        "en": "A thin pork sausage with fennel seeds and paprika, named after ancient Lucania.",
         "pl": "Wąska kiełbasa wieprzowa z koprem włoskim i papryką — jej nazwa pochodzi od starożytnej Lukanii."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lucanica"
+        "https://it.wikipedia.org/wiki/Luganega"
+      ]
+    },
+    {
+      "id": "lagane-e-ceci",
+      "name": {
+        "it": "Lagane e ceci",
+        "en": "Lagane with chickpeas"
+      },
+      "category": "primo",
+      "canon": true,
+      "icon": "spaghetti",
+      "description": {
+        "en": "Wide, short flour-and-water noodles cooked with chickpeas, garlic and chilli, one of the oldest pasta dishes in Italy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cucina_lucana"
+      ]
+    },
+    {
+      "id": "strascinati",
+      "name": {
+        "it": "Strascinati"
+      },
+      "category": "primo",
+      "provinces": [
+        "PZ"
+      ],
+      "canon": true,
+      "icon": "orecchiette",
+      "description": {
+        "en": "Pasta \"dragged\" with the fingers over a board, served with lamb or pork ragù or with mollica (fried breadcrumbs) and peperoni cruschi."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Strascinati"
+      ]
+    },
+    {
+      "id": "crapiata",
+      "name": {
+        "it": "Crapiata"
+      },
+      "category": "primo",
+      "provinces": [
+        "MT"
+      ],
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A Matera summer soup of mixed legumes and grains, once made with whatever each family could contribute."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Crapiata"
+      ]
+    },
+    {
+      "id": "caciocavallo-podolico",
+      "name": {
+        "it": "Caciocavallo podolico"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "PZ"
+      ],
+      "icon": "caciocavallo",
+      "tags": [
+        "Slow Food"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A stretched-curd cheese made from the scarce milk of Podolica cows grazing wild pastures, aged for months or years."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Caciocavallo_podolico"
+      ]
+    },
+    {
+      "id": "canestrato-di-moliterno",
+      "name": {
+        "it": "Canestrato di Moliterno"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "PZ"
+      ],
+      "coords": [
+        15.87,
+        40.24
+      ],
+      "place": "Moliterno",
+      "icon": "forma",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A sheep and goat milk cheese pressed in rush baskets and aged in the cellars (fondaci) of Moliterno."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Canestrato_di_Moliterno"
+      ]
+    },
+    {
+      "id": "melanzana-rossa-di-rotonda",
+      "name": {
+        "it": "Melanzana rossa di Rotonda",
+        "en": "Rotonda red aubergine"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "PZ"
+      ],
+      "coords": [
+        16.04,
+        39.95
+      ],
+      "place": "Rotonda",
+      "icon": "pomodoro",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A small red-orange aubergine that looks like a tomato, with a bitter, spicy flavour, often preserved in oil."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Solanum_aethiopicum"
+      ]
+    },
+    {
+      "id": "fagioli-di-sarconi",
+      "name": {
+        "it": "Fagioli di Sarconi",
+        "en": "Sarconi beans"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "PZ"
+      ],
+      "coords": [
+        15.89,
+        40.25
+      ],
+      "place": "Sarconi",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Many varieties of beans grown in the upper Agri valley, known for their thin skins and quick cooking."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fagiolo_di_Sarconi"
       ]
     }
   ]

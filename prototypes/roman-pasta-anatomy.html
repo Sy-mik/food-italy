@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roman Pasta Anatomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #2a1c12;
+    --ink-muted: #76604a;
+    --paper: #f6ead2;
+    --paper-light: #fbf4e4;
+    --accent: #b8321f;
+    --sea: #2f6f86;
+    --line: #dcc9a6;
+    --serif: 'Bodoni Moda', 'Didot', Georgia, serif;
+    --sans: 'Libre Franklin', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
+
+  header { padding: 20px 24px 8px; max-width: 1400px; margin: 0 auto; }
+  .kicker { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  h1 { margin: 2px 0 14px; font: italic 600 34px/1.1 var(--serif); }
+
+  /* family tree = dish switcher */
+  .family { display: grid; grid-template-columns: auto auto auto auto auto; grid-template-rows: auto auto; align-items: center; justify-content: start; gap: 6px 4px; }
+  .node { border: 2px solid var(--ink); background: var(--paper-light); border-radius: 4px; padding: 6px 14px 7px; box-shadow: 3px 3px 0 var(--ink); text-align: left; transition: transform .12s, box-shadow .12s; }
+  .node:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .node b { display: block; font: 700 19px/1.15 var(--serif); }
+  .node small { display: block; font-size: 13px; color: var(--ink-muted); }
+  .node[aria-pressed='true'] { background: var(--ink); color: var(--paper-light); }
+  .node[aria-pressed='true'] small { color: #e6d6b6; }
+  .edge { font-size: 14px; color: var(--ink-muted); padding: 0 8px; white-space: nowrap; text-align: center; }
+  .edge span { display: block; font-size: 20px; line-height: 1; color: var(--ink); }
+  .edge.down { grid-column: 3 / 5; grid-row: 2; justify-self: end; text-align: right; }
+  .n-cacio { grid-column: 1; grid-row: 1; }
+  .e1 { grid-column: 2; grid-row: 1; }
+  .n-gricia { grid-column: 3; grid-row: 1; }
+  .e2 { grid-column: 4; grid-row: 1; }
+  .n-carbonara { grid-column: 5; grid-row: 1; }
+  .n-amatriciana { grid-column: 5; grid-row: 2; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 8px 24px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 24px; align-items: start; }
+  .plate { position: relative; background: var(--paper-light); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 4px; padding: 10px; }
+  .plate::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--line); pointer-events: none; }
+  .plate-head { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 10px 0; flex-wrap: wrap; }
+  .plate-head h2 { margin: 0; font: italic 500 26px/1.15 var(--serif); }
+  .plate-head .tab { font-size: 14px; color: var(--ink-muted); }
+  .toggle { border: 1.5px solid var(--ink); background: var(--paper-light); border-radius: 4px; padding: 4px 12px; font-size: 14px; font-weight: 600; box-shadow: 2px 2px 0 var(--ink); }
+  svg#diagram { display: block; width: 100%; height: auto; }
+
+  /* svg parts */
+  .layer { transition: transform .7s cubic-bezier(.3,1.25,.5,1), opacity .35s; cursor: pointer; }
+  .layer .tex { transition: opacity .35s; }
+  .layer .ghost { opacity: 0; transition: opacity .35s; }
+  .layer.absent .tex, .layer.absent .side, .layer.absent .top { opacity: 0; }
+  .layer.absent .ghost { opacity: 1; }
+  .layer:focus { outline: none; }
+  .layer:focus-visible .outline { stroke: #e0a21a; }
+  .layer .outline { fill: transparent; stroke: transparent; stroke-width: 3; transition: stroke .15s; }
+  .layer.hot .outline, .layer.sel .outline { stroke: var(--accent); }
+  .layer.sel .outline { stroke-dasharray: none; }
+  svg.dimming .layer:not(.hot):not(.sel) { opacity: .32; }
+  svg.dimming .callout:not(.hot):not(.sel) { opacity: .4; }
+  .side { transition: opacity .35s; }
+  svg.plated .side, svg.plated .plane-edge { opacity: 0; }
+  svg.plated .callout { opacity: 0; pointer-events: none; }
+  svg.plated .layer { pointer-events: none; }
+  svg.plated .layer[data-part='sauce'] .tex { opacity: .5; }
+  svg.plated .layer[data-part='water'] { opacity: 0; }
+  .callout { cursor: pointer; transition: opacity .3s; }
+  .callout .leader { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+  .callout .dot { fill: var(--ink); }
+  .callout .badge { fill: var(--paper-light); stroke: var(--ink); stroke-width: 2; }
+  .callout .num { font: 700 17px var(--sans); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .callout .name { font: 700 25px var(--serif); fill: var(--ink); }
+  .callout .sub { font: italic 500 17px var(--serif); fill: var(--ink-muted); }
+  .callout .badge-g { transform-box: fill-box; transform-origin: center; transition: transform .15s; }
+  .callout.hot .badge, .callout.sel .badge { fill: var(--accent); stroke: var(--accent); }
+  .callout.hot .num, .callout.sel .num { fill: #fff; }
+  .callout.hot .badge-g { transform: scale(1.15); }
+  .callout.absent .name { fill: var(--ink-muted); text-decoration: line-through; font-weight: 500; }
+  .callout.absent .leader { stroke-dasharray: 3 4; stroke: var(--ink-muted); }
+  .callout.absent .badge { stroke-dasharray: 3 3; }
+  .callout.absent .dot { fill: var(--ink-muted); }
+  .callout.hidden { opacity: 0 !important; pointer-events: none; }
+  .plated-note { font: italic 500 20px var(--serif); fill: var(--ink-muted); text-anchor: middle; opacity: 0; transition: opacity .3s; }
+  svg.plated .plated-note { opacity: 1; }
+
+  .tip { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; background: var(--ink); color: var(--paper-light); padding: 7px 11px; border-radius: 4px;
+    font-size: 14px; line-height: 1.35; max-width: 260px; box-shadow: 3px 3px 0 #2a1c1255; opacity: 0; transition: opacity .12s; }
+  .tip b { display: block; font: 700 16px var(--serif); }
+  .tip.on { opacity: 1; }
+
+  /* legend (mobile only) */
+  .legend { display: none; list-style: none; margin: 8px 0 0; padding: 0; position: relative; }
+  .legend button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 4px; }
+  .legend .n { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .legend .absent { color: var(--ink-muted); text-decoration: line-through; }
+  .legend .absent .n { border-style: dashed; }
+  .legend .sel .n { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* panel */
+  aside { position: sticky; top: 16px; background: var(--paper-light); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px 20px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  aside .crumb { background: none; border: 0; padding: 0; color: var(--accent); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  aside .crumb:hover { text-decoration: underline; }
+  aside .eyebrow { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  aside h3 { margin: 2px 0 2px; font: 700 30px/1.1 var(--serif); }
+  aside .it { margin: 0 0 12px; font: italic 500 18px var(--serif); color: var(--ink-muted); }
+  aside h4 { margin: 18px 0 6px; font: 700 18px var(--serif); }
+  aside p { margin: 0 0 8px; }
+  aside ol { margin: 0; padding-left: 22px; }
+  aside li { margin-bottom: 6px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 4px; font-size: 15px; }
+  .facts dt { color: var(--ink-muted); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1.5px solid var(--ink); border-radius: 4px; padding: 2px 9px; font-size: 14px; background: none; }
+  .chip.no { text-decoration: line-through; color: var(--accent); border-color: var(--accent); }
+  .parts { list-style: none; padding: 0; margin: 0; }
+  .parts button { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 6px 2px; display: flex; gap: 10px; align-items: baseline; }
+  .parts button:hover { color: var(--accent); }
+  .parts .n { font-weight: 600; color: var(--ink-muted); min-width: 18px; }
+  .across { list-style: none; padding: 0; margin: 0; font-size: 15px; }
+  .across li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line); margin: 0; }
+  .across .d { flex: none; width: 108px; color: var(--ink-muted); }
+  .across .cur { font-weight: 600; }
+  .across .x { color: var(--ink-muted); }
+  .note { font-size: 15px; color: var(--ink-muted); border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 12px; }
+
+  /* comparison */
+  section.compare { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; }
+  section.compare h2 { font: italic 600 26px var(--serif); margin: 0 0 4px; }
+  section.compare p { margin: 0 0 10px; color: var(--ink-muted); font-size: 15px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; background: var(--paper-light); border: 2px solid var(--ink); }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: center; font-size: 15px; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 700 17px var(--serif); border-bottom: 2px solid var(--ink); }
+  thead th.cur, td.cur { background: #f1e2c0; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: #f4e8cc; }
+  td button { background: none; border: 0; padding: 2px 6px; font-size: 18px; }
+  .yes { color: var(--ink); }
+  .nope { color: #c4b192; }
+
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; }
+  }
+  @media (max-width: 700px) {
+    header, main, section.compare { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 28px; }
+    .family { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; }
+    .family .node { grid-column: auto; grid-row: auto; }
+    .family .edge { display: none; }
+    .callout .name, .callout .sub { display: none; }
+    .callout .badge-g { transform: scale(1.8); }
+    .callout.hot .badge-g { transform: scale(2); }
+    .legend { display: block; }
+    .plate { padding: 6px; box-shadow: 4px 4px 0 var(--ink); }
+    .plate-head h2 { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .layer, .layer .tex { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Lazio · How it's built</p>
+  <h1>Anatomy of the Roman pastas</h1>
+  <nav class="family" aria-label="Choose a pasta">
+    <button class="node n-cacio" data-dish="cacio"><b>Cacio e pepe</b><small>pecorino + pepper</small></button>
+    <div class="edge e1" aria-hidden="true"><span>→</span>+ guanciale</div>
+    <button class="node n-gricia" data-dish="gricia"><b>Gricia</b><small>cacio e pepe + guanciale</small></button>
+    <div class="edge e2" aria-hidden="true"><span>→</span>+ egg</div>
+    <button class="node n-carbonara" data-dish="carbonara"><b>Carbonara</b><small>gricia + egg</small></button>
+    <div class="edge down" aria-hidden="true">+ tomato &amp; white wine <span style="display:inline">↘</span></div>
+    <button class="node n-amatriciana" data-dish="amatriciana"><b>Amatriciana</b><small>gricia + tomato</small></button>
+  </nav>
+</header>
+
+<main>
+  <div class="plate">
+    <div class="plate-head">
+      <h2 id="plateTitle"></h2>
+      <span class="tab" id="plateTab"></span>
+      <button class="toggle" id="toggle" aria-pressed="false">Plate it</button>
+    </div>
+    <svg id="diagram" viewBox="0 0 1000 800" role="group" aria-label="Exploded diagram of the dish"></svg>
+    <ol class="legend" id="legend"></ol>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<section class="compare">
+  <h2>One family, four dishes</h2>
+  <p>Click a row to find that part in the diagram, or a dot to jump to another dish.</p>
+  <div class="table-wrap"><table id="matrix"></table></div>
+</section>
+
+<div class="tip" id="tip"></div>
+
+<script>
+// ───────────────────────── content ─────────────────────────
+const DISHES = {
+  cacio: {
+    name: 'Cacio e pepe', it: 'Tonnarelli cacio e pepe', tab: 'Tab. I',
+    formula: 'pecorino + pepper',
+    lead: 'Two ingredients and one emulsion. The shepherds’ pasta, and the base the other three are built on.',
+    origin: 'Food of the shepherds of the Roman countryside and the Apennines: aged pecorino and dried peppercorns kept for weeks on the move. “Cacio” is central-Italian dialect for cheese.',
+    method: [
+      'Toast crushed pepper in a dry pan, then loosen it with a ladle of pasta water.',
+      'Cook the pasta in little water so it gets starchy, and drain it two minutes early.',
+      'Finish the pasta in the pepper pan, then take the pan off the heat.',
+      'Whisk pecorino with lukewarm pasta water into a paste and toss it through until creamy.',
+    ],
+    never: ['cream', 'butter', 'Parmigiano'],
+  },
+  gricia: {
+    name: 'Gricia', it: 'Rigatoni alla gricia', tab: 'Tab. II',
+    formula: 'cacio e pepe + guanciale',
+    lead: 'Cacio e pepe with guanciale. Also called the “white amatriciana”: it is what amatriciana was before tomatoes reached the mountains.',
+    origin: 'The name is usually traced to Grisciano, a village near Amatrice, or to the “gricio”, the keeper of an old Roman general store.',
+    method: [
+      'Render the guanciale slowly from a cold pan until the fat turns clear and the edges crisp.',
+      'Finish the starchy pasta in the guanciale fat with a ladle of pasta water.',
+      'Off the heat, add pecorino and pepper and toss until fat and cheese turn into a glossy sauce.',
+    ],
+    never: ['cream', 'garlic', 'onion'],
+  },
+  carbonara: {
+    name: 'Carbonara', it: 'Spaghetti alla carbonara', tab: 'Tab. III',
+    formula: 'gricia + egg',
+    lead: 'Gricia with egg. The youngest of the four, and the one people argue about most.',
+    origin: 'First appears in print in the early 1950s. Nobody knows its origin for sure: theories range from the charcoal burners (carbonari) of the Apennines to the egg and bacon rations of American soldiers in Rome.',
+    method: [
+      'Render the guanciale until crisp and keep the fat.',
+      'Beat the yolks (one per person, plus one whole egg) with pecorino and plenty of pepper.',
+      'Toss the pasta with the guanciale and its fat, then take the pan off the heat.',
+      'Add the egg mixture with a splash of pasta water and keep tossing. It should turn into a cream, not scrambled egg.',
+    ],
+    never: ['cream', 'garlic', 'onion'],
+  },
+  amatriciana: {
+    name: 'Amatriciana', it: 'Bucatini all’amatriciana', tab: 'Tab. IV',
+    formula: 'gricia + tomato',
+    lead: 'Gricia with tomato and a splash of white wine. Born in Amatrice, adopted by Rome.',
+    origin: 'From Amatrice, a mountain town in the province of Rieti, which belonged to Abruzzo until 1927. Tomato joined the shepherds’ gricia in the 18th–19th century. “Amatriciana tradizionale” is protected as an EU Traditional Speciality Guaranteed.',
+    method: [
+      'Fry the guanciale in a little olive oil until golden, then deglaze with white wine.',
+      'Lift the guanciale out so it stays crisp, add peeled tomatoes and simmer for about 15 minutes.',
+      'Return the guanciale, toss in the pasta, and finish off the heat with pecorino.',
+    ],
+    never: ['garlic', 'onion', 'cream'],
+  },
+};
+const ORDER = ['cacio', 'gricia', 'carbonara', 'amatriciana'];
+
+// Every part of the exploded diagram. `in` lists the dishes it belongs to.
+// Fields can be per-dish objects (with `_` as the default).
+const PARTS = [
+  { id: 'pepper', side: 'R', y: 88, in: ORDER,
+    name: { _: 'Black pepper', amatriciana: 'Pepper or chilli' }, it: { _: 'Pepe nero', amatriciana: 'Pepe nero o peperoncino' },
+    role: { _: 'Freshly crushed and generous: heat and aroma.', cacio: 'Half of the dish. Toasted and crushed coarse, it gives heat and aroma.', amatriciana: 'Black pepper or dried chilli: Amatrice’s own recipe allows either.' },
+    qty: { _: 'To taste, generously', cacio: '≈ 2–3 g per person' },
+    why: 'Peppercorns keep for months, which made them shepherd food. Toasting them in a dry pan wakes up the oils before any water goes in.',
+    watch: 'Pre-ground pepper tastes of dust. Crush whole peppercorns just before cooking.' },
+  { id: 'pecorino', side: 'L', y: 180, in: ORDER,
+    name: { _: 'Pecorino Romano' }, it: { _: 'Pecorino Romano DOP', amatriciana: 'Pecorino (di Amatrice)' },
+    role: { _: 'Salt, tang and body. Melted into starchy water it becomes the sauce.', carbonara: 'Beaten into the eggs: it seasons them and thickens the cream.', amatriciana: 'Grated over at the end, so the tomato stays bright and the cheese stays sharp.' },
+    qty: { _: '≈ 30–40 g per person', cacio: '≈ 50 g per person' },
+    why: 'A hard sheep’s-milk cheese aged at least five months. Despite the name, most of it is now made in Sardinia; the DOP area also covers Lazio and the province of Grosseto.',
+    watch: 'Above about 65 °C its proteins clump into strings. Mix it with lukewarm water first and add it off the heat.' },
+  { id: 'guanciale', side: 'L', y: 272, in: ['gricia', 'carbonara', 'amatriciana'],
+    name: { _: 'Guanciale' }, it: { _: 'Guanciale' },
+    role: { _: 'Cured pork cheek. Its fat is the cooking fat, its crisp bits the crunch.' },
+    qty: { _: '≈ 30–40 g per person' },
+    why: 'Salted, peppered and aged for about three months. Cheek fat melts sweeter and cleaner than belly fat, and the pieces stay crisp outside and tender inside.',
+    watch: 'Pancetta or bacon is the usual substitute and the usual argument. Smoked bacon changes the dish completely.',
+    absentNote: { cacio: 'Cacio e pepe has no meat at all. Add guanciale and you get gricia.' } },
+  { id: 'wine', side: 'R', y: 272, in: ['amatriciana'],
+    name: { _: 'Dry white wine' }, it: { _: 'Vino bianco secco' },
+    role: { _: 'Deglazes the guanciale pan before the tomato goes in.' },
+    qty: { _: 'A splash' },
+    why: 'Its acidity cuts through the pork fat and picks up the browned bits from the bottom of the pan.',
+    watch: 'Let it evaporate completely, or the sauce tastes sharp.',
+    absentNote: { _: 'Only amatriciana uses wine, to deglaze the pan before the tomato.' } },
+  { id: 'sauce', side: 'R', y: 366, in: ORDER,
+    name: { cacio: 'Cacio cream', gricia: 'Fat & pecorino glaze', carbonara: 'Egg & pecorino cream', amatriciana: 'Tomato sugo' },
+    it: { cacio: 'Crema di cacio e pepe', gricia: 'Emulsione di grasso e pecorino', carbonara: 'Crema di uova e pecorino', amatriciana: 'Sugo di pomodoro' },
+    role: { cacio: 'An emulsion of pecorino, pepper and starchy water. No butter, no cream.', gricia: 'Rendered guanciale fat bound with pecorino and pasta water.', carbonara: 'Yolks, pecorino and pepper, set gently by the heat of the pasta.', amatriciana: 'Peeled tomatoes cooked down in the guanciale fat.' },
+    qty: { cacio: 'Made in the pan', gricia: 'Made in the pan', carbonara: '1 yolk per person + 1 whole egg', amatriciana: '≈ 100 g tomatoes per person' },
+    why: { cacio: 'Starch from the pasta water coats the cheese proteins and stops them clumping, so the cheese stays a smooth, pourable cream.', gricia: 'The same emulsion as cacio e pepe, with pork fat in it: richer and glossier.', carbonara: 'Egg yolk thickens at about 65–70 °C. The heat of the pasta is just enough to turn it into a custard-like coating.', amatriciana: 'Tomato’s acidity balances the fat and the salty cheese. Plum tomatoes such as San Marzano are typical.' },
+    watch: { cacio: 'Too hot and it splits into strings, too cold and it stays grainy. Work off the heat.', gricia: 'Too much fat in the pan makes it greasy. Pour some off before the cheese goes in.', carbonara: 'Cream is not part of the recipe. If the pan is still on the heat, the eggs scramble.', amatriciana: 'No onion and no garlic, according to Amatrice’s own recipe.' } },
+  { id: 'pasta', side: 'L', y: 462, in: ORDER,
+    name: { cacio: 'Tonnarelli', gricia: 'Rigatoni', carbonara: 'Spaghetti', amatriciana: 'Bucatini' },
+    it: { cacio: 'Pasta fresca all’uovo', gricia: 'Pasta secca', carbonara: 'Pasta secca', amatriciana: 'Pasta secca' },
+    role: { cacio: 'Fresh egg pasta with a square cross-section, like spaghetti alla chitarra.', gricia: 'Wide ridged tubes of dried durum wheat.', carbonara: 'Long dried durum-wheat pasta. Rigatoni is the other Roman favourite.', amatriciana: 'Thick spaghetti with a hole through the middle, the Roman choice. Amatrice itself uses spaghetti.' },
+    qty: { _: '≈ 100 g dried per person', cacio: '≈ 120 g fresh per person' },
+    why: { cacio: 'The rough, porous surface holds the cream. Spaghetti is the everyday alternative.', gricia: 'The ridges and the hollow catch both the glaze and the bits of guanciale. Spaghetti is just as traditional.', carbonara: 'Bronze-cut spaghetti has a rough surface that the egg cream grips.', amatriciana: 'The hollow and the weight stand up to a tomato sauce.' },
+    watch: { _: 'Drain it a minute or two early: it finishes cooking in the sauce.', amatriciana: 'Bucatini splash sauce when you twirl them. Wear something red.' } },
+  { id: 'water', side: 'R', y: 558, in: ORDER,
+    name: { _: 'Pasta water' }, it: { _: 'Acqua di cottura' },
+    role: { _: 'The hidden ingredient. Its starch is what holds every one of these sauces together.' },
+    qty: { _: 'A few ladles' },
+    why: 'Starch is an emulsifier: it lets fat, cheese and water mix into one smooth sauce. Cook the pasta in less water than usual and you get more of it.',
+    watch: 'Salt the water lightly. Pecorino and guanciale are already salty.' },
+  { id: 'bowl', side: 'L', y: 656, in: ORDER,
+    name: { _: 'Warm bowl' }, it: { _: 'Piatto fondo caldo' },
+    role: { _: 'Not an ingredient, but it changes the result.' },
+    qty: { _: 'Warmed, one per person' },
+    why: 'These sauces tighten as they cool. Warm the bowls and eat at once.',
+    watch: 'A Roman rule: the pasta does not wait for people, people wait for the pasta.' },
+];
+const P = Object.fromEntries(PARTS.map(p => [p.id, p]));
+const pick = (v, dish) => (v == null || typeof v === 'string') ? v : (v[dish] ?? v._);
+
+// Comparison rows → which part they point at
+const ROWS = [
+  { label: 'Pecorino Romano', part: 'pecorino', in: ORDER },
+  { label: 'Black pepper', part: 'pepper', in: ORDER },
+  { label: 'Guanciale', part: 'guanciale', in: ['gricia', 'carbonara', 'amatriciana'] },
+  { label: 'Egg', part: 'sauce', in: ['carbonara'] },
+  { label: 'Tomato', part: 'sauce', in: ['amatriciana'] },
+  { label: 'White wine', part: 'wine', in: ['amatriciana'] },
+  { label: 'Starchy pasta water', part: 'water', in: ORDER },
+  { label: 'Typical pasta', part: 'pasta', text: d => pick(P.pasta.name, d) },
+];
+
+// ───────────────────────── drawing ─────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('diagram');
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+function inEllipse(r, rx, ry) { const a = r() * Math.PI * 2, d = Math.sqrt(r()); return [Math.cos(a) * rx * d, Math.sin(a) * ry * d]; }
+
+const CX = 480, RX = 178, RY = 48;
+const COL = { ink: '#2a1c12', paper: '#fbf4e4', pasta: '#edc76e', pastaDark: '#c79a3f', meat: '#c4664a', fat: '#f6e6d2', crisp: '#8e3a1f' };
+
+function sidePath(rx, ry, t) {
+  return `M${-rx},0 L${-rx},${t} A${rx},${ry} 0 0 0 ${rx},${t} L${rx},0 A${rx},${ry} 0 0 1 ${-rx},0 Z`;
+}
+function disc(g, { rx = RX, ry = RY, t = 12, top, side }) {
+  el('path', { d: sidePath(rx, ry, t), fill: side, stroke: COL.ink, 'stroke-width': 1.6, class: 'side' }, g);
+  el('ellipse', { rx, ry, fill: top, stroke: COL.ink, 'stroke-width': 1.6, class: 'top' }, g);
+}
+function plane(g) {
+  el('ellipse', { rx: RX, ry: RY, fill: COL.paper, 'fill-opacity': .55, stroke: COL.ink, 'stroke-width': 1.2, 'stroke-dasharray': '5 5', class: 'top plane-edge' }, g);
+}
+function clipped(g, id, rx = RX - 8, ry = RY - 5) {
+  const cp = el('clipPath', { id: 'clip-' + id }, defs);
+  el('ellipse', { rx, ry }, cp);
+  return el('g', { 'clip-path': `url(#clip-${id})` }, g);
+}
+
+const defs = el('defs', {}, svg);
+// paper grain for the plate
+el('text', { x: CX, y: 560, class: 'plated-note' }, svg).textContent = 'Press “Take it apart” to see the layers';
+
+const layers = {};   // part id -> <g>
+const variants = {}; // part id -> {dish: <g>}
+
+function makeLayer(id) {
+  const g = el('g', { class: 'layer', 'data-part': id, tabindex: 0, role: 'button' });
+  layers[id] = g;
+  return g;
+}
+
+// --- bowl
+(function bowl() {
+  const g = makeLayer('bowl');
+  const R = 222, r = 52;
+  el('path', { d: `M${-R},0 C${-R + 8},92 ${-120},118 -78,124 L78,124 C120,118 ${R - 8},92 ${R},0 Z`, fill: '#efe3c9', stroke: COL.ink, 'stroke-width': 1.8, class: 'side' }, g);
+  el('path', { d: `M${-R + 14},34 C${-150},84 150,84 ${R - 14},34`, fill: 'none', stroke: '#2f6f86', 'stroke-width': 5, class: 'side' }, g);
+  el('path', { d: `M${-R + 24},48 C${-150},94 150,94 ${R - 24},48`, fill: 'none', stroke: '#2f6f86', 'stroke-width': 1.5, class: 'side' }, g);
+  el('ellipse', { cy: 124, rx: 78, ry: 10, fill: '#e2d2b0', stroke: COL.ink, 'stroke-width': 1.5, class: 'side' }, g);
+  el('ellipse', { rx: R, ry: r, fill: COL.paper, stroke: COL.ink, 'stroke-width': 1.8, class: 'top' }, g);
+  el('ellipse', { rx: R - 30, ry: r - 9, fill: '#ece0c4', stroke: COL.ink, 'stroke-width': 1.1, class: 'top' }, g);
+  el('ellipse', { cx: -60, cy: -18, rx: 70, ry: 8, fill: '#fff', opacity: .5, class: 'tex' }, g);
+})();
+
+// --- water
+(function water() {
+  const g = makeLayer('water');
+  disc(g, { top: '#bcd7dd', side: '#8fb6c0', t: 10 });
+  const c = clipped(g, 'water'), r = rng(7);
+  const tex = el('g', { class: 'tex' }, c);
+  for (let i = 0; i < 4; i++) el('ellipse', { cx: -30 + i * 18, cy: 4, rx: 40 + i * 34, ry: 10 + i * 9, fill: 'none', stroke: '#fff', 'stroke-width': 1.4, opacity: .7 - i * .14 }, tex);
+  for (let i = 0; i < 70; i++) { const [x, y] = inEllipse(r, RX - 12, RY - 6); el('circle', { cx: x, cy: y, r: .8 + r() * 1.8, fill: '#fff', opacity: .85 }, tex); }
+})();
+
+// --- pasta (four variants)
+(function pasta() {
+  const g = makeLayer('pasta');
+  disc(g, { top: '#e3b95f', side: COL.pastaDark, t: 14 });
+  const c = clipped(g, 'pasta');
+  variants.pasta = {};
+  const longPasta = (dish, w, seed, hole, square) => {
+    const v = el('g', { class: 'tex' }, c), r = rng(seed);
+    for (let i = 0; i < 34; i++) {
+      const [x1, y1] = inEllipse(r, RX + 30, RY + 10), [x2, y2] = inEllipse(r, RX + 30, RY + 10);
+      const [c1x, c1y] = inEllipse(r, RX, RY), [c2x, c2y] = inEllipse(r, RX, RY);
+      const d = `M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`;
+      el('path', { d, fill: 'none', stroke: COL.ink, 'stroke-width': w + 2.4, 'stroke-linecap': square ? 'square' : 'round' }, v);
+      el('path', { d, fill: 'none', stroke: COL.pasta, 'stroke-width': w, 'stroke-linecap': square ? 'square' : 'round' }, v);
+      if (hole) el('path', { d, fill: 'none', stroke: COL.pastaDark, 'stroke-width': 1.6 }, v);
+      else el('path', { d, fill: 'none', stroke: '#fff3cf', 'stroke-width': w * .28, opacity: .8, transform: 'translate(-0.8,-0.8)' }, v);
+    }
+    variants.pasta[dish] = v;
+  };
+  longPasta('cacio', 6, 11, false, true);
+  longPasta('carbonara', 4, 23, false, false);
+  longPasta('amatriciana', 7, 31, true, false);
+  // rigatoni
+  const v = el('g', { class: 'tex' }, c), r = rng(5);
+  for (let i = 0; i < 44; i++) {
+    const [x, y] = inEllipse(r, RX - 10, RY - 4), a = r() * 180;
+    const tube = el('g', { transform: `translate(${x},${y}) rotate(${a}) scale(1,${.55 + r() * .3})` }, v);
+    el('rect', { x: -19, y: -8, width: 38, height: 16, rx: 3, fill: COL.pasta, stroke: COL.ink, 'stroke-width': 1.5 }, tube);
+    for (let k = -12; k <= 12; k += 6) el('line', { x1: k, y1: -7, x2: k, y2: 7, stroke: COL.pastaDark, 'stroke-width': 1.2 }, tube);
+    el('ellipse', { cx: 19, rx: 3.5, ry: 7.5, fill: '#a77a2c', stroke: COL.ink, 'stroke-width': 1.2 }, tube);
+  }
+  variants.pasta.gricia = v;
+})();
+
+// --- sauce (four variants)
+(function sauce() {
+  const g = makeLayer('sauce');
+  const tops = { cacio: ['#f1e6c4', '#d8c595'], gricia: ['#eedcae', '#cdb57a'], carbonara: ['#f0c443', '#c99a1f'], amatriciana: ['#c63c27', '#8f2416'] };
+  variants.sauce = {};
+  for (const d of ORDER) {
+    const v = el('g', { class: 'tex' }, g);
+    disc(v, { top: tops[d][0], side: tops[d][1], t: 8 });
+    const c = clipped(v, 'sauce-' + d), r = rng(d.length * 13);
+    // gloss
+    el('ellipse', { cx: -50, cy: -14, rx: 72, ry: 11, fill: '#fff', opacity: .45 }, c);
+    el('ellipse', { cx: 70, cy: 18, rx: 34, ry: 6, fill: '#fff', opacity: .3 }, c);
+    if (d === 'gricia' || d === 'amatriciana') {
+      for (let i = 0; i < 26; i++) { const [x, y] = inEllipse(r, RX - 14, RY - 6); el('ellipse', { cx: x, cy: y, rx: 3 + r() * 5, ry: 1.6 + r() * 2, fill: '#f5b945', opacity: .55, stroke: '#c9861f', 'stroke-width': .6 }, c); }
+    }
+    if (d === 'amatriciana') {
+      for (let i = 0; i < 22; i++) { const [x, y] = inEllipse(r, RX - 14, RY - 6); el('path', { d: `M${x},${y} q${4 + r() * 6},${-5 - r() * 3} ${10 + r() * 6},0 q-4,${5 + r() * 3} ${-10 - r() * 6},0`, fill: '#9e2516', opacity: .9 }, c); }
+    }
+    if (d === 'carbonara') {
+      for (let i = 0; i < 30; i++) { const [x, y] = inEllipse(r, RX - 14, RY - 6); el('circle', { cx: x, cy: y, r: 1.5 + r() * 3, fill: '#f8d977', opacity: .9 }, c); }
+    }
+    if (d === 'cacio') {
+      for (let i = 0; i < 40; i++) { const [x, y] = inEllipse(r, RX - 14, RY - 6); el('circle', { cx: x, cy: y, r: .8 + r() * 1.2, fill: COL.ink, opacity: .55 }, c); }
+    }
+    variants.sauce[d] = v;
+  }
+})();
+
+// --- guanciale
+(function guanciale() {
+  const g = makeLayer('guanciale');
+  plane(g);
+  const c = clipped(g, 'guanciale', RX - 6, RY - 2), r = rng(91);
+  const tex = el('g', { class: 'tex' }, c);
+  for (let i = 0; i < 30; i++) {
+    const [x, y] = inEllipse(r, RX - 18, RY - 8), a = -30 + r() * 60;
+    const p = el('g', { transform: `translate(${x},${y}) rotate(${a}) scale(1,.7)` }, tex);
+    el('rect', { x: -14, y: -7, width: 28, height: 14, rx: 2.5, fill: COL.meat, stroke: COL.crisp, 'stroke-width': 1.6 }, p);
+    el('rect', { x: -14, y: -7, width: 28, height: 6, rx: 2.5, fill: COL.fat, stroke: COL.crisp, 'stroke-width': 1.2 }, p);
+  }
+  ghost(g);
+})();
+
+// --- wine
+(function wine() {
+  const g = makeLayer('wine');
+  const tex = el('g', { class: 'tex' }, g);
+  el('path', { d: 'M0,-34 C10,-18 22,-4 22,10 A22,22 0 0 1 -22,10 C-22,-4 -10,-18 0,-34 Z', fill: '#eadf8f', stroke: COL.ink, 'stroke-width': 1.6 }, tex);
+  el('path', { d: 'M-10,2 C-12,10 -8,18 -2,20', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .8 }, tex);
+  el('path', { d: 'M0,-34 C10,-18 22,-4 22,10 A22,22 0 0 1 -22,10 C-22,-4 -10,-18 0,-34 Z', fill: 'none', stroke: COL.ink, 'stroke-width': 1.3, 'stroke-dasharray': '4 4', class: 'ghost' }, g);
+  el('path', { d: 'M0,-34 C10,-18 22,-4 22,10 A22,22 0 0 1 -22,10 C-22,-4 -10,-18 0,-34 Z', class: 'outline' }, g);
+})();
+
+// --- pecorino
+(function pecorino() {
+  const g = makeLayer('pecorino');
+  plane(g);
+  const c = clipped(g, 'pecorino', RX - 6, RY - 2), r = rng(55);
+  const tex = el('g', { class: 'tex' }, c);
+  for (let i = 0; i < 120; i++) {
+    const [x, y] = inEllipse(r, RX - 12, RY - 5), a = r() * Math.PI, l = 6 + r() * 9;
+    const dx = Math.cos(a) * l, dy = Math.sin(a) * l * .5;
+    const d = `M${x},${y} q${dx / 2},${-3 - r() * 3} ${dx},${dy}`;
+    el('path', { d, fill: 'none', stroke: '#b9a678', 'stroke-width': 4.4, 'stroke-linecap': 'round' }, tex);
+    el('path', { d, fill: 'none', stroke: '#fbf3dc', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, tex);
+  }
+})();
+
+// --- pepper (default + chilli variant for amatriciana)
+(function pepper() {
+  const g = makeLayer('pepper');
+  plane(g);
+  const c = clipped(g, 'pepper', RX - 6, RY - 2);
+  variants.pepper = {};
+  for (const kind of ['_', 'amatriciana']) {
+    const tex = el('g', { class: 'tex' }, c), r = rng(kind === '_' ? 3 : 4);
+    for (let i = 0; i < 160; i++) {
+      const [x, y] = inEllipse(r, RX - 10, RY - 4), s = 1.4 + r() * 2.8, a = r() * 6;
+      const chilli = kind === 'amatriciana' && i % 3 === 0;
+      el('path', { d: `M${x + Math.cos(a) * s},${y + Math.sin(a) * s} L${x + Math.cos(a + 2.2) * s},${y + Math.sin(a + 2.2) * s} L${x + Math.cos(a + 4.1) * s * .8},${y + Math.sin(a + 4.1) * s * .8} Z`,
+        fill: chilli ? '#c8321c' : (i % 4 ? COL.ink : '#5a4330') }, tex);
+    }
+    variants.pepper[kind] = tex;
+  }
+})();
+
+// ghost + outline (hit area) for every ellipse layer
+function ghost(g) {
+  el('ellipse', { rx: RX, ry: RY, fill: 'none', stroke: COL.ink, 'stroke-width': 1.3, 'stroke-dasharray': '3 6', class: 'ghost' }, g);
+}
+for (const id of ['pepper', 'pecorino', 'sauce', 'pasta', 'water', 'bowl']) ghost(layers[id]);
+for (const id of ['pepper', 'pecorino', 'guanciale', 'sauce', 'pasta', 'water']) el('ellipse', { rx: RX + 2, ry: RY + 2, class: 'outline' }, layers[id]);
+el('ellipse', { rx: 224, ry: 54, class: 'outline' }, layers.bowl);
+el('path', { d: `M-222,0 C-214,92 -120,118 -78,124 L78,124 C120,118 214,92 222,0`, class: 'outline', fill: 'transparent' }, layers.bowl);
+
+// layers are painted bottom-first so the top of the stack is in front
+const PAINT = ['bowl', 'water', 'pasta', 'sauce', 'guanciale', 'wine', 'pecorino', 'pepper'];
+const layerRoot = el('g', {}, svg);
+for (const id of PAINT) layerRoot.appendChild(layers[id]);
+
+// exploded vs plated positions
+function pos(id, plated) {
+  if (id === 'wine') return plated ? [CX + 40, 338, .6] : [CX + RX + 10, 222, 1];
+  if (!plated) return [CX, P[id].y, 1];
+  const yy = { bowl: 360, water: 350, pasta: 346, sauce: 342, guanciale: 338, pecorino: 335, pepper: 332 };
+  return [CX, yy[id], id === 'bowl' ? 1 : .9];
+}
+
+// --- callouts
+const callouts = {};
+const calloutRoot = el('g', {}, svg);
+for (const p of PARTS) {
+  const g = el('g', { class: 'callout', 'data-part': p.id });
+  const L = p.side === 'L';
+  const ly = p.y - 18;
+  let ax, ay;
+  if (p.id === 'wine') { ax = CX + RX + 30; ay = 228; }
+  else if (p.id === 'bowl') { ax = CX - 150; ay = p.y + 40; }
+  else { ax = CX + (L ? -118 : 118); ay = p.y + 8; }
+  const bx = L ? 262 : 698;
+  const ex = p.id === 'wine' ? CX + RX + 60 : CX + (L ? -(RX + 24) : RX + 24);
+  el('polyline', { points: `${ax},${ay} ${ex},${ly} ${bx + (L ? 16 : -16)},${ly}`, class: 'leader' }, g);
+  el('circle', { cx: ax, cy: ay, r: 3.5, class: 'dot' }, g);
+  const bg = el('g', { class: 'badge-g' }, g);
+  el('circle', { cx: bx, cy: ly, r: 16, class: 'badge' }, bg);
+  const num = el('text', { x: bx, y: ly + 1, class: 'num' }, bg);
+  const name = el('text', { x: L ? bx - 26 : bx + 26, y: ly + 2, class: 'name', 'text-anchor': L ? 'end' : 'start' }, g);
+  const sub = el('text', { x: L ? bx - 26 : bx + 26, y: ly + 26, class: 'sub', 'text-anchor': L ? 'end' : 'start' }, g);
+  // invisible hit box around the label
+  el('rect', { x: L ? 10 : bx - 20, y: ly - 26, width: L ? bx + 10 : 250, height: 60, fill: 'transparent' }, g).style.pointerEvents = 'all';
+  calloutRoot.appendChild(g);
+  callouts[p.id] = { g, num, name, sub };
+}
+
+// ───────────────────────── state & interaction ─────────────────────────
+let dish = 'carbonara', selected = null, plated = true, hot = null;
+const tip = document.getElementById('tip');
+const panel = document.getElementById('panel');
+
+function present(id, d = dish) { return P[id].in.includes(d); }
+function numbering(d = dish) {
+  const m = {}; let n = 1;
+  for (const p of PARTS) if (present(p.id, d)) m[p.id] = n++;
+  return m;
+}
+
+function render() {
+  const D = DISHES[dish];
+  document.querySelectorAll('.node').forEach(b => b.setAttribute('aria-pressed', b.dataset.dish === dish));
+  document.getElementById('plateTitle').textContent = D.it;
+  document.getElementById('plateTab').textContent = `${D.tab} · ${D.formula}`;
+  const nums = numbering();
+  for (const p of PARTS) {
+    const g = layers[p.id], has = present(p.id);
+    g.classList.toggle('absent', !has);
+    g.classList.toggle('sel', selected === p.id);
+    g.setAttribute('aria-label', `${pick(p.name, dish)}${has ? '' : ' (not in this dish)'}`);
+    if (variants[p.id]) for (const k in variants[p.id]) {
+      const want = variants[p.id][dish] ? dish : '_';
+      variants[p.id][k].style.display = k === want ? '' : 'none';
+    }
+    const [x, y, s] = pos(p.id, plated);
+    const lift = (!plated && selected === p.id) ? -8 : 0;
+    g.style.transform = `translate(${x}px, ${y + lift}px) scale(${s})`;
+    const c = callouts[p.id];
+    c.g.classList.toggle('absent', !has);
+    c.g.classList.toggle('sel', selected === p.id);
+    // wine label only matters on amatriciana; hide it elsewhere to keep the plate calm
+    c.g.classList.toggle('hidden', p.id === 'wine' && !has);
+    if (p.id === 'wine') g.style.opacity = has ? '' : '0';
+    c.num.textContent = has ? nums[p.id] : '×';
+    c.name.textContent = pick(p.name, dish);
+    c.sub.textContent = has ? pick(p.it, dish) : `not in ${DISHES[dish].name.toLowerCase()}`;
+  }
+  svg.classList.toggle('plated', plated);
+  svg.classList.toggle('dimming', !plated && !!(hot || selected));
+  const t = document.getElementById('toggle');
+  t.textContent = plated ? 'Take it apart' : 'Plate it';
+  t.setAttribute('aria-pressed', plated);
+  renderLegend(nums);
+  renderPanel();
+  renderMatrix();
+}
+
+function setHot(id) {
+  hot = id;
+  for (const p of PARTS) {
+    layers[p.id].classList.toggle('hot', id === p.id);
+    callouts[p.id].g.classList.toggle('hot', id === p.id);
+  }
+  svg.classList.toggle('dimming', !plated && !!(hot || selected));
+}
+
+function select(id) {
+  selected = id;
+  if (plated && id) plated = false;
+  render();
+}
+
+function renderLegend(nums) {
+  const ol = document.getElementById('legend');
+  ol.innerHTML = '';
+  for (const p of PARTS) {
+    if (p.id === 'wine' && !present('wine')) continue;
+    const has = present(p.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<button class="${has ? '' : 'absent'} ${selected === p.id ? 'sel' : ''}"><span class="n">${has ? nums[p.id] : '×'}</span><span>${pick(p.name, dish)}</span></button>`;
+    li.querySelector('button').onclick = () => { select(p.id); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    ol.appendChild(li);
+  }
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function renderPanel() {
+  const D = DISHES[dish];
+  if (!selected) {
+    const nums = numbering();
+    panel.innerHTML = `
+      <p class="eyebrow">${D.tab} · ${esc(D.formula)}</p>
+      <h3>${esc(D.name)}</h3>
+      <p class="it">${esc(D.it)}</p>
+      <p>${esc(D.lead)}</p>
+      <h4>Parts</h4>
+      <ul class="parts">${PARTS.filter(p => present(p.id)).map(p => `<li><button data-part="${p.id}"><span class="n">${nums[p.id]}</span><span>${esc(pick(p.name, dish))}</span></button></li>`).join('')}</ul>
+      <h4>Method</h4>
+      <ol>${D.method.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
+      <h4>Never</h4>
+      <div class="chips">${D.never.map(n => `<span class="chip no">${esc(n)}</span>`).join('')}</div>
+      <h4>Origin</h4>
+      <p>${esc(D.origin)}</p>`;
+    panel.querySelectorAll('[data-part]').forEach(b => {
+      b.onclick = () => select(b.dataset.part);
+      b.onmouseenter = () => setHot(b.dataset.part);
+      b.onmouseleave = () => setHot(null);
+    });
+    return;
+  }
+  const p = P[selected], has = present(selected);
+  const across = ORDER.map(d => {
+    const inD = present(selected, d);
+    const val = inD ? (typeof p.name === 'object' && Object.keys(p.name).some(k => k !== '_') && p.name[d] ? p.name[d] : 'yes') : 'no';
+    return `<li class="${d === dish ? 'cur' : ''}"><span class="d">${esc(DISHES[d].name)}</span><span class="${inD ? '' : 'x'}">${esc(inD ? (val === 'yes' ? pick(p.qty, d) : val) : '—')}</span></li>`;
+  }).join('');
+  if (!has) {
+    const note = pick(p.absentNote, dish) || `Not part of ${D.name.toLowerCase()}.`;
+    const where = ORDER.filter(d => present(selected, d));
+    panel.innerHTML = `
+      <button class="crumb">← ${esc(D.name)}</button>
+      <p class="eyebrow">Missing from this dish</p>
+      <h3>${esc(pick(p.name, dish))}</h3>
+      <p class="it">${esc(pick(p.it, dish))}</p>
+      <p>${esc(note)}</p>
+      <h4>Where you find it</h4>
+      <div class="chips">${where.map(d => `<button class="chip" data-dish="${d}">${esc(DISHES[d].name)} →</button>`).join('')}</div>`;
+  } else {
+    panel.innerHTML = `
+      <button class="crumb">← ${esc(D.name)}</button>
+      <p class="eyebrow">Part ${numbering()[selected]} of ${esc(D.name)}</p>
+      <h3>${esc(pick(p.name, dish))}</h3>
+      <p class="it">${esc(pick(p.it, dish))}</p>
+      <p>${esc(pick(p.role, dish))}</p>
+      <dl class="facts"><dt>Amount</dt><dd>${esc(pick(p.qty, dish))}</dd></dl>
+      <h4>Why it matters</h4>
+      <p>${esc(pick(p.why, dish))}</p>
+      <p class="note">${esc(pick(p.watch, dish))}</p>
+      <h4>Across the family</h4>
+      <ul class="across">${across}</ul>`;
+  }
+  panel.querySelector('.crumb').onclick = () => select(null);
+  panel.querySelectorAll('[data-dish]').forEach(b => b.onclick = () => { dish = b.dataset.dish; render(); });
+}
+
+function renderMatrix() {
+  const t = document.getElementById('matrix');
+  t.innerHTML = `<thead><tr><th></th>${ORDER.map(d => `<th class="${d === dish ? 'cur' : ''}">${esc(DISHES[d].name)}</th>`).join('')}</tr></thead>
+    <tbody>${ROWS.map((r, i) => `<tr data-row="${i}"><td>${esc(r.label)}</td>${ORDER.map(d => {
+      const cell = r.text ? esc(r.text(d)) : (r.in.includes(d) ? '<button class="yes" aria-label="yes">●</button>' : '<span class="nope">—</span>');
+      return `<td class="${d === dish ? 'cur' : ''}" data-dish="${d}">${cell}</td>`;
+    }).join('')}</tr>`).join('')}</tbody>`;
+  t.querySelectorAll('tbody tr').forEach(tr => {
+    const r = ROWS[+tr.dataset.row];
+    tr.onclick = e => {
+      const td = e.target.closest('td[data-dish]');
+      let d = td && (r.text || r.in.includes(td.dataset.dish)) ? td.dataset.dish : dish;
+      if (!r.text && !r.in.includes(d)) d = r.in[0];
+      dish = d; selected = r.part; plated = false; render();
+      document.querySelector('.plate').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+}
+
+// pointer events on layers and callouts
+function bind(node, id) {
+  node.addEventListener('pointerenter', () => setHot(id));
+  node.addEventListener('pointerleave', () => { setHot(null); tip.classList.remove('on'); });
+  node.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const p = P[id], has = present(id);
+    tip.innerHTML = `<b>${esc(pick(p.name, dish))}</b>${esc(has ? pick(p.role, dish) : (pick(p.absentNote, dish) || 'Not in this dish.'))}`;
+    tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 280)}px, ${e.clientY + 16}px)`;
+    tip.classList.add('on');
+  });
+  node.addEventListener('click', () => { tip.classList.remove('on'); select(selected === id ? null : id); });
+  node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id); } });
+}
+for (const id in layers) bind(layers[id], id);
+for (const id in callouts) bind(callouts[id].g, id);
+
+document.querySelectorAll('.node').forEach(b => b.onclick = () => {
+  dish = b.dataset.dish;
+  if (selected && !present(selected) && selected === 'wine') selected = null;
+  render();
+});
+document.getElementById('toggle').onclick = () => { plated = !plated; if (plated) selected = null; render(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && selected) select(null); });
+
+function fitView() { svg.setAttribute('viewBox', innerWidth <= 700 ? '232 50 496 750' : '0 0 1000 800'); }
+addEventListener('resize', fitView); fitView();
+render();
+// opening move: start plated, then take it apart
+setTimeout(() => { plated = false; render(); }, 700);
+</script>
+</body>
+</html>

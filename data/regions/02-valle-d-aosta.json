@@ -12,10 +12,13 @@
       },
       "category": "formaggio",
       "featured": true,
+      "icon": "forma",
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "Semi-hard cheese made from the milk of Valdostana cows, partly aged in rock caves. The base of fonduta.",
         "pl": "Półtwardy ser z mleka krów rasy valdostana, dojrzewający m.in. w grotach. Baza fonduty valdostana."
       },
       "sources": [
@@ -26,10 +29,14 @@
       "id": "fonduta-valdostana",
       "name": {
         "it": "Fonduta alla valdostana",
+        "en": "Aosta Valley fondue",
         "pl": "Fondue z Doliny Aosty"
       },
       "category": "antipasto",
+      "canon": true,
+      "icon": "polenta",
       "description": {
+        "en": "A creamy fondue of Fontina, milk, butter and egg yolks, served with toasted bread.",
         "pl": "Kremowa fondue z fontiny, mleka, masła i żółtek, podawana z grzankami."
       },
       "sources": [
@@ -40,6 +47,7 @@
       "id": "lardo-di-arnad",
       "name": {
         "it": "Lardo di Arnad",
+        "en": "Arnad lard",
         "pl": "Słonina z Arnad"
       },
       "category": "salume",
@@ -48,14 +56,157 @@
         45.646
       ],
       "place": "Arnad",
+      "icon": "mortadella",
       "tags": [
         "DOP"
       ],
+      "canon": true,
       "description": {
+        "en": "Pork back fat cured in wooden tubs with salt, herbs and spices.",
         "pl": "Słonina dojrzewająca w drewnianych pojemnikach z solą, ziołami i przyprawami."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lardo_di_Arnad"
+        "https://it.wikipedia.org/wiki/Valle_d'Aosta_Lard_d'Arnad"
+      ]
+    },
+    {
+      "id": "carbonade-valdostana",
+      "name": {
+        "it": "Carbonade valdostana",
+        "en": "Aosta Valley beef stew"
+      },
+      "category": "secondo",
+      "canon": true,
+      "icon": "polenta",
+      "description": {
+        "en": "Salt-cured beef stewed in red wine with onions and spices, traditionally served with polenta."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carbonada"
+      ]
+    },
+    {
+      "id": "seupa-valpellinentze",
+      "name": {
+        "it": "Seupa à la valpellinentze",
+        "en": "Valpelline bread and cabbage soup"
+      },
+      "category": "primo",
+      "provinces": [
+        "AO"
+      ],
+      "coords": [
+        7.33,
+        45.83
+      ],
+      "place": "Valpelline",
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A baked \"soup\" of layered rye bread, Savoy cabbage, Fontina and meat broth, finished with butter."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Seupa_à_la_vapelenentse"
+      ]
+    },
+    {
+      "id": "jambon-de-bosses",
+      "name": {
+        "it": "Vallée d'Aoste Jambon de Bosses",
+        "en": "Bosses ham"
+      },
+      "category": "salume",
+      "provinces": [
+        "AO"
+      ],
+      "coords": [
+        7.18,
+        45.82
+      ],
+      "place": "Saint-Rhémy-en-Bosses",
+      "icon": "prosciutto",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A mountain cured ham flavoured with herbs and aged at more than 1,600 m near the Great St Bernard Pass."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valle_d'Aosta_Jambon_de_Bosses"
+      ]
+    },
+    {
+      "id": "fromadzo",
+      "name": {
+        "it": "Valle d'Aosta Fromadzo"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "AO"
+      ],
+      "icon": "forma",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A semi-skimmed cow's milk cheese, sometimes flavoured with mountain herbs, made in the valley since the 15th century."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valle_d'Aosta_Fromadzo"
+      ]
+    },
+    {
+      "id": "mocetta",
+      "name": {
+        "it": "Mocetta"
+      },
+      "category": "salume",
+      "provinces": [
+        "AO"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Air-dried leg meat, once of ibex or chamois, now mostly beef, cured with salt, garlic and mountain herbs and sliced thin."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Motsetta"
+      ]
+    },
+    {
+      "id": "tegole-valdostane",
+      "name": {
+        "it": "Tegole valdostane",
+        "en": "Aosta Valley tile biscuits"
+      },
+      "category": "dolce",
+      "provinces": [
+        "AO"
+      ],
+      "canon": true,
+      "icon": "cantucci",
+      "description": {
+        "en": "Paper-thin, curved biscuits of almonds and hazelnuts, shaped like roof tiles and created in Aosta in the 1930s."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tegola_dolce"
+      ]
+    },
+    {
+      "id": "polenta-concia",
+      "name": {
+        "it": "Polenta concia",
+        "en": "Polenta with cheese and butter"
+      },
+      "category": "primo",
+      "canon": true,
+      "icon": "polenta",
+      "description": {
+        "en": "Polenta cooked slowly with generous amounts of Fontina or toma and butter until rich and stringy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Polenta_concia"
       ]
     }
   ]

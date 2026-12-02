@@ -12,7 +12,10 @@
       },
       "category": "primo",
       "featured": true,
+      "canon": true,
+      "icon": "orecchiette",
       "description": {
+        "en": "Short semolina-and-water pasta shaped with the fingers, served with ragù or vegetables.",
         "pl": "Krótki makaron z semoliny i wody formowany palcami, podawany np. z ragù lub warzywami."
       },
       "sources": [
@@ -31,11 +34,178 @@
       ],
       "place": "Agnone",
       "featured": true,
+      "canon": true,
+      "icon": "caciocavallo",
       "description": {
+        "en": "A pear-shaped stretched-curd cheese, aged hanging in pairs.",
         "pl": "Ser typu pasta filata w kształcie gruszki, dojrzewający zawieszony parami."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Caciocavallo"
+        "https://it.wikipedia.org/wiki/Caciocavallo_di_Agnone"
+      ]
+    },
+    {
+      "id": "pampanella",
+      "name": {
+        "it": "Pampanella"
+      },
+      "category": "secondo",
+      "provinces": [
+        "CB"
+      ],
+      "coords": [
+        14.97,
+        41.87
+      ],
+      "place": "San Martino in Pensilis",
+      "canon": true,
+      "description": {
+        "en": "Pork baked with plenty of hot and sweet red pepper, garlic and vinegar, traditionally cooked in a wood-fired oven."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pampanella_(gastronomia)"
+      ]
+    },
+    {
+      "id": "pezzata",
+      "name": {
+        "it": "Pezzata",
+        "en": "Shepherds' mutton stew"
+      },
+      "category": "secondo",
+      "provinces": [
+        "IS"
+      ],
+      "coords": [
+        14.27,
+        41.83
+      ],
+      "place": "Capracotta",
+      "canon": true,
+      "description": {
+        "en": "Mutton boiled for hours with potatoes, tomatoes and herbs in a copper pot, a dish of the transhumance shepherds."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Capracotta"
+      ]
+    },
+    {
+      "id": "brodetto-alla-termolese",
+      "name": {
+        "it": "Brodetto alla termolese",
+        "en": "Termoli fish stew"
+      },
+      "category": "secondo",
+      "provinces": [
+        "CB"
+      ],
+      "coords": [
+        14.99,
+        42
+      ],
+      "place": "Termoli",
+      "canon": true,
+      "icon": "zuppa",
+      "description": {
+        "en": "A fish stew cooked in an earthenware pot with tomatoes, garlic and green peppers, never stirred, only shaken."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brodetto"
+      ]
+    },
+    {
+      "id": "signora-di-conca-casale",
+      "name": {
+        "it": "Signora di Conca Casale"
+      },
+      "category": "salume",
+      "provinces": [
+        "IS"
+      ],
+      "coords": [
+        14.01,
+        41.49
+      ],
+      "place": "Conca Casale",
+      "tags": [
+        "Slow Food"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A large cured sausage of pork, seasoned with pepper, chilli and fennel, made only in one small village."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Signora_di_Conca_Casale"
+      ]
+    },
+    {
+      "id": "ventricina-di-montenero",
+      "name": {
+        "it": "Ventricina di Montenero di Bisaccia"
+      },
+      "category": "salume",
+      "provinces": [
+        "CB"
+      ],
+      "coords": [
+        14.78,
+        41.96
+      ],
+      "place": "Montenero di Bisaccia",
+      "canon": true,
+      "icon": "peperoncino",
+      "description": {
+        "en": "Pork cut by knife into cubes, seasoned with sweet and hot pepper and fennel and stuffed into a pig's bladder."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ventricina"
+      ]
+    },
+    {
+      "id": "fiadone",
+      "name": {
+        "it": "Fiadone"
+      },
+      "category": "dolce",
+      "canon": true,
+      "description": {
+        "en": "An Easter pastry filled with fresh cheese and eggs, sweet or savoury depending on the village."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fiadone"
+      ]
+    },
+    {
+      "id": "torcinelli",
+      "name": {
+        "it": "Torcinelli"
+      },
+      "category": "street",
+      "canon": true,
+      "description": {
+        "en": "Lamb offal wrapped in intestines and grilled or roasted, sold at village feasts in Molise and Puglia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torcinello"
+      ]
+    },
+    {
+      "id": "tartufo-bianco-molise",
+      "name": {
+        "it": "Tartufo bianco del Molise",
+        "en": "Molise white truffle"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "IS"
+      ],
+      "canon": true,
+      "icon": "tartufo",
+      "description": {
+        "en": "Molise is one of Italy's largest producers of white truffle (Tuber magnatum), especially in the woods of Upper Molise."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tuber_magnatum"
       ]
     }
   ]

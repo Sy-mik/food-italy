@@ -1,0 +1,164 @@
+/* Mały silnik pikselowy: wszystko rysujemy na canvasie 128×64 przez fillRect,
+   a CSS powiększa go z image-rendering: pixelated. Czas kwantujemy do 12 kl./s. */
+export const W = 128, H = 64, FPS = 12;
+export type Ctx = CanvasRenderingContext2D;
+
+export const C = {
+  k: '#1b1410', ink: '#2a1c12', w: '#fff8e6', cream: '#f3e3b8', skin: '#f0b98a',
+  red: '#cf3b22', red2: '#8f2316', gold: '#e8b64a', gold2: '#c98d2b', gold3: '#f6d77e',
+  green: '#5b9a2e', green2: '#3d6e1f', green3: '#8cc63f', blue: '#2f7ca3', blue2: '#1f5672',
+  sky: '#9fd3e6', sky2: '#c9ecf2', sea: '#2f6f86', sand: '#e8cf9f', brown: '#8f5d28', brown2: '#5e3a17',
+  grey2: '#6a6a66', grey3: '#cfcfc8', orange: '#e0782a', yellow: '#ffd23f', pink: '#b3437a',
+  brick: '#a8452a', brick2: '#7e3019', coffee: '#4a2a14', cocoa: '#6b3d1f',
+};
+
+export function R(ctx: Ctx, x: number, y: number, w: number, h: number, c: string) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+export function P(ctx: Ctx, x: number, y: number, c: string) { R(ctx, x, y, 1, 1, c); }
+export function disc(ctx: Ctx, cx: number, cy: number, r: number, c: string) {
+  ctx.fillStyle = c;
+  for (let dy = -r; dy <= r; dy++) {
+    const dx = Math.floor(Math.sqrt(r * r - dy * dy + r * 0.8));
+    ctx.fillRect(Math.round(cx - dx), Math.round(cy + dy), dx * 2 + 1, 1);
+  }
+}
+export function ellipse(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, c: string) {
+  ctx.fillStyle = c;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))));
+    ctx.fillRect(Math.round(cx - dx), Math.round(cy + dy), dx * 2 + 1, 1);
+  }
+}
+export function clipped(ctx: Ctx, x: number, y: number, w: number, h: number, fn: () => void) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore();
+}
+export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp(t, 0, 1);
+/** Postęp 0..1 w przedziale [a, b]. */
+export const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a), 0, 1);
+export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+export function rnd(seed: number) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+export function mixHex(a: string, b: string, t: number) {
+  const pa = parseInt(a.slice(1, 7), 16), pb = parseInt(b.slice(1, 7), 16);
+  const ch = (s: number) => (((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t) | 0;
+  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+export const PIXEL_FONT = '8px "Press Start 2P", ui-monospace, monospace';
+export function label(ctx: Ctx, s: string, y: number, c: string, shadow: string = C.k) {
+  ctx.font = PIXEL_FONT; ctx.textBaseline = 'top';
+  const x = Math.round((W - ctx.measureText(s).width) / 2);
+  ctx.fillStyle = shadow; ctx.fillText(s, x + 1, y + 1);
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+export function sparkle(ctx: Ctx, x: number, y: number, t: number, c: string = C.w) {
+  const f = Math.floor(t * FPS) % 4;
+  if (f === 3) return;
+  P(ctx, x, y, c);
+  if (f >= 1) { P(ctx, x - 1, y, c); P(ctx, x + 1, y, c); P(ctx, x, y - 1, c); P(ctx, x, y + 1, c); }
+  if (f === 2) { P(ctx, x - 2, y, c); P(ctx, x + 2, y, c); P(ctx, x, y - 2, c); P(ctx, x, y + 2, c); }
+}
+/** Napis na końcu sceny: stały w trakcie, miga w pętli spoczynkowej. */
+export const showLabel = (t: number, idle: boolean) => !idle || Math.floor(t * 2) % 2 === 1;
+
+/* ---------- postać 10×16, (x, y) = lewy górny róg, stopy na y+16; patrzy w prawo, chyba że face = -1 ---------- */
+export interface PersonOpts {
+  face?: 1 | -1; coat?: string; pants?: string; hair?: string; skin?: string; apron?: string; belt?: string;
+  frame?: 0 | 1; arms?: 'down' | 'forward' | 'forwardLow' | 'push' | 'up' | 'tray';
+  hat?: 'chef' | 'cap' | 'bun' | 'beret' | 'none'; hatColor?: string; mustache?: boolean;
+}
+export function person(ctx: Ctx, x: number, y: number, o: PersonOpts = {}) {
+  const f = o.face === -1 ? -1 : 1;
+  const px = (lx: number, ly: number, w: number, h: number, c: string) => R(ctx, f === 1 ? x + lx : x + 9 - lx - (w - 1), y + ly, w, h, c);
+  const coat = o.coat ?? C.w, pants = o.pants ?? C.blue2, hair = o.hair ?? C.brown2, skin = o.skin ?? C.skin;
+  const arms = o.arms ?? 'down';
+  if (arms === 'up') { px(2, 2, 1, 4, coat); px(2, 1, 1, 1, skin); }
+  if (o.frame === 1) {
+    px(3, 11, 2, 1, pants); px(2, 12, 2, 1, pants); px(1, 13, 2, 2, pants);
+    px(5, 11, 2, 1, pants); px(6, 12, 2, 1, pants); px(7, 13, 2, 2, pants);
+    px(0, 15, 3, 1, C.k); px(7, 15, 3, 1, C.k);
+  } else {
+    px(3, 11, 2, 4, pants); px(5, 11, 2, 4, pants);
+    px(3, 15, 2, 1, C.k); px(5, 15, 3, 1, C.k);
+  }
+  px(2, 5, 6, 6, coat);
+  if (o.apron) px(3, 7, 5, 4, o.apron);
+  px(2, 10, 6, 1, o.belt ?? C.red);
+  px(3, 1, 4, 4, skin); px(7, 3, 1, 1, skin);
+  px(5, 2, 1, 1, C.k);
+  if (o.mustache) px(5, 4, 3, 1, C.k);
+  px(3, 0, 4, 1, hair); px(2, 0, 1, 3, hair);
+  if (o.hat === 'chef') { px(2, -4, 6, 3, C.w); px(3, -1, 4, 1, C.w); px(2, -4, 1, 1, C.grey3); }
+  else if (o.hat === 'cap') { px(2, -1, 5, 1, C.w); px(3, -2, 3, 1, C.w); px(7, -1, 2, 1, C.w); }
+  else if (o.hat === 'bun') { px(1, -1, 3, 2, hair); }
+  else if (o.hat === 'beret') { px(2, -1, 6, 1, o.hatColor ?? C.red); px(3, -2, 4, 1, o.hatColor ?? C.red); }
+  if (arms === 'down') { px(7, 5, 1, 4, coat); px(7, 9, 1, 1, skin); }
+  else if (arms === 'forward') { px(7, 6, 3, 1, coat); px(10, 6, 1, 1, skin); }
+  else if (arms === 'forwardLow') { px(7, 7, 3, 1, coat); px(10, 7, 1, 2, skin); }
+  else if (arms === 'push') { px(7, 6, 2, 2, coat); px(9, 6, 2, 2, skin); }
+  else if (arms === 'up') { px(7, 2, 1, 4, coat); px(7, 1, 1, 1, skin); }
+  else if (arms === 'tray') { px(7, 6, 2, 1, coat); px(8, 5, 1, 1, coat); px(9, 4, 1, 1, skin); }
+}
+/** Podskok przy radości: co drugą ćwierć sekundy postać jest 2 px wyżej. */
+export const hop = (t: number, on: boolean) => (on && Math.floor(t * 4) % 2 ? -2 : 0);
+
+/* ---------- tła ---------- */
+export function bgPoValley(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, C.sky); R(ctx, 0, 0, W, 10, C.sky2);
+  const cx = ((t * 2) % (W + 40)) - 20;
+  R(ctx, cx, 8, 14, 3, C.w); R(ctx, cx + 3, 6, 8, 2, C.w);
+  R(ctx, ((cx + 70) % (W + 40)) - 20, 14, 10, 2, C.w);
+  for (let x = 0; x < W; x++) { const h1 = 36 + Math.round(Math.sin(x / 14) * 3 + Math.sin(x / 5)); R(ctx, x, h1, 1, H - h1, C.green); }
+  for (const p of [12, 18, 96, 104, 110]) { R(ctx, p, 26, 3, 10, C.green2); R(ctx, p + 1, 24, 1, 2, C.green2); }
+  R(ctx, 64, 26, 22, 12, C.cream); R(ctx, 62, 24, 26, 3, C.brick); R(ctx, 66, 22, 18, 2, C.brick);
+  R(ctx, 72, 31, 5, 7, C.brown2); R(ctx, 66, 29, 3, 3, C.blue2); R(ctx, 80, 29, 3, 3, C.blue2);
+  R(ctx, 0, 46, W, 18, C.green3); R(ctx, 0, 48, W, 10, C.sand); R(ctx, 0, 58, W, 6, C.green);
+  for (let x = 0; x < W; x += 7) P(ctx, x + 3, 52, C.gold2);
+}
+export function bgKitchen(ctx: Ctx, wall: 'tiles' | 'bricks' = 'tiles') {
+  if (wall === 'bricks') {
+    R(ctx, 0, 0, W, H, C.brick);
+    for (let y = 0; y < 44; y += 4) {
+      R(ctx, 0, y + 3, W, 1, C.brick2);
+      for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) R(ctx, x, y, 1, 3, C.brick2);
+    }
+  } else {
+    R(ctx, 0, 0, W, H, C.w);
+    for (let y = 0; y < 44; y += 6) for (let x = 0; x < W; x += 6) if (((x + y) / 6) % 2 === 0) R(ctx, x, y, 6, 6, '#bfe0ea');
+  }
+  R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, C.brown2);
+  for (let x = 4; x < W; x += 16) R(ctx, x, 50, 10, 1, C.brown);
+}
+export function bgLiguria(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#ffe2a8'); R(ctx, 0, 0, W, 12, '#ffd08a');
+  disc(ctx, 100, 12, 6, C.yellow);
+  R(ctx, 0, 30, W, 14, C.sea);
+  for (let x = 0; x < W; x += 9) R(ctx, (x + Math.floor(t * 4)) % W, 34 + (x % 3) * 3, 4, 1, '#5fa3bb');
+  for (let i = 0; i < 6; i++) R(ctx, 0, 18 + i * 3, 34 - i * 2, 3, i % 2 ? C.green2 : C.green);
+  const houses: [number, number, string][] = [[2, 22, C.orange], [8, 20, C.yellow], [14, 23, C.pink], [20, 21, C.red], [5, 27, C.gold]];
+  for (const [hx, hy, c] of houses) { R(ctx, hx, hy, 5, 5, c); R(ctx, hx + 2, hy + 3, 1, 2, C.brown2); }
+  R(ctx, 0, 44, W, 3, '#d8d4cc'); R(ctx, 0, 47, W, 17, '#b9b3a8');
+}
+export function bgRome(ctx: Ctx) {
+  R(ctx, 0, 0, W, H, '#ffc98a'); R(ctx, 0, 0, W, 10, '#ffb36b');
+  R(ctx, 70, 14, 50, 26, '#d9a66b'); R(ctx, 70, 14, 50, 2, '#b8834e');
+  for (let r = 0; r < 3; r++) for (let a = 0; a < 7; a++) R(ctx, 73 + a * 7, 18 + r * 7, 3, 4, C.brown);
+  R(ctx, 112, 10, 8, 30, '#d9a66b');
+  for (const [px, py] of [[14, 18], [40, 22]]) { R(ctx, px, py + 4, 2, 16, C.brown2); ellipse(ctx, px + 1, py + 2, 8, 3, C.green2); }
+  R(ctx, 0, 40, W, 4, '#c58b5c'); R(ctx, 0, 44, W, 20, '#f0e2c2');
+  for (let x = 0; x < W; x += 8) for (let y = 46; y < 64; y += 6) if (((x + y) / 2) % 4 < 2) R(ctx, x, y, 8, 3, '#d33d2a');
+}
+export function bgEtna(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#ffb87a'); R(ctx, 0, 0, W, 8, '#ff9a6b');
+  for (let x = 0; x < W; x++) {
+    const d = Math.abs(x - 88), top = d < 6 ? 16 : 16 + (d - 6) * 0.7;
+    if (top < 44) R(ctx, x, Math.round(top), 1, 44 - Math.round(top), d < 30 ? '#6a4a3a' : '#7d5a44');
+  }
+  R(ctx, 84, 16, 9, 2, C.w);
+  for (let i = 0; i < 4; i++) {
+    const p = (t * 0.5 + i / 4) % 1;
+    ellipse(ctx, 88 + Math.sin(p * 4 + i) * 3 + p * 8, 14 - p * 14, 2 + Math.round(p * 3), 1 + Math.round(p * 2), mixHex('#8a7a72', '#ffb87a', p * 0.6));
+  }
+  R(ctx, 12, 26, 2, 18, C.brown2); disc(ctx, 13, 22, 7, C.green2);
+  for (const [lx, ly] of [[9, 20], [15, 18], [17, 24], [10, 25]]) R(ctx, lx, ly, 2, 2, C.yellow);
+  R(ctx, 0, 44, W, 3, '#3b6ea5'); R(ctx, 0, 47, W, 17, '#2d5a8a');
+  for (let x = 0; x < W; x += 10) for (let y = 49; y < 64; y += 8) R(ctx, x + ((y / 8) % 2) * 5, y, 3, 3, C.yellow);
+}

@@ -1,0 +1,188 @@
+<title>Taste Diamond</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&display=swap">
+<style>
+/* Layout: one recipe-book column; a dish card on top, then a contact sheet of sample dishes.
+   Single theme by choice: the app's "Vintage ricettario" tokens (src/tokens.css). */
+:root {
+  --ink: #2a1c12; --ink-muted: #76604a; --paper: #f6ead2; --paper-light: #fbf4e4; --accent: #b8321f;
+  --grid: #d9c49c; --fill: #b8321f33;
+  --cat-antipasto: #5b7a1e; --cat-primo: #d99a14; --cat-secondo: #6e2a22; --cat-pizza: #cf3b22;
+  --cat-street: #e0782a; --cat-dolce: #b3437a; --cat-formaggio: #2f7ca3; --cat-salume: #9c2f55;
+  --cat-pane: #8f5d28; --cat-prodotto: #2f6b58;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Libre Franklin', system-ui, sans-serif;
+  --radius: 4px; --shadow-press: 3px 3px 0 var(--ink); --shadow-frame: 6px 6px 0 var(--ink);
+  color-scheme: light;
+}
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--font-ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h1 em { font-weight: 500; }
+h2 { font-size: 24px; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--ink-muted); }
+header { display: grid; gap: 12px; }
+.switch { display: inline-flex; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-press); background: var(--paper-light); width: fit-content; }
+.switch button { font: 600 14px var(--font-ui); color: var(--ink); background: none; border: 0; padding: 8px 14px; cursor: pointer; }
+.switch button + button { border-left: 2px solid var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); }
+.switch button:focus-visible, .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 760px) { .top { grid-template-columns: 1fr; } }
+.card { background: var(--paper-light); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-frame); padding: 22px; display: grid; gap: 14px; min-width: 0; }
+.card .cat { font: 600 12px var(--font-ui); color: #fff; padding: 2px 8px; border-radius: var(--radius); width: fit-content; }
+.card h2 { font-size: 32px; }
+.card .sub { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink-muted); }
+.taste { border-top: 1.5px solid var(--ink); padding-top: 14px; display: grid; gap: 8px; }
+.taste h3 { font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.taste h3 small { font: 400 12px var(--font-ui); color: var(--ink-muted); }
+.big svg { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+.meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.meter { display: grid; gap: 2px; font-size: 13px; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.dots i.on { background: var(--accent); }
+.dots.heat i.on { background: var(--cat-pizza); }
+.note { font-size: 13px; color: var(--ink-muted); }
+.side { display: grid; gap: 18px; min-width: 0; }
+.axes { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.axes li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; font-size: 14px; }
+.axes b { font-family: var(--font-display); font-size: 16px; }
+.list { background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: var(--radius); }
+.list div { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+.list div + div { border-top: 1px solid var(--grid); }
+.list strong { font-family: var(--font-display); font-size: 16px; }
+.list small { color: var(--ink-muted); display: block; }
+.list svg { width: 34px; height: 34px; flex: none; }
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.mini { background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 12px; display: grid; gap: 6px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.mini:hover { box-shadow: var(--shadow-press); }
+.mini[aria-current="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mini strong { font-family: var(--font-display); font-size: 16px; line-height: 1.2; }
+.mini small { color: var(--ink-muted); font-size: 12px; }
+.mini svg { width: 100%; max-width: 200px; margin: 0 auto; display: block; }
+.chip { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+svg text { font-family: var(--font-ui); fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .big polygon.val { transition: all .25s; } }
+</style>
+
+<main>
+  <header>
+    <h1>Taste Diamond <em>prototype</em></h1>
+    <p>A small taste profile for every dish and product on the map, shown in the dish card. Two shapes to compare, built on the same seven numbers (0 to 5). Click any dish below to load it into the card.</p>
+    <div class="switch" role="group" aria-label="Diagram shape">
+      <button id="opt-a" aria-pressed="true">A · Diamond + 3 meters</button>
+      <button id="opt-b" aria-pressed="false">B · Hexagon + heat</button>
+    </div>
+  </header>
+
+  <section class="top">
+    <article class="card" id="card"></article>
+    <div class="side">
+      <h2>The seven numbers</h2>
+      <ul class="axes">
+        <li><b>Sweet</b><span>Sugar, honey, ripe fruit, caramelised onion.</span></li>
+        <li><b>Salty</b><span>Salt, cured meat, aged cheese, anchovy, capers.</span></li>
+        <li><b>Sour</b><span>Vinegar, citrus, tomato acidity, fermentation.</span></li>
+        <li><b>Bitter</b><span>Chicory, radicchio, turnip tops, coffee, cocoa, citrus peel.</span></li>
+        <li><b>Umami</b><span>Savoury depth: aged cheese, cured pork, tomato, anchovy, mushroom.</span></li>
+        <li><b>Richness</b><span>Fat and body: butter, lard, egg yolk, cream, olive oil, frying.</span></li>
+        <li><b>Heat</b><span>Chilli and black pepper. Zero for most of Italy, high in Calabria and Abruzzo.</span></li>
+      </ul>
+      <h2>In a region list</h2>
+      <p class="muted">A 34 px version could sit next to each dish row, so you can scan a region for something sweet, bitter or fiery.</p>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2>Sample dishes and products</h2>
+    <p class="muted">Fifteen entries chosen to stretch the scale: a sweet, a bitter, a sour, a fiery one, cheeses, a cured meat and a condiment.</p>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <p class="note">Values are estimates written by Claude from each dish's standard recipe (ingredients and their proportions). They are not lab measurements or survey results; no public dataset scores Italian dishes this way. Before shipping, they would be reviewed by a person, and the card labels them "Estimated".</p>
+</main>
+
+<script>
+const CAT = { primo:'Pasta & rice', formaggio:'Cheese', prodotto:'Product', dolce:'Dessert', salume:'Cured meat', pizza:'Pizza & focaccia', antipasto:'Starter', secondo:'Main course', street:'Street food', pane:'Bread' };
+// [id, Italian name, English, category, region, sweet, salty, sour, bitter, umami, rich, heat]
+const D = [
+ ['carbonara','Spaghetti alla carbonara','Pasta with guanciale, egg and pecorino','primo','Lazio',0,4,0,0,4,5,1],
+ ['cacio-e-pepe','Cacio e pepe','Cheese and pepper pasta','primo','Lazio',0,5,0,0,4,4,2],
+ ['pesto-genovese','Pesto genovese','Basil and pine-nut sauce','primo','Liguria',0,3,0,1,3,4,0],
+ ['orecchiette-cime-di-rapa','Orecchiette alle cime di rapa','Orecchiette with turnip tops','primo','Puglia',0,3,0,3,2,2,1],
+ ['parmigiano-reggiano','Parmigiano Reggiano','Aged hard cheese','formaggio','Emilia-Romagna',1,4,1,0,5,3,0],
+ ['gorgonzola','Gorgonzola','Blue cheese','formaggio','Lombardia',1,4,1,1,4,5,0],
+ ['nduja',"’Nduja",'Spreadable spicy salami','salume','Calabria',0,4,1,0,3,5,5],
+ ['aceto-balsamico-tradizionale','Aceto Balsamico Tradizionale','Traditional balsamic vinegar','prodotto','Emilia-Romagna',4,0,4,1,1,0,0],
+ ['bergamotto','Bergamotto','Bergamot','prodotto','Calabria',1,0,5,3,0,0,0],
+ ['radicchio-di-treviso','Radicchio di Treviso','Late red chicory','prodotto','Veneto',1,0,0,4,0,0,0],
+ ['pizza-napoletana','Pizza napoletana','Neapolitan pizza (margherita)','pizza','Campania',1,3,2,0,3,3,0],
+ ['sarde-in-saor','Sarde in saor','Sweet-and-sour sardines','antipasto','Veneto',2,3,4,0,3,2,0],
+ ['caponata','Caponata','Sweet-and-sour aubergine','antipasto','Sicilia',3,2,4,1,2,2,0],
+ ['tiramisu','Tiramisù','Coffee and mascarpone dessert','dolce','Veneto',4,0,0,2,0,4,0],
+ ['cannolo','Cannolo siciliano','Fried shell with ricotta','dolce','Sicilia',5,0,0,0,0,3,0],
+];
+const dish = r => ({ id:r[0], it:r[1], en:r[2], cat:r[3], region:r[4], t:{sweet:r[5],salty:r[6],sour:r[7],bitter:r[8],umami:r[9],rich:r[10],heat:r[11]} });
+const dishes = D.map(dish);
+const SHAPES = {
+  a: ['salty','rich','sweet','sour'],                   // top, right, bottom, left
+  b: ['sweet','sour','bitter','salty','umami','rich'],  // clockwise from top
+};
+const LABEL = { sweet:'Sweet', salty:'Salty', sour:'Sour', bitter:'Bitter', umami:'Umami', rich:'Richness', heat:'Heat' };
+let shape = 'a', current = dishes[0];
+
+function radar(d, { size=320, labels=true, color='var(--accent)' } = {}) {
+  const axes = SHAPES[shape], n = axes.length, pad = labels ? 62 : 4;
+  const c = size/2, R = c - pad;
+  const pt = (i, v) => { const a = -Math.PI/2 + i*2*Math.PI/n; return [c + Math.cos(a)*R*v/5, c + Math.sin(a)*R*v/5]; };
+  const poly = vals => vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const ex = labels ? size*0.18 : 0;
+  let s = `<svg viewBox="${-ex} 0 ${size+2*ex} ${size}" role="img" aria-label="${LABEL_TEXT(d)}">`;
+  for (let k=5; k>=1; k--) s += `<polygon points="${poly(axes.map(()=>k))}" fill="${k===5?'var(--paper)':'none'}" stroke="var(--grid)" stroke-width="${k===5?1.6:1}"/>`;
+  axes.forEach((_,i)=>{ const [x,y]=pt(i,5); s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`; });
+  s += `<polygon class="val" points="${poly(axes.map(a=>Math.max(d.t[a],0.25)))}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-width="${labels?2.5:3}" stroke-linejoin="round"/>`;
+  if (labels) {
+    axes.forEach((a,i)=>{ const v=d.t[a]; const [x,y]=pt(i,v||0.25); s += `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/>`; });
+    axes.forEach((a,i)=>{ const [x,y]=pt(i,6.1); const anchor = Math.abs(x-c)<2?'middle':(x>c?'start':'end');
+      s += `<text x="${x}" y="${y+5}" text-anchor="${anchor}" font-size="14" font-weight="600">${LABEL[a]}<tspan fill="var(--ink-muted)" font-weight="400"> ${d.t[a]}</tspan></text>`; });
+  }
+  return s + '</svg>';
+}
+function LABEL_TEXT(d){ return 'Taste: ' + Object.entries(d.t).map(([k,v])=>`${LABEL[k]} ${v} of 5`).join(', '); }
+const dots = (v, cls='') => `<span class="dots ${cls}">${[1,2,3,4,5].map(k=>`<i class="${k<=v?'on':''}"></i>`).join('')}</span>`;
+const meter = (d,k,cls) => `<div class="meter"><span>${LABEL[k]} · ${d.t[k]}</span>${dots(d.t[k],cls)}</div>`;
+
+function renderCard() {
+  const d = current;
+  const meters = shape==='a' ? ['umami','bitter','heat'] : ['heat'];
+  document.getElementById('card').innerHTML = `
+    <span class="cat" style="background:var(--cat-${d.cat})">${CAT[d.cat]}</span>
+    <div><h2>${d.it}</h2><div class="sub">${d.en}</div></div>
+    <p class="muted">${d.region}</p>
+    <div class="taste">
+      <h3>Taste profile <small>Estimated · 0 to 5</small></h3>
+      <div class="big">${radar(d)}</div>
+      <div class="meters" style="${meters.length===1?'grid-template-columns:minmax(0,1fr)':''}">${meters.map(k=>meter(d,k,k==='heat'?'heat':'')).join('')}</div>
+    </div>`;
+}
+function renderList() {
+  const lazio = dishes.filter(d=>['carbonara','cacio-e-pepe','nduja','tiramisu','radicchio-di-treviso'].includes(d.id));
+  document.getElementById('list').innerHTML = lazio.map(d=>`<div>${radar(d,{size:64,labels:false,color:`var(--cat-${d.cat})`})}<span><strong>${d.it}</strong><small>${CAT[d.cat]} · ${d.region}</small></span></div>`).join('');
+}
+function renderSheet() {
+  document.getElementById('sheet').innerHTML = dishes.map(d=>`<button class="mini" data-id="${d.id}" aria-current="${d===current}">
+    <span><span class="chip" style="background:var(--cat-${d.cat})"></span><small>${CAT[d.cat]} · ${d.region}</small></span>
+    <strong>${d.it}</strong>${radar(d,{size:220,labels:true})}
+    ${d.t.heat?`<small>Heat ${d.t.heat}/5</small>`:''}</button>`).join('');
+  document.querySelectorAll('.mini').forEach(b=>b.onclick=()=>{ current = dishes.find(d=>d.id===b.dataset.id); render(); document.getElementById('card').scrollIntoView({behavior:'smooth',block:'start'}); });
+}
+function render(){ renderCard(); renderList(); renderSheet(); }
+['a','b'].forEach(k=>document.getElementById('opt-'+k).onclick=()=>{ shape=k;
+  document.getElementById('opt-a').setAttribute('aria-pressed', k==='a'); document.getElementById('opt-b').setAttribute('aria-pressed', k==='b'); render(); });
+render();
+</script>

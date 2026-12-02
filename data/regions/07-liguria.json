@@ -7,8 +7,10 @@
   "dishes": [
     {
       "id": "pesto-genovese",
+      "scene": "pound",
       "name": {
         "it": "Pesto alla genovese",
+        "en": "Genoese pesto",
         "pl": "Pesto genueńskie"
       },
       "category": "primo",
@@ -17,7 +19,18 @@
       ],
       "featured": true,
       "icon": "pesto",
+      "canon": true,
+      "taste": {
+        "sweet": 0,
+        "salty": 3,
+        "sour": 0,
+        "bitter": 1,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
+        "en": "A sauce of basil, pine nuts, garlic, olive oil and cheese, traditionally pounded in a mortar and served with trofie or trenette.",
         "pl": "Sos z bazylii, orzeszków pinii, czosnku, oliwy i sera, tradycyjnie ucierany w moździerzu; podawany m.in. z trofie."
       },
       "sources": [
@@ -28,6 +41,7 @@
       "id": "focaccia-di-recco",
       "name": {
         "it": "Focaccia di Recco col formaggio",
+        "en": "Recco cheese focaccia",
         "pl": "Focaccia z Recco"
       },
       "category": "pizza",
@@ -40,11 +54,13 @@
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Two paper-thin sheets of dough filled with fresh stracchino cheese and baked in a very hot oven.",
         "pl": "Bardzo cienkie ciasto przełożone świeżym serem stracchino, pieczone w wysokiej temperaturze."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Focaccia_di_Recco"
+        "https://it.wikipedia.org/wiki/Focaccia_con_il_formaggio"
       ]
     },
     {
@@ -55,11 +71,143 @@
       "category": "street",
       "featured": true,
       "icon": "pizza",
+      "canon": true,
       "description": {
+        "en": "A thin chickpea-flour pancake made with water and olive oil, baked in a copper pan in a wood-fired oven.",
         "pl": "Cienki placek z mąki z ciecierzycy, wody i oliwy, pieczony w miedzianej blasze w piecu opalanym drewnem."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Farinata"
+      ]
+    },
+    {
+      "id": "focaccia-genovese",
+      "name": {
+        "it": "Focaccia genovese",
+        "en": "Genoese focaccia"
+      },
+      "category": "pane",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "icon": "focaccia",
+      "description": {
+        "en": "A soft, dimpled flatbread glistening with olive oil and brine, eaten in Genoa at any time, even dipped in cappuccino for breakfast."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Focaccia_genovese"
+      ]
+    },
+    {
+      "id": "pansoti",
+      "name": {
+        "it": "Pansoti con salsa di noci",
+        "en": "Pansoti with walnut sauce"
+      },
+      "category": "primo",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "en": "Triangular filled pasta stuffed with wild herbs (preboggion) and ricotta, served with a creamy walnut sauce."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pansoti"
+      ]
+    },
+    {
+      "id": "cima-alla-genovese",
+      "name": {
+        "it": "Cima alla genovese",
+        "en": "Genoese stuffed veal breast"
+      },
+      "category": "secondo",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "icon": "porchetta",
+      "description": {
+        "en": "A pocket of veal breast stuffed with offal, eggs, peas, cheese and herbs, poached and served cold in slices."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cima_alla_genovese"
+      ]
+    },
+    {
+      "id": "torta-pasqualina",
+      "name": {
+        "it": "Torta pasqualina",
+        "en": "Easter greens pie"
+      },
+      "category": "antipasto",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "icon": "focaccia",
+      "description": {
+        "en": "A savoury Easter pie of many thin pastry layers filled with chard, curd cheese and whole eggs."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torta_pasqualina"
+      ]
+    },
+    {
+      "id": "cappon-magro",
+      "name": {
+        "it": "Cappon magro"
+      },
+      "category": "antipasto",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "description": {
+        "en": "An elaborate layered salad of fish, shellfish and vegetables on ship's biscuit, dressed with green sauce and built into a dome."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cappon_magro"
+      ]
+    },
+    {
+      "id": "sardenaira",
+      "name": {
+        "it": "Sardenaira"
+      },
+      "category": "pizza",
+      "provinces": [
+        "IM"
+      ],
+      "place": "Sanremo",
+      "canon": true,
+      "icon": "focaccia",
+      "description": {
+        "en": "A thick focaccia from the Riviera di Ponente, topped with tomato, anchovies or sardines, olives, garlic and oregano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pissalandrea"
+      ]
+    },
+    {
+      "id": "pandolce-genovese",
+      "name": {
+        "it": "Pandolce genovese"
+      },
+      "category": "dolce",
+      "provinces": [
+        "GE"
+      ],
+      "canon": true,
+      "icon": "panettone",
+      "description": {
+        "en": "A Genoese Christmas cake with raisins, pine nuts, candied fruit and fennel seeds, either tall and leavened or low and crumbly."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pandolce"
       ]
     }
   ]

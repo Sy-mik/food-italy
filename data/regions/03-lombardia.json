@@ -9,6 +9,7 @@
       "id": "risotto-alla-milanese",
       "name": {
         "it": "Risotto alla milanese",
+        "en": "Milanese risotto",
         "pl": "Risotto po mediolańsku"
       },
       "category": "primo",
@@ -16,7 +17,10 @@
         "MI"
       ],
       "featured": true,
+      "canon": true,
+      "icon": "risotto",
       "description": {
+        "en": "Creamy saffron risotto finished with butter and Parmigiano, often served with ossobuco.",
         "pl": "Kremowe risotto z szafranem, masłem i parmezanem, często podawane z ossobuco."
       },
       "sources": [
@@ -27,13 +31,17 @@
       "id": "cotoletta-alla-milanese",
       "name": {
         "it": "Cotoletta alla milanese",
+        "en": "Milanese veal cutlet",
         "pl": "Kotlet po mediolańsku"
       },
       "category": "secondo",
       "provinces": [
         "MI"
       ],
+      "canon": true,
+      "icon": "bistecca",
       "description": {
+        "en": "A bone-in veal cutlet, breaded and fried in clarified butter.",
         "pl": "Panierowany kotlet cielęcy z kością, smażony na klarowanym maśle."
       },
       "sources": [
@@ -50,14 +58,17 @@
         "SO"
       ],
       "featured": true,
+      "icon": "lasagne",
       "tags": [
         "IGP"
       ],
+      "canon": true,
       "description": {
+        "en": "Short buckwheat pasta cooked with cabbage and potatoes, then layered with butter, sage and cheese.",
         "pl": "Krótki makaron z mąki gryczanej, gotowany z kapustą i ziemniakami, zapiekany z masłem, szałwią i serem."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pizzoccheri"
+        "https://it.wikipedia.org/wiki/Pizzoccheri_della_Valtellina"
       ]
     },
     {
@@ -69,11 +80,144 @@
       "provinces": [
         "MI"
       ],
+      "canon": true,
+      "icon": "panettone",
       "description": {
+        "en": "A tall leavened cake with raisins and candied peel, the symbol of a Milanese Christmas.",
         "pl": "Wysoka, drożdżowa babka z rodzynkami i kandyzowaną skórką — symbol mediolańskiego Bożego Narodzenia."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Panettone"
+      ]
+    },
+    {
+      "id": "ossobuco",
+      "name": {
+        "it": "Ossobuco alla milanese",
+        "en": "Milanese braised veal shank"
+      },
+      "category": "secondo",
+      "provinces": [
+        "MI"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Cross-cut veal shanks braised in white wine and broth, topped with gremolata and served with saffron risotto. The marrow is the prize."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ossobuco"
+      ]
+    },
+    {
+      "id": "casoncelli",
+      "name": {
+        "it": "Casoncelli"
+      },
+      "category": "primo",
+      "provinces": [
+        "BG",
+        "BS"
+      ],
+      "canon": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "en": "Folded filled pasta from Bergamo and Brescia, with a filling of meat, breadcrumbs and cheese, dressed with browned butter, sage and pancetta."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Casoncelli"
+      ]
+    },
+    {
+      "id": "tortelli-di-zucca",
+      "name": {
+        "it": "Tortelli di zucca",
+        "en": "Pumpkin tortelli"
+      },
+      "category": "primo",
+      "provinces": [
+        "MN"
+      ],
+      "canon": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "en": "Mantua's sweet-savoury tortelli filled with pumpkin, amaretti and mostarda, served with butter and Grana."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tortelli_di_zucca"
+      ]
+    },
+    {
+      "id": "gorgonzola",
+      "name": {
+        "it": "Gorgonzola"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "MI"
+      ],
+      "coords": [
+        9.405,
+        45.53
+      ],
+      "place": "Gorgonzola",
+      "tags": [
+        "DOP"
+      ],
+      "canon": true,
+      "taste": {
+        "sweet": 1,
+        "salty": 4,
+        "sour": 1,
+        "bitter": 1,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
+      "description": {
+        "en": "A soft blue-veined cow's milk cheese, either sweet (dolce) or sharp (piccante), made in Lombardy and Piedmont."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gorgonzola",
+        "https://www.gorgonzola.com"
+      ]
+    },
+    {
+      "id": "bresaola-valtellina",
+      "name": {
+        "it": "Bresaola della Valtellina"
+      },
+      "category": "salume",
+      "provinces": [
+        "SO"
+      ],
+      "icon": "prosciutto",
+      "tags": [
+        "IGP"
+      ],
+      "canon": true,
+      "description": {
+        "en": "Lean beef, salted, spiced and air-dried in the Alpine valley of Valtellina, eaten thinly sliced."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bresaola",
+        "https://www.bresaolavaltellina.it"
+      ]
+    },
+    {
+      "id": "cassoeula",
+      "name": {
+        "it": "Cassoeula"
+      },
+      "category": "secondo",
+      "provinces": [
+        "MI"
+      ],
+      "canon": true,
+      "description": {
+        "en": "A hearty winter stew of pork ribs, rind, trotters and sausages cooked with Savoy cabbage, served with polenta."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cassœula"
       ]
     }
   ]

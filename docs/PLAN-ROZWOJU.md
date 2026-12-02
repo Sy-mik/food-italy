@@ -173,6 +173,8 @@ To dobry pomysł i mocny wyróżnik: mapa mówi, *skąd* coś jest, a animacja *
 
 **Stan (2 grudnia 2026):** zamiast samych płaskich animacji wybraliśmy klikalną makietę 3D (three.js) z panelem kroków, a animacje SVG zostały jako ilustracje kroków w panelu. Prototyp: [Parmigiano dairy 3D](https://claude.ai/artifact/BPfbNq8ibz9X2jKbUYc6cV), plik `prototypes/parmigiano-dairy-3d.html`. Makieta jest już w aplikacji: przycisk „How it's made” w karcie Parmigiano Reggiano, kod w `src/explainers/`, pole danych `explainer` (opis w README).
 
+Drugi typ objaśnienia, „What's in it” (z czego składa się danie), ma pierwszą planszę: diagram anatomiczny past rzymskich (cacio e pepe, gricia, carbonara, amatriciana) jako rozłożony przekrój warstw w SVG. Prototyp: `prototypes/roman-pasta-anatomy.html`, kod w `src/explainers/roman-pasta/`, przycisk w kartach carbonary, cacio e pepe i amatriciany. Teksty przycisków obu typów są w `src/explainers/ids.ts`.
+
 ## 8. Design strony, ikony i ilustracje (faza 1b)
 
 Wcześniejsze wersje planu mówiły tylko o ikonach i ilustracjach. Samego interfejsu nie omawiały. Przegląd zrzutów ekranu (desktop 1440 px i telefon 390 px, 2 grudnia 2026) wykazał takie problemy:
@@ -193,3 +195,57 @@ Kolejność prac:
 3. **Redesign strony:** nagłówek i filtry, panel i karta dania, kontrolki, wygląd mapy (kadrowanie, ląd, morze, etykiety, gęsta północ), wersja mobilna (np. panel jako wysuwany arkusz). Przy okazji interfejs przechodzi na angielski.
 4. **Znaczniki:** poprawa 15 obecnych i około 20 nowych dla dań ikonicznych.
 5. **Pilotaż ilustracji:** te same 3–5 dań w stylu płaskim i półrealistycznym obok siebie, potem wybór stylu.
+
+## 9. Profil smaku „Taste Diamond” (próba)
+
+Pomysł z 2 grudnia 2026: każde danie i produkt dostaje mały diagram profilu smaku w karcie dania, a jego miniatura może stać obok dania na liście regionu.
+
+**Prototyp:** [Taste Diamond](https://claude.ai/artifact/Uk6qxYAvphyTN2avoDsJhN), plik `prototypes/taste-diamond.html`. 15 przykładowych dań i dwa warianty wyglądu na tych samych danych:
+
+- **A, romb:** rogi Salty (góra), Richness (prawo), Sweet (dół), Sour (lewo), pod spodem trzy kropkowe skale: Umami, Bitter, Heat. Dania wytrawne „wskazują” w górę i w prawo, desery w dół, octy i cytrusy w lewo.
+- **B, sześciokąt:** Sweet, Sour, Bitter, Salty, Umami, Richness, a Heat osobno.
+
+Romb z czterema smakami podstawowymi (słodki, słony, kwaśny, gorzki) sprawdziłem jako pierwszy i odpadł: carbonara, cacio e pepe czy pesto wychodziły jako cienka kreska, bo kuchnię włoską najbardziej odróżniają tłustość i umami.
+
+**Dane:** jedno pole w schemacie dania, wszystkie wartości 0–5:
+
+```json
+"taste": { "sweet": 0, "salty": 4, "sour": 0, "bitter": 0, "umami": 4, "rich": 5, "heat": 1 }
+```
+
+**Skąd wartości:** to szacunki z typowego przepisu (składniki i proporcje), nie pomiary ani ankiety. Nie ma publicznego zbioru danych, który tak ocenia włoskie dania. W karcie dania podpis „Estimated”. Ograniczenie: produkty, których charakter to głównie aromat (trufle, szafran, bergamotka), diagram oddaje słabo.
+
+**Decyzja (2 grudnia 2026):** wariant B, sześciokąt.
+
+**Stan (2 grudnia 2026):** sześciokąt jest w aplikacji jako przykład. Pole `taste` w `src/schema.ts` (opcjonalne, liczby całkowite 0–5), rysowanie w `src/taste.ts`, sekcja „Taste profile” w karcie dania pod opisem. Wartości ma 15 dań z prototypu: carbonara, cacio e pepe, pesto genovese, orecchiette alle cime di rapa, Parmigiano Reggiano, Gorgonzola, ’nduja, Aceto Balsamico Tradizionale, bergamotka, radicchio di Treviso, pizza napoletana, sarde in saor, caponata, tiramisù, cannolo. `npm run check` pokazuje, ile dań kanonu ma profil, i ostrzega o brakach.
+
+**Plan rozszerzenia na resztę dań (185 z Kanonu 200):**
+
+1. **Kotwice skali.** Te 15 dań to wzorce: np. słodki 5 = cannolo, gorzki 4 = radicchio, kwaśny 5 = bergamotka, tłustość 5 = carbonara, ostrość 5 = ’nduja. Każde nowe danie oceniamy względem nich, żeby skala była spójna w całej bazie.
+2. **Cztery paczki po makroregionach:** północ (8 regionów), centrum (4), południe (6), wyspy (2). Do każdego dania krótkie uzasadnienie z przepisu (które składniki dają dany smak), żeby przegląd był szybki.
+3. **Przegląd paczki:** strona z wszystkimi sześciokątami obok siebie, jak arkusz w prototypie, i z uzasadnieniami. Szymon zaznacza, co poprawić, a dopiero potem wartości trafiają do `data/regions`.
+4. **Domknięcie:** gdy cały kanon ma `taste`, ostrzeżenie w `npm run check` zamieniamy na błąd dla dań kanonu.
+5. **Później (opcjonalnie):** miniatura sześciokąta na liście dań regionu, filtr „coś słodkiego / gorzkiego / ostrego”, a w grze odznaka za spróbowanie dań z każdego „rogu” sześciokąta.
+
+Ograniczenie: produkty, których charakter to głównie aromat (trufle, szafran), diagram oddaje słabo. Dla nich można później dodać krótką notkę o aromacie.
+
+## 10. Sceny 8-bit w karcie dania (kierunek przyjęty)
+
+Pomysł z 2 grudnia 2026: po otwarciu karty dania nad nazwą gra krótka scena w stylu 8-bit, żeby mapa była bardziej „playful”. Szymon: „Chciałbym w tym kierunku też to rozwijać”.
+
+**Prototyp:** [Dish cards 8-bit](https://claude.ai/artifact/ASFms28BDRjUjZjN7NbJQB), plik `prototypes/pixel-dish-cards.html`.
+
+**Zasada:** jedno danie, jedna czynność z tego, jak powstaje. Scena 128×64 px na canvasie (bez obrazków), 12 klatek/s, gra raz przez ok. 3 s przy otwarciu karty, potem spokojna pętla. Kliknięcie odtwarza ją ponownie. Dźwięk domyślnie wyłączony, przy „ogranicz ruch” od razu ostatnia klatka.
+
+**Sceny w prototypie:** ROLL (Parmigiano Reggiano), TOSS (pizza napoletana), POUND (pesto alla genovese), TWIRL (cacio e pepe), FRY (arancini), STACK (tiramisù) i scena zapasowa REVEAL (kelner podnosi kopułę, pod nią ikona kategorii), która działa dla każdego dania bez własnej sceny.
+
+**Jak skalować na Kanon 200:**
+
+1. **Wspólne części:** postać (czapki, fartuchy, pozy), tła regionalne (dolina Padu, wybrzeże Ligurii, Rzym, Etna, kuchnia, piec), rekwizyty. Nowa scena to głównie oś czasu na 30–60 linii.
+2. **Ok. 10 czynności pokrywa większość kanonu:** roll (sery w kręgach), toss/stretch (pizza, focaccia, piadina), pound/stir (pesto, polenta, risotto), fry (arancini, supplì, frittelle), stack/fill (tiramisù, lasagne, cannoli), slice/hang (prosciutto, culatello, salami), twirl/roll pasta (pasta ręczna), bake (chleby, ciasta), pour (wina, oliwa, ocet), pick (owoce, warzywa).
+3. **Dane:** opcjonalne pole dania, np. `"scene": "roll"`, z parametrami (kolory, rekwizyt, tło). Bez pola danie dostaje scenę REVEAL w kolorze kategorii.
+4. **Kolejność:** najpierw silnik + REVEAL + 6 scen z prototypu w aplikacji, potem kolejne czynności paczkami po makroregionach, z arkuszem do przeglądu jak w prototypie.
+
+**Stan (2 grudnia 2026):** wpięte w aplikację (decyzja Szymona: „Wpiąć w aplikację”). Kod w `src/pixel/` (`engine.ts`: rysowanie, postać, tła; `scenes.ts`: sceny; `index.ts`: wstawienie w kartę), pole `scene` w `src/schema.ts` (enum w `src/pixel/ids.ts`: roll, toss, pound, twirl, fry, stack). Scena stoi nad nagłówkiem karty w `src/panel.ts`. Własną scenę ma 6 dań: parmigiano-reggiano (roll), pizza-napoletana (toss), pesto-genovese (pound), cacio-e-pepe (twirl), arancine (fry), tiramisu (stack). Pozostałe dostają scenę REVEAL z własną ikoną dania pod kopułą. Dźwięku z prototypu w aplikacji nie ma.
+
+**Następny krok:** parametry sceny (tło i kolory zależne od regionu, np. „roll” dla Pecorino na Sardynii) i kolejne czynności: slice/hang, bake, stir, pour, pick.
