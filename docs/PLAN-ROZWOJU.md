@@ -194,7 +194,7 @@ Kolejność prac:
 2. **Arkusz kontaktowy i walidacja:** strona ze wszystkimi znacznikami obok siebie, w rozmiarze 28 px i dużym. `npm run check` sprawdza viewBox, kolory z palety i wagę pliku.
 3. **Redesign strony** (zrobione 2 grudnia: styl Vintage w całej aplikacji, interfejs po angielsku, 3 duże ikony na region i więcej po przybliżeniu, scena 8-bit w palecie Vintage): nagłówek i filtry, panel i karta dania, kontrolki, wygląd mapy (kadrowanie, ląd, morze, etykiety, gęsta północ), wersja mobilna (np. panel jako wysuwany arkusz). Przy okazji interfejs przechodzi na angielski.
 4. **Znaczniki:** poprawa 15 obecnych i około 20 nowych dla dań ikonicznych.
-5. **Pilotaż ilustracji:** te same 3–5 dań w stylu płaskim i półrealistycznym obok siebie, potem wybór stylu.
+5. **Pilotaż ilustracji** (obrazy gotowe 2 grudnia, czeka na wybór stylu): te same 5 dań (carbonara, pizza napoletana, tiramisù, arancine, Parmigiano Reggiano) w dwóch stylach. A to płaski druk w stylu plakatu z lat 50., a B to półrealistyczny gwasz jak w starej książce kucharskiej. Wspólne założenia: kremowy talerz z terakotowym rantem, widok 3/4 z góry, światło z lewej góry, tło w kolorze papieru. Obrazy wygenerowała Figma AI (gpt-image-2.5-flare), a do projektu trafiły jako WebP 768 px po 52–83 kB. Porównanie: `prototypes/illustration-pilot.html` (obok siebie, w karcie dania, w małym rozmiarze, cała seria), obrazy w `prototypes/illustrations/`. Prompty są w pliku Figmy „Flavours of Italy · Illustration pilot”.
 
 ## 9. Profil smaku „Taste Diamond” (próba)
 
