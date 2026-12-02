@@ -192,7 +192,7 @@ Kolejność prac:
 
 1. **Karta stylu i tokeny** (zrobione 2 grudnia: `docs/STYL.md`, `src/tokens.css`): paleta (około 12 kolorów, w tym rozróżnialne kolory kategorii), typografia, odstępy, promienie, cienie, grubość konturu ikon. Wszystko jako zmienne CSS i krótki dokument `docs/STYL.md`.
 2. **Arkusz kontaktowy i walidacja:** strona ze wszystkimi znacznikami obok siebie, w rozmiarze 28 px i dużym. `npm run check` sprawdza viewBox, kolory z palety i wagę pliku.
-3. **Redesign strony:** nagłówek i filtry, panel i karta dania, kontrolki, wygląd mapy (kadrowanie, ląd, morze, etykiety, gęsta północ), wersja mobilna (np. panel jako wysuwany arkusz). Przy okazji interfejs przechodzi na angielski.
+3. **Redesign strony** (zrobione 2 grudnia: styl Vintage w całej aplikacji, interfejs po angielsku, 3 duże ikony na region i więcej po przybliżeniu, scena 8-bit w palecie Vintage): nagłówek i filtry, panel i karta dania, kontrolki, wygląd mapy (kadrowanie, ląd, morze, etykiety, gęsta północ), wersja mobilna (np. panel jako wysuwany arkusz). Przy okazji interfejs przechodzi na angielski.
 4. **Znaczniki:** poprawa 15 obecnych i około 20 nowych dla dań ikonicznych.
 5. **Pilotaż ilustracji:** te same 3–5 dań w stylu płaskim i półrealistycznym obok siebie, potem wybór stylu.
 

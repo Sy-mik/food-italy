@@ -1,15 +1,15 @@
-/** Kategorie dań — każda ma własną ikonę SVG i kolor (src/icons.ts). */
+/** Kategorie dań i ich nazwy w interfejsie (po angielsku). Kolor: src/tokens.css (--cat-*), ikona: src/icons/<kategoria>.svg. */
 export const CATEGORIES = {
-  antipasto: 'Przystawka',
-  primo: 'Primo (makaron, risotto, zupa)',
-  secondo: 'Secondo (danie główne)',
-  pizza: 'Pizza i wypieki',
+  antipasto: 'Starters',
+  primo: 'First courses (pasta, risotto, soup)',
+  secondo: 'Mains',
+  pizza: 'Pizza & bakes',
   street: 'Street food',
-  dolce: 'Deser',
-  formaggio: 'Ser',
-  salume: 'Wędlina',
-  pane: 'Pieczywo',
-  prodotto: 'Produkt regionalny',
+  dolce: 'Desserts',
+  formaggio: 'Cheese',
+  salume: 'Cured meats',
+  pane: 'Bread',
+  prodotto: 'Regional produce',
 } as const;
 export type Category = keyof typeof CATEGORIES;
 

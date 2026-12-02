@@ -57,7 +57,7 @@
   --shadow-frame: 6px 6px 0 var(--ink);
 
   /* znaczniki */
-  --marker-country: 26px;
+  --marker-country: 34px; /* na małych ekranach mniejsze, min. 60% */
   --marker-detail: 34px;
   --marker-selected-scale: 1.35;
   --marker-stroke: 1.6px;

@@ -55,12 +55,13 @@ Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papi
 
 - Morze `--sea` z deseniem fal: jasne łuki o przezroczystości około 16%.
 - Ląd w czterech odcieniach na zmianę, granice regionów atramentem 0,9 px. Ląd rzuca na morze płaski cień przesunięty w prawo i w dół.
-- Etykiety regionów: Bodoni kursywa z obwódką w kolorze lądu. Etykieta stoi pod grupą znaczników swojego regionu, żeby ich nie zasłaniać.
+- Etykiety regionów: Bodoni kursywa z obwódką w kolorze lądu. Etykieta stoi pod ikonami swojego regionu, a gdy tam zasłania inne ikony lub etykiety, nad nimi, z prawej albo z lewej. Gdy nigdzie się nie mieści, jest ukryta (nazwa zostaje w dymku i panelu).
 - Wybrany region podświetlony jaśniej. Prowincje rysowane przerywaną linią atramentu.
 
 ## Znaczniki i ikony
 
-- **Znacznik = pieczątka.** Krążek w kolorze kategorii, w środku jasny krążek `--paper-light`, kontur atramentem 1,6 px i płaski cień-elipsa pod spodem. Rozmiar 26 px na widoku kraju i 34 px po przybliżeniu. Wybrany znacznik ×1,35.
+- **Znacznik = pieczątka.** Krążek w kolorze kategorii, w środku jasny krążek `--paper-light`, kontur atramentem 1,6 px i płaski cień-elipsa pod spodem. Rozmiar 34 px (na małych ekranach do 60% mniej). Wybrany znacznik ×1,35.
+- **Ile znaczników:** na widoku kraju zawsze 3 dania na region (wyróżnione, potem z dokładnym miejscem), rozsunięte tak, żeby ikony sąsiednich regionów się nie nakładały. Po przybliżeniu na prowincję przypada 2, potem 4, 6 i wszystkie dania, w miarę zoomu. Pełna lista jest zawsze w panelu.
 - **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z 12-kolorowej palety ikon w `src/icon-palette.ts` (talerze i miski w kolorze `plate`, ciemniejszym niż środek znacznika, żeby nie znikały). Waga do 2 kB. Pilnuje tego `npm run check:icons`, a wszystkie ikony obok siebie pokazuje arkusz kontaktowy `dev/icons.html`. Ikona zajmuje 62% średnicy znacznika.
 - **Chipy filtrów:** włączony ma pełne tło w kolorze kategorii i tekst `--cat-*-on`. Wyłączony jest przezroczysty, ma przekreślony tekst i krycie 55%.
 

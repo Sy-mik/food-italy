@@ -1,20 +1,27 @@
+import './tokens.css';
 import './style.css';
 import { geoConicConformal, geoPath, geoArea, geoContains } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
-import { feature, mesh } from 'topojson-client';
+import { feature, mesh, neighbors } from 'topojson-client';
 import polylabel from 'polylabel';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { CATEGORIES, type Category } from './categories';
-import { dishes, regionsMeta, CATEGORY_COLORS, ICONS, iconFor, type DishEntry } from './data';
+import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
+import { regionName } from './strings';
 import { renderPanel, type PanelState } from './panel';
 import { openExplainer } from './explainers';
+import { isExplainerId, type ExplainerId } from './explainers/ids';
 
 /** Powyżej tej skali pokazujemy prowincje i wszystkie dania w ich dokładnych miejscach. */
 const PROVINCE_K = 2.2;
 const MAX_K = 40;
 const ICON_PX = 34;
+/** Na widoku kraju każdy region pokazuje tyle dań (duże ikony). */
+const COUNTRY_MAX = 3;
+/** Po przybliżeniu: ile dań na prowincję przy danym zoomie. Im bliżej, tym więcej; reszta zawsze jest w panelu. */
+const capFor = (k: number) => (k < 3.5 ? 2 : k < 6 ? 4 : k < 10 ? 6 : Infinity);
 
 type RegionProps = { reg_istat_code: string; reg_name: string };
 type ProvProps = RegionProps & { prov_istat_code: string; prov_acr: string; prov_name: string };
@@ -39,6 +46,12 @@ const state = {
 const loadTopo = (name: string) => fetch(`${import.meta.env.BASE_URL}data/${name}.topo.json`).then((r) => r.json());
 const regionsTopo = await loadTopo('regions');
 const regions = (feature(regionsTopo, regionsTopo.objects.regions) as unknown as FeatureCollection<Polygon | MultiPolygon, RegionProps>).features;
+/** Cztery odcienie lądu (--land-1…4), dobrane tak, żeby sąsiednie regiony się różniły. */
+const landTint: number[] = [];
+neighbors(regionsTopo.objects.regions.geometries).forEach((ns: number[], i: number) => {
+  const used = new Set(ns.filter((j) => j < i).map((j) => landTint[j]));
+  landTint[i] = [1, 2, 3, 4].find((c) => !used.has(c)) ?? 1;
+});
 let provinces: Geo<ProvProps>[] = [];
 let provincesMesh: any = null;
 const provincesReady = loadTopo('provinces').then((t) => {
@@ -72,10 +85,13 @@ function interior<P>(key: string, f: Geo<P>): [number, number] {
 // ---------- warstwy SVG ----------
 const defs = svg.append('defs');
 for (const [name, inner] of ICONS) defs.append('symbol').attr('id', `ic-${name}`).attr('viewBox', '0 0 64 64').html(inner);
-defs.append('filter').attr('id', 'shadow').attr('x', '-30%').attr('y', '-30%').attr('width', '160%').attr('height', '160%')
-  .html('<feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#3b2a1e" flood-opacity="0.35"/>');
+// fale na morzu: deseń w jednostkach mapy, przeskalowany w rescale(), żeby miał stały rozmiar na ekranie
+const waves = defs.append('pattern').attr('id', 'waves').attr('patternUnits', 'userSpaceOnUse').attr('width', 26).attr('height', 12);
+waves.append('path').attr('d', 'M0 8q6.5-6 13 0t13 0').attr('fill', 'none').attr('stroke', 'var(--sea-wave)').attr('stroke-width', 1.2);
 
 const viewport = svg.append('g').attr('class', 'viewport');
+const gSea = viewport.append('rect').attr('class', 'sea').attr('fill', 'url(#waves)');
+const gLandShadow = viewport.append('path').attr('class', 'land-shadow');
 const gRegions = viewport.append('g').attr('class', 'regions');
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
@@ -103,7 +119,7 @@ svg.call(zoom).on('dblclick.zoom', null);
 // ---------- układ znaczników ----------
 interface Marker { key: string; dish: DishEntry; x: number; y: number; ox: number; oy: number; s: number }
 /** Na widoku krajowym ikony są mniejsze, żeby nie zachodziły na siebie. */
-let COUNTRY_SCALE = 0.78;
+let COUNTRY_SCALE = 1;
 let countryMarkers: Marker[] = [];
 let detailMarkers: Marker[] = [];
 
@@ -139,33 +155,124 @@ function dishPoint(d: DishEntry): [number, number] {
   return regionAnchor(d.region);
 }
 
+/** Kolejność dań na mapie: otwarte, wyróżnione, z dokładnym miejscem, z prowincją. */
+function score(d: DishEntry) {
+  const openId = state.panel.kind === 'dish' ? state.panel.id : null;
+  return (d.id === openId ? 8 : 0) + (d.featured ? 4 : 0) + (d.coords ? 2 : 0) + (d.provinces?.length ? 1 : 0);
+}
+
 function layout() {
   const visible = dishes.filter((d) => state.activeCats.has(d.category));
-  // widok krajowy: wyróżnione dania wokół środka regionu (mniej ikon w małych regionach)
+  // widok krajowy: zawsze COUNTRY_MAX dań wokół środka regionu
   countryMarkers = [];
-  const total = path.area({ type: 'FeatureCollection', features: regions } as any);
+  const stacks = new Map<string, { x: number; y: number; r: number }>();
   for (const code of regionsMeta.keys()) {
-    const f = regions.find((r) => r.properties.reg_istat_code === code)!;
-    const frac = path.area(f) / total;
-    const max = frac < 0.02 ? 1 : frac < 0.035 ? 2 : 3;
-    let list = visible.filter((d) => d.region === code && d.featured);
-    if (!list.length) list = visible.filter((d) => d.region === code);
-    list = list.slice(0, max);
+    const list = visible.filter((d) => d.region === code).sort((a, b) => score(b) - score(a)).slice(0, COUNTRY_MAX);
     const [x, y] = regionAnchor(code);
     list.forEach((dish, i) => {
-      const [ox, oy] = spread(list.length, i, ICON_PX * 0.9);
+      const [ox, oy] = spread(list.length, i, ICON_PX * 0.98);
       countryMarkers.push({ key: 'c-' + dish.id, dish, x, y, ox, oy, s: COUNTRY_SCALE });
     });
-    const label = gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').filter((d) => d.properties.reg_istat_code === code);
-    const r = list.length <= 1 ? 0 : (ICON_PX * 0.9) / (2 * Math.sin(Math.PI / list.length));
-    label.attr('data-dy', (list.length ? r + ICON_PX * 0.5 + 10 : 0) * COUNTRY_SCALE + 2);
+    const r = list.length <= 1 ? 0 : (ICON_PX * 0.98) / (2 * Math.sin(Math.PI / list.length));
+    stacks.set(code, { x, y, r: list.length ? (r + ICON_PX / 2) * COUNTRY_SCALE : 0 });
   }
-  // widok szczegółowy: każde danie w swoim miejscu (pozycje bazowe; grupowanie zależy od zoomu)
-  detailPoints = visible.map((dish) => ({ dish, p: dishPoint(dish) }));
+  relaxCountry();
+  placeLabels(stacks);
+  // widok szczegółowy: pozycje bazowe; liczba dań i grupowanie zależą od zoomu
+  allDetail = visible;
+  refreshDetail();
+}
+
+/** Rozsuwa ikony widoku kraju, żeby ikony sąsiednich regionów na siebie nie nachodziły (kilka iteracji odpychania
+ *  z lekkim powrotem do miejsca startowego). Pozycje w pikselach przy k = 1. */
+function relaxCountry() {
+  const D = ICON_PX * COUNTRY_SCALE * 1.02;
+  const pts = countryMarkers.map((m) => ({ m, x0: m.x + m.ox * m.s, y0: m.y + m.oy * m.s, x: m.x + m.ox * m.s, y: m.y + m.oy * m.s }));
+  for (let it = 0; it < 60; it++) {
+    for (let i = 0; i < pts.length; i++)
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d >= D) continue;
+        if (d < 0.01) { dx = 1; dy = 0; }
+        const push = (D - d) / 2 / (d || 1);
+        a.x -= dx * push; a.y -= dy * push;
+        b.x += dx * push; b.y += dy * push;
+      }
+    for (const p of pts) { p.x += (p.x0 - p.x) * 0.04; p.y += (p.y0 - p.y) * 0.04; }
+  }
+  for (const p of pts) { p.m.ox = (p.x - p.m.x) / p.m.s; p.m.oy = (p.y - p.m.y) / p.m.s; }
+}
+
+/** Etykieta regionu pod ikonami, a gdy tam zasłania ikony sąsiada, nad nimi. Jeśli i tam się nie mieści, znika
+ *  (nazwa jest w dymku i w panelu). Liczone dla widoku kraju (k = 1). */
+function placeLabels(stacks: Map<string, { x: number; y: number; r: number }>) {
+  const R = (ICON_PX / 2) * COUNTRY_SCALE;
+  const pts = countryMarkers.map((m) => ({ code: m.dish.region, x: m.x + m.ox * m.s, y: m.y + m.oy * m.s }));
+  const placed: { cx: number; cy: number; hw: number }[] = [];
+  gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
+    const code = d.properties.reg_istat_code;
+    const anchor = stacks.get(code) ?? { x: 0, y: 0, r: 0 };
+    const own = pts.filter((p) => p.code === code);
+    const xs = own.map((p) => p.x), ys = own.map((p) => p.y);
+    const [x0, x1, y0, y1] = own.length ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : [anchor.x, anchor.x, anchor.y, anchor.y];
+    const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.6) / 2 + 2;
+    // środek etykiety (cx, cy) w pikselach; kolizja z ikoną dowolnego regionu poza „własnym” miejscem
+    const free = (cx: number, cy: number) =>
+      pts.every((p) => Math.abs(p.x - cx) >= hw + R || Math.abs(p.y - cy) >= 6 + R) &&
+      placed.every((l) => Math.abs(l.cx - cx) >= hw + l.hw + 4 || Math.abs(l.cy - cy) >= 13);
+    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
+    const own_ = own.length ? R : 0;
+    const spots: [number, number][] = [
+      [midX, y1 + own_ + 8],
+      [midX, y0 - own_ - 8],
+      [x1 + own_ + hw + 3, midY],
+      [x0 - own_ - hw - 3, midY],
+    ];
+    const spot = spots.find(([cx, cy]) => free(cx, cy));
+    if (spot) placed.push({ cx: spot[0], cy: spot[1], hw });
+    // tekst ma linię bazową ~4 px pod środkiem
+    select(this)
+      .attr('data-dx', spot ? spot[0] - anchor.x : 0)
+      .attr('data-dy', spot ? spot[1] - anchor.y + 4 : 0)
+      .classed('label-hidden', !spot);
+  });
+}
+
+let allDetail: DishEntry[] = [];
+let detailCap = 0;
+/** Wybiera dania na mapę dla bieżącego zoomu i grupuje je. */
+function refreshDetail() {
+  detailCap = capFor(Math.max(state.k, PROVINCE_K));
+  detailPoints = mapHighlights(allDetail, detailCap).map((dish) => ({ dish, p: dishPoint(dish) }));
   clusterDetail();
 }
 
 let detailPoints: { dish: DishEntry; p: [number, number] }[] = [];
+
+/** Prowincja dania: pierwsza z listy albo ta, w której leżą współrzędne. Brak = danie całego regionu. */
+const provCache = new Map<string, string | null>();
+function provinceOf(d: DishEntry): string | null {
+  if (d.provinces?.length) return d.provinces[0];
+  if (!d.coords || !provinces.length) return null;
+  if (!provCache.has(d.id)) provCache.set(d.id, provinces.find((p) => geoContains(p, d.coords!))?.properties.prov_acr ?? null);
+  return provCache.get(d.id)!;
+}
+
+/** Po przybliżeniu mapa pokazuje najwyżej `cap` dań na prowincję (wg score), a dania całego regionu dopiero przy
+ *  dużym zoomie albo gdy są wyróżnione. Otwarte danie jest zawsze widoczne. Pełne listy są w panelu. */
+function mapHighlights(visible: DishEntry[], cap: number): DishEntry[] {
+  const openId = state.panel.kind === 'dish' ? state.panel.id : null;
+  const groups = new Map<string, DishEntry[]>();
+  for (const d of visible) {
+    const prov = provinceOf(d);
+    if (!prov && cap < 6 && !d.featured && d.id !== openId) continue;
+    const key = prov ?? 'r' + d.region;
+    groups.set(key, [...(groups.get(key) ?? []), d]);
+  }
+  return [...groups.values()].flatMap((g) => g.sort((a, b) => score(b) - score(a)).slice(0, cap));
+}
 let clusteredAtK = 0;
 
 /** Zachłanne grupowanie punktów bliższych niż średnica ikony na ekranie — ikony nigdy się nie nakładają. */
@@ -199,17 +306,20 @@ function render() {
   const pad = Math.min(width, height) * 0.05;
   interiorCache.clear();
   // na małych ekranach ikony widoku krajowego są proporcjonalnie mniejsze
-  COUNTRY_SCALE = 0.78 * Math.max(0.6, Math.min(1, Math.min(width, height) / 650));
+  COUNTRY_SCALE = Math.max(0.6, Math.min(1, Math.min(width, height) / 700));
   projection.fitExtent([[pad, pad], [width - pad, height - pad]], { type: 'FeatureCollection', features: regions });
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
+  gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
+  gLandShadow.attr('d', path({ type: 'FeatureCollection', features: regions } as any));
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path')
     .data(regions, (d) => d.properties.reg_istat_code)
     .join('path')
     .attr('class', 'region')
     .attr('data-region', (d) => d.properties.reg_istat_code)
+    .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
-    .on('mousemove', (e, d) => showTip(e, regionsMeta.get(d.properties.reg_istat_code)?.name.pl ?? d.properties.reg_name))
+    .on('mousemove', (e, d) => showTip(e, regionName(d.properties.reg_istat_code)))
     .on('mouseleave', hideTip)
     .on('click', (e, d) => { e.stopPropagation(); selectRegion(d.properties.reg_istat_code, true); });
 
@@ -220,7 +330,7 @@ function render() {
     .data(regions, (d) => d.properties.reg_istat_code)
     .join('text')
     .attr('class', 'region-label')
-    .text((d) => regionsMeta.get(d.properties.reg_istat_code)?.name.pl ?? d.properties.reg_name)
+    .text((d) => regionName(d.properties.reg_istat_code))
     .each(function (d) {
       const [x, y] = regionAnchor(d.properties.reg_istat_code);
       select(this).attr('data-x', x).attr('data-y', y);
@@ -253,14 +363,19 @@ function drawMarkers() {
   sel.exit().remove();
   const enter = sel.enter().append('g').attr('class', 'marker').attr('tabindex', 0).attr('role', 'button');
   const inner = enter.append('g').attr('class', 'marker-inner');
-  inner.append('circle').attr('class', 'ring').attr('r', ICON_PX / 2);
-  inner.append('use').attr('x', -ICON_PX * 0.36).attr('y', -ICON_PX * 0.36).attr('width', ICON_PX * 0.72).attr('height', ICON_PX * 0.72);
+  // pieczątka: cień, krążek w kolorze kategorii, jasny środek, ikona (docs/STYL.md)
+  const r = ICON_PX / 2;
+  inner.append('ellipse').attr('class', 'stamp-shadow').attr('cx', 2).attr('cy', r * 0.95).attr('rx', r * 0.9).attr('ry', r * 0.35);
+  inner.append('circle').attr('class', 'ring').attr('r', r);
+  inner.append('circle').attr('class', 'stamp-inner').attr('r', r - 4.6);
+  const iz = ICON_PX * 0.62;
+  inner.append('use').attr('x', -iz / 2).attr('y', -iz / 2).attr('width', iz).attr('height', iz);
   enter.append('title');
   const all = enter.merge(sel);
   all.attr('aria-label', (m) => m.dish.name.it)
     .classed('selected', (m) => state.panel.kind === 'dish' && state.panel.id === m.dish.id);
   all.select('title').text((m) => m.dish.name.it + ((m.dish.name.en ?? m.dish.name.pl) ? ` — ${m.dish.name.en ?? m.dish.name.pl}` : ''));
-  all.select('circle').attr('stroke', (m) => CATEGORY_COLORS[m.dish.category]);
+  all.attr('style', (m) => catVars(m.dish.category));
   all.select('use').attr('href', (m) => `#ic-${iconFor(m.dish)}`);
   all.on('click', (e, m) => { e.stopPropagation(); openDish(m.dish); })
     .on('keydown', (e: KeyboardEvent, m) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDish(m.dish); } });
@@ -270,22 +385,27 @@ function drawMarkers() {
 function rescale() {
   const k = state.k;
   // po wyraźnej zmianie zoomu przelicz grupy ikon w widoku szczegółowym
-  if (k >= PROVINCE_K && Math.abs(Math.log(k / clusteredAtK)) > 0.15) {
+  if (k >= PROVINCE_K && capFor(k) !== detailCap) {
+    refreshDetail();
+    drawMarkers();
+  } else if (k >= PROVINCE_K && Math.abs(Math.log(k / clusteredAtK)) > 0.15) {
     clusterDetail();
     drawMarkers();
   }
+  waves.attr('patternTransform', `scale(${1 / k})`);
+  gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gMarkers.selectAll<SVGGElement, Marker>('g.marker')
     .attr('transform', (m) => `translate(${m.x},${m.y}) scale(${m.s / k}) translate(${m.ox},${m.oy})`);
   gLabels.selectAll<SVGTextElement, unknown>('text').attr('transform', function () {
     const t = this as SVGTextElement;
-    return `translate(${t.dataset.x},${t.dataset.y}) scale(${1 / k}) translate(0,${t.dataset.dy})`;
+    return `translate(${t.dataset.x},${t.dataset.y}) scale(${1 / k}) translate(${t.dataset.dx ?? 0},${t.dataset.dy})`;
   });
 }
 
 function updateLevel() {
   const detail = state.k >= PROVINCE_K;
   svg.classed('detail', detail);
-  levelBadge.textContent = detail ? 'Widok: prowincje i lokalne specjały' : 'Widok: regiony';
+  levelBadge.textContent = detail ? 'Provinces · zoom in for more dishes' : 'Regions · click one to explore';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); layout(); drawMarkers(); rescale(); });
   drawMarkers();
   rescale();
@@ -316,8 +436,12 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView });
+  layout();
+  drawMarkers();
+  rescale();
+  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer });
   highlight();
+  syncHash();
 }
 
 function selectRegion(code: string, zoomIn: boolean) {
@@ -358,15 +482,50 @@ document.getElementById('zoom-out')!.onclick = () => svg.transition().duration(3
 document.getElementById('zoom-reset')!.onclick = resetView;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') resetView(); });
 
+// ---------- adresy do udostępniania ----------
+// #dish/<id> otwiera kartę dania, #explainer/<id>[/<dishId>] objaśnienie na pełnym ekranie.
+// Adres zmieniamy przez replaceState, więc nie powstają wpisy w historii przeglądarki.
+let explainerOpen = false;
+const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
+/** Adres odpowiada temu, co widać: otwarta karta dania albo nic. */
+function syncHash() {
+  if (explainerOpen) return;
+  setHash(state.panel.kind === 'dish' ? `#dish/${encodeURIComponent(state.panel.id)}` : '');
+}
+
+function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string) {
+  if (explainerOpen) return;
+  explainerOpen = true;
+  setHash(`#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`);
+  void openExplainer(id, trigger, { dishId, onClose: () => { explainerOpen = false; syncHash(); } });
+}
+
+function route(hash = location.hash) {
+  const [kind, id, extra] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  if (kind === 'dish') {
+    const d = dishes.find((x) => x.id === id);
+    if (d) openDish(d);
+  } else if (kind === 'explainer' && isExplainerId(id)) {
+    const d = dishes.find((x) => x.id === extra);
+    if (d) openDish(d); // karta dania czeka pod objaśnieniem
+    showExplainer(id, document.activeElement as HTMLElement | null, d?.id);
+  }
+}
+window.addEventListener('hashchange', () => route());
+
 // ---------- skróty w nagłówku: anatomia past rzymskich i dania ze scenami 8-bit ----------
+// To prawdziwe linki (można je skopiować i wysłać); kliknięcie obsługujemy bez przeładowania.
 function renderQuicklinks() {
   const nav = document.getElementById('quicklinks')!;
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const scened = dishes.filter((d) => d.scene);
-  nav.innerHTML = `<button type="button" class="ql ql-xp" data-ql-xp="roman-pasta">◎ Roman pastas: anatomy</button>
-    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<button type="button" class="ql ql-pixel" data-ql-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('')}` : ''}`;
-  nav.querySelector<HTMLButtonElement>('[data-ql-xp]')!.onclick = (e) => void openExplainer('roman-pasta', e.currentTarget as HTMLElement);
-  nav.querySelectorAll<HTMLButtonElement>('[data-ql-dish]').forEach((b) => (b.onclick = () => openDish(dishes.find((d) => d.id === b.dataset.qlDish)!)));
+  nav.innerHTML = `<a class="ql ql-xp" href="#explainer/roman-pasta">◎ Roman pastas: anatomy</a>
+    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<a class="ql ql-pixel" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}</a>`).join('')}` : ''}`;
+  nav.querySelectorAll<HTMLAnchorElement>('a.ql').forEach((a) => (a.onclick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // nowa karta działa normalnie
+    e.preventDefault();
+    route(a.getAttribute('href')!);
+  }));
 }
 renderQuicklinks();
 
@@ -378,7 +537,7 @@ function renderFilters() {
     .join('button')
     .attr('class', 'chip')
     .attr('aria-pressed', (c) => String(state.activeCats.has(c)))
-    .style('--c', (c) => CATEGORY_COLORS[c])
+    .attr('style', (c) => catVars(c))
     .html((c) => `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-${c}"/></svg>${CATEGORIES[c].split(' (')[0]}`)
     .on('click', (_, c) => {
       const all = state.activeCats.size === Object.keys(CATEGORIES).length;
@@ -398,11 +557,19 @@ function renderFilters() {
 let resizeTimer = 0;
 new ResizeObserver(() => {
   clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(() => { svg.call(zoom.transform, zoomIdentity); render(); }, 120);
+  resizeTimer = window.setTimeout(() => {
+    svg.call(zoom.transform, zoomIdentity);
+    render();
+    // Wybrany region zostaje w kadrze (także gdy strona otworzyła się z linku #dish/…).
+    const sel = state.selectedRegion && regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
+    if (sel) zoomToFeature(sel);
+  }, 120);
 }).observe(wrap);
 
 render();
 renderFilters();
+const initialHash = location.hash;
 setPanel({ kind: 'intro' });
+route(initialHash);
 provincesReady.then(() => { drawProvinces(); layout(); drawMarkers(); rescale(); });
 

@@ -1,9 +1,9 @@
 import { CATEGORIES, type Category } from './categories';
-import { dishes, dishesByRegion, regionsMeta, CATEGORY_COLORS, iconFor, type DishEntry } from './data';
-import { openExplainer } from './explainers';
-import { EXPLAINER_META, isExplainerId } from './explainers/ids';
+import { dishes, dishesByRegion, regionsMeta, iconFor, catVars, type DishEntry } from './data';
+import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
 import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
+import { regionName } from './strings';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -15,67 +15,99 @@ interface Ctx {
   activeCats: Set<Category>;
   provinces: unknown[];
   onDish: (d: DishEntry) => void;
+  onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
   onReset: () => void;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const icon = (d: DishEntry, size = 40) =>
-  `<span class="dish-icon" style="--c:${CATEGORY_COLORS[d.category]};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-${iconFor(d)}"/></svg></span>`;
+const catShort = (c: Category) => CATEGORIES[c].split(' (')[0];
+
+/** Pieczątka dania jak na mapie: krążek w kolorze kategorii, jasny środek, ikona. */
+const stamp = (d: DishEntry, size = 40) =>
+  `<span class="dish-icon" style="${catVars(d.category)};width:${size}px;height:${size}px"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-${iconFor(d)}"/></svg></span></span>`;
 /** Druga nazwa pod włoską: angielska, a gdy jej brak, polska. */
 const alt = (d: DishEntry) => d.name.en ?? d.name.pl;
-const tags = (d: DishEntry) => (d.tags ?? []).map((t) => `<span class="tag">${t}</span>`).join('');
-const where = (d: DishEntry) => d.place ?? (d.provinces?.length ? `prow. ${d.provinces.join(', ')}` : 'cały region');
+const tags = (d: DishEntry) => (d.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+
+/** Nazwy prowincji z geodanych (sigla → nazwa), uzupełniane po wczytaniu prowincji. */
+const provNames = new Map<string, string>();
+function where(d: DishEntry) {
+  if (d.place) return d.place;
+  if (d.provinces?.length) return d.provinces.map((a) => provNames.get(a) ?? a).join(', ');
+  return 'Across the region';
+}
+
+/** Źródło jako krótki podpis: „Wikipedia (IT) · Pesto alla genovese”. */
+function sourceLabel(url: string) {
+  try {
+    const u = new URL(url);
+    const wiki = u.hostname.match(/^(\w+)\.wikipedia\.org$/);
+    const page = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '').replace(/_/g, ' ');
+    const site = wiki ? `Wikipedia (${wiki[1].toUpperCase()})` : u.hostname.replace(/^www\./, '');
+    return page ? `${site} · ${page}` : site;
+  } catch {
+    return url;
+  }
+}
 
 function list(items: DishEntry[]) {
-  if (!items.length) return `<p class="muted">Brak dań w wybranych kategoriach.</p>`;
+  if (!items.length) return `<p class="muted">No dishes in the selected categories.</p>`;
   return `<ul class="dish-list">${items
     .map(
-      (d) => `<li><button class="dish-row" data-id="${d.id}">${icon(d)}<span>
+      (d) => `<li><button class="dish-row" data-id="${esc(d.id)}">${stamp(d)}<span class="dish-text">
         <strong>${esc(d.name.it)}</strong>${alt(d) ? `<small>${esc(alt(d)!)}</small>` : ''}
-        <em>${CATEGORIES[d.category].split(' (')[0]} · ${esc(where(d))}</em></span>${tags(d)}</button></li>`,
+        <em>${esc(catShort(d.category))} · ${esc(where(d))}</em></span>${tags(d)}</button></li>`,
     )
     .join('')}</ul>`;
 }
 
+const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
+  <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
+  Dish notes are our own summaries of the sources listed on each card.</p>`;
+
 export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
+  for (const f of ctx.provinces as { properties: { prov_acr: string; prov_name: string } }[])
+    provNames.set(f.properties.prov_acr, f.properties.prov_name);
   const vis = (d: DishEntry) => ctx.activeCats.has(d.category);
   let html = '';
 
   if (p.kind === 'intro') {
     const counts = [...regionsMeta.values()]
-      .map((r) => ({ r, n: dishesByRegion(r.region).length }))
-      .sort((a, b) => a.r.region.localeCompare(b.r.region));
-    html = `<h2>Witaj we Włoszech!</h2>
-      <p>Każdy region ma swoje dania — kliknij region na mapie, aby je poznać. Po przybliżeniu pojawią się granice prowincji i specjały przypisane do konkretnych miejsc.</p>
-      <p class="muted">${dishes.length} dań w ${regionsMeta.size} regionach.</p>
-      <ul class="region-list">${counts.map(({ r, n }) => `<li><button data-region="${r.region}">${esc(r.name.pl)}<span>${n}</span></button></li>`).join('')}</ul>`;
+      .map((r) => ({ code: r.region, n: dishesByRegion(r.region).length }))
+      .sort((a, b) => a.code.localeCompare(b.code));
+    html = `<h2>Benvenuti</h2>
+      <p class="lede">A map of what Italy eats, region by region. Pick a region on the map or below; zoom in to see where each dish comes from.</p>
+      <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions.</p>
+      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${n}</b></button></li>`).join('')}</ul>
+      ${credits}`;
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
-    html = `<button class="back" data-reset>← Całe Włochy</button>
-      <h2>${esc(meta.name.pl)}</h2>${meta.name.it !== meta.name.pl ? `<p class="subtitle">${esc(meta.name.it)}</p>` : ''}
-      ${list(dishesByRegion(p.code).filter(vis))}`;
+    const items = dishesByRegion(p.code).filter(vis);
+    html = `<button class="back" data-reset>← All of Italy</button>
+      <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
+      <p class="hint">The map shows a few dishes per province and more as you zoom in. Every dish is listed here.</p>
+      ${list(items)}`;
   } else if (p.kind === 'province') {
-    const meta = regionsMeta.get(p.code)!;
     const all = dishesByRegion(p.code).filter(vis);
     const here = all.filter((d) => d.provinces?.includes(p.acr) || (d.coords && p.contains(d.coords)));
     const regional = all.filter((d) => !d.provinces && !d.coords);
-    html = `<button class="back" data-region="${p.code}">← ${esc(meta.name.pl)}</button>
-      <h2>${esc(p.name)} <span class="acr">${p.acr}</span></h2><p class="subtitle">prowincja · ${esc(meta.name.pl)}</p>
-      <h3>Specjały tej prowincji</h3>${here.length ? list(here) : `<p class="muted">Jeszcze nic tu nie dodaliśmy — baza rośnie!</p>`}
-      ${regional.length ? `<h3>Dania całego regionu</h3>${list(regional)}` : ''}`;
+    html = `<button class="back" data-region="${p.code}">← ${esc(regionName(p.code))}</button>
+      <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
+      <h3>From this province</h3>${here.length ? list(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
+      ${regional.length ? `<h3>Found across the region</h3>${list(regional)}` : ''}`;
   } else {
     const d = dishes.find((x) => x.id === p.id)!;
-    const meta = regionsMeta.get(d.region)!;
-    html = `<button class="back" data-region="${d.region}">← ${esc(meta.name.pl)}</button>
+    const xp = d.explainer ? EXPLAINER_META[d.explainer] : null;
+    html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
       ${pixelStageHtml(d)}
-      <div class="dish-head">${icon(d, 72)}<div><h2>${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
-      <p class="meta"><span class="cat" style="--c:${CATEGORY_COLORS[d.category]}">${CATEGORIES[d.category]}</span>${tags(d)}</p>
+      <div class="dish-head">${stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
+      <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
+      ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
       ${tasteHtml(d)}
-      ${d.explainer ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${d.id}"><span class="how-play" aria-hidden="true">${EXPLAINER_META[d.explainer].glyph}</span><span><strong>${esc(EXPLAINER_META[d.explainer].label)}</strong><small>${esc(EXPLAINER_META[d.explainer].sub)}</small></span></button>` : ''}
-      <dl><dt>Region</dt><dd>${esc(meta.name.pl)}</dd><dt>Pochodzenie</dt><dd>${esc(where(d))}</dd></dl>
-      <h3>Źródła</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(decodeURIComponent(s.replace(/^https?:\/\//, '')))}</a></li>`).join('')}</ul>`;
+      <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
+      <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
   }
 
   el.innerHTML = html;
@@ -86,6 +118,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-explainer]').forEach((b) => {
     const id = b.dataset.explainer;
-    if (isExplainerId(id)) b.onclick = () => void openExplainer(id, b, { dishId: b.dataset.dish });
+    if (isExplainerId(id)) b.onclick = () => ctx.onExplainer(id, b, b.dataset.dish);
   });
 }

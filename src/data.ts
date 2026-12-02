@@ -19,19 +19,21 @@ for (const file of Object.values(files)) {
 
 export const dishesByRegion = (code: string) => dishes.filter((d) => d.region === code);
 
-/** Kolory kategorii (obwódka ikon, chipy filtra). */
+/** Kolory kategorii (wartości z src/tokens.css, --cat-*). Tekst na pełnym tle kategorii: --cat-*-on. */
 export const CATEGORY_COLORS: Record<Category, string> = {
-  antipasto: '#7a9e3d',
-  primo: '#e0a526',
-  secondo: '#a8452c',
-  pizza: '#d9472b',
-  street: '#e07b25',
-  dolce: '#c7578f',
-  formaggio: '#d4b106',
-  salume: '#b8434f',
-  pane: '#a8723a',
-  prodotto: '#3f7d8c',
+  antipasto: '#5b7a1e',
+  primo: '#d99a14',
+  secondo: '#6e2a22',
+  pizza: '#cf3b22',
+  street: '#e0782a',
+  dolce: '#b3437a',
+  formaggio: '#2f7ca3',
+  salume: '#9c2f55',
+  pane: '#8f5d28',
+  prodotto: '#2f6b58',
 };
+/** Kolor kategorii i tekstu na nim jako zmienne CSS (--c, --on) do atrybutu style. */
+export const catVars = (c: Category) => `--c:var(--cat-${c});--on:var(--cat-${c}-on)`;
 
 /** Ikony: src/icons/<nazwa>.svg. Danie może wskazać własną ikonę polem "icon". */
 const iconFiles = import.meta.glob<string>('./icons/*.svg', { eager: true, query: '?raw', import: 'default' });

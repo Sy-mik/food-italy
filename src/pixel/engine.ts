@@ -121,8 +121,9 @@ export function bgKitchen(ctx: Ctx, wall: 'tiles' | 'bricks' = 'tiles') {
       for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) R(ctx, x, y, 1, 3, C.brick2);
     }
   } else {
-    R(ctx, 0, 0, W, H, C.w);
-    for (let y = 0; y < 44; y += 6) for (let x = 0; x < W; x += 6) if (((x + y) / 6) % 2 === 0) R(ctx, x, y, 6, 6, '#bfe0ea');
+    // kafle w palecie Vintage (docs/STYL.md): papier i ochra zamiast błękitu
+    R(ctx, 0, 0, W, H, '#fbf4e4');
+    for (let y = 0; y < 44; y += 6) for (let x = 0; x < W; x += 6) if (((x + y) / 6) % 2 === 0) R(ctx, x, y, 6, 6, '#ead09b');
   }
   R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, C.brown2);
   for (let x = 4; x < W; x += 16) R(ctx, x, 50, 10, 1, C.brown);
