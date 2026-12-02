@@ -18,6 +18,8 @@ interface Ctx {
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
   onReset: () => void;
+  /** Link w panelu w rodzaju #dish/… albo #explainer/… */
+  onRoute: (href: string) => void;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -62,6 +64,14 @@ function list(items: DishEntry[]) {
     .join('')}</ul>`;
 }
 
+/** Skróty: anatomia past rzymskich i dania ze scenami 8-bit. Prawdziwe linki (można je skopiować i wysłać).
+ *  Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
+export function shortcutsHtml() {
+  const scened = dishes.filter((d) => d.scene);
+  return `<a class="ql ql-xp" href="#explainer/roman-pasta">◎ Roman pastas: anatomy</a>
+    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<a class="ql ql-pixel" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}</a>`).join('')}` : ''}`;
+}
+
 const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
   Dish notes are our own summaries of the sources listed on each card.</p>`;
@@ -79,6 +89,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     html = `<h2>Benvenuti</h2>
       <p class="lede">A map of what Italy eats, region by region. Pick a region on the map or below; zoom in to see where each dish comes from.</p>
       <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions.</p>
+      <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
   } else if (p.kind === 'region') {
@@ -111,13 +122,24 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
 
   el.innerHTML = html;
+  el.dataset.kind = p.kind;
   el.scrollTop = 0;
   if (p.kind === 'dish') mountPixelStage(el, dishes.find((x) => x.id === p.id)!);
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  wireLinks(el, ctx.onRoute);
   el.querySelectorAll<HTMLButtonElement>('[data-explainer]').forEach((b) => {
     const id = b.dataset.explainer;
     if (isExplainerId(id)) b.onclick = () => ctx.onExplainer(id, b, b.dataset.dish);
   });
+}
+
+/** Linki #… obsługujemy bez przeładowania; z klawiszem (nowa karta) działają normalnie. */
+export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
+  root.querySelectorAll<HTMLAnchorElement>('a.ql').forEach((a) => (a.onclick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    onRoute(a.getAttribute('href')!);
+  }));
 }

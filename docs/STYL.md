@@ -65,6 +65,14 @@ Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papi
 - **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z 12-kolorowej palety ikon w `src/icon-palette.ts` (talerze i miski w kolorze `plate`, ciemniejszym niż środek znacznika, żeby nie znikały). Waga do 2 kB. Pilnuje tego `npm run check:icons`, a wszystkie ikony obok siebie pokazuje arkusz kontaktowy `dev/icons.html`. Ikona zajmuje 62% średnicy znacznika.
 - **Chipy filtrów:** włączony ma pełne tło w kolorze kategorii i tekst `--cat-*-on`. Wyłączony jest przezroczysty, ma przekreślony tekst i krycie 55%.
 
+## Telefon
+
+- **Do 800 px szerokości:** mapa zajmuje cały ekran, a panel jest kartą wysuwaną od dołu (src/bottom-sheet.ts). Karta ma trzy pozycje: pasek (108 px), pół ekranu i pełny ekran. Przeciąga się ją za uchwyt albo za treść, a stuknięcie w uchwyt przechodzi do następnej pozycji. Wybór regionu lub dania podnosi kartę do połowy, a mapa kadruje się w części nad kartą.
+- **Nagłówek w jednym rzędzie:** tytuł i przycisk „Filters”, który rozwija kategorie w siatce. Liczba przy przycisku mówi, ile kategorii jest włączonych. Skróty (anatomia past, sceny 8-bit) są w panelu startowym w sekcji „Try these”.
+- **Karta dania:** nazwa stoi przed sceną 8-bit, żeby było ją widać w zwiniętej karcie.
+- **Dotyk:** zoom dwoma palcami, więc przyciski +/− są ukryte i zostaje tylko ⌂ w prawym górnym rogu. Nie ma dymków. Cele dotyku mają co najmniej 40–44 px.
+- **Telefon w poziomie** (wysokość do 500 px): panel zostaje z boku (340 px), nagłówek jest zwarty jak na telefonie.
+
 ## Furtka na styl 4X
 
 Żeby później dało się dodać motyw „plansza strategiczna” bez przepisywania aplikacji:

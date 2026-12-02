@@ -10,7 +10,8 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
-import { renderPanel, type PanelState } from './panel';
+import { renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
+import { createSheet } from './bottom-sheet';
 import { openExplainer } from './explainers';
 import { isExplainerId, type ExplainerId } from './explainers/ids';
 
@@ -32,6 +33,7 @@ const wrap = document.getElementById('map-wrap')!;
 const tooltip = document.getElementById('tooltip')!;
 const levelBadge = document.getElementById('level-badge')!;
 const panelEl = document.getElementById('panel')!;
+const sheet = createSheet(document.getElementById('sheet')!, document.getElementById('sheet-handle')!, panelEl, document.querySelector('.topbar')!);
 
 const state = {
   k: 1,
@@ -353,8 +355,9 @@ function render() {
   const pad = Math.min(width, height) * 0.05;
   interiorCache.clear();
   // na małych ekranach ikony widoku krajowego są proporcjonalnie mniejsze
-  COUNTRY_SCALE = Math.max(0.6, Math.min(1, Math.min(width, height) / 700));
-  projection.fitExtent([[pad, pad], [width - pad, height - pad]], { type: 'FeatureCollection', features: regions });
+  COUNTRY_SCALE = Math.max(0.8, Math.min(1, Math.min(width, height) / 700));
+  // na telefonie dół mapy zasłania karta panelu (zwinięta), więc Włochy mieszczą się nad nią
+  projection.fitExtent([[pad, pad], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
@@ -498,8 +501,10 @@ function hideTip() { tooltip.hidden = true; }
 
 function zoomToFeature(f: Feature, maxK = 9) {
   const [[x0, y0], [x1, y1]] = path.bounds(f);
-  const k = Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / height));
-  const t = zoomIdentity.translate(width / 2, height / 2).scale(Math.max(k, PROVINCE_K)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  // kadrujemy w części mapy, której nie zasłania karta panelu (telefon)
+  const h = Math.max(120, height - sheet.inset());
+  const k = Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / h));
+  const t = zoomIdentity.translate(width / 2, h / 2).scale(Math.max(k, PROVINCE_K)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   svg.transition().duration(750).call(zoom.transform, t);
 }
 
@@ -514,7 +519,7 @@ function setPanel(p: PanelState) {
   layout();
   drawMarkers();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer });
+  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h) });
   highlight();
   syncHash();
 }
@@ -522,6 +527,7 @@ function setPanel(p: PanelState) {
 function selectRegion(code: string, zoomIn: boolean) {
   state.selectedRegion = code;
   state.selectedProvince = null;
+  sheet.raise('half');
   if (zoomIn) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === code)!);
   setPanel({ kind: 'region', code });
 }
@@ -529,11 +535,13 @@ function selectRegion(code: string, zoomIn: boolean) {
 function selectProvince(p: Geo<ProvProps>) {
   state.selectedRegion = p.properties.reg_istat_code;
   state.selectedProvince = p.properties.prov_acr;
+  sheet.raise('half');
   setPanel({ kind: 'province', code: p.properties.reg_istat_code, acr: p.properties.prov_acr, name: p.properties.prov_name, contains: (c) => geoContains(p, c) });
 }
 
 function openDish(d: DishEntry) {
   state.selectedRegion = d.region;
+  sheet.raise('half');
   if (state.k < PROVINCE_K) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === d.region)!);
   setPanel({ kind: 'dish', id: d.id });
 }
@@ -541,6 +549,7 @@ function openDish(d: DishEntry) {
 function resetView() {
   state.selectedRegion = null;
   state.selectedProvince = null;
+  sheet.set('peek');
   svg.transition().duration(750).call(zoom.transform, zoomIdentity);
   setPanel({ kind: 'intro' });
 }
@@ -550,12 +559,17 @@ svg.on('click', () => {
   if (state.panel.kind === 'intro') return;
   state.selectedRegion = null;
   state.selectedProvince = null;
+  sheet.set('peek');
   setPanel({ kind: 'intro' });
 });
 document.getElementById('zoom-in')!.onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
 document.getElementById('zoom-out')!.onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
 document.getElementById('zoom-reset')!.onclick = resetView;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') resetView(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (topbar.classList.contains('filters-open')) setFiltersOpen(false);
+  else resetView();
+});
 
 // ---------- adresy do udostępniania ----------
 // #dish/<id> otwiera kartę dania, #explainer/<id>[/<dishId>] objaśnienie na pełnym ekranie.
@@ -588,24 +602,27 @@ function route(hash = location.hash) {
 }
 window.addEventListener('hashchange', () => route());
 
-// ---------- skróty w nagłówku: anatomia past rzymskich i dania ze scenami 8-bit ----------
-// To prawdziwe linki (można je skopiować i wysłać); kliknięcie obsługujemy bez przeładowania.
-function renderQuicklinks() {
-  const nav = document.getElementById('quicklinks')!;
-  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  const scened = dishes.filter((d) => d.scene);
-  nav.innerHTML = `<a class="ql ql-xp" href="#explainer/roman-pasta">◎ Roman pastas: anatomy</a>
-    ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<a class="ql ql-pixel" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}</a>`).join('')}` : ''}`;
-  nav.querySelectorAll<HTMLAnchorElement>('a.ql').forEach((a) => (a.onclick = (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // nowa karta działa normalnie
-    e.preventDefault();
-    route(a.getAttribute('href')!);
-  }));
-}
-renderQuicklinks();
+// ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
+const quicklinks = document.getElementById('quicklinks')!;
+quicklinks.innerHTML = shortcutsHtml();
+wireLinks(quicklinks, (h) => route(h));
+
+// ---------- filtry: na telefonie rozwijane spod przycisku „Filters” ----------
+const topbar = document.querySelector<HTMLElement>('.topbar')!;
+const filtersToggle = document.getElementById('filters-toggle')!;
+const setFiltersOpen = (open: boolean) => {
+  topbar.classList.toggle('filters-open', open);
+  filtersToggle.setAttribute('aria-expanded', String(open));
+};
+filtersToggle.onclick = (e) => { e.stopPropagation(); setFiltersOpen(!topbar.classList.contains('filters-open')); };
+document.addEventListener('click', (e) => {
+  if (topbar.classList.contains('filters-open') && !(e.target as Element).closest('.filters, .filters-toggle')) setFiltersOpen(false);
+});
 
 // ---------- filtr kategorii ----------
 function renderFilters() {
+  const total = Object.keys(CATEGORIES).length;
+  document.getElementById('filters-count')!.textContent = state.activeCats.size === total ? '' : `${state.activeCats.size}/${total}`;
   const box = select('#filters');
   box.selectAll<HTMLButtonElement, Category>('button')
     .data(Object.keys(CATEGORIES) as Category[])

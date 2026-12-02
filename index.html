@@ -13,6 +13,7 @@
         <p id="brand-sub">Regional dishes on the map</p>
       </div>
       <nav class="quicklinks" id="quicklinks" aria-label="Shortcuts"></nav>
+      <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters<span id="filters-count"></span></button>
       <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
     </header>
     <main class="layout">
@@ -26,7 +27,10 @@
         <div class="tooltip" id="tooltip" hidden></div>
         <div class="level-badge" id="level-badge">Regions · click one to explore</div>
       </div>
-      <aside class="panel" id="panel" aria-live="polite"></aside>
+      <aside class="sheet" id="sheet">
+        <button class="sheet-handle" id="sheet-handle" aria-controls="panel"><span></span></button>
+        <div class="panel" id="panel" aria-live="polite"></div>
+      </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
