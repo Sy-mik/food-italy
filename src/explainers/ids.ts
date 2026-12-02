@@ -1,10 +1,12 @@
 /** Identyfikatory dostępnych objaśnień. Danie wskazuje je polem "explainer". */
-export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging'] as const;
+export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging', 'passport'] as const;
 export type ExplainerId = (typeof EXPLAINER_IDS)[number];
 export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.includes(v as ExplainerId);
 
 /** Teksty przycisku w karcie dania i nakładki. Dwa typy objaśnień: „jak powstaje” i „z czego się składa”. */
 export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; glyph: string; loading: string }> = {
+  // Paszport z pieczątkami (src/passport) korzysta z tej samej nakładki, ale nie jest diagramem i nie ma go w menu.
+  passport: { label: 'Food passport', sub: 'Your stamps and badges', glyph: '✦', loading: 'Opening your passport…' },
   'parmigiano-reggiano': { label: "How it's made", sub: 'Interactive 3D model, step by step', glyph: '▶', loading: 'Loading the 3D model…' },
   'roman-pasta': { label: "What's in it", sub: 'Interactive anatomy of the Roman pastas', glyph: '◎', loading: 'Loading the diagram…' },
   // „Family” nie jest wpisywane w pole explainer dania: przycisk pokazuje się sam dla dań z families/members.ts.

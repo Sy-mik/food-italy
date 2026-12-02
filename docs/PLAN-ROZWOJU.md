@@ -133,6 +133,13 @@ Nie każde danie potrzebuje własnego znacznika. Wystarczą znaczniki kategorii 
 
 - Zapis w `src/progress.ts`: localStorage pod kluczem `flavours-of-italy:progress:v1`, jeden znacznik na danie (`tried` albo `want`, wzajemnie się wykluczają), synchronizacja między kartami przeglądarki.
 - Karta dania: przyciski „✓ Tried it” i „☆ Want to try” oraz postęp regionu („Lazio: 4 of 10 tried”). Kliknięcie nie restartuje sceny 8-bit.
+
+**Paszport z pieczątkami (2 grudnia 2026):** odznaki i postęp pokazuje „Food passport” w stylu 8-bit (`src/passport/`), otwierany przyciskiem „✦ Passport” w nagłówku, w postępie (panel startowy i region) i w karcie dania, adres `#explainer/passport[/<region lub danie>]`. Nie ma własnego zapisu: wszystko liczy z `src/progress.ts`, do którego doszło tylko opcjonalne pole `at` (data oznaczenia „tried”, do dat na pieczątkach).
+- Okładka (złote godło z mapy w pikselach), strona posiadacza (postać 8-bit, której kapelusz rośnie z rangą, liczniki, klikalna mapa regionów, strefa MRZ), strona odznak i 20 stron wiz.
+- Strona regionu: pieczątka wjazdowa (tło regionu ze sceny 8-bit przepuszczone przez dithering, jednokolorowy tusz, data pierwszego dania, stolica), 10 miejsc na pieczątki dań w kolorze kategorii, złota pieczęć „10” za komplet. Kliknięcie dania pozwala oznaczyć je wprost z paszportu, a pieczątka „uderza” w stronę.
+- 12 odznak (`src/passport/rules.ts`): Primo timbro, Dieci assaggi, Da nord a sud, Isolano, Via dei formaggi (5 serów DOP), Pastaio, Dolce vita, Cibo di strada, Regione completa, Cinquanta, Grand Tour, Tutto!. Rangi: Turista → Assaggiatore → Buongustaio → Intenditore → Maestro → Leggenda.
+- Po oznaczeniu dania na mapie pojawia się powiadomienie „NEW STAMP” albo „BADGE” z linkiem do paszportu.
+- Następny krok do rozważenia: szlaki (gotowe trasy do odhaczania, np. Via Emilia w weekend, street food Palermo) jako dodatkowe strony paszportu.
 - Panel startowy: postęp ogólny z paskiem, rozwijana lista „Want to try”, przy regionach liczba spróbowanych („3/10”). Panel regionu: pasek postępu.
 - Listy dań i pinezki na mapie: znaczek ✓ (zielony) albo ☆ (żółty).
 - Dalej: odznaki, eksport/import postępu i obrazek do udostępnienia.

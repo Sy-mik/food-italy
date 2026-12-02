@@ -1,0 +1,25 @@
+/* Powiadomienie o nowej pieczątce lub odznace (src/passport/toast.ts) */
+.pp-toast {
+  position: fixed; left: 50%; bottom: 22px; z-index: 900; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  max-width: min(440px, calc(100vw - 24px)); padding: 10px 12px; background: #2a1c12; color: #f6ead2; border: 2px solid #f6ead2;
+  box-shadow: 4px 4px 0 #2a1c12aa; font: 0.86rem/1.3 var(--font-ui, sans-serif); animation: pp-toast-in 0.4s cubic-bezier(.2,.8,.3,1.25);
+}
+.pp-toast.out { opacity: 0; transition: opacity 0.25s; }
+.pp-toast p { margin: 0; display: flex; flex-direction: column; gap: 3px; }
+.pp-toast p + p { margin-top: 6px; }
+.pp-toast b { font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #e8b64a; }
+.pp-toast small { color: #cdb48f; }
+.pp-toast-ink { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #e8b64a; border-radius: 50%; color: #e8b64a;
+  font-size: 16px; transform: rotate(-12deg); }
+.pp-toast-open { flex: 0 0 auto; margin-left: auto; color: #2a1c12; background: #e8b64a; padding: 6px 9px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.pp-toast-open:hover { background: #f6d77e; }
+.pp-toast-x { flex: 0 0 auto; border: 0; background: none; color: #cdb48f; font-size: 18px; cursor: pointer; padding: 0 2px; }
+@keyframes pp-toast-in { from { transform: translate(-50%, 30px) scale(0.9); opacity: 0; } }
+@media (max-width: 800px) { .pp-toast { bottom: auto; top: 70px; } }
+@media (prefers-reduced-motion: reduce) { .pp-toast { animation: none; } }
+
+/* Link do paszportu: w nagłówku, w postępie (panel startowy i region) i w karcie dania */
+.ql.pp-link { background: #5c1d22; color: #e8b64a; border-color: #2a1c12; font-weight: 600; gap: 6px; }
+.ql.pp-link b { font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #f6ead2; }
+.progress-box .pp-link { margin-top: 8px; align-self: flex-start; }
+.mark-row .pp-link { padding: 3px 8px; font-size: 12px; }

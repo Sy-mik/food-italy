@@ -12,6 +12,7 @@ import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
+import { passportHref, stampCount } from './passport/toast';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -64,11 +65,14 @@ function sourceLabel(url: string) {
 const MARK_GLYPH: Record<Mark, string> = { tried: '✓', want: '☆' };
 const MARK_TEXT: Record<Mark, string> = { tried: 'Tried', want: 'Want to try' };
 const markDot = (d: DishEntry) => { const m = markOf(d.id); return m ? `<span class="mark-dot mark-${m}" title="${MARK_TEXT[m]}" aria-label="${MARK_TEXT[m]}">${MARK_GLYPH[m]}</span>` : ''; };
-function progressHtml(list: DishEntry[], what: string) {
+/** Link do paszportu z pieczątkami (src/passport); `from`: kod regionu albo id dania, na którego stronie otworzyć. */
+const passportLink = (from?: string, text = 'Passport') => `<a class="ql pp-link" href="${passportHref(from)}"><span aria-hidden="true">✦</span> ${text} <b data-pp-count>${stampCount()}</b></a>`;
+function progressHtml(list: DishEntry[], what: string, from?: string) {
   const t = tally(list), pct = t.total ? Math.round((t.tried / t.total) * 100) : 0;
   return `<div class="progress-box">
     <p><b>${t.tried}</b> of ${t.total} ${what} tried${t.want ? ` <span class="muted">· ${t.want} on your list</span>` : ''}</p>
     <div class="progress-bar" role="progressbar" aria-label="Dishes tried" aria-valuemin="0" aria-valuemax="${t.total}" aria-valuenow="${t.tried}"><span style="width:${pct}%"></span></div>
+    ${passportLink(from, from ? 'Stamps in your passport' : 'Open your passport')}
   </div>`;
 }
 const regionNote = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${regionName(d.region)}: ${t.tried} of ${t.total} tried`; };
@@ -78,6 +82,7 @@ function markRowHtml(d: DishEntry) {
     <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
     <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
     <span class="mark-note">${esc(regionNote(d))}</span>
+    ${passportLink(d.id)}
   </div>`;
 }
 /** Odświeża przyciski w otwartej karcie bez przerysowania panelu (scena 8-bit gra dalej). */
@@ -117,7 +122,7 @@ export function shortcutsHtml() {
     return { id, list: first ? [first, ...all.filter((d) => d !== first)] : all };
   }).filter((m) => m.list.length);
   const xs = diagrams();
-  return `${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
+  return `${passportLink()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
     ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
       <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
       <div class="ql-pop">${m.list.map((d) => `<a class="ql-item" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`).join('')}</div>
@@ -151,7 +156,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const items = dishesByRegion(p.code).filter(vis);
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
-      ${progressHtml(dishesByRegion(p.code), 'dishes')}
+      ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
       <p class="hint">The map shows a few dishes per province and more as you zoom in. Every dish is listed here.</p>
       ${list(items)}`;
   } else if (p.kind === 'province') {

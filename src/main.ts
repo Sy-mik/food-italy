@@ -17,6 +17,7 @@ import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
 import { diagrams } from './explainers/menu';
 import { openExplainer } from './explainers';
+import { initPassportToast } from './passport/toast';
 import { isExplainerId, type ExplainerId } from './explainers/ids';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
@@ -613,10 +614,12 @@ function route(hash = location.hash) {
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
-    showExplainer(id, document.activeElement as HTMLElement | null, d?.id);
+    // paszport przyjmuje też kod regionu (#explainer/passport/12)
+    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? (id === 'passport' && extra ? extra : undefined));
   }
 }
 window.addEventListener('hashchange', () => route());
+initPassportToast((href) => route(href));
 
 // ---------- postęp: przerysowanie pinezek i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {

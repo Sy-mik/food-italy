@@ -9,6 +9,7 @@ export interface ExplainerContext { dishId?: string; onClose?: () => void }
 export type MountExplainer = (root: HTMLElement, close: () => void, ctx: ExplainerContext) => () => void;
 
 const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
+  passport: () => import('../passport'),
   'parmigiano-reggiano': () => import('./parmigiano'),
   'roman-pasta': () => import('./roman-pasta'),
   families: () => import('./families'),
