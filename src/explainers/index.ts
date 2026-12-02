@@ -4,7 +4,7 @@ import './explainer.css';
 import { EXPLAINER_META, type ExplainerId } from './ids';
 
 /** Skąd otwarto objaśnienie. Jedno objaśnienie może obsługiwać kilka dań (np. pasty rzymskie). */
-export interface ExplainerContext { dishId?: string }
+export interface ExplainerContext { dishId?: string; onClose?: () => void }
 /** Montuje objaśnienie w `root` i zwraca funkcję sprzątającą. */
 export type MountExplainer = (root: HTMLElement, close: () => void, ctx: ExplainerContext) => () => void;
 
@@ -49,6 +49,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
       document.documentElement.classList.remove('xp-open');
       active = null;
       trigger?.focus();
+      ctx.onClose?.();
     }
   };
   window.addEventListener('keydown', onKey, true);
