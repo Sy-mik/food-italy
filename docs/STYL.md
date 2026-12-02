@@ -76,7 +76,9 @@ Pilotaż: `prototypes/illustration-pilot.html`. Ilustracja to drugi poziom grafi
 - **Podstawa:** kremowy talerz z cienkim terakotowym rantem. Sery i wędliny leżą na okrągłej drewnianej desce.
 - **Tło:** jednolite, w kolorze papieru `#f6ead2`. Bez tekstu, stołu i rekwizytów (wyjątek: widelczyk lub nóż, gdy pomaga zrozumieć danie).
 - **Plik:** generacja 1024×1024 (Figma AI, model gpt-image-2.5-flare), w projekcie WebP 768 px, jakość 82, zwykle 50–85 kB.
-- **W karcie:** ramka passe-partout, czyli 2 px atramentu, wewnętrzna cienka linia i twardy cień `6px 6px 0`.
+- **Na stronie:** ilustracja jest w środku okrągłej pieczątki dania (`src/stamp.ts`), a pierścień ma kolor kategorii. W karcie dania pieczątka ma 112 px i stoi przy nazwie, na listach i w wyszukiwarce 34–40 px. Dania bez ilustracji pokazują w pieczątce ikonę. Na mapie zostają ikony.
+- **Nowa ilustracja:** zapisz plik jako `src/illustrations/<id-dania>.webp` (id z `data/regions/*.json`). Strona wykryje go sama.
+- **Kontrola w małym rozmiarze:** zanim dodasz partię, obejrzyj ją wyciętą w kółko 52 px. Danie musi być rozpoznawalne.
 
 **Stały prompt.** W miejsce `{opis}` wpisz, co widać na talerzu, konkretnie i ze składnikami. Nie zmieniaj reszty:
 
