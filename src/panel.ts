@@ -1,6 +1,7 @@
 import { CATEGORIES, type Category } from './categories';
 import { dishes, dishesByRegion, regionsMeta, iconFor, catVars, type DishEntry } from './data';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
+import { diagrams } from './explainers/menu';
 import { tasteHtml } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { regionName } from './strings';
@@ -64,11 +65,12 @@ function list(items: DishEntry[]) {
     .join('')}</ul>`;
 }
 
-/** Skróty: anatomia past rzymskich i dania ze scenami 8-bit. Prawdziwe linki (można je skopiować i wysłać).
- *  Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
+/** Skróty: interaktywne diagramy (explainers/menu.ts) i dania ze scenami 8-bit. Prawdziwe linki (można je
+ *  skopiować i wysłać). Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
 export function shortcutsHtml() {
   const scened = dishes.filter((d) => d.scene);
-  return `<a class="ql ql-xp" href="#explainer/roman-pasta">◎ Roman pastas: anatomy</a>
+  const xs = diagrams();
+  return `${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
     ${scened.length ? `<span class="ql-label">8-bit:</span>${scened.map((d) => `<a class="ql ql-pixel" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}</a>`).join('')}` : ''}`;
 }
 

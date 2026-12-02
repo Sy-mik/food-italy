@@ -12,6 +12,7 @@ import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './
 import { regionName } from './strings';
 import { renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet } from './bottom-sheet';
+import { diagrams } from './explainers/menu';
 import { openExplainer } from './explainers';
 import { isExplainerId, type ExplainerId } from './explainers/ids';
 
@@ -614,9 +615,21 @@ const setFiltersOpen = (open: boolean) => {
   topbar.classList.toggle('filters-open', open);
   filtersToggle.setAttribute('aria-expanded', String(open));
 };
+// pod kategoriami: lista interaktywnych diagramów (explainers/menu.ts)
+const diagramsNav = document.getElementById('diagrams')!;
+const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+diagramsNav.innerHTML = `<p class="drawer-title">Interactive diagrams</p>${diagrams()
+  .map((m) => `<a class="diagram-row" href="${escHtml(m.href)}"><span class="how-play" aria-hidden="true">${m.glyph}</span><span><strong>${escHtml(m.title)}</strong><small>${escHtml(m.sub)}</small></span></a>`)
+  .join('')}`;
+diagramsNav.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => (a.onclick = (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  setFiltersOpen(false);
+  route(a.getAttribute('href')!);
+}));
 filtersToggle.onclick = (e) => { e.stopPropagation(); setFiltersOpen(!topbar.classList.contains('filters-open')); };
 document.addEventListener('click', (e) => {
-  if (topbar.classList.contains('filters-open') && !(e.target as Element).closest('.filters, .filters-toggle')) setFiltersOpen(false);
+  if (topbar.classList.contains('filters-open') && !(e.target as Element).closest('.filters-panel, .filters-toggle')) setFiltersOpen(false);
 });
 
 // ---------- filtr kategorii ----------
