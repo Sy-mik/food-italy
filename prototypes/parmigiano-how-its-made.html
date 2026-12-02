@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parmigiano Reggiano</title>
+<style>
+  :root {
+    --paper: #fffdf8;
+    --ink: #3b2a1e;
+    --muted: #8a7560;
+    --line: #eadfcd;
+    --accent: #c0392b;
+    --chip: #f6eedd;
+    --stage: #f3f7f2;
+    --milk: #fffaf0;
+    --copper: #b9652b;
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; background: var(--paper); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  header { padding: 16px 20px 8px; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .kicker { margin: 0; font: 600 0.78rem/1.2 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 4px 0 0; font-size: 1.9rem; line-height: 1.1; }
+  h1 small { font-size: 1rem; font-weight: normal; color: var(--muted); font-style: italic; margin-left: 8px; }
+
+  main { flex: 1; align-content: start; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 20px 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; }
+
+  .caption { padding: 6px 2px; }
+  .step-no { font: 600 0.8rem system-ui, sans-serif; color: var(--muted); letter-spacing: 0.04em; }
+  .caption h2 { margin: 4px 0 8px; font-size: 1.45rem; line-height: 1.15; }
+  .caption p { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.5; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .facts li { background: var(--chip); border-radius: 999px; padding: 4px 11px; font: 0.84rem system-ui, sans-serif; }
+
+  nav { width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 10px; }
+  nav .btn { border: 1.5px solid var(--ink); background: #fff; border-radius: 999px; padding: 6px 16px; font: 600 0.9rem system-ui, sans-serif; }
+  nav .btn:disabled { opacity: 0.35; cursor: default; }
+  nav .btn.primary { background: var(--ink); color: var(--paper); }
+  .dots { display: flex; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .dots button { flex: 0 0 auto; width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ink); background: transparent; }
+  .dots button[aria-current='step'] { background: var(--accent); border-color: var(--accent); transform: scale(1.25); }
+  .dots button.seen { background: #d9c7a8; }
+
+  footer { max-width: 1180px; width: 100%; margin: 0 auto; padding: 4px 20px 18px; color: var(--muted); font: 0.8rem/1.5 system-ui, sans-serif; }
+  footer a { color: inherit; }
+
+  @media (max-width: 820px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 0; gap: 10px; }
+    header, nav, footer { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 1.5rem; }
+    .caption h2 { font-size: 1.25rem; }
+    .caption p { font-size: 1rem; }
+    nav { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); }
+    nav .btn { padding: 6px 12px; }
+    nav { flex-wrap: wrap; }
+    .dots { order: -1; flex: 0 0 100%; padding-bottom: 4px; }
+    #play { margin-left: auto; }
+  }
+
+  /* ---------- SVG: shared ---------- */
+  svg text { font-family: system-ui, sans-serif; fill: var(--ink); }
+  .lbl { font-size: 15px; font-weight: 600; }
+  .lbl-sm { font-size: 13px; fill: #5c4633; }
+  .big { font-size: 34px; font-weight: 800; }
+  .ink { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .scene { opacity: 0; visibility: hidden; transition: opacity 0.45s; }
+  .scene.active { opacity: 1; visibility: visible; }
+  .fb { transform-box: fill-box; transform-origin: center; }
+  .fb-b { transform-box: fill-box; transform-origin: 50% 100%; }
+  .fb-t { transform-box: fill-box; transform-origin: 50% 0%; }
+  .fb-l { transform-box: fill-box; transform-origin: 0% 50%; }
+
+  @keyframes pop { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  .scene.active .pop { animation: pop 0.5s both; animation-delay: var(--d, 0s); }
+  .scene.active .appear { animation: fadeIn 0.6s both; animation-delay: var(--d, 0s); }
+
+  /* 1. land & milk */
+  @keyframes graze { 0%, 100% { transform: rotate(0deg); } 40%, 60% { transform: rotate(20deg); } }
+  .scene.active .cow-head { animation: graze 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 85% 30%; }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(58px); opacity: 0; } }
+  .scene.active .drop { animation: drip 1.6s ease-in infinite; animation-delay: var(--d, 0s); }
+
+  /* 2. evening & morning */
+  @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .scene.active .cream { animation: rise 2.6s 0.3s ease-out both; }
+  @keyframes bubbleUp { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+  .scene.active .bub { animation: bubbleUp 1.8s ease-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes skim { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(220px); opacity: 0; } }
+  .scene.active .skimmer { animation: skim 2.4s 3s ease-in-out both; }
+  @keyframes creamOff { to { opacity: 0; } }
+  .scene.active .cream-wrap { animation: creamOff 1.6s 3.6s both; }
+  @keyframes sunrise { from { transform: translateY(70px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .scene.active .sun { animation: sunrise 2s 0.8s ease-out both; }
+  @keyframes dash { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
+  .scene.active .flow { stroke-dasharray: 300; animation: dash 1.2s both; animation-delay: var(--d, 0s); }
+
+  /* 3. vat, starter, rennet */
+  @keyframes pourStream { 0% { transform: scaleY(0); } 15%, 75% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  .scene.active .stream { animation: pourStream 2.4s 0.5s both; }
+  @keyframes tilt { 0% { transform: rotate(0); } 20%, 80% { transform: rotate(38deg); } 100% { transform: rotate(0); } }
+  .scene.active .jug { animation: tilt 3s 0.2s both; }
+  .scene.active .rdrop { animation: drip 1.1s ease-in 3; animation-delay: var(--d, 0s); }
+  @keyframes merc { from { transform: scaleY(var(--from)); } to { transform: scaleY(var(--to)); } }
+  .scene.active .mercury { animation: merc 3s 0.6s ease-in-out both; }
+  .scene.active .curd { animation: fadeIn 2.5s 3.6s both; }
+  @keyframes clock { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .scene.active .hand { animation: clock 2.5s 3.6s linear both; }
+
+  /* 4. spino */
+  @keyframes whisk { 0% { transform: translate(-70px, 0) rotate(-8deg); } 25% { transform: translate(0, 18px) rotate(0); }
+    50% { transform: translate(70px, 0) rotate(8deg); } 75% { transform: translate(0, -14px) rotate(0); } 100% { transform: translate(-70px, 0) rotate(-8deg); } }
+  .scene.active .spino { animation: whisk 2.2s ease-in-out infinite; }
+  .scene.active .grain { animation: fadeIn 0.4s both; animation-delay: var(--d, 0s); }
+  .scene.active .curd-block { animation: fadeOut 3.5s 0.5s both; }
+
+  /* 5. cooking */
+  @keyframes sink { from { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(var(--dy)); opacity: 0; } }
+  .scene.active .sinker { animation: sink 2.6s ease-in both; animation-delay: var(--d, 1.2s); }
+  @keyframes grow { from { transform: scale(0.2, 0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .scene.active .mass { animation: grow 2.4s 2.2s ease-out both; }
+  @keyframes heat { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+  .scene.active .wave { animation: heat 1.4s ease-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes steam { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 40% { opacity: 0.7; } 100% { transform: translateY(-50px) scale(1.3); opacity: 0; } }
+  .scene.active .steam { animation: steam 2.6s ease-out infinite; animation-delay: var(--d, 0s); }
+
+  /* 6. twins */
+  @keyframes lift { from { transform: translateY(170px); } to { transform: translateY(0); } }
+  .scene.active .bundle { animation: lift 2.2s 0.3s ease-out both; }
+  @keyframes clothOff { to { opacity: 0; } }
+  .scene.active .cloth { animation: clothOff 0.6s 2.7s both; }
+  @keyframes cut { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .scene.active .knife { animation: cut 0.5s 3.1s both, fadeOut 0.3s 3.9s forwards; }
+  @keyframes splitL { to { transform: translateX(-90px); } }
+  @keyframes splitR { to { transform: translateX(90px); } }
+  .scene.active .half-l { animation: splitL 1.2s 3.8s ease-in-out both; }
+  .scene.active .half-r { animation: splitR 1.2s 3.8s ease-in-out both; }
+  .scene.active .twins-lbl { animation: fadeIn 0.6s 4.9s both; }
+
+  /* 7. marks */
+  @keyframes wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .scene.active .reveal { animation: wipe 2.6s 1.2s linear both; }
+  @keyframes bandOff { to { transform: translateY(130px); opacity: 0; } }
+  .scene.active .band { animation: bandOff 1s 0.4s ease-in both; }
+  .scene.active .plate { animation: pop 0.6s 3.9s both; }
+
+  /* 8. brine */
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+  .scene.active .floater { animation: bob 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes salt { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(150px); opacity: 0; } }
+  .scene.active .salt { animation: salt 3s linear infinite; animation-delay: var(--d, 0s); }
+
+  /* 9. ageing */
+  @keyframes age { from { fill: #f1dc9c; } to { fill: #cf9433; } }
+  .scene.active .rind { animation: age 6s 0.5s ease-in-out both; }
+  @keyframes ageTop { from { fill: #f7e8b8; } to { fill: #e0ac4c; } }
+  .scene.active .rind-top { animation: ageTop 6s 0.5s ease-in-out both; }
+  @keyframes brush { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(60px); } }
+  .scene.active .brush { animation: brush 1.4s ease-in-out infinite; }
+
+  /* 10. hammer test */
+  @keyframes tap { 0%, 30%, 100% { transform: rotate(0deg); } 15% { transform: rotate(24deg); } }
+  .scene.active .hammer { animation: tap 1.1s ease-in-out 4; transform-box: view-box; transform-origin: 560px 300px; }
+  @keyframes ring { 0% { transform: scale(0.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+  .scene.active .sound { animation: ring 1.1s ease-out 4; animation-delay: var(--d, 0.15s); }
+  @keyframes brand { 0% { transform: scale(1.4); opacity: 0; filter: drop-shadow(0 0 0 #ff7a1a); }
+    50% { opacity: 1; filter: drop-shadow(0 0 10px #ff7a1a); } 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0 #ff7a1a); } }
+  .scene.active .brand { animation: brand 1.2s 4.6s both; }
+  .scene.active .grade { animation: fadeIn 0.5s both; animation-delay: var(--d, 5.4s); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .scene * { animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">How it's made · Emilia-Romagna &amp; Lombardy · PDO cheese</p>
+  <h1>Parmigiano Reggiano <small>from milk to wheel</small></h1>
+</header>
+
+<main>
+  <div class="stage">
+    <svg id="stage" viewBox="0 0 800 460" role="img" aria-labelledby="cap-title cap-text">
+      <defs>
+        <linearGradient id="copper" x1="0" x2="1">
+          <stop offset="0" stop-color="#8c4219" /><stop offset="0.35" stop-color="#e3965a" /><stop offset="0.6" stop-color="#c46a2e" /><stop offset="1" stop-color="#7d3a16" />
+        </linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3eff3" /><stop offset="1" stop-color="#f6f3e6" /></linearGradient>
+        <linearGradient id="brine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ef" /><stop offset="1" stop-color="#9ccbd8" /></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98654" /><stop offset="1" stop-color="#8a5a2e" /></linearGradient>
+        <radialGradient id="paste" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fbe7a6" /><stop offset="1" stop-color="#efcb6a" /></radialGradient>
+        <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.55" fill="#6e4510" /></pattern>
+        <pattern id="dotsSm" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#6e4510" /></pattern>
+        <path id="vatShape" d="M230 170 C235 262 282 362 345 402 L455 402 C518 362 565 262 570 170 Z" />
+        <clipPath id="vatClip"><use href="#vatShape" /></clipPath>
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#3b2a1e" />
+        </marker>
+        <!-- reusable copper vat, drawn as a cross-section -->
+        <g id="vatWall">
+          <path d="M230 170 C235 262 282 362 345 402 L455 402 C518 362 565 262 570 170" fill="none" stroke="#3b2a1e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="M230 170 C235 262 282 362 345 402 L455 402 C518 362 565 262 570 170" fill="none" stroke="url(#copper)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="M252 210 C262 280 296 346 340 378" fill="none" stroke="#f6c08f" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+        </g>
+        <!-- thermometer scale: 0 °C at y=380, 60 °C at y=180 -->
+        <g id="thermo">
+          <rect x="664" y="170" width="22" height="215" rx="11" fill="#fff" class="ink" />
+          <circle cx="675" cy="396" r="18" fill="#d9472b" class="ink" />
+          <g font-size="12" font-family="system-ui, sans-serif" fill="#5c4633">
+            <path d="M688 263 h8 M688 197 h8 M688 330 h8" stroke="#3b2a1e" stroke-width="2" />
+            <text x="700" y="334">20 °C</text><text x="700" y="267">35 °C</text><text x="700" y="201">55 °C</text>
+          </g>
+        </g>
+        <!-- small wheel, side view (width 110, height 70), origin top-left -->
+        <g id="wheelSm">
+          <path d="M0 14 L0 56 A55 14 0 0 0 110 56 L110 14 Z" fill="#e9c46e" class="ink" />
+          <ellipse cx="55" cy="14" rx="55" ry="14" fill="#f6e2a6" class="ink" />
+        </g>
+      </defs>
+
+      <!-- ===== 1. The milk ===== -->
+      <g class="scene" data-step="0">
+        <rect width="800" height="460" fill="url(#sky)" />
+        <path d="M0 270 C140 220 260 250 400 232 C540 214 660 200 800 226 L800 460 L0 460 Z" fill="#d3e4aa" />
+        <path d="M0 330 C160 300 300 322 440 312 C580 302 700 290 800 300 L800 460 L0 460 Z" fill="#b6d184" />
+        <g font-size="12.5" font-weight="600">
+          <g class="pop" style="--d:0.2s"><path d="M120 222 c-9 -14 -9 -26 0 -30 c9 4 9 16 0 30z" fill="#c0392b" class="ink" stroke-width="1.6"/><text x="120" y="186" text-anchor="middle">Parma</text></g>
+          <g class="pop" style="--d:0.45s"><path d="M265 228 c-9 -14 -9 -26 0 -30 c9 4 9 16 0 30z" fill="#c0392b" class="ink" stroke-width="1.6"/><text x="265" y="192" text-anchor="middle">Reggio Emilia</text></g>
+          <g class="pop" style="--d:0.7s"><path d="M405 218 c-9 -14 -9 -26 0 -30 c9 4 9 16 0 30z" fill="#c0392b" class="ink" stroke-width="1.6"/><text x="405" y="182" text-anchor="middle">Modena</text></g>
+          <g class="pop" style="--d:0.95s"><path d="M545 206 c-9 -14 -9 -26 0 -30 c9 4 9 16 0 30z" fill="#c0392b" class="ink" stroke-width="1.6"/><text x="545" y="170" text-anchor="middle">Bologna*</text></g>
+          <g class="pop" style="--d:1.2s"><path d="M690 210 c-9 -14 -9 -26 0 -30 c9 4 9 16 0 30z" fill="#c0392b" class="ink" stroke-width="1.6"/><text x="690" y="174" text-anchor="middle">Mantua*</text></g>
+        </g>
+        <text x="400" y="40" text-anchor="middle" class="lbl">The production area</text>
+        <text x="400" y="62" text-anchor="middle" class="lbl-sm">* Bologna west of the Reno, Mantua south of the Po</text>
+        <!-- grass tufts -->
+        <g stroke="#5f8f2e" stroke-width="2.5" stroke-linecap="round" fill="none">
+          <path d="M150 412 l-6 -16 M156 412 l0 -18 M162 412 l6 -15" /><path d="M470 420 l-5 -14 M476 420 l0 -16 M482 420 l5 -13" /><path d="M90 380 l-5 -12 M95 380 l0 -14 M100 380 l5 -12" />
+        </g>
+        <!-- cow -->
+        <g transform="translate(150 286)">
+          <path d="M230 40 C252 52 254 82 246 104" fill="none" class="ink" stroke-width="3" /><circle cx="246" cy="108" r="6" fill="#3b2a1e" />
+          <rect x="62" y="82" width="20" height="56" rx="7" fill="#9c4524" class="ink" /><rect x="96" y="84" width="20" height="54" rx="7" fill="#b5562f" class="ink" />
+          <rect x="182" y="82" width="20" height="56" rx="7" fill="#9c4524" class="ink" /><rect x="212" y="84" width="20" height="54" rx="7" fill="#b5562f" class="ink" />
+          <rect x="40" y="10" width="200" height="92" rx="42" fill="#b5562f" class="ink" />
+          <ellipse cx="160" cy="40" rx="30" ry="18" fill="#f4e2c8" /><ellipse cx="96" cy="68" rx="18" ry="11" fill="#f4e2c8" />
+          <ellipse cx="190" cy="104" rx="20" ry="11" fill="#f2b5a8" class="ink" stroke-width="2" />
+          <g class="cow-head">
+            <path d="M24 18 l-8 -14 M50 16 l6 -14" class="ink" stroke="#e8dcc4" stroke-width="5" /><path d="M24 18 l-8 -14 M50 16 l6 -14" fill="none" stroke="#3b2a1e" stroke-width="1.5" />
+            <ellipse cx="66" cy="26" rx="16" ry="7" transform="rotate(20 66 26)" fill="#9c4524" class="ink" />
+            <rect x="6" y="14" width="58" height="60" rx="24" fill="#b5562f" class="ink" />
+            <ellipse cx="30" cy="70" rx="28" ry="17" fill="#f2c4b0" class="ink" />
+            <circle cx="21" cy="70" r="3" fill="#3b2a1e" /><circle cx="39" cy="70" r="3" fill="#3b2a1e" />
+            <circle cx="46" cy="40" r="4" fill="#3b2a1e" /><circle cx="47.5" cy="38.5" r="1.2" fill="#fff" />
+          </g>
+        </g>
+        <!-- milk can with drops -->
+        <g transform="translate(590 318)">
+          <circle class="drop" style="--d:0s" cx="45" cy="-30" r="6" fill="#fffaf0" stroke="#3b2a1e" stroke-width="1.5" />
+          <circle class="drop" style="--d:0.55s" cx="45" cy="-30" r="6" fill="#fffaf0" stroke="#3b2a1e" stroke-width="1.5" />
+          <circle class="drop" style="--d:1.1s" cx="45" cy="-30" r="6" fill="#fffaf0" stroke="#3b2a1e" stroke-width="1.5" />
+          <path d="M20 30 L20 110 Q20 120 30 120 L60 120 Q70 120 70 110 L70 30 Q70 20 60 16 L58 6 L32 6 L30 16 Q20 20 20 30 Z" fill="#d7dee2" class="ink" />
+          <ellipse cx="45" cy="6" rx="15" ry="5" fill="#fffaf0" class="ink" stroke-width="2" />
+          <path d="M22 48 h46" stroke="#3b2a1e" stroke-width="2" /><path d="M20 70 c-12 0 -12 22 0 22 M70 70 c12 0 12 22 0 22" fill="none" class="ink" />
+          <text x="8" y="70" text-anchor="end" class="lbl-sm">raw milk</text>
+        </g>
+      </g>
+
+      <!-- ===== 2. Evening + morning ===== -->
+      <g class="scene" data-step="1">
+        <rect width="800" height="460" fill="#eef2f5" />
+        <rect x="0" y="0" width="400" height="460" fill="#dfe4ef" />
+        <path d="M110 70 a32 32 0 1 0 30 44 a26 26 0 1 1 -30 -44 z" fill="#f7efc8" class="ink" />
+        <text x="200" y="66" text-anchor="middle" class="lbl">Evening milk</text>
+        <text x="200" y="88" text-anchor="middle" class="lbl-sm">rests overnight</text>
+        <g class="sun"><circle cx="640" cy="84" r="30" fill="#f6c343" class="ink" />
+          <g stroke="#e0a21a" stroke-width="3" stroke-linecap="round"><path d="M640 38 v-12 M640 130 v12 M594 84 h-12 M686 84 h12 M607 51 l-8 -8 M673 117 l8 8 M607 117 l-8 8 M673 51 l8 -8" /></g></g>
+        <text x="560" y="150" text-anchor="middle" class="lbl">+ whole morning milk</text>
+        <!-- shallow basin -->
+        <rect x="70" y="200" width="260" height="84" rx="12" fill="#cfd6db" class="ink" />
+        <rect x="82" y="214" width="236" height="58" rx="6" fill="#fffaf0" />
+        <g class="cream-wrap"><rect class="cream fb-t" x="82" y="214" width="236" height="16" fill="#f3d98a" /></g>
+        <g fill="#f3d98a" stroke="#c9a23e" stroke-width="1">
+          <circle class="bub" style="--d:0s" cx="120" cy="266" r="3.5" /><circle class="bub" style="--d:0.5s" cx="170" cy="262" r="3" />
+          <circle class="bub" style="--d:0.9s" cx="220" cy="268" r="3.5" /><circle class="bub" style="--d:0.3s" cx="270" cy="262" r="3" />
+          <circle class="bub" style="--d:1.2s" cx="300" cy="266" r="3" />
+        </g>
+        <g class="skimmer"><path d="M60 150 L100 205" class="ink" stroke-width="4" /><ellipse cx="104" cy="210" rx="20" ry="7" fill="#cfd6db" class="ink" /></g>
+        <text x="200" y="312" text-anchor="middle" class="lbl-sm">cream rises and is skimmed off</text>
+        <!-- morning can pouring -->
+        <g transform="translate(520 190) rotate(-30 45 60)">
+          <path d="M20 30 L20 110 Q20 120 30 120 L60 120 Q70 120 70 110 L70 30 Q70 20 60 16 L58 6 L32 6 L30 16 Q20 20 20 30 Z" fill="#d7dee2" class="ink" />
+          <path d="M22 48 h46" stroke="#3b2a1e" stroke-width="2" />
+        </g>
+        <!-- arrows into small vat -->
+        <path style="--d:3.8s" d="M240 300 C280 320 320 335 348 340" fill="none" class="ink flow" marker-end="url(#arrow)" stroke-width="3" />
+        <path style="--d:1.6s" d="M530 220 C510 280 480 320 452 340" fill="none" class="ink flow" marker-end="url(#arrow)" stroke-width="3" />
+        <g transform="translate(400 338) scale(0.34) translate(-400 -170)">
+          <use href="#vatShape" fill="#fffaf0" />
+          <use href="#vatWall" />
+        </g>
+        <text x="400" y="452" text-anchor="middle" class="lbl-sm">part-skimmed mix goes into the vat</text>
+      </g>
+
+      <!-- ===== 3. Vat, starter, rennet ===== -->
+      <g class="scene" data-step="2">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <g clip-path="url(#vatClip)">
+          <rect x="220" y="215" width="360" height="200" fill="#fffaf0" />
+          <rect class="curd" x="220" y="215" width="360" height="200" fill="#f4e7bd" />
+          <path class="curd" d="M250 250 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 M262 300 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 M300 350 q20 -8 40 0 t40 0 t40 0 t40 0" fill="none" stroke="#e3cf8c" stroke-width="2" />
+          <rect x="220" y="213" width="360" height="4" fill="#efe6cf" />
+        </g>
+        <use href="#vatWall" />
+        <text x="400" y="440" text-anchor="middle" class="lbl-sm">copper vat, about 1,100 litres</text>
+        <!-- whey starter jug -->
+        <g class="jug" style="transform-box: view-box; transform-origin: 175px 110px">
+          <path d="M140 60 L150 140 Q152 150 162 150 L196 150 Q206 150 208 140 L216 60 Z" fill="#f2ecc4" class="ink" />
+          <path d="M216 60 l14 -8" class="ink" /><path d="M140 80 c-22 0 -22 40 4 40" fill="none" class="ink" />
+        </g>
+        <rect class="stream fb-t" x="250" y="98" width="9" height="124" rx="4" fill="#f2ecc4" stroke="#c9b96a" stroke-width="1" />
+        <text x="40" y="48" class="lbl">whey starter</text>
+        <text x="40" y="200" class="lbl-sm">natural culture from</text>
+        <text x="40" y="216" class="lbl-sm">yesterday's whey</text>
+        <!-- rennet dropper -->
+        <g transform="translate(520 40)">
+          <rect x="-8" y="0" width="16" height="22" rx="7" fill="#c0392b" class="ink" stroke-width="2" />
+          <path d="M-6 22 L-6 80 L0 96 L6 80 L6 22 Z" fill="#fff" class="ink" stroke-width="2" />
+          <circle class="rdrop" style="--d:0.8s" cx="0" cy="104" r="5" fill="#d9c79a" stroke="#3b2a1e" stroke-width="1.2" />
+          <circle class="rdrop" style="--d:1.3s" cx="0" cy="104" r="5" fill="#d9c79a" stroke="#3b2a1e" stroke-width="1.2" />
+          <text x="22" y="40" class="lbl">calf rennet</text>
+        </g>
+        <!-- thermometer to 35 °C -->
+        <use href="#thermo" />
+        <rect class="mercury fb-b" style="--from:0.33;--to:0.58" x="670" y="180" width="10" height="210" rx="5" fill="#d9472b" />
+        <!-- clock -->
+        <g transform="translate(90 330)">
+          <circle r="34" fill="#fff" class="ink" />
+          <path d="M0 -26 v6 M26 0 h-6 M0 26 v-6 M-26 0 h6" stroke="#3b2a1e" stroke-width="2" />
+          <path class="hand ink fb-b" d="M0 0 L0 -22" stroke-width="3" />
+          <circle r="3" fill="#3b2a1e" />
+          <text y="56" text-anchor="middle" class="lbl">10–12 min</text>
+          <text y="74" text-anchor="middle" class="lbl-sm">milk sets into curd</text>
+        </g>
+      </g>
+
+      <!-- ===== 4. Spino ===== -->
+      <g class="scene" data-step="3">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <g clip-path="url(#vatClip)">
+          <rect x="220" y="215" width="360" height="200" fill="#f6efd3" />
+          <rect class="curd-block" x="220" y="215" width="360" height="200" fill="#f4e7bd" />
+          <g id="grains4"></g>
+        </g>
+        <use href="#vatWall" />
+        <g class="spino">
+          <path d="M420 20 L404 250" stroke="#8a5a2e" stroke-width="9" stroke-linecap="round" />
+          <path d="M420 20 L404 250" stroke="#3b2a1e" stroke-width="2" stroke-linecap="round" opacity="0.4" />
+          <g fill="none" stroke="#7a8288" stroke-width="2.5">
+            <ellipse cx="402" cy="282" rx="30" ry="40" /><ellipse cx="402" cy="282" rx="16" ry="40" /><ellipse cx="402" cy="282" rx="3" ry="40" />
+          </g>
+        </g>
+        <text x="132" y="250" text-anchor="middle" class="lbl">the “spino”</text>
+        <text x="132" y="272" text-anchor="middle" class="lbl-sm">a giant whisk breaks</text>
+        <text x="132" y="290" text-anchor="middle" class="lbl-sm">the curd apart</text>
+        <path d="M190 262 C230 262 300 250 360 262" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+        <g class="pop" style="--d:1.6s">
+          <circle cx="672" cy="132" r="78" fill="#fffaf0" class="ink" />
+          <g id="rice" fill="#f6efd3" stroke="#b49b5a" stroke-width="1.5"></g>
+          <text x="672" y="236" text-anchor="middle" class="lbl">grains the size of rice</text>
+        </g>
+        <path d="M600 160 L520 300" stroke="#3b2a1e" stroke-width="1.5" stroke-dasharray="3 4" />
+      </g>
+
+      <!-- ===== 5. Cooking ===== -->
+      <g class="scene" data-step="4">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <g clip-path="url(#vatClip)">
+          <rect x="220" y="215" width="360" height="200" fill="#f1ecc4" />
+          <g id="grains5"></g>
+          <path class="mass fb-b" d="M330 402 C330 360 360 338 400 338 C440 338 470 360 470 402 Z" fill="url(#paste)" stroke="#c9a23e" stroke-width="2" />
+        </g>
+        <use href="#vatWall" />
+        <g fill="none" stroke="#e46b2c" stroke-width="3" stroke-linecap="round">
+          <path class="wave" style="--d:0s" d="M350 436 q6 -6 0 -12 t0 -12" /><path class="wave" style="--d:0.4s" d="M400 440 q6 -6 0 -12 t0 -12" /><path class="wave" style="--d:0.8s" d="M450 436 q6 -6 0 -12 t0 -12" />
+        </g>
+        <g fill="#ffffff" stroke="#c8c2b2" stroke-width="1.5">
+          <circle class="steam" style="--d:0s" cx="330" cy="190" r="14" /><circle class="steam" style="--d:0.9s" cx="400" cy="180" r="18" /><circle class="steam" style="--d:1.7s" cx="470" cy="190" r="14" />
+        </g>
+        <use href="#thermo" />
+        <rect class="mercury fb-b" style="--from:0.58;--to:0.92" x="670" y="180" width="10" height="210" rx="5" fill="#d9472b" />
+        <text x="120" y="230" text-anchor="middle" class="lbl">heated to 55 °C</text>
+        <text x="120" y="290" text-anchor="middle" class="lbl appear" style="--d:2.4s">grains sink and</text>
+        <text x="120" y="310" text-anchor="middle" class="lbl appear" style="--d:2.4s">fuse into one mass</text>
+        <text x="120" y="340" text-anchor="middle" class="lbl-sm appear" style="--d:3.4s">settles 45–60 minutes</text>
+        <text x="400" y="300" text-anchor="middle" class="lbl-sm appear" style="--d:3.6s">whey</text>
+      </g>
+
+      <!-- ===== 6. Twins ===== -->
+      <g class="scene" data-step="5">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <g transform="translate(400 330) scale(0.55) translate(-400 -170)">
+          <g clip-path="url(#vatClip)"><rect x="220" y="230" width="360" height="200" fill="#f1ecc4" /></g>
+          <use href="#vatWall" />
+        </g>
+        <g class="bundle">
+          <path d="M210 60 L590 60" stroke="#8a5a2e" stroke-width="10" stroke-linecap="round" />
+          <g class="half-l"><path d="M400 120 C352 120 322 150 322 200 C322 250 356 268 400 268 Z" fill="url(#paste)" class="ink" /></g>
+          <g class="half-r"><path d="M400 120 C448 120 478 150 478 200 C478 250 444 268 400 268 Z" fill="url(#paste)" class="ink" /></g>
+          <g class="cloth">
+            <path d="M330 64 C300 120 300 250 400 282 C500 250 500 120 470 64 C440 90 360 90 330 64 Z" fill="#f4f1ea" class="ink" opacity="0.96" />
+            <path d="M350 110 C360 170 370 230 390 270 M450 110 C440 170 430 230 410 270 M400 90 V276" fill="none" stroke="#d6cfc0" stroke-width="2" />
+          </g>
+          <rect class="knife fb-t" x="398" y="100" width="4" height="190" fill="#3b2a1e" />
+        </g>
+        <text x="130" y="170" text-anchor="middle" class="lbl">lifted out</text>
+        <text x="130" y="190" text-anchor="middle" class="lbl">in a linen cloth</text>
+        <g class="twins-lbl">
+          <text x="400" y="32" text-anchor="middle" class="lbl">cut in two: “twin” wheels</text>
+          <text x="660" y="170" text-anchor="middle" class="big">≈ 550 L</text>
+          <text x="660" y="194" text-anchor="middle" class="lbl-sm">of milk in each wheel</text>
+        </g>
+      </g>
+
+      <!-- ===== 7. Marks ===== -->
+      <g class="scene" data-step="6">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <path d="M170 170 L170 330 A230 52 0 0 0 630 330 L630 170 Z" fill="#ecd28a" class="ink" />
+        <ellipse cx="400" cy="170" rx="230" ry="52" fill="#f6e3a8" class="ink" />
+        <mask id="revealMask"><rect class="reveal fb-l" x="172" y="200" width="456" height="130" fill="#fff" /></mask>
+        <g mask="url(#revealMask)">
+          <text x="400" y="262" text-anchor="middle" font-size="31" font-weight="900" style="fill:url(#dots)" letter-spacing="1">PARMIGIANO REGGIANO</text>
+          <text x="400" y="306" text-anchor="middle" font-size="20" font-weight="900" style="fill:url(#dotsSm)" letter-spacing="3">DOP · 1234 · DEC 26</text>
+        </g>
+        <g class="band"><path d="M168 186 L168 318 A232 52 0 0 0 632 318 L632 186 A232 52 0 0 1 168 186 Z" fill="#b9c2c7" class="ink" opacity="0.92" />
+          <text x="400" y="270" text-anchor="middle" class="lbl">marking band</text></g>
+        <g class="plate fb">
+          <rect x="455" y="150" width="78" height="34" rx="6" fill="#fbf7ea" class="ink" stroke-width="2" transform="rotate(-6 494 167)" />
+          <text x="494" y="164" text-anchor="middle" font-size="10" font-weight="700" transform="rotate(-6 494 167)">C.F.P.R.</text>
+          <text x="494" y="178" text-anchor="middle" font-size="10" transform="rotate(-6 494 167)">A1B2C3</text>
+        </g>
+        <g font-size="13" fill="#5c4633">
+          <text x="400" y="420" text-anchor="middle" class="lbl-sm appear" style="--d:3.8s">pin-dot name · dairy number · month and year · casein plate with a unique code</text>
+          <text x="400" y="442" text-anchor="middle" class="lbl-sm appear" style="--d:3.8s">(numbers here are examples)</text>
+        </g>
+      </g>
+
+      <!-- ===== 8. Brine ===== -->
+      <g class="scene" data-step="7">
+        <rect width="800" height="460" fill="#eef3f2" />
+        <rect x="100" y="200" width="600" height="220" rx="14" fill="url(#brine)" class="ink" />
+        <g class="floater" style="--d:0s"><use href="#wheelSm" x="160" y="188" /></g>
+        <g class="floater" style="--d:0.8s"><use href="#wheelSm" x="345" y="192" /></g>
+        <g class="floater" style="--d:1.6s"><use href="#wheelSm" x="530" y="188" /></g>
+        <path d="M106 218 q24 -8 48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t44 0" fill="none" stroke="#5e9fb2" stroke-width="2.5" opacity="0.8" />
+        <rect x="102" y="218" width="596" height="200" rx="12" fill="#9ccbd8" opacity="0.35" />
+        <g fill="#ffffff" stroke="#8fb9c6" stroke-width="1">
+          <rect class="salt" style="--d:0s" x="150" y="240" width="6" height="6" /><rect class="salt" style="--d:0.7s" x="300" y="236" width="5" height="5" />
+          <rect class="salt" style="--d:1.4s" x="460" y="240" width="6" height="6" /><rect class="salt" style="--d:2.1s" x="620" y="238" width="5" height="5" />
+          <rect class="salt" style="--d:1s" x="380" y="250" width="4" height="4" />
+        </g>
+        <text x="400" y="60" text-anchor="middle" class="lbl-sm">day</text>
+        <text x="400" y="118" text-anchor="middle" font-size="58" font-weight="800" data-count="20" data-ms="3200">0</text>
+        <text x="400" y="150" text-anchor="middle" class="lbl">in salt-saturated brine</text>
+        <text x="400" y="450" text-anchor="middle" class="lbl-sm">the wheels float and slowly absorb salt</text>
+      </g>
+
+      <!-- ===== 9. Ageing ===== -->
+      <g class="scene" data-step="8">
+        <rect width="800" height="460" fill="#efe6d6" />
+        <g fill="url(#wood)" stroke="#3b2a1e" stroke-width="2">
+          <rect x="60" y="40" width="16" height="400" /><rect x="724" y="40" width="16" height="400" />
+          <rect x="60" y="160" width="680" height="12" /><rect x="60" y="290" width="680" height="12" /><rect x="60" y="420" width="680" height="12" />
+        </g>
+        <g id="shelves"></g>
+        <g transform="translate(110 240)"><g class="brush">
+          <rect x="0" y="0" width="56" height="14" rx="4" fill="#8a5a2e" class="ink" stroke-width="2" />
+          <path d="M6 14 v10 M14 14 v10 M22 14 v10 M30 14 v10 M38 14 v10 M46 14 v10" stroke="#3b2a1e" stroke-width="2" />
+        </g></g>
+        <rect x="270" y="8" width="260" height="30" rx="15" fill="#fffdf8" class="ink" stroke-width="2" />
+        <text x="400" y="29" text-anchor="middle" class="lbl">ageing: month <tspan data-count="12" data-ms="5500">0</tspan> of 12+</text>
+      </g>
+
+      <!-- ===== 10. Hammer test ===== -->
+      <g class="scene" data-step="9">
+        <rect width="800" height="460" fill="#efe6d6" />
+        <g transform="translate(-90 40)">
+          <path d="M170 170 L170 310 A190 44 0 0 0 550 310 L550 170 Z" fill="#cf9433" class="ink" />
+          <ellipse cx="360" cy="170" rx="190" ry="44" fill="#e0ac4c" class="ink" />
+          <g style="fill:url(#dotsSm)"><text x="360" y="250" text-anchor="middle" font-size="23" font-weight="900" style="fill:url(#dotsSm)" letter-spacing="1">PARMIGIANO REGGIANO</text></g>
+          <g class="brand fb">
+            <ellipse cx="360" cy="285" rx="70" ry="22" fill="none" stroke="#4a2a10" stroke-width="4" />
+            <text x="360" y="291" text-anchor="middle" font-size="14" font-weight="800" fill="#4a2a10" style="fill:#4a2a10">FIRE BRAND</text>
+          </g>
+        </g>
+        <g fill="none" stroke="#3b2a1e" stroke-width="2.5" stroke-linecap="round">
+          <circle class="sound fb" style="--d:0.15s" cx="456" cy="230" r="24" stroke-dasharray="10 8" /><circle class="sound fb" style="--d:0.3s" cx="456" cy="230" r="46" stroke-dasharray="14 10" />
+        </g>
+        <g class="hammer">
+          <path d="M560 300 L470 236" stroke="#8a5a2e" stroke-width="8" stroke-linecap="round" />
+          <rect x="444" y="212" width="40" height="22" rx="5" fill="#7a8288" class="ink" transform="rotate(35 464 223)" />
+          <circle cx="564" cy="304" r="14" fill="#f2c4b0" class="ink" />
+        </g>
+        <text x="300" y="40" text-anchor="middle" class="lbl">12 months: every wheel is tested</text>
+        <text x="300" y="62" text-anchor="middle" class="lbl-sm">an expert taps it and listens for hidden flaws</text>
+        <g font-size="13" font-family="system-ui, sans-serif">
+          <g class="grade" style="--d:5.4s"><rect x="600" y="120" width="192" height="58" rx="10" fill="#fffdf8" class="ink" stroke-width="2" />
+            <ellipse cx="628" cy="149" rx="14" ry="8" fill="none" stroke="#4a2a10" stroke-width="3" /><text x="650" y="145" font-weight="700">Passed</text><text x="650" y="163" fill="#5c4633">fire-branded</text></g>
+          <g class="grade" style="--d:5.8s"><rect x="600" y="190" width="192" height="58" rx="10" fill="#fffdf8" class="ink" stroke-width="2" />
+            <path d="M616 212 h24 M616 220 h24 M616 228 h24" stroke="#3b2a1e" stroke-width="2.5" /><text x="650" y="215" font-weight="700">Second grade</text><text x="650" y="233" fill="#5c4633">marked with lines</text></g>
+          <g class="grade" style="--d:6.2s"><rect x="600" y="260" width="192" height="58" rx="10" fill="#fffdf8" class="ink" stroke-width="2" />
+            <path d="M618 280 l20 20 M638 280 l-20 20" stroke="#c0392b" stroke-width="3" /><text x="650" y="285" font-weight="700">Third grade</text><text x="650" y="303" fill="#5c4633">all markings removed</text></g>
+        </g>
+      </g>
+
+      <!-- ===== 11. At a glance ===== -->
+      <g class="scene" data-step="10">
+        <rect width="800" height="460" fill="#f5efe4" />
+        <!-- wedge -->
+        <g transform="translate(80 120)">
+          <path d="M0 110 L210 20 L280 60 Z" fill="#e0ac4c" class="ink" />
+          <path d="M0 110 L280 60 L280 190 L0 210 Z" fill="url(#paste)" class="ink" />
+          <path d="M258 64 L280 60 L280 190 L258 192 Z" fill="#cf9433" class="ink" stroke-width="2" />
+          <g fill="#fff6d8" stroke="#e3c06a" stroke-width="1"><circle cx="90" cy="150" r="3.5" /><circle cx="150" cy="120" r="3" /><circle cx="200" cy="160" r="2.5" /><circle cx="60" cy="180" r="2.5" /><circle cx="130" cy="175" r="2" /><circle cx="225" cy="110" r="2.5" /></g>
+        </g>
+        <g font-family="system-ui, sans-serif">
+          <g class="pop" style="--d:0.2s"><text x="560" y="88" text-anchor="middle" class="big">≈ 550 L</text><text x="560" y="110" text-anchor="middle" class="lbl-sm">of milk per wheel</text></g>
+          <g class="pop" style="--d:0.5s"><text x="560" y="168" text-anchor="middle" class="big">≈ 40 kg</text><text x="560" y="190" text-anchor="middle" class="lbl-sm">per wheel (30 to over 40)</text></g>
+          <g class="pop" style="--d:0.8s"><text x="560" y="248" text-anchor="middle" class="big">12+ months</text><text x="560" y="270" text-anchor="middle" class="lbl-sm">minimum ageing, often two years or more</text></g>
+          <g class="pop" style="--d:1.1s"><text x="560" y="328" text-anchor="middle" class="big">12th century</text><text x="560" y="350" text-anchor="middle" class="lbl-sm">Benedictine and Cistercian abbeys, Parma–Reggio</text></g>
+          <g class="pop" style="--d:1.4s"><text x="560" y="408" text-anchor="middle" class="big">PDO</text><text x="560" y="430" text-anchor="middle" class="lbl-sm">protected name in Italy since 1955, EU since 1992</text></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <section class="caption" aria-live="polite">
+    <div class="step-no" id="cap-no"></div>
+    <h2 id="cap-title"></h2>
+    <p id="cap-text"></p>
+    <ul class="facts" id="cap-facts"></ul>
+  </section>
+</main>
+
+<nav aria-label="Steps">
+  <button class="btn" id="prev">← Back</button>
+  <div class="dots" id="step-dots"></div>
+  <button class="btn" id="play" aria-pressed="false">▶ Play</button>
+  <button class="btn primary" id="next">Next →</button>
+</nav>
+
+<footer>
+  Prototype. Facts from <a href="https://it.wikipedia.org/wiki/Parmigiano_Reggiano" target="_blank" rel="noopener">Wikipedia (it)</a> and
+  <a href="https://en.wikipedia.org/wiki/Parmigiano_Reggiano" target="_blank" rel="noopener">Wikipedia (en)</a>; to be checked against the official production rules before publishing.
+  Illustrations are original and simplified.
+</footer>
+
+<script>
+  // Step texts live in data, separate from the drawing, so they can be translated later.
+  const STEPS = [
+    { title: 'The milk', text: 'Only raw cow’s milk from one area is used: the provinces of Parma, Reggio Emilia and Modena, Bologna west of the Reno and Mantua south of the Po. Traditionally the cows eat grass and hay.', facts: ['raw milk', 'one defined area'] },
+    { title: 'Evening and morning milk', text: 'The evening milk rests overnight and the cream rises to the top on its own, where it is skimmed off. In the morning it is mixed with whole milk from the morning milking.', facts: ['natural skimming', 'part-skimmed mix'] },
+    { title: 'Starter and rennet', text: 'The milk goes into a copper vat. A natural whey starter, made from the previous day’s whey, is added and the milk is warmed to 33–35 °C. Calf rennet follows, and in 10–12 minutes the milk sets into curd.', facts: ['≈ 1,100 L per vat', '33–35 °C', '10–12 min'] },
+    { title: 'Breaking the curd', text: 'The cheesemaker breaks the curd with the spino, a large balloon whisk, until the pieces are about the size of rice grains.', facts: ['rice-sized grains'] },
+    { title: 'Cooking', text: 'The vat is heated to 55 °C. The grains sink to the bottom and fuse into a single mass, which is left to settle for 45–60 minutes under the whey.', facts: ['55 °C', '45–60 min'] },
+    { title: 'The twins', text: 'The mass is lifted out in a linen cloth and cut in two. Each vat therefore makes two wheels, the “twins”, about 550 litres of milk each.', facts: ['2 wheels per vat', '≈ 550 L each'] },
+    { title: 'Mould and marks', text: 'Each half goes into a round mould. A marking band presses a pattern of dots into the rind: the name Parmigiano Reggiano, the dairy’s number, the month and year. A casein plate adds a unique code, like an ID card.', facts: ['pin-dot name', 'dairy number', 'month and year', 'casein plate'] },
+    { title: 'Brine bath', text: 'The wheels float in salt-saturated brine for about three weeks (sources give 20–25 days) and slowly absorb the salt.', facts: ['≈ 20–25 days'] },
+    { title: 'Ageing', text: 'The wheels rest on wooden shelves for at least 12 months, the minimum allowed. They are turned and brushed regularly. On average they age about two years, often longer.', facts: ['12 months minimum', '≈ 2 years on average'] },
+    { title: 'The hammer test', text: 'At 12 months an expert from the Consorzio taps every wheel with a small hammer and listens for hidden cracks or holes. Wheels that pass are fire-branded. Second-grade wheels are marked with lines, and the third grade loses all its rind markings.', facts: ['every wheel tested', 'fire brand'] },
+    { title: 'At a glance', text: 'About 550 litres of milk become one wheel of about 40 kg after at least a year. The cheese goes back to the 12th century and the abbeys between Parma and Reggio Emilia, and its name has been protected since 1955.', facts: ['PDO', 'Emilia-Romagna', 'Lombardy'] },
+  ];
+
+  const svg = document.getElementById('stage');
+  const scenes = [...svg.querySelectorAll('.scene')];
+  const dotsEl = document.getElementById("step-dots");
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const playBtn = document.getElementById('play');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  // Seeded random so the drawing is the same on every load.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // Curd grains inside the vat (scene 4) and the sinking grains (scene 5).
+  const vatHalfWidth = (y) => 160 - (y - 235) * (100 / 150);
+  function grains(target, n, sink) {
+    const g = document.getElementById(target);
+    for (let i = 0; i < n; i++) {
+      const y = 232 + rnd() * 150;
+      const hw = vatHalfWidth(y);
+      const x = 400 + (rnd() * 2 - 1) * hw;
+      const c = el('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: 5, ry: 3.2, fill: '#fffaf0', stroke: '#c9b77a', 'stroke-width': 1,
+        transform: `rotate(${Math.round(rnd() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})` });
+      if (sink) { c.setAttribute('class', 'sinker'); c.style.setProperty('--dy', `${(395 - y).toFixed(0)}px`); c.style.setProperty('--d', `${(1 + rnd() * 1.2).toFixed(2)}s`); }
+      else { c.setAttribute('class', 'grain'); c.style.setProperty('--d', `${(0.4 + (i / n) * 3).toFixed(2)}s`); }
+      g.appendChild(c);
+    }
+  }
+  grains('grains4', 170, false);
+  grains('grains5', 110, true);
+
+  // Rice-grain close-up (scene 4).
+  const rice = document.getElementById('rice');
+  for (let i = 0; i < 26; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 62;
+    const x = 672 + Math.cos(a) * r, y = 132 + Math.sin(a) * r;
+    rice.appendChild(el('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: 9, ry: 4.5, transform: `rotate(${Math.round(rnd() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})` }));
+  }
+
+  // Shelves full of wheels (scene 9).
+  const shelves = document.getElementById('shelves');
+  [50, 180, 310].forEach((top) => {
+    for (let i = 0; i < 5; i++) {
+      const x = 92 + i * 128, y = top + 40;
+      const g = el('g', {});
+      g.appendChild(el('path', { d: `M${x} ${y + 14} L${x} ${y + 56} A55 14 0 0 0 ${x + 110} ${y + 56} L${x + 110} ${y + 14} Z`, class: 'rind ink', fill: '#f1dc9c' }));
+      g.appendChild(el('ellipse', { cx: x + 55, cy: y + 14, rx: 55, ry: 14, class: 'rind-top ink', fill: '#f7e8b8' }));
+      shelves.appendChild(g);
+    }
+  });
+
+  // Number counters.
+  let counterTimers = [];
+  function runCounters(scene) {
+    counterTimers.forEach(cancelAnimationFrame); counterTimers = [];
+    scene.querySelectorAll('[data-count]').forEach((node) => {
+      const to = +node.dataset.count, ms = +node.dataset.ms || 2000, start = performance.now() + 400;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { node.textContent = to; return; }
+      node.textContent = 0;
+      const tick = (t) => {
+        const p = Math.min(1, Math.max(0, (t - start) / ms));
+        node.textContent = Math.round(p * to);
+        if (p < 1) counterTimers.push(requestAnimationFrame(tick));
+      };
+      counterTimers.push(requestAnimationFrame(tick));
+    });
+  }
+
+  // Navigation.
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Step ${i + 1}: ${s.title}`);
+    b.title = s.title;
+    b.addEventListener('click', () => { stopPlay(); show(i); });
+    dotsEl.appendChild(b);
+  });
+  const dots = [...dotsEl.children];
+  let current = -1;
+
+  function show(i) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i));
+    if (current >= 0) dots[current].classList.add('seen');
+    current = i;
+    scenes.forEach((s) => s.classList.remove('active'));
+    void svg.getBoundingClientRect(); // restart CSS animations
+    scenes[i].classList.add('active');
+    runCounters(scenes[i]);
+    const s = STEPS[i];
+    document.getElementById('cap-no').textContent = `Step ${i + 1} of ${STEPS.length}`;
+    document.getElementById('cap-title').textContent = s.title;
+    document.getElementById('cap-text').textContent = s.text;
+    const facts = document.getElementById('cap-facts');
+    facts.replaceChildren(...s.facts.map((f) => { const li = document.createElement('li'); li.textContent = f; return li; }));
+    dots.forEach((d) => d.removeAttribute('aria-current'));
+    dots[i].setAttribute('aria-current', 'step');
+    prevBtn.disabled = i === 0;
+    nextBtn.textContent = i === STEPS.length - 1 ? 'Start again ↺' : 'Next →';
+    history.replaceState(null, '', `#step-${i + 1}`);
+  }
+
+  let timer = null;
+  function stopPlay() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play'; playBtn.setAttribute('aria-pressed', 'false'); }
+  function startPlay() {
+    if (current === STEPS.length - 1) show(0);
+    timer = setInterval(() => { if (current === STEPS.length - 1) stopPlay(); else show(current + 1); }, 8000);
+    playBtn.textContent = '❚❚ Pause'; playBtn.setAttribute('aria-pressed', 'true');
+  }
+  playBtn.addEventListener('click', () => (timer ? stopPlay() : startPlay()));
+  prevBtn.addEventListener('click', () => { stopPlay(); show(current - 1); });
+  nextBtn.addEventListener('click', () => { stopPlay(); show(current === STEPS.length - 1 ? 0 : current + 1); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { stopPlay(); show(current + 1); }
+    if (e.key === 'ArrowLeft') { stopPlay(); show(current - 1); }
+  });
+
+  const m = location.hash.match(/step-(\d+)/);
+  show(m ? +m[1] - 1 : 0);
+</script>
+</body>
+</html>

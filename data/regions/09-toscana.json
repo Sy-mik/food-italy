@@ -1,0 +1,76 @@
+{
+  "region": "09",
+  "name": {
+    "it": "Toscana",
+    "pl": "Toskania"
+  },
+  "dishes": [
+    {
+      "id": "bistecca-fiorentina",
+      "name": {
+        "it": "Bistecca alla fiorentina",
+        "pl": "Stek po florencku"
+      },
+      "category": "secondo",
+      "provinces": [
+        "FI"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Gruby stek T-bone grillowany na węglu drzewnym, podawany krwisty, z solą i oliwą."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina"
+      ]
+    },
+    {
+      "id": "ribollita",
+      "name": {
+        "it": "Ribollita"
+      },
+      "category": "primo",
+      "featured": true,
+      "description": {
+        "pl": "Gęsta zupa z czerstwego chleba, fasoli, jarmużu toskańskiego (cavolo nero) i warzyw — „gotowana ponownie”."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ribollita"
+      ]
+    },
+    {
+      "id": "pici",
+      "name": {
+        "it": "Pici"
+      },
+      "category": "primo",
+      "provinces": [
+        "SI"
+      ],
+      "description": {
+        "pl": "Grube, ręcznie wałkowane spaghetti z okolic Sieny, np. z sosem aglione (czosnkowo-pomidorowym)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pici"
+      ]
+    },
+    {
+      "id": "panforte",
+      "name": {
+        "it": "Panforte di Siena"
+      },
+      "category": "dolce",
+      "provinces": [
+        "SI"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Gęsty, korzenny placek z bakaliami, orzechami i miodem, znany od średniowiecza."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Panforte"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "region": "20",
+  "name": {
+    "it": "Sardegna",
+    "pl": "Sardynia"
+  },
+  "dishes": [
+    {
+      "id": "culurgiones",
+      "name": {
+        "it": "Culurgionis d'Ogliastra"
+      },
+      "category": "primo",
+      "provinces": [
+        "OG"
+      ],
+      "featured": true,
+      "icon": "pasta-ripiena",
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Pierogi z nadzieniem z ziemniaków, sera pecorino i mięty, zamykane ozdobnym „kłosem”."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Culurgiones"
+      ]
+    },
+    {
+      "id": "porceddu",
+      "name": {
+        "it": "Porceddu",
+        "pl": "Prosię pieczone"
+      },
+      "category": "secondo",
+      "featured": true,
+      "description": {
+        "pl": "Prosię pieczone powoli na rożnie przy ogniu z drewna z mirtem."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Porceddu"
+      ]
+    },
+    {
+      "id": "pane-carasau",
+      "name": {
+        "it": "Pane carasau",
+        "pl": "Chleb carasau"
+      },
+      "category": "pane",
+      "provinces": [
+        "NU"
+      ],
+      "description": {
+        "pl": "Bardzo cienki, chrupiący, długo trwały chleb pasterski z Barbagii."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pane_carasau"
+      ]
+    },
+    {
+      "id": "seadas",
+      "name": {
+        "it": "Seadas"
+      },
+      "category": "dolce",
+      "description": {
+        "pl": "Smażony pieróg z serem i skórką cytryny, polany gorącym miodem."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Seadas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "region": "13",
+  "name": {
+    "it": "Abruzzo",
+    "pl": "Abruzja"
+  },
+  "dishes": [
+    {
+      "id": "arrosticini",
+      "name": {
+        "it": "Arrosticini"
+      },
+      "category": "street",
+      "provinces": [
+        "PE",
+        "TE"
+      ],
+      "featured": true,
+      "icon": "secondo",
+      "description": {
+        "pl": "Małe szaszłyki z baraniny grillowane na wąskim grillu (fornacella)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Arrosticini"
+      ]
+    },
+    {
+      "id": "spaghetti-alla-chitarra",
+      "name": {
+        "it": "Maccheroni alla chitarra"
+      },
+      "category": "primo",
+      "featured": true,
+      "description": {
+        "pl": "Kwadratowy w przekroju makaron jajeczny krojony na „gitarze” ze stalowych strun, często z ragù z małymi pulpecikami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Maccheroni_alla_chitarra"
+      ]
+    },
+    {
+      "id": "confetti-di-sulmona",
+      "name": {
+        "it": "Confetti di Sulmona",
+        "pl": "Migdały w cukrze z Sulmony"
+      },
+      "category": "dolce",
+      "coords": [
+        13.926,
+        42.048
+      ],
+      "place": "Sulmona",
+      "description": {
+        "pl": "Migdały w twardej cukrowej skorupce, często układane w kwiaty — specjalność Sulmony."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Confetti_di_Sulmona"
+      ]
+    }
+  ]
+}

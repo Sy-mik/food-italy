@@ -1,0 +1,82 @@
+{
+  "region": "12",
+  "name": {
+    "it": "Lazio",
+    "pl": "Lacjum"
+  },
+  "dishes": [
+    {
+      "id": "carbonara",
+      "name": {
+        "it": "Spaghetti alla carbonara"
+      },
+      "category": "primo",
+      "provinces": [
+        "RM"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Makaron z guanciale, żółtkami, pecorino romano i czarnym pieprzem — bez śmietany."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spaghetti_alla_carbonara"
+      ]
+    },
+    {
+      "id": "cacio-e-pepe",
+      "name": {
+        "it": "Cacio e pepe",
+        "pl": "Ser i pieprz"
+      },
+      "category": "primo",
+      "provinces": [
+        "RM"
+      ],
+      "description": {
+        "pl": "Tonnarelli lub spaghetti z kremem z pecorino romano i dużą ilością czarnego pieprzu."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cacio_e_pepe"
+      ]
+    },
+    {
+      "id": "amatriciana",
+      "name": {
+        "it": "Bucatini all'amatriciana"
+      },
+      "category": "primo",
+      "coords": [
+        13.289,
+        42.628
+      ],
+      "place": "Amatrice",
+      "featured": true,
+      "tags": [
+        "STG"
+      ],
+      "description": {
+        "pl": "Makaron z sosem z guanciale, pomidorów i pecorino, pochodzący z miasteczka Amatrice."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amatriciana"
+      ]
+    },
+    {
+      "id": "carciofi-alla-giudia",
+      "name": {
+        "it": "Carciofi alla giudia",
+        "pl": "Karczochy po żydowsku"
+      },
+      "category": "antipasto",
+      "provinces": [
+        "RM"
+      ],
+      "description": {
+        "pl": "Całe karczochy smażone w głębokim oleju aż się otworzą jak kwiat — specjalność rzymskiej kuchni żydowskiej."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carciofi_alla_giudia"
+      ]
+    }
+  ]
+}

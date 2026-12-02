@@ -1,0 +1,91 @@
+{
+  "region": "19",
+  "name": {
+    "it": "Sicilia",
+    "pl": "Sycylia"
+  },
+  "dishes": [
+    {
+      "id": "arancine",
+      "name": {
+        "it": "Arancine / arancini"
+      },
+      "category": "street",
+      "featured": true,
+      "icon": "arancino",
+      "description": {
+        "pl": "Smażone kule lub stożki z ryżu z nadzieniem (ragù, groszek, ser). W Palermo „arancina” — okrągła, w Katanii „arancino” — stożkowy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Arancina"
+      ]
+    },
+    {
+      "id": "cannolo",
+      "name": {
+        "it": "Cannolo siciliano"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PA"
+      ],
+      "featured": true,
+      "icon": "cannolo",
+      "description": {
+        "pl": "Chrupiąca smażona rurka z ciasta wypełniona słodką ricottą owczą, z kandyzowanymi owocami lub pistacjami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cannolo_siciliano"
+      ]
+    },
+    {
+      "id": "pasta-alla-norma",
+      "name": {
+        "it": "Pasta alla Norma"
+      },
+      "category": "primo",
+      "provinces": [
+        "CT"
+      ],
+      "description": {
+        "pl": "Makaron z sosem pomidorowym, smażonym bakłażanem i tartą soloną ricottą (ricotta salata)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pasta_alla_Norma"
+      ]
+    },
+    {
+      "id": "cuscus-trapanese",
+      "name": {
+        "it": "Cùscusu trapanese",
+        "pl": "Kuskus z Trapani"
+      },
+      "category": "secondo",
+      "provinces": [
+        "TP"
+      ],
+      "description": {
+        "pl": "Kuskus podawany z aromatycznym bulionem rybnym — ślad wpływów arabskich na zachodzie wyspy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cuscus_alla_trapanese"
+      ]
+    },
+    {
+      "id": "cassata",
+      "name": {
+        "it": "Cassata siciliana"
+      },
+      "category": "dolce",
+      "provinces": [
+        "PA"
+      ],
+      "description": {
+        "pl": "Tort z biszkoptu, słodkiej ricotty i marcepanu, bogato dekorowany kandyzowanymi owocami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cassata"
+      ]
+    }
+  ]
+}

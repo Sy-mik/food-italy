@@ -1,0 +1,66 @@
+{
+  "region": "07",
+  "name": {
+    "it": "Liguria",
+    "pl": "Liguria"
+  },
+  "dishes": [
+    {
+      "id": "pesto-genovese",
+      "name": {
+        "it": "Pesto alla genovese",
+        "pl": "Pesto genueńskie"
+      },
+      "category": "primo",
+      "provinces": [
+        "GE"
+      ],
+      "featured": true,
+      "icon": "pesto",
+      "description": {
+        "pl": "Sos z bazylii, orzeszków pinii, czosnku, oliwy i sera, tradycyjnie ucierany w moździerzu; podawany m.in. z trofie."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pesto_alla_genovese"
+      ]
+    },
+    {
+      "id": "focaccia-di-recco",
+      "name": {
+        "it": "Focaccia di Recco col formaggio",
+        "pl": "Focaccia z Recco"
+      },
+      "category": "pizza",
+      "coords": [
+        9.143,
+        44.362
+      ],
+      "place": "Recco",
+      "icon": "pane",
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Bardzo cienkie ciasto przełożone świeżym serem stracchino, pieczone w wysokiej temperaturze."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Focaccia_di_Recco"
+      ]
+    },
+    {
+      "id": "farinata",
+      "name": {
+        "it": "Farinata"
+      },
+      "category": "street",
+      "featured": true,
+      "icon": "pizza",
+      "description": {
+        "pl": "Cienki placek z mąki z ciecierzycy, wody i oliwy, pieczony w miedzianej blasze w piecu opalanym drewnem."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Farinata"
+      ]
+    }
+  ]
+}

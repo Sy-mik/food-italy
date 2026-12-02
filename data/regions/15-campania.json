@@ -1,0 +1,85 @@
+{
+  "region": "15",
+  "name": {
+    "it": "Campania",
+    "pl": "Kampania"
+  },
+  "dishes": [
+    {
+      "id": "pizza-napoletana",
+      "name": {
+        "it": "Pizza napoletana",
+        "pl": "Pizza neapolitańska"
+      },
+      "category": "pizza",
+      "provinces": [
+        "NA"
+      ],
+      "featured": true,
+      "tags": [
+        "STG"
+      ],
+      "description": {
+        "pl": "Miękka pizza z wysokim brzegiem (cornicione), pieczona ok. 60–90 s w piecu opalanym drewnem; klasyki to Margherita i Marinara."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pizza_napoletana"
+      ]
+    },
+    {
+      "id": "mozzarella-di-bufala",
+      "name": {
+        "it": "Mozzarella di bufala campana",
+        "pl": "Mozzarella z mleka bawolego"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "CE",
+        "SA"
+      ],
+      "featured": true,
+      "icon": "mozzarella",
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Delikatny ser z mleka bawolego, produkowany głównie w okolicach Caserty i Salerno."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Mozzarella_di_bufala_campana"
+      ]
+    },
+    {
+      "id": "sfogliatella",
+      "name": {
+        "it": "Sfogliatella"
+      },
+      "category": "dolce",
+      "provinces": [
+        "NA"
+      ],
+      "description": {
+        "pl": "Wielowarstwowe, chrupiące ciastko w kształcie muszli z nadzieniem z ricotty, semoliny i kandyzowanych owoców."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sfogliatella"
+      ]
+    },
+    {
+      "id": "pastiera",
+      "name": {
+        "it": "Pastiera napoletana"
+      },
+      "category": "dolce",
+      "provinces": [
+        "NA"
+      ],
+      "description": {
+        "pl": "Wielkanocna tarta z ricottą, gotowaną pszenicą, kwiatem pomarańczy i kandyzowanymi owocami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pastiera"
+      ]
+    }
+  ]
+}

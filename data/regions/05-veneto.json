@@ -1,0 +1,61 @@
+{
+  "region": "05",
+  "name": {
+    "it": "Veneto",
+    "pl": "Wenecja Euganejska"
+  },
+  "dishes": [
+    {
+      "id": "sarde-in-saor",
+      "name": {
+        "it": "Sarde in saór",
+        "pl": "Sardynki w marynacie"
+      },
+      "category": "antipasto",
+      "provinces": [
+        "VE"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Smażone sardynki marynowane w słodko-kwaśnej cebuli z octem, rodzynkami i orzeszkami pinii — wenecka klasyka."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sarde_in_saor"
+      ]
+    },
+    {
+      "id": "baccala-alla-vicentina",
+      "name": {
+        "it": "Baccalà alla vicentina",
+        "pl": "Sztokfisz po wicentyńsku"
+      },
+      "category": "secondo",
+      "provinces": [
+        "VI"
+      ],
+      "description": {
+        "pl": "Suszony dorsz (sztokfisz) duszony długo w mleku i oliwie z cebulą i anchois, podawany z polentą."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Baccalà_alla_vicentina"
+      ]
+    },
+    {
+      "id": "tiramisu",
+      "name": {
+        "it": "Tiramisù"
+      },
+      "category": "dolce",
+      "provinces": [
+        "TV"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Deser z biszkoptów nasączonych kawą i kremu z mascarpone, posypany kakao. Za miejsce narodzin najczęściej uznaje się Treviso (spór o pochodzenie trwa z Friuli)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tiramisù"
+      ]
+    }
+  ]
+}

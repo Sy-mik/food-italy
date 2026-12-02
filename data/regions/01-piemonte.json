@@ -1,0 +1,81 @@
+{
+  "region": "01",
+  "name": {
+    "it": "Piemonte",
+    "pl": "Piemont"
+  },
+  "dishes": [
+    {
+      "id": "vitello-tonnato",
+      "name": {
+        "it": "Vitello tonnato",
+        "pl": "Cielęcina w sosie tuńczykowym"
+      },
+      "category": "antipasto",
+      "featured": true,
+      "description": {
+        "pl": "Cienkie plastry gotowanej cielęciny podane na zimno z kremowym sosem z tuńczyka, kaparów i anchois."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vitello_tonnato"
+      ]
+    },
+    {
+      "id": "bagna-cauda",
+      "name": {
+        "it": "Bagna càuda",
+        "pl": "Gorący sos czosnkowo-anchois"
+      },
+      "category": "antipasto",
+      "provinces": [
+        "AT",
+        "CN"
+      ],
+      "description": {
+        "pl": "Gorący sos z czosnku, anchois i oliwy, podawany w naczyniu z podgrzewaczem; macza się w nim surowe i gotowane warzywa. Typowy dla jesieni."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bagna_càuda"
+      ]
+    },
+    {
+      "id": "agnolotti-del-plin",
+      "name": {
+        "it": "Agnolotti del plin",
+        "pl": "Pierożki „uszczypnięte”"
+      },
+      "category": "primo",
+      "provinces": [
+        "CN",
+        "AT"
+      ],
+      "featured": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "pl": "Małe pierożki z nadzieniem mięsnym, zamykane charakterystycznym „uszczypnięciem” (plin). Kojarzone z Langhe i Monferrato."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Agnolotti"
+      ]
+    },
+    {
+      "id": "tartufo-bianco-alba",
+      "name": {
+        "it": "Tartufo bianco d'Alba",
+        "pl": "Biała trufla z Alby"
+      },
+      "category": "prodotto",
+      "coords": [
+        8.035,
+        44.7
+      ],
+      "place": "Alba",
+      "description": {
+        "pl": "Biała trufla (Tuber magnatum) z okolic Alby, sprzedawana jesienią na słynnym targu; podawana na surowo, startą na tajarin lub jajka."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tuber_magnatum"
+      ]
+    }
+  ]
+}

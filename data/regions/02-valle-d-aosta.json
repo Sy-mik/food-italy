@@ -1,0 +1,62 @@
+{
+  "region": "02",
+  "name": {
+    "it": "Valle d'Aosta",
+    "pl": "Dolina Aosty"
+  },
+  "dishes": [
+    {
+      "id": "fontina",
+      "name": {
+        "it": "Fontina"
+      },
+      "category": "formaggio",
+      "featured": true,
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Półtwardy ser z mleka krów rasy valdostana, dojrzewający m.in. w grotach. Baza fonduty valdostana."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fontina"
+      ]
+    },
+    {
+      "id": "fonduta-valdostana",
+      "name": {
+        "it": "Fonduta alla valdostana",
+        "pl": "Fondue z Doliny Aosty"
+      },
+      "category": "antipasto",
+      "description": {
+        "pl": "Kremowa fondue z fontiny, mleka, masła i żółtek, podawana z grzankami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fonduta"
+      ]
+    },
+    {
+      "id": "lardo-di-arnad",
+      "name": {
+        "it": "Lardo di Arnad",
+        "pl": "Słonina z Arnad"
+      },
+      "category": "salume",
+      "coords": [
+        7.721,
+        45.646
+      ],
+      "place": "Arnad",
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Słonina dojrzewająca w drewnianych pojemnikach z solą, ziołami i przyprawami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lardo_di_Arnad"
+      ]
+    }
+  ]
+}

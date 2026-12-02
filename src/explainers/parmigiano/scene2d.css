@@ -1,0 +1,104 @@
+/* Animacje kroków (SVG) — style ograniczone do .xp-mini */
+/* ---------- SVG: shared ---------- */
+.xp-mini svg text { font-family: system-ui, sans-serif; fill: var(--ink); }
+.xp-mini .lbl { font-size: 15px; font-weight: 600; }
+.xp-mini .lbl-sm { font-size: 13px; fill: #5c4633; }
+.xp-mini .big { font-size: 34px; font-weight: 800; }
+.xp-mini .ink { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.xp-mini .scene { opacity: 0; visibility: hidden; transition: opacity 0.45s; }
+.xp-mini .scene.active { opacity: 1; visibility: visible; }
+.xp-mini .fb { transform-box: fill-box; transform-origin: center; }
+.xp-mini .fb-b { transform-box: fill-box; transform-origin: 50% 100%; }
+.xp-mini .fb-t { transform-box: fill-box; transform-origin: 50% 0%; }
+.xp-mini .fb-l { transform-box: fill-box; transform-origin: 0% 50%; }
+@keyframes pop { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+.xp-mini .scene.active .pop { animation: pop 0.5s both; animation-delay: var(--d, 0s); }
+.xp-mini .scene.active .appear { animation: fadeIn 0.6s both; animation-delay: var(--d, 0s); }
+/* 1. land & milk */
+@keyframes graze { 0%, 100% { transform: rotate(0deg); } 40%, 60% { transform: rotate(20deg); } }
+.xp-mini .scene.active .cow-head { animation: graze 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 85% 30%; }
+@keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(58px); opacity: 0; } }
+.xp-mini .scene.active .drop { animation: drip 1.6s ease-in infinite; animation-delay: var(--d, 0s); }
+/* 2. evening & morning */
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.xp-mini .scene.active .cream { animation: rise 2.6s 0.3s ease-out both; }
+@keyframes bubbleUp { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.xp-mini .scene.active .bub { animation: bubbleUp 1.8s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes skim { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(220px); opacity: 0; } }
+.xp-mini .scene.active .skimmer { animation: skim 2.4s 3s ease-in-out both; }
+@keyframes creamOff { to { opacity: 0; } }
+.xp-mini .scene.active .cream-wrap { animation: creamOff 1.6s 3.6s both; }
+@keyframes sunrise { from { transform: translateY(70px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.xp-mini .scene.active .sun { animation: sunrise 2s 0.8s ease-out both; }
+@keyframes dash { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
+.xp-mini .scene.active .flow { stroke-dasharray: 300; animation: dash 1.2s both; animation-delay: var(--d, 0s); }
+/* 3. vat, starter, rennet */
+@keyframes pourStream { 0% { transform: scaleY(0); } 15%, 75% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.xp-mini .scene.active .stream { animation: pourStream 2.4s 0.5s both; }
+@keyframes tilt { 0% { transform: rotate(0); } 20%, 80% { transform: rotate(38deg); } 100% { transform: rotate(0); } }
+.xp-mini .scene.active .jug { animation: tilt 3s 0.2s both; }
+.xp-mini .scene.active .rdrop { animation: drip 1.1s ease-in 3; animation-delay: var(--d, 0s); }
+@keyframes merc { from { transform: scaleY(var(--from)); } to { transform: scaleY(var(--to)); } }
+.xp-mini .scene.active .mercury { animation: merc 3s 0.6s ease-in-out both; }
+.xp-mini .scene.active .curd { animation: fadeIn 2.5s 3.6s both; }
+@keyframes clock { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.xp-mini .scene.active .hand { animation: clock 2.5s 3.6s linear both; }
+/* 4. spino */
+@keyframes whisk { 0% { transform: translate(-70px, 0) rotate(-8deg); } 25% { transform: translate(0, 18px) rotate(0); }
+    50% { transform: translate(70px, 0) rotate(8deg); } 75% { transform: translate(0, -14px) rotate(0); } 100% { transform: translate(-70px, 0) rotate(-8deg); } }
+.xp-mini .scene.active .spino { animation: whisk 2.2s ease-in-out infinite; }
+.xp-mini .scene.active .grain { animation: fadeIn 0.4s both; animation-delay: var(--d, 0s); }
+.xp-mini .scene.active .curd-block { animation: fadeOut 3.5s 0.5s both; }
+/* 5. cooking */
+@keyframes sink { from { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(var(--dy)); opacity: 0; } }
+.xp-mini .scene.active .sinker { animation: sink 2.6s ease-in both; animation-delay: var(--d, 1.2s); }
+@keyframes grow { from { transform: scale(0.2, 0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.xp-mini .scene.active .mass { animation: grow 2.4s 2.2s ease-out both; }
+@keyframes heat { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+.xp-mini .scene.active .wave { animation: heat 1.4s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes steam { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 40% { opacity: 0.7; } 100% { transform: translateY(-50px) scale(1.3); opacity: 0; } }
+.xp-mini .scene.active .steam { animation: steam 2.6s ease-out infinite; animation-delay: var(--d, 0s); }
+/* 6. twins */
+@keyframes lift { from { transform: translateY(170px); } to { transform: translateY(0); } }
+.xp-mini .scene.active .bundle { animation: lift 2.2s 0.3s ease-out both; }
+@keyframes clothOff { to { opacity: 0; } }
+.xp-mini .scene.active .cloth { animation: clothOff 0.6s 2.7s both; }
+@keyframes cut { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.xp-mini .scene.active .knife { animation: cut 0.5s 3.1s both, fadeOut 0.3s 3.9s forwards; }
+@keyframes splitL { to { transform: translateX(-90px); } }
+@keyframes splitR { to { transform: translateX(90px); } }
+.xp-mini .scene.active .half-l { animation: splitL 1.2s 3.8s ease-in-out both; }
+.xp-mini .scene.active .half-r { animation: splitR 1.2s 3.8s ease-in-out both; }
+.xp-mini .scene.active .twins-lbl { animation: fadeIn 0.6s 4.9s both; }
+/* 7. marks */
+@keyframes wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.xp-mini .scene.active .reveal { animation: wipe 2.6s 1.2s linear both; }
+@keyframes bandOff { to { transform: translateY(130px); opacity: 0; } }
+.xp-mini .scene.active .band { animation: bandOff 1s 0.4s ease-in both; }
+.xp-mini .scene.active .plate { animation: pop 0.6s 3.9s both; }
+/* 8. brine */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+.xp-mini .scene.active .floater { animation: bob 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes salt { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(150px); opacity: 0; } }
+.xp-mini .scene.active .salt { animation: salt 3s linear infinite; animation-delay: var(--d, 0s); }
+/* 9. ageing */
+@keyframes age { from { fill: #f1dc9c; } to { fill: #cf9433; } }
+.xp-mini .scene.active .rind { animation: age 6s 0.5s ease-in-out both; }
+@keyframes ageTop { from { fill: #f7e8b8; } to { fill: #e0ac4c; } }
+.xp-mini .scene.active .rind-top { animation: ageTop 6s 0.5s ease-in-out both; }
+@keyframes brush { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(60px); } }
+.xp-mini .scene.active .brush { animation: brush 1.4s ease-in-out infinite; }
+/* 10. hammer test */
+@keyframes tap { 0%, 30%, 100% { transform: rotate(0deg); } 15% { transform: rotate(24deg); } }
+.xp-mini .scene.active .hammer { animation: tap 1.1s ease-in-out 4; transform-box: view-box; transform-origin: 560px 300px; }
+@keyframes ring { 0% { transform: scale(0.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.xp-mini .scene.active .sound { animation: ring 1.1s ease-out 4; animation-delay: var(--d, 0.15s); }
+@keyframes brand { 0% { transform: scale(1.4); opacity: 0; filter: drop-shadow(0 0 0 #ff7a1a); }
+    50% { opacity: 1; filter: drop-shadow(0 0 10px #ff7a1a); } 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0 #ff7a1a); } }
+.xp-mini .scene.active .brand { animation: brand 1.2s 4.6s both; }
+.xp-mini .scene.active .grade { animation: fadeIn 0.5s both; animation-delay: var(--d, 5.4s); }
+@media (prefers-reduced-motion: reduce) {
+.xp-mini .scene, .xp-mini .scene * { animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

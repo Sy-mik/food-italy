@@ -1,0 +1,66 @@
+{
+  "region": "17",
+  "name": {
+    "it": "Basilicata",
+    "pl": "Basilicata"
+  },
+  "dishes": [
+    {
+      "id": "peperoni-cruschi",
+      "name": {
+        "it": "Peperoni cruschi",
+        "pl": "Chrupiące papryki"
+      },
+      "category": "prodotto",
+      "coords": [
+        16.289,
+        40.146
+      ],
+      "place": "Senise",
+      "featured": true,
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Suszone na słońcu słodkie papryki z Senise, krótko smażone na chrupko — „czerwone złoto” Basilicaty."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Peperone_di_Senise"
+      ]
+    },
+    {
+      "id": "pane-di-matera",
+      "name": {
+        "it": "Pane di Matera",
+        "pl": "Chleb z Matery"
+      },
+      "category": "pane",
+      "provinces": [
+        "MT"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Chleb z semoliny z charakterystycznym kształtem „cornetto”, o długiej trwałości."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pane_di_Matera"
+      ]
+    },
+    {
+      "id": "lucanica",
+      "name": {
+        "it": "Lucanica"
+      },
+      "category": "salume",
+      "featured": true,
+      "description": {
+        "pl": "Wąska kiełbasa wieprzowa z koprem włoskim i papryką — jej nazwa pochodzi od starożytnej Lukanii."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lucanica"
+      ]
+    }
+  ]
+}

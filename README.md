@@ -1,0 +1,83 @@
+# Mapa smaków Włoch
+
+Interaktywna mapa kulinarna Włoch. Na widoku całego kraju każdy region pokazuje swoje najważniejsze dania jako ikony SVG. Po przybliżeniu (albo kliknięciu regionu) pojawiają się granice prowincji, a każde danie trafia w swoje miejsce: do prowincji albo konkretnej miejscowości.
+
+Stack: Vite + TypeScript + D3 (`d3-geo`, `d3-zoom`). Bez backendu, a cała baza wiedzy to pliki JSON w repozytorium.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run check    # walidacja danych (dodaj --links, by sprawdzić linki źródeł)
+npm run build    # check + typy + build do dist/
+npm run geo      # ponowne wygenerowanie granic (pobiera dane ISTAT)
+```
+
+## Struktura
+
+```
+data/regions/NN-nazwa.json   ← baza wiedzy: jeden plik na region (NN = kod ISTAT)
+src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
+src/schema.ts                ← schemat danych (zod)
+src/categories.ts            ← kategorie dań
+src/main.ts                  ← mapa, zoom, układ ikon
+src/panel.ts                 ← panel boczny
+src/explainers/              ← objaśnienia „How it's made” (makieta 3D, three.js)
+public/data/*.topo.json      ← uproszczone granice regionów i prowincji
+scripts/                     ← generowanie granic i walidacja danych
+```
+
+## Jak dodać danie
+
+1. Otwórz plik regionu w `data/regions/`, np. `07-liguria.json`.
+2. Dopisz obiekt do tablicy `dishes`:
+
+```json
+{
+  "id": "trofie-al-pesto",
+  "name": { "it": "Trofie al pesto", "pl": "Trofie z pesto" },
+  "category": "primo",
+  "provinces": ["GE"],
+  "coords": [9.15, 44.35],
+  "place": "Recco",
+  "featured": false,
+  "icon": "pesto",
+  "tags": ["PAT"],
+  "description": { "pl": "Krótki skręcany makaron podawany z pesto, ziemniakami i fasolką." },
+  "sources": ["https://it.wikipedia.org/wiki/Trofie"]
+}
+```
+
+| Pole | Znaczenie |
+|---|---|
+| `id` | unikalny, kebab-case |
+| `category` | `antipasto`, `primo`, `secondo`, `pizza`, `street`, `dolce`, `formaggio`, `salume`, `pane`, `prodotto` |
+| `provinces` | sigle prowincji (`GE`, `NA`…). Bez tego pola danie dotyczy całego regionu |
+| `coords` | `[lon, lat]` dokładnego miejsca, ma pierwszeństwo przed prowincją |
+| `featured` | `true` oznacza, że danie widać już na mapie całych Włoch (1–3 na region, zależnie od wielkości regionu) |
+| `icon` | nazwa pliku z `src/icons` bez `.svg`. Domyślnie używana jest ikona kategorii |
+| `tags` | `DOP`, `IGP`, `STG`, `PAT`, `Slow Food` |
+| `sources` | co najmniej jedno źródło |
+
+3. Uruchom `npm run check`. Skrypt sprawdza schemat, unikalność `id`, istnienie ikon oraz to, czy podane prowincje leżą w danym regionie.
+
+### Nowa ikona
+
+Dodaj plik `src/icons/<nazwa>.svg` z `viewBox="0 0 64 64"`, w stylu pozostałych ikon (kontur `#3b2a1e`, grubość 2.5). Ikona zostanie wczytana automatycznie i możesz jej użyć w polu `icon`.
+
+## Objaśnienia „How it's made”
+
+Danie może mieć pełnoekranowe objaśnienie, jak powstaje: klikalną makietę 3D (three.js) z panelem kroków i animacją każdego kroku. W karcie dania pojawia się wtedy przycisk **How it's made**. Pierwsze objaśnienie to Parmigiano Reggiano.
+
+- Kod objaśnienia leży w osobnym katalogu, np. `src/explainers/parmigiano/`: `steps.ts` (teksty kroków), `model3d.ts` (makieta), `scene2d.svg`, `scene2d.ts` i `scene2d.css` (animacje kroków w panelu), `index.ts` (układ i sterowanie).
+- Danie wskazuje objaśnienie polem `"explainer": "<id>"`. Dozwolone `id` są w `src/explainers/ids.ts`, więc `npm run check` odrzuci literówkę.
+- Nowe objaśnienie: dodaj katalog, wpisz `id` do `ids.ts` i loader do `LOADERS` w `src/explainers/index.ts`.
+- three.js ładuje się dopiero po kliknięciu przycisku (osobny plik ~640 kB, ~165 kB gzip), więc mapa startuje tak samo szybko jak wcześniej.
+- Escape albo przycisk „Back to the map” zamyka objaśnienie i wraca do karty dania. Strzałki przełączają kroki.
+
+## Kierunek rozwoju
+
+Dane są zagnieżdżone według kodów ISTAT: region → prowincja → gmina. Kolejny poziom (gminy albo obszary historyczne, np. Langhe czy Cilento) można dodać jako nową warstwę widoczną przy większym zoomie, bez przebudowy istniejących danych.
+
+## Licencje danych
+
+Granice administracyjne: © ISTAT, CC-BY, via [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy).

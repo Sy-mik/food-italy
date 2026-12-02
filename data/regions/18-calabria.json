@@ -1,0 +1,67 @@
+{
+  "region": "18",
+  "name": {
+    "it": "Calabria",
+    "pl": "Kalabria"
+  },
+  "dishes": [
+    {
+      "id": "nduja",
+      "name": {
+        "it": "'Nduja di Spilinga"
+      },
+      "category": "salume",
+      "coords": [
+        15.906,
+        38.628
+      ],
+      "place": "Spilinga",
+      "featured": true,
+      "description": {
+        "pl": "Pikantna, smarowna kiełbasa wieprzowa z dużą ilością kalabryjskiej papryczki chili."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/'Nduja"
+      ]
+    },
+    {
+      "id": "cipolla-tropea",
+      "name": {
+        "it": "Cipolla rossa di Tropea",
+        "pl": "Czerwona cebula z Tropei"
+      },
+      "category": "prodotto",
+      "coords": [
+        15.899,
+        38.677
+      ],
+      "place": "Tropea",
+      "featured": true,
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Słodka, łagodna czerwona cebula z wybrzeża wokół Tropei, jadana nawet na surowo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea"
+      ]
+    },
+    {
+      "id": "fileja",
+      "name": {
+        "it": "Fileja"
+      },
+      "category": "primo",
+      "provinces": [
+        "VV"
+      ],
+      "description": {
+        "pl": "Ręcznie zwijany makaron (na drucie) z okolic Vibo Valentia, często z sosem z 'nduji."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fileja"
+      ]
+    }
+  ]
+}

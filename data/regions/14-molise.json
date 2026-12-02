@@ -1,0 +1,42 @@
+{
+  "region": "14",
+  "name": {
+    "it": "Molise",
+    "pl": "Molise"
+  },
+  "dishes": [
+    {
+      "id": "cavatelli",
+      "name": {
+        "it": "Cavatelli"
+      },
+      "category": "primo",
+      "featured": true,
+      "description": {
+        "pl": "Krótki makaron z semoliny i wody formowany palcami, podawany np. z ragù lub warzywami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cavatelli"
+      ]
+    },
+    {
+      "id": "caciocavallo-agnone",
+      "name": {
+        "it": "Caciocavallo di Agnone"
+      },
+      "category": "formaggio",
+      "coords": [
+        14.375,
+        41.811
+      ],
+      "place": "Agnone",
+      "featured": true,
+      "description": {
+        "pl": "Ser typu pasta filata w kształcie gruszki, dojrzewający zawieszony parami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Caciocavallo"
+      ]
+    }
+  ]
+}

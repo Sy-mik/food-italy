@@ -1,0 +1,88 @@
+{
+  "region": "16",
+  "name": {
+    "it": "Puglia",
+    "pl": "Apulia"
+  },
+  "dishes": [
+    {
+      "id": "orecchiette-cime-di-rapa",
+      "name": {
+        "it": "Orecchiette alle cime di rapa",
+        "pl": "Orecchiette z liśćmi rzepy"
+      },
+      "category": "primo",
+      "provinces": [
+        "BA"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Makaron w kształcie „uszek” z gorzkawą natką rzepy, czosnkiem, anchois i chili — symbol Bari."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Orecchiette"
+      ]
+    },
+    {
+      "id": "burrata",
+      "name": {
+        "it": "Burrata di Andria"
+      },
+      "category": "formaggio",
+      "coords": [
+        16.292,
+        41.227
+      ],
+      "place": "Andria",
+      "featured": true,
+      "icon": "mozzarella",
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Sakiewka z mozzarelli wypełniona stracciatellą (strzępkami sera w śmietanie)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Burrata"
+      ]
+    },
+    {
+      "id": "pane-di-altamura",
+      "name": {
+        "it": "Pane di Altamura",
+        "pl": "Chleb z Altamury"
+      },
+      "category": "pane",
+      "coords": [
+        16.553,
+        40.826
+      ],
+      "place": "Altamura",
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Chleb z semoliny z pszenicy twardej o grubej, chrupiącej skórce i żółtym miąższu."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pane_di_Altamura"
+      ]
+    },
+    {
+      "id": "pasticciotto",
+      "name": {
+        "it": "Pasticciotto leccese"
+      },
+      "category": "dolce",
+      "provinces": [
+        "LE"
+      ],
+      "description": {
+        "pl": "Owalne ciastko z kruchego ciasta na smalcu, wypełnione kremem budyniowym."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pasticciotto"
+      ]
+    }
+  ]
+}

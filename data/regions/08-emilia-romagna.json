@@ -1,0 +1,132 @@
+{
+  "region": "08",
+  "name": {
+    "it": "Emilia-Romagna",
+    "pl": "Emilia-Romania"
+  },
+  "dishes": [
+    {
+      "id": "parmigiano-reggiano",
+      "name": {
+        "it": "Parmigiano Reggiano",
+        "pl": "Parmezan"
+      },
+      "category": "formaggio",
+      "provinces": [
+        "PR",
+        "RE",
+        "MO",
+        "BO"
+      ],
+      "featured": true,
+      "explainer": "parmigiano-reggiano",
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Twardy ser z krowiego mleka dojrzewający co najmniej 12 miesięcy. Strefa produkcji obejmuje prowincje Parma, Reggio Emilia, Modena, część Bolonii (oraz część Mantui w Lombardii)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Parmigiano_Reggiano"
+      ]
+    },
+    {
+      "id": "prosciutto-di-parma",
+      "name": {
+        "it": "Prosciutto di Parma",
+        "pl": "Szynka parmeńska"
+      },
+      "category": "salume",
+      "provinces": [
+        "PR"
+      ],
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Szynka surowa solona wyłącznie solą morską i dojrzewająca na wzgórzach wokół Parmy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Parma"
+      ]
+    },
+    {
+      "id": "tortellini",
+      "name": {
+        "it": "Tortellini"
+      },
+      "category": "primo",
+      "provinces": [
+        "BO",
+        "MO"
+      ],
+      "featured": true,
+      "icon": "pasta-ripiena",
+      "description": {
+        "pl": "Małe pierożki z nadzieniem mięsnym, tradycyjnie podawane w rosole (in brodo). Ich ojczyzną są Bolonia i Modena."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tortellini"
+      ]
+    },
+    {
+      "id": "tagliatelle-al-ragu",
+      "name": {
+        "it": "Tagliatelle al ragù",
+        "pl": "Tagliatelle z ragù bolońskim"
+      },
+      "category": "primo",
+      "provinces": [
+        "BO"
+      ],
+      "description": {
+        "pl": "Wstążki świeżego makaronu jajecznego z długo duszonym sosem mięsnym — prawdziwa „bolognese”."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ragù_alla_bolognese"
+      ]
+    },
+    {
+      "id": "aceto-balsamico-tradizionale",
+      "name": {
+        "it": "Aceto balsamico tradizionale di Modena",
+        "pl": "Tradycyjny ocet balsamiczny z Modeny"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "MO"
+      ],
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Gęsty ocet z gotowanego moszczu winogronowego, dojrzewający latami w szeregu beczek z różnych gatunków drewna."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aceto_balsamico_tradizionale_di_Modena"
+      ]
+    },
+    {
+      "id": "piadina-romagnola",
+      "name": {
+        "it": "Piadina romagnola"
+      },
+      "category": "street",
+      "provinces": [
+        "RN",
+        "FC",
+        "RA"
+      ],
+      "icon": "pane",
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Cienki placek pieczony na płycie (testo), składany z nadzieniem — np. squacquerone i rukolą."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Piadina"
+      ]
+    }
+  ]
+}

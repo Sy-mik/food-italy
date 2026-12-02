@@ -1,0 +1,4 @@
+node_modules
+dist
+.geo-cache
+.DS_Store

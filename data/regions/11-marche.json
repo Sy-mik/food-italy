@@ -1,0 +1,62 @@
+{
+  "region": "11",
+  "name": {
+    "it": "Marche",
+    "pl": "Marche"
+  },
+  "dishes": [
+    {
+      "id": "olive-ascolane",
+      "name": {
+        "it": "Olive all'ascolana",
+        "pl": "Oliwki po askolańsku"
+      },
+      "category": "street",
+      "provinces": [
+        "AP"
+      ],
+      "featured": true,
+      "icon": "arancino",
+      "description": {
+        "pl": "Duże zielone oliwki nadziewane mięsem, panierowane i smażone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Olive_all'ascolana"
+      ]
+    },
+    {
+      "id": "vincisgrassi",
+      "name": {
+        "it": "Vincisgrassi"
+      },
+      "category": "primo",
+      "provinces": [
+        "MC"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Bogata lasagne z ragù z podrobami i beszamelem, typowa dla Macerata i okolic."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vincisgrassi"
+      ]
+    },
+    {
+      "id": "brodetto",
+      "name": {
+        "it": "Brodetto all'anconetana",
+        "pl": "Brodetto z Ankony"
+      },
+      "category": "secondo",
+      "provinces": [
+        "AN"
+      ],
+      "description": {
+        "pl": "Rybna zupa-gulasz z wielu gatunków ryb Adriatyku."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brodetto"
+      ]
+    }
+  ]
+}

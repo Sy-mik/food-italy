@@ -1,0 +1,58 @@
+{
+  "region": "04",
+  "name": {
+    "it": "Trentino-Alto Adige",
+    "pl": "Trydent-Górna Adyga"
+  },
+  "dishes": [
+    {
+      "id": "canederli",
+      "name": {
+        "it": "Canederli",
+        "pl": "Knedle (Knödel)"
+      },
+      "category": "primo",
+      "featured": true,
+      "description": {
+        "pl": "Duże knedle z czerstwego chleba, często ze speckiem, podawane w rosole lub z masłem."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Canederli"
+      ]
+    },
+    {
+      "id": "speck-alto-adige",
+      "name": {
+        "it": "Speck Alto Adige"
+      },
+      "category": "salume",
+      "provinces": [
+        "BZ"
+      ],
+      "featured": true,
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Lekko wędzona, dojrzewająca szynka z przyprawami, typowa dla Górnej Adygi."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Speck_Alto_Adige"
+      ]
+    },
+    {
+      "id": "strudel-di-mele",
+      "name": {
+        "it": "Strudel di mele",
+        "pl": "Strudel jabłkowy"
+      },
+      "category": "dolce",
+      "description": {
+        "pl": "Cienkie ciasto zawijane z jabłkami, rodzynkami, cynamonem i orzechami."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Strudel"
+      ]
+    }
+  ]
+}

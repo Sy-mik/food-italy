@@ -1,0 +1,80 @@
+{
+  "region": "03",
+  "name": {
+    "it": "Lombardia",
+    "pl": "Lombardia"
+  },
+  "dishes": [
+    {
+      "id": "risotto-alla-milanese",
+      "name": {
+        "it": "Risotto alla milanese",
+        "pl": "Risotto po mediolańsku"
+      },
+      "category": "primo",
+      "provinces": [
+        "MI"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Kremowe risotto z szafranem, masłem i parmezanem, często podawane z ossobuco."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Risotto_alla_milanese"
+      ]
+    },
+    {
+      "id": "cotoletta-alla-milanese",
+      "name": {
+        "it": "Cotoletta alla milanese",
+        "pl": "Kotlet po mediolańsku"
+      },
+      "category": "secondo",
+      "provinces": [
+        "MI"
+      ],
+      "description": {
+        "pl": "Panierowany kotlet cielęcy z kością, smażony na klarowanym maśle."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cotoletta_alla_milanese"
+      ]
+    },
+    {
+      "id": "pizzoccheri",
+      "name": {
+        "it": "Pizzoccheri della Valtellina"
+      },
+      "category": "primo",
+      "provinces": [
+        "SO"
+      ],
+      "featured": true,
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Krótki makaron z mąki gryczanej, gotowany z kapustą i ziemniakami, zapiekany z masłem, szałwią i serem."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pizzoccheri"
+      ]
+    },
+    {
+      "id": "panettone",
+      "name": {
+        "it": "Panettone"
+      },
+      "category": "dolce",
+      "provinces": [
+        "MI"
+      ],
+      "description": {
+        "pl": "Wysoka, drożdżowa babka z rodzynkami i kandyzowaną skórką — symbol mediolańskiego Bożego Narodzenia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Panettone"
+      ]
+    }
+  ]
+}

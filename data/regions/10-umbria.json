@@ -1,0 +1,72 @@
+{
+  "region": "10",
+  "name": {
+    "it": "Umbria",
+    "pl": "Umbria"
+  },
+  "dishes": [
+    {
+      "id": "strangozzi-al-tartufo",
+      "name": {
+        "it": "Strangozzi al tartufo nero",
+        "pl": "Strangozzi z czarną truflą"
+      },
+      "category": "primo",
+      "provinces": [
+        "PG"
+      ],
+      "featured": true,
+      "description": {
+        "pl": "Prosty makaron z mąki i wody, podawany z czarną truflą z okolic Norcii i Spoleto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Strangozzi"
+      ]
+    },
+    {
+      "id": "lenticchie-castelluccio",
+      "name": {
+        "it": "Lenticchia di Castelluccio di Norcia",
+        "pl": "Soczewica z Castelluccio"
+      },
+      "category": "prodotto",
+      "coords": [
+        13.205,
+        42.828
+      ],
+      "place": "Castelluccio di Norcia",
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Drobna, aromatyczna soczewica uprawiana na płaskowyżu Castelluccio, nie wymaga moczenia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lenticchia_di_Castelluccio_di_Norcia"
+      ]
+    },
+    {
+      "id": "prosciutto-di-norcia",
+      "name": {
+        "it": "Prosciutto di Norcia",
+        "pl": "Szynka z Norcii"
+      },
+      "category": "salume",
+      "coords": [
+        13.093,
+        42.793
+      ],
+      "place": "Norcia",
+      "featured": true,
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "pl": "Szynka surowa o wyrazistym smaku, z miasta słynącego z tradycji rzeźnickiej (norcineria)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Norcia"
+      ]
+    }
+  ]
+}

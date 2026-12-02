@@ -1,0 +1,62 @@
+{
+  "region": "06",
+  "name": {
+    "it": "Friuli-Venezia Giulia",
+    "pl": "Friuli-Wenecja Julijska"
+  },
+  "dishes": [
+    {
+      "id": "frico",
+      "name": {
+        "it": "Frico"
+      },
+      "category": "secondo",
+      "featured": true,
+      "description": {
+        "pl": "Placek z sera Montasio smażonego z ziemniakami i cebulą — chrupiący z zewnątrz, miękki w środku."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frico"
+      ]
+    },
+    {
+      "id": "prosciutto-san-daniele",
+      "name": {
+        "it": "Prosciutto di San Daniele",
+        "pl": "Szynka z San Daniele"
+      },
+      "category": "salume",
+      "coords": [
+        13.01,
+        46.158
+      ],
+      "place": "San Daniele del Friuli",
+      "featured": true,
+      "tags": [
+        "DOP"
+      ],
+      "description": {
+        "pl": "Słodkawa, długo dojrzewająca szynka surowa z miasteczka San Daniele del Friuli."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prosciutto_di_San_Daniele"
+      ]
+    },
+    {
+      "id": "jota",
+      "name": {
+        "it": "Jota"
+      },
+      "category": "primo",
+      "provinces": [
+        "TS"
+      ],
+      "description": {
+        "pl": "Gęsta zupa z fasoli, kiszonej kapusty i ziemniaków, typowa dla Triestu."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Jota_(gastronomia)"
+      ]
+    }
+  ]
+}
