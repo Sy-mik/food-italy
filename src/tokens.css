@@ -1,0 +1,65 @@
+/* Tokeny stylu „Vintage ricettario” (opis: docs/STYL.md).
+   Jedyne miejsce z wartościami kolorów, fontów i kształtów.
+   Motyw 4X w przyszłości: drugi zestaw wartości pod [data-style="board"]. */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500;1,6..96,600&family=Libre+Franklin:wght@400;600&display=swap');
+
+:root {
+  /* papier i atrament */
+  --ink: #2a1c12;
+  --ink-muted: #76604a;
+  --paper: #f6ead2;
+  --paper-light: #fbf4e4;
+  --accent: #b8321f;
+
+  /* mapa */
+  --sea: #2f6f86;
+  --sea-wave: #ffffff29;
+  --sea-shadow: #173e4c;
+  --land-1: #f3dfb1;
+  --land-2: #ead09b;
+  --land-3: #f6e7c4;
+  --land-4: #e8cf9f;
+  --land-selected: #fff3d4;
+  --border-width: 0.9px;
+
+  /* makroregiony: nieużywane w stylu vintage, potrzebne dla motywu 4X */
+  --macro-north: #c3c98d;
+  --macro-centre: #e0bf74;
+  --macro-south: #dc9c6e;
+  --macro-islands: #c9a4b8;
+
+  /* kategorie (kolor) i tekst na pełnym tle kategorii (kontrast >= 4.5:1) */
+  --cat-antipasto: #5b7a1e;  --cat-antipasto-on: #fff;
+  --cat-primo: #d99a14;      --cat-primo-on: #2a1c12;
+  --cat-secondo: #6e2a22;    --cat-secondo-on: #fff;
+  --cat-pizza: #cf3b22;      --cat-pizza-on: #fff;
+  --cat-street: #e0782a;     --cat-street-on: #2a1c12;
+  --cat-dolce: #b3437a;      --cat-dolce-on: #fff;
+  --cat-formaggio: #2f7ca3;  --cat-formaggio-on: #fff;
+  --cat-salume: #9c2f55;     --cat-salume-on: #fff;
+  --cat-pane: #8f5d28;       --cat-pane-on: #fff;
+  --cat-prodotto: #2f6b58;   --cat-prodotto-on: #fff;
+
+  /* typografia */
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Libre Franklin', system-ui, sans-serif;
+  --size-dish: 34px;
+  --size-heading: 22px;
+  --size-body: 17px;
+  --size-ui: 14px;
+  --size-map-label: 11px;
+
+  /* kształty */
+  --radius: 4px;
+  --line: 1.5px solid var(--ink);
+  --line-strong: 2px solid var(--ink);
+  --shadow-press: 3px 3px 0 var(--ink);
+  --shadow-frame: 6px 6px 0 var(--ink);
+
+  /* znaczniki */
+  --marker-country: 26px;
+  --marker-detail: 34px;
+  --marker-selected-scale: 1.35;
+  --marker-stroke: 1.6px;
+  --marker-icon-ratio: 0.62;
+}

@@ -139,9 +139,10 @@ Konta i synchronizacja między urządzeniami (np. Supabase), znajomi, rankingi. 
 | --- | --- | --- |
 | 0. Porządki | Pierwszy commit, repo na GitHubie, hosting (Netlify lub GitHub Pages) | Dziś nie ma żadnej historii zmian |
 | 1. Odkrywanie | Wyszukiwarka, linki w URL, Kanon 200 (rozbudowa danych do \~10 na region), dania z kilku regionów | Fundament dla gry i dla miejsc |
+| 1b. Design | Karta stylu i tokeny, arkusz kontaktowy ikon, redesign strony i mapy, dopracowane znaczniki, pilotaż ilustracji (3–5 dań w dwóch stylach). Szczegóły w sekcji 8 | Gra opiera się na wyglądzie mapy (mgła wojny, odznaki), więc styl trzeba ustalić wcześniej |
 | 2. Gra MVP | Spróbowane/chcę spróbować, postęp, mgła wojny, odznaki, eksport | Używa tylko istniejących danych, cała statyczna, szybki efekt |
 | 3. Gdzie zjeść | Schemat miejsc, pilotaż 30–50 miejsc, karta dania, pinezki na mapie | Najdroższe w utrzymaniu, więc po sprawdzeniu, czy produkt „żyje” |
-| 4. Ilustracje | Karta stylu, pilotaż 10 ilustracji, potem skala | Gdy lista dań jest stabilna, żeby nie generować dwa razy |
+| 4. Ilustracje | Ilustracje dla całego kanonu (karta stylu i pilotaż są już w fazie 1b) | Gdy lista dań jest stabilna, żeby nie generować dwa razy |
 | 5. Społeczność | Konta, synchronizacja, zgłoszenia miejsc, ewentualnie MapLibre | Dopiero gdy są użytkownicy |
 
 Kolejność potwierdzona 2 grudnia: gra przed miejscami. Na start wszystko tylko po angielsku, więc faza 1 obejmuje też przejście interfejsu i opisów na angielski oraz pola językowe w schemacie (`en`, później `pl` i `it`).
@@ -155,6 +156,8 @@ Kolejność potwierdzona 2 grudnia: gra przed miejscami. Na start wszystko tylko
 | Styl ilustracji | Porównać płaski i półrealistyczny, raczej półrealistyczny, generowane przez AI | Pilotaż: te same 3–5 dań w obu stylach obok siebie, potem wybór |
 | Konta | Tylko zapis w przeglądarce | Faza 2 bez backendu |
 | Języki | Docelowo angielski, polski i włoski, na start tylko angielski | Faza 1: interfejs i opisy po angielsku, schemat z polami per język |
+| Styl wizualny | Vintage ricettario (papier, ciemne morze, Bodoni, znaczniki jak pieczątki), z furtką na motyw 4X w przyszłości | Karta stylu w `docs/STYL.md`, tokeny w `src/tokens.css`. Porównanie wariantów: `prototypes/style-options.html` |
+| Design przed grą | Poprawa ikon, ilustracji i designu strony przed gamifikacją (decyzja z 2 grudnia, po przeglądzie planu) | Nowa faza 1b. Ilustracje na pełną skalę zostają w fazie 4, po ustaleniu kanonu |
 
 ## 7. „Jak to powstaje”: diagramy i animacje
 
@@ -169,3 +172,24 @@ To dobry pomysł i mocny wyróżnik: mapa mówi, *skąd* coś jest, a animacja *
 **Prototyp:** [How Parmigiano Is Made](https://claude.ai/artifact/JHwEmDMCL1fwhX5PCkoTQr), 11 animowanych kroków po angielsku, od mleka do testu młotkiem. Plik w projekcie: `prototypes/parmigiano-how-its-made.html`. Fakty z Wikipedii (IT i EN), przed publikacją do sprawdzenia z oficjalnym regulaminem produkcji (disciplinare).
 
 **Stan (2 grudnia 2026):** zamiast samych płaskich animacji wybraliśmy klikalną makietę 3D (three.js) z panelem kroków, a animacje SVG zostały jako ilustracje kroków w panelu. Prototyp: [Parmigiano dairy 3D](https://claude.ai/artifact/BPfbNq8ibz9X2jKbUYc6cV), plik `prototypes/parmigiano-dairy-3d.html`. Makieta jest już w aplikacji: przycisk „How it's made” w karcie Parmigiano Reggiano, kod w `src/explainers/`, pole danych `explainer` (opis w README).
+
+## 8. Design strony, ikony i ilustracje (faza 1b)
+
+Wcześniejsze wersje planu mówiły tylko o ikonach i ilustracjach. Samego interfejsu nie omawiały. Przegląd zrzutów ekranu (desktop 1440 px i telefon 390 px, 2 grudnia 2026) wykazał takie problemy:
+
+| Obszar | Problem |
+| --- | --- |
+| Mapa, widok krajowy | Włochy zajmują około połowy szerokości mapy, prawa część to puste morze. Nazwy regionów nachodzą na ikony (Trydent, Friuli, Wenecja, Umbria, Molise, Apulia). Ląd jest płaski, a poza Włochami nie ma żadnego kontekstu |
+| Znaczniki | Większość dań używa ikony kategorii, więc mapa się powtarza: w Lacjum są dwie identyczne miski, a carbonara wygląda tak samo jak amatriciana. Kategorię odróżnia tylko kolor obwódki, a cztery kategorie mają podobne czerwienie |
+| Nagłówek i filtry | Dziesięć chipów o jednakowej wadze zajmuje dużo miejsca. Stan „włączony” wygląda prawie tak samo jak domyślny, więc trudno poznać, że to filtr. Szeryf i bezszeryfowy system-ui są wymieszane bez reguły |
+| Panel | Ekran powitalny to tekst i lista. W karcie dania jest mała ikona, surowy URL źródła i dużo pustego miejsca. Brakuje hierarchii i obrazu |
+| Telefon | Chipy są ucięte bez żadnej podpowiedzi, że da się je przewijać. Etykiety na mapie są nieczytelne. Stopka z licencją zajmuje stale trzy linie. Panel ma tylko 45% wysokości |
+| Drobne | Kolory wpisane na sztywno zamiast tokenów. Emoji jako favicon. Plakietka „Widok: regiony” ma mało treści |
+
+Kolejność prac:
+
+1. **Karta stylu i tokeny** (zrobione 2 grudnia: `docs/STYL.md`, `src/tokens.css`): paleta (około 12 kolorów, w tym rozróżnialne kolory kategorii), typografia, odstępy, promienie, cienie, grubość konturu ikon. Wszystko jako zmienne CSS i krótki dokument `docs/STYL.md`.
+2. **Arkusz kontaktowy i walidacja:** strona ze wszystkimi znacznikami obok siebie, w rozmiarze 28 px i dużym. `npm run check` sprawdza viewBox, kolory z palety i wagę pliku.
+3. **Redesign strony:** nagłówek i filtry, panel i karta dania, kontrolki, wygląd mapy (kadrowanie, ląd, morze, etykiety, gęsta północ), wersja mobilna (np. panel jako wysuwany arkusz). Przy okazji interfejs przechodzi na angielski.
+4. **Znaczniki:** poprawa 15 obecnych i około 20 nowych dla dań ikonicznych.
+5. **Pilotaż ilustracji:** te same 3–5 dań w stylu płaskim i półrealistycznym obok siebie, potem wybór stylu.
