@@ -18,11 +18,13 @@
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
       </div>
       <nav class="quicklinks" id="quicklinks" aria-label="Shortcuts"></nav>
+      <div class="filters-wrap">
       <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters<span id="filters-count"></span></button>
       <div class="filters-panel" id="filters-panel">
-        <p class="drawer-title">Categories</p>
+        <p class="drawer-title">Categories <button type="button" class="filters-reset" id="filters-reset" hidden>Show all</button></p>
         <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
         <nav class="diagrams" id="diagrams" aria-label="Interactive diagrams"></nav>
+      </div>
       </div>
     </header>
     <main class="layout">

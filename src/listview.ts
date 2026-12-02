@@ -37,22 +37,45 @@ export interface ListOpts {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+let headObserver: ResizeObserver | null = null;
+
 export function renderList(el: HTMLElement, o: ListOpts) {
   const items = dishes.filter((d) => o.activeCats.has(d.category));
   const gs = groups(items, o.groupBy).filter((g) => g.items.length);
+  const t = tally(dishes);
   const top = el.scrollTop;
+  // przyklejony wiersz: widok, grupowanie, skok do sekcji; pod nim liczba dań i postęp
   el.innerHTML = `<div class="lv-head">
-      <p class="lv-count"><b>${items.length}</b> ${items.length === 1 ? 'dish' : 'dishes'}${items.length < dishes.length ? ` <span class="muted">(filtered)</span>` : ''}</p>
-      <div class="lv-group" role="group" aria-label="Group by"><span>Group by</span>${(Object.keys(GROUP_LABEL) as GroupBy[])
-        .map((g) => `<button type="button" data-group="${g}" aria-pressed="${g === o.groupBy}">${GROUP_LABEL[g]}</button>`).join('')}</div>
+      <div class="lv-controls">
+        <div class="view-toggle view-toggle-inline" role="group" aria-label="View">
+          <button type="button" data-view="map" aria-pressed="false">Map</button><button type="button" data-view="list" aria-pressed="true">List</button>
+        </div>
+        <label class="lv-select"><span>Group</span><select data-groupby aria-label="Group by">${(Object.keys(GROUP_LABEL) as GroupBy[])
+          .map((g) => `<option value="${g}"${g === o.groupBy ? ' selected' : ''}>${GROUP_LABEL[g]}</option>`).join('')}</select></label>
+        ${gs.length > 1 ? `<label class="lv-select lv-jump"><select data-jump aria-label="Jump to section"><option value="">Jump to…</option>${gs
+          .map((g) => `<option value="${esc(g.key)}">${esc(g.title)} (${g.items.length})</option>`).join('')}</select></label>` : ''}
+      </div>
+      <p class="lv-count"><b>${items.length}</b> ${items.length === 1 ? 'dish' : 'dishes'}${items.length < dishes.length ? ' (filtered)' : ''} · ${t.tried} of ${t.total} tried${t.want ? ` · ${t.want} on your list` : ''}</p>
     </div>
-    ${gs.length ? gs.map((g) => `<section class="lv-section" aria-labelledby="lv-${esc(g.key)}">
-      <h2 id="lv-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}${g.progress ? ` · ${esc(g.progress)}` : ''}</small></h2>
+    ${gs.length ? gs.map((g) => `<section class="lv-section" id="lv-${esc(g.key)}" aria-labelledby="lvh-${esc(g.key)}">
+      <h2 id="lvh-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}${g.progress ? ` · ${esc(g.progress)}` : ''}</small></h2>
       ${dishRowsHtml(g.items)}
     </section>`).join('') : `<p class="muted lv-empty">No dishes in the selected categories.</p>`}`;
   el.scrollTop = top;
+  // wysokość przyklejonego wiersza: pod nim przyklejają się nagłówki sekcji
+  const head = el.querySelector<HTMLElement>('.lv-head')!;
+  const setH = () => el.style.setProperty('--lv-head-h', `${head.offsetHeight}px`);
+  setH();
+  headObserver?.disconnect();
+  headObserver = new ResizeObserver(setH);
+  headObserver.observe(head);
   if (o.selectedId) el.querySelector(`[data-id="${CSS.escape(o.selectedId)}"]`)?.classList.add('is-selected');
-  el.querySelectorAll<HTMLButtonElement>('[data-group]').forEach((b) => (b.onclick = () => o.onGroupBy(b.dataset.group as GroupBy)));
+  el.querySelector<HTMLSelectElement>('[data-groupby]')!.onchange = (e) => o.onGroupBy((e.target as HTMLSelectElement).value as GroupBy);
+  const jump = el.querySelector<HTMLSelectElement>('[data-jump]');
+  if (jump) jump.onchange = () => {
+    el.querySelector(`#lv-${CSS.escape(jump.value)}`)?.scrollIntoView({ block: 'start' });
+    jump.value = '';
+  };
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => {
     const d = dishes.find((x) => x.id === b.dataset.id);
     if (d) o.onDish(d);

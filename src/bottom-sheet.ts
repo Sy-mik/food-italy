@@ -10,6 +10,8 @@ export const isPhone = () => mq.matches;
 
 export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: HTMLElement, header: HTMLElement) {
   let state: SheetState = 'peek';
+  /** Zablokowana karta nie reaguje na gesty, a jej wysokość ustala CSS (strona dania na cały ekran w widoku listy). */
+  let locked = false;
 
   const heights = (): Record<SheetState, number> => {
     const vh = window.innerHeight;
@@ -27,7 +29,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
     sheet.dataset.state = s;
     handle.setAttribute('aria-expanded', String(s !== 'peek'));
     handle.setAttribute('aria-label', s === 'full' ? 'Collapse panel' : 'Expand panel');
-    if (!isPhone()) { sheet.style.height = ''; return; }
+    if (!isPhone() || locked) { sheet.style.height = ''; return; }
     apply(heights()[s], true);
   }
 
@@ -59,7 +61,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
   // uchwyt: przeciąganie albo stuknięcie (kolejna pozycja)
   let moved = false;
   handle.addEventListener('pointerdown', (e) => {
-    if (!isPhone()) return;
+    if (!isPhone() || locked) return;
     handle.setPointerCapture(e.pointerId);
     moved = false;
     begin(e.clientY);
@@ -79,7 +81,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
   // treść: przejmujemy gest tylko wtedy, gdy przewijanie i tak nie miałoby sensu
   let decided: 'sheet' | 'scroll' | null = null;
   scroller.addEventListener('touchstart', (e) => {
-    if (!isPhone() || e.touches.length !== 1) { decided = 'scroll'; return; }
+    if (!isPhone() || locked || e.touches.length !== 1) { decided = 'scroll'; return; }
     decided = null;
     begin(e.touches[0].clientY);
   }, { passive: true });
@@ -107,5 +109,6 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
     raise(s: SheetState) { if (ORDER.indexOf(state) < ORDER.indexOf(s)) set(s); },
     /** Ile pikseli od dołu mapy zasłania karta w danej pozycji (0 na desktopie). */
     inset(s: SheetState = state) { return isPhone() ? heights()[s] : 0; },
+    lock(v: boolean) { if (locked !== v) { locked = v; set(state); } },
   };
 }

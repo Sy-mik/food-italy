@@ -11,7 +11,7 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { refreshMarks, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
-import { createSheet } from './bottom-sheet';
+import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
@@ -535,10 +535,12 @@ function setPanel(p: PanelState) {
   layout();
   drawMarkers();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h) });
+  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h),
+    backToList: listPage() ? closeDishPage : undefined });
   highlight();
   syncHash();
   renderListView();
+  syncPage();
 }
 
 function selectRegion(code: string, zoomIn: boolean) {
@@ -628,13 +630,14 @@ onProgressChange(() => {
   else { const top = panelEl.scrollTop; setPanel(state.panel); panelEl.scrollTop = top; }
 });
 
-// ---------- widok: mapa albo lista (wybór i grupowanie zapamiętane w przeglądarce) ----------
+// ---------- widok: lista (domyślnie) albo mapa; wybór i grupowanie zapamiętane, gdy użytkownik sam je zmieni ----------
 type View = 'map' | 'list';
-const VIEW_KEY = 'flavours-of-italy:view:v1';
+// v2: v1 zapisywało widok przy każdym wejściu, więc stare „map” przykryłoby nowy domyślny widok listy
+const VIEW_KEY = 'flavours-of-italy:view:v2';
 const listEl = document.getElementById('list-view')!;
 const viewPrefs = (() => {
-  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: ['region', 'category', 'mine'].includes(v.groupBy) ? v.groupBy : 'region' } as { view: View; groupBy: GroupBy }; }
-  catch { return { view: 'map' as View, groupBy: 'region' as GroupBy }; }
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'map' ? 'map' : 'list', groupBy: ['region', 'category', 'mine'].includes(v.groupBy) ? v.groupBy : 'region' } as { view: View; groupBy: GroupBy }; }
+  catch { return { view: 'list' as View, groupBy: 'region' as GroupBy }; }
 })();
 const saveViewPrefs = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewPrefs)); } catch { /* bez zapisu */ } };
 function renderListView() {
@@ -647,16 +650,37 @@ function renderListView() {
     onDish: openDish,
   });
 }
-function setView(v: View) {
+function setView(v: View, save = true) {
   viewPrefs.view = v;
-  saveViewPrefs();
+  if (save) saveViewPrefs();
   wrap.classList.toggle('listing', v === 'list');
   listEl.hidden = v !== 'list';
   document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   renderListView();
+  // panel ma inny przycisk „wstecz” na stronie dania w widoku listy
+  if (state.panel.kind === 'dish') setPanel(state.panel); else syncPage();
 }
-document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => (b.onclick = () => setView(b.dataset.view as View)));
-setView(viewPrefs.view);
+// przełącznik jest i nad mapą, i w nagłówku listy (przerysowywanym), więc nasłuch na całym dokumencie
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-view]');
+  if (b) setView(b.dataset.view as View);
+});
+
+/** Telefon w widoku listy: otwarte danie to osobna strona na cały ekran zamiast karty od dołu. */
+function listPage() { return viewPrefs.view === 'list' && isPhone(); }
+function syncPage() {
+  const page = listPage() && state.panel.kind === 'dish';
+  document.body.classList.toggle('view-list', viewPrefs.view === 'list');
+  document.body.classList.toggle('dish-page', page);
+  sheet.lock(page);
+}
+function closeDishPage() {
+  state.selectedRegion = null;
+  state.selectedProvince = null;
+  setPanel({ kind: 'intro' });
+}
+matchMedia('(max-width: 800px)').addEventListener('change', () => { if (state.panel.kind === 'dish') setPanel(state.panel); else syncPage(); });
+setView(viewPrefs.view, false);
 
 // ---------- wyszukiwarka w nagłówku ----------
 initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (code) => selectRegion(code, true) });
@@ -694,6 +718,9 @@ document.addEventListener('click', (e) => {
 function renderFilters() {
   const total = Object.keys(CATEGORIES).length;
   document.getElementById('filters-count')!.textContent = state.activeCats.size === total ? '' : `${state.activeCats.size}/${total}`;
+  const reset = document.getElementById('filters-reset')!;
+  reset.hidden = state.activeCats.size === total;
+  reset.onclick = () => applyCats(new Set(Object.keys(CATEGORIES) as Category[]));
   const box = select('#filters');
   box.selectAll<HTMLButtonElement, Category>('button')
     .data(Object.keys(CATEGORIES) as Category[])
@@ -709,12 +736,16 @@ function renderFilters() {
       else if (state.activeCats.has(c)) state.activeCats.delete(c);
       else state.activeCats.add(c);
       if (!state.activeCats.size) state.activeCats = new Set(Object.keys(CATEGORIES) as Category[]);
-      renderFilters();
-      layout();
-      drawMarkers();
-      rescale();
-      setPanel(state.panel);
+      applyCats(state.activeCats);
     });
+}
+function applyCats(cats: Set<Category>) {
+  state.activeCats = cats;
+  renderFilters();
+  layout();
+  drawMarkers();
+  rescale();
+  setPanel(state.panel);
 }
 
 let resizeTimer = 0;

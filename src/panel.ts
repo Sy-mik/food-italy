@@ -26,6 +26,8 @@ interface Ctx {
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
+  /** Telefon w widoku listy: karta dania to osobna strona, a „wstecz” wraca do listy. */
+  backToList?: () => void;
   onReset: () => void;
   /** Link w panelu w rodzaju #dish/… albo #explainer/… */
   onRoute: (href: string) => void;
@@ -176,7 +178,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
     // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
     const plate = hasIllustration(d);
-    html = `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
+    html = `${ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
       ${pixelStageHtml(d)}
       <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
@@ -199,6 +201,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('[data-list-back]').forEach((b) => (b.onclick = () => ctx.backToList?.()));
   el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {
     const id = b.closest<HTMLElement>('.mark-row')!.dataset.dish!;
     toggleMark(id, b.dataset.mark as Mark);

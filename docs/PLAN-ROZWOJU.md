@@ -35,6 +35,10 @@ Bez tego reszta nie ma sensu. Wyszukiwarka po stronie klienta (np. MiniSearch lu
 
 **Widok listy (2 grudnia 2026, prośba Szymona):** przełącznik „Map / List” na górze obszaru mapy. Lista pokazuje wszystkie dania z filtrem kategorii, domyślnie pogrupowane po regionie (z postępem „3/10 tried”), do wyboru też po kategorii i „Your list” (Want to try, Tried, Not tried yet). Kliknięcie otwiera kartę dania jak na mapie, otwarte danie jest podświetlone. Wybór widoku i grupowania zapamiętany w przeglądarce. Kod: `src/listview.ts`.
 
+**Poprawki widoku listy (2 grudnia 2026, po przeglądzie na telefonie):** lista jest domyślnym widokiem (zapis wyboru dopiero po kliknięciu „Map” lub „List”). Na górze jeden przyklejony wiersz: przełącznik Map/List, „Group” i „Jump to…”, pod nim liczba dań i postęp. Nagłówki sekcji przyklejają się podczas przewijania. Na telefonie w widoku listy nie ma karty od dołu: danie otwiera się na całym ekranie z „← Back to list”, a powrót wraca w to samo miejsce listy. Karta od dołu zostaje w widoku mapy. Parmigiano Reggiano (3D) na razie poza menu diagramów (`hidden` w `src/explainers/menu.ts`), dalej dostępne z karty dania.
+
+**Filtry kategorii w nagłówku (2 grudnia 2026):** dziesięć chipów kategorii zniknęło z nagłówka także na desktopie. Są pod przyciskiem „Filters” (desktop: okienko pod przyciskiem, telefon: szuflada) z licznikiem aktywnych kategorii i „Show all”. Nagłówek desktopu ma teraz dwa rzędy zamiast trzech–czterech.
+
 ### Model danych miejsc
 
 Miejsca jako osobna kolekcja, a nie pole w daniu. Jedno miejsce serwuje wiele dań, a jedno danie ma wiele miejsc. Proponuję pliki `data/places/NN-region.json`:
