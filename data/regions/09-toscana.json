@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "bistecca-fiorentina",
+      "scene": "grill",
       "name": {
         "it": "Bistecca alla fiorentina",
         "en": "Florentine T-bone steak",
@@ -38,6 +39,7 @@
     },
     {
       "id": "ribollita",
+      "scene": "stir",
       "name": {
         "it": "Ribollita"
       },
@@ -123,6 +125,7 @@
     },
     {
       "id": "pappa-al-pomodoro",
+      "scene": "stir",
       "name": {
         "it": "Pappa al pomodoro",
         "en": "Tomato and bread soup"

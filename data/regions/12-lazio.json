@@ -226,6 +226,7 @@
     },
     {
       "id": "abbacchio",
+      "scene": "grill",
       "name": {
         "it": "Abbacchio alla scottadito",
         "en": "Grilled milk-fed lamb chops"

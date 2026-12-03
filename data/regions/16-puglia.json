@@ -217,6 +217,7 @@
     },
     {
       "id": "bombette",
+      "scene": "grill",
       "name": {
         "it": "Bombette",
         "en": "Stuffed pork rolls"

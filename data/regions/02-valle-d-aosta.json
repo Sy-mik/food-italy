@@ -37,6 +37,7 @@
     },
     {
       "id": "fonduta-valdostana",
+      "scene": "stir",
       "name": {
         "it": "Fonduta alla valdostana",
         "en": "Aosta Valley fondue",
@@ -100,6 +101,7 @@
     },
     {
       "id": "carbonade-valdostana",
+      "scene": "stir",
       "name": {
         "it": "Carbonade valdostana",
         "en": "Aosta Valley beef stew"
@@ -281,6 +283,7 @@
     },
     {
       "id": "polenta-concia",
+      "scene": "stir",
       "name": {
         "it": "Polenta concia",
         "en": "Polenta with cheese and butter"

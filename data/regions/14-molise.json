@@ -65,6 +65,7 @@
     },
     {
       "id": "pampanella",
+      "scene": "grill",
       "name": {
         "it": "Pampanella"
       },
@@ -96,6 +97,7 @@
     },
     {
       "id": "pezzata",
+      "scene": "stir",
       "name": {
         "it": "Pezzata",
         "en": "Shepherds' mutton stew"
@@ -251,6 +253,7 @@
     },
     {
       "id": "torcinelli",
+      "scene": "grill",
       "name": {
         "it": "Torcinelli"
       },

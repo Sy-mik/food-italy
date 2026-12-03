@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "risotto-alla-milanese",
+      "scene": "stir",
       "name": {
         "it": "Risotto alla milanese",
         "en": "Milanese risotto",
@@ -129,6 +130,7 @@
     },
     {
       "id": "ossobuco",
+      "scene": "stir",
       "name": {
         "it": "Ossobuco alla milanese",
         "en": "Milanese braised veal shank"
@@ -281,6 +283,7 @@
     },
     {
       "id": "cassoeula",
+      "scene": "stir",
       "name": {
         "it": "Cassoeula"
       },

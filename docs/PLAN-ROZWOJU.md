@@ -334,4 +334,7 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
 - **PICK** (13 dań): rolnik przechodzi wzdłuż grządki i rzuca plony do kosza. Tło z regionu dania. Rodzaje upraw: krzak na tyczce (papryka, pomidory, strąki), przy ziemi (cebula, radicchio, szafran, lukrecja), drzewo (bergamotka) i karczoch.
 - **STRETCH** (5 dań): serowar ciągnie masę serową z kadzi z gorącą wodą i formuje ser. Mozzarella i burrata trafiają do misy z zimną wodą, a caciocavallo wiszą parami na drążku.
 - **Arkusz przeglądu:** `npm run dev`, potem `/dev/scene-sheet.html` (parametry `?scene=catch`, `?dish=a,b`, `?z=4`, `?t=…`, `?a=…`, `?n=…`).
-- **Dalej w kolejce:** STIR, GRILL, SHAPE, STRUM, DIG, PIPE, RISE, SPICE i DRIP.
+- **STIR** (16 dań, dopisane 3 grudnia): kucharz miesza w dużym garnku na palniku. Do garnka wpada dodatek dania (szafran do risotta, chleb do ribollity, ser do fonduty, wino do carbonade i brasato), a zawartość zmienia kolor. Akcja: chochla bulionu z garnka obok i kłąb pary. Gęste dania (polenta, ragù) bulgoczą częściej.
+- **GRILL** (8 dań, dopisane 3 grudnia): mięso na ruszcie nad żarem, na tle regionu. Kucharz kładzie je szczypcami, mięso się przypieka, jest obracane i dostaje paski z rusztu, a płomienie buchają. Co czwarte kliknięcie płomień jest za wysoki: kucharz odskakuje, napis „HOT!”. Kształty: bistecca, szaszłyki (arrosticini), roladki (bombette, torcinelli), kotleciki (abbacchio), płat z papryką (pampanella), prosiak (porceddu), gołębie na rożnie (palomba).
+- Własną scenę ma teraz 120 z 200 dań.
+- **Dalej w kolejce:** SHAPE, STRUM, DIG, PIPE, RISE, SPICE i DRIP.

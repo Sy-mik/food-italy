@@ -34,6 +34,7 @@
     },
     {
       "id": "bagna-cauda",
+      "scene": "stir",
       "name": {
         "it": "Bagna càuda",
         "en": "Hot garlic and anchovy dip",
@@ -159,6 +160,7 @@
     },
     {
       "id": "brasato-al-barolo",
+      "scene": "stir",
       "name": {
         "it": "Brasato al Barolo",
         "en": "Beef braised in Barolo"

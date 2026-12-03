@@ -69,6 +69,7 @@
     },
     {
       "id": "jota",
+      "scene": "stir",
       "name": {
         "it": "Jota"
       },

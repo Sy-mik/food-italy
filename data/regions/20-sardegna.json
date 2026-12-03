@@ -40,6 +40,7 @@
     },
     {
       "id": "porceddu",
+      "scene": "grill",
       "name": {
         "it": "Porceddu",
         "en": "Roast suckling pig",
