@@ -38,6 +38,7 @@
     },
     {
       "id": "spaghetti-alla-chitarra",
+      "scene": "strum",
       "name": {
         "it": "Maccheroni alla chitarra"
       },
@@ -153,6 +154,7 @@
     },
     {
       "id": "pallotte-cacio-e-ova",
+      "scene": "shape",
       "name": {
         "it": "Pallotte cacio e ova",
         "en": "Cheese and egg balls in tomato sauce"
@@ -277,6 +279,7 @@
     },
     {
       "id": "ventricina-vastese",
+      "scene": "spice",
       "name": {
         "it": "Ventricina vastese"
       },

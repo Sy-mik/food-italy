@@ -125,6 +125,7 @@
     },
     {
       "id": "malloreddus",
+      "scene": "shape",
       "name": {
         "it": "Malloreddus alla campidanese",
         "en": "Sardinian gnocchetti"

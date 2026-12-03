@@ -99,6 +99,7 @@
     },
     {
       "id": "tartufo-bianco-alba",
+      "scene": "dig",
       "name": {
         "it": "Tartufo bianco d'Alba",
         "en": "White truffle of Alba",
@@ -131,6 +132,7 @@
     },
     {
       "id": "tajarin",
+      "scene": "cut",
       "name": {
         "it": "Tajarin",
         "en": "Tajarin egg noodles"

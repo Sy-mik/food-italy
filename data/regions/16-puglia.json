@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "orecchiette-cime-di-rapa",
+      "scene": "shape",
       "name": {
         "it": "Orecchiette alle cime di rapa",
         "en": "Orecchiette with turnip greens",
@@ -108,6 +109,7 @@
     },
     {
       "id": "pasticciotto",
+      "scene": "pipe",
       "name": {
         "it": "Pasticciotto leccese"
       },

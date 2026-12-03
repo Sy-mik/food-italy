@@ -103,6 +103,7 @@
     },
     {
       "id": "lagane-e-ceci",
+      "scene": "cut",
       "name": {
         "it": "Lagane e ceci",
         "en": "Lagane with chickpeas"
@@ -128,6 +129,7 @@
     },
     {
       "id": "strascinati",
+      "scene": "shape",
       "name": {
         "it": "Strascinati"
       },

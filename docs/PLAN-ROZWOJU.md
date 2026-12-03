@@ -336,5 +336,48 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
 - **Arkusz przeglądu:** `npm run dev`, potem `/dev/scene-sheet.html` (parametry `?scene=catch`, `?dish=a,b`, `?z=4`, `?t=…`, `?a=…`, `?n=…`).
 - **STIR** (16 dań, dopisane 3 grudnia): kucharz miesza w dużym garnku na palniku. Do garnka wpada dodatek dania (szafran do risotta, chleb do ribollity, ser do fonduty, wino do carbonade i brasato), a zawartość zmienia kolor. Akcja: chochla bulionu z garnka obok i kłąb pary. Gęste dania (polenta, ragù) bulgoczą częściej.
 - **GRILL** (8 dań, dopisane 3 grudnia): mięso na ruszcie nad żarem, na tle regionu. Kucharz kładzie je szczypcami, mięso się przypieka, jest obracane i dostaje paski z rusztu, a płomienie buchają. Co czwarte kliknięcie płomień jest za wysoki: kucharz odskakuje, napis „HOT!”. Kształty: bistecca, szaszłyki (arrosticini), roladki (bombette, torcinelli), kotleciki (abbacchio), płat z papryką (pampanella), prosiak (porceddu), gołębie na rożnie (palomba).
-- Własną scenę ma teraz 120 z 200 dań.
-- **Dalej w kolejce:** SHAPE, STRUM, DIG, PIPE, RISE, SPICE i DRIP.
+- **Kolejne sceny (3 grudnia 2026)**, razem 31 dań:
+  - **SHAPE** (8): nonna odcina kawałki z wałka ciasta, przeciąga je i rzuca na sito (orecchiette, cavatelli, malloreddus, strascinati, fileja, canederli, strangolapreti, pallotte cacio e ova).
+  - **DIG** (4): pies trufflarz węszy i wykopuje truflę, białą albo czarną, a trifolau zbiera je na chustę. Co czwarta akcja daje kość i napis „WOOF!”.
+  - **SPICE** (3): chleb z 'nduja albo plastrem ventriciny, gryz, czerwona twarz i ogień z ust, większy z każdym gryzem. Od trzeciego gryzu dym z głowy.
+  - **DRIP** (1, żart): strych z „batterią” pięciu beczek, jedna kropla octu balsamicznego spada do butelki. Akcja: czarna plansza „12 YEARS LATER...” (potem 24, 36…), strażnik siwieje, przybywa pajęczyn, a butelka powoli się napełnia.
+  - **PIPE** (4): cukiernik nadziewa rękawem cannoli, maritozzi, pasticciotti i cassatę i odstawia je na blat.
+  - **RISE** (6): ciasto rośnie w trzech podskokach, piecze się i dostaje wykończenie (cukier na pandoro, syrop na babà). Kształty: panettone, pandoro, pandolce, gubana, babà, torcolo. Akcja: szturchnięcie, ciasto podskakuje i pęka bąbel.
+  - **STRUM** (1): płat ciasta przeciśnięty wałkiem przez struny chitarry, spaghetti wypadają pod spód. Akcja: brzdęk strun i nuty.
+  - **CUT** (4, nowa scena spoza listy): nonna rozwałkowuje płat, zwija go i kroi nożem na wstążki, które rozwija w gniazda (tajarin, maccheroncini di Campofilone, tagliatelle, lagane). Chitarra zostaje tylko dla spaghetti alla chitarra, bo pozostałe makarony kroi się nożem.
+- Własną scenę ma teraz 151 z 200 dań. Pozostałe 49 to głównie desery pieczone, ciastka, kanapki uliczne, wędliny bez krajalnicy i dania mięsne z patelni; dostają scenę zapasową REVEAL. Kandydaci na kolejne sceny: PAN (saltimbocca, cotoletta, fegato, frico), SANDWICH (lampredotto, pani ca meusa, morzello, porchetta), SCOOP (granita, tartufo di Pizzo).
+
+## 11. Pieniążki za odkrywanie (plan, 3 grudnia 2026)
+
+Pomysł Szymona: z każdego dania da się „wykopać” jeden pieniążek, a pieniążki odblokowują kolejne treści. Na przykład „Strange pizzas” wymagają kilku rodzajów pieniążków. Gamifikacja ma być **nieinwazyjna**. Propozycja została przyjęta („ok”).
+
+### Zasady
+
+- **Pieniążek ma typ = kategorię dania** (pizza, formaggio, primo, salume, dolce… 10 rodzajów, kolory `--cat-*`). Każde danie daje jeden pieniążek swojej kategorii, tylko raz.
+- **Kopanie = sceny 8-bit.** Każda scena ma już akcję po kliknięciu (ROLL, TOSS, SLICE…, a REVEAL ma PEEK), więc pieniążek dostaje każde danie z Kanonu 200, nie tylko 120 z własną sceną. Po 3 akcjach w scenie danego dania wyskakuje pieniążek „+1” w kolorze kategorii i leci do licznika. Nie trzeba nowej mechaniki, nagradzamy to, co ludzie i tak klikają.
+- **Ceny to mieszanki typów,** jak przepis albo koszt w grze 4X. Na przykład „Strange pizzas”: 2× pizza + 1× formaggio + 1× street. Dzięki temu gracz ma powód zajrzeć do innych kategorii i regionów.
+- **Rzadkość jest nierówna:** w bazie jest 49 primi, 32 dolci, 28 secondi, 23 salumi, 19 serów, 15 prodotti, 13 street, po 9 antipasti i pane, ale tylko 3 pizze. Pieniążek pizzy jest więc rzadki i cenny. W cenach dawać go najwyżej 2, a w jednym poście najwyżej 1 pieniążek antipasto albo pane.
+- **Wydawanie:** pieniążki się wydaje, a odblokowana treść już się nie zamyka. Saldo = zdobyte − wydane (liczone, nie przechowywane osobno). Wariant awaryjny, jeśli bonusów będzie mało i wybór przestanie mieć znaczenie: progi (otwiera się, gdy masz 3 pizze i 1 ser, nic nie znika).
+
+### Czego nie robimy (nieinwazyjność)
+
+1. **Nie zamykamy niczego, co już jest otwarte.** Mapa, karty dań, objaśnienia, profil smaku i źródła zostają darmowe. Za pieniążki jest tylko nowa treść dodatkowa („posty”).
+2. **Link zawsze się otwiera.** Wejście z adresu (`#explainer/…`, np. z posta na Instagramie) pokazuje treść bez kłódki. Kłódka działa tylko przy przeglądaniu w aplikacji.
+3. **Pieniążki nie są za „✓ Tried it”.** Pieczątki w paszporcie są za jedzenie, pieniążki za odkrywanie strony. Inaczej „spróbowane” przestaje być uczciwe.
+4. **Bez presji:** bez serii dni, liczników czasu, wyskakujących okien. Mały licznik obok „✦ Passport”, dyskretny komunikat (jak toast „NEW STAMP”). Przy „ogranicz ruch” pieniążek bez animacji.
+
+### Co odblokowujemy („posty”)
+
+Nowe, dodatkowe plansze w aplikacji, np. „Strange pizzas” (`prototypes/strange-pizza-menu.html`) i story w stylu tego o lasagne (`dev/lasagne-story.ts`) do obejrzenia w aplikacji. Każdy post ma w danych cenę (`cost: { pizza: 2, formaggio: 1, street: 1 }`).
+
+### Technicznie
+
+- Zapis lokalny, osobny klucz `flavours-of-italy:coins:v1`: `{ mined: Record<dishId, true>, unlocked: string[] }`. Typ pieniążka wynika z kategorii dania, więc go nie zapisujemy. Licznik akcji na danie tylko w pamięci sesji.
+- Moduł `src/coins.ts` (wzorem `src/progress.ts`: nasłuch zmian, synchronizacja kart), haczyk w `src/pixel/index.ts` po zakończonej akcji, licznik w nagłówku, strona „sakiewki” w paszporcie (10 rodzajów pieniążków w pikselach).
+- `npm run check` sprawdza, że każdy koszt da się zapłacić z istniejących dań (np. nie więcej pieniążków „pizza” niż dań kategorii pizza).
+
+### Kolejność
+
+1. `src/coins.ts` + kopanie w scenach + licznik i toast.
+2. Pierwszy post za pieniążki: „Strange pizzas” z prototypu, z ekranem kłódki i ceną.
+3. Strona sakiewki w paszporcie, potem kolejne posty (story z `dev/`).

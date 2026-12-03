@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "strangozzi-al-tartufo",
+      "scene": "dig",
       "name": {
         "it": "Strangozzi al tartufo nero",
         "en": "Strangozzi with black truffle",
@@ -168,6 +169,7 @@
     },
     {
       "id": "pasta-alla-norcina",
+      "scene": "dig",
       "name": {
         "it": "Pasta alla norcina"
       },
@@ -223,6 +225,7 @@
     },
     {
       "id": "torcolo-di-san-costanzo",
+      "scene": "rise",
       "name": {
         "it": "Torcolo di San Costanzo"
       },

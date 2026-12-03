@@ -1,7 +1,7 @@
 import type { SceneId } from './ids';
 import {
   C, FPS, W, H, type Ctx, R, P, disc, ellipse, clipped, lerp, seg, ease, rnd, mixHex, label, sparkle, showLabel, person, hop,
-  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, bgSouth, bgHills, type Backdrop,
+  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, bgSouth, bgHills, bgAlps, type Backdrop,
 } from './engine';
 
 /** Dane z karty dania: ikona (dla REVEAL), tło regionu (sceny plenerowe) i id dania (warianty kolorów). */
@@ -1086,6 +1086,509 @@ const grill: Scene = {
   },
 };
 
+/* ---------- SHAPE: małe kształty z wałka ciasta ---------- */
+type PastaShape = 'ear' | 'shell' | 'drag' | 'twist' | 'ball' | 'gnocco';
+/** Kształt, kolor ciasta, kropki (np. speck w knedlach). Domyślnie orecchiette. */
+const SHAPES: Record<string, [PastaShape, string, string | null]> = {
+  'orecchiette-cime-di-rapa': ['ear', '#f2e2a8', null],
+  cavatelli: ['shell', '#f2e2a8', null],
+  malloreddus: ['shell', '#f0cf6a', null],
+  strascinati: ['drag', '#f2e2a8', null],
+  fileja: ['twist', '#f2e2a8', null],
+  canederli: ['ball', '#c9a46a', '#a8452a'],
+  strangolapreti: ['gnocco', '#7f9a4a', null],
+  'pallotte-cacio-e-ova': ['ball', '#f0d27a', '#c98d2b'],
+};
+function pastaPiece(ctx: Ctx, s: PastaShape, x: number, y: number, col: string, dot: string | null) {
+  const sh = mixHex(col, C.brown, 0.35);
+  switch (s) {
+    case 'ear': R(ctx, x - 1, y - 1, 3, 2, col); P(ctx, x, y - 1, sh); P(ctx, x - 2, y, col); P(ctx, x + 2, y, col); break;
+    case 'shell': R(ctx, x - 1, y - 1, 3, 2, col); P(ctx, x - 1, y - 1, sh); P(ctx, x + 1, y - 1, sh); break;
+    case 'drag': R(ctx, x - 2, y - 1, 4, 2, col); P(ctx, x - 1, y - 1, sh); break;
+    case 'twist': R(ctx, x - 2, y, 5, 1, col); P(ctx, x - 1, y, sh); P(ctx, x + 1, y, sh); break;
+    case 'ball': disc(ctx, x, y - 1, 1, col); R(ctx, x - 1, y - 2, 3, 3, col); if (dot) P(ctx, x, y - 1, dot); break;
+    case 'gnocco': R(ctx, x - 1, y - 1, 3, 2, col); P(ctx, x + 1, y, sh); break;
+  }
+}
+
+/** SHAPE: nonna odcina kawałek z wałka ciasta, przeciąga go nożem i rzuca na sito (orecchiette, cavatelli…). */
+const shape: Scene = {
+  word: 'SHAPE!', dur: 3.8, alt: 'A nonna cuts and drags little pieces of pasta from a rope of dough and flicks them onto a sieve',
+  act: { verb: 'SHAPE', hint: 'Shape one more', dur: 1.1 },
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgSouth)(ctx, t);
+    const [kind, col, dot] = pick<[PastaShape, string, string | null]>(SHAPES, env, ['ear', '#f2e2a8', null]);
+    const u = act ? act.a : t;
+    const spans = act ? [[0, 0.9]] : [[0.3, 1.2], [1.3, 2.2], [2.3, 3.2]];
+    const { done, cur, p } = reps(u, spans, 1);
+    const placed = (act ? 2 + act.n : 0) + done;
+    // nonna za stołem, stół z wałkiem ciasta, okrągłe sito na stołku
+    const cheer = act ? act.a > 0.95 : t > 3.2;
+    person(ctx, 14, 26 + hop(t, cheer), {
+      hat: 'bun', hair: C.grey3, coat: '#2f4f6a', apron: C.w, pants: '#2f4f6a', belt: '#2f4f6a',
+      arms: cheer ? 'up' : cur >= 0 && p < 0.6 && Math.floor(t * 8) % 2 ? 'forward' : 'forwardLow',
+    });
+    R(ctx, 22, 39, 50, 3, '#c98a4a'); R(ctx, 22, 39, 50, 1, '#e0b07a'); R(ctx, 25, 42, 2, 10, C.brown2); R(ctx, 67, 42, 2, 10, C.brown2);
+    const len = Math.max(6, 28 - Math.min(placed, 22));
+    const ropeEnd = 28 + len;
+    R(ctx, 28, 37, len, 2, col); R(ctx, 28, 37, len, 1, mixHex(col, C.w, 0.4));
+    if (dot) for (let x = 30; x < ropeEnd; x += 4) P(ctx, x, 38, dot);
+    R(ctx, 96, 44, 2, 8, C.brown2); R(ctx, 108, 44, 2, 8, C.brown2);
+    ellipse(ctx, 103, 42, 15, 2, '#c9a060'); for (let x = 90; x < 117; x += 3) P(ctx, x, 42, '#a8803e');
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 20); return [93 + (j % 7) * 3 + (Math.floor(j / 7) % 2), 41 - Math.floor(j / 7) * 2]; };
+    for (let i = 0; i < Math.min(placed, 21); i++) { const [x, y] = slot(i); pastaPiece(ctx, kind, x, y, col, dot); }
+    if (cur >= 0) {
+      // nóż odcina, kciuk przeciąga i zwija, potem rzut na sito
+      if (p < 0.3) { const k = seg(p, 0, 0.3); R(ctx, ropeEnd + 1, lerp(28, 34, k), 1, 4, C.grey3); R(ctx, ropeEnd + 1, lerp(26, 32, k), 1, 2, C.brown2); }
+      else if (p < 0.6) { const k = seg(p, 0.3, 0.6); if (k < 0.5) R(ctx, ropeEnd + 1 + Math.round(k * 8), 37, 2, 2, col); else pastaPiece(ctx, kind, ropeEnd + 6, 38, col, dot); }
+      else { const k = seg(p, 0.6, 1), [sx, sy] = slot(placed); pastaPiece(ctx, kind, lerp(ropeEnd + 6, sx, k), lerp(38, sy, k) - Math.sin(k * Math.PI) * 12, col, dot); }
+    }
+    if (cheer) {
+      const [sx, sy] = slot(Math.max(0, Math.min(placed, 21) - 1));
+      sparkle(ctx, sx, sy - 5, t); sparkle(ctx, ropeEnd, 30, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    }
+  },
+};
+
+/* ---------- DIG: pies szuka trufli w lesie ---------- */
+function bgForest(ctx: Ctx, t: number) {
+  R(ctx, 0, 0, W, H, '#e9dfa8'); R(ctx, 0, 0, W, 8, '#d9cf8a');
+  for (const [x, w] of [[6, 4], [40, 3], [78, 5], [118, 4]]) R(ctx, x, 6, w, 38, '#5e3a17');
+  for (const [x, y, rx, ry, c] of [[8, 8, 16, 8, '#4f7a2a'], [42, 6, 14, 7, '#3d6e1f'], [80, 9, 18, 9, '#4f7a2a'], [120, 6, 14, 8, '#3d6e1f'], [60, 2, 16, 5, '#5b8a30']] as [number, number, number, number, string][]) ellipse(ctx, x, y, rx, ry, c);
+  // promienie światła przesuwają się powoli
+  for (let i = 0; i < 3; i++) { const x = ((i * 43 + Math.floor(t * 2)) % (W + 20)) - 10; for (let y = 14; y < 44; y += 2) P(ctx, x + Math.floor((y - 14) / 3), y, '#fff3c4'); }
+  R(ctx, 0, 44, W, 20, '#7a5a2a'); R(ctx, 0, 44, W, 2, '#8a6a3a');
+  for (let i = 0; i < 24; i++) P(ctx, (i * 37) % W, 47 + ((i * 11) % 16), i % 3 ? C.orange : C.gold2);
+}
+/** Pies (lagotto) z nosem po prawej; (x, y) to lewy górny róg, stopy na y+7. */
+function dog(ctx: Ctx, x: number, y: number, o: { walk?: boolean; dig?: boolean; sniff?: boolean; wag: number; bone?: boolean }) {
+  const c = '#efe3c8', d = '#a8784a';
+  const head = o.dig || o.sniff ? 2 : 0;
+  R(ctx, x + 1, y + 2, 8, 3, c); P(ctx, x + 3, y + 2, d); P(ctx, x + 6, y + 3, d);
+  R(ctx, x + 8, y + head, 3, 3, c); P(ctx, x + 8, y + head, d); P(ctx, x + 11, y + head + 1, C.k); P(ctx, x + 9, y + head + 1, C.k);
+  P(ctx, x, y + 1 + (o.wag ? 0 : 1), c); P(ctx, x - 1, y + o.wag, c);
+  const f = o.walk ? (o.wag ? 1 : 0) : 0;
+  R(ctx, x + 2 - f, y + 5, 1, 2, c); R(ctx, x + 4 + f, y + 5, 1, 2, c); R(ctx, x + 7 - f, y + 5, 1, 2, c);
+  R(ctx, x + 9 + (o.dig ? (o.wag ? 1 : -1) : f), y + 5, 1, 2, c);
+  if (o.bone) { R(ctx, x + 10, y + head + 3, 5, 1, C.w); P(ctx, x + 10, y + head + 2, C.w); P(ctx, x + 14, y + head + 2, C.w); P(ctx, x + 10, y + head + 4, C.w); P(ctx, x + 14, y + head + 4, C.w); }
+}
+/** Biała albo czarna trufla. */
+const TRUFFLE: Record<string, [string, string]> = {
+  'strangozzi-al-tartufo': ['#2a2018', '#4a3a2a'], 'pasta-alla-norcina': ['#2a2018', '#4a3a2a'],
+};
+function truffle(ctx: Ctx, x: number, y: number, col: string, hi: string) { R(ctx, x - 1, y - 1, 3, 3, col); P(ctx, x + 2, y, col); P(ctx, x, y - 2, col); P(ctx, x - 1, y - 1, hi); }
+
+/** DIG: trifolau z psem; pies węszy, kopie i wykopuje truflę; co czwarta akcja to kość (trufle z Alby i Molise, strangozzi…). */
+const dig: Scene = {
+  word: 'DIG!', dur: 3.8, alt: 'A truffle dog sniffs the forest floor and digs up a truffle',
+  act: { verb: 'DIG', hint: 'Send the dog to dig again', dur: 2.2 },
+  draw(ctx, t, idle, env, act) {
+    bgForest(ctx, t);
+    const [tc, th] = pick(TRUFFLE, env, ['#d9c9a0', '#f3e8c8']);
+    const u = act ? act.a : t;
+    const T = act ? { wk: [0, 0.5], sn: [0.5, 0.7], dg: [0.7, 1.4], po: [1.4, 1.55], fl: [1.55, 1.9], ch: 1.9 }
+      : { wk: [0.1, 1.0], sn: [1.0, 1.4], dg: [1.4, 2.4], po: [2.4, 2.6], fl: [2.6, 3.1], ch: 3.1 };
+    const kwk = seg(u, T.wk[0], T.wk[1]), kdg = seg(u, T.dg[0], T.dg[1]), kpo = seg(u, T.po[0], T.po[1]), kfl = seg(u, T.fl[0], T.fl[1]);
+    const SPOTS = [66, 86, 106];
+    const bone = act !== null && act.n % 4 === 0;
+    const spotI = act ? act.n % 3 : 0, spot = SPOTS[spotI];
+    const prevX = act ? SPOTS[(act.n + 2) % 3] - 12 : -14;
+    // wykopane wcześniej dołki zostają
+    const visited = new Set<number>(act ? [0] : []);
+    if (act) for (let k = 1; k < act.n; k++) visited.add(k % 3);
+    for (const i of visited) if (!(act && i === spotI && kdg === 0)) ellipse(ctx, SPOTS[i], 46, 3, 1, '#4a3418');
+    if (kdg > 0) { ellipse(ctx, spot, 46, Math.round(1 + kdg * 2), 1, '#4a3418'); R(ctx, spot - 6, 44, 3, 2, '#5e4422'); }
+    // zebrane trufle na chuście obok trifolau
+    let found = act ? 1 : 0;
+    if (act) for (let k = 1; k < act.n; k++) if (k % 4) found++;
+    if (kfl >= 1 && !bone) found++;
+    R(ctx, 4, 46, 14, 2, C.red); R(ctx, 4, 46, 14, 1, '#e06a4f');
+    const pile = (i: number): [number, number] => { const j = Math.min(i, 8); return [6 + (j % 4) * 3 + (Math.floor(j / 4) % 2), 45 - Math.floor(j / 4) * 2]; };
+    for (let i = 0; i < Math.min(found, 9); i++) { const [x, y] = pile(i); truffle(ctx, x, y, tc, th); }
+    const cheer = u > T.ch;
+    person(ctx, 20, 30 + hop(t, cheer && !bone), { hat: 'cap', coat: '#6b4f34', apron: '#8a6a4a', belt: C.brown2, pants: '#3a3a3a', mustache: true, arms: cheer ? 'up' : 'down' });
+    if (!cheer) R(ctx, 29, 34, 1, 12, C.brown2);
+    const dx = kwk < 1 ? lerp(prevX, spot - 12, ease(kwk)) : spot - 12;
+    const wag = Math.floor(t * 8) % 2;
+    dog(ctx, Math.round(dx), 39 + (cheer && !bone ? hop(t, true) : 0), { walk: kwk > 0 && kwk < 1, sniff: u > T.sn[0] && kdg === 0 && kwk >= 1, dig: kdg > 0 && kdg < 1, wag, bone: bone && kpo >= 1 });
+    if (kdg > 0 && kdg < 1) for (let i = 0; i < 5; i++) { const a = (t * 3 + i / 5) % 1; P(ctx, spot - 4 - a * 14, 44 - Math.sin(a * Math.PI) * 8, i % 2 ? '#5e4422' : '#8a6a3a'); }
+    if (!bone) {
+      if (kpo > 0 && kfl === 0) truffle(ctx, spot, 45 - Math.round(kpo * 6), tc, th);
+      else if (kfl > 0 && kfl < 1) { const [px, py] = pile(found); truffle(ctx, lerp(spot, px, kfl), lerp(39, py, kfl) - Math.sin(kfl * Math.PI) * 14, tc, th); }
+    }
+    if (cheer) {
+      if (bone) { if (showLabel(t, idle)) label(ctx, 'WOOF!', 4, C.ink, C.w); }
+      else {
+        const [px, py] = pile(Math.max(0, Math.min(found, 9) - 1));
+        sparkle(ctx, px, py - 5, t, C.yellow); sparkle(ctx, spot, 36, t + 0.4);
+        if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      }
+    }
+  },
+};
+
+/* ---------- SPICE: chleb z 'nduja i ogień z ust ---------- */
+/** Smarowane ('nduja) albo plaster na chlebie (ventricina). */
+const SPICY: Record<string, 'spread' | 'slice'> = { nduja: 'spread', 'ventricina-vastese': 'slice', 'ventricina-di-montenero': 'slice' };
+
+/** SPICE: ktoś smaruje chleb 'nduja, gryzie i zieje ogniem; każdy kolejny gryz to większy płomień ('nduja, ventricina). */
+const spice: Scene = {
+  word: 'SPICY!', dur: 3.8, alt: 'Someone takes a bite of bread with spicy nduja and breathes fire',
+  act: { verb: 'BITE', hint: 'Take another bite', dur: 1.8 },
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgSouth)(ctx, t);
+    const mode = pick(SPICY, env, 'spread');
+    const u = act ? act.a : t;
+    const T = act ? { sp: [0, 0], up: [0, 0.2], bi: [0.2, 0.35], red: [0.3, 0.6], fire: [0.6, 1.5], ch: 1.5 }
+      : { sp: [0.2, 1.0], up: [1.0, 1.5], bi: [1.5, 1.8], red: [1.8, 2.3], fire: [2.3, 3.2], ch: 3.2 };
+    const ksp = act ? 1 : seg(u, T.sp[0], T.sp[1]), kup = act ? 1 : seg(u, T.up[0], T.up[1]);
+    const kbi = seg(u, T.bi[0], T.bi[1]), kred = seg(u, T.red[0], T.red[1]), kfire = seg(u, T.fire[0], T.fire[1]);
+    const n = act ? act.n : 0;
+    // stolik ze słoikiem
+    R(ctx, 40, 40, 44, 3, '#c98a4a'); R(ctx, 40, 40, 44, 1, '#e0b07a'); R(ctx, 43, 43, 2, 9, C.brown2); R(ctx, 79, 43, 2, 9, C.brown2);
+    if (mode === 'spread') { R(ctx, 70, 33, 7, 7, C.red2); R(ctx, 70, 32, 7, 1, C.k); R(ctx, 71, 35, 5, 3, '#e8cf9f'); P(ctx, 72, 36, C.red); }
+    else { R(ctx, 66, 35, 14, 5, '#8f2316'); for (let i = 0; i < 5; i++) P(ctx, 67 + i * 3, 36 + (i % 3), '#fbf1e6'); ellipse(ctx, 80, 37, 1, 2, '#c9766a'); }
+    const redness = Math.min(1, (act ? Math.max(0.3, kred) : kred) * (0.6 + Math.min(n, 4) * 0.1));
+    const px = 26, py = 24 + hop(t, u > T.ch);
+    const skin = mixHex(C.skin, '#e0402a', redness);
+    // chleb: na stole, potem przy ustach; ugryzienia zjadają go od prawej
+    const bites = (act ? n : 0) + (kbi > 0.5 ? 1 : 0);
+    const bw = Math.max(2, 9 - bites * 2);
+    const bx = kup > 0 ? lerp(50, px + 9, ease(kup)) : 50, by = kup > 0 ? lerp(38, py + 4, ease(kup)) : 38;
+    const fresh = act && act.a < 0.2;
+    const w = fresh ? 9 : bw;
+    R(ctx, bx, by, w, 3, '#e8c48a'); R(ctx, bx, by + 2, w, 1, '#b8732e');
+    const topped = ksp;
+    if (mode === 'spread') R(ctx, bx, by - 1, Math.round(w * topped), 1, C.red);
+    else if (topped > 0.5) { R(ctx, bx + 1, by - 1, Math.min(5, w - 1), 1, '#8f2316'); P(ctx, bx + 2, by - 1, '#fbf1e6'); }
+    // nóż ze słoika na chleb
+    if (mode === 'spread' && ksp > 0 && ksp < 1) { const kx = lerp(73, bx + w * ksp, Math.abs(Math.sin(ksp * Math.PI * 2))); R(ctx, kx, by - 3, 4, 1, C.grey3); R(ctx, kx + 4, by - 3, 3, 1, C.brown2); }
+    person(ctx, px, py, { hat: 'none', hair: C.k, skin, coat: '#e9e2d0', apron: undefined, belt: C.brown2, pants: C.blue2, mustache: true, arms: kup > 0 && kfire === 0 ? 'forward' : u > T.ch ? 'up' : 'down' });
+    // pot na czole, potem ogień z ust, coraz dłuższy
+    if (kred > 0.4) for (let i = 0; i < 2; i++) { const a = (t * 2 + i / 2) % 1; P(ctx, px + 3 + i * 3, py + 1 + a * 6, '#9fd3e6'); }
+    if (kfire > 0 && kfire < 1) {
+      const L = Math.round(Math.sin(kfire * Math.PI) * (16 + Math.min(n, 5) * 8)), mx = px + 10, my = py + 4;
+      for (let i = 0; i < L; i++) {
+        const h = Math.min(7, 1 + Math.floor(i / 3)), wob = Math.round(Math.sin(i / 2 + t * 20));
+        R(ctx, mx + i, my - Math.floor(h / 2) + wob, 1, h, i < L * 0.3 ? C.yellow : i < L * 0.7 ? C.orange : C.red);
+        if (i % 3 === 0 && h > 2) P(ctx, mx + i, my + wob, C.w);
+      }
+    }
+    if (n >= 3) for (let i = 0; i < 2; i++) { const a = (t * 1.2 + i / 2) % 1; ellipse(ctx, px + 2 + i * 6, py - 2 - a * 10, 1 + Math.round(a * 2), 1, mixHex('#8a8a84', '#ffffff', a)); }
+    if (u > T.ch) {
+      sparkle(ctx, px + 14, py, t, C.yellow); sparkle(ctx, px - 4, py + 2, t + 0.4, C.orange);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    }
+  },
+};
+
+/* ---------- DRIP: aceto balsamico tradizionale ---------- */
+function barrel(ctx: Ctx, x: number, y: number, w: number, h: number) {
+  R(ctx, x, y, w, h, '#8f5d28'); R(ctx, x + 1, y - 1, w - 2, 1, '#8f5d28'); R(ctx, x + 1, y + h, w - 2, 1, '#8f5d28');
+  R(ctx, x + 2, y, 1, h, '#a8743a'); R(ctx, x, y + 1, w, 1, '#3a3a3a'); R(ctx, x, y + h - 2, w, 1, '#3a3a3a');
+  disc(ctx, x + Math.floor(w / 2), y + Math.floor(h / 2), 1, '#5e3a17');
+}
+
+/** DRIP: w strychu z beczkami jedna kropla octu balsamicznego spada do butelki; akcja: „12 YEARS LATER…”, kolejna kropla. */
+const drip: Scene = {
+  word: 'DRIP!', dur: 3.6, alt: 'In an attic of barrels, a single drop of balsamic vinegar falls into a tiny bottle',
+  act: { verb: 'WAIT', hint: 'Wait twelve years for one more drop', dur: 3.0 },
+  draw(ctx, t, idle, _env, act) {
+    const n = act ? act.n : 0;
+    // strych: skośny dach, belki, okienko
+    R(ctx, 0, 0, W, H, '#d9b98a');
+    for (let x = 0; x < W; x++) { const r = Math.round(Math.max(0, 18 - Math.abs(x - 64) * 0.3)); R(ctx, x, 0, 1, 18 - r, '#8f5d28'); }
+    for (let x = 4; x < W; x += 20) R(ctx, x, 0, 3, 44, '#7a4e22');
+    R(ctx, 56, 12, 14, 10, '#fff3c4'); R(ctx, 62, 12, 2, 10, '#7a4e22'); R(ctx, 56, 16, 14, 2, '#7a4e22');
+    R(ctx, 0, 44, W, 20, '#7a4e22'); for (let x = 0; x < W; x += 12) R(ctx, x, 44, 1, 20, '#5e3a17');
+    // pajęczyny przybywa z każdą dekadą
+    for (let i = 0; i < Math.min(n, 4); i++) {
+      const cx = i % 2 ? W - 1 : 0, cy = i < 2 ? 0 : 43, sx = i % 2 ? -1 : 1, sy = i < 2 ? 1 : -1;
+      for (let k = 0; k < 8; k++) { P(ctx, cx + sx * k, cy + sy * (8 - k), C.w); P(ctx, cx + sx * k, cy, C.w); P(ctx, cx, cy + sy * k, C.w); }
+      for (let k = 2; k < 6; k += 2) for (let j = 0; j <= k; j++) P(ctx, cx + sx * j, cy + sy * (k - j), '#ffffffaa');
+    }
+    // „batteria”: pięć beczek od największej do najmniejszej
+    R(ctx, 2, 41, 100, 3, '#5e3a17');
+    const bs: [number, number, number][] = [[4, 26, 22], [28, 28, 19], [49, 30, 17], [68, 32, 15], [85, 34, 13]];
+    for (const [x, y, w] of bs) barrel(ctx, x, y, w, 41 - y);
+    const spX = 91, spY = 41;
+    R(ctx, spX, spY, 2, 2, C.grey2);
+    // mała butelka pod kranikiem
+    // strażnik octu: z każdą dekadą siwieje
+    const hair = mixHex(C.brown2, C.w, Math.min(1, n / 4));
+    // oś czasu: w akcji najpierw czarna plansza „12 YEARS LATER…”
+    const T = act ? { gr: [1.4, 2.2], fa: [2.2, 2.5], ch: 2.6 } : { gr: [0.3, 2.6], fa: [2.6, 2.9], ch: 3.0 };
+    const u = act ? act.a : t;
+    const kgr = seg(u, T.gr[0], T.gr[1]), kfa = seg(u, T.fa[0], T.fa[1]);
+    const fill = Math.min(1, (n + (kfa >= 1 ? 1 : 0)) / 6);
+    disc(ctx, spX + 1, 52, 3, '#cfe0e0'); R(ctx, spX, 46, 3, 3, '#cfe0e0');
+    if (fill > 0) clipped(ctx, 0, 55 - Math.max(1, Math.round(fill * 6)), W, 9, () => disc(ctx, spX + 1, 52, 2, '#3a1a12'));
+    const cheer = u > T.ch;
+    const waiting = !cheer && Math.floor(t * 1.5) % 2 === 0;
+    person(ctx, 106, 28 + hop(t, cheer), { face: -1, hat: 'none', hair, coat: '#5a4a6a', pants: C.ink, belt: C.ink, mustache: n >= 2, arms: cheer ? 'up' : waiting ? 'down' : 'forwardLow' });
+    if (!cheer && kgr > 0 && kgr < 1 && Math.floor(t) % 3 === 2) {
+      // drzemka: piksel-„z” nad głową
+      const zx = 100, zy = 20 - (Math.floor(t * 4) % 3);
+      R(ctx, zx, zy, 3, 1, C.ink); P(ctx, zx + 1, zy + 1, C.ink); R(ctx, zx, zy + 2, 3, 1, C.ink);
+    }
+    if (kfa === 0 && kgr > 0) { const r = kgr < 0.5 ? 0 : 1; R(ctx, spX, spY + 2, 2, 1 + r, '#3a1a12'); }
+    if (kfa > 0 && kfa < 1) R(ctx, spX, lerp(spY + 3, 50, kfa * kfa), 2, 2, '#3a1a12');
+    if (kfa >= 1 && u < T.ch + 0.25) for (let i = 0; i < 4; i++) P(ctx, spX - 2 + i * 2, 45 - (i % 2), '#3a1a12');
+    if (act && act.a < 1.4) {
+      const k = act.a < 0.2 ? act.a / 0.2 : act.a > 1.2 ? 1 - (act.a - 1.2) / 0.2 : 1;
+      ctx.globalAlpha = k; R(ctx, 0, 0, W, H, C.k); ctx.globalAlpha = 1;
+      if (k >= 1) { label(ctx, `${12 * n} YEARS`, 20, C.gold3); label(ctx, 'LATER...', 34, C.gold3); }
+    }
+    if (cheer) {
+      sparkle(ctx, spX + 1, 44, t, C.gold3); sparkle(ctx, spX - 6, 50, t + 0.4);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+    }
+  },
+};
+
+/* ---------- PIPE: cukiernik z rękawem cukierniczym ---------- */
+type Pastry = 'cannolo' | 'maritozzo' | 'pasticciotto' | 'cassata';
+const PASTRY: Record<string, Pastry> = { cannolo: 'cannolo', maritozzo: 'maritozzo', pasticciotto: 'pasticciotto', cassata: 'cassata' };
+/** Ciastko stojące na blacie w punkcie (x, y = podstawa); `fill` 0..1 to postęp nadziewania. */
+function pastry(ctx: Ctx, kind: Pastry, x: number, y: number, fill: number) {
+  switch (kind) {
+    case 'cannolo':
+      R(ctx, x - 5, y - 4, 10, 4, '#c98a4a'); for (let i = 0; i < 4; i++) P(ctx, x - 4 + i * 3, y - 3 + (i % 2), '#a8652a');
+      if (fill > 0) { const b = Math.round(fill * 2); R(ctx, x - 5 - b, y - 4, b, 4, C.w); R(ctx, x + 5, y - 4, b, 4, C.w); }
+      if (fill >= 1) { P(ctx, x - 7, y - 3, C.red); P(ctx, x + 6, y - 3, C.red); P(ctx, x - 7, y - 1, C.green3); P(ctx, x + 6, y - 1, C.green3); }
+      break;
+    case 'maritozzo':
+      ellipse(ctx, x, y - 3, 6, 3, '#d9a040'); P(ctx, x - 3, y - 5, '#f0c870');
+      if (fill > 0) { const h = Math.round(fill * 3); R(ctx, x - 5, y - 4 - h, 10, h + 1, C.w); R(ctx, x - 4, y - 5 - h, 8, 1, C.w); }
+      if (fill >= 1) for (let i = 0; i < 4; i++) P(ctx, x - 4 + i * 3, y - 8, '#f6f0e0');
+      break;
+    case 'pasticciotto':
+      ellipse(ctx, x, y - 2, 5, 2, '#e0b060');
+      if (fill > 0 && fill < 1) R(ctx, x - 3, y - 4, 7, Math.max(1, Math.round(fill * 2)), C.yellow);
+      if (fill >= 1) { ellipse(ctx, x, y - 4, 5, 2, '#d9a040'); R(ctx, x - 2, y - 6, 4, 1, '#a8652a'); }
+      break;
+    case 'cassata':
+      R(ctx, x - 6, y - 6, 12, 6, '#8cc63f'); R(ctx, x - 6, y - 7, 12, 2, C.w); for (let i = 0; i < 4; i++) P(ctx, x - 5 + i * 3, y - 3, C.w);
+      for (let i = 0; i < Math.round(fill * 5); i++) P(ctx, x - 5 + i * 2 + (i % 2), y - 8, [C.red, C.orange, C.green, C.red, C.yellow][i]);
+      break;
+  }
+}
+
+/** PIPE: cukiernik nadziewa ciastka rękawem i odstawia je na blat (cannolo, maritozzo, pasticciotto, cassata). */
+const pipe: Scene = {
+  word: 'PIPE!', dur: 3.6, alt: 'A pastry chef pipes cream into pastries one by one',
+  act: { verb: 'PIPE', hint: 'Fill one more', dur: 1.2 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'bricks');
+    const kind = pick(PASTRY, env, 'cannolo');
+    const u = act ? act.a : t;
+    const spans = act ? [[0, 1.0]] : [[0.3, 1.6], [1.8, 3.1]];
+    const { done, cur, p } = reps(u, spans, 1);
+    const placed = (act ? 1 + act.n : 0) + done;
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 7); return [70 + (j % 4) * 14, j < 4 ? 44 : 36]; };
+    if (placed > 4) R(ctx, 62, 36, 58, 1, C.grey3);
+    for (let i = 0; i < Math.min(placed, 8); i++) { const [x, y] = slot(i); pastry(ctx, kind, x, y, 1); }
+    const WX = 46;
+    let fill = 0, squeeze = false;
+    if (cur >= 0) {
+      if (p < 0.15) pastry(ctx, kind, WX, 44 + Math.round((1 - seg(p, 0, 0.15)) * 3), 0);
+      else if (p < 0.7) { fill = seg(p, 0.15, 0.7); squeeze = true; pastry(ctx, kind, WX, 44, fill); }
+      else { const k = seg(p, 0.7, 1), [sx, sy] = slot(placed); pastry(ctx, kind, lerp(WX, sx, k), lerp(44, sy, k) - Math.sin(k * Math.PI) * 6, 1); }
+    }
+    const cheer = act ? act.a > 1.0 : t > 3.1;
+    person(ctx, 22, 28 + hop(t, cheer), { hat: 'chef', apron: '#f3c4d8', belt: C.pink, pants: C.ink, hair: C.gold2, arms: cheer ? 'up' : 'forward' });
+    if (!cheer) {
+      // rękaw: lejek od dłoni nad ciastko; przy wyciskaniu pulsuje i leje się krem
+      const w = squeeze && Math.floor(t * 8) % 2 ? 6 : 5, tipX = WX, tipY = 35;
+      for (let i = 0; i < 8; i++) { const rw = Math.max(1, Math.round(w * (1 - i / 8))); R(ctx, tipX - Math.floor(rw / 2) - 2 + Math.round(i / 4), tipY - 8 + i, rw, 1, i === 2 ? C.pink : '#f6f0e6'); }
+      R(ctx, 32, 34, tipX - 34, 1, C.w);
+      if (squeeze) for (let y = tipY; y < 40; y++) P(ctx, tipX, y, kind === 'pasticciotto' ? C.yellow : C.w);
+    }
+    if (cheer) {
+      const [sx, sy] = slot(Math.max(0, Math.min(placed, 8) - 1));
+      sparkle(ctx, sx, sy - 10, t); sparkle(ctx, sx - 12, sy - 8, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    }
+  },
+};
+
+/* ---------- RISE: ciasto drożdżowe rośnie i się piecze ---------- */
+type Cake = 'panettone' | 'pandoro' | 'pandolce' | 'gubana' | 'baba' | 'torcolo';
+const CAKES: Record<string, Cake> = { panettone: 'panettone', pandoro: 'pandoro', 'pandolce-genovese': 'pandolce', gubana: 'gubana', baba: 'baba', 'torcolo-di-san-costanzo': 'torcolo' };
+/** Ciasto w punkcie (x, y = podstawa); `rise` 0..1+ to wyrośnięcie, `bake` 0..1 przypieczenie, `top` 0..1 wykończenie (cukier, syrop). */
+function cake(ctx: Ctx, kind: Cake, x: number, y: number, rise: number, bake: number, top: number) {
+  const col = mixHex('#f6e2a8', kind === 'pandoro' ? '#e8b64a' : '#b8732e', bake), hi = mixHex(col, C.w, 0.35);
+  switch (kind) {
+    case 'panettone': {
+      R(ctx, x - 8, y - 10, 16, 10, '#8f5d28'); R(ctx, x - 8, y - 6, 16, 1, '#c9a060');
+      const h = Math.round(2 + rise * 7);
+      clipped(ctx, 0, 0, W, y - 10, () => ellipse(ctx, x, y - 10, 8, h, col));
+      R(ctx, x - 2, y - 10 - h, 5, 1, hi); if (bake > 0.6) { P(ctx, x, y - 9 - h, '#7a4a22'); P(ctx, x - 1, y - 8 - h, '#7a4a22'); P(ctx, x + 1, y - 8 - h, '#7a4a22'); }
+      for (let i = 0; i < 4; i++) P(ctx, x - 5 + i * 3, y - 11 - (i % 2), C.brown2);
+      break;
+    }
+    case 'pandoro': {
+      const h = Math.round(6 + rise * 10);
+      for (let i = 0; i < h; i++) { const w = Math.round(lerp(18, 6, i / h)); R(ctx, x - Math.floor(w / 2), y - 1 - i, w, 1, i % 3 === 0 ? hi : col); }
+      if (top > 0) for (let i = 0; i < Math.round(top * 12); i++) P(ctx, x - 7 + ((i * 5) % 15), y - 2 - Math.floor(rnd(i) * h * 0.8), C.w);
+      if (top > 0) R(ctx, x - 3, y - h - 1, 6, 1, C.w);
+      break;
+    }
+    case 'pandolce':
+      ellipse(ctx, x, y - 2, 9, Math.round(2 + rise * 3), col);
+      R(ctx, x - 9, y - 1, 19, 1, col);
+      for (let i = 0; i < 6; i++) P(ctx, x - 6 + i * 2 + (i % 2), y - 2 - (i % 3), '#5e2a1a');
+      if (bake > 0.6) { P(ctx, x - 1, y - 4 - Math.round(rise * 3), '#7a4a22'); P(ctx, x + 1, y - 4 - Math.round(rise * 3), '#7a4a22'); P(ctx, x, y - 5 - Math.round(rise * 3), '#7a4a22'); }
+      break;
+    case 'gubana': {
+      const r = Math.round(4 + rise * 4);
+      ellipse(ctx, x, y - 3, r, 3, col);
+      for (let a = 0; a < 10; a += 0.35) { const rr = (a / 10) * r; P(ctx, x + Math.round(Math.cos(a) * rr), y - 3 + Math.round(Math.sin(a) * rr * 0.4), '#7a4a22'); }
+      break;
+    }
+    case 'baba': {
+      R(ctx, x - 4, y - 5, 8, 5, top > 0 ? mixHex(col, '#c98d2b', 0.5) : col);
+      const h = Math.round(1 + rise * 4);
+      ellipse(ctx, x, y - 5 - Math.floor(h / 2), 6, h, top > 0 ? mixHex(col, '#c98d2b', 0.5) : col);
+      if (top > 0) for (let i = 0; i < 3; i++) { const k = (top * 2 + i / 3) % 1; P(ctx, x - 3 + i * 3, y - 6 + k * 6, '#f6d77e'); }
+      R(ctx, x - 5, y - 1, 10, 1, C.grey3);
+      break;
+    }
+    case 'torcolo':
+      ellipse(ctx, x, y - 3, 9, Math.round(2 + rise * 2), col); ellipse(ctx, x, y - 3, 3, 1, '#fbf4e4');
+      for (let i = 0; i < 5; i++) P(ctx, x - 7 + i * 3, y - 3 - (i % 2) * 2, [C.red, C.green, C.orange, C.cream, C.red][i]);
+      break;
+  }
+}
+
+/** RISE: ciasto rośnie w trzech podskokach, piecze się i dostaje wykończenie; akcja: ciasto podskakuje i pęka bąbel (panettone, pandoro…). */
+const rise: Scene = {
+  word: 'RISE!', dur: 3.8, alt: 'A yeasted cake dough rises in its mould and bakes golden',
+  act: { verb: 'POKE', hint: 'Poke the dough and watch it bounce', dur: 1.1 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'tiles');
+    const kind = pick(CAKES, env, 'panettone');
+    const x = 66, y = 44;
+    let r: number, bake: number, top: number;
+    if (!act) { r = (ease(seg(t, 0.2, 0.8)) + ease(seg(t, 0.8, 1.4)) + ease(seg(t, 1.4, 2.0))) / 3; bake = seg(t, 2.0, 2.7); top = seg(t, 2.7, 3.2); }
+    else {
+      // podskok: wyrasta trochę wyżej i drga; każde szturchnięcie dokłada odrobinę, do granicy
+      const base = 1 + Math.min(0.4, (act.n - 1) * 0.08), next = 1 + Math.min(0.4, act.n * 0.08);
+      const k = seg(act.a, 0, 0.8), wob = Math.sin(k * Math.PI * 3) * (1 - k) * 0.35;
+      r = lerp(base, next, ease(k)) + wob; bake = 1; top = 1;
+    }
+    // heat: falowanie powietrza podczas pieczenia
+    if (!act && bake > 0 && bake < 1) for (let i = 0; i < 6; i++) P(ctx, x - 8 + i * 3 + (Math.floor(t * 8 + i) % 2), y - 22 - (i % 3) * 2, '#f6d77e');
+    cake(ctx, kind, x, y, r, bake, top);
+    // bąble na cieście w trakcie rośnięcia i przy szturchnięciu
+    const pop = act ? seg(act.a, 0.1, 0.4) : 0;
+    if (!act && t > 0.2 && t < 2.0) { const k = (t * 3) % 1; if (k < 0.5) P(ctx, x - 3 + Math.floor(rnd(Math.floor(t * 3)) * 7), y - 14 - Math.round(r * 4), mixHex('#f6e2a8', C.w, 0.6)); }
+    if (pop > 0 && pop < 1) { const py = y - 18 - Math.round(r * 4); for (const [ox, oy] of [[-3, 0], [3, 0], [0, -3], [-2, -2], [2, -2]]) P(ctx, x + ox * (1 + pop), py + oy * (1 + pop), C.w); }
+    const cheer = act ? act.a > 0.8 : t > 3.2;
+    const poking = act && act.a < 0.15;
+    person(ctx, 36, 28 + hop(t, cheer), { hat: 'chef', apron: C.w, pants: C.ink, belt: C.gold2, mustache: true, arms: cheer ? 'up' : poking ? 'forward' : 'down' });
+    if (poking) R(ctx, 47, 34, x - 52, 1, C.skin);
+    if (cheer) {
+      sparkle(ctx, x - 11, y - 20, t); sparkle(ctx, x + 11, y - 16, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+    }
+  },
+};
+
+/* ---------- STRUM: chitarra abruzzese ---------- */
+/** STRUM: płat ciasta na strunach chitarry, wałek przeciska go na spaghetti; akcja: brzdęk strun i nuty 8-bit. */
+const strum: Scene = {
+  word: 'STRUM!', dur: 3.8, alt: 'A rolling pin presses a sheet of pasta through the strings of a chitarra into spaghetti',
+  act: { verb: 'STRUM', hint: 'Strum the strings', dur: 1.3 },
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgAlps)(ctx, t);
+    const DOUGHC = '#f2d27a';
+    // stół, chitarra: rama z drewna, struny, pochyła deska pod spodem
+    R(ctx, 20, 44, 90, 3, '#c98a4a'); R(ctx, 24, 47, 2, 6, C.brown2); R(ctx, 104, 47, 2, 6, C.brown2);
+    R(ctx, 40, 26, 3, 18, '#a8652a'); R(ctx, 75, 26, 3, 18, '#a8652a'); R(ctx, 40, 26, 38, 2, '#c98a4a'); R(ctx, 40, 32, 38, 2, '#c98a4a');
+    const strumK = act ? seg(act.a, 0, 0.9) : 0;
+    for (let i = 0; i < 17; i++) {
+      const sx = 43 + i * 2, vib = strumK > 0 && strumK < 1 && seg(strumK, i / 30, i / 30 + 0.3) > 0 ? (Math.floor(t * 24 + i) % 2) : 0;
+      R(ctx, sx + vib, 28, 1, 4, '#e6e2d6');
+    }
+    for (let i = 0; i < 6; i++) R(ctx, 43 + i * 6, 34 + i, 10, 1, '#c98a4a');
+    // intro: płat kładzie się na strunach, wałek przetacza się z lewej do prawej
+    const lay = act ? 1 : seg(t, 0.2, 0.7), roll = act ? 1 : seg(t, 0.8, 2.3);
+    const pinX = Math.round(lerp(40, 78, ease(roll)));
+    if (lay > 0 && roll < 1) R(ctx, Math.max(pinX, 42), Math.round(lerp(14, 27, lay)), Math.max(0, 76 - Math.max(pinX, 42)), 1, DOUGHC);
+    if (roll > 0 && roll < 1) { R(ctx, pinX - 2, 22, 4, 5, '#d9a85a'); R(ctx, pinX - 1, 20, 2, 2, C.brown); }
+    // spaghetti wypadają pod spód i układają się w gniazda na tacy
+    const cut = Math.round(lerp(0, 34, roll));
+    if (roll > 0) for (let i = 0; i < cut; i += 2) { const fall = Math.min(1, (roll - i / 34) * 4); if (fall > 0) R(ctx, 43 + i, 34, 1, Math.round(4 + fall * 6), DOUGHC); }
+    const nests = act || t > 2.6 ? 1 : 0;
+    R(ctx, 84, 42, 24, 2, '#6b4a2a');
+    for (let i = 0; i < nests; i++) { ellipse(ctx, 92 + i * 9, 40, 4, 2, DOUGHC); P(ctx, 91 + i * 9, 40, '#d9a85a'); P(ctx, 93 + i * 9, 39, '#d9a85a'); }
+    // akcja: nuty lecą w górę, wysokość zależy od numeru brzdęku
+    if (act) for (let i = 0; i < 3; i++) {
+      const k = seg(act.a, i * 0.15, 0.8 + i * 0.15);
+      if (k <= 0 || k >= 1) continue;
+      const nx = 50 + i * 10 + Math.round(Math.sin(k * 6) * 2), ny = 24 - k * 18 - ((act.n + i) % 3) * 2;
+      R(ctx, nx, ny, 2, 2, C.ink); R(ctx, nx + 1, ny - 5, 1, 5, C.ink); P(ctx, nx + 2, ny - 5, C.ink);
+    }
+    const cheer = act ? act.a > 0.9 : t > 3.0;
+    person(ctx, 22, 28 + hop(t, cheer), { hat: 'bun', hair: C.grey3, coat: '#5a3a5a', apron: C.w, pants: '#5a3a5a', belt: '#5a3a5a', arms: cheer ? 'up' : (roll > 0 && roll < 1) || (strumK > 0 && strumK < 1) ? 'forward' : 'down' });
+    if (cheer && showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    if (cheer) { sparkle(ctx, 92, 32, t); sparkle(ctx, 58, 18, t + 0.4, C.yellow); }
+  },
+};
+
+/* ---------- CUT: makaron krojony nożem ---------- */
+/** Szerokość wstążki i kolor ciasta. Domyślnie tagliatelle. */
+const RIBBON: Record<string, [number, string]> = {
+  tajarin: [1, '#f2c24a'], 'maccheroncini-di-campofilone': [1, '#f6dc8a'],
+  'tagliatelle-al-ragu': [2, '#f2d27a'], 'lagane-e-ceci': [3, '#efe0b0'],
+};
+function nest(ctx: Ctx, x: number, y: number, col: string) {
+  ellipse(ctx, x, y, 4, 2, col); const d = mixHex(col, C.brown, 0.35);
+  P(ctx, x - 2, y, d); P(ctx, x + 1, y - 1, d); P(ctx, x + 2, y + 1, d); P(ctx, x - 1, y + 1, d);
+}
+
+/** CUT: nonna rozwałkowuje płat, zwija go i kroi nożem na wstążki, które rozwija w gniazda (tajarin, tagliatelle…). */
+const cut: Scene = {
+  word: 'CUT!', dur: 3.8, alt: 'A nonna rolls out a sheet of egg pasta, rolls it up and slices it into ribbons',
+  act: { verb: 'CUT', hint: 'Cut another nest', dur: 1.2 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'bricks');
+    const [rw, col] = pick<[number, string]>(RIBBON, env, [2, '#f2d27a']);
+    const u = act ? act.a : t;
+    const T = act ? { ro: [0, 0], fo: [0, 0], sl: [0, 0.6], un: [0.6, 0.9], ch: 0.95 } : { ro: [0.2, 1.4], fo: [1.4, 1.8], sl: [1.8, 2.8], un: [2.8, 3.2], ch: 3.2 };
+    const kro = act ? 1 : seg(u, T.ro[0], T.ro[1]), kfo = act ? 1 : seg(u, T.fo[0], T.fo[1]);
+    const ksl = seg(u, T.sl[0], T.sl[1]), kun = seg(u, T.un[0], T.un[1]);
+    R(ctx, 22, 40, 60, 4, '#c98a4a'); R(ctx, 22, 40, 60, 1, '#e0b07a');
+    R(ctx, 88, 42, 34, 2, '#6b4a2a'); R(ctx, 88, 42, 34, 1, '#8a6a4a');
+    const nests = (act ? act.n : 0) + (kun >= 1 ? 1 : 0);
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 7); return [93 + (j % 4) * 8, j < 4 ? 40 : 36]; };
+    for (let i = 0; i < Math.min(nests, 8); i++) { const [x, y] = slot(i); nest(ctx, x, y, col); }
+    // płat: rośnie pod wałkiem, potem zwija się w rulon
+    if (kfo < 1) {
+      const len = Math.round(lerp(10, 50, kro)), w = Math.round(lerp(len, 10, kfo));
+      R(ctx, 28, 39, w, 1, col);
+      if (kro > 0 && kro < 1) { const px = 28 + Math.round((Math.sin(kro * Math.PI * 4) * 0.5 + 0.5) * len); R(ctx, px - 1, 34, 3, 5, '#d9a85a'); R(ctx, px, 32, 1, 2, C.brown); }
+      if (kfo > 0) R(ctx, 28 + w, 37, 3, 3, col);
+    } else if (kun < 1) {
+      // rulon kroi się od lewej; za nożem zostają paski
+      const RX = 40, RL = 16, cutTo = Math.round(RL * ksl);
+      R(ctx, RX + cutTo, 36, RL - cutTo, 4, col); R(ctx, RX + cutTo, 36, RL - cutTo, 1, mixHex(col, C.w, 0.4));
+      for (let i = 0; i < cutTo; i += rw + 1) R(ctx, RX + i, 36, rw, 4, col);
+      if (kun > 0) { const [sx, sy] = slot(nests); nest(ctx, lerp(RX + 8, sx, kun), lerp(37, sy, kun) - Math.sin(kun * Math.PI) * 10, col); }
+      if (ksl > 0 && ksl < 1) { const kx = RX + cutTo, up = Math.floor(t * 16) % 2 ? 2 : 0; R(ctx, kx, 28 + up, 1, 8, C.grey3); R(ctx, kx - 1, 24 + up, 3, 4, C.brown2); }
+    }
+    const cheer = u > T.ch;
+    person(ctx, 14, 26 + hop(t, cheer), { hat: 'bun', hair: C.grey3, coat: '#7a3b5a', apron: C.w, pants: '#7a3b5a', belt: '#7a3b5a', arms: cheer ? 'up' : kro < 1 || ksl < 1 ? 'forward' : 'forwardLow' });
+    if (cheer) {
+      const [sx, sy] = slot(Math.max(0, Math.min(nests, 8) - 1));
+      sparkle(ctx, sx, sy - 5, t); sparkle(ctx, 48, 30, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    }
+  },
+};
+
 /** REVEAL: scena zapasowa dla każdego dania; kelner przynosi kopułę, pod nią ikona dania. */
 export const reveal: Scene = {
   word: 'BUON APPETITO!', dur: 3.4, alt: 'A waiter lifts a silver dome to reveal the dish',
@@ -1115,4 +1618,4 @@ export const reveal: Scene = {
   },
 };
 
-export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack, slice, fold, bake, catch: catchScene, pick: pickScene, stretch, stir, grill };
+export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack, slice, fold, bake, catch: catchScene, pick: pickScene, stretch, stir, grill, shape, dig, spice, drip, pipe, rise, strum, cut };

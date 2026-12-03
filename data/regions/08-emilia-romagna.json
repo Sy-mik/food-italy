@@ -111,6 +111,7 @@
     },
     {
       "id": "tagliatelle-al-ragu",
+      "scene": "cut",
       "name": {
         "it": "Tagliatelle al ragù",
         "en": "Tagliatelle with Bolognese ragù",
@@ -141,6 +142,7 @@
     },
     {
       "id": "aceto-balsamico-tradizionale",
+      "scene": "drip",
       "name": {
         "it": "Aceto balsamico tradizionale di Modena",
         "en": "Traditional balsamic vinegar of Modena",

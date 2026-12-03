@@ -35,6 +35,7 @@
     },
     {
       "id": "cannolo",
+      "scene": "pipe",
       "name": {
         "it": "Cannolo siciliano",
         "en": "Sicilian cannolo"
@@ -123,6 +124,7 @@
     },
     {
       "id": "cassata",
+      "scene": "pipe",
       "name": {
         "it": "Cassata siciliana",
         "en": "Sicilian cassata"

@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "canederli",
+      "scene": "shape",
       "name": {
         "it": "Canederli",
         "en": "Bread dumplings (Knödel)",
@@ -149,6 +150,7 @@
     },
     {
       "id": "strangolapreti",
+      "scene": "shape",
       "name": {
         "it": "Strangolapreti trentini",
         "en": "Spinach and bread gnocchi"

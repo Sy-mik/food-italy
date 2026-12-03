@@ -102,6 +102,7 @@
     },
     {
       "id": "panettone",
+      "scene": "rise",
       "name": {
         "it": "Panettone"
       },
