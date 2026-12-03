@@ -4,6 +4,7 @@ import { CATEGORIES } from './categories';
 import { dishes, regionsMeta, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { dishStamp } from './stamp';
+import { ALIASES } from './search-aliases';
 
 const MAX_RESULTS = 8;
 
@@ -16,12 +17,13 @@ const norm = (s: string) =>
 const words = (s: string) => s.split(' ').filter(Boolean);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-interface Entry { dish: DishEntry; names: string[]; place: string; region: string; cat: string; desc: string }
+interface Entry { dish: DishEntry; names: string[]; aliases: { raw: string; n: string }[]; place: string; region: string; cat: string; desc: string }
 const index: Entry[] = dishes.map((d) => {
   const meta = regionsMeta.get(d.region);
   return {
     dish: d,
     names: [d.name.it, d.name.en, d.name.pl].filter((x): x is string => !!x).map(norm),
+    aliases: (ALIASES[d.id] ?? []).map((raw) => ({ raw, n: norm(raw) })),
     place: norm(d.place ?? ''),
     region: norm([regionName(d.region), meta?.name.it, meta?.name.pl].filter(Boolean).join(' ')),
     cat: norm(`${CATEGORIES[d.category]} ${(d.tags ?? []).join(' ')}`),
@@ -43,6 +45,11 @@ function tokenScore(e: Entry, tok: string): number {
     else if (tok.length > 2 && n.includes(tok)) best = Math.max(best, 40);
   }
   if (best) return best;
+  for (const a of e.aliases) {
+    if (a.n.startsWith(tok)) best = Math.max(best, 90);
+    else if (words(a.n).some((w) => w.startsWith(tok))) best = Math.max(best, 60);
+  }
+  if (best) return best;
   if (words(e.place).some((w) => w.startsWith(tok))) return 30;
   if (words(e.region).some((w) => w.startsWith(tok))) return 25;
   if (words(e.cat).some((w) => w.startsWith(tok))) return 15;
@@ -50,7 +57,7 @@ function tokenScore(e: Entry, tok: string): number {
   return 0;
 }
 
-type Result = { kind: 'dish'; dish: DishEntry; score: number } | { kind: 'region'; code: string; count: number; score: number };
+type Result = { kind: 'dish'; dish: DishEntry; score: number; alias?: string } | { kind: 'region'; code: string; count: number; score: number };
 
 export function search(query: string): Result[] {
   const toks = words(norm(query));
@@ -60,9 +67,11 @@ export function search(query: string): Result[] {
     let score = 0;
     for (const t of toks) { const s = tokenScore(e, t); if (!s) { score = 0; break; } score += s; }
     if (!score) continue;
-    if (e.names.some((n) => n.trim() === toks.join(' '))) score += 50;
+    if ([...e.names, ...e.aliases.map((a) => a.n)].some((n) => n.trim() === toks.join(' '))) score += 50;
     if (e.dish.featured) score += 5;
-    out.push({ kind: 'dish', dish: e.dish, score });
+    const byName = toks.every((t) => e.names.some((n) => words(n).some((w) => w.startsWith(t))));
+    const alias = byName ? undefined : e.aliases.find((a) => toks.every((t) => words(a.n).some((w) => w.startsWith(t))))?.raw;
+    out.push({ kind: 'dish', dish: e.dish, score, alias });
   }
   const q = toks.join(' ');
   for (const r of regionIndex) {
@@ -112,7 +121,7 @@ export function initSearch(root: HTMLElement, h: SearchHandlers) {
       ? results.map((r, i) => r.kind === 'dish'
         ? `<li role="option" id="sr-${i}" aria-selected="false" data-i="${i}">
             ${dishStamp(r.dish)}
-            <span class="sr-text"><strong>${highlight(r.dish.name.it, q)}</strong>
+            <span class="sr-text"><strong>${highlight(r.dish.name.it, q)}</strong>${r.alias ? ` <span class="sr-alias">also: ${highlight(r.alias, q)}</span>` : ''}
             <small>${esc(CATEGORIES[r.dish.category].split(' (')[0])} · ${esc(r.dish.place ?? regionName(r.dish.region))}</small></span></li>`
         : `<li role="option" id="sr-${i}" aria-selected="false" data-i="${i}" class="sr-region">
             <span class="sr-pin" aria-hidden="true">◉</span>

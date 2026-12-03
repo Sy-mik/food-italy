@@ -1,5 +1,5 @@
 /** Identyfikatory dostępnych objaśnień. Danie wskazuje je polem "explainer". */
-export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging', 'passport'] as const;
+export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging', 'borders', 'passport'] as const;
 export type ExplainerId = (typeof EXPLAINER_IDS)[number];
 export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.includes(v as ExplainerId);
 
@@ -16,5 +16,7 @@ export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; g
   // „In season” też nie jest w polu explainer: przycisk pokazuje się dla dań z seasons/members.ts.
   // „Aging” też nie jest w polu explainer: przycisk pokazuje się dla dań z aging/members.ts.
   aging: { label: 'Aging', sub: 'How it changes over months and years', glyph: '⧗', loading: 'Loading the aging timeline…' },
+  // „Taste border” też nie jest w polu explainer: przycisk pokazuje się dla dań z borders/members.ts.
+  borders: { label: 'Taste border', sub: 'Where this tradition fades into the next one', glyph: '≈', loading: 'Loading the taste borders…' },
   seasons: { label: 'In season', sub: 'When it is at its best, and the festivals for it', glyph: '◷', loading: 'Loading the calendar…' },
 };

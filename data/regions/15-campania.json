@@ -42,6 +42,7 @@
     },
     {
       "id": "mozzarella-di-bufala",
+      "scene": "stretch",
       "name": {
         "it": "Mozzarella di bufala campana",
         "en": "Buffalo mozzarella",
@@ -58,6 +59,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 1,
+        "umami": 2,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A delicate buffalo-milk cheese, made mostly around Caserta and Salerno.",
         "pl": "Delikatny ser z mleka bawolego, produkowany głównie w okolicach Caserty i Salerno."
@@ -77,6 +87,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 1,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A shell-shaped pastry of many crisp layers, filled with ricotta, semolina and candied fruit.",
         "pl": "Wielowarstwowe, chrupiące ciastko w kształcie muszli z nadzieniem z ricotty, semoliny i kandyzowanych owoców."
@@ -95,6 +114,15 @@
         "NA"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 4,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "An Easter tart of ricotta, cooked wheat berries, orange blossom water and candied fruit.",
         "pl": "Wielkanocna tarta z ricottą, gotowaną pszenicą, kwiatem pomarańczy i kandyzowanymi owocami."
@@ -116,6 +144,15 @@
       ],
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Spaghetti tossed with fresh clams, garlic, olive oil, parsley and a little chilli, with or without tomato."
       },
@@ -133,6 +170,15 @@
       "category": "secondo",
       "canon": true,
       "icon": "lasagne",
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Layers of fried aubergine, tomato sauce, mozzarella and grated cheese, baked. Campania and Sicily both claim it."
       },
@@ -152,6 +198,15 @@
       ],
       "canon": true,
       "icon": "orecchiette",
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 5,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Whole cuts of meat simmered for hours in tomato sauce. The sauce dresses ziti or other pasta and the meat follows as a main course."
       },
@@ -169,6 +224,15 @@
         "NA"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 5,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A light yeasted cake shaped like a mushroom and soaked in rum syrup."
       },
@@ -189,6 +253,15 @@
       ],
       "canon": true,
       "icon": "arancino",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A folded pizza filled with ricotta, cicoli, provola and tomato, deep-fried and eaten on the street."
       },
@@ -198,6 +271,7 @@
     },
     {
       "id": "pomodoro-san-marzano",
+      "scene": "pick",
       "name": {
         "it": "Pomodoro San Marzano dell'Agro Sarnese-Nocerino",
         "en": "San Marzano tomato"
@@ -213,6 +287,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 3,
+        "sour": 3,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 3,
+        "rich": 0,
+        "heat": 0
+      },
       "description": {
         "en": "Long, fleshy plum tomatoes grown in volcanic soil between Naples and Salerno, the classic tomato for sauces and peeled tomatoes."
       },

@@ -16,6 +16,7 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   'pasta-shapes': () => import('./pasta-atlas'),
   seasons: () => import('./seasons'),
   aging: () => import('./aging'),
+  borders: () => import('./borders'),
 };
 
 let active: { close: () => void } | null = null;

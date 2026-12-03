@@ -6,7 +6,8 @@ import { FAMILY_OF } from './explainers/families/members';
 import { SHAPE_OF } from './explainers/pasta-atlas/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import { AGING_OF } from './explainers/aging/members';
-import { tasteHtml } from './taste';
+import { BORDER_OF } from './explainers/borders/members';
+import { tasteHtml, wireTaste } from './taste';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
@@ -18,7 +19,7 @@ export type PanelState =
   | { kind: 'intro' }
   | { kind: 'region'; code: string }
   | { kind: 'province'; code: string; acr: string; name: string; contains: (c: [number, number]) => boolean }
-  | { kind: 'dish'; id: string };
+  | { kind: 'dish'; id: string; vs?: string | null };
 
 interface Ctx {
   activeCats: Set<Category>;
@@ -31,6 +32,8 @@ interface Ctx {
   onReset: () => void;
   /** Link w panelu w rodzaju #dish/… albo #explainer/… */
   onRoute: (href: string) => void;
+  /** Porównanie profilu smaku z innym daniem (null = koniec porównania); tylko stan i adres, sekcja przerysowuje się sama. */
+  onCompare?: (id: string | null) => void;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -116,14 +119,25 @@ export function dishRowsHtml(items: DishEntry[]) {
 
 /** Skróty: interaktywne diagramy (explainers/menu.ts) i dania ze scenami 8-bit. Prawdziwe linki (można je
  *  skopiować i wysłać). Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
-export function shortcutsHtml() {
-  // jedno rozwijane menu na scenę: wizytówka na górze, potem pozostałe dania tej sceny
+/** Skróty: paszport, diagramy i sceny 8-bit. `compact` (nagłówek na desktopie): diagramy i sceny
+ *  jako dwa rozwijane menu, żeby nagłówek mieścił się w jednym rzędzie. Bez niego (panel na telefonie): przycisk na diagram i menu na scenę. */
+export function shortcutsHtml(compact = false) {
+  // wizytówka sceny na górze, potem pozostałe dania tej sceny
   const menus = SCENE_IDS.map((id) => {
     const all = dishes.filter((d) => d.scene === id);
     const first = all.find((d) => d.id === SCENE_SHOWCASE[id]);
     return { id, list: first ? [first, ...all.filter((d) => d !== first)] : all };
   }).filter((m) => m.list.length);
   const xs = diagrams();
+  const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
+  if (compact) {
+    const n = menus.reduce((k, m) => k + m.list.length, 0);
+    return `${passportLink()}
+      ${xs.length ? `<details class="ql-menu"><summary class="ql ql-drop">Diagrams <small>${xs.length}</small></summary>
+        <div class="ql-pop">${xs.map((m) => `<a class="ql-item ql-xp-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span>${m.glyph} ${esc(m.title)}</span></a>`).join('')}</div></details>` : ''}
+      ${menus.length ? `<details class="ql-menu"><summary class="ql ql-drop ql-8bit">8-bit <small>${n}</small></summary>
+        <div class="ql-pop ql-pop-wide">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${m.id.toUpperCase()}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}`;
+  }
   return `${passportLink()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
     ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
       <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
@@ -176,6 +190,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
     const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
     const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
+    const border = BORDER_OF[d.id] ? EXPLAINER_META.borders : null;
     // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
     const plate = hasIllustration(d);
     html = `${ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
@@ -189,7 +204,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}
       ${season ? `<button class="how-btn how-family" data-explainer="seasons" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${season.glyph}</span><span><strong>${esc(season.label)}</strong><small>${esc(season.sub)}</small></span></button>` : ''}
       ${aging ? `<button class="how-btn how-family" data-explainer="aging" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${aging.glyph}</span><span><strong>${esc(aging.label)}</strong><small>${esc(aging.sub)}</small></span></button>` : ''}
-      ${tasteHtml(d)}
+      ${border ? `<button class="how-btn how-family" data-explainer="borders" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${border.glyph}</span><span><strong>${esc(border.label)}</strong><small>${esc(border.sub)}</small></span></button>` : ''}
+      ${tasteHtml(d, p.vs)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
   }
@@ -197,7 +213,11 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.innerHTML = html;
   el.dataset.kind = p.kind;
   el.scrollTop = 0;
-  if (p.kind === 'dish') mountPixelStage(el, dishes.find((x) => x.id === p.id)!);
+  if (p.kind === 'dish') {
+    const d = dishes.find((x) => x.id === p.id)!;
+    mountPixelStage(el, d);
+    wireTaste(el, d, (id) => { p.vs = id; ctx.onCompare?.(id); });
+  }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));

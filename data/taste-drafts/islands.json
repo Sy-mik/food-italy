@@ -1,0 +1,24 @@
+{
+  "batch": "Wyspy: Sycylia, Sardynia",
+  "order": ["sweet", "sour", "bitter", "salty", "umami", "rich", "heat"],
+  "dishes": {
+    "arancine":            { "v": [1, 1, 0, 3, 4, 4, 0], "why": "kula z ryżu szafranowego z ragù i groszkiem albo szynką i serem, smażona" },
+    "pasta-alla-norma":    { "v": [2, 2, 1, 3, 3, 3, 0], "why": "smażony bakłażan, sos pomidorowy, bazylia i solona ricotta" },
+    "cuscus-trapanese":    { "v": [1, 1, 0, 3, 5, 2, 1], "why": "kuskus z wywarem z wielu ryb, migdały, przyprawy" },
+    "cassata":             { "v": [5, 0, 0, 0, 0, 3, 0], "why": "biszkopt, słodka ricotta, marcepan i kandyzowane owoce" },
+    "pani-ca-meusa":       { "v": [0, 1, 2, 3, 5, 4, 0], "why": "śledziona i płuca smażone na smalcu, w bułce; cytryna albo caciocavallo" },
+    "pasta-con-le-sarde":  { "v": [2, 0, 1, 3, 4, 3, 0], "why": "sardynki, dziki koper, rodzynki i orzeszki pinii, prażona bułka tarta" },
+    "sarde-a-beccafico":   { "v": [2, 2, 0, 3, 4, 3, 0], "why": "sardynki z farszem z bułki, rodzynek i pinii, z liśćmi laurowymi i pomarańczą" },
+    "granita-siciliana":   { "v": [4, 2, 0, 0, 0, 1, 0], "why": "kruszony lód z cytryną, migdałami albo kawą, z brioszką (tu cytrynowa i migdałowa)" },
+    "culurgiones":         { "v": [0, 1, 0, 3, 3, 3, 0], "why": "pierogi z ziemniakami, pecorino i miętą, w sosie pomidorowym" },
+    "porceddu":            { "v": [0, 0, 1, 3, 4, 5, 0], "why": "prosię pieczone na mirtowym drewnie, chrupka skórka" },
+    "pane-carasau":        { "v": [0, 0, 0, 2, 1, 0, 0], "why": "cienki, chrupki, podwójnie pieczony chleb z semoliny" },
+    "seadas":              { "v": [4, 2, 0, 2, 1, 4, 0], "why": "smażony pieróg z kwaskowym serem, polany gorzkawym miodem" },
+    "malloreddus":         { "v": [1, 2, 0, 3, 4, 3, 0], "why": "małe gnocchetti z semoliny z ragù z kiełbasą i szafranem, pecorino" },
+    "fregola-con-arselle": { "v": [0, 1, 0, 4, 4, 2, 1], "why": "prażona kaszka z semoliny z małżami, pomidorem i natką" },
+    "fiore-sardo":         { "v": [0, 1, 1, 4, 4, 3, 0], "why": "wędzony owczy ser, słony i lekko gorzki" },
+    "bottarga-di-cabras":  { "v": [0, 0, 2, 5, 5, 2, 0], "why": "suszona ikra cefala: bardzo słona, umami, lekka goryczka" },
+    "zuppa-gallurese":     { "v": [0, 0, 0, 3, 4, 4, 0], "why": "zapiekanka z chleba i sera nasączona rosołem z baraniny" },
+    "pardulas":            { "v": [4, 2, 0, 1, 0, 2, 0], "why": "babeczki z ricotty z szafranem i skórką cytrusów" }
+  }
+}

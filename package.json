@@ -7,7 +7,9 @@
     "preview": "vite preview",
     "geo": "node scripts/build-geo.mjs",
     "check": "tsx scripts/check-data.ts",
-    "check:icons": "tsx scripts/check-icons.ts"
+    "check:icons": "tsx scripts/check-icons.ts",
+    "taste:apply": "node scripts/apply-taste.mjs",
+    "export": "node scripts/export-story.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +25,7 @@
     "@types/three": "^0.187.0",
     "@types/topojson-client": "^3.1.5",
     "mapshaper": "^0.8.17",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

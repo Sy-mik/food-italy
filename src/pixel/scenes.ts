@@ -1,12 +1,11 @@
 import type { SceneId } from './ids';
 import {
   C, FPS, W, H, type Ctx, R, P, disc, ellipse, clipped, lerp, seg, ease, rnd, mixHex, label, sparkle, showLabel, person, hop,
-  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, type Backdrop,
+  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, bgSouth, type Backdrop,
 } from './engine';
 
-/** Dane z karty dania, których scena może potrzebować (scena zapasowa pokazuje ikonę dania). */
 /** Dane z karty dania: ikona (dla REVEAL), tło regionu (sceny plenerowe) i id dania (warianty kolorów). */
-export interface SceneEnv { icon?: CanvasImageSource; bg?: Backdrop; dish?: string }
+export interface SceneEnv { icon?: CanvasImageSource; bg?: Backdrop; dish?: string; region?: string }
 /** Wariant sceny dla dania albo domyślny. */
 const pick = <T>(table: Record<string, T>, env: SceneEnv, fallback: T): T => (env.dish && table[env.dish]) || fallback;
 /** Akcja po kliknięciu: `a` to sekundy od jej startu, `n` to numer akcji (1, 2, 3…), żeby efekty mogły się kumulować. */
@@ -519,6 +518,386 @@ const bake: Scene = {
   },
 };
 
+/* ---------- CATCH: rybak w łódce zarzuca sieć ---------- */
+type CatchKind = 'sardine' | 'cod' | 'mixed' | 'crab' | 'mussel' | 'clam' | 'mullet';
+/** Co wpada do sieci. Domyślnie sardynki. */
+const CATCH: Record<string, CatchKind> = {
+  'sarde-in-saor': 'sardine', 'pasta-con-le-sarde': 'sardine', 'sarde-a-beccafico': 'sardine',
+  'baccala-alla-vicentina': 'cod', 'stoccafisso-anconetana': 'cod',
+  cacciucco: 'mixed', brodetto: 'mixed', 'brodetto-alla-termolese': 'mixed', 'cappon-magro': 'mixed',
+  moeche: 'crab', 'riso-patate-e-cozze': 'mussel', 'fregola-con-arselle': 'clam', 'bottarga-di-cabras': 'mullet',
+};
+/** Ryba z nosem po lewej: (x, y) to lewy górny róg, wysokość 3 px, ogon za długością. */
+function fish(ctx: Ctx, x: number, y: number, len: number, body: string, belly: string, flap: boolean) {
+  R(ctx, x + 1, y, len - 2, 1, body); R(ctx, x, y + 1, len, 1, body); R(ctx, x + 1, y + 2, len - 2, 1, belly);
+  P(ctx, x + 1, y + 1, C.k);
+  if (flap) R(ctx, x + len, y, 1, 3, body); else { P(ctx, x + len, y - 1, body); P(ctx, x + len, y + 3, body); P(ctx, x + len, y + 1, body); }
+}
+/** Jedna sztuka połowu; `i` urozmaica mieszany połów, `flap` porusza ogonem. */
+function catchItem(ctx: Ctx, kind: CatchKind, x: number, y: number, i: number, flap = false) {
+  switch (kind) {
+    case 'sardine': fish(ctx, x, y, 5, '#5f87a8', '#dfe9ee', flap); break;
+    case 'cod': fish(ctx, x, y, 9, '#8a8a6e', '#e8e2c8', flap); break;
+    case 'mullet': fish(ctx, x, y, 7, '#7d8d96', '#e8eef0', flap); break;
+    case 'mixed': {
+      const v = i % 3;
+      if (v === 0) fish(ctx, x, y, 5, '#d9573a', '#f3c9a8', flap);
+      else if (v === 1) fish(ctx, x, y, 6, '#5f87a8', '#dfe9ee', flap);
+      else { R(ctx, x + 1, y, 4, 1, C.orange); R(ctx, x, y + 1, 2, 2, C.orange); P(ctx, x + 5, y - 1, C.orange); P(ctx, x + 4, y + 1, '#f6b27a'); }
+      break;
+    }
+    case 'crab':
+      R(ctx, x, y, 4, 2, '#5d7a3a'); P(ctx, x + 1, y - 1, C.k); P(ctx, x + 2, y - 1, C.k);
+      P(ctx, x - 1, flap ? y - 1 : y, '#7d9a4a'); P(ctx, x + 4, flap ? y : y - 1, '#7d9a4a');
+      P(ctx, x - 1, y + 2, '#5d7a3a'); P(ctx, x + 4, y + 2, '#5d7a3a'); break;
+    case 'mussel': R(ctx, x, y + 1, 4, 2, '#232a3a'); R(ctx, x + 1, y, 2, 1, '#232a3a'); P(ctx, x + 1, y + 1, '#4a5a7a'); break;
+    case 'clam': R(ctx, x, y + 1, 4, 2, '#e8dcc0'); R(ctx, x + 1, y, 2, 1, '#e8dcc0'); P(ctx, x + 1, y + 2, '#b8a888'); P(ctx, x + 3, y + 1, '#b8a888'); break;
+  }
+}
+/** Morze z cyplem i domami albo laguna z dzwonnicą na horyzoncie i palami (bricole). */
+function bgSea(ctx: Ctx, t: number, lagoon: boolean) {
+  R(ctx, 0, 0, W, H, lagoon ? '#f6dcb0' : '#bfe6f5'); R(ctx, 0, 0, W, 9, lagoon ? '#f2c890' : '#a6dcf2');
+  const cx = ((t * 1.5) % (W + 40)) - 20;
+  R(ctx, cx, 6, 12, 2, C.w);
+  if (lagoon) {
+    const s = '#c9a98a';
+    R(ctx, 66, 25, 56, 5, s); R(ctx, 92, 11, 3, 14, s); R(ctx, 91, 10, 5, 1, s); P(ctx, 93, 8, s); P(ctx, 93, 9, s);
+    ellipse(ctx, 78, 25, 4, 3, s); ellipse(ctx, 108, 25, 5, 3, s); P(ctx, 108, 21, s);
+  } else {
+    disc(ctx, 24, 10, 5, C.yellow);
+    for (let x = 84; x < W; x++) { const top = Math.round(30 - Math.min(14, (x - 84) * 0.6) + Math.sin(x / 5)); R(ctx, x, top, 1, 30 - top, x % 7 < 4 ? '#8aa04a' : '#7d9a3a'); }
+    for (const [hx, hy, c] of [[100, 19, C.orange], [107, 18, C.yellow], [114, 20, C.pink], [120, 17, C.cream]] as [number, number, string][]) {
+      R(ctx, hx, hy, 5, 5, c); R(ctx, hx, hy - 1, 5, 1, C.brick); P(ctx, hx + 2, hy + 3, C.brown2);
+    }
+  }
+  const sea = lagoon ? '#5c9a96' : '#2f8fb0', foam = lagoon ? '#8cc0b4' : '#7cc3d8';
+  R(ctx, 0, 30, W, H - 30, sea); R(ctx, 0, 30, W, 1, foam);
+  for (let i = 0; i < 16; i++) {
+    const y = 33 + ((i * 7) % 29), dir = i % 2 ? 1 : -1;
+    R(ctx, (((i * 23 + Math.floor(t * 3) * dir) % W) + W) % W, y, 3, 1, foam);
+  }
+  if (lagoon) for (const [px, lean] of [[112, 0], [115, 1], [118, 0]]) { R(ctx, px, 24, 2, 14, C.brown2); P(ctx, px + lean, 23, C.brown2); }
+}
+
+/** CATCH: rybak w łódce zarzuca sieć i wysypuje połów do skrzynki; co trzecia akcja wyciąga coś dziwnego (sarde in saor, brodetto, baccalà…). */
+const catchScene: Scene = {
+  word: 'CATCH!', dur: 3.8, alt: 'A fisherman in a small boat casts a net and hauls up the catch',
+  act: { verb: 'CAST', hint: 'Cast the net again', dur: 2.1 },
+  draw(ctx, t, idle, env, act) {
+    const lagoon = env.region === '05';
+    bgSea(ctx, t, lagoon);
+    const kind = pick(CATCH, env, 'sardine');
+    const u = act ? act.a : t;
+    const T = act ? { th: [0, 0.35], so: [0.35, 0.8], pu: [0.8, 1.3], sw: [1.3, 1.8], ch: 1.8 }
+      : { th: [0.2, 0.8], so: [0.8, 1.6], pu: [1.6, 2.4], sw: [2.4, 3.0], ch: 3.0 };
+    const kth = seg(u, T.th[0], T.th[1]), kso = seg(u, T.so[0], T.so[1]), kpu = seg(u, T.pu[0], T.pu[1]), ksw = seg(u, T.sw[0], T.sw[1]);
+    // co trzecia akcja: but albo ośmiornica, które wracają do wody
+    const weird = act && act.n % 3 === 0 ? (act.n % 6 === 3 ? 'boot' : 'octopus') : null;
+    const big = kind === 'cod' || kind === 'mullet', per = big ? 1 : 2;
+    let count = act || ksw >= 1 ? per + 1 : 0;
+    if (act) { for (let i = 1; i < act.n; i++) if (i % 3) count += per; if (!weird && ksw >= 1) count += per; }
+    const by = 38 + (Math.sin(t * 3) > 0.3 ? 1 : 0);
+    // łódka: kadłub, burta, dziób
+    for (let i = 0; i < 6; i++) R(ctx, 10 + i, by + i, 46 - 2 * i, 1, i === 1 ? C.red : C.blue2);
+    R(ctx, 8, by - 1, 50, 1, C.brown); P(ctx, 57, by - 2, C.brown); P(ctx, 58, by - 3, C.brown);
+    R(ctx, 8, by + 4, 50, 1, lagoon ? '#8cc0b4' : '#7cc3d8');
+    // skrzynka z połowem
+    const slot = (i: number): [number, number] => {
+      if (big) { const j = Math.min(i, 5); return [14 + (j % 2), by - 7 - j * 2]; }
+      const j = Math.min(i, 11), row = Math.floor(j / 2);
+      return [14 + (j % 2) * 6 + (row % 2), by - 7 - row * 2];
+    };
+    for (let i = 0; i < Math.min(count, big ? 6 : 12); i++) { const [x, y] = slot(i); catchItem(ctx, kind, x, y, i); }
+    R(ctx, 13, by - 4, 15, 4, C.brown); R(ctx, 13, by - 4, 15, 1, '#b07a3a'); R(ctx, 20, by - 4, 1, 4, C.brown2);
+    const busy = kth > 0 && ksw < 1, pulling = kpu > 0 && ksw === 0;
+    const cheer = u > T.ch;
+    const arms = cheer ? (weird ? 'down' : 'up') : pulling ? (Math.floor(t * 6) % 2 ? 'up' : 'forward') : busy ? 'forward' : 'down';
+    const px = 30, py = by - 17 + hop(t, cheer && !weird);
+    person(ctx, px, py, { hat: 'beret', hatColor: C.red, coat: '#e9e2d0', apron: C.blue, belt: C.blue2, pants: C.ink, mustache: true, arms });
+    const hand: [number, number] = arms === 'up' ? [px + 7, py + 1] : [px + 10, py + 6];
+    // sieć: w locie, w wodzie, wyciągana z połowem, przenoszona nad skrzynkę
+    const rope = (x: number, y: number) => { for (let i = 1; i < 12; i++) P(ctx, lerp(hand[0], x, i / 12), lerp(hand[1], y, i / 12) + Math.sin((i / 12) * Math.PI) * 3, C.cream); };
+    const mesh = (cx: number, cy: number, w: number, h: number) => {
+      for (let y = 0; y < h; y++) { const rw = Math.max(1, w - Math.floor(y / 2)); for (let x = 0; x < rw; x++) if ((x + y) % 2 === 0) P(ctx, cx - Math.floor(rw / 2) + x, cy + y, '#efe9d8'); }
+    };
+    const NX = 92;
+    if (kth === 0 || ksw >= 1) mesh(48, by - 3, 6, 2);
+    else if (kth < 1) {
+      const nx = lerp(hand[0], NX, kth), ny = lerp(hand[1], by + 1, kth) - Math.sin(kth * Math.PI) * 18;
+      mesh(nx, ny, Math.round(lerp(3, 11, kth)), 3); rope(nx, ny);
+    } else if (kpu === 0) {
+      // sieć w wodzie: korki, kręgi na wodzie, cienie ryb płyną do sieci
+      for (let i = -2; i <= 2; i++) P(ctx, NX + i * 3, by + (Math.floor(t * 4 + i) % 2), i % 2 ? C.red : C.w);
+      const r = Math.round(4 + kso * 10);
+      R(ctx, NX - r, by + 2, 2, 1, '#cfeef5'); R(ctx, NX + r - 1, by + 2, 2, 1, '#cfeef5');
+      for (let j = 0; j < 4; j++) {
+        const sx = NX + (j % 2 ? 1 : -1) * (24 - j * 3), k = ease(kso);
+        R(ctx, lerp(sx, NX - 2 + j, k), by + 6 + (j % 3) * 3, 3, 1, lagoon ? '#3f7a76' : C.blue2);
+      }
+      rope(NX, by + 1);
+    } else {
+      const bx = ksw > 0 ? lerp(NX, 20, ease(ksw)) : NX;
+      const byy = ksw > 0 ? 14 - Math.sin(ksw * Math.PI) * 4 : lerp(by + 1, 14, ease(kpu));
+      const flap = Math.floor(t * 8) % 2 === 0;
+      if (weird && ksw > 0) {
+        // dziwny połów wypada z sieci i z pluskiem wraca do morza
+        const fy = lerp(byy + 3, by + 2, ksw * ksw);
+        if (ksw < 0.95) drawWeird(ctx, weird, NX - 2, fy, flap);
+        else for (let i = 0; i < 5; i++) P(ctx, NX - 4 + i * 2, by - 1 - (i % 2) * 2, '#cfeef5');
+        mesh(NX, 14, 9, 6); rope(NX, 14);
+      } else {
+        if (weird) drawWeird(ctx, weird, bx - 2, byy + 2, flap);
+        else for (let j = 0; j < (big ? 1 : 3); j++) catchItem(ctx, kind, bx - (big ? 4 : 3) + (j % 2) * 2, byy + 1 + j * 2, j, flap !== (j % 2 === 0));
+        mesh(bx, byy, 11, 8); rope(bx, byy);
+        if (kpu < 1) for (let i = 0; i < 3; i++) P(ctx, bx - 3 + i * 3, byy + 9 + ((Math.floor(t * 12) + i) % 4) * 2, '#cfeef5');
+      }
+    }
+    if (cheer) {
+      if (weird) { if (showLabel(t, idle)) label(ctx, 'OOPS!', 4, C.ink, C.w); }
+      else {
+        const [sx, sy] = slot(Math.max(0, Math.min(count, big ? 6 : 12) - 1));
+        sparkle(ctx, sx + 3, sy - 4, t); sparkle(ctx, 40, by - 22, t + 0.4, C.yellow);
+        if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      }
+    }
+  },
+};
+function drawWeird(ctx: Ctx, w: 'boot' | 'octopus', x: number, y: number, flap: boolean) {
+  if (w === 'boot') { R(ctx, x, y, 3, 5, '#4a3a2a'); R(ctx, x, y + 4, 6, 2, '#4a3a2a'); R(ctx, x, y, 3, 1, '#6b5a44'); P(ctx, x + 5, y + 6, '#5c9a96'); }
+  else {
+    disc(ctx, x + 2, y + 1, 2, '#c9567a'); P(ctx, x + 1, y + 1, C.k); P(ctx, x + 3, y + 1, C.k);
+    for (let i = 0; i < 4; i++) R(ctx, x + i + (flap && i % 2 ? 1 : 0), y + 3, 1, 3 - (i % 2), '#c9567a');
+  }
+}
+
+/* ---------- PICK: zbiór na polu ---------- */
+type Crop = 'pepper' | 'onion' | 'tomato' | 'radicchio' | 'saffron' | 'round' | 'pod' | 'citrus' | 'artichoke' | 'root';
+/** Rodzaj uprawy, kolor plonu, dodatek (szypułka, liście, nakrapianie). Domyślnie papryka. */
+const CROPS: Record<string, [Crop, string, string]> = {
+  'peperoni-cruschi': ['pepper', '#c8321e', C.green2],
+  'cipolla-tropea': ['onion', '#8f2a5a', C.green],
+  'pomodoro-san-marzano': ['tomato', '#d9351f', C.green2],
+  'radicchio-di-treviso': ['radicchio', '#8f1d3a', C.w],
+  'zafferano-dell-aquila': ['saffron', '#8a5ac0', C.red],
+  'melanzana-rossa-di-rotonda': ['round', '#d8562a', C.green2],
+  'fagioli-di-sarconi': ['pod', '#e3d58a', '#8f2316'],
+  'lenticchie-castelluccio': ['pod', '#c9b27a', '#6b4f34'],
+  'fagiolina-del-trasimeno': ['pod', '#c4d67e', C.green2],
+  'fave-e-cicorie': ['pod', '#7fb043', C.green2],
+  bergamotto: ['citrus', '#d6d24a', C.green2],
+  'carciofi-alla-giudia': ['artichoke', '#7f9a5a', '#7a3b5a'],
+  'liquirizia-di-calabria': ['root', '#7a4a22', C.green],
+};
+/** Plon do kosza i w locie: (x, y) to lewy górny róg, ok. 4×5 px. */
+function produce(ctx: Ctx, crop: Crop, x: number, y: number, col: string, acc: string) {
+  switch (crop) {
+    case 'pepper': P(ctx, x + 1, y, acc); R(ctx, x, y + 1, 2, 3, col); P(ctx, x + 1, y + 4, col); P(ctx, x, y + 1, '#e86a4a'); break;
+    case 'tomato': P(ctx, x + 1, y, acc); R(ctx, x, y + 1, 3, 3, col); P(ctx, x + 1, y + 4, col); P(ctx, x, y + 1, '#f08a6a'); break;
+    case 'round': R(ctx, x, y, 3, 1, acc); disc(ctx, x + 1, y + 2, 1, col); R(ctx, x, y + 1, 3, 3, col); P(ctx, x, y + 1, '#f0906a'); break;
+    case 'onion': R(ctx, x + 1, y, 1, 2, acc); R(ctx, x, y + 2, 3, 2, col); P(ctx, x + 1, y + 4, '#e6d3b0'); P(ctx, x, y + 2, '#b85a8a'); break;
+    case 'radicchio': R(ctx, x, y, 3, 5, col); R(ctx, x + 1, y + 1, 1, 4, acc); break;
+    case 'saffron': R(ctx, x, y, 3, 2, col); P(ctx, x + 1, y, acc); R(ctx, x + 1, y + 2, 1, 2, C.green); break;
+    case 'pod': R(ctx, x, y + 1, 4, 1, col); R(ctx, x + 1, y + 2, 4, 1, col); P(ctx, x + 2, y + 1, acc); P(ctx, x + 4, y + 2, acc); break;
+    case 'citrus': P(ctx, x + 2, y, acc); R(ctx, x, y + 1, 3, 3, col); P(ctx, x, y + 1, '#f0ee9a'); break;
+    case 'artichoke': R(ctx, x, y + 1, 3, 3, col); P(ctx, x + 1, y, col); P(ctx, x, y + 1, acc); P(ctx, x + 2, y + 2, acc); P(ctx, x + 1, y + 4, C.green2); break;
+    case 'root': R(ctx, x + 1, y, 1, 2, acc); R(ctx, x + 1, y + 2, 1, 4, col); P(ctx, x, y + 3, col); P(ctx, x + 2, y + 5, col); break;
+  }
+}
+const GROUND_CROPS: Crop[] = ['onion', 'radicchio', 'saffron', 'root'];
+/** Krzak, tyczka, drzewo albo kępa przy ziemi w punkcie x; `ripe` = plon do zerwania jest na miejscu, `lift` podnosi go z ziemi. */
+function cropPlant(ctx: Ctx, crop: Crop, x: number, gy: number, col: string, acc: string, ripe: boolean, lift = 0): [number, number] {
+  let spot: [number, number];
+  if (crop === 'citrus') {
+    R(ctx, x, gy - 20, 2, 20, C.brown2); ellipse(ctx, x + 1, gy - 24, 10, 6, C.green2); ellipse(ctx, x - 1, gy - 26, 6, 3, C.green);
+    for (const [ox, oy] of [[-6, -22], [5, -21], [1, -28]]) produce(ctx, crop, x + ox, gy + oy, col, acc);
+    spot = [x - 2, gy - 25];
+  } else if (GROUND_CROPS.includes(crop)) {
+    const leaf = crop === 'radicchio' ? col : C.green;
+    for (const ox of [-3, -1, 1, 3]) R(ctx, x + ox, gy - 5 - (ox % 2 ? 1 : 0), 1, 5, leaf);
+    if (crop === 'saffron') for (const ox of [-5, 5]) produce(ctx, crop, x + ox, gy - 5, col, acc);
+    R(ctx, x - 5, gy - 1, 11, 2, '#8a6a3a');
+    spot = [x - 1, gy - 4 - Math.round(lift * 4)];
+  } else if (crop === 'artichoke') {
+    R(ctx, x, gy - 14, 1, 14, C.green2);
+    for (const [ox, oy, w] of [[-5, -4, 5], [1, -6, 5], [-4, -9, 4]]) R(ctx, x + ox, gy + oy, w, 1, '#9fb08a');
+    spot = [x - 1, gy - 19];
+  } else {
+    // krzak na tyczce: papryka, pomidory, strąki
+    R(ctx, x, gy - 20, 1, 20, C.brown);
+    for (const [ox, oy, rx] of [[0, -16, 3], [-2, -11, 4], [2, -6, 4]]) ellipse(ctx, x + ox, gy + oy, rx, 2, C.green2);
+    for (const [ox, oy] of [[3, -13], [-5, -8]]) produce(ctx, crop, x + ox, gy + oy, col, acc);
+    spot = [x - 2, gy - 17];
+  }
+  if (ripe) produce(ctx, crop, spot[0], spot[1], col, acc);
+  return spot;
+}
+
+/** PICK: rolnik zrywa plony z trzech roślin i rzuca je do kosza (peperoni cruschi, cipolla di Tropea, San Marzano…). */
+const pickScene: Scene = {
+  word: 'PICK!', dur: 3.7, alt: 'A farmer picks ripe produce and tosses it into a basket',
+  act: { verb: 'PICK', hint: 'Pick one more', dur: 1.4 },
+  draw(ctx, t, idle, env, act) {
+    (env.bg ?? bgSouth)(ctx, t);
+    const [crop, col, acc] = pick<[Crop, string, string]>(CROPS, env, ['pepper', '#c8321e', C.green2]);
+    const gy = 52, PL = [56, 80, 104];
+    // grządka pod roślinami, żeby pole było polem także na bruku czy kafelkach tła
+    R(ctx, 42, gy - 1, 76, 4, '#8a6a3a'); R(ctx, 42, gy - 1, 76, 1, '#a8844a');
+    for (let x = 45; x < 116; x += 6) P(ctx, x, gy + 1, '#6b4f2a');
+    const u = act ? act.a : t;
+    const spans = act ? [[0, 1.1]] : [[0.2, 1.2], [1.3, 2.3], [2.4, 3.3]];
+    const { done, cur, p } = reps(u, spans, 1);
+    // która roślina: w intrze po kolei, w akcji następna po ostatniej
+    const plantOf = (j: number) => (act ? (act.n + 2) % 3 : j);
+    const prevX = (j: number) => (act ? PL[(act.n + 1) % 3] - 12 : j === 0 ? 30 : PL[j - 1] - 12);
+    const inBasket = (act ? 3 + act.n - 1 : 0) + done;
+    // kosz
+    const slot = (i: number): [number, number] => { const j = Math.min(i, 11); return [15 + (j % 4) * 4 + (Math.floor(j / 4) % 2), gy - 9 - Math.floor(j / 4) * 3]; };
+    const shown = Math.min(inBasket, 12);
+    for (let i = 0; i < shown; i++) { const [x, y] = slot(i); produce(ctx, crop, x, y, col, acc); }
+    R(ctx, 12, gy - 6, 20, 6, '#b8863a'); R(ctx, 12, gy - 6, 20, 1, '#d9a85a');
+    for (let x = 13; x < 32; x += 3) R(ctx, x, gy - 5, 1, 5, '#8f5d28');
+    const tree = crop === 'citrus', ground = GROUND_CROPS.includes(crop);
+    // rośliny; zrywany plon znika z rośliny od chwyceniu do końca rzutu
+    let spots: [number, number][] = [];
+    PL.forEach((x, i) => {
+      const picking = cur >= 0 && plantOf(cur) === i && p >= 0.35;
+      spots[i] = cropPlant(ctx, crop, x, gy, col, acc, !picking, 0);
+    });
+    let fx = 0, walking = false, arms: 'down' | 'forward' | 'forwardLow' | 'up' = 'down';
+    if (cur >= 0) {
+      const pi = plantOf(cur), tx = PL[pi] - 12;
+      const kw = seg(p, 0, 0.35);
+      fx = lerp(prevX(cur), tx, ease(kw)); walking = kw > 0 && kw < 1;
+      arms = tree ? 'up' : ground ? 'forwardLow' : 'forward';
+      const [sx, sy] = spots[pi];
+      if (p >= 0.35 && p < 0.55) {
+        // chwyt: plon z ziemi wychodzi w górę, z krzaka drga
+        const k = seg(p, 0.35, 0.55);
+        produce(ctx, crop, sx + (ground ? 0 : Math.round(Math.sin(k * 20))), sy - (ground ? Math.round(k * 5) : 0), col, acc);
+        if (ground) for (let i = 0; i < 3; i++) P(ctx, sx - 2 + i * 3, gy - 2 - Math.round(k * 3) - (i % 2), '#8a6a3a');
+      } else if (p >= 0.55) {
+        const k = seg(p, 0.55, 1), [bx, bY] = slot(inBasket);
+        produce(ctx, crop, lerp(sx, bx, k), lerp(sy - (ground ? 5 : 0), bY, k) - Math.sin(k * Math.PI) * 14, col, acc);
+        arms = k < 0.3 ? 'up' : 'down';
+      }
+    } else {
+      // po intrze i po akcji rolnik stoi przy ostatniej roślinie
+      fx = act ? PL[(act.n + 2) % 3] - 12 : u < 0.2 ? 30 : PL[2] - 12;
+    }
+    const cheer = act ? act.a > 1.1 : t > 3.3;
+    person(ctx, fx, gy - 16 + hop(t, cheer), {
+      hat: 'cap', coat: '#c9d6a0', apron: '#8f5d28', belt: C.brown2, pants: C.blue2, mustache: true,
+      arms: cheer ? 'up' : arms, frame: walking ? ((Math.floor(t * 6) % 2) as 0 | 1) : 0,
+    });
+    if (cheer) {
+      const [bx, bY] = slot(Math.max(0, shown - 1));
+      sparkle(ctx, bx + 1, bY - 4, t); sparkle(ctx, 22, gy - 16, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
+    }
+  },
+};
+
+/* ---------- STRETCH: pasta filata w kadzi z gorącą wodą ---------- */
+type CurdShape = 'ball' | 'knot' | 'pear';
+/** Kształt sera, kolor, cień. Domyślnie mozzarella. */
+const CURD: Record<string, [CurdShape, string, string]> = {
+  'mozzarella-di-bufala': ['ball', '#fbfaf3', '#ddd8c6'],
+  burrata: ['knot', '#fbfaf3', '#ddd8c6'],
+  'caciocavallo-agnone': ['pear', '#f2d68c', '#d9b45a'],
+  'caciocavallo-podolico': ['pear', '#e6bf6a', '#c4953a'],
+  'caciocavallo-silano': ['pear', '#f0d27e', '#d4aa4e'],
+};
+function curdPiece(ctx: Ctx, shape: CurdShape, x: number, y: number, col: string, shade: string) {
+  // (x, y) to środek kuli
+  if (shape === 'pear') {
+    disc(ctx, x, y + 1, 3, col); R(ctx, x - 1, y - 4, 3, 3, col); P(ctx, x, y - 5, shade); R(ctx, x - 3, y + 3, 7, 1, shade);
+  } else {
+    disc(ctx, x, y, 3, col); R(ctx, x - 2, y + 3, 5, 1, shade); P(ctx, x - 1, y - 2, C.w);
+    if (shape === 'knot') { R(ctx, x - 1, y - 4, 3, 1, col); P(ctx, x, y - 5, shade); }
+  }
+}
+
+/** STRETCH: serowar ciągnie masę serową z gorącej wody, formuje kulę i wrzuca ją do zimnej wody albo wiesza na drążku (mozzarella, burrata, caciocavallo). */
+const stretch: Scene = {
+  word: 'STRETCH!', dur: 3.9, alt: 'A cheesemaker stretches hot curd from a steaming vat and shapes it into a ball',
+  act: { verb: 'STRETCH', hint: 'Stretch and shape one more', dur: 1.9 },
+  draw(ctx, t, idle, env, act) {
+    bgKitchen(ctx, 'bricks');
+    const [shape, col, shade] = pick<[CurdShape, string, string]>(CURD, env, ['ball', '#fbfaf3', '#ddd8c6']);
+    const u = act ? act.a : t;
+    const T = act ? { dip: [0, 0.15], s: [[0.15, 0.6]], sh: [0.6, 0.9], to: [0.9, 1.3], sp: [1.3, 1.5], ch: 1.5 }
+      : { dip: [0.1, 0.4], s: [[0.4, 1.1], [1.4, 2.1]], sh: [2.1, 2.5], to: [2.5, 3.0], sp: [3.0, 3.25], ch: 3.25 };
+    const ksh = seg(u, T.sh[0], T.sh[1]), kto = seg(u, T.to[0], T.to[1]), ksp = seg(u, T.sp[0], T.sp[1]);
+    const hung = shape === 'pear';
+    const count = 2 + (act || kto >= 1 ? 1 : 0) + (act ? act.n - 1 + (kto >= 1 ? 1 : 0) : 0);
+    const SURF = 33, CX = 44;
+    // drążek z serami albo misa z zimną wodą
+    const slot = (i: number): [number, number] => {
+      const j = Math.min(i, hung ? 5 : 9);
+      return hung ? [75 + j * 8, 20] : [80 + (j % 5) * 7 + (Math.floor(j / 5) % 2 ? 3 : 0), Math.floor(j / 5) % 2 ? 36 : 39];
+    };
+    const shown = Math.min(count, hung ? 6 : 10);
+    if (hung) {
+      R(ctx, 116, 8, 2, 36, C.ink); R(ctx, 70, 10, 48, 2, C.ink);
+      for (let i = 0; i < shown; i++) {
+        const [x, y] = slot(i), sway = i === shown - 1 && ksp > 0 && ksp < 1 ? Math.round(Math.sin(ksp * 12)) : 0;
+        R(ctx, x, 12, 1, 3, C.cream); curdPiece(ctx, shape, x + sway, y, col, shade);
+      }
+    } else {
+      R(ctx, 74, 34, 44, 10, '#c9d6da'); R(ctx, 75, 35, 42, 6, '#9fd3e6'); R(ctx, 74, 34, 44, 1, '#e6eef0');
+      for (let i = 0; i < shown; i++) { const [x, y] = slot(i); clipped(ctx, 0, 0, W, 41, () => curdPiece(ctx, shape, x, y, col, shade)); }
+      R(ctx, 74, 41, 44, 3, '#c9d6da');
+      for (let x = 78; x < 116; x += 9) P(ctx, x + (Math.floor(t * 2) % 3), 37, '#cfeef5');
+    }
+    // serowar za kadzią; ręce rysujemy osobno, żeby szły za masą serową
+    const cheer = u > T.ch;
+    const py = 18 + hop(t, cheer);
+    person(ctx, 30, py, { hat: 'cap', coat: C.w, apron: '#dfe7ea', belt: C.blue, pants: C.ink, mustache: true, arms: cheer ? 'up' : 'down' });
+    // pozycja grudy w rękach
+    let hy = 26, strandW = 0, stretching = false;
+    if (seg(u, T.dip[0], T.dip[1]) < 1) hy = lerp(26, SURF - 2, seg(u, T.dip[0], T.dip[1]));
+    else {
+      hy = SURF - 2;
+      for (const [a0, a1] of T.s) {
+        const k = seg(u, a0, a1);
+        if (k > 0 && k < 1) { stretching = true; const up = k < 0.7 ? ease(k / 0.7) : 1 - ease((k - 0.7) / 0.3) * 0.6; hy = lerp(SURF - 2, 10, up); strandW = Math.max(1, Math.round(lerp(5, 1, up))); }
+        else if (k >= 1) hy = lerp(SURF - 2, 10, 0.4);
+      }
+      if (ksh > 0) hy = 20;
+    }
+    if (kto === 0 && !cheer) {
+      if (stretching) {
+        for (let y = hy + 2; y < SURF; y++) {
+          const wob = Math.round(Math.sin(y / 3 + t * 9) * (strandW > 2 ? 0 : 1));
+          R(ctx, CX - Math.floor(strandW / 2) + wob, y, strandW, 1, col);
+        }
+      }
+      if (ksh > 0) curdPiece(ctx, ksh > 0.6 ? shape : 'ball', CX, hy, col, shade);
+      else ellipse(ctx, CX, hy, 3, 2, col);
+      // ręce: od ramienia do grudy
+      for (let i = 0; i <= 6; i++) R(ctx, lerp(37, CX - 4, i / 6), lerp(py + 6, hy, i / 6), 1, 1, C.w);
+      P(ctx, CX - 4, hy, C.skin); P(ctx, CX + 4, hy, C.skin);
+    } else if (kto > 0 && kto < 1) {
+      const [sx, sy] = slot(count - 1);
+      curdPiece(ctx, shape, lerp(CX, sx, kto), lerp(20, sy, kto) - Math.sin(kto * Math.PI) * 14, col, shade);
+    }
+    // kadź z gorącą wodą (zasłania nogi) i para
+    R(ctx, 26, SURF, 30, 13, C.brown); R(ctx, 26, SURF + 3, 30, 1, C.grey2); R(ctx, 26, SURF + 9, 30, 1, C.grey2);
+    for (let x = 30; x < 56; x += 6) R(ctx, x, SURF + 1, 1, 12, C.brown2);
+    R(ctx, 27, SURF, 28, 1, '#e9f1f0');
+    for (let i = 0; i < 5; i++) { const a = (t * 0.7 + i / 5) % 1; P(ctx, 29 + i * 6 + Math.round(Math.sin(a * 6 + i) * 1.5), SURF - 2 - a * 14, '#ffffffaa'); }
+    if (!hung && ksp > 0 && ksp < 1) {
+      const [sx] = slot(count - 1);
+      for (let i = 0; i < 6; i++) P(ctx, sx - 5 + i * 2, 33 - Math.sin(ksp * Math.PI) * (3 + (i % 3) * 2), '#cfeef5');
+    }
+    if (cheer) {
+      const [sx, sy] = slot(shown - 1);
+      sparkle(ctx, sx + 5, sy - 7, t); sparkle(ctx, CX, 14, t + 0.4, C.yellow);
+      if (showLabel(t, idle)) label(ctx, this.word, 2, C.ink, C.w);
+    }
+  },
+};
+
 /** REVEAL: scena zapasowa dla każdego dania; kelner przynosi kopułę, pod nią ikona dania. */
 export const reveal: Scene = {
   word: 'BUON APPETITO!', dur: 3.4, alt: 'A waiter lifts a silver dome to reveal the dish',
@@ -548,4 +927,4 @@ export const reveal: Scene = {
   },
 };
 
-export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack, slice, fold, bake };
+export const SCENES: Record<SceneId, Scene> = { roll, toss, pound, twirl, fry, stack, slice, fold, bake, catch: catchScene, pick: pickScene, stretch };

@@ -38,6 +38,7 @@
     },
     {
       "id": "burrata",
+      "scene": "stretch",
       "name": {
         "it": "Burrata di Andria"
       },
@@ -53,6 +54,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 1,
+        "umami": 2,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A pouch of mozzarella filled with stracciatella, shreds of curd in cream.",
         "pl": "Sakiewka z mozzarelli wypełniona stracciatellą (strzępkami sera w śmietanie)."
@@ -79,6 +89,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Durum wheat semolina bread with a thick, crunchy crust and a yellow crumb.",
         "pl": "Chleb z semoliny z pszenicy twardej o grubej, chrupiącej skórce i żółtym miąższu."
@@ -98,6 +117,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "An oval shortcrust pastry made with lard and filled with custard.",
         "pl": "Owalne ciastko z kruchego ciasta na smalcu, wypełnione kremem budyniowym."
@@ -118,6 +146,15 @@
       ],
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A soft focaccia made with durum wheat and potato in the dough, topped with cherry tomatoes, olives and oregano."
       },
@@ -133,6 +170,15 @@
       "category": "pane",
       "canon": true,
       "icon": "taralli",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 1,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Crunchy ring-shaped snacks made with olive oil and white wine, often flavoured with fennel seeds or chilli. Boiled, then baked."
       },
@@ -142,6 +188,7 @@
     },
     {
       "id": "riso-patate-e-cozze",
+      "scene": "catch",
       "name": {
         "it": "Riso, patate e cozze",
         "en": "Rice, potato and mussel bake"
@@ -152,6 +199,15 @@
       ],
       "canon": true,
       "icon": "risotto",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A baked dish (tiella) of layered rice, potatoes, mussels in their shells, tomato, onion and pecorino."
       },
@@ -173,6 +229,15 @@
       "place": "Valle d'Itria",
       "canon": true,
       "icon": "bistecca",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Small rolls of pork filled with cheese, salt and pepper, grilled on skewers at the butcher-grills (fornelli) of the Valle d'Itria."
       },
@@ -192,6 +257,15 @@
       ],
       "canon": true,
       "icon": "arancino",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Small half-moon turnovers filled with tomato and mozzarella, deep-fried until golden."
       },
@@ -201,6 +275,7 @@
     },
     {
       "id": "fave-e-cicorie",
+      "scene": "pick",
       "name": {
         "it": "Fave e cicorie",
         "en": "Fava bean purée with wild chicory"
@@ -208,6 +283,15 @@
       "category": "antipasto",
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 4,
+        "salty": 2,
+        "umami": 2,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A smooth purée of dried broad beans served with boiled wild chicory and a generous pour of olive oil."
       },

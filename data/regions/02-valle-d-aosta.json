@@ -18,6 +18,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Semi-hard cheese made from the milk of Valdostana cows, partly aged in rock caves. The base of fonduta.",
         "pl": "Półtwardy ser z mleka krów rasy valdostana, dojrzewający m.in. w grotach. Baza fonduty valdostana."
@@ -36,6 +45,15 @@
       "category": "antipasto",
       "canon": true,
       "icon": "polenta",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A creamy fondue of Fontina, milk, butter and egg yolks, served with toasted bread.",
         "pl": "Kremowa fondue z fontiny, mleka, masła i żółtek, podawana z grzankami."
@@ -63,6 +81,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 2,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Pork back fat cured in wooden tubs with salt, herbs and spices.",
         "pl": "Słonina dojrzewająca w drewnianych pojemnikach z solą, ziołami i przyprawami."
@@ -80,6 +107,15 @@
       "category": "secondo",
       "canon": true,
       "icon": "polenta",
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Salt-cured beef stewed in red wine with onions and spices, traditionally served with polenta."
       },
@@ -104,6 +140,15 @@
       "place": "Valpelline",
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A baked \"soup\" of layered rye bread, Savoy cabbage, Fontina and meat broth, finished with butter."
       },
@@ -132,6 +177,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A mountain cured ham flavoured with herbs and aged at more than 1,600 m near the Great St Bernard Pass."
       },
@@ -154,6 +208,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 3,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A semi-skimmed cow's milk cheese, sometimes flavoured with mountain herbs, made in the valley since the 15th century."
       },
@@ -172,6 +235,15 @@
         "AO"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Air-dried leg meat, once of ibex or chamois, now mostly beef, cured with salt, garlic and mountain herbs and sliced thin."
       },
@@ -191,6 +263,15 @@
       ],
       "canon": true,
       "icon": "cantucci",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Paper-thin, curved biscuits of almonds and hazelnuts, shaped like roof tiles and created in Aosta in the 1930s."
       },
@@ -207,6 +288,15 @@
       "category": "primo",
       "canon": true,
       "icon": "polenta",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Polenta cooked slowly with generous amounts of Fontina or toma and butter until rich and stringy."
       },

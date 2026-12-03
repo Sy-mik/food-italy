@@ -61,6 +61,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Cured ham salted only with sea salt and aged in the hills around Parma.",
         "pl": "Szynka surowa solona wyłącznie solą morską i dojrzewająca na wzgórzach wokół Parmy."
@@ -83,6 +92,15 @@
       "featured": true,
       "icon": "pasta-ripiena",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 5,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Small meat-filled pasta traditionally served in broth (in brodo). Their home is Bologna and Modena.",
         "pl": "Małe pierożki z nadzieniem mięsnym, tradycyjnie podawane w rosole (in brodo). Ich ojczyzną są Bolonia i Modena."
@@ -104,6 +122,15 @@
       ],
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Ribbons of fresh egg pasta with a slow-cooked meat sauce, the real \"bolognese\".",
         "pl": "Wstążki świeżego makaronu jajecznego z długo duszonym sosem mięsnym — prawdziwa „bolognese”."
@@ -161,6 +188,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A thin flatbread cooked on a griddle (testo) and folded around a filling, for example squacquerone cheese and rocket.",
         "pl": "Cienki placek pieczony na płycie (testo), składany z nadzieniem — np. squacquerone i rukolą."
@@ -184,6 +220,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A large, finely ground cooked pork sausage studded with cubes of fat, sometimes with pistachios."
       },
@@ -204,6 +249,15 @@
       ],
       "canon": true,
       "icon": "lasagne",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Layers of green spinach egg pasta, ragù and béchamel with Parmigiano, baked until golden."
       },
@@ -231,6 +285,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 5,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "The heart of the pork thigh, cured in a pig's bladder and aged in the damp, foggy lowlands along the Po."
       },
@@ -254,6 +317,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 2,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Large filled pasta with a sweet pumpkin and Parmigiano filling, served with butter and sage or meat sauce."
       },

@@ -19,6 +19,15 @@
       "featured": true,
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Simple flour-and-water pasta served with black truffle from around Norcia and Spoleto.",
         "pl": "Prosty makaron z mąki i wody, podawany z czarną truflą z okolic Norcii i Spoleto."
@@ -29,6 +38,7 @@
     },
     {
       "id": "lenticchie-castelluccio",
+      "scene": "pick",
       "name": {
         "it": "Lenticchia di Castelluccio di Norcia",
         "en": "Castelluccio lentils",
@@ -44,6 +54,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 1,
+        "umami": 3,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Small, fragrant lentils grown on the Castelluccio plateau. They need no soaking.",
         "pl": "Drobna, aromatyczna soczewica uprawiana na płaskowyżu Castelluccio, nie wymaga moczenia."
@@ -72,6 +91,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "A boldly flavoured cured ham from the town famous for its butchery tradition (norcineria).",
         "pl": "Szynka surowa o wyrazistym smaku, z miasta słynącego z tradycji rzeźnickiej (norcineria)."
@@ -93,6 +121,15 @@
       ],
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "A flat round bread cooked on a hot griddle (testo), split and filled with cured meats, cheese or sautéed greens."
       },
@@ -112,6 +149,15 @@
       ],
       "place": "Spoleto",
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Wood pigeon roasted on a spit and basted with a sauce of wine, olives, capers, sage and the bird's own giblets, a speciality of Spoleto."
       },
@@ -130,6 +176,15 @@
       ],
       "canon": true,
       "icon": "orecchiette",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 1
+      },
       "description": {
         "en": "Pasta with crumbled Norcia pork sausage, cream or ricotta and, in many versions, black truffle."
       },
@@ -149,6 +204,15 @@
       ],
       "canon": true,
       "icon": "porchetta",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 5,
+        "heat": 1
+      },
       "description": {
         "en": "A whole boned pig seasoned with wild fennel, garlic and pepper, slow-roasted and sold in sandwiches at markets and fairs. Umbria and Lazio both claim it."
       },
@@ -168,6 +232,15 @@
       "place": "Perugia",
       "canon": true,
       "icon": "panettone",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A ring cake with candied citron, raisins, pine nuts and aniseed, made for the feast of Perugia's patron saint in January."
       },
@@ -186,6 +259,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A rolled pastry filled with apples, nuts, raisins and cinnamon, often tinted red with Alchermes, from around Foligno and Assisi."
       },
@@ -195,6 +277,7 @@
     },
     {
       "id": "fagiolina-del-trasimeno",
+      "scene": "pick",
       "name": {
         "it": "Fagiolina del Trasimeno",
         "en": "Lake Trasimeno beans"
@@ -207,6 +290,15 @@
         "Slow Food"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 1,
+        "umami": 2,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Tiny multicoloured beans grown around Lake Trasimeno since Etruscan times, served simply with olive oil."
       },

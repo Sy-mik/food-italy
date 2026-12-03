@@ -39,6 +39,8 @@ Bez tego reszta nie ma sensu. Wyszukiwarka po stronie klienta (np. MiniSearch lu
 
 **Filtry kategorii w nagłówku (2 grudnia 2026):** dziesięć chipów kategorii zniknęło z nagłówka także na desktopie. Są pod przyciskiem „Filters” (desktop: okienko pod przyciskiem, telefon: szuflada) z licznikiem aktywnych kategorii i „Show all”. Nagłówek desktopu ma teraz dwa rzędy zamiast trzech–czterech.
 
+**Drobne poprawki (2 grudnia 2026):** nagłówek na desktopie w jednym rzędzie: Passport, „Diagrams ▾” i „8-bit ▾” (wszystkie sceny z daniami w kolumnach jednego okienka); na węższych ekranach znika podtytuł i liczniki, a wyszukiwarka się zwęża. Wyszukiwarka zna aliasy (`src/search-aliases.ts`): arancino, knödel, bolognese, lasagna, cannoli, margherita, eggplant parmesan itd., w wynikach jako „also: …”. Akcje GitHub podbite do wersji na Node 24 (checkout v7, setup-node v7, upload-pages-artifact v5, deploy-pages v5).
+
 ### Model danych miejsc
 
 Miejsca jako osobna kolekcja, a nie pole w daniu. Jedno miejsce serwuje wiele dań, a jedno danie ma wiele miejsc. Proponuję pliki `data/places/NN-region.json`:
@@ -198,6 +200,8 @@ To dobry pomysł i mocny wyróżnik: mapa mówi, *skąd* coś jest, a animacja *
 
 Drugi typ objaśnienia, „What's in it” (z czego składa się danie), ma pierwszą planszę: diagram anatomiczny past rzymskich (cacio e pepe, gricia, carbonara, amatriciana) jako rozłożony przekrój warstw w SVG. Prototyp: `prototypes/roman-pasta-anatomy.html`, kod w `src/explainers/roman-pasta/`, przycisk w kartach carbonary, cacio e pepe i amatriciany. Teksty przycisków obu typów są w `src/explainers/ids.ts`.
 
+**Mapa granic smaku (2 grudnia 2026):** pięć zakładek: masło, smalec czy oliwa; ryż, polenta czy makaron; makaron z jajkiem, z mąki i wody czy z semoliny; arancina czy arancino (przybliżenie na Sycylię); gnocco fritto i jego nazwy (przybliżenie na Emilię). Strefy są przypisane per prowincja i celowo rozmyte filtrem SVG, paski oznaczają wspólny teren, kreskowanie „nie wiemy”. Przycisk „Show as hard lines” pokazuje ostre granice z pieczątką „FALSE PRECISION”. Każde twierdzenie ma tag: Source, General knowledge, Simplified albo Not checked. Na dole „road trip” Aosta–Palermo z pikselową Vespą. Kod w `src/explainers/borders/` (dane i źródła w `data.ts`, przycisk „Taste border” w kartach dań z `members.ts`), w menu diagramów jako „Taste borders”, adres `#explainer/borders/<zakładka>`. Prototyp: `prototypes/taste-borders.html`. Niesprawdzone: Pasta di Gragnano IGP, Maccheroncini di Campofilone IGP, „chisolino” w Piacenzy, ryż koło Oristano.
+
 ## 8. Design strony, ikony i ilustracje (faza 1b)
 
 Wcześniejsze wersje planu mówiły tylko o ikonach i ilustracjach. Samego interfejsu nie omawiały. Przegląd zrzutów ekranu (desktop 1440 px i telefon 390 px, 2 grudnia 2026) wykazał takie problemy:
@@ -253,7 +257,11 @@ Romb z czterema smakami podstawowymi (słodki, słony, kwaśny, gorzki) sprawdzi
 1. **Kotwice skali.** Te 15 dań to wzorce: np. słodki 5 = cannolo, gorzki 4 = radicchio, kwaśny 5 = bergamotka, tłustość 5 = carbonara, ostrość 5 = ’nduja. Każde nowe danie oceniamy względem nich, żeby skala była spójna w całej bazie.
 2. **Cztery paczki po makroregionach:** północ (8 regionów), centrum (4), południe (6), wyspy (2). Do każdego dania krótkie uzasadnienie z przepisu (które składniki dają dany smak), żeby przegląd był szybki.
 3. **Przegląd paczki:** strona z wszystkimi sześciokątami obok siebie, jak arkusz w prototypie, i z uzasadnieniami. Szymon zaznacza, co poprawić, a dopiero potem wartości trafiają do `data/regions`.
+**Stan (3 grudnia 2026): wszystkie 200 dań ma profil smaku.** 185 nowych wartości przyszło w czterech paczkach (`data/taste-drafts/`: north, center, south, islands), każda wartość z jednym zdaniem uzasadnienia z przepisu. Szymon zdecydował wpisać je od razu, bez osobnego przeglądu, więc poprawki robimy na bieżąco: zmiana w szkicu, potem `npm run taste:apply` (pole `taste` przed `description`, nadpisuje). Arkusz wszystkich sześciokątów z uzasadnieniami: `npm run dev`, potem `/dev/taste-review.html`. Punkt 4 (domknięcie) zrobiony: danie kanonu bez `taste` to teraz błąd w `npm run check`. Zasada spójności: „heat” liczy tylko chili i pieprz, a ostry smak dojrzałego sera nie podnosi ostrości.
+
 4. **Domknięcie:** gdy cały kanon ma `taste`, ostrzeżenie w `npm run check` zamieniamy na błąd dla dań kanonu.
+**Porównanie i podobne dania (3 grudnia 2026):** pod sześciokątem w karcie dania „Similar taste” (3 najbliższe profile, odległość na 7 osiach, inna kategoria liczona jako trochę dalej) i „Compare with…” (wyszukiwarka dań). Wybrane danie nakłada się jako drugi, przerywany niebieski obrys; liczby obu dań przy osiach, dwie skale ostrości i jedno zdanie o różnicach, liczonych dopiero od 2 punktów (mniejsza różnica to szum szacunku). Adres do udostępnienia: `#dish/<id>/vs/<id>`. Kod w `src/taste.ts`. Ograniczenie widoczne w porównaniach: sześciokąt nie zna składników, więc np. carbonara i bagna càuda wychodzą prawie tak samo (słone, umami, bardzo tłuste).
+
 5. **Później (opcjonalnie):** miniatura sześciokąta na liście dań regionu, filtr „coś słodkiego / gorzkiego / ostrego”, a w grze odznaka za spróbowanie dań z każdego „rogu” sześciokąta.
 
 Ograniczenie: produkty, których charakter to głównie aromat (trufle, szafran), diagram oddaje słabo. Dla nich można później dodać krótką notkę o aromacie.
@@ -319,3 +327,11 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
 - **Nowe sceny:** SLICE (krajalnica, plastry na papierze), FOLD (nonna zawija pierożki, rząd na tacy), BAKE (łopata do pieca, pieczywo na półkach). Każda ma akcję po kliknięciu.
 - **Dane:** własną scenę ma 65 z 200 dań (wcześniej 6): roll 12, slice 16, bake 12, fold 8, stack 6, fry 5, twirl 4, toss 1, pound 1.
 - **Skróty „8-bit”** w nagłówku: jedno danie-wizytówka na scenę (`SCENE_SHOWCASE` w `src/pixel/ids.ts`).
+
+**Stan (3 grudnia 2026, krok 4 częściowo):** doszły sceny CATCH, PICK i STRETCH, razem 31 dań. Własną scenę ma teraz 96 z 200 dań.
+
+- **CATCH** (13 dań): rybak w łódce zarzuca sieć, wyciąga połów i wysypuje go do skrzynki. Tło własne: morze z cyplem, a dla Wenecji Euganejskiej laguna z dzwonnicą i palami (`bricole`). Połów zależy od dania: sardynki, dorsz (baccalà, stoccafisso), cefal (bottarga), mieszany (cacciucco, brodetto, cappon magro), kraby (moeche), małże i omułki. Co trzecia akcja wyciąga but albo ośmiornicę, które wracają do wody z napisem „OOPS!”.
+- **PICK** (13 dań): rolnik przechodzi wzdłuż grządki i rzuca plony do kosza. Tło z regionu dania. Rodzaje upraw: krzak na tyczce (papryka, pomidory, strąki), przy ziemi (cebula, radicchio, szafran, lukrecja), drzewo (bergamotka) i karczoch.
+- **STRETCH** (5 dań): serowar ciągnie masę serową z kadzi z gorącą wodą i formuje ser. Mozzarella i burrata trafiają do misy z zimną wodą, a caciocavallo wiszą parami na drążku.
+- **Arkusz przeglądu:** `npm run dev`, potem `/dev/scene-sheet.html` (parametry `?scene=catch`, `?dish=a,b`, `?z=4`, `?t=…`, `?a=…`, `?n=…`).
+- **Dalej w kolejce:** STIR, GRILL, SHAPE, STRUM, DIG, PIPE, RISE, SPICE i DRIP.

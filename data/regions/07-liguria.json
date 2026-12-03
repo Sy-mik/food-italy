@@ -56,6 +56,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 2,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Two paper-thin sheets of dough filled with fresh stracchino cheese and baked in a very hot oven.",
         "pl": "Bardzo cienkie ciasto przełożone świeżym serem stracchino, pieczone w wysokiej temperaturze."
@@ -74,6 +83,15 @@
       "featured": true,
       "icon": "pizza",
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 2,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "A thin chickpea-flour pancake made with water and olive oil, baked in a copper pan in a wood-fired oven.",
         "pl": "Cienki placek z mąki z ciecierzycy, wody i oliwy, pieczony w miedzianej blasze w piecu opalanym drewnem."
@@ -95,6 +113,15 @@
       ],
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 1,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A soft, dimpled flatbread glistening with olive oil and brine, eaten in Genoa at any time, even dipped in cappuccino for breakfast."
       },
@@ -115,6 +142,15 @@
       ],
       "canon": true,
       "icon": "pasta-ripiena",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 2,
+        "umami": 2,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Triangular filled pasta stuffed with wild herbs (preboggion) and ricotta, served with a creamy walnut sauce."
       },
@@ -134,6 +170,15 @@
       ],
       "canon": true,
       "icon": "porchetta",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A pocket of veal breast stuffed with offal, eggs, peas, cheese and herbs, poached and served cold in slices."
       },
@@ -153,6 +198,15 @@
       ],
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 2,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A savoury Easter pie of many thin pastry layers filled with chard, curd cheese and whole eggs."
       },
@@ -162,6 +216,7 @@
     },
     {
       "id": "cappon-magro",
+      "scene": "catch",
       "name": {
         "it": "Cappon magro"
       },
@@ -170,6 +225,15 @@
         "GE"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 3,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "An elaborate layered salad of fish, shellfish and vegetables on ship's biscuit, dressed with green sauce and built into a dome."
       },
@@ -190,6 +254,15 @@
       "place": "Sanremo",
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A thick focaccia from the Riviera di Ponente, topped with tomato, anchovies or sardines, olives, garlic and oregano."
       },
@@ -208,6 +281,15 @@
       ],
       "canon": true,
       "icon": "panettone",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A Genoese Christmas cake with raisins, pine nuts, candied fruit and fennel seeds, either tall and leavened or low and crumbly."
       },

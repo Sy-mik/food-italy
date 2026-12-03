@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "sarde-in-saor",
+      "scene": "catch",
       "name": {
         "it": "Sarde in saór",
         "en": "Sardines in saor",
@@ -38,6 +39,7 @@
     },
     {
       "id": "baccala-alla-vicentina",
+      "scene": "catch",
       "name": {
         "it": "Baccalà alla vicentina",
         "en": "Vicenza-style stockfish",
@@ -49,6 +51,15 @@
       ],
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Dried cod (stockfish) slowly stewed in milk and olive oil with onion and anchovies, served with polenta.",
         "pl": "Suszony dorsz (sztokfisz) duszony długo w mleku i oliwie z cebulą i anchois, podawany z polentą."
@@ -99,6 +110,15 @@
       ],
       "canon": true,
       "icon": "risotto",
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A soupy rice dish of young spring peas cooked in a broth made with their pods, once served to the Doge on St Mark's Day."
       },
@@ -118,6 +138,15 @@
       ],
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Thick wholewheat noodles in a sauce of onions slowly stewed with salted anchovies or sardines."
       },
@@ -136,6 +165,15 @@
         "VE"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 3,
+        "sour": 1,
+        "bitter": 2,
+        "salty": 2,
+        "umami": 4,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Thin strips of calf's liver quickly cooked with a large amount of slowly softened onions, served with polenta."
       },
@@ -154,6 +192,15 @@
       ],
       "canon": true,
       "icon": "panettone",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A tall, star-shaped, buttery Christmas cake from Verona, dusted with icing sugar."
       },
@@ -163,6 +210,7 @@
     },
     {
       "id": "radicchio-di-treviso",
+      "scene": "pick",
       "name": {
         "it": "Radicchio rosso di Treviso tardivo",
         "en": "Late red radicchio of Treviso"
@@ -206,6 +254,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Cow's milk cheese from the Asiago plateau, sold fresh and mild (pressato) or aged and sharp (d'allevo)."
       },
@@ -216,6 +273,7 @@
     },
     {
       "id": "moeche",
+      "scene": "catch",
       "name": {
         "it": "Moeche fritte",
         "en": "Fried soft-shell crabs"
@@ -226,6 +284,15 @@
       ],
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Small lagoon crabs caught right after moulting, soaked in egg and fried whole. A short spring and autumn season."
       },

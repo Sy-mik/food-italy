@@ -19,6 +19,15 @@
       "featured": true,
       "canon": true,
       "icon": "bistecca",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 5,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A thick T-bone steak grilled over charcoal and served rare, with salt and olive oil.",
         "pl": "Gruby stek T-bone grillowany na węglu drzewnym, podawany krwisty, z solą i oliwą."
@@ -36,6 +45,15 @@
       "featured": true,
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 3,
+        "umami": 3,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A thick soup of stale bread, beans, Tuscan kale (cavolo nero) and vegetables. The name means \"boiled again\".",
         "pl": "Gęsta zupa z czerstwego chleba, fasoli, jarmużu toskańskiego (cavolo nero) i warzyw — „gotowana ponownie”."
@@ -55,6 +73,15 @@
       ],
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Thick hand-rolled spaghetti from around Siena, for example with aglione, a garlicky tomato sauce.",
         "pl": "Grube, ręcznie wałkowane spaghetti z okolic Sieny, np. z sosem aglione (czosnkowo-pomidorowym)."
@@ -77,6 +104,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 5,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 1
+      },
       "description": {
         "en": "A dense, spiced cake of candied fruit, nuts and honey, known since the Middle Ages.",
         "pl": "Gęsty, korzenny placek z bakaliami, orzechami i miodem, znany od średniowiecza."
@@ -97,6 +133,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 2,
+        "sour": 3,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A thick soup of stale Tuscan bread, ripe tomatoes, garlic, basil and olive oil, eaten hot or warm."
       },
@@ -116,6 +161,15 @@
       ],
       "canon": true,
       "icon": "panino",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 2
+      },
       "description": {
         "en": "A sandwich of slow-cooked cow's fourth stomach, dipped in its broth and topped with green sauce and chilli. Sold from Florentine street carts."
       },
@@ -125,6 +179,7 @@
     },
     {
       "id": "cacciucco",
+      "scene": "catch",
       "name": {
         "it": "Cacciucco alla livornese",
         "en": "Livorno fish stew"
@@ -135,6 +190,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 5,
+        "rich": 3,
+        "heat": 2
+      },
       "description": {
         "en": "A thick, spicy tomato stew of many kinds of fish and shellfish, served over garlic-rubbed toast."
       },
@@ -157,6 +221,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Twice-baked almond biscuits, traditionally dipped in Vin Santo. Prato is their best-known home."
       },
@@ -176,6 +249,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A sheep's milk cheese, soft and milky when young and firm and nutty when aged."
       },
@@ -204,6 +286,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 2,
+        "rich": 5,
+        "heat": 1
+      },
       "description": {
         "en": "Pork back fat cured with salt, herbs and spices in marble basins in a quarry village above Carrara."
       },

@@ -16,6 +16,15 @@
       "featured": true,
       "icon": "arancino",
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Fried balls or cones of rice with a filling of ragù, peas or cheese. In Palermo it is a round \"arancina\", in Catania a conical \"arancino\".",
         "pl": "Smażone kule lub stożki z ryżu z nadzieniem (ragù, groszek, ser). W Palermo „arancina” — okrągła, w Katanii „arancino” — stożkowy."
@@ -65,6 +74,15 @@
       ],
       "canon": true,
       "icon": "orecchiette",
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Pasta with tomato sauce, fried aubergine and grated salted ricotta (ricotta salata).",
         "pl": "Makaron z sosem pomidorowym, smażonym bakłażanem i tartą soloną ricottą (ricotta salata)."
@@ -86,6 +104,15 @@
       ],
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 5,
+        "rich": 2,
+        "heat": 1
+      },
       "description": {
         "en": "Couscous served with a fragrant fish broth, a trace of Arab influence in western Sicily.",
         "pl": "Kuskus podawany z aromatycznym bulionem rybnym — ślad wpływów arabskich na zachodzie wyspy."
@@ -105,6 +132,15 @@
         "PA"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 5,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A cake of sponge, sweetened ricotta and marzipan, richly decorated with candied fruit.",
         "pl": "Tort z biszkoptu, słodkiej ricotty i marcepanu, bogato dekorowany kandyzowanymi owocami."
@@ -125,6 +161,15 @@
       ],
       "canon": true,
       "icon": "panino",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 2,
+        "salty": 3,
+        "umami": 5,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A soft sesame bun filled with slices of veal spleen and lung fried in lard, plain or with ricotta and caciocavallo."
       },
@@ -134,6 +179,7 @@
     },
     {
       "id": "pasta-con-le-sarde",
+      "scene": "catch",
       "name": {
         "it": "Pasta con le sarde",
         "en": "Pasta with sardines and wild fennel"
@@ -144,6 +190,15 @@
       ],
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Bucatini with fresh sardines, wild fennel, raisins, pine nuts and saffron, topped with toasted breadcrumbs."
       },
@@ -153,6 +208,7 @@
     },
     {
       "id": "sarde-a-beccafico",
+      "scene": "catch",
       "name": {
         "it": "Sarde a beccafico",
         "en": "Stuffed sardines"
@@ -163,6 +219,15 @@
       ],
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Sardines rolled around a filling of breadcrumbs, raisins, pine nuts and herbs, baked with bay leaves."
       },
@@ -206,6 +271,15 @@
       ],
       "canon": true,
       "icon": "granita",
+      "taste": {
+        "sweet": 4,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "A smooth semi-frozen ice of almond, lemon, coffee or mulberry, eaten for breakfast with a soft brioche col tuppo."
       },

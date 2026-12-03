@@ -13,6 +13,15 @@
       "category": "secondo",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A cake of Montasio cheese fried with potatoes and onion, crisp outside and soft inside.",
         "pl": "Placek z sera Montasio smażonego z ziemniakami i cebulą — chrupiący z zewnątrz, miękki w środku."
@@ -41,6 +50,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A sweet, long-aged cured ham from the town of San Daniele del Friuli.",
         "pl": "Słodkawa, długo dojrzewająca szynka surowa z miasteczka San Daniele del Friuli."
@@ -60,6 +78,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 0,
+        "sour": 3,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A thick soup of beans, sauerkraut and potatoes, typical of Trieste.",
         "pl": "Gęsta zupa z fasoli, kiszonej kapusty i ziemniaków, typowa dla Triestu."
@@ -83,6 +110,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A cow's milk mountain cheese first made by monks in the 13th century, eaten fresh or aged, and the main ingredient of frico."
       },
@@ -104,6 +140,15 @@
       "place": "Carnia",
       "canon": true,
       "icon": "pasta-ripiena",
+      "taste": {
+        "sweet": 3,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 2,
+        "umami": 2,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Half-moon pasta from Carnia with a sweet-savoury filling that can include potato, raisins, herbs, cinnamon and chocolate, dressed with smoked ricotta and butter."
       },
@@ -122,6 +167,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A spiral cake of sweet dough rolled around walnuts, raisins and pine nuts, from the Natisone valleys."
       },
@@ -150,6 +204,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A lightly beechwood-smoked cured ham from a high mountain village of German-speaking origin."
       },
@@ -169,6 +232,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 0,
+        "sour": 4,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 1
+      },
       "description": {
         "en": "Turnips fermented in grape pomace (brovada), grated and cooked, served with muset, a spiced pork sausage similar to cotechino."
       },
@@ -187,6 +259,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A spiral of puff pastry filled with walnuts, pine nuts, raisins, spices and rum, typical of Trieste at Easter."
       },
@@ -207,6 +288,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 3,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Smoked meatballs of game or mutton rolled in cornmeal, once a way to keep meat through winter in the Val Tramontina."
       },

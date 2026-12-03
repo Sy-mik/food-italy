@@ -16,6 +16,15 @@
       "featured": true,
       "canon": true,
       "icon": "gnocchi",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Large dumplings of stale bread, often with speck, served in broth or with melted butter.",
         "pl": "Duże knedle z czerstwego chleba, często ze speckiem, podawane w rosole lub z masłem."
@@ -40,6 +49,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A lightly smoked, spiced and air-dried ham typical of South Tyrol.",
         "pl": "Lekko wędzona, dojrzewająca szynka z przyprawami, typowa dla Górnej Adygi."
@@ -58,6 +76,15 @@
       "category": "dolce",
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Thin rolled pastry filled with apples, raisins, cinnamon and pine nuts or walnuts.",
         "pl": "Cienkie ciasto zawijane z jabłkami, rodzynkami, cynamonem i orzechami."
@@ -79,6 +106,15 @@
       ],
       "canon": true,
       "icon": "taralli",
+      "taste": {
+        "sweet": 0,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 2,
+        "umami": 1,
+        "rich": 0,
+        "heat": 0
+      },
       "description": {
         "en": "A thin, crisp rye flatbread flavoured with fennel, cumin and fenugreek, shaken (geschüttelt) into shape before baking."
       },
@@ -95,6 +131,15 @@
       "category": "primo",
       "canon": true,
       "icon": "gnocchi",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 2,
+        "umami": 2,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Small soft egg dumplings pushed through a grater into boiling water, often made green with spinach and served with cream and speck."
       },
@@ -114,6 +159,15 @@
       ],
       "canon": true,
       "icon": "gnocchi",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Gnocchi of stale bread and spinach or chard, dressed with melted butter, sage and grated cheese."
       },
@@ -141,6 +195,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 5,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A strong-smelling washed-rind cow's milk cheese from the Val di Fassa and Val di Fiemme, whose name means \"big stinker\"."
       },
@@ -159,6 +222,15 @@
         "BZ"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 4,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A thick, fluffy pancake torn into pieces in the pan, dusted with icing sugar and served with cranberry or plum jam."
       },
@@ -174,6 +246,15 @@
       "category": "dolce",
       "canon": true,
       "icon": "panettone",
+      "taste": {
+        "sweet": 4,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A dense Christmas cake packed with dried figs, raisins, nuts and candied fruit."
       },
@@ -193,6 +274,15 @@
         "TN"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Beef rump cured for weeks with salt, garlic, juniper and bay, served raw and thinly sliced or seared, often with beans."
       },

@@ -87,6 +87,15 @@
       ],
       "canon": true,
       "explainer": "roman-pasta",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 1
+      },
       "description": {
         "en": "Pasta with a sauce of guanciale, tomato and pecorino, from the town of Amatrice.",
         "pl": "Makaron z sosem z guanciale, pomidorów i pecorino, pochodzący z miasteczka Amatrice."
@@ -97,6 +106,7 @@
     },
     {
       "id": "carciofi-alla-giudia",
+      "scene": "pick",
       "name": {
         "it": "Carciofi alla giudia",
         "en": "Jewish-style artichokes",
@@ -107,6 +117,15 @@
         "RM"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 2,
+        "umami": 2,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Whole artichokes deep-fried until they open like a flower. A dish of Rome's Jewish quarter.",
         "pl": "Całe karczochy smażone w głębokim oleju aż się otworzą jak kwiat — specjalność rzymskiej kuchni żydowskiej."
@@ -126,6 +145,15 @@
       ],
       "canon": true,
       "icon": "bistecca",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Thin veal escalopes topped with prosciutto and sage, quickly pan-fried and finished with white wine. The name means \"jumps in the mouth\"."
       },
@@ -145,6 +173,15 @@
       ],
       "canon": true,
       "icon": "arancino",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Fried croquettes of rice cooked in tomato sauce with a mozzarella centre that stretches like a telephone cord (al telefono)."
       },
@@ -171,6 +208,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 5,
+        "heat": 1
+      },
       "description": {
         "en": "Boned whole pork roasted with rosemary, garlic and pepper until the skin crackles, sold in the fraschette of the Castelli Romani."
       },
@@ -190,6 +236,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Chops of milk-fed Roman lamb grilled and eaten so hot they \"burn the fingers\"."
       },
@@ -209,6 +264,15 @@
       ],
       "canon": true,
       "icon": "granita",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A soft sweet bun split open and filled with a generous amount of whipped cream, a Roman breakfast."
       },
@@ -228,6 +292,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 5,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A hard, salty sheep's milk cheese with roots in ancient Rome, the cheese of carbonara and cacio e pepe. Today made mostly in Sardinia, as well as Lazio and Tuscany."
       },

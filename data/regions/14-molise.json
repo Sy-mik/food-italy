@@ -14,6 +14,15 @@
       "featured": true,
       "canon": true,
       "icon": "orecchiette",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Short semolina-and-water pasta shaped with the fingers, served with ragù or vegetables.",
         "pl": "Krótki makaron z semoliny i wody formowany palcami, podawany np. z ragù lub warzywami."
@@ -24,6 +33,7 @@
     },
     {
       "id": "caciocavallo-agnone",
+      "scene": "stretch",
       "name": {
         "it": "Caciocavallo di Agnone"
       },
@@ -36,6 +46,15 @@
       "featured": true,
       "canon": true,
       "icon": "caciocavallo",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A pear-shaped stretched-curd cheese, aged hanging in pairs.",
         "pl": "Ser typu pasta filata w kształcie gruszki, dojrzewający zawieszony parami."
@@ -59,6 +78,15 @@
       ],
       "place": "San Martino in Pensilis",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 4
+      },
       "description": {
         "en": "Pork baked with plenty of hot and sweet red pepper, garlic and vinegar, traditionally cooked in a wood-fired oven."
       },
@@ -82,6 +110,15 @@
       ],
       "place": "Capracotta",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 1
+      },
       "description": {
         "en": "Mutton boiled for hours with potatoes, tomatoes and herbs in a copper pot, a dish of the transhumance shepherds."
       },
@@ -91,6 +128,7 @@
     },
     {
       "id": "brodetto-alla-termolese",
+      "scene": "catch",
       "name": {
         "it": "Brodetto alla termolese",
         "en": "Termoli fish stew"
@@ -106,6 +144,15 @@
       "place": "Termoli",
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 5,
+        "rich": 3,
+        "heat": 2
+      },
       "description": {
         "en": "A fish stew cooked in an earthenware pot with tomatoes, garlic and green peppers, never stirred, only shaken."
       },
@@ -131,6 +178,15 @@
         "Slow Food"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "A large cured sausage of pork, seasoned with pepper, chilli and fennel, made only in one small village."
       },
@@ -154,6 +210,15 @@
       "place": "Montenero di Bisaccia",
       "canon": true,
       "icon": "peperoncino",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 3
+      },
       "description": {
         "en": "Pork cut by knife into cubes, seasoned with sweet and hot pepper and fennel and stuffed into a pig's bladder."
       },
@@ -168,6 +233,15 @@
       },
       "category": "dolce",
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 1
+      },
       "description": {
         "en": "An Easter pastry filled with fresh cheese and eggs, sweet or savoury depending on the village."
       },
@@ -182,6 +256,15 @@
       },
       "category": "street",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Lamb offal wrapped in intestines and grilled or roasted, sold at village feasts in Molise and Puglia."
       },
@@ -201,6 +284,15 @@
       ],
       "canon": true,
       "icon": "tartufo",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 3,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Molise is one of Italy's largest producers of white truffle (Tuber magnatum), especially in the woods of Upper Molise."
       },

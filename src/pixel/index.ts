@@ -44,7 +44,7 @@ export function mountPixelStage(root: HTMLElement, d: Dish & { region?: string }
   if (!fig || !canvas || !ctx) return;
   ctx.imageSmoothingEnabled = false;
   const scene = sceneFor(d);
-  const env: SceneEnv = { icon: d.scene ? undefined : loadIcon(d), bg: backdropFor(d.region), dish: d.id };
+  const env: SceneEnv = { icon: d.scene ? undefined : loadIcon(d), bg: backdropFor(d.region), dish: d.id, region: d.region };
   const still = reduceMotion();
   // start: początek intra; actStart: początek ostatniej akcji; n: ile akcji było; queued: kliknięcie czekające na koniec akcji
   let start = performance.now(), actStart = 0, n = 0, queued = false, last = '', raf = 0, stopped = false;

@@ -1,0 +1,103 @@
+/* Slajdy story 1080×1920 w stylu ricettario. Treść trzymamy w pasie y 270–1600 (strefa bezpieczna). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #555; }
+#slides { display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+
+.slide {
+  position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden;
+  background: var(--paper); color: var(--ink); font-family: var(--font-ui);
+}
+/* podwójna ramka jak w starej książce kucharskiej */
+.slide::before, .slide::after { content: ''; position: absolute; pointer-events: none; }
+.slide::before { inset: 36px; border: 3px solid var(--ink); }
+.slide::after { inset: 50px; border: 1.5px solid var(--ink); }
+
+.frame {
+  position: absolute; inset: 270px 96px 380px; display: flex; flex-direction: column;
+  justify-content: center; gap: 44px;
+}
+.kicker {
+  margin: 0; font: 600 34px/1 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+h1 { margin: 0; font: 700 112px/1.02 var(--font-display); letter-spacing: -0.01em; }
+h1 em { font-style: italic; color: var(--accent); }
+.lead { margin: 0; font: italic 500 50px/1.3 var(--font-display); }
+
+.art {
+  display: block; width: 640px; height: 640px; align-self: center; border: 3px solid var(--ink);
+  border-radius: 50%; box-shadow: 10px 10px 0 var(--ink); object-fit: cover;
+}
+.art-small { width: 340px; height: 340px; }
+
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
+.facts li { border-top: 2px solid var(--ink); padding-top: 26px; }
+.facts p { margin: 16px 0 0; font-size: 40px; line-height: 1.35; }
+.badge {
+  display: inline-block; padding: 8px 18px; border: 2px solid var(--ink); border-radius: var(--radius);
+  font: 600 26px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.slide { --doc: #2a1c12; --told: #b8321f; --kin: #2f6f86; }
+/* kolory i kreski jak w objaśnieniu „Family” */
+.badge-doc { background: var(--doc); color: var(--paper-light); }
+.badge-told { color: var(--told); border: 2px dashed var(--told); }
+.badge-kin { color: var(--kin); border: 2px dotted var(--kin); }
+
+/* schemat: trzech rodziców → jedno danie */
+.tree { display: grid; gap: 0; }
+.parents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.parents span, .kid {
+  display: grid; place-items: center; text-align: center; padding: 20px 10px; border: 2px solid var(--ink);
+  background: var(--paper-light); font: italic 600 36px/1.1 var(--font-display); box-shadow: 5px 5px 0 var(--ink);
+}
+.tree svg { width: 100%; height: auto; }
+.tree path { fill: none; stroke: var(--ink); stroke-width: 4; }
+.kid { justify-self: center; padding: 24px 48px; background: var(--accent); color: #fff; font-size: 46px; }
+
+.count {
+  position: absolute; left: 0; right: 0; bottom: 320px; margin: 0; text-align: center;
+  font: 600 26px/1 var(--font-ui); letter-spacing: 0.14em; color: var(--ink-muted);
+}
+
+/* drzewo rodziny (slajd 7) */
+.h-tree { font-size: 96px; }
+.ftree { width: 100%; height: auto; overflow: visible; }
+.ftree .e path { fill: none; stroke-width: 4; }
+.ftree .e-doc path { stroke: var(--doc); }
+.ftree .e-told path { stroke: var(--told); stroke-dasharray: 14 10; }
+.ftree .e-kin path { stroke: var(--kin); stroke-dasharray: 2 10; stroke-linecap: round; stroke-width: 5; }
+.ftree .e text { font: 600 24px var(--font-ui); paint-order: stroke; stroke: var(--paper); stroke-width: 10px; stroke-linejoin: round; }
+.ftree .e-doc text { fill: var(--doc); } .ftree .e-told text { fill: var(--told); } .ftree .e-kin text { fill: var(--kin); }
+.ftree .arr-doc { fill: var(--doc); } .ftree .arr-told { fill: var(--told); }
+.ftree .n rect { fill: var(--paper-light); stroke: var(--ink); stroke-width: 3; }
+.ftree .n rect.sh { fill: var(--ink); stroke: none; }
+.ftree .n-idea rect { fill: var(--paper); stroke: var(--ink-muted); stroke-width: 2; }
+.ftree .n-idea rect.sh, .ftree .n-ghost rect.sh { display: none; }
+.ftree .n-ghost rect { stroke-dasharray: 10 7; }
+.ftree .nn { font: italic 600 36px var(--font-display); fill: var(--ink); }
+.ftree .ns { font: 24px var(--font-ui); fill: var(--ink-muted); }
+.ftree .n-main rect:not(.sh) { fill: var(--accent); }
+.ftree .n-main .nn, .ftree .n-main .ns { fill: #fff; }
+.legend { display: flex; justify-content: space-between; font: 600 26px var(--font-ui); }
+.legend span { display: flex; align-items: center; gap: 12px; }
+.legend svg { width: 60px; height: 10px; }
+.legend path { fill: none; stroke-width: 4; }
+.l-doc { stroke: var(--doc); } .l-told { stroke: var(--told); stroke-dasharray: 14 10; }
+.l-kin { stroke: var(--kin); stroke-dasharray: 2 10; stroke-linecap: round; stroke-width: 5 !important; }
+
+/* profil smaku (story-kit.ts, ten sam wykres co w karcie dania) */
+.h-taste { font-size: 104px; }
+.taste-hex { display: block; width: 100%; height: auto; }
+.taste-hex .grid { fill: none; stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 1; }
+.taste-hex .grid.outer { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.4; }
+.taste-hex .val { fill: color-mix(in srgb, var(--accent) 26%, transparent); stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.taste-hex .dot { fill: var(--ink); }
+.taste-hex text { fill: var(--ink); font: 600 15px var(--font-ui); }
+.taste-hex .num { fill: var(--accent); font-weight: 700; }
+.heat { display: flex; align-items: center; justify-content: center; gap: 20px; font: 600 34px var(--font-ui); color: var(--ink-muted); }
+.heat .dots { display: flex; gap: 10px; }
+.heat i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--ink); }
+.heat i.on { background: var(--accent); }
+.similar { border-top: 2px solid var(--ink); padding-top: 26px; }
+.similar p { margin: 0 0 18px; font: 600 28px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.similar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.similar li { padding: 12px 24px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper-light); font: italic 600 36px var(--font-display); box-shadow: 4px 4px 0 var(--ink); }

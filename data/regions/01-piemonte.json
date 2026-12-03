@@ -15,6 +15,15 @@
       "category": "antipasto",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Thin slices of poached veal served cold under a creamy sauce of tuna, capers and anchovies.",
         "pl": "Cienkie plastry gotowanej cielęciny podane na zimno z kremowym sosem z tuńczyka, kaparów i anchois."
@@ -37,6 +46,15 @@
       ],
       "canon": true,
       "icon": "polenta",
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A hot dip of garlic, anchovies and olive oil kept warm over a flame, with raw and cooked vegetables for dipping. An autumn ritual.",
         "pl": "Gorący sos z czosnku, anchois i oliwy, podawany w naczyniu z podgrzewaczem; macza się w nim surowe i gotowane warzywa. Typowy dla jesieni."
@@ -61,6 +79,15 @@
       "featured": true,
       "icon": "pasta-ripiena",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Tiny meat-filled pasta parcels sealed with a characteristic pinch (plin), typical of the Langhe and Monferrato.",
         "pl": "Małe pierożki z nadzieniem mięsnym, zamykane charakterystycznym „uszczypnięciem” (plin). Kojarzone z Langhe i Monferrato."
@@ -84,6 +111,15 @@
       "place": "Alba",
       "canon": true,
       "icon": "tartufo",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 3,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "The white truffle (Tuber magnatum) of the hills around Alba, sold at the famous autumn fair and shaved raw over tajarin or eggs.",
         "pl": "Biała trufla (Tuber magnatum) z okolic Alby, sprzedawana jesienią na słynnym targu; podawana na surowo, startą na tajarin lub jajka."
@@ -105,6 +141,15 @@
       "place": "Langhe",
       "canon": true,
       "icon": "spaghetti",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Very thin egg noodles made with a high number of yolks, served with butter and sage, meat sauce or shaved white truffle."
       },
@@ -123,6 +168,15 @@
         "CN"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Beef marinated and then slowly braised in Barolo wine with vegetables and spices, usually served with polenta or mashed potatoes."
       },
@@ -139,6 +193,15 @@
       "category": "secondo",
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "A feast of several cuts of beef, veal, tongue and cotechino boiled together and served with green sauce (bagnet verd) and other condiments."
       },
@@ -166,6 +229,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 2,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A crumbly, semi-hard blue-veined cheese from three mountain villages of the Valle Grana, one of Italy's oldest named cheeses."
       },
@@ -184,6 +256,15 @@
       ],
       "canon": true,
       "icon": "cantucci",
+      "taste": {
+        "sweet": 5,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 0,
+        "umami": 0,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "An upturned-boat-shaped chocolate made from cocoa and Piedmont hazelnuts, created in Turin in the 19th century."
       },
@@ -204,6 +285,15 @@
       ],
       "canon": true,
       "icon": "taralli",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Long, crisp breadsticks, traditionally stretched by hand (stirati) or rolled (rubatà), said to have been invented in Turin in the 17th century."
       },

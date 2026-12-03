@@ -20,6 +20,15 @@
       "featured": true,
       "icon": "arancino",
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Large green olives stuffed with meat, breaded and fried.",
         "pl": "Duże zielone oliwki nadziewane mięsem, panierowane i smażone."
@@ -41,6 +50,15 @@
       "featured": true,
       "canon": true,
       "icon": "lasagne",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A rich baked lasagne with a ragù that includes giblets, and béchamel, typical of Macerata.",
         "pl": "Bogata lasagne z ragù z podrobami i beszamelem, typowa dla Macerata i okolic."
@@ -51,6 +69,7 @@
     },
     {
       "id": "brodetto",
+      "scene": "catch",
       "name": {
         "it": "Brodetto all'anconetana",
         "en": "Ancona fish stew",
@@ -62,6 +81,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 1,
+        "sour": 3,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 5,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "A soupy stew made with many kinds of Adriatic fish.",
         "pl": "Rybna zupa-gulasz z wielu gatunków ryb Adriatyku."
@@ -83,6 +111,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 1
+      },
       "description": {
         "en": "A soft, spreadable pork salami flavoured with garlic and pepper, typical of the Macerata hills."
       },
@@ -105,6 +142,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 2,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A soft cheese made mostly from sheep's milk with some cow's milk, said to have been a favourite of Michelangelo."
       },
@@ -131,6 +177,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Extremely thin egg noodles cut by hand, usually served with a meat ragù."
       },
@@ -140,6 +195,7 @@
     },
     {
       "id": "stoccafisso-anconetana",
+      "scene": "catch",
       "name": {
         "it": "Stoccafisso all'anconetana",
         "en": "Ancona-style stockfish"
@@ -150,6 +206,15 @@
       ],
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Stockfish slowly baked with potatoes, tomatoes, olives, anchovies and Verdicchio wine."
       },
@@ -172,6 +237,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 2,
+        "bitter": 2,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Cheese sealed in cloth bags and aged in underground pits dug into tuff, where it becomes crumbly and pungent. Shared with Romagna."
       },
@@ -186,6 +260,15 @@
       },
       "category": "dolce",
       "canon": true,
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 0,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "A dark Christmas cake of dried figs, nuts, cocoa, coffee and spices, with origins in peasant cooking."
       },
@@ -204,6 +287,15 @@
         "AN"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 5,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Dried figs minced with almonds, walnuts, aniseed and sapa, shaped like a small salami and wrapped in fig leaves."
       },

@@ -21,6 +21,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Pasta parcels filled with potato, pecorino and mint, sealed with a decorative wheat-ear braid.",
         "pl": "Pierogi z nadzieniem z ziemniaków, sera pecorino i mięty, zamykane ozdobnym „kłosem”."
@@ -40,6 +49,15 @@
       "featured": true,
       "canon": true,
       "icon": "porchetta",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Suckling pig roasted slowly on a spit beside a fire of myrtle wood.",
         "pl": "Prosię pieczone powoli na rożnie przy ogniu z drewna z mirtem."
@@ -62,6 +80,15 @@
       ],
       "canon": true,
       "icon": "focaccia",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 0,
+        "heat": 0
+      },
       "description": {
         "en": "A very thin, crisp shepherds' flatbread from Barbagia that keeps for months.",
         "pl": "Bardzo cienki, chrupiący, długo trwały chleb pasterski z Barbagii."
@@ -78,6 +105,15 @@
       "category": "dolce",
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 1,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A fried pastry filled with cheese and lemon zest, drizzled with hot honey.",
         "pl": "Smażony pieróg z serem i skórką cytryny, polany gorącym miodem."
@@ -99,6 +135,15 @@
       ],
       "canon": true,
       "icon": "orecchiette",
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "Small ridged semolina pasta flavoured with saffron, served with a sausage and tomato sauce and pecorino."
       },
@@ -108,6 +153,7 @@
     },
     {
       "id": "fregola-con-arselle",
+      "scene": "catch",
       "name": {
         "it": "Fregola con arselle",
         "en": "Fregola with clams"
@@ -118,6 +164,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 2,
+        "heat": 1
+      },
       "description": {
         "en": "Small toasted beads of semolina pasta cooked like a risotto with clams, tomato and parsley."
       },
@@ -140,6 +195,15 @@
         "DOP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 4,
+        "umami": 4,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A raw sheep's milk cheese made by shepherds, lightly smoked and aged, with a flavour that grows sharp with time."
       },
@@ -149,6 +213,7 @@
     },
     {
       "id": "bottarga-di-cabras",
+      "scene": "catch",
       "name": {
         "it": "Bottarga di muggine",
         "en": "Cured mullet roe"
@@ -164,6 +229,15 @@
       "place": "Cabras",
       "canon": true,
       "icon": "pesce",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 5,
+        "umami": 5,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Salted and dried grey mullet roe from the Cabras lagoon, grated over pasta or sliced thin with olive oil."
       },
@@ -183,6 +257,15 @@
       ],
       "canon": true,
       "icon": "zuppa",
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Despite the name, not a soup but a bake of stale bread soaked in meat broth and layered with fresh cheese and pecorino."
       },
@@ -201,6 +284,15 @@
       ],
       "canon": true,
       "icon": "sfogliatella",
+      "taste": {
+        "sweet": 4,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 1,
+        "umami": 0,
+        "rich": 2,
+        "heat": 0
+      },
       "description": {
         "en": "Small star-shaped pastries filled with ricotta or fresh cheese and scented with saffron and orange, made for Easter."
       },

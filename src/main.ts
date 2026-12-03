@@ -535,7 +535,7 @@ function setPanel(p: PanelState) {
   layout();
   drawMarkers();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined });
   highlight();
   syncHash();
@@ -558,11 +558,11 @@ function selectProvince(p: Geo<ProvProps>) {
   setPanel({ kind: 'province', code: p.properties.reg_istat_code, acr: p.properties.prov_acr, name: p.properties.prov_name, contains: (c) => geoContains(p, c) });
 }
 
-function openDish(d: DishEntry) {
+function openDish(d: DishEntry, vs?: string) {
   state.selectedRegion = d.region;
   sheet.raise('half');
   if (state.k < PROVINCE_K) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === d.region)!);
-  setPanel({ kind: 'dish', id: d.id });
+  setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
 }
 
 function resetView() {
@@ -598,7 +598,8 @@ const setHash = (h: string) => { if (location.hash !== h) history.replaceState(n
 /** Adres odpowiada temu, co widać: otwarta karta dania albo nic. */
 function syncHash() {
   if (explainerOpen) return;
-  setHash(state.panel.kind === 'dish' ? `#dish/${encodeURIComponent(state.panel.id)}` : '');
+  const p = state.panel;
+  setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}` : '');
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string) {
@@ -609,15 +610,16 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
 }
 
 function route(hash = location.hash) {
-  const [kind, id, extra] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'dish') {
     const d = dishes.find((x) => x.id === id);
-    if (d) openDish(d);
+    // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
+    if (d) openDish(d, extra === 'vs' ? vs : undefined);
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
-    // paszport przyjmuje też kod regionu (#explainer/passport/12)
-    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? (id === 'passport' && extra ? extra : undefined));
+    // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat)
+    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders') && extra ? extra : undefined));
   }
 }
 window.addEventListener('hashchange', () => route());
@@ -687,7 +689,7 @@ initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (co
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;
-quicklinks.innerHTML = shortcutsHtml();
+quicklinks.innerHTML = shortcutsHtml(true);
 wireLinks(quicklinks, (h) => route(h));
 
 // ---------- filtry: na telefonie rozwijane spod przycisku „Filters” ----------

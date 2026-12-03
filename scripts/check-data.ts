@@ -12,6 +12,8 @@ import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
+import { BORDER_OF } from '../src/explainers/borders/members';
+import { LENSES } from '../src/explainers/borders/data';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -43,6 +45,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (canon.length !== CANON_PER_REGION)
     errors.push(`${file}: kanon ma ${canon.length} dań, a powinien mieć ${CANON_PER_REGION}`);
   for (const d of canon) if (!d.description.en) errors.push(`${file}/${d.id}: danie z kanonu nie ma opisu po angielsku (description.en)`);
+  for (const d of canon) if (!d.taste) errors.push(`${file}/${d.id}: danie z kanonu nie ma profilu smaku (taste); szkic w data/taste-drafts, potem npm run taste:apply`);
   canonCount += canon.length;
   for (const d of r.dishes) {
     count++;
@@ -92,6 +95,12 @@ for (const [id, pid] of Object.entries(AGING_OF)) {
   if (!AGING.some((p) => p.id === pid)) errors.push(`aging members.ts: brak produktu "${pid}" w aging/data.ts`);
 }
 for (const p of AGING) if (!ids.has(p.dish)) errors.push(`aging ${p.id}: danie "${p.dish}" nie istnieje w bazie`);
+for (const [id, lens] of Object.entries(BORDER_OF)) {
+  if (!ids.has(id)) errors.push(`borders members.ts: danie "${id}" nie istnieje w bazie`);
+  if (!LENSES.some((l) => l.id === lens)) errors.push(`borders members.ts: brak soczewki "${lens}" w borders/data.ts`);
+}
+for (const l of LENSES) for (const v of [...Object.values(l.prov), ...Object.values(l.byRegion)])
+  if (v !== '?' && v.split('+').some((k) => !l.cats[k])) errors.push(`borders ${l.id}: nieznana kategoria w "${v}"`);
 for (const [id, key] of Object.entries(SEASON_OF)) {
   if (!ids.has(id)) errors.push(`seasons members.ts: danie "${id}" nie istnieje w bazie`);
   if (!seasonKeys.has(key)) errors.push(`seasons members.ts: brak pozycji "${key}" w seasons/data.ts`);
@@ -106,9 +115,6 @@ if (process.argv.includes('--links')) {
     if (!res || !res.ok) errors.push(`Niedziałający link (${res?.status ?? 'błąd'}): ${u}`);
   }
 }
-
-// Profil smaku: na razie ostrzeżenie. Gdy cały kanon będzie miał `taste`, zamienić na błąd.
-if (tasteCount < canonCount) console.warn(`Uwaga: profil smaku (taste) ma ${tasteCount} z ${canonCount} dań kanonu`);
 
 if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));

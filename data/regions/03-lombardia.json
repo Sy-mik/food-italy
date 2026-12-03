@@ -19,6 +19,15 @@
       "featured": true,
       "canon": true,
       "icon": "risotto",
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Creamy saffron risotto finished with butter and Parmigiano, often served with ossobuco.",
         "pl": "Kremowe risotto z szafranem, masłem i parmezanem, często podawane z ossobuco."
@@ -40,6 +49,15 @@
       ],
       "canon": true,
       "icon": "bistecca",
+      "taste": {
+        "sweet": 0,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "A bone-in veal cutlet, breaded and fried in clarified butter.",
         "pl": "Panierowany kotlet cielęcy z kością, smażony na klarowanym maśle."
@@ -64,6 +82,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 2,
+        "salty": 3,
+        "umami": 3,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "Short buckwheat pasta cooked with cabbage and potatoes, then layered with butter, sage and cheese.",
         "pl": "Krótki makaron z mąki gryczanej, gotowany z kapustą i ziemniakami, zapiekany z masłem, szałwią i serem."
@@ -83,6 +110,15 @@
       ],
       "canon": true,
       "icon": "panettone",
+      "taste": {
+        "sweet": 4,
+        "sour": 1,
+        "bitter": 0,
+        "salty": 0,
+        "umami": 0,
+        "rich": 3,
+        "heat": 0
+      },
       "description": {
         "en": "A tall leavened cake with raisins and candied peel, the symbol of a Milanese Christmas.",
         "pl": "Wysoka, drożdżowa babka z rodzynkami i kandyzowaną skórką — symbol mediolańskiego Bożego Narodzenia."
@@ -102,6 +138,15 @@
         "MI"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 4,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Cross-cut veal shanks braised in white wine and broth, topped with gremolata and served with saffron risotto. The marrow is the prize."
       },
@@ -122,6 +167,15 @@
       ],
       "canon": true,
       "icon": "pasta-ripiena",
+      "taste": {
+        "sweet": 2,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 3,
+        "umami": 3,
+        "rich": 4,
+        "heat": 0
+      },
       "description": {
         "en": "Folded filled pasta from Bergamo and Brescia, with a filling of meat, breadcrumbs and cheese, dressed with browned butter, sage and pancetta."
       },
@@ -142,6 +196,15 @@
       ],
       "canon": true,
       "icon": "pasta-ripiena",
+      "taste": {
+        "sweet": 4,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 2,
+        "umami": 2,
+        "rich": 3,
+        "heat": 1
+      },
       "description": {
         "en": "Mantua's sweet-savoury tortelli filled with pumpkin, amaretti and mostarda, served with butter and Grana."
       },
@@ -199,6 +262,15 @@
         "IGP"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 0,
+        "sour": 0,
+        "bitter": 0,
+        "salty": 4,
+        "umami": 4,
+        "rich": 1,
+        "heat": 0
+      },
       "description": {
         "en": "Lean beef, salted, spiced and air-dried in the Alpine valley of Valtellina, eaten thinly sliced."
       },
@@ -217,6 +289,15 @@
         "MI"
       ],
       "canon": true,
+      "taste": {
+        "sweet": 1,
+        "sour": 0,
+        "bitter": 1,
+        "salty": 3,
+        "umami": 4,
+        "rich": 5,
+        "heat": 0
+      },
       "description": {
         "en": "A hearty winter stew of pork ribs, rind, trotters and sausages cooked with Savoy cabbage, served with polenta."
       },
