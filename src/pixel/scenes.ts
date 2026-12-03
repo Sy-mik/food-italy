@@ -1,7 +1,7 @@
 import type { SceneId } from './ids';
 import {
   C, FPS, W, H, type Ctx, R, P, disc, ellipse, clipped, lerp, seg, ease, rnd, mixHex, label, sparkle, showLabel, person, hop,
-  bgPoValley, bgKitchen, bgLiguria, bgRome, bgEtna, bgSouth, bgHills, bgAlps, type Backdrop,
+  bgPoValley, bgKitchen, bgRoom, bgLiguria, bgRome, bgEtna, bgSouth, bgHills, bgAlps, type Backdrop,
 } from './engine';
 
 /** Dane z karty dania: ikona (dla REVEAL), tło regionu (sceny plenerowe) i id dania (warianty kolorów). */
@@ -266,7 +266,7 @@ const stack: Scene = {
   word: 'STACK!', dur: 3.8, alt: 'Layers of biscuit and cream stack up in a dish, dusted with cocoa',
   act: { verb: 'DUST', hint: 'Dust more cocoa on top', dur: 1.4 },
   draw(ctx, t, idle, env, act) {
-    bgKitchen(ctx, 'tiles');
+    bgRoom(ctx, 'pastry');
     const { layers, dust } = pick(LAYERS, env, TIRAMISU);
     const dx = 64, base = 46, dw = 36;
     R(ctx, dx - dw / 2 - 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx + dw / 2, base - 22, 2, 24, '#bfe0ea'); R(ctx, dx - dw / 2 - 2, base + 1, dw + 4, 2, '#bfe0ea');
@@ -300,7 +300,7 @@ const stack: Scene = {
     person(ctx, dx + 26, base - 18 + hop(t, cheer), { hat: 'chef', face: -1, apron: '#f3c4d8', pants: C.ink, belt: C.pink, hair: C.gold2, arms: cheer ? 'up' : 'down' });
     if (cheer) {
       sparkle(ctx, dx - 14, top - 8, t); sparkle(ctx, dx + 8, top - 10, t + 0.4, C.yellow);
-      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
     }
   },
 };
@@ -926,7 +926,7 @@ const stir: Scene = {
   word: 'STIR!', dur: 3.8, alt: 'A cook stirs a steaming pot on the stove with a long wooden spoon',
   act: { verb: 'STIR', hint: 'Add a ladle and stir again', dur: 1.6 },
   draw(ctx, t, idle, env, act) {
-    bgKitchen(ctx, 'tiles');
+    bgRoom(ctx, 'hearth');
     const pot = pick(POTS, env, POTS['risotto-alla-milanese']);
     const potC = pot.pot ?? '#b8733a', potHi = mixHex(potC, C.w, 0.3), potLo = mixHex(potC, C.k, 0.3);
     const cx = 58, top = 24, bottom = 40;
@@ -980,7 +980,7 @@ const stir: Scene = {
     }
     if (cheer) {
       sparkle(ctx, cx - 14, top - 8, t); sparkle(ctx, cx + 12, top - 10, t + 0.4, C.yellow);
-      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
     }
   },
 };
@@ -1467,7 +1467,7 @@ const rise: Scene = {
   word: 'RISE!', dur: 3.8, alt: 'A yeasted cake dough rises in its mould and bakes golden',
   act: { verb: 'POKE', hint: 'Poke the dough and watch it bounce', dur: 1.1 },
   draw(ctx, t, idle, env, act) {
-    bgKitchen(ctx, 'tiles');
+    bgRoom(ctx, 'pastry');
     const kind = pick(CAKES, env, 'panettone');
     const x = 66, y = 44;
     let r: number, bake: number, top: number;
@@ -1491,7 +1491,7 @@ const rise: Scene = {
     if (poking) R(ctx, 47, 34, x - 52, 1, C.skin);
     if (cheer) {
       sparkle(ctx, x - 11, y - 20, t); sparkle(ctx, x + 11, y - 16, t + 0.4, C.yellow);
-      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
     }
   },
 };
@@ -1594,7 +1594,7 @@ export const reveal: Scene = {
   word: 'BUON APPETITO!', dur: 3.4, alt: 'A waiter lifts a silver dome to reveal the dish',
   act: { verb: 'PEEK', hint: 'Cover the dish and reveal it again', dur: 1.4 },
   draw(ctx, t, idle, env, act) {
-    bgKitchen(ctx, 'tiles');
+    bgRoom(ctx, 'trattoria');
     R(ctx, 54, 36, 30, 2, C.red); R(ctx, 54, 38, 30, 1, C.red2); R(ctx, 57, 39, 2, 7, C.brown2); R(ctx, 79, 39, 2, 7, C.brown2);
     const walk = ease(seg(t, 0, 1.6)), gy = 46;
     const wx = lerp(-12, 40, walk), walking = walk > 0 && walk < 1;
@@ -1613,7 +1613,7 @@ export const reveal: Scene = {
     });
     if (act ? act.a > 1.0 : t > 2.3) {
       sparkle(ctx, plX - 10, plY - 12, t); sparkle(ctx, plX + 11, plY - 8, t + 0.5, C.yellow);
-      if (showLabel(t, idle)) label(ctx, this.word, 4, C.ink, C.w);
+      if (showLabel(t, idle)) label(ctx, this.word, 4, C.w);
     }
   },
 };

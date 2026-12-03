@@ -128,6 +128,39 @@ export function bgKitchen(ctx: Ctx, wall: 'tiles' | 'bricks' = 'tiles') {
   R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, C.brown2);
   for (let x = 4; x < W; x += 16) R(ctx, x, 50, 10, 1, C.brown);
 }
+/** Wnętrza z ciemniejszą, spokojną ścianą, żeby jasny pierwszy plan (fartuchy, krem, para) się nie zlewał. */
+export type Room = 'hearth' | 'pastry' | 'trattoria';
+export function bgRoom(ctx: Ctx, room: Room) {
+  const floor = () => { R(ctx, 0, 44, W, 3, C.brown); R(ctx, 0, 47, W, 17, C.brown2); for (let x = 4; x < W; x += 16) R(ctx, x, 50, 10, 1, C.brown); };
+  if (room === 'hearth') {
+    // szałwiowa ściana kuchni, belka, miedziane rondle tylko po bokach (środek zostaje dla garnka i pary)
+    R(ctx, 0, 0, W, 44, '#5f6f4a');
+    for (let i = 0; i < 40; i++) P(ctx, Math.floor(rnd(i) * W), Math.floor(rnd(i + 50) * 44), '#56653f');
+    R(ctx, 0, 0, W, 3, '#3a2a1a'); R(ctx, 0, 8, 34, 1, '#3a2a1a'); R(ctx, 94, 8, 34, 1, '#3a2a1a');
+    for (const [x, r] of [[8, 3], [19, 4], [29, 2], [100, 3], [111, 4], [122, 2]]) {
+      R(ctx, x, 9, 1, 3, '#3a2a1a'); disc(ctx, x, 12 + r, r, '#b8733a'); P(ctx, x - 1, 11 + r, '#d9955a');
+    }
+    for (const x of [44, 84]) { R(ctx, x, 3, 1, 6, '#3a2a1a'); for (let i = 0; i < 3; i++) R(ctx, x - 1 + (i % 2) * 2, 9 + i * 2, 2, 2, '#efe6cc'); }
+  } else if (room === 'pastry') {
+    // morska ściana cukierni z boazerią i półką ze słoikami
+    R(ctx, 0, 0, W, 44, '#2f5a6a'); R(ctx, 0, 30, W, 14, '#28505e');
+    for (let x = 0; x < W; x += 16) R(ctx, x, 30, 1, 14, '#204452');
+    R(ctx, 0, 30, W, 1, '#3f6f80');
+    R(ctx, 0, 14, W, 1, '#1f3f4a');
+    const jars: [number, string][] = [[4, '#f3c4d8'], [11, C.gold3], [18, C.cream], [104, C.cream], [111, '#f3c4d8'], [118, C.gold3]];
+    for (const [x, c] of jars) { R(ctx, x, 9, 5, 5, c); R(ctx, x, 8, 5, 1, '#1f3f4a'); P(ctx, x + 1, 10, C.w); }
+  } else {
+    // trattoria: butelkowa zieleń, ciemniejsza boazeria ze złotą listwą, obrazki w złotych ramach, półka z winem
+    R(ctx, 0, 0, W, 44, '#2f4a3a'); R(ctx, 0, 28, W, 16, '#243a2d'); R(ctx, 0, 28, W, 1, C.gold2);
+    for (let x = 0; x < W; x += 20) R(ctx, x, 29, 1, 15, '#1c2f24');
+    for (const [x, y] of [[12, 8], [98, 6]]) {
+      R(ctx, x, y, 16, 12, C.gold2); R(ctx, x + 1, y + 1, 14, 10, '#9fd3e6'); R(ctx, x + 1, y + 7, 14, 4, '#7d9a4a'); disc(ctx, x + 11, y + 4, 1, C.yellow);
+    }
+    R(ctx, 40, 14, 20, 1, '#5a3a1f');
+    for (let i = 0; i < 4; i++) { R(ctx, 42 + i * 5, 8, 3, 6, i % 2 ? '#5b2a1a' : '#2a3a1a'); P(ctx, 43 + i * 5, 7, '#2a1c12'); }
+  }
+  floor();
+}
 export function bgLiguria(ctx: Ctx, t: number) {
   R(ctx, 0, 0, W, H, '#ffe2a8'); R(ctx, 0, 0, W, 12, '#ffd08a');
   disc(ctx, 100, 12, 6, C.yellow);
