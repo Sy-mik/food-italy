@@ -136,6 +136,7 @@
     },
     {
       "id": "saltimbocca",
+      "scene": "pan",
       "name": {
         "it": "Saltimbocca alla romana"
       },
@@ -191,6 +192,7 @@
     },
     {
       "id": "porchetta-di-ariccia",
+      "scene": "sandwich",
       "name": {
         "it": "Porchetta di Ariccia"
       },

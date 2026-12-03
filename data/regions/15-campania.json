@@ -106,6 +106,7 @@
     },
     {
       "id": "pastiera",
+      "scene": "bake",
       "name": {
         "it": "Pastiera napoletana"
       },

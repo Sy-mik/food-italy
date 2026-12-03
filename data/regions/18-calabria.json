@@ -226,6 +226,7 @@
     },
     {
       "id": "morzello",
+      "scene": "sandwich",
       "name": {
         "it": "Morzeddhu alla catanzarese",
         "en": "Catanzaro tripe sandwich"
@@ -285,6 +286,7 @@
     },
     {
       "id": "tartufo-di-pizzo",
+      "scene": "scoop",
       "name": {
         "it": "Tartufo di Pizzo",
         "en": "Pizzo ice-cream truffle"

@@ -215,6 +215,7 @@
     },
     {
       "id": "kaiserschmarrn",
+      "scene": "pan",
       "name": {
         "it": "Kaiserschmarrn",
         "en": "Shredded pancake"

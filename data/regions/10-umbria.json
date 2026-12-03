@@ -197,6 +197,7 @@
     },
     {
       "id": "porchetta-umbra",
+      "scene": "sandwich",
       "name": {
         "it": "Porchetta",
         "en": "Roast stuffed pork"

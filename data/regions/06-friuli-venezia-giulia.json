@@ -7,6 +7,7 @@
   "dishes": [
     {
       "id": "frico",
+      "scene": "pan",
       "name": {
         "it": "Frico"
       },
@@ -279,6 +280,7 @@
     },
     {
       "id": "pitina",
+      "scene": "slice",
       "name": {
         "it": "Pitina"
       },

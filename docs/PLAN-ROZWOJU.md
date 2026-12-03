@@ -346,6 +346,12 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
   - **STRUM** (1): płat ciasta przeciśnięty wałkiem przez struny chitarry, spaghetti wypadają pod spód. Akcja: brzdęk strun i nuty.
   - **CUT** (4, nowa scena spoza listy): nonna rozwałkowuje płat, zwija go i kroi nożem na wstążki, które rozwija w gniazda (tajarin, maccheroncini di Campofilone, tagliatelle, lagane). Chitarra zostaje tylko dla spaghetti alla chitarra, bo pozostałe makarony kroi się nożem.
 - Własną scenę ma teraz 151 z 200 dań. Pozostałe 49 to głównie desery pieczone, ciastka, kanapki uliczne, wędliny bez krajalnicy i dania mięsne z patelni; dostają scenę zapasową REVEAL. Kandydaci na kolejne sceny: PAN (saltimbocca, cotoletta, fegato, frico), SANDWICH (lampredotto, pani ca meusa, morzello, porchetta), SCOOP (granita, tartufo di Pizzo).
+- **PAN, SANDWICH i SCOOP (3 grudnia 2026)**, plus dopisania do istniejących scen, razem 23 dania:
+  - **PAN** (8): coś ląduje na patelni, skwierczy, a kucharz podrzuca to coraz wyżej (cotoletta, saltimbocca, fegato alla veneziana, frico, kaiserschmarrn, seadas, pasta alla norma, scrippelle).
+  - **SANDWICH** (5): uliczny stragan; sprzedawca przekrawa bułkę, nakłada nadzienie z garnka albo z porchetty i podaje kanapkę. Akcja: kolejny klient w innym kolorze (lampredotto, pani ca meusa, morzello, obie porchetty).
+  - **SCOOP** (2): granita w kolejnych smakach (cytryna, kawa z bitą śmietaną, morwa, migdał, truskawka) z brioszką albo tartufo di Pizzo obtoczone w kakao.
+  - **SLICE** dostał 3 wędliny (signora di Conca Casale, ciauscolo, pitina), a **BAKE** kształty tarty, kopuły i placka (pastiera, torta pasqualina, fiadone, panforte, parrozzo).
+- Własną scenę ma teraz 174 z 200 dań. Zostały głównie ciastka i desery bez wspólnej czynności (cantucci, sfogliatella, strudel, gianduiotto, confetti…), sery i kilka dań mięsnych (vitello tonnato, bollito, cima).
 
 ## 11. Pieniążki za odkrywanie (plan, 3 grudnia 2026)
 

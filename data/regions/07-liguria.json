@@ -188,6 +188,7 @@
     },
     {
       "id": "torta-pasqualina",
+      "scene": "bake",
       "name": {
         "it": "Torta pasqualina",
         "en": "Easter greens pie"

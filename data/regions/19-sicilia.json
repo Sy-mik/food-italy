@@ -66,6 +66,7 @@
     },
     {
       "id": "pasta-alla-norma",
+      "scene": "pan",
       "name": {
         "it": "Pasta alla Norma"
       },
@@ -153,6 +154,7 @@
     },
     {
       "id": "pani-ca-meusa",
+      "scene": "sandwich",
       "name": {
         "it": "Pani câ meusa",
         "en": "Spleen sandwich"
@@ -263,6 +265,7 @@
     },
     {
       "id": "granita-siciliana",
+      "scene": "scoop",
       "name": {
         "it": "Granita siciliana",
         "en": "Sicilian granita with brioche"

@@ -97,6 +97,7 @@
     },
     {
       "id": "scrippelle-mbusse",
+      "scene": "pan",
       "name": {
         "it": "Scrippelle 'mbusse",
         "en": "Crêpes in broth"
@@ -252,6 +253,7 @@
     },
     {
       "id": "parrozzo",
+      "scene": "bake",
       "name": {
         "it": "Parrozzo"
       },
