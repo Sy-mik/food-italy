@@ -127,6 +127,7 @@
     },
     {
       "id": "seupa-valpellinentze",
+      "scene": "bake",
       "name": {
         "it": "Seupa à la valpellinentze",
         "en": "Valpelline bread and cabbage soup"
@@ -255,6 +256,7 @@
     },
     {
       "id": "tegole-valdostane",
+      "scene": "bake",
       "name": {
         "it": "Tegole valdostane",
         "en": "Aosta Valley tile biscuits"

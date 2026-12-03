@@ -66,6 +66,7 @@
     },
     {
       "id": "pici",
+      "scene": "shape",
       "name": {
         "it": "Pici"
       },
@@ -213,6 +214,7 @@
     },
     {
       "id": "cantucci",
+      "scene": "dunk",
       "name": {
         "it": "Cantucci toscani",
         "en": "Tuscan almond biscuits"

@@ -225,6 +225,7 @@
     },
     {
       "id": "brovada-e-muset",
+      "scene": "stir",
       "name": {
         "it": "Brovada e muset",
         "en": "Fermented turnip with cotechino"
@@ -253,6 +254,7 @@
     },
     {
       "id": "presnitz",
+      "scene": "wrap",
       "name": {
         "it": "Presnitz"
       },

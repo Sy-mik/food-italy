@@ -78,6 +78,7 @@
     },
     {
       "id": "sfogliatella",
+      "scene": "wrap",
       "name": {
         "it": "Sfogliatella"
       },

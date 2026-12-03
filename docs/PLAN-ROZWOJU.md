@@ -352,6 +352,12 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
   - **SCOOP** (2): granita w kolejnych smakach (cytryna, kawa z bitą śmietaną, morwa, migdał, truskawka) z brioszką albo tartufo di Pizzo obtoczone w kakao.
   - **SLICE** dostał 3 wędliny (signora di Conca Casale, ciauscolo, pitina), a **BAKE** kształty tarty, kopuły i placka (pastiera, torta pasqualina, fiadone, panforte, parrozzo).
 - Własną scenę ma teraz 174 z 200 dań. Zostały głównie ciastka i desery bez wspólnej czynności (cantucci, sfogliatella, strudel, gianduiotto, confetti…), sery i kilka dań mięsnych (vitello tonnato, bollito, cima).
+- **Domknięcie (3 grudnia 2026): wszystkie 200 dań ma własną scenę.** Ostatnia partia, 26 dań:
+  - **WRAP** (5): ciasto rozciągnięte tak cienko, że prześwituje przez obrus, nadzienie i zwijanie. Gotowe jako rulon (strudel), spirala (rocciata, presnitz), róża (pitta 'mpigliata) albo muszla (sfogliatella).
+  - **AGE** (2): gorgonzola przekłuwana igłami, z każdą akcją przybywa niebieskich żyłek; formaggio di fossa opuszczany do dołu w tufie w sierpniu i wyciągany w listopadzie.
+  - **DUNK** (2): cantucci maczane w vin santo; taralli toną we wrzątku i wypływają, gdy są gotowe („FLOAT!”).
+  - Dopisane do istniejących scen: PIPE (gianduiotto, wyciskany i owijany w złotko), BAKE (tegole, zelten, frustingo, pardulas, seupa valpellinentze, zuppa gallurese), SLICE (lonzino di fico, vitello tonnato), STIR (bigoli in salsa, brovada e muset, cuscus trapanese, bollito misto, cima alla genovese, spätzle, confetti di Sulmona w miedzianym kotle), SHAPE (pici jako ręcznie wałkowane sznurki).
+  - Scena zapasowa REVEAL zostaje dla nowych dań, zanim dostaną własną.
 
 ## 11. Pieniążki za odkrywanie (plan, 3 grudnia 2026)
 

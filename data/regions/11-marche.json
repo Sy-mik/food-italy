@@ -226,6 +226,7 @@
     },
     {
       "id": "formaggio-di-fossa",
+      "scene": "age",
       "name": {
         "it": "Formaggio di fossa di Sogliano",
         "en": "Pit-aged cheese"
@@ -257,6 +258,7 @@
     },
     {
       "id": "frustingo",
+      "scene": "bake",
       "name": {
         "it": "Frustingo"
       },
@@ -280,6 +282,7 @@
     },
     {
       "id": "lonzino-di-fico",
+      "scene": "slice",
       "name": {
         "it": "Lonzino di fico",
         "en": "Fig salami"

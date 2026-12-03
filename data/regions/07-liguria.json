@@ -160,6 +160,7 @@
     },
     {
       "id": "cima-alla-genovese",
+      "scene": "stir",
       "name": {
         "it": "Cima alla genovese",
         "en": "Genoese stuffed veal breast"

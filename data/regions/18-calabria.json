@@ -255,6 +255,7 @@
     },
     {
       "id": "pitta-mpigliata",
+      "scene": "wrap",
       "name": {
         "it": "Pitta 'mpigliata"
       },

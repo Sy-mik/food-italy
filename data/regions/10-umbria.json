@@ -255,6 +255,7 @@
     },
     {
       "id": "rocciata",
+      "scene": "wrap",
       "name": {
         "it": "Rocciata"
       },

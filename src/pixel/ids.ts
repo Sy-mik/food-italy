@@ -1,5 +1,5 @@
 /** Sceny 8-bit w karcie dania. Danie wskazuje scenę polem "scene"; bez niego gra scena zapasowa REVEAL. */
-export const SCENE_IDS = ['roll', 'toss', 'pound', 'twirl', 'fry', 'stack', 'slice', 'fold', 'bake', 'catch', 'pick', 'stretch', 'stir', 'grill', 'shape', 'dig', 'spice', 'drip', 'pipe', 'rise', 'strum', 'cut', 'pan', 'sandwich', 'scoop'] as const;
+export const SCENE_IDS = ['roll', 'toss', 'pound', 'twirl', 'fry', 'stack', 'slice', 'fold', 'bake', 'catch', 'pick', 'stretch', 'stir', 'grill', 'shape', 'dig', 'spice', 'drip', 'pipe', 'rise', 'strum', 'cut', 'pan', 'sandwich', 'scoop', 'wrap', 'age', 'dunk'] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
 /** Danie-wizytówka sceny: do niego prowadzi skrót „8-bit” w nagłówku. */
@@ -11,4 +11,5 @@ export const SCENE_SHOWCASE: Record<SceneId, string> = {
   shape: 'orecchiette-cime-di-rapa', dig: 'tartufo-bianco-alba', spice: 'nduja', drip: 'aceto-balsamico-tradizionale',
   pipe: 'cannolo', rise: 'panettone', strum: 'spaghetti-alla-chitarra', cut: 'tagliatelle-al-ragu',
   pan: 'cotoletta-alla-milanese', sandwich: 'lampredotto', scoop: 'granita-siciliana',
+  wrap: 'strudel-di-mele', age: 'gorgonzola', dunk: 'cantucci',
 };

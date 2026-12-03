@@ -69,6 +69,7 @@
     },
     {
       "id": "strudel-di-mele",
+      "scene": "wrap",
       "name": {
         "it": "Strudel di mele",
         "en": "Apple strudel",
@@ -125,6 +126,7 @@
     },
     {
       "id": "spatzle",
+      "scene": "stir",
       "name": {
         "it": "Spätzle",
         "en": "Spätzle"
@@ -243,6 +245,7 @@
     },
     {
       "id": "zelten",
+      "scene": "bake",
       "name": {
         "it": "Zelten"
       },
