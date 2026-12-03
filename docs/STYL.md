@@ -75,9 +75,10 @@ Pilotaż: `prototypes/illustration-pilot.html`. Ilustracja to drugi poziom grafi
 - **Kompozycja:** widok 3/4 z góry, światło z lewej góry (prosty płaski cień), danie na środku z szerokim marginesem, jeden obiekt.
 - **Podstawa:** kremowy talerz z cienkim terakotowym rantem. Sery i wędliny leżą na okrągłej drewnianej desce.
 - **Tło:** jednolite, w kolorze papieru `#f6ead2`. Bez tekstu, stołu i rekwizytów (wyjątek: widelczyk lub nóż, gdy pomaga zrozumieć danie).
-- **Plik:** generacja 1024×1024 (Figma AI, model gpt-image-2.5-flare), w projekcie WebP 768 px, jakość 82, zwykle 50–85 kB.
+- **Plik:** generacja 1024×1024 (Figma AI, model gpt-image-2.5-flare), źródło zapisane jako WebP 768 px, jakość 82, zwykle 50–85 kB.
 - **Na stronie:** ilustracja jest w środku okrągłej pieczątki dania (`src/stamp.ts`), a pierścień ma kolor kategorii. W karcie dania pieczątka ma 112 px i stoi przy nazwie, na listach i w wyszukiwarce 34–40 px. Dania bez ilustracji pokazują w pieczątce ikonę. Na mapie zostają ikony.
-- **Nowa ilustracja:** zapisz plik jako `src/illustrations/<id-dania>.webp` (id z `data/regions/*.json`). Strona wykryje go sama.
+- **Nowa ilustracja:** zapisz obraz jako `art/illustrations/<id-dania>.webp` (id z `data/regions/*.json`) i uruchom `python scripts/trace-illustrations.py`. Skrypt zrobi z niego `src/illustrations/<id-dania>.svg` w stylu plakatu, a strona wykryje go sama.
+- **Na stronie jest SVG, nie WebP** (wybór użytkownika z 3 grudnia 2026, porównanie: `prototypes/illustration-svg.html`). Obraz zmniejszamy do 512 px, sprowadzamy do 16 kolorów i obrysowujemy (vtracer). Wychodzi płaski sitodruk, który pasuje do stylu A. Pliki mają 15–150 kB, a po gzipie są około 4 razy mniejsze. WebP w `art/` to źródło, nie trafia na stronę.
 - **Kontrola w małym rozmiarze:** zanim dodasz partię, obejrzyj ją wyciętą w kółko 52 px. Danie musi być rozpoznawalne.
 
 **Stały prompt.** W miejsce `{opis}` wpisz, co widać na talerzu, konkretnie i ze składnikami. Nie zmieniaj reszty:
