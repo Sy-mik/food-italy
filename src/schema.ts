@@ -49,7 +49,7 @@ export const DishSchema = z.object({
 export type Dish = z.infer<typeof DishSchema>;
 
 /* ---------- „Gdzie zjeść”: miejsca (docs/PLAN-ROZWOJU.md, sekcja 2, model danych miejsc) ---------- */
-export const PLACE_TYPES = ['trattoria', 'osteria', 'ristorante', 'pizzeria', 'pasticceria', 'friggitoria', 'rosticceria', 'forno', 'focacceria', 'gelateria', 'caseificio', 'mercato', 'bar', 'street stall'] as const;
+export const PLACE_TYPES = ['trattoria', 'osteria', 'ristorante', 'pizzeria', 'pasticceria', 'friggitoria', 'rosticceria', 'forno', 'focacceria', 'gelateria', 'caseificio', 'salumeria', 'mercato', 'bar', 'street stall'] as const;
 
 export const PlaceSchema = z.object({
   /** Unikalny identyfikator (kebab-case), np. "da-michele-napoli". */

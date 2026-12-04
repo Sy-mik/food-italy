@@ -1,0 +1,393 @@
+{
+  "region": "08",
+  "places": [
+    {
+      "id": "trattoria-anna-maria-bologna",
+      "name": "Trattoria Anna Maria",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via delle Belle Arti 17/A",
+      "dishes": [
+        {
+          "dish": "tortellini",
+          "note": "Fresh pasta made in house: tortellini in capon broth."
+        },
+        {
+          "dish": "tagliatelle-al-ragu",
+          "note": "Tagliatelle with a classic ragù."
+        },
+        {
+          "dish": "lasagne-alla-bolognese"
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/ristoranti/dove-mangiare-i-tortellini-in-brodo-a-bologna",
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "osteria-bottega-bologna",
+      "name": "All'Osteria Bottega",
+      "type": "osteria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Santa Caterina 51",
+      "dishes": [
+        {
+          "dish": "tortellini",
+          "note": "Known for tortellini in capon broth. Listed in the Michelin Guide."
+        },
+        {
+          "dish": "tagliatelle-al-ragu"
+        },
+        {
+          "dish": "culatello-di-zibello",
+          "note": "Local salumi with their producers named, culatello among them."
+        }
+      ],
+      "recommendedBy": [
+        "Michelin Guide",
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/ristoranti/dove-mangiare-i-tortellini-in-brodo-a-bologna",
+        "https://www.bolognawelcome.com/it/blog/michelin-ristoranti-selezionati-bologna"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "trattoria-gigina-bologna",
+      "name": "Trattoria Gigina",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Stendhal 1/b",
+      "dishes": [
+        {
+          "dish": "tagliatelle-al-ragu",
+          "note": "A busy neighbourhood trattoria open since 1956."
+        },
+        {
+          "dish": "lasagne-alla-bolognese",
+          "note": "Green lasagne, Bologna style."
+        },
+        {
+          "dish": "tortellini",
+          "note": "In broth."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "trattoria-bertozzi-bologna",
+      "name": "Trattoria Bertozzi",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Andrea Costa 84",
+      "dishes": [
+        {
+          "dish": "tortellini",
+          "note": "Tortellini and tortelloni in beef broth or with ragù."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/10-migliori-tortellini-bologna",
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "ristorante-biagi-bologna",
+      "name": "Ristorante Biagi",
+      "type": "ristorante",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Saragozza 65",
+      "dishes": [
+        {
+          "dish": "tortellini",
+          "note": "An old-style osteria. Tortellini filled with mortadella, prosciutto and pork, in capon and beef broth."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/ristoranti/dove-mangiare-i-tortellini-in-brodo-a-bologna"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "trattoria-da-vito-bologna",
+      "name": "Trattoria da Vito",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Mario Musolesi 9",
+      "dishes": [
+        {
+          "dish": "lasagne-alla-bolognese",
+          "note": "A cheap, cheerful trattoria."
+        },
+        {
+          "dish": "tortellini",
+          "note": "In broth or with ragù."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-bertino-bologna",
+      "name": "Ristorante Da Bertino",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via delle Lame 55",
+      "dishes": [
+        {
+          "dish": "mortadella-bologna",
+          "note": "A plate of mortadella to start is the house habit."
+        },
+        {
+          "dish": "tortellini",
+          "note": "Homemade, in broth."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "trattoria-boni-bologna",
+      "name": "Trattoria Boni",
+      "type": "trattoria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Don Luigi Sturzo 22/CD",
+      "dishes": [
+        {
+          "dish": "mortadella-bologna",
+          "note": "Mortadella with shavings of grana as a starter."
+        },
+        {
+          "dish": "tortellini",
+          "note": "In broth."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/2023/03/03/migliori-trattorie-bologna-mangi-bene-spendi-poco/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "salumeria-simoni-bologna",
+      "name": "Salumeria Simoni",
+      "type": "salumeria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Drapperie 5/2a",
+      "dishes": [
+        {
+          "dish": "mortadella-bologna",
+          "note": "A deli in the old market streets since 1960. Ask for mortadella sliced to order; they vacuum-pack it to take home."
+        }
+      ],
+      "sources": [
+        "https://www.bolognawelcome.com/en/places/shopping-places/salumeria-simoni-2"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "tamburini-bologna",
+      "name": "Antica Salsamenteria Tamburini",
+      "type": "salumeria",
+      "comune": "Bologna",
+      "province": "BO",
+      "address": "Via Caprarie 1",
+      "dishes": [
+        {
+          "dish": "mortadella-bologna",
+          "note": "A historic salsamenteria on the corner of Via Drapperie, with a huge counter of cured meats and cheeses."
+        }
+      ],
+      "sources": [
+        "https://www.bolognawelcome.com/en/blog/mortadella-traditional-shops-in-bologna"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "ca-d-frara-ferrara",
+      "name": "Cà d'Frara",
+      "type": "trattoria",
+      "comune": "Ferrara",
+      "province": "FE",
+      "address": "Via del Gambero 4",
+      "dishes": [
+        {
+          "dish": "cappellacci-di-zucca",
+          "note": "A modern trattoria. Pumpkin cappellacci with ragù."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=513826"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-noemi-ferrara",
+      "name": "Trattoria Da Noemi",
+      "type": "trattoria",
+      "comune": "Ferrara",
+      "province": "FE",
+      "address": "Via Ragno 31",
+      "dishes": [
+        {
+          "dish": "cappellacci-di-zucca",
+          "note": "The place locals send first-time visitors to."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=513826",
+        "https://www.gamberorosso.it/notizie/rubriche/storie/trattoria-da-noemi-ferrara/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "la-romantica-ferrara",
+      "name": "La Romantica",
+      "type": "ristorante",
+      "comune": "Ferrara",
+      "province": "FE",
+      "address": "Via Ripagrande 36",
+      "dishes": [
+        {
+          "dish": "cappellacci-di-zucca",
+          "note": "With ragù or with walnut sauce."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=513826"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "casina-del-bosco-rimini",
+      "name": "Casina del Bosco",
+      "type": "street stall",
+      "comune": "Rimini",
+      "province": "RN",
+      "address": "Viale Antonio Beccadelli 15",
+      "dishes": [
+        {
+          "dish": "piadina-romagnola",
+          "note": "A Rimini classic: piadine and cassoni, classic or spelt. Open spring to early autumn."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=520455",
+        "https://www.gamberorossointernational.com/?p=521739"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "bar-ilde-rimini",
+      "name": "Bar Ilde",
+      "type": "bar",
+      "comune": "Rimini",
+      "province": "RN",
+      "address": "Via Covignano 245",
+      "dishes": [
+        {
+          "dish": "piadina-romagnola",
+          "note": "A kiosk since 1958, now in its fourth generation, with about a hundred fillings."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=520455",
+        "https://www.gamberorossointernational.com/?p=521739"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "dalla-lella-rimini",
+      "name": "Dalla Lella",
+      "type": "street stall",
+      "comune": "Rimini",
+      "province": "RN",
+      "address": "Viale delle Rimembranze 74a",
+      "dishes": [
+        {
+          "dish": "piadina-romagnola",
+          "note": "Classic lard piadina for almost forty years. Three branches in town."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=520455",
+        "https://www.gamberorossointernational.com/?p=521739"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    }
+  ]
+}
