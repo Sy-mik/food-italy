@@ -27,6 +27,7 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'lampredotto': 'firenze',
   'ribollita': 'firenze',
   'pappa-al-pomodoro': 'firenze',
+  'lardo-di-colonnata': 'firenze',
 };
 /** kod regionu (ISTAT) → stolica */
 export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze' };

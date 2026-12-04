@@ -3,9 +3,10 @@
 // od południa dzwonnica. Kamienice od północy i w południowo-wschodnim rogu; przód kafla zostaje otwarty.
 // Opisy mają tylko miejsca związane z jedzeniem (wózek z lampredotto, trattoria, buchetta del vino, piekarnia);
 // katedra, dzwonnica i baptysterium to scenografia bez tagów. W rzeczywistości te miejsca są rozsiane po centrum,
-// plansza zbiera je przy jednym placu. Działka (2, 2): Val di Chiana z bydłem chianina.
+// plansza zbiera je przy jednym placu. Działki: (2, 0) Val di Chiana z bydłem chianina (na południowy wschód od miasta),
+// (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód).
 import { COATS, M, h3 } from '../materials';
-import { N, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
+import { N, SAT, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
 
 /** ośmiokąt o „promieniu” mierzonym do ściany */
 const oct = (dx: number, dy: number) => Math.max(Math.abs(dx), Math.abs(dy), (Math.abs(dx) + Math.abs(dy)) * 0.7071);
@@ -280,7 +281,7 @@ function build(w: World): CityActors {
   function buildChiana() {
     const road = (y: number) => y >= 29 && y <= 31;
     const yard = (x: number, y: number) => x >= 26 && x <= 38 && y >= 3 && y <= 22;
-    plot(2, 2, T.chianina, (x, y) => (road(y) ? 'aia' : yard(x, y) ? ((x + y) % 2 ? 'levee' : 'stubble') : grass(x, y)), () => {
+    plot(2, 0, T.chianina, (x, y) => (road(y) ? 'aia' : yard(x, y) ? ((x + y) % 2 ? 'levee' : 'stubble') : grass(x, y)), () => {
       // ogrodzenie pastwiska
       for (let x = 1; x <= 24; x++) for (const y of [2, 26]) { set(x, y, 1, 'wood'); if (x % 3 === 1) set(x, y, 2, 'wood2'); }
       for (let y = 2; y <= 26; y++) for (const x of [1, 24]) { if (x === 24 && y >= 12 && y <= 15) continue; set(x, y, 1, 'wood'); if (y % 3 === 2) set(x, y, 2, 'wood2'); }
@@ -313,6 +314,91 @@ function build(w: World): CityActors {
       }
       seed(4); person(26, 12, 1, 'cBlue');
       light({ x: 33, y: 20, z: 3, r: 10, c: WARM, p: 0.9 });
+    });
+  }
+
+  /* ---------- Colonnata: kamieniołom, wioska i piwnica z lardo, na północny zachód od miasta ---------- */
+  // Działka (0, 2). Lokalnie: x rośnie na południe, y na zachód. W widoku podstawowym to lewy róg planszy i nic jej nie
+  // zasłania. Od północnego wschodu (małe x i y) zbocze Alp Apuańskich z kamieniołomem: białe stopnie cięcia, bloki, dźwig
+  // i usypisko odłamków (ravaneto). Niżej wioska: kościół z dzwonnicą, kamienne domy z dachami z łupka, placyk i larderia.
+  // Piwnica larderii jest w przekroju podstawy (ściany y = 39 i x = 39): marmurowe koryta (conche) ze słoniną pod solą
+  // i ziołami. Po obrocie działka trafia do górnego rogu, gdzie płótno ucina wszystko powyżej z ≈ 20 + (39 - y + x) / 2.
+  function buildColonnata() {
+    // grzbiet wzdłuż północnej krawędzi: wyższy od wschodu (małe y), niższy w stronę morza; dwa szczyty
+    const ridge = (y: number) => 21 - 0.22 * y + 5 * Math.exp(-(((y - 7) / 5) ** 2)) + 3 * Math.exp(-(((y - 26) / 4) ** 2));
+    const MH = (x: number, y: number) => Math.max(0, Math.min(20 + ((39 - y + x) >> 1), Math.round(ridge(y) - 1.7 * x + (h3(x >> 1, y >> 1, 7) - 0.5) * 3)));
+    const quarry = (x: number, y: number) => y >= 3 && y <= 17 && x >= 2;
+    const piazza = (x: number, y: number) => x >= 24 && x <= 30 && y >= 22 && y <= 30;
+    const track = (x: number, y: number) => (y === 23 || y === 24) && x >= 8 && x <= 23;
+    const lane = (x: number, y: number) => (x === 22 || x === 23) && y >= 25;
+    plot(0, 2, T.colonnata, (x, y) => {
+      if (piazza(x, y)) return (x + y) % 2 ? 'stoneL' : 'mar3';
+      if (track(x, y) || lane(x, y)) return h3(x, y, 4) < 0.25 ? 'mar3' : 'dust';
+      return h3(x, y, 9) < 0.3 ? 'scrub1' : grass(x, y);
+    }, () => {
+      // piwnica w przekroju: kamienne sklepienie, marmurowa posadzka, koryta ze słoniną, sól i rozmaryn, lardaiolo
+      const cellar = (u: number, z: number): Mat => {
+        const b = u % 10, bay = (u / 10) | 0, e = bay === 2 ? 5 : 7;
+        if (u === 0 || u === 39 || b === 0 || z === -1 || (z === -2 && (b === 1 || b === 9))) return h3(u, z, 5) < 0.5 ? 'stoneS' : 'wallS';
+        if (z === -6) return h3(u, z, 3) < 0.5 ? 'mar1' : 'mar3';
+        if (z === -2 && b === 5) return 'tunLight';
+        if (bay === 2 && b === 7) return z === -5 ? 'pInk' : z === -4 ? 'cWhite' : z === -3 ? 'skin' : 'tunD';
+        if (b >= 2 && b <= e) {
+          if (b === 2 || b === e || z === -5) return 'statW';
+          if (z === -4) return h3(u, bay, 2) < 0.65 ? 'napP' : 'gzP';
+          if (z === -3) return h3(u, z, bay) < 0.5 ? 'vine1' : h3(u, z, bay + 4) < 0.2 ? 'rock' : 'snow';
+          return bay === 1 ? 'wood' : 'tunD';
+        }
+        return 'tunD';
+      };
+      for (let u = 0; u < SAT; u++) for (let z = -6; z <= -1; z++) { set(u, SAT - 1, z, cellar(u, z)); set(SAT - 1, u, z, cellar(u, z)); }
+      // zbocze: skała i makia, w środku kamieniołom ze stopniami po 4 voxele, obok usypisko odłamków
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        const h = MH(x, y); if (!h) continue;
+        const q = quarry(x, y), top = q ? Math.max(1, h - (h % 4)) : h, rav = !q && y >= 18 && y <= 21;
+        for (let z = 1; z <= top; z++) {
+          const n = h3(x, y, z);
+          let m: Mat;
+          if (q) m = z === top ? (n < 0.7 ? 'mar1' : 'tip') : n < 0.1 ? 'pig2' : 'statW';
+          else if (rav) m = n < 0.4 ? 'mar3' : n < 0.7 ? 'colS2' : 'mar2';
+          else if (z >= top - 1) m = z < 9 ? (n < 0.5 ? 'scrub1' : 'scrub2') : n < 0.5 ? 'alp1' : 'alp2';
+          else m = n < 0.5 ? 'rock' : 'rock2';
+          set(x, y, z, m);
+        }
+      }
+      // wycięte bloki na stopniach, dźwig z liną i robotnicy
+      for (const [x, y] of [[8, 5], [13, 12], [17, 6], [10, 15]]) { const z = topZ(x, y) + 1; B(x, x + 1, y, y + 2, z, z + 1, (a, b, zz) => (zz === z + 1 ? 'tip' : 'statW')); }
+      const dz = topZ(7, 10);
+      B(7, 7, 10, 10, dz + 1, dz + 6, 'iron');
+      for (let k = 1; k <= 4; k++) set(7 + k, 10, dz + 6, 'iron');
+      for (let z = topZ(11, 10) + 1; z < dz + 6; z++) set(11, 10, z, 'rope');
+      seed(11); person(12, 8, topZ(12, 8) + 1, 'cOrange'); person(16, 14, topZ(16, 14) + 1, 'cYel');
+      // kościół z dzwonnicą
+      B(15, 21, 27, 33, 1, 6, (x, y, z) => (y === 33 && x >= 17 && x <= 19 && z <= 3 ? 'door' : y === 33 && x === 18 && z === 5 ? 'winL' : 'stoneG'));
+      for (let k = 0; k <= 3; k++) B(15, 21, 27 + k, 33 - k, 7 + k, 7 + k, (x, y) => ((x + y + k) & 1 ? 'terra' : 'terra2'));
+      B(15, 16, 25, 26, 1, 13, (x, y, z) => (z >= 11 && z <= 12 && (x === 16 || y === 26) ? 'slit' : 'stoneG'));
+      B(15, 16, 25, 26, 14, 14, 'terra');
+      // kamienne domy z dachami z łupka
+      const slate = ['slate', 'slate2'];
+      palazzo({ x0: 18, x1: 23, y0: 13, y1: 20, h: 9, wall: 'stC', trim: 'stoneL', shut: 'shutG', per: 3, R: 3, roof: slate, chim: 1 });
+      palazzo({ x0: 25, x1: 30, y0: 12, y1: 20, h: 8, wall: 'stoneG', trim: 'stoneL', shut: 'shutB', per: 3, R: 3, roof: slate, chim: 1 });
+      palazzo({ x0: 32, x1: 37, y0: 14, y1: 21, h: 7, wall: 'wallS', trim: 'stoneL', shut: 'shutG', per: 3, R: 3, roof: slate, chim: 1 });
+      // larderia: szyld, drzwi na placyk, schody do piwnicy przy przednim rogu
+      palazzo({ x0: 31, x1: 37, y0: 26, y1: 34, h: 6, wall: 'stC', trim: 'stoneL', shut: 'shutB', per: 3, R: 3, chim: 1 });
+      for (let x = 32; x <= 36; x++) set(x, 34, 5, x % 2 ? 'gold' : 'wineR');
+      for (let y = 28; y <= 29; y++) for (let z = 1; z <= 3; z++) set(31, y, z, 'door');
+      for (let y = 35; y <= 38; y++) for (let x = 33; x <= 35; x++) set(x, y, 0, y >= 37 ? 'pit' : 'pitStep');
+      for (let y = 35; y <= 38; y++) { set(32, y, 1, 'iron'); set(36, y, 1, 'iron'); }
+      // na placyku stół z chlebem i plastrami lardo
+      B(26, 27, 25, 26, 1, 1, 'wood'); set(26, 25, 2, 'gzP'); set(27, 26, 2, 'dust'); set(26, 26, 2, 'napP');
+      seed(29); person(25, 27, 1, 'cBlue'); person(28, 25, 1, 'cRed'); person(29, 29, 1, 'cWhite');
+      // kasztanowce
+      for (const [x, y] of [[9, 30], [12, 35], [7, 37], [15, 37], [11, 25], [36, 4], [35, 10], [29, 5], [38, 24], [27, 36], [13, 3], [19, 8]]) {
+        const z0 = topZ(x, y);
+        set(x, y, z0 + 1, 'trunk'); set(x, y, z0 + 2, 'trunk');
+        B(x - 1, x + 1, y - 1, y + 1, z0 + 3, z0 + 5, (a, b, z) => (z === z0 + 5 && a !== x && b !== y ? 0 : h3(a, b, z) < 0.5 ? 'tree1' : 'tree3'));
+      }
+      light({ x: 34, y: 35, z: 3, r: 9, c: WARM, p: 0.9 }); light({ x: 27, y: 26, z: 3, r: 10, c: WARM, p: 0.8 });
     });
   }
 
@@ -354,7 +440,7 @@ function build(w: World): CityActors {
 
   // ruch na działce (współrzędne świata)
   function plotActors(t: number, o: number[]) {
-    const rx = SLOT[2], ry = SLOT[2];
+    const rx = SLOT[2], ry = SLOT[0];
     // trójkołowiec ze słomą na białej drodze
     const u = (t * 3) % 66, fwd = u < 33, px = Math.round(fwd ? 2 + u : 68 - u), cab = fwd ? px + 2 : px;
     for (let i = 0; i < 3; i++) { const x = rx + px + i; o.push(x, ry + 30, 1, M.cGreen, x, ry + 30, 2, px + i === cab ? M.shop : M.riceY1); }
@@ -364,18 +450,26 @@ function build(w: World): CityActors {
     o.push(rx + 25, ry + fy, 1, M.jeans, rx + 25, ry + fy, 2, M.cBlue, rx + 25, ry + fy, 3, M.cYel);
     // jaskółki nad pastwiskiem
     for (let i = 0; i < 4; i++) { const a = t * (0.6 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 13 + Math.cos(a) * (6 + i * 2)), Math.round(ry + 14 + Math.sin(a) * (6 + i * 2)), 9 + i * 2, M.pig1); }
+    // Colonnata: ciężarówka zwozi blok marmuru z kamieniołomu na placyk i wraca pusta
+    const cx0 = SLOT[0], cy0 = SLOT[2], cu = (t * 2.5) % 24, down = cu < 12, tx = Math.round(down ? 9 + cu : 33 - cu);
+    for (let i = 0; i < 4; i++) for (const y of [23, 24]) {
+      const x = cx0 + tx + i, cab = down ? i === 3 : i === 0;
+      o.push(x, cy0 + y, 1, M.iron);
+      if (cab) o.push(x, cy0 + y, 2, M.cOrange, x, cy0 + y, 3, M.cOrange);
+      else if (down && i !== (down ? 0 : 3)) o.push(x, cy0 + y, 2, M.statW);
+    }
   }
 
   buildGround(); buildDuomo(); buildCampanile(); buildBaptistery(); buildCity(); buildFood(); buildPeople();
-  buildChiana();
+  buildChiana(); buildColonnata();
   return { actors, plotActors };
 }
 
 export const FIRENZE: City = {
   id: 'firenze', name: 'Firenze', label: 'FIRENZE',
-  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. The first plot is built: the Val di Chiana, with the white cattle behind bistecca alla fiorentina.',
-  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees.',
-  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro'],
+  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Two plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, and Colonnata to the north-west, where lard cures in marble tubs.',
+  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, and a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard.',
+  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata'],
   sparkle: [50, 30, 71],
   // Tylko miejsca związane z jedzeniem. Katedra, dzwonnica, baptysterium i kamienice są scenografią: bez tagów, bez opisów.
   tags: [
@@ -402,6 +496,12 @@ export const FIRENZE: City = {
       ['The label', 'Vitellone Bianco dell’Appennino Centrale, a PGI since 1998, covers three breeds: Chianina, Marchigiana and Romagnola. The cattle are 12 to 24 months old.'],
       ['On the plate', 'The fiorentina is cut from Chianina and comes on the bone.']],
       src: [['Visit Tuscany: Chianina', 'https://www.visittuscany.com/en/flavors/chianina/'], ['Visit Tuscany: Vitellone Bianco', 'https://www.visittuscany.com/en/flavors/white-central-apennine-steer/'], ['GOV.UK: protected names', 'https://www.gov.uk/protected-food-drink-names/vitellone-bianco-dellappennino-centrale'], ['Google Arts & Culture', 'https://artsandculture.google.com/story/2QXhga2-FhkA8A']] },
+    { id: 'colonnata', name: 'Colonnata · lardo', text: 'A marble village in the Apuan Alps above Carrara. In its cellars, pork back fat cures in marble tubs called conche.', dishes: ['lardo-di-colonnata'], more: [
+      ['The tubs', 'The conche are cut from local marble and rubbed with garlic. The fat goes in in layers with salt, black pepper, rosemary and garlic. Each maker adds their own spices.'],
+      ['How long', 'At least six months in the tub before it can be sold.'],
+      ['The label', 'A PGI since 2004. Only lard cured in Colonnata, a hamlet of Carrara, can carry the name.'],
+      ['Who ate it', 'The quarrymen: a few slices on bread, carried up to the quarries.']],
+      src: [['Slow Food: Ark of Taste', 'https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/colonnata-lard/'], ['Regulation (EC) 1856/2004', 'https://eur-lex.europa.eu/eli/reg/2004/1856/oj/eng'], ['Great Italian Chefs', 'https://greatitalianchefs.com/features/lardo-di-colonnata-hidden-treasure-in-the-apuan-alps']] },
   ],
   build,
 };
