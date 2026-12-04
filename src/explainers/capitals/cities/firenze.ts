@@ -550,8 +550,8 @@ function build(w: World): CityActors {
 
 export const FIRENZE: City = {
   id: 'firenze', name: 'Firenze', label: 'FIRENZE',
-  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Two plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, and Colonnata to the north-west, where lard cures in marble tubs.',
-  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, and a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard.',
+  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Three plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, Colonnata to the north-west, where lard cures in marble tubs, and the port of Livorno to the west, home of cacciucco.',
+  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard, and a port with fishing boats, a fish market, an osteria and a red-brick fortress by the sea.',
   dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco'],
   sparkle: [50, 30, 71],
   // Tylko miejsca związane z jedzeniem. Katedra, dzwonnica, baptysterium i kamienice są scenografią: bez tagów, bez opisów.
