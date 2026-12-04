@@ -1,0 +1,208 @@
+{
+  "region": "19",
+  "places": [
+    {
+      "id": "antica-focacceria-san-francesco-palermo",
+      "name": "Antica Focacceria San Francesco",
+      "type": "focacceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Alessandro Paternostro 58",
+      "dishes": [
+        { "dish": "pani-ca-meusa", "note": "Historic street-food spot facing the church of San Francesco, run by the fifth generation of the family since 1834. Open every day." },
+        { "dish": "sarde-a-beccafico" },
+        { "dish": "cannolo" },
+        { "dish": "cassata" }
+      ],
+      "recommendedBy": ["Italia.it"],
+      "sources": ["https://www.italia.it/en/sicily/palermo/antica-focacceria-san-francesco"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "buatta-palermo",
+      "name": "Buatta Cucina Popolana",
+      "type": "trattoria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Vittorio Emanuele 176",
+      "dishes": [
+        { "dish": "pasta-con-le-sarde", "note": "Old-town trattoria with a Michelin Bib Gourmand. Bucatini with sardines is one of its signature dishes." },
+        { "dish": "sarde-a-beccafico", "note": "On a seasonal menu of traditional Palermo dishes." }
+      ],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/en/sicilia/palermo/restaurant/buatta-cucina-popolana"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "pasticceria-costa-palermo",
+      "name": "Pasticceria Costa",
+      "type": "pasticceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Maqueda 174",
+      "dishes": [
+        { "dish": "cannolo", "note": "Short, wide cannoli filled almost to order, with a ricotta full of flavour. A winner in Dissapore’s taste test." },
+        { "dish": "cassata", "note": "Praised for its candied fruit." }
+      ],
+      "recommendedBy": ["Scatti di Gusto", "Dissapore"],
+      "sources": [
+        "https://www.scattidigusto.it/locali/pasticcerie-a-palermo-cannoli-e-cassate-migliori/",
+        "https://www.dissapore.com/locali/palermo-cannoli-siciliani-migliori/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "antico-caffe-spinnato-palermo",
+      "name": "Antico Caffè Spinnato",
+      "type": "pasticceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Principe di Belmonte 107",
+      "dishes": [
+        { "dish": "cassata", "note": "Near Teatro Politeama. Top score in Dissapore’s cassata taste test, with fresh candied fruit." },
+        { "dish": "cannolo" }
+      ],
+      "recommendedBy": ["Scatti di Gusto", "Dissapore"],
+      "sources": [
+        "https://www.scattidigusto.it/locali/pasticcerie-a-palermo-cannoli-e-cassate-migliori/",
+        "https://www.dissapore.com/locali/palermo-cassata-migliore/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "pasticceria-cappello-palermo",
+      "name": "Pasticceria Cappello",
+      "type": "pasticceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Colonna Rotta 68",
+      "dishes": [
+        { "dish": "cannolo", "note": "Cannoli filled to order." },
+        { "dish": "cassata", "note": "Its cassata is as famous as its cannoli." }
+      ],
+      "recommendedBy": ["Scatti di Gusto"],
+      "sources": ["https://www.scattidigusto.it/locali/pasticcerie-a-palermo-cannoli-e-cassate-migliori/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "oscar-1965-palermo",
+      "name": "Pasticceria Oscar 1965",
+      "type": "pasticceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Mariano Migliaccio 39",
+      "dishes": [
+        { "dish": "cassata", "note": "A cassata Scatti di Gusto calls outstanding." },
+        { "dish": "cannolo" },
+        { "dish": "arancine", "note": "Savoury too: round arancine with ragù and elongated ones with butter." }
+      ],
+      "recommendedBy": ["Scatti di Gusto"],
+      "sources": ["https://www.scattidigusto.it/locali/pasticcerie-a-palermo-cannoli-e-cassate-migliori/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "sciampagna-palermo",
+      "name": "Pasticceria Sciampagna",
+      "type": "pasticceria",
+      "comune": "Palermo",
+      "province": "PA",
+      "address": "Via Riccardo Wagner 8c",
+      "dishes": [
+        { "dish": "cannolo", "note": "One of three Sicilian pastry shops with Gambero Rosso’s top award (Tre Torte) in 2026." },
+        { "dish": "cassata", "note": "Single-portion cassata." }
+      ],
+      "recommendedBy": ["Gambero Rosso", "Scatti di Gusto"],
+      "sources": [
+        "https://www.scattidigusto.it/locali/pasticcerie-a-palermo-cannoli-e-cassate-migliori/",
+        "https://livesicilia.it/gambero-rosso-migliori-pasticcerie-sicilia/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "osteria-acqualavica-catania",
+      "name": "Osteria Acqualavica",
+      "type": "osteria",
+      "comune": "Catania",
+      "province": "CT",
+      "address": "Via Cardinale Dusmet 35",
+      "dishes": [{ "dish": "pasta-alla-norma", "note": "In an old boathouse near Piazza del Duomo, with a Michelin Bib Gourmand. Serves its own take on pasta alla Norma." }],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/gb/en/sicilia/catania/restaurant/osteria-acqualavica"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "casalinga-da-aldo-catania",
+      "name": "Trattoria Casalinga da Aldo",
+      "type": "trattoria",
+      "comune": "Catania",
+      "province": "CT",
+      "dishes": [{ "dish": "pasta-alla-norma", "note": "A home-style trattoria picked by Gambero Rosso among the best places for Norma in its home town." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/ristoranti/pasta-alla-norma-catania-migliori-ristoranti/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "la-bettolaccia-trapani",
+      "name": "La Bettolaccia",
+      "type": "ristorante",
+      "comune": "Trapani",
+      "province": "TP",
+      "dishes": [{ "dish": "cuscus-trapanese", "note": "In an old fishermen’s tavern in the centre of Trapani, run by the Lorito brothers." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-cous-cous-trapanese-ristoranti/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "baglio-soria-trapani",
+      "name": "Baglio Sorìa",
+      "type": "ristorante",
+      "comune": "Trapani",
+      "province": "TP",
+      "address": "Contrada Soria",
+      "dishes": [{ "dish": "cuscus-trapanese", "note": "A wine resort on the hills outside Trapani. Couscous from local semolina, served with fish soup." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-cous-cous-trapanese-ristoranti/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "caffe-sicilia-noto",
+      "name": "Caffè Sicilia",
+      "type": "pasticceria",
+      "comune": "Noto",
+      "province": "SR",
+      "dishes": [
+        { "dish": "granita-siciliana", "note": "Corrado Assenza’s café, top of nearly every granita ranking. Try almond, or mulberry in season." }
+      ],
+      "recommendedBy": ["Gambero Rosso", "Dissapore"],
+      "sources": [
+        "https://www.gamberorosso.it/notizie/rubriche/miniguide/migliori-granite-sicilia-orientale/",
+        "https://www.dissapore.com/locali/sicilia-le-granite-migliori-fuori-da-messina-e-catania/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "bam-bar-taormina",
+      "name": "Bam Bar",
+      "type": "bar",
+      "comune": "Taormina",
+      "province": "ME",
+      "dishes": [{ "dish": "granita-siciliana", "note": "Famous for lemon granita, and for the queue." }],
+      "recommendedBy": ["Scatti di Gusto"],
+      "sources": ["https://www.scattidigusto.it/le-10-migliori-granite-siciliane-limone-caffe-cioccolato"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    }
+  ]
+}
