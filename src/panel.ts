@@ -7,6 +7,7 @@ import { SHAPE_OF } from './explainers/pasta-atlas/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import { AGING_OF } from './explainers/aging/members';
 import { BORDER_OF } from './explainers/borders/members';
+import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { similarDishes, tasteHtml, wireTaste } from './taste';
 import { isMined } from './coins';
 import { threadChipsHtml, threadListHtml, threadsHtml, wireChips } from './threads';
@@ -33,6 +34,8 @@ interface Ctx {
   onRegion: (code: string) => void;
   /** Telefon w widoku listy: karta dania to osobna strona, a „wstecz” wraca do listy. */
   backToList?: () => void;
+  /** Karta dania otwarta z planszy stolicy (plansza zostaje obok): „wstecz” wraca do miasta. Ważniejsze niż backToList. */
+  backTo?: { label: string; go: () => void };
   onReset: () => void;
   /** Link w panelu w rodzaju #dish/… albo #explainer/… */
   onRoute: (href: string) => void;
@@ -216,7 +219,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .map((r) => ({ code: r.region, n: dishesByRegion(r.region).length }))
       .sort((a, b) => a.code.localeCompare(b.code));
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats, region by region. Pick a region on the map or below; zoom in to see where each dish comes from.</p>
+      <p class="lede">A map of what Italy eats, region by region. Pick a region or its capital on the map, or one below. Under each capital: its specialties.</p>
       <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
@@ -227,10 +230,11 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
     const items = dishesByRegion(p.code).filter(vis);
+    const capitalOfRegion = CAPITAL_OF_REGION[p.code];
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
-      <p class="hint">The map shows a few dishes per province and more as you zoom in. Every dish is listed here.</p>
+      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${list(items)}`;
   } else if (p.kind === 'province') {
     const all = dishesByRegion(p.code).filter(vis);
@@ -248,9 +252,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
     const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
     const border = BORDER_OF[d.id] ? EXPLAINER_META.borders : null;
+    const capital = CAPITAL_OF[d.id] ? EXPLAINER_META.capitals : null;
     // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
     const plate = hasIllustration(d);
-    html = `${ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
+    html = `${ctx.backTo ? `<button class="back" data-back-to>← ${esc(ctx.backTo.label)}</button>` : ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
       ${pixelStageHtml(d)}${threadChipsHtml(d.id)}
       <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
@@ -262,6 +267,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${season ? `<button class="how-btn how-family" data-explainer="seasons" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${season.glyph}</span><span><strong>${esc(season.label)}</strong><small>${esc(season.sub)}</small></span></button>` : ''}
       ${aging ? `<button class="how-btn how-family" data-explainer="aging" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${aging.glyph}</span><span><strong>${esc(aging.label)}</strong><small>${esc(aging.sub)}</small></span></button>` : ''}
       ${border ? `<button class="how-btn how-family" data-explainer="borders" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${border.glyph}</span><span><strong>${esc(border.label)}</strong><small>${esc(border.sub)}</small></span></button>` : ''}
+      ${capital ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${capital.glyph}</span><span><strong>${esc(capital.label)}: ${esc(CAPITAL_NAMES[CAPITAL_OF[d.id]])}</strong><small>${esc(capital.sub)}</small></span></button>` : ''}
       ${tasteHtml(d, p.vs)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       ${whereToEatHtml(d)}
@@ -282,6 +288,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-list-back]').forEach((b) => (b.onclick = () => ctx.backToList?.()));
+  el.querySelectorAll<HTMLButtonElement>('[data-back-to]').forEach((b) => (b.onclick = () => ctx.backTo?.go()));
   el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {
     const id = b.closest<HTMLElement>('.mark-row')!.dataset.dish!;
     toggleMark(id, b.dataset.mark as Mark);

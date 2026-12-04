@@ -1,0 +1,531 @@
+// Neapol od strony morza. Widz stoi na południowym zachodzie: z przodu zatoka, na nabrzeżu Castel dell’Ovo,
+// Castel Nuovo, port i Piazza del Plebiscito, za nimi gęste stare miasto i wzgórze Vomero z Castel Sant’Elmo,
+// a z prawej nad wszystkim szeroki Wezuwiusz z dwoma wierzchołkami (Monte Somma po lewej, Gran Cono po prawej).
+// Osie kafla: +x to południe, +y to zachód. Skala jest umowna: odległości są ściśnięte, a zamki, plac i wulkan
+// powiększone, żeby dało się je rozpoznać. Zespół placu jest odbity lustrzanie (bazylika od wschodu), bo inaczej
+// kolumnada stałaby tyłem do widza. Opisy mają tylko miejsca związane z jedzeniem (pizzeria, Caffè Gambrinus,
+// zatoka, Wezuwiusz z polami pomidorów); reszta to scenografia bez tagów.
+// Działka (2, 2): tarasy z pomidorami na dolnym zboczu wulkanu. Mural z Maradoną (easter egg) jest na tylnej
+// ścianie kamienicy przy północnej krawędzi kafla (buildMural). Poprzednie plansze leżą w
+// /mnt/project-files/food-italy/app-capitals-archive/.
+import { M, h3 } from '../materials';
+import { N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
+
+const RAD = Math.PI / 180, SCX = 128, SCY = 112;   // środek łuku zatoki leży poza kaflem
+const gs = (t: number) => Math.exp(-t * t);
+/** kąt punktu widziany ze środka zatoki, w stopniach (176 = Chiaia, 204 = cypel, 225 = port, 255 = pod Wezuwiuszem) */
+const ang = (x: number, y: number) => { const a = Math.atan2(y - SCY, x - SCX) / RAD; return a < 0 ? a + 360 : a; };
+const coastR = (a: number) => 78 - 8 * gs((a - 204) / 4.5) + 3 * gs((a - 229) / 8) + 0.9 * Math.sin(a * 0.9) + 0.6 * Math.sin(a * 2.3 + 1);
+/** odległość od brzegu: dodatnia na lądzie, ujemna na morzu */
+const dSea = (x: number, y: number) => Math.hypot(x - SCX, y - SCY) - coastR(ang(x, y));
+/** punkt na wybrzeżu: kąt i odległość od brzegu w głąb lądu */
+const at = (a: number, ds: number): [number, number] => { const r = coastR(a) + ds; return [Math.round(SCX + Math.cos(a * RAD) * r), Math.round(SCY + Math.sin(a * RAD) * r)]; };
+const bump = (x: number, y: number, cx: number, cy: number, r: number, h: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * (0.5 + 0.5 * Math.cos(Math.PI * d)); };
+const cone = (x: number, y: number, cx: number, cy: number, r: number, h: number, p: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * Math.pow(1 - d, p); };
+
+// Wezuwiusz: szeroka podstawa, na niej dwa stożki. Gran Cono (z kraterem) bliżej morza, Monte Somma od północy.
+const VX = 64, VY = 20, GX = 72, GY = 20, SX = 53, SY = 17, VCITY = 6.5;   // do VCITY miasto wchodzi na dolne zbocza
+function vesu(x: number, y: number) {
+  const d0 = Math.hypot(x - VX, y - VY);
+  if (d0 >= 45) return 0;
+  const base = 15 * Math.pow(Math.max(0, 1 - d0 / 44), 1.3), dg = Math.hypot(x - GX, y - GY);
+  let a = cone(x, y, GX, GY, 16, 24, 1.05); if (dg < 3.5) a -= (3.5 - dg) * 1.7;
+  return base + Math.max(a, cone(x, y, SX, SY, 14, 18, 1.1)) + (h3(x >> 1, y >> 1, 4) - 0.5) * 1.4 * Math.min(1, base / 6);
+}
+/** strugi zastygłej lawy schodzące ze stożka */
+const flow = (x: number, y: number) => { const a = Math.atan2(y - GY, x - GX), d = Math.hypot(x - GX, y - GY); return d < 30 && h3(Math.round(a * 8 + Math.sin(d / 5) * 0.8), 5, 5) < 0.22; };
+// wzgórza: Vomero i Capodimonte
+const VOX = 22, VOY = 100;
+const vomero = (x: number, y: number) => bump(x, y, VOX, VOY, 22, 18);
+const capod = (x: number, y: number) => bump(x, y, 4, 40, 15, 8);
+/** wysepka Castel dell’Ovo z nabrzeżem Borgo Marinari */
+const islet = (x: number, y: number) => x >= 68 && x <= 83 && y >= 84 && y <= 92 && !((x === 68 || x === 83) && (y === 84 || y === 92));
+// wyrównane tarasy pod duże budowle: [x0, x1, y0, y1, wysokość]
+const FLATS = [[15, 33, 55, 67, 6], [28, 59, 46, 83, 2], [58, 73, 48, 64, 1]];
+/** wysokość terenu; -1 = morze */
+function height(x: number, y: number) {
+  if (islet(x, y)) return 0;
+  const ds = dSea(x, y); if (ds <= 0) return -1;
+  for (const [a, b, c, d, h] of FLATS) if (x >= a && x <= b && y >= c && y <= d) return h;
+  // szczyt Vomero jest ścięty na płasko pod zamek
+  return Math.max(0, Math.round(Math.min(vesu(x, y) > 1 ? 99 : 22, (Math.min(8, ds / 5.5) + vesu(x, y) + vomero(x, y) + capod(x, y))) * Math.min(1, ds / 4)));
+}
+/** dzielnice: 1 stare miasto, 2 Chiaia i Vomero, 3 pas przy porcie, 4 przedmieścia i pola, 5 miasteczka pod wulkanem, 0 nic */
+function zone(x: number, y: number) {
+  const v = vesu(x, y), ds = dSea(x, y);
+  if (ds < 1) return 0;
+  if (v > VCITY) return v < 9.5 && ds < 18 ? 5 : 0;
+  if (x > 92) return 5;
+  if (y < 24) return 4;
+  if (x > 57 && y <= 50) return 3;
+  if (capod(x, y) > 2.5) return 0;
+  if ((x <= 36 && y <= 80) || (x <= 57 && y <= 46)) return vomero(x, y) > 5 ? 2 : 1;
+  return 2;
+}
+/** tarasy na działce: wysokość pola w zależności od y */
+const lev = (y: number) => (y < 3 ? 5 : y < 9 ? 3 : y < 16 ? 2 : y < 23 ? 1 : 0);
+// tynki: żółty tuf, ochra, pompejańska czerwień, róż, krem
+const WALLS: Mat[] = ['tuff1', 'napO', 'napP', 'napR', 'napW', 'stC', 'stY', 'stO', 'stP', 'tuff2', 'napO', 'stY', 'tuff1', 'napP'];
+const ROOFS: (Mat | null)[] = [null, 'roofM', null, 'slate', 'terra', null, 'napG', 'roofM', 'terra2', null, 'stoneS', null];
+const ELEG: Mat[] = ['napW', 'stC', 'napP', 'stY', 'tuff1', 'stP', 'napW', 'stO'];
+/** punkt na łamanej dla u z zakresu 0..1 */
+function along(pts: number[][], u: number): [number, number] {
+  let L = 0; const seg: number[] = [];
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+  let s = u * L;
+  for (let i = 0; i < seg.length; i++) { if (s <= seg[i] || i === seg.length - 1) { const k = Math.min(1, s / seg[i]); return [Math.round(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k), Math.round(pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k)]; } s -= seg[i]; }
+  return [pts[0][0], pts[0][1]];
+}
+
+function build(w: World): CityActors {
+  const { T, tag, set, get, B, light, chimney, seed, rnd, grass, plot } = w;
+  const WARM = [1, 0.8, 0.45], WHITE = [1, 0.96, 0.88];
+  const HS = new Int8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) HS[y * N + x] = height(x, y);
+  const H = (x: number, y: number) => (x < 0 || y < 0 || x >= N || y >= N ? -1 : HS[y * N + x]);
+  const villa = (x: number, y: number) => { const a = ang(x, y), ds = dSea(x, y); return a >= 176 && a <= 197 && ds > 4.2 && ds < 8.2; };
+  const promenade = (x: number, y: number) => ang(x, y) < 200 && dSea(x, y) < 4.2;
+  /** rodzaj pola za miastem: 0 łąka, 1 rzędy upraw, 2 gaj */
+  const patch = (x: number, y: number) => { const k = h3(x >> 3, y >> 3, 21); return k < 0.3 ? 1 : k < 0.55 ? 2 : 0; };
+  // prostokąty bez zwykłej zabudowy (place, zamki, miejsca z jedzeniem, Spaccanapoli)
+  const blocked: number[][] = [[28, 59, 46, 83], [58, 73, 48, 64], [15, 36, 55, 67], [12, 32, 90, 110], [33, 37, 95, 106], [0, 12, 33, 47], [27, 28, 24, 92], [0, 7, 51, 70]];
+  const isBlocked = (x: number, y: number) => blocked.some(([a, b, c, d]) => x >= a && x <= b && y >= c && y <= d);
+  const disc = (cx: number, cy: number, r: number, z0: number, z1: number, m: Mat | ((x: number, y: number, z: number) => Mat | 0)) => {
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) if (Math.hypot(x - cx, y - cy) <= r) for (let z = z0; z <= z1; z++) { const k = typeof m === 'function' ? m(x, y, z) : m; if (k) set(x, y, z, k); }
+  };
+
+  /* ---------- teren, morze, wulkan ---------- */
+  function buildGround() {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const h = H(x, y), ds = dSea(x, y), n = h3(x, y, 7);
+      if (h < 0) {
+        tag(T.sea);
+        for (let z = -1; z >= ZMIN; z--) {
+          const k = h3(x, y, z);
+          set(x, y, z, z === -1 ? (ds > -2.4 ? (k < 0.7 ? 'seaS' : 'sea3') : ds > -7 ? (k < 0.45 ? 'sea3' : 'sea1') : k < 0.25 ? 'sea3' : k < 0.62 ? 'sea1' : 'sea2') : z >= -4 ? 'sea2' : z >= -7 ? (k < 0.5 ? 'sand' : 'sand2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
+        }
+        continue;
+      }
+      const v = vesu(x, y), volc = v > VCITY && !islet(x, y), zn = zone(x, y);
+      let top: Mat;
+      if (islet(x, y)) top = y >= 91 ? 'stoneL' : n < 0.5 ? 'tufU1' : 'tufU2';
+      else if (volc) top = v >= 23 || (v >= 12 && flow(x, y)) ? (n < 0.38 ? 'vesA' : n < 0.72 ? 'vesB' : n < 0.92 ? 'vesC' : 'lava3')
+        : v >= 15 ? (n < 0.3 ? 'vesB' : n < 0.68 ? 'scrub1' : n < 0.94 ? 'scrub2' : 'broom')
+        : n < 0.42 ? 'pop2' : n < 0.78 ? 'tree2' : 'scrub2';
+      else if (ds < 1.3) top = 'stoneL';
+      else if (promenade(x, y)) top = ds < 3 ? ((x + y) & 1 ? 'paveL' : 'trav') : n < 0.5 ? 'bas1' : 'bas2';
+      else if (villa(x, y) || capod(x, y) > 2.5 || (vomero(x, y) > 4 && vomero(x, y) < 15.5)) top = grass(x, y);
+      else if (zn === 1) top = n < 0.5 ? 'bas1' : 'bas2';
+      else if (zn === 4 || (zn === 5 && ds > 5)) top = patch(x, y) === 1 ? (x % 2 ? 'soil' : n < 0.5 ? 'tomG' : 'pop2') : grass(x, y);
+      else top = n < 0.5 ? 'side1' : 'side2';
+      tag(volc ? T.vesuvio : 0);
+      for (let z = 0; z <= h; z++) set(x, y, z, z === h ? top : volc ? (h3(x, y, z) < 0.5 ? 'lava2' : 'soil2') : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2');
+      tag(0);
+      for (let z = -1; z >= ZMIN; z--) {
+        const k = h3(x, y, z);
+        set(x, y, z, z === -1 ? 'bed' : z >= -9 ? (k < 0.05 ? 'stoneS' : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
+      }
+    }
+    // smużka dymu nad kraterem
+    tag(T.vesuvio); chimney(GX, GY, H(GX, GY) + 1, true); tag(0);
+    // białe głazy falochronu wzdłuż promenady
+    for (let a = 175; a <= 199; a += 0.7) { const [x, y] = at(a, -1.6 + h3(Math.round(a * 3), 2, 2)); if (H(x, y) < 0 && h3(x, y, 5) < 0.75) { set(x, y, -1, 'stoneL'); if (h3(x, y, 6) < 0.4) set(x, y, 0, 'gran1'); } }
+  }
+
+  /* ---------- kamienica: okna co drugie pole, płaski dach z nadbudówkami; stoi na najniższym polu działki ---------- */
+  function block(x0: number, y0: number, sx: number, sy: number, hh: number, wall: Mat, roof: Mat | null, shop = false, steep = 4) {
+    let lo = 99, hi = -1;
+    for (let y = y0; y < y0 + sy; y++) for (let x = x0; x < x0 + sx; x++) { const h = H(x, y); if (h < 0 || isBlocked(x, y) || get(x, y, h + 1)) return false; lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    if (hi - lo > steep) return false;
+    const top = hi + hh;
+    for (let y = y0; y < y0 + sy; y++) for (let x = x0; x < x0 + sx; x++) {
+      const ex = x === x0 || x === x0 + sx - 1, ey = y === y0 || y === y0 + sy - 1, al = ex ? y - y0 : x - x0;
+      for (let z = lo + 1; z <= top; z++) {
+        const f = z - hi, k = h3(x, y, z);
+        let m: Mat = wall;
+        if (ex !== ey && al % 2 === 1 && f >= 1 && f < hh) { if (f % 2 === 0) m = k < 0.55 ? 'winD' : k < 0.82 ? 'winL' : 'shutG'; else if (f === 1 && shop) m = 'shop'; }
+        set(x, y, z, m);
+      }
+      set(x, y, top + 1, roof ?? ((x + y) & 1 ? 'terrF' : 'terrF2'));
+    }
+    // nadbudówki i zbiorniki na dachu
+    if (!roof && sx * sy >= 15) { const r = rnd(); if (r < 0.55) set(x0 + 1 + ((r * 40) | 0) % (sx - 2), y0 + 1, top + 2, r < 0.25 ? 'napW' : r < 0.4 ? 'silo' : 'terrF2'); if (r > 0.8) set(x0 + sx - 2, y0 + sy - 2, top + 2, 'tree3'); }
+    if (h3(x0, y0, 31) < 0.14) light({ x: x0 + sx, y: y0 + sy, z: hi + 2, r: 8, c: WARM, p: 0.75 });
+    return true;
+  }
+  /** pinia: wysoki pień i płaska korona */
+  function pine(x: number, y: number) {
+    const h = H(x, y); if (h < 0) return;
+    B(x, x, y, y, h + 1, h + 4, 'trunk');
+    B(x - 2, x + 2, y - 1, y + 1, h + 5, h + 5, (a, b) => (Math.abs(a - x) === 2 && b !== y ? 0 : 'tree2')); B(x - 1, x + 1, y, y, h + 6, h + 6, 'tree3');
+  }
+  function palm(x: number, y: number) {
+    const h = H(x, y); if (h < 0) return;
+    B(x, x, y, y, h + 1, h + 3, 'palmT'); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set(x + dx, y + dy, h + 4, dx || dy ? 'palmL2' : 'palmL');
+  }
+
+  /* ---------- nabrzeże: Castel dell’Ovo, Castel Nuovo, port, promenada ---------- */
+  function buildWaterfront() {
+    // Castel dell’Ovo: masywny blok z żółtego tufu na wysepce, niższy bastion od strony morza, grobla do brzegu
+    B(69, 78, 85, 89, 1, 7, (x, y, z) => (z >= 3 && z <= 5 && y === 89 && x % 3 === 1 ? 'winD' : h3(x, y, z) < 0.5 ? 'tufU1' : h3(x, y, z) < 0.8 ? 'tufU2' : 'tuff2'));
+    B(70, 76, 86, 88, 8, 9, (x, y, z) => (h3(x, y, z) < 0.5 ? 'tufU1' : 'tufU2'));
+    B(71, 73, 86, 87, 10, 10, 'tufU2');
+    B(79, 82, 85, 89, 1, 4, (x, y, z) => (z === 4 && (x + y) % 2 ? 0 : h3(x, y, z) < 0.5 ? 'tufU1' : 'tufU2'));
+    for (let x = 62; x <= 68; x++) for (const y of [86, 87]) if (H(x, y) < 0) { set(x, y, -1, x % 3 ? 'stoneL' : 'gran1'); set(x, y, 0, 'stoneL'); }
+    // Borgo Marinari: kilka niskich domów na nabrzeżu pod zamkiem
+    for (const [x, m] of [[70, 'napO'], [74, 'napP'], [78, 'napW']] as [number, Mat][]) { B(x, x + 2, 90, 91, 1, 2, (a, _b, z) => (z === 1 && a === x + 1 ? 'winD' : m)); B(x, x + 2, 90, 91, 3, 3, 'terra'); }
+    light({ x: 76, y: 91, z: 4, r: 13, c: WARM, p: 0.85 }); light({ x: 70, y: 91, z: 6, r: 12, c: WARM, p: 0.6 });
+
+    // Castel Nuovo: mury z tufu, pięć okrągłych baszt z ciemnego piperna, między dwiema biały łuk triumfalny
+    B(61, 70, 51, 61, 2, 7, (x, y, z) => (z === 7 && (x === 61 || x === 70 || y === 51 || y === 61) && (x + y) % 2 ? 0 : h3(x, y, z) < 0.5 ? 'pietraF' : 'tufU2'));
+    B(63, 68, 53, 59, 6, 7, 0);
+    for (const [cx, cy] of [[61, 51], [70, 51], [61, 61], [66, 62], [70, 61]]) {
+      disc(cx, cy, 2.3, 2, 3, (x, y, z) => (h3(x, y, z) < 0.5 ? 'bas1' : 'bas2'));
+      disc(cx, cy, 1.9, 4, 10, (x, y, z) => (h3(x, y, z) < 0.5 ? 'bas1' : 'bas2'));
+      disc(cx, cy, 2.3, 11, 11, (x, y) => ((x + y) % 2 ? 'bas2' : 0));
+    }
+    B(63, 64, 62, 62, 2, 8, (_x, _y, z) => (z <= 4 ? 'arcade' : z === 8 ? 'mar3' : 'mar1'));
+    light({ x: 64, y: 65, z: 5, r: 13, c: WARM, p: 0.8 }); light({ x: 73, y: 56, z: 5, r: 12, c: WARM, p: 0.6 });
+
+    // Stazione Marittima: molo z długim białym dworcem, przy nim statek wycieczkowy
+    for (let y = 48; y <= 68; y++) for (let x = 77; x <= 82; x++) if (H(x, y) < 0) { set(x, y, -1, 'gran1'); set(x, y, 0, y === 68 || x === 77 || x === 82 ? 'kerb' : 'stoneL'); }
+    B(78, 81, 52, 65, 1, 3, (x, y, z) => (z === 2 && (x === 81 || y === 65) && (x + y) % 2 ? 'arD' : 'arW'));
+    B(78, 81, 52, 65, 4, 4, 'roofM'); B(79, 80, 64, 65, 5, 6, 'arT');
+    B(85, 89, 52, 68, -1, 1, (x, y, z) => ((y === 68 && x !== 87) || (y === 67 && (x === 85 || x === 89)) ? 0 : z === -1 ? 'boatB' : 'boatW'));
+    B(85, 89, 53, 65, 2, 4, (x, y, z) => ((x === 89 || y === 65) && z < 4 && (x + y) % 2 ? 'tramWin' : 'boatW'));
+    B(86, 88, 55, 62, 5, 5, 'boatW'); B(87, 87, 57, 58, 6, 7, 'cYel'); set(87, 57, 8, 'boatB'); set(87, 58, 8, 'boatB');
+    light({ x: 90, y: 66, z: 4, r: 12, c: WHITE, p: 0.7 }); light({ x: 83, y: 67, z: 4, r: 12, c: WHITE, p: 0.6 });
+    // promy przy Molo Beverello
+    for (const [fx, fy] of [[73, 63], [75, 68]]) { B(fx, fx + 1, fy, fy + 4, 0, 0, 'boatW'); B(fx, fx + 1, fy + 1, fy + 3, 1, 1, (_x, y) => (y % 2 ? 'tramWin' : 'boatW')); set(fx, fy + 2, 2, 'boatB'); }
+    // port towarowy: kontenery, dwie suwnice, statek
+    const BOX: Mat[] = ['cRed', 'cBlue', 'cOrange', 'cTeal', 'cWhite'];
+    for (let a = 236; a <= 246; a += 1.6) { const [x, y] = at(a, 2.5), h = H(x, y); if (h >= 0 && H(x + 1, y) >= 0 && !get(x, y, h + 1)) { const m = BOX[Math.round(a * 3) % 5]; set(x, y, h + 1, m); set(x + 1, y, H(x + 1, y) + 1, m); if (Math.round(a) % 2) set(x, y, h + 2, 'cOrange'); } }
+    for (const a of [238.5, 244]) { const [x, y] = at(a, 0.6), h = Math.max(0, H(x, y)); B(x, x, y, y, h + 1, h + 6, 'cRed'); B(x, x, y + 1, y + 3, h + 6, h + 6, 'cRed'); set(x, y + 3, h + 5, 'iron'); }
+    const [gx, gy] = at(241, -5);
+    B(gx, gx + 8, gy, gy + 2, -1, 0, (_x, _y, z) => (z === -1 ? 'boatR' : 'iron')); B(gx + 1, gx + 5, gy, gy + 2, 1, 1, (x, y) => BOX[(x + y) % 4]); B(gx + 7, gx + 8, gy, gy + 2, 1, 2, 'boatW');
+    // magazyny portowe z cegły wzdłuż nabrzeża
+    for (const d of [232.5, 236.5, 241, 245.5]) { const [x, y] = at(d, 7); block(x - 2, y - 1, 6, 3, 2, 'cBrick', 'roofM'); }
+    // falochron z czerwoną latarnią na końcu
+    for (let x = 66; x <= 97; x++) for (const y of [73, 74]) if (H(x, y) < 0) { set(x, y, -1, 'gran1'); if (y === 73 || x % 5 === 0) set(x, y, 0, h3(x, y, 3) < 0.5 ? 'gran1' : 'gran2'); }
+    B(97, 97, 73, 74, 0, 0, 'stoneL'); B(97, 97, 73, 73, 1, 3, 'cRed'); set(97, 73, 4, 'globe');
+    light({ x: 97, y: 73, z: 5, r: 10, c: [1, 0.5, 0.4], p: 0.9 });
+    for (const a of [222, 233, 240, 246]) { const [x, y] = at(a, 1); light({ x, y, z: 4, r: 13, c: WHITE, p: 0.55 }); }
+
+    // promenada: palmy i sznur latarni wzdłuż zatoki, pinie na skraju
+    for (let a = 177; a <= 198; a += 2.6) { const [x, y] = at(a, 3.6); palm(x, y); }
+    for (let a = 176; a <= 200; a += 3) { const [x, y] = at(a, 2); light({ x, y, z: H(x, y) + 3, r: 10, c: WARM, p: 0.9 }); }
+    seed(41);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (villa(x, y) && H(x, y) >= 0 && !get(x, y, H(x, y) + 1) && rnd() < 0.5) { const r = rnd(), h = H(x, y); set(x, y, h + 1, r < 0.3 ? 'tree1' : r < 0.7 ? 'tree2' : 'tree3'); if (r < 0.35) set(x, y, h + 2, 'tree2'); }
+    for (const [x, y] of [[7, 112], [14, 116], [44, 116], [3, 104]]) pine(x, y);
+    // hotele przy via Partenope, na nasadzie cypla
+    block(56, 84, 5, 4, 4, 'napW', null, true); block(56, 90, 5, 4, 3, 'napP', null, true);
+  }
+
+  /* ---------- Piazza del Plebiscito: półkole kolumnady z kopułą bazyliki, naprzeciw czerwony Palazzo Reale ---------- */
+  function buildPiazza() {
+    const CX = 47.5, CY = 66, G = 2;
+    const paved = (x: number, y: number) => (y <= CY ? Math.hypot(x - CX, y - CY) <= 9.6 : x >= 38 && x <= 57 && y <= 77);
+    for (let y = 54; y <= 77; y++) for (let x = 36; x <= 59; x++) if (paved(x, y)) set(x, y, G, (x + y) % 4 === 0 ? 'side2' : (x + y) & 1 ? 'trav' : 'paveL');
+    // rotunda z kopułą, dwie małe kopuły po bokach
+    disc(CX, 53, 5.4, G + 1, G + 7, (_x, _y, z) => (z === G + 7 ? 'colS2' : 'napW'));
+    for (let k = 0; k < 6; k++) disc(CX, 53, 5.4 * Math.cos((k / 6) * 1.48), G + 8 + k, G + 8 + k, (x, y) => (Math.abs(x - CX) < 1 || Math.abs(y - 53) < 1 ? 'domeRib' : k % 2 ? 'domeL2' : 'domeL'));
+    B(47, 48, 53, 53, G + 14, G + 15, 'colS');
+    for (const cx of [40.5, 54.5]) { disc(cx, 55.5, 2.3, G + 1, G + 3, 'napW'); disc(cx, 55.5, 2.3, G + 4, G + 4, 'domeL'); disc(cx, 55.5, 1.3, G + 5, G + 5, 'domeL2'); }
+    // portyk: sześć kolumn i trójkątny fronton
+    B(43, 52, 58, 58, G + 1, G + 4, (x) => (x === 47 || x === 48 ? 'arcade' : 'napW'));
+    for (const x of [43, 45, 47, 48, 50, 52]) B(x, x, 59, 59, G + 1, G + 4, 'colS');
+    B(42, 53, 58, 59, G + 5, G + 5, 'colS2'); B(44, 51, 59, 59, G + 6, G + 6, 'colS'); B(46, 49, 59, 59, G + 7, G + 7, 'colS');
+    // ramiona kolumnady: kolumny na tle ciemnej wnęki, na nich belka
+    const seen = new Set<number>(); let i = 0;
+    for (const s of [-1, 1]) for (let f = 30; f <= 92; f += 2) {
+      const x = Math.round(CX + s * 9.6 * Math.sin(f * RAD)), y = Math.round(CY - 9.6 * Math.cos(f * RAD)), key = y * N + x;
+      if (seen.has(key)) continue; seen.add(key); i++;
+      for (let z = G + 1; z <= G + 3; z++) set(x, y, z, i % 2 ? 'colS' : 'arcade');
+      set(x, y, G + 4, 'colS2'); set(x + s, y, G + 4, 'colS2');
+      for (let z = G + 1; z <= G + 3; z++) if (!get(x + s, y, z)) set(x + s, y, z, 'napW');
+    }
+    // dwa pomniki konne przed kolumnadą
+    for (const x of [43, 52]) { set(x, 65, G + 1, 'colS2'); set(x, 65, G + 2, 'bronze'); set(x, 66, G + 2, 'bronze'); set(x, 65, G + 3, 'bronze'); }
+    // Palazzo Reale: długa czerwono-szara fasada
+    B(38, 57, 78, 82, G + 1, G + 5, (x, y, z) => (z === G + 1 || z === G + 5 || x % 4 === 2 ? 'napG' : (y === 82 || y === 78) && z === G + 3 && x % 2 ? 'winD' : x === 57 && z === G + 3 && y % 2 ? 'winD' : 'napR'));
+    B(38, 57, 78, 82, G + 6, G + 6, (x, y) => ((x + y) & 1 ? 'terrF' : 'terrF2'));
+    light({ x: 47, y: 68, z: G + 3, r: 16, c: WHITE, p: 0.75 }); light({ x: 47, y: 60, z: G + 6, r: 12, c: WARM, p: 0.7 });
+  }
+
+  /* ---------- wzgórza: Castel Sant’Elmo i biała Certosa nad miastem, czerwona Reggia w parku Capodimonte ---------- */
+  function buildHills() {
+    const ez = 22;
+    for (let y = VOY - 9; y <= VOY + 9; y++) for (let x = VOX - 9; x <= VOX + 9; x++) {
+      const dx = Math.abs(x - VOX), dy = Math.abs(y - VOY);
+      if (dx + dy <= 9 && Math.max(dx, dy) <= 6) for (let z = Math.max(0, H(x, y)) + 1; z <= ez + 6; z++) { if (z === ez + 6 && (dx + dy > 7 || Math.max(dx, dy) > 5)) continue; set(x, y, z, z === ez + 3 && (x + y) % 4 === 0 && dx + dy > 7 ? 'winD' : h3(x, y, z) < 0.5 ? 'tuff1' : h3(x, y, z) < 0.85 ? 'tuff2' : 'tufU2'); }
+    }
+    B(VOX - 2, VOX + 2, VOY - 2, VOY + 1, ez + 7, ez + 7, 'tuff2');
+    // Certosa di San Martino: biały klasztor na krawędzi wzgórza, pod zamkiem
+    const cz = Math.max(H(33, 97), H(36, 104));
+    B(33, 36, 96, 105, Math.min(H(36, 96), H(36, 105)) + 1, cz + 3, (x, y, z) => (z === cz + 2 && (x === 36 || y === 105) && (x + y) % 2 ? 'winD' : 'napW'));
+    B(33, 36, 96, 105, cz + 4, cz + 4, (x, y) => ((x + y) & 1 ? 'terra' : 'terra2')); B(33, 34, 96, 97, cz + 5, cz + 6, 'napW'); set(33, 96, cz + 7, 'terra');
+    light({ x: 32, y: 110, z: ez + 4, r: 14, c: WARM, p: 0.7 }); light({ x: 37, y: 106, z: cz + 3, r: 11, c: WARM, p: 0.6 });
+    // Reggia di Capodimonte
+    const rz = H(6, 40);
+    B(3, 9, 36, 43, Math.min(H(9, 43), rz) + 1, rz + 3, (x, y, z) => (z === rz + 2 && (x === 9 || y === 43) && (x + y) % 2 ? 'winD' : x === 9 && y % 3 === 0 ? 'napG' : 'napR'));
+    B(3, 9, 36, 43, rz + 4, rz + 4, 'napG');
+    for (const [x, y] of [[11, 31], [2, 50], [12, 46]]) pine(x, y);
+  }
+
+  /* ---------- jedzenie: pizzeria przy Spaccanapoli, Gambrinus przy placu, łodzie na zatoce ---------- */
+  function buildFood() {
+    // pizzeria: biały dom z czerwonym szyldem, paszcza pieca, markiza i komin, który zawsze dymi; przed nią placyk ze stolikami
+    const zx = 18, zy = 58, pz = 6;
+    tag(T.pizzeria);
+    for (let y = 56; y <= 66; y++) for (let x = 16; x <= 33; x++) if (x < zx || x > zx + 6 || y < zy || y > zy + 6) set(x, y, pz, (x + y) & 1 ? 'trav' : 'paveL');
+    B(zx, zx + 6, zy, zy + 6, pz + 1, pz + 5, (x, y, z) => (z === pz + 4 && (x === zx + 6 || y === zy + 6) ? 'pizzSign'
+      : y === zy + 6 && (x === zx + 2 || x === zx + 3) && z <= pz + 2 ? 'ovenG'
+      : x === zx + 6 && (y === zy + 3 || y === zy + 4) && z <= pz + 2 ? 'door'
+      : z === pz + 2 && ((y === zy + 6 && x === zx + 5) || (x === zx + 6 && y === zy + 1)) ? 'winL' : 'napW'));
+    B(zx, zx + 6, zy, zy + 6, pz + 6, pz + 6, (x, y) => ((x + y) & 1 ? 'terra' : 'terra2'));
+    for (let y = zy; y <= zy + 6; y++) set(zx + 7, y, pz + 3, y % 2 ? 'awnR' : 'awnW');
+    set(zx + 1, zy + 1, pz + 7, 'chim'); set(zx + 1, zy + 1, pz + 8, 'chimT'); chimney(zx + 1, zy + 1, pz + 9, true);
+    [[10, 0], [10, 3], [10, 6], [13, 1], [13, 5], [15, 3], [1, 8], [4, 8]].forEach(([dx, dy], i) => { set(zx + dx, zy + dy, pz + 1, 'wood'); set(zx + dx, zy + dy, pz + 2, i % 2 ? 'awnW' : 'awnR'); });
+    light({ x: zx + 9, y: zy + 7, z: pz + 3, r: 13, c: [1, 0.65, 0.3], p: 1 });
+
+    // Caffè Gambrinus: kremowa kamienica w rogu placu, złoty szyld, biało-zielone markizy i stoliki
+    const gx = 30, gy = 70, gz = 2;
+    tag(T.gambrinus);
+    B(gx, gx + 5, gy, gy + 7, gz + 1, gz + 6, (x, y, z) => (z === gz + 4 && (x === gx + 5 || y === gy + 7) ? 'gold'
+      : z <= gz + 2 && ((x === gx + 5 && (y - gy) % 2 === 1) || (y === gy + 7 && (x - gx) % 2 === 1)) ? 'shop'
+      : z === gz + 5 && ((x === gx + 5 && (y - gy) % 2 === 1) || (y === gy + 7 && (x - gx) % 2 === 1)) ? 'winD' : 'napW'));
+    B(gx, gx + 5, gy, gy + 7, gz + 7, gz + 7, (x, y) => ((x + y) & 1 ? 'terrF' : 'terrF2'));
+    for (let y = gy; y <= gy + 7; y++) set(gx + 6, y, gz + 3, y % 2 ? 'awnW' : 'awnG');
+    for (let x = gx; x <= gx + 5; x++) set(x, gy + 8, gz + 3, x % 2 ? 'awnW' : 'awnG');
+    for (let y = 68; y <= 83; y++) for (let x = 28; x <= 37; x++) if ((x < gx || x > gx + 5 || y < gy || y > gy + 7) && !get(x, y, gz + 1)) set(x, y, gz, (x + y) & 1 ? 'trav' : 'paveL');
+    for (const [x, y] of [[37, 71], [37, 73], [37, 75], [31, 80], [33, 81], [35, 80]]) if (!get(x, y, gz + 1)) { set(x, y, gz + 1, 'iron'); set(x, y, gz + 2, 'awnW'); }
+    light({ x: 37, y: 76, z: gz + 3, r: 11, c: WARM, p: 0.95 });
+
+    // łodzie rybackie na zatoce i przy Borgo Marinari
+    tag(T.sea);
+    const hulls: Mat[] = ['boatB', 'boatW', 'boatR', 'boatG'];
+    [[70, 94], [73, 95], [77, 94], [81, 95], [96, 86], [104, 98], [90, 104], [110, 70], [58, 104], [100, 52], [112, 112]].forEach(([x, y], i) => {
+      if (H(x, y) >= 0 || H(x, y + 2) >= 0) return;
+      B(x, x, y, y + 2, 0, 0, hulls[i % 4]);
+      if (i > 3 && i % 3 === 1) { set(x, y + 1, 1, 'iron'); set(x, y + 1, 2, 'boatW'); set(x, y + 1, 3, 'boatW'); set(x, y + 2, 2, 'boatW'); } else set(x, y + 1, 1, i % 2 ? 'cYel' : 'cWhite');
+    });
+    tag(0);
+  }
+
+  /* ---------- zabudowa ---------- */
+  function buildCity() {
+    seed(1139);
+    const all = (x0: number, y0: number, sx: number, sy: number, z: number) => zone(x0, y0) === z && zone(x0 + sx - 1, y0) === z && zone(x0, y0 + sy - 1) === z && zone(x0 + sx - 1, y0 + sy - 1) === z;
+    // kościoły starego miasta: nawa, kopuła z majoliki, dzwonnica
+    for (const [x0, y0] of [[10, 36], [38, 30], [19, 72], [47, 38]]) {
+      const g = Math.max(H(x0, y0), H(x0 + 7, y0 + 6));
+      B(x0, x0 + 7, y0, y0 + 6, Math.min(H(x0, y0), H(x0 + 7, y0 + 6)) + 1, g + 5, (x, y, z) => (z === g + 3 && (x === x0 + 7 || y === y0 + 6) && (x + y) % 3 === 0 ? 'winD' : 'stC'));
+      B(x0, x0 + 7, y0, y0 + 6, g + 6, g + 6, 'terrF2');
+      disc(x0 + 4.5, y0 + 3, 2.6, g + 7, g + 7, 'stC');
+      for (let k = 0; k < 3; k++) disc(x0 + 4.5, y0 + 3, 2.6 * Math.cos((k / 3) * 1.35), g + 8 + k, g + 8 + k, (x, y, z) => (h3(x, y, z) < 0.3 ? 'majG' : 'majY'));
+      set(x0 + 4, y0 + 3, g + 11, 'colS');
+      B(x0, x0 + 1, y0 + 5, y0 + 6, g + 6, g + 10, 'tuff2'); B(x0, x0 + 1, y0 + 5, y0 + 6, g + 11, g + 11, 'terra');
+    }
+    // stare miasto: długie, wąskie kwartały między prostymi ulicami; Spaccanapoli zostaje pusta (x = 27, 28)
+    for (const x0 of [1, 10, 19, 29, 38, 47]) for (let y0 = 24; y0 <= 78; y0 += 4) {
+      const r1 = rnd(), r2 = rnd();
+      if (!all(x0, y0, 8, 3, 1)) continue;
+      block(x0, y0, 8, 3, 5 + ((r1 * 4) | 0), WALLS[(r2 * 97 | 0) % WALLS.length], ROOFS[(r1 * 89 | 0) % ROOFS.length]);
+    }
+    // Chiaia i Vomero: większe, jaśniejsze kamienice, na stoku rzadziej
+    for (let y0 = 48; y0 <= 114; y0 += 6) for (let x0 = 2; x0 <= 113; x0 += 6) {
+      const r1 = rnd(), r2 = rnd(), cx = x0 + 2, cy = y0 + 2, vo = vomero(cx, cy);
+      if (!all(x0, y0, 5, 5, 2) || villa(cx, cy) || promenade(cx, cy) || dSea(x0 + 4, y0 + 2) < (ang(cx, cy) < 199 ? 9 : 4)) continue;
+      if (r1 > (vo > 5 && vo < 15 ? 0.7 : 0.97)) continue;
+      block(x0, y0, 5, 5, 5 + ((r2 * 3) | 0), ELEG[(r2 * 97 | 0) % ELEG.length], ROOFS[(r1 * 89 | 0) % ROOFS.length], vo < 3, 6);
+    }
+    // pas przy porcie
+    for (let y0 = 26; y0 <= 46; y0 += 5) for (let x0 = 58; x0 <= 88; x0 += 7) {
+      const r1 = rnd(), r2 = rnd();
+      if (!all(x0, y0, 6, 4, 3) || dSea(x0 + 5, y0 + 3) < 5.5 || r1 > 0.92) continue;
+      block(x0, y0, 6, 4, 4 + ((r2 * 3) | 0), WALLS[(r2 * 97 | 0) % WALLS.length], ROOFS[(r1 * 89 | 0) % ROOFS.length]);
+    }
+    // przedmieścia za miastem
+    for (let y0 = 1; y0 <= 20; y0 += 6) for (let x0 = 1; x0 <= 52; x0 += 7) {
+      const r1 = rnd(), r2 = rnd();
+      if (!all(x0, y0, 5, 4, 4) || r1 > 0.5) continue;
+      block(x0, y0, 5, 4, 2 + (r2 < 0.5 ? 1 : 0), WALLS[(r2 * 97 | 0) % WALLS.length], r2 > 0.6 ? 'terra' : null);
+    }
+    // miasteczka pod wulkanem
+    for (let y0 = 1; y0 <= 52; y0 += 4) for (let x0 = 74; x0 <= 116; x0 += 4) {
+      const r1 = rnd(), r2 = rnd(), ds = dSea(x0 + 1, y0 + 1);
+      if (!all(x0, y0, 3, 3, 5) || ds < 3 || r1 > (ds < 12 ? 0.62 : 0.3)) continue;
+      block(x0, y0, 3, 3, 2 + (r2 < 0.35 ? 1 : 0), WALLS[(r2 * 97 | 0) % WALLS.length], r2 > 0.5 ? 'terra' : null);
+    }
+    // drzewa: stok Vomero, park Capodimonte, lasy i gaje
+    seed(77);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      const h = H(x, y); if (h < 0 || get(x, y, h + 1) || isBlocked(x, y)) continue;
+      const r = rnd(), vo = vomero(x, y), v = vesu(x, y), zn = zone(x, y);
+      if ((vo > 4 && vo < 15.5 && r < 0.3) || (capod(x, y) > 2.5 && r < 0.4)) { set(x, y, h + 1, r < 0.1 ? 'tree3' : r < 0.2 ? 'tree1' : 'tree2'); if (r < 0.08) set(x, y, h + 2, 'tree3'); }
+      else if (v > VCITY && v < 15 && zn !== 5 && r < 0.2) { tag(T.vesuvio); set(x, y, h + 1, r < 0.1 ? 'tree2' : 'pop2'); tag(0); }
+      else if (zn === 4) { const k = patch(x, y); if (k === 2 ? x % 3 === 0 && y % 3 === 0 : k === 0 && r < 0.05) set(x, y, h + 1, k === 2 ? ((x + y) % 2 ? 'olive1' : 'olive2') : 'tree2'); }
+    }
+    // pola pomidorów między miasteczkami pod wulkanem
+    tag(T.vesuvio);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      const v = vesu(x, y), h = H(x, y);
+      if (h < 0 || zone(x, y) !== 5 || v < 2 || get(x, y, h + 1) || h3(x >> 3, y >> 3, 12) < 0.4) continue;
+      if (x % 2) { set(x, y, h, 'soil'); continue; }
+      set(x, y, h, h3(x, y, 6) < 0.5 ? 'tomG' : 'tomG2'); if (h3(x, y, 8) < 0.3) set(x, y, h + 1, 'tomR');
+    }
+    tag(0);
+  }
+
+  /* ---------- działka: tarasy z pomidorami na dolnym zboczu wulkanu, dom z pękami piennolo ---------- */
+  function buildFields() {
+    const house2 = (x: number, y: number) => x >= 29 && x <= 38 && y >= 24 && y <= 35;
+    const wall = (y: number) => lev(y + 1) < lev(y);
+    const field = (x: number, y: number) => !house2(x, y) && !wall(y) && x >= 1 && x <= 38 && y >= 3 && y <= 34;
+    plot(2, 2, T.vesuvio, (x, y) => (house2(x, y) ? 'aia' : y >= 36 && y <= 38 ? 'levee' : field(x, y) ? (x % 2 ? 'soil' : 'soil2') : grass(x, y)), () => {
+      // tarasy z murkami z ciemnego kamienia, u góry pas zarośli i lawy
+      for (let y = 0; y < 23; y++) for (let x = 0; x < 40; x++) {
+        const h = lev(y) + (y < 3 && h3(x >> 1, y, 4) < 0.4 ? 1 : 0);
+        for (let z = 1; z <= h; z++) { const n = h3(x, y, z); set(x, y, z, wall(y) ? (n < 0.5 ? 'bas1' : 'lava3') : z < h ? 'soil2' : y < 3 ? (n < 0.35 ? 'lava3' : n < 0.75 ? 'scrub1' : n < 0.93 ? 'scrub2' : 'broom') : x % 2 ? 'soil' : 'soil2'); }
+      }
+      for (let y = 3; y <= 34; y++) for (let x = 1; x <= 38; x += 2) {
+        if (!field(x, y)) continue;
+        const n = h3(x, y, 6), z = lev(y) + 1;
+        set(x, y, z, n < 0.5 ? 'tomG' : 'tomG2');
+        if (y % 6 === 4) set(x, y, z + 1, 'stake'); else if (n < 0.4) set(x, y, z + 1, 'tomR');
+      }
+      // dom; pod portykiem wiszą pęki pomidorów
+      B(30, 37, 25, 32, 1, 5, (x, y, z) => (y === 32 && (x === 33 || x === 34) && z <= 3 ? 'door' : (y === 32 && (x === 31 || x === 36) && z === 3) || (x === 37 && (y === 27 || y === 30) && z === 3) ? 'winL' : h3(x, y, z) < 0.5 ? 'tuff1' : 'tuff2'));
+      B(29, 38, 24, 33, 6, 6, (x, y) => ((x + y) % 2 ? 'terrF' : 'terrF2'));
+      for (const x of [30, 34, 37]) B(x, x, 35, 35, 1, 4, 'wood');
+      B(30, 37, 34, 35, 5, 5, 'wood2');
+      for (const x of [31, 32, 33, 35, 36]) { set(x, 35, 4, 'tomR'); if (x % 2) set(x, 35, 3, 'tomR'); }
+      for (const x of [26, 27]) { set(x, 34, 1, 'wood2'); set(x, 34, 2, 'tomR'); }
+      set(25, 35, 1, 'jeans'); set(25, 35, 2, 'cBlue'); set(25, 35, 3, 'skin');
+      // pinie przy drodze
+      for (const x of [4, 13, 21]) { B(x, x, 35, 35, 1, 5, 'trunk'); B(x - 2, x + 2, 34, 36, 6, 6, (a, b) => (Math.abs(a - x) === 2 && b !== 35 ? 0 : 'tree2')); B(x - 1, x + 1, 35, 35, 7, 7, 'tree3'); }
+      light({ x: 33, y: 36, z: 3, r: 10, c: WARM, p: 0.9 });
+    });
+  }
+
+  /* ---------- easter egg: Largo Maradona w Quartieri Spagnoli. Kamienica przy północnej krawędzi kafla ma mural na ścianie
+     zwróconej do tyłu planszy (x = 3), więc widać go dopiero po obrocie (ROTATE dwa albo trzy razy). Własny rysunek:
+     piłkarz z dziesiątką od tyłu, z rękami w górze, na tle promieni. Wiersz 0 to góra muralu, kolumna 0 to y = MY
+     (po obrocie lewa strona). Spacja to tło: promienie liczone z kąta. Pod muralem wąski placyk ze zniczami i szalikami. ---------- */
+  const MURAL = [
+    ' ss            ss ',
+    '  ss   hhhh   ss  ',
+    '  ss  hhhhhh  ss  ',
+    '   ss hhkhhh ss   ',
+    '    jjjhhhhjjj    ',
+    '    jjjjssjjjj    ',
+    '    njjjjjjjjn    ',
+    '    njwwjwwwjn    ',
+    '    njjwjwjwjn    ',
+    '    njjwjwjwjn    ',
+    '    njjwjwjwjn    ',
+    '    njjwjwwwjn    ',
+  ];
+  const MC: Record<string, Mat> = { s: 'murS', j: 'murJ', n: 'murN', w: 'murW', h: 'murH', k: 'murK' };
+  const MX = 3, MY = 52, MW = MURAL[0].length, MH = MURAL.length;
+  function buildMural() {
+    let base = 99;
+    for (let y = MY; y < MY + MW; y++) for (let x = 0; x <= MX + 4; x++) base = Math.min(base, Math.max(0, H(x, y)));
+    const top = base + MH + 1;
+    tag(T.maradona);
+    // placyk: wyrównany bruk między krawędzią planszy a muralem
+    for (let y = MY - 1; y <= MY + MW; y++) for (let x = 0; x < MX; x++) { for (let z = H(x, y) + 1; z <= base; z++) set(x, y, z, 'tuff2'); for (let z = base + 1; z <= base + 12; z++) set(x, y, z, 0); set(x, y, base, (x + y) & 1 ? 'trav' : 'bas1'); }
+    B(MX, MX + 4, MY, MY + MW - 1, 0, top, (x, y, z) => {
+      if (z <= base) return z < Math.max(0, H(x, y)) ? 'tuff2' : 'tuff1';
+      if (z === top) return 'terrF';
+      if (x === MX) {
+        const r = top - 1 - z, c = y - MY;
+        if (r < 0) return 'trav';
+        const ch = MURAL[r][c];
+        if (ch !== ' ') return MC[ch];
+        return Math.floor((Math.atan2(r - MH, c - (MW - 1) / 2) + Math.PI) * 9 / Math.PI) % 2 ? 'murSky' : 'murSky2';
+      }
+      const win = z % 3 === 0 && z < top - 1 && ((x === MX + 4 && y % 3 === 1) || ((y === MY || y === MY + MW - 1) && x === MX + 2));
+      return win ? (h3(x, y, z) < 0.6 ? 'winL' : 'winD') : (h3(x >> 1, y, z >> 2) < 0.5 ? 'napO' : 'napP');
+    });
+    for (const y of [MY + 3, MY + 14]) { set(MX + 3, y, top + 1, 'bas1'); chimney(MX + 3, y, top + 2); }
+    // pod muralem: znicze i szaliki
+    for (const y of [MY + 4, MY + 6, MY + 9, MY + 11, MY + 13]) set(MX - 1, y, base + 1, 'gold');
+    for (const y of [MY + 7, MY + 8, MY + 10]) { set(MX - 1, y, base + 1, 'murJ'); set(MX - 1, y, base + 2, 'murW'); }
+    light({ x: 1, y: MY + MW / 2, z: base + 3, r: 12, c: WARM, p: 1 });
+    tag(0);
+  }
+
+  /* ---------- ruch (współrzędne kafla głównego) ---------- */
+  const FERRY = [[84, 71], [98, 70], [104, 80], [119, 104]], HYDRO = [[119, 84], [102, 78], [99, 70], [92, 68]];
+  const CARS = [M.cRed, M.cWhite, M.cYel, M.cBlue, M.cTeal, M.cOrange, M.cGrey];
+  function actors(t: number) {
+    const o: number[] = [];
+    const sea = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N && H(x, y) < 0;
+    // prom wychodzi z portu za falochron, wodolot wraca
+    const [fx, fy] = along(FERRY, (t * 0.011) % 1);
+    for (let j = 0; j < 6; j++) for (const dx of [0, 1]) { const x = fx + dx, y = fy + j; if (!sea(x, y)) continue; o.push(x, y, 0, M.boatW, x, y, 1, j % 5 ? M.tramWin : M.boatW); if (j >= 2 && j <= 3) o.push(x, y, 2, j === 2 ? M.boatB : M.boatW); }
+    const [hx, hy] = along(HYDRO, (t * 0.017 + 0.4) % 1);
+    for (let j = 0; j < 4; j++) if (sea(hx, hy + j)) { o.push(hx, hy + j, 0, M.boatW); if (j === 1 || j === 2) o.push(hx, hy + j, 1, M.boatB); }
+    // dwie łodzie rybackie w ruchu
+    for (let i = 0; i < 2; i++) {
+      const a = t * 0.11 + i * 3.1, x = Math.round(100 + Math.cos(a) * (9 + i * 5)), y = Math.round(92 + i * 12 + Math.sin(a) * (6 + i * 3));
+      for (let j = 0; j < 3; j++) if (sea(x, y + j)) { o.push(x, y + j, 0, i ? M.boatG : M.boatB); if (j === 1) o.push(x, y + j, 1, M.cYel); }
+    }
+    // skutery i auta na promenadzie
+    for (let i = 0; i < 7; i++) {
+      const u = (t * (0.8 + (i % 3) * 0.25) + i * 3.7) % 24, a = i % 2 ? 176 + u : 200 - u, [x, y] = at(a, i % 2 ? 1.6 : 2.6), h = H(x, y);
+      if (h >= 0) o.push(x, y, h + 1, CARS[i]);
+    }
+    // mewy nad portem i zamkiem
+    for (let i = 0; i < 10; i++) {
+      const a = t * (0.4 + i * 0.05) + i * 1.3, rr = 6 + (i % 4) * 3;
+      const x = Math.round(72 + (i % 3) * 9 + Math.cos(a) * rr), y = Math.round(72 + (i % 5) * 6 + Math.sin(a) * rr);
+      if (x >= 0 && y >= 0 && x < N && y < N) o.push(x, y, 11 + (i % 3) * 3 + Math.round(Math.sin(t + i)), ((t * 5 + i) | 0) % 2 ? M.pig2 : M.cWhite);
+    }
+    // światło na wodzie
+    for (let i = 0; i < 110; i++) if ((((t * 2 + h3(i, 3, 3) * 30) | 0) % 9) === 0) { const x = 50 + ((h3(i, 1, 1) * 70) | 0), y = 40 + ((h3(i, 2, 2) * 80) | 0); if (sea(x, y) && dSea(x, y) < -3 && !get(x, y, 0)) o.push(x, y, -1, M.glint); }
+    return o;
+  }
+
+  // ruch na działce (współrzędne świata)
+  function plotActors(t: number, o: number[]) {
+    const rx = SLOT[2], ry = SLOT[2];
+    // trójkołowiec ze skrzynkami na drodze
+    const u = (t * 3) % 66, fwd = u < 33, px = Math.round(fwd ? 2 + u : 68 - u), cab = fwd ? px + 2 : px;
+    for (let i = 0; i < 3; i++) { const x = rx + px + i; o.push(x, ry + 37, 1, M.cTeal, x, ry + 37, 2, px + i === cab ? M.shop : M.tomR); }
+    o.push(rx + cab, ry + 37, 3, M.cTeal);
+    // rolnik między rzędami
+    const v = (t * 1.2) % 28, fy = Math.round(v < 14 ? 4 + v : 32 - v), fz = lev(fy);
+    o.push(rx + 26, ry + fy, fz + 1, M.jeans, rx + 26, ry + fy, fz + 2, M.cWhite, rx + 26, ry + fy, fz + 3, M.cYel);
+    // ptaki nad zboczem
+    for (let i = 0; i < 4; i++) { const a = t * (0.5 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 12 + Math.cos(a) * (6 + i * 2)), Math.round(ry + 12 + Math.sin(a) * (6 + i * 2)), 15 + i, M.pig1); }
+  }
+
+  buildGround(); buildWaterfront(); buildPiazza(); buildHills(); buildFood(); buildCity();
+  buildFields();
+  buildMural();
+  return { actors, plotActors };
+}
+
+export const NAPOLI: City = {
+  id: 'napoli', name: 'Napoli', label: 'NAPOLI',
+  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. The first plot is built: tomato terraces on the volcano’s lower slope.',
+  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope.',
+  dishes: ['pizza-napoletana', 'pizza-fritta', 'ragu-napoletano', 'spaghetti-alle-vongole', 'sfogliatella', 'baba', 'pastiera'],
+  // Tylko miejsca związane z jedzeniem. Zamki, port, plac z kopułą i domy są scenografią: bez tagów, bez opisów.
+  tags: [
+    { id: 'pizzeria', name: 'Pizzeria', text: 'A wood-fired oven that never goes out. The pizza spends 60 to 90 seconds in it.', dishes: ['pizza-napoletana', 'pizza-fritta'] },
+    { id: 'gambrinus', name: 'Caffè Gambrinus', text: 'A café that opened in 1860: espresso at the counter, with a sfogliatella or a babà next to it.', dishes: ['sfogliatella', 'baba'],
+      src: [['Gran Caffè Gambrinus', 'https://grancaffegambrinus.com/en/'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Caff%C3%A8_Gambrinus']] },
+    { id: 'sea', name: 'The gulf', text: 'Fishing boats on the gulf, and clams for spaghetti alle vongole.', dishes: ['spaghetti-alle-vongole'] },
+    { id: 'vesuvio', name: 'Vesuvio · tomato fields', text: 'The volcano above the gulf. Its soil is where the tomatoes of Neapolitan cooking come from.', dishes: ['pomodoro-san-marzano', 'pizza-napoletana', 'ragu-napoletano'], more: [
+      ['Piennolo', 'Pomodorino del Piennolo del Vesuvio has been a PDO since 2009. It is grown in 18 municipalities around the volcano, inside the national park, and kept hanging in bunches (under the portico on the plot).'],
+      ['San Marzano', 'The long plum tomato of the Sarno valley, on the plain behind Vesuvius, in the provinces of Salerno, Naples and Avellino. A PDO since 1996.'],
+      ['On the plate', 'San Marzano is the classic tomato for pizza napoletana and for a slow ragù.']],
+      src: [['Wikipedia: Piennolo', 'https://en.wikipedia.org/wiki/Pomodorino_del_Piennolo_del_Vesuvio'], ['Google Arts & Culture: San Marzano', 'https://artsandculture.google.com/story/pomodoro-s-marzano-dell-agro-sarnese-nocerino/ngVxg9E9qgAA8A'], ['Wikipedia: San Marzano', 'https://en.wikipedia.org/wiki/San_Marzano_tomato']] },
+    // easter egg: bez przycisku na liście (chip: false), widać go po obrocie planszy
+    { id: 'maradona', name: 'Largo Maradona', chip: false, text: 'Diego Maradona played for Napoli from 1984 to 1991 and brought the club its first league titles, in 1987 and 1990. A mural of him in the Quartieri Spagnoli turned a small square into a place of pilgrimage, with scarves and candles under the wall. The board hides a small mural of its own on the back of a building: rotate the city to find it.' },
+  ],
+  build,
+};

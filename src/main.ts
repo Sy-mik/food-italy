@@ -10,28 +10,26 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
+import { REGION_CAPITALS } from './region-capitals';
 import { refreshMarks, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
 import { diagrams } from './explainers/menu';
-import { openExplainer } from './explainers';
+import { closeExplainer, openExplainer } from './explainers';
 import { initPassportToast } from './passport/toast';
 import { initCoinsUi } from './coins-ui';
 import { onCoinsChange } from './coins';
 import { refreshThreadBoxes } from './threads';
-import { isExplainerId, type ExplainerId } from './explainers/ids';
+import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
+import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
+import type { ExplainerContext } from './explainers';
+import { shieldRects } from './explainers/capitals/shields';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
 const MAX_K = 40;
-const ICON_PX = 34;
-/** Odstęp między ikonami na ekranie (px). */
-const ICON_GAP = 3;
-/** Od tego zoomu pod ikonami pojawiają się nazwy dań (gdy jest miejsce). */
-const LABEL_K = 4.5;
-
 type RegionProps = { reg_istat_code: string; reg_name: string };
 type ProvProps = RegionProps & { prov_istat_code: string; prov_acr: string; prov_name: string };
 type Geo<P> = Feature<Polygon | MultiPolygon, P>;
@@ -107,7 +105,7 @@ const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
 const gRegBorders = viewport.append('path').attr('class', 'reg-borders');
 const gLabels = viewport.append('g').attr('class', 'labels');
-const gMarkers = viewport.append('g').attr('class', 'markers');
+const gCapitals = viewport.append('g').attr('class', 'capitals');
 
 const projection = geoConicConformal().parallels([38, 44]).rotate([-12.5, 0]);
 const path = geoPath(projection);
@@ -126,39 +124,13 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
   });
 svg.call(zoom).on('dblclick.zoom', null);
 
-// ---------- układ znaczników ----------
-// Zasada: ikona stoi tam, skąd danie pochodzi, i nigdy się nie przesuwa. Zoom zmienia tylko to, ILE ikon widać.
-// Widok kraju: jedna pieczątka na region z liczbą dań. Po przybliżeniu: dania w swoich miejscach; gdy ikony by na
-// siebie nachodziły, ważniejsza zostaje, a pozostałe chowają się pod nią jako licznik „+N” (kliknięcie przybliża).
-interface Marker {
-  key: string; dish: DishEntry; x: number; y: number; ox: number; oy: number; s: number;
-  /** Liczba na plakietce: w widoku kraju liczba dań regionu, po przybliżeniu ukryte dania obok („+N”). */
-  badge: string;
-  /** Gdzie stoi podpis dania: pod ikoną, z prawej, z lewej albo brak. */
-  label: '' | 'b' | 'r' | 'l';
-  region?: string;
-  /** Pieczątka regionu: liczba widocznych dań regionu. */
-  count?: number;
-}
-/** Na widoku krajowym ikony są mniejsze, żeby nie zachodziły na siebie. */
-let COUNTRY_SCALE = 1;
-let countryMarkers: Marker[] = [];
-let detailMarkers: Marker[] = [];
-
-/** Rozkłada n ikon ciasno wokół punktu (w pikselach ekranu, niezależnie od zoomu). */
-function spread(n: number, i: number, gap = ICON_PX + ICON_GAP): [number, number] {
-  if (n === 1) return [0, 0];
-  if (n <= 6) {
-    const r = gap / (2 * Math.sin(Math.PI / n));
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-    return [r * Math.cos(a), r * Math.sin(a)];
-  }
-  // pierścień 6 ikon + środek, dalej spirala Fermata
-  if (n === 7) return i === 0 ? [0, 0] : spread(6, i - 1, gap);
-  const a = i * 2.399963;
-  const r = gap * 0.6 * Math.sqrt(i + 0.5);
-  return [r * Math.cos(a), r * Math.sin(a)];
-}
+// ---------- stolice regionów ----------
+// Mapa nie ma pinezek dań. Każdy region pokazuje swoją stolicę (src/region-capitals.ts), a pod nią specjały.
+// Stolica z planszą „Food capitals” (capitals/members.ts) ma pikselowy herb; kliknięcie jej albo jej regionu otwiera planszę
+// w miejscu mapy, a dania regionu są w panelu obok. Wszystko ma stały rozmiar na ekranie; ile specjałów się mieści,
+// liczy się dla bieżącego zoomu (po przybliżeniu pokazują się te, którym wcześniej brakowało miejsca).
+const CAP_R = 4, CAP_BUILT_R = 10;
+const SPEC_PX = 22, SPEC_GAP = 3, SPEC_N = 3;
 
 function regionAnchor(code: string): [number, number] {
   const meta = regionsMeta.get(code);
@@ -166,193 +138,150 @@ function regionAnchor(code: string): [number, number] {
   return interior('r' + code, regions.find((r) => r.properties.reg_istat_code === code)!);
 }
 
-function dishPoint(d: DishEntry): [number, number] {
-  if (d.coords) return projection(d.coords)!;
-  if (d.provinces?.length && provinces.length) {
-    const pts = d.provinces
-      .map((acr) => provinces.find((p) => p.properties.prov_acr === acr))
-      .filter(Boolean)
-      .map((p) => interior('p' + p!.properties.prov_acr, p!));
-    if (pts.length) return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
-  }
-  return regionAnchor(d.region);
+interface Capital {
+  code: string; name: string; x: number; y: number; built: boolean;
+  /** nazwa miasta z prawej albo z lewej znaku */
+  side: 'r' | 'l';
+  specs: DishEntry[];
+  /** rząd specjałów pod znakiem, nad nim albo ukryty (brak miejsca przy tym zoomie) */
+  specAt: 'b' | 't' | '';
 }
+let capitals: Capital[] = [];
 
-/** Kolejność dań na mapie: otwarte, wyróżnione, z dokładnym miejscem, z prowincją. */
-function score(d: DishEntry) {
-  const openId = state.panel.kind === 'dish' ? state.panel.id : null;
-  return (d.id === openId ? 100 : 0) + (d.featured ? 4 : 0) + (d.coords ? 2 : 0) + (d.provinces?.length ? 1 : 0);
-}
-
-/** Miejsce na mapie: dania o tym samym punkcie (np. ta sama prowincja) tworzą jedno miejsce. */
-interface Site { x: number; y: number; dishes: DishEntry[]; best: number }
-let sites: Site[] = [];
-
-function layout() {
-  const visible = dishes.filter((d) => state.activeCats.has(d.category));
-  // widok krajowy: jedna pieczątka na region (otwarte albo najważniejsze danie) z liczbą dań
-  countryMarkers = [];
-  const stacks = new Map<string, { x: number; y: number; r: number }>();
-  // liczba dań na pieczątce tylko przy włączonym filtrze (bez filtra każdy region ma 10 dań kanonu)
-  const filtered = state.activeCats.size < Object.keys(CATEGORIES).length;
-  for (const code of regionsMeta.keys()) {
-    const list = visible.filter((d) => d.region === code).sort((a, b) => score(b) - score(a));
-    const [x, y] = regionAnchor(code);
-    if (list.length)
-      countryMarkers.push({ key: 'c-' + code, dish: list[0], x, y, ox: 0, oy: 0, s: COUNTRY_SCALE, badge: filtered ? String(list.length) : '', label: '', region: code, count: list.length });
-    stacks.set(code, { x, y, r: list.length ? (ICON_PX / 2) * COUNTRY_SCALE : 0 });
-  }
-  relaxCountry();
-  placeLabels(stacks);
-  // widok szczegółowy: stałe miejsca dań; co widać przy danym zoomie liczy placeDetail()
-  const bySite = new Map<string, Site>();
-  for (const d of visible) {
-    const [x, y] = dishPoint(d);
-    const key = `${Math.round(x * 4)},${Math.round(y * 4)}`;
-    const s = bySite.get(key) ?? { x, y, dishes: [], best: 0 };
-    s.dishes.push(d);
-    bySite.set(key, s);
-  }
-  sites = [...bySite.values()];
-  for (const s of sites) {
-    s.dishes.sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id));
-    s.best = score(s.dishes[0]) * 100 + s.dishes.length;
-  }
-  // ważniejsze miejsca pierwsze; remisy rozstrzyga stała kolejność, żeby układ nie migał
-  sites.sort((a, b) => b.best - a.best || a.y - b.y || a.x - b.x);
-  placeDetail(Math.max(state.k, PROVINCE_K));
-}
-
-/** Rozsuwa pieczątki widoku kraju tylko tam, gdzie regiony są bardzo małe (Liguria, Valle d'Aosta, Molise).
- *  Pozycje w pikselach przy k = 1, więc nie zależą od zoomu. */
-function relaxCountry() {
-  const D = (ICON_PX + ICON_GAP) * COUNTRY_SCALE;
-  const pts = countryMarkers.map((m) => ({ m, x0: m.x, y0: m.y, x: m.x, y: m.y }));
-  for (let it = 0; it < 60; it++) {
-    for (let i = 0; i < pts.length; i++)
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j];
-        let dx = b.x - a.x, dy = b.y - a.y;
-        const d = Math.hypot(dx, dy);
-        if (d >= D) continue;
-        if (d < 0.01) { dx = 1; dy = 0; }
-        const push = (D - d) / 2 / (d || 1);
-        a.x -= dx * push; a.y -= dy * push;
-        b.x += dx * push; b.y += dy * push;
-      }
-    for (const p of pts) { p.x += (p.x0 - p.x) * 0.04; p.y += (p.y0 - p.y) * 0.04; }
-  }
-  for (const p of pts) { p.m.ox = (p.x - p.m.x) / p.m.s; p.m.oy = (p.y - p.m.y) / p.m.s; }
-}
-
-/** Etykieta regionu pod pieczątką, a gdy tam zasłania sąsiada, nad nią albo z boku. Jeśli nigdzie się nie mieści,
- *  znika (nazwa jest w dymku i w panelu). Liczone dla widoku kraju (k = 1). */
-function placeLabels(stacks: Map<string, { x: number; y: number; r: number }>) {
-  const R = (ICON_PX / 2) * COUNTRY_SCALE;
-  const pts = countryMarkers.map((m) => ({ code: m.dish.region, x: m.x + m.ox * m.s, y: m.y + m.oy * m.s }));
-  const placed: { cx: number; cy: number; hw: number }[] = [];
-  gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
-    const code = d.properties.reg_istat_code;
-    const anchor = stacks.get(code) ?? { x: 0, y: 0, r: 0 };
-    const own = pts.filter((p) => p.code === code);
-    const xs = own.map((p) => p.x), ys = own.map((p) => p.y);
-    const [x0, x1, y0, y1] = own.length ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : [anchor.x, anchor.x, anchor.y, anchor.y];
-    const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.6) / 2 + 2;
-    const free = (cx: number, cy: number) =>
-      pts.every((p) => Math.abs(p.x - cx) >= hw + R || Math.abs(p.y - cy) >= 6 + R) &&
-      placed.every((l) => Math.abs(l.cx - cx) >= hw + l.hw + 4 || Math.abs(l.cy - cy) >= 13);
-    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
-    const own_ = own.length ? R : 0;
-    const spots: [number, number][] = [
-      [midX, y1 + own_ + 8],
-      [midX, y0 - own_ - 8],
-      [x1 + own_ + hw + 3, midY],
-      [x0 - own_ - hw - 3, midY],
-    ];
-    const spot = spots.find(([cx, cy]) => free(cx, cy));
-    if (spot) placed.push({ cx: spot[0], cy: spot[1], hw });
-    select(this)
-      .attr('data-dx', spot ? spot[0] - anchor.x : 0)
-      .attr('data-dy', spot ? spot[1] - anchor.y + 4 : 0)
-      .classed('label-hidden', !spot);
-  });
-}
-
-/** Szerokość podpisu dania w pikselach (ta sama czcionka co .dish-label). */
-const measureCtx = document.createElement('canvas').getContext('2d')!;
-const labelWidth = new Map<string, number>();
-function textWidth(t: string) {
-  if (!labelWidth.has(t)) {
-    measureCtx.font = `600 11px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
-    labelWidth.set(t, measureCtx.measureText(t).width);
-  }
-  return labelWidth.get(t)!;
+/** Specjały pod stolicą: najpierw dania samego miasta (capitals/members.ts), potem wyróżnione dania regionu. */
+function specialties(code: string): DishEntry[] {
+  const city = CAPITAL_OF_REGION[code];
+  const rank = (d: DishEntry) => (city && CAPITAL_OF[d.id] === city ? 4 : 0) + (d.featured ? 2 : 0) + (d.coords ? 1 : 0);
+  return dishes.filter((d) => d.region === code && state.activeCats.has(d.category))
+    .sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id)).slice(0, SPEC_N);
 }
 
 let placedAtK = 0;
-/** Rozmieszcza dania dla zoomu k (w pikselach ekranu, niezależnie od przesunięcia mapy). Zachłannie, od
- *  najważniejszych miejsc: miejsce pokazuje tyle swoich dań, ile zmieści się wokół punktu bez nachodzenia na już
- *  postawione ikony; resztę dolicza do plakietki „+N”. Gdy nie zmieści się ani jedna ikona, dania trafiają do
- *  plakietki najbliższej ikony, która je zasłania. */
-function placeDetail(k: number) {
+function layout() { placeCapitals(Math.max(1, state.k)); }
+
+/** Rozmieszcza znaki, nazwy miast, specjały i nazwy regionów dla zoomu k (w pikselach ekranu), zachłannie:
+ *  stolice z planszą pierwsze. Co się nie mieści, znika (nazwa regionu jest w dymku i w panelu). */
+function placeCapitals(k: number) {
   placedAtK = k;
-  const R = ICON_PX / 2;
-  const minD = ICON_PX + ICON_GAP;
-  const circles: { x: number; y: number; m: Marker }[] = [];
-  const hidden = new Map<Marker, number>();
-  const blocker = (x: number, y: number) => {
-    let best: Marker | null = null;
-    let bd = minD;
-    for (const c of circles) {
-      const d = Math.hypot(c.x - x, c.y - y);
-      if (d < bd) { bd = d; best = c.m; }
-    }
-    return best;
+  type Box = [number, number, number, number];
+  const hit = (r: Box, list: Box[]) => list.some((q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]);
+  capitals = Object.entries(REGION_CAPITALS).filter(([code]) => regionsMeta.has(code)).map(([code, c]) => {
+    const [x, y] = projection(c.coords)!;
+    return { code, name: c.name, x, y, built: !!CAPITAL_OF_REGION[code], side: 'r' as const, specs: specialties(code), specAt: '' as const };
+  });
+  const order = [...capitals].sort((a, b) => +b.built - +a.built || a.code.localeCompare(b.code));
+  const rad = (c: Capital) => (c.built ? CAP_BUILT_R : CAP_R);
+  const dots = new Map<Capital, Box>(capitals.map((c) => { const r = rad(c); return [c, [c.x * k - r, c.y * k - r, c.x * k + r, c.y * k + r]]; }));
+  const taken: Box[] = [];
+  const others = (c: Capital) => [...dots].filter(([o]) => o !== c).map(([, b]) => b);
+  // nazwa miasta: z prawej, a gdy tam coś zasłania, z lewej
+  const placeName = (c: Capital) => {
+    const sx = c.x * k, sy = c.y * k, w = capitalTextWidth(c), gap = rad(c) + 4;
+    const right: Box = [sx + gap, sy - 7, sx + gap + w, sy + 7], left: Box = [sx - gap - w, sy - 7, sx - gap, sy + 7];
+    const block = [...others(c), ...taken];
+    c.side = !hit(right, block) || hit(left, block) ? 'r' : 'l';
+    taken.push(c.side === 'r' ? right : left);
   };
-  detailMarkers = [];
-  for (const site of sites) {
-    const sx = site.x * k, sy = site.y * k;
-    const n = site.dishes.length;
-    let shown = 0;
-    for (let m = Math.min(n, 12); m >= 1; m--) {
-      const offs = Array.from({ length: m }, (_, i) => spread(m, i));
-      if (offs.every(([ox, oy]) => !blocker(sx + ox, sy + oy))) { shown = m; break; }
-    }
-    if (!shown) {
-      const b = blocker(sx, sy)!;
-      hidden.set(b, (hidden.get(b) ?? 0) + n);
-      continue;
-    }
-    for (let i = 0; i < shown; i++) {
-      const [ox, oy] = spread(shown, i);
-      const mk: Marker = { key: 'd-' + site.dishes[i].id, dish: site.dishes[i], x: site.x, y: site.y, ox, oy, s: 1, badge: '', label: '' };
-      detailMarkers.push(mk);
-      circles.push({ x: sx + ox, y: sy + oy, m: mk });
-    }
-    // ukryte dania tego miejsca liczymy na jego ostatniej ikonie
-    if (shown < n) { const last = circles[circles.length - 1].m; hidden.set(last, (hidden.get(last) ?? 0) + n - shown); }
-  }
-  for (const [m, h] of hidden) m.badge = '+' + h;
-  // podpisy: tylko przy większym zoomie, pod ikoną, jeśli nie zasłaniają żadnej ikony ani innego podpisu
-  if (k >= LABEL_K) {
-    const rects: [number, number, number, number][] = [];
-    const ordered = [...detailMarkers].sort((a, b) => score(b.dish) - score(a.dish));
-    for (const m of ordered) {
-      const w = textWidth(m.dish.name.it) + 6;
-      const cx = m.x * k + m.ox, cy = m.y * k + m.oy;
-      const spots: ['b' | 'r' | 'l', [number, number, number, number]][] = [
-        ['b', [cx - w / 2, cy + R + 2, cx + w / 2, cy + R + 16]],
-        ['r', [cx + R + 2, cy - 7, cx + R + 2 + w, cy + 7]],
-        ['l', [cx - R - 2 - w, cy - 7, cx - R - 2, cy + 7]],
-      ];
-      for (const [pos, r] of spots) {
-        const hitsIcon = circles.some((c) => c.m !== m &&
-          Math.max(r[0] - c.x, 0, c.x - r[2]) ** 2 + Math.max(r[1] - c.y, 0, c.y - r[3]) ** 2 < (R + 1) ** 2);
-        const hitsLabel = rects.some((q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]);
-        if (!hitsIcon && !hitsLabel) { rects.push(r); m.label = pos; break; }
-      }
-    }
-  }
+  // specjały: rząd ikon pod znakiem, a gdy tam brak miejsca, nad nim
+  const placeSpecs = (c: Capital) => {
+    const n = c.specs.length;
+    if (!n) return;
+    const sx = c.x * k, sy = c.y * k, w = n * SPEC_PX + (n - 1) * SPEC_GAP, off = rad(c) + 4;
+    const below: Box = [sx - w / 2, sy + off, sx + w / 2, sy + off + SPEC_PX], above: Box = [sx - w / 2, sy - off - SPEC_PX, sx + w / 2, sy - off];
+    const block = [...others(c), ...taken];
+    c.specAt = !hit(below, block) ? 'b' : !hit(above, block) ? 't' : '';
+    if (c.specAt) taken.push(c.specAt === 'b' ? below : above);
+  };
+  // kolejność: miasta z planszą w całości (nazwa i specjały), potem nazwy pozostałych, na końcu ich specjały,
+  // żeby nazwy sąsiadów nie wypychały specjałów miast z planszą
+  for (const c of order) if (c.built) { placeName(c); placeSpecs(c); }
+  for (const c of order) if (!c.built) placeName(c);
+  for (const c of order) if (!c.built) placeSpecs(c);
+  const obstacles = [...dots.values(), ...taken];
+  // nazwy regionów: w środku regionu albo trochę niżej/wyżej
+  gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
+    const [ax, ay] = regionAnchor(d.properties.reg_istat_code).map((v) => v * k);
+    const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.6) / 2 + 2;
+    const spot = [0, 16, -16, 30, -30].map((dy) => [ax, ay + dy] as const).find(([cx, cy]) => !hit([cx - hw, cy - 7, cx + hw, cy + 7], obstacles));
+    if (spot) obstacles.push([spot[0] - hw, spot[1] - 7, spot[0] + hw, spot[1] + 7]);
+    select(this).attr('data-dx', 0).attr('data-dy', spot ? spot[1] - ay + 4 : 0).classed('label-hidden', !spot);
+  });
+}
+const measureCtx = document.createElement('canvas').getContext('2d')!;
+function capitalTextWidth(c: { name: string; built?: boolean }) {
+  measureCtx.font = `${c.built ? 700 : 600} ${c.built ? 13 : 11}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
+  return measureCtx.measureText(c.name).width;
+}
+
+function drawCapitals() {
+  const sel = gCapitals.selectAll<SVGGElement, Capital>('g.capital').data(capitals, (c) => c.code);
+  sel.exit().remove();
+  const enter = sel.enter().append('g').attr('class', 'capital');
+  const btn = enter.append('g').attr('class', 'capital-btn').attr('tabindex', 0).attr('role', 'button');
+  btn.append('g').attr('class', 'capital-mark');
+  btn.append('text').attr('class', 'capital-name');
+  enter.append('g').attr('class', 'capital-specs');
+  const all = enter.merge(sel);
+  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion);
+  all.select('g.capital-btn')
+    .attr('aria-label', (c) => c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
+  all.select<SVGGElement>('g.capital-mark').each(function (c) {
+    const g = select(this);
+    g.selectAll('*').remove();
+    if (c.built) {
+      // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
+      const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
+      g.append('g').attr('class', 'capital-shield').attr('shape-rendering', 'crispEdges')
+        .attr('transform', `translate(${-6 * sc},${-7 * sc}) scale(${sc})`).html(shieldRects(city));
+    } else g.append('circle').attr('class', 'capital-dot').attr('r', CAP_R);
+  });
+  all.select('text.capital-name').text((c) => c.name)
+    .attr('x', (c) => (c.side === 'r' ? 1 : -1) * ((c.built ? CAP_BUILT_R : CAP_R) + 4))
+    .attr('y', 4)
+    .attr('text-anchor', (c) => (c.side === 'r' ? 'start' : 'end'));
+  all.select<SVGGElement>('g.capital-btn')
+    .on('click', function (e, c) { e.stopPropagation(); hideTip(); goRegion(c.code, true, this as unknown as HTMLElement); })
+    .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(c.code, true, this as unknown as HTMLElement); } })
+    .on('mousemove', (e, c) => showTip(e, c.built ? `${c.name} · open the city` : `${c.name} · capital of ${regionName(c.code)}`))
+    .on('mouseleave', hideTip);
+  // specjały: pieczątki dań jak w panelu (krążek w kolorze kategorii, ikona)
+  all.select<SVGGElement>('g.capital-specs').each(function (c) {
+    const n = c.specs.length, w = n * SPEC_PX + (n - 1) * SPEC_GAP, off = (c.built ? CAP_BUILT_R : CAP_R) + 4;
+    const y = c.specAt === 'b' ? off + SPEC_PX / 2 : -off - SPEC_PX / 2;
+    const g = select(this).attr('display', c.specAt ? null : 'none');
+    const items = g.selectAll<SVGGElement, DishEntry>('g.spec').data(c.specs, (d) => d.id);
+    items.exit().remove();
+    const e = items.enter().append('g').attr('class', 'spec').attr('tabindex', 0).attr('role', 'button');
+    const r = SPEC_PX / 2, iz = SPEC_PX * 0.64;
+    // .spec ma pozycję w atrybucie transform, więc powiększenie przy najechaniu idzie na wnętrze
+    const ins = e.append('g').attr('class', 'spec-in');
+    ins.append('circle').attr('class', 'ring').attr('r', r);
+    ins.append('circle').attr('class', 'stamp-inner').attr('r', r - 3);
+    ins.append('use').attr('x', -iz / 2).attr('y', -iz / 2).attr('width', iz).attr('height', iz);
+    e.merge(items)
+      .attr('transform', (_, i) => `translate(${-w / 2 + r + i * (SPEC_PX + SPEC_GAP)},${y})`)
+      .attr('style', (d) => catVars(d.category))
+      .attr('aria-label', (d) => d.name.it)
+      .classed('selected', (d) => state.panel.kind === 'dish' && state.panel.id === d.id)
+      .on('click', function (ev, d) { ev.stopPropagation(); hideTip(); openFromMap(d, this as unknown as HTMLElement); })
+      .on('keydown', function (ev: KeyboardEvent, d) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFromMap(d, this as unknown as HTMLElement); } })
+      .on('mousemove', (ev, d) => showTip(ev, d.name.it + ((d.name.en ?? d.name.pl) ? ` — ${d.name.en ?? d.name.pl}` : '')))
+      .on('mouseleave', hideTip)
+      .select('use').attr('href', (d) => `#ic-${iconFor(d)}`);
+  });
+}
+
+/** Stolica z planszą otwiera miasto (na szerokim ekranie także kliknięcie samego regionu); inaczej panel regionu.
+ *  Na telefonie region otwiera panel w karcie od dołu, a dopiero stolica pełnoekranową planszę. */
+function goRegion(code: string, viaCity: boolean, trigger?: HTMLElement | null) {
+  const city = CAPITAL_OF_REGION[code];
+  if (city && (viaCity || !isPhone())) showExplainer('capitals', trigger, city);
+  else selectRegion(code, true);
+}
+/** Specjał z mapy: w regionie z planszą karta dania w panelu i podświetlona działka; inaczej zwykła karta dania. */
+function openFromMap(d: DishEntry, trigger?: HTMLElement | null) {
+  if (CAPITAL_OF_REGION[d.region] && !isPhone()) showExplainer('capitals', trigger, d.id);
+  else openDish(d);
 }
 
 // ---------- rysowanie ----------
@@ -362,8 +291,6 @@ function render() {
   svg.attr('viewBox', `0 0 ${width} ${height}`);
   const pad = Math.min(width, height) * 0.05;
   interiorCache.clear();
-  // na małych ekranach ikony widoku krajowego są proporcjonalnie mniejsze
-  COUNTRY_SCALE = Math.max(0.8, Math.min(1, Math.min(width, height) / 700));
   // na telefonie dół mapy zasłania karta panelu (zwinięta), więc Włochy mieszczą się nad nią
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
   const top = matchMedia('(max-width: 800px)').matches ? 58 : pad;
@@ -381,7 +308,7 @@ function render() {
     .attr('d', path)
     .on('mousemove', (e, d) => showTip(e, regionName(d.properties.reg_istat_code)))
     .on('mouseleave', hideTip)
-    .on('click', (e, d) => { e.stopPropagation(); selectRegion(d.properties.reg_istat_code, true); });
+    .on('click', (e, d) => { e.stopPropagation(); goRegion(d.properties.reg_istat_code, false); });
 
   gRegBorders.attr('d', path(mesh(regionsTopo, regionsTopo.objects.regions, (a: any, b: any) => a !== b)));
   drawProvinces();
@@ -397,7 +324,7 @@ function render() {
     });
 
   layout();
-  drawMarkers();
+  drawCapitals();
   updateLevel();
   rescale();
 }
@@ -416,83 +343,14 @@ function drawProvinces() {
   gProvBorders.attr('d', path(provincesMesh));
 }
 
-function drawMarkers() {
-  const detail = state.k >= PROVINCE_K;
-  const data = detail ? detailMarkers : countryMarkers;
-  const sel = gMarkers.selectAll<SVGGElement, Marker>('g.marker').data(data, (m) => m.key);
-  sel.exit().remove();
-  const enter = sel.enter().append('g').attr('class', 'marker').attr('tabindex', 0).attr('role', 'button');
-  const inner = enter.append('g').attr('class', 'marker-inner');
-  // pieczątka: cień, krążek w kolorze kategorii, jasny środek, ikona (docs/STYL.md)
-  const r = ICON_PX / 2;
-  inner.append('ellipse').attr('class', 'stamp-shadow').attr('cx', 2).attr('cy', r * 0.95).attr('rx', r * 0.9).attr('ry', r * 0.35);
-  inner.append('circle').attr('class', 'ring').attr('r', r);
-  inner.append('circle').attr('class', 'stamp-inner').attr('r', r - 4.6);
-  const iz = ICON_PX * 0.62;
-  inner.append('use').attr('x', -iz / 2).attr('y', -iz / 2).attr('width', iz).attr('height', iz);
-  enter.append('text').attr('class', 'dish-label');
-  const badge = enter.append('g').attr('class', 'badge').attr('transform', `translate(${r * 0.78},${-r * 0.78})`);
-  badge.append('rect').attr('y', -8).attr('height', 16).attr('rx', 8);
-  badge.append('text').attr('y', 3.8);
-  // znacznik postępu na pinezce: ✓ spróbowane, ☆ chcę spróbować
-  const mk = enter.append('g').attr('class', 'mark-badge').attr('transform', `translate(${-r * 0.74},${r * 0.62})`);
-  mk.append('circle').attr('r', 7);
-  mk.append('text').attr('y', 3.6);
-  enter.append('title');
-  const all = enter.merge(sel);
-  all.attr('aria-label', (m) => (m.region ? `${regionName(m.region)}: ${m.count} dishes` : m.dish.name.it))
-    .classed('selected', (m) => !m.region && state.panel.kind === 'dish' && state.panel.id === m.dish.id)
-    .classed('region-stamp', (m) => !!m.region);
-  all.select('g.mark-badge').each(function (m) {
-    const mark = m.region ? undefined : markOf(m.dish.id);
-    select(this).attr('display', mark ? null : 'none').attr('class', `mark-badge${mark ? ` mark-${mark}` : ''}`)
-      .select('text').text(mark === 'tried' ? '✓' : mark === 'want' ? '☆' : '');
-  });
-  all.select('title').text((m) => m.region
-    ? `${regionName(m.region)} · ${m.count} dishes`
-    : m.dish.name.it + ((m.dish.name.en ?? m.dish.name.pl) ? ` — ${m.dish.name.en ?? m.dish.name.pl}` : '') + (m.badge ? ` (${m.badge.slice(1)} more nearby, zoom in)` : ''));
-  all.attr('style', (m) => catVars(m.dish.category));
-  all.filter('.selected').raise();
-  all.select('use').attr('href', (m) => `#ic-${iconFor(m.dish)}`);
-  all.select('text.dish-label')
-    .text((m) => (m.label ? m.dish.name.it : ''))
-    .attr('x', (m) => (m.label === 'r' ? r + 5 : m.label === 'l' ? -r - 5 : 0))
-    .attr('y', (m) => (m.label === 'b' ? r + 13 : 4))
-    .attr('text-anchor', (m) => (m.label === 'r' ? 'start' : m.label === 'l' ? 'end' : 'middle'));
-  all.select('g.badge').attr('display', (m) => (m.badge ? null : 'none')).each(function (m) {
-    const w = Math.max(16, m.badge.length * 6.4 + 7);
-    select(this).select('rect').attr('x', -w / 2).attr('width', w);
-    select(this).select('text').text(m.badge);
-  });
-  all.on('click', (e, m) => { e.stopPropagation(); activate(m); })
-    .on('keydown', (e: KeyboardEvent, m) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(m); } });
-  all.select<SVGGElement>('g.badge').on('click', (e, m) => {
-    e.stopPropagation();
-    if (m.region) return selectRegion(m.region, true);
-    // „+N”: przybliż do tego miejsca, żeby ukryte dania się rozsunęły
-    const [x, y] = [m.x + m.ox / state.k, m.y + m.oy / state.k];
-    svg.transition().duration(450).call(zoom.scaleTo, Math.min(MAX_K, state.k * 2), [x * state.k + state.transform.x, y * state.k + state.transform.y]);
-  });
-}
-
-/** Pieczątka regionu otwiera region, ikona dania jego kartę. */
-function activate(m: Marker) {
-  if (m.region) selectRegion(m.region, true);
-  else openDish(m.dish);
-}
-
-/** Ikony i etykiety zachowują stały rozmiar na ekranie niezależnie od zoomu. */
+/** Znaki, nazwy i etykiety zachowują stały rozmiar na ekranie niezależnie od zoomu. */
 function rescale() {
   const k = state.k;
-  // po zmianie zoomu sprawdź, ile dań się mieści (pozycje ikon się nie zmieniają, tylko ich liczba)
-  if (k >= PROVINCE_K && Math.abs(Math.log(k / placedAtK)) > 0.03) {
-    placeDetail(k);
-    drawMarkers();
-  }
+  // po zmianie zoomu sprawdź, ile specjałów i nazw się mieści (miejsca stolic się nie zmieniają)
+  if (Math.abs(Math.log(k / placedAtK)) > 0.03) { placeCapitals(k); drawCapitals(); }
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
-  gMarkers.selectAll<SVGGElement, Marker>('g.marker')
-    .attr('transform', (m) => `translate(${m.x},${m.y}) scale(${m.s / k}) translate(${m.ox},${m.oy})`);
+  gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);
   gLabels.selectAll<SVGTextElement, unknown>('text').attr('transform', function () {
     const t = this as SVGTextElement;
     return `translate(${t.dataset.x},${t.dataset.y}) scale(${1 / k}) translate(${t.dataset.dx ?? 0},${t.dataset.dy})`;
@@ -502,9 +360,8 @@ function rescale() {
 function updateLevel() {
   const detail = state.k >= PROVINCE_K;
   svg.classed('detail', detail);
-  levelBadge.textContent = detail ? 'Provinces · zoom in for more dishes' : 'Regions · click one to explore';
-  if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); layout(); drawMarkers(); rescale(); });
-  drawMarkers();
+  levelBadge.textContent = detail ? 'Provinces · click one for its dishes' : 'Regional capitals · click a city or a region';
+  if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); rescale(); });
   rescale();
 }
 
@@ -530,16 +387,19 @@ function zoomToFeature(f: Feature, maxK = 9) {
 function highlight() {
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion);
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
-  drawMarkers();
+  drawCapitals();
 }
 
 function setPanel(p: PanelState) {
+  // stolica w miejscu mapy: inny wybór w panelu obok (region, danie, cała mapa) wraca do mapy
+  // (karta dania otwarta z planszy nie zamyka miasta: ma „← Milano”)
+  if (insetOpen && p.kind !== 'dish') closeExplainer();
   state.panel = p;
   layout();
-  drawMarkers();
+  drawCapitals();
   rescale();
   renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
-    backToList: listPage() ? closeDishPage : undefined });
+    backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   highlight();
   syncHash();
   renderListView();
@@ -564,7 +424,9 @@ function selectProvince(p: Geo<ProvProps>) {
 function openDish(d: DishEntry, vs?: string) {
   state.selectedRegion = d.region;
   sheet.raise('half');
-  if (state.k < PROVINCE_K) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === d.region)!);
+  // plansza miasta zamiast mapy: mapa się nie rusza, a plansza podświetla działkę dania
+  if (insetOpen) insetCtx?.focus?.(d.id);
+  else if (state.k < PROVINCE_K) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === d.region)!);
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
 }
 
@@ -597,6 +459,24 @@ document.addEventListener('keydown', (e) => {
 // #dish/<id> otwiera kartę dania, #explainer/<id>[/<dishId>] objaśnienie na pełnym ekranie.
 // Adres zmieniamy przez replaceState, więc nie powstają wpisy w historii przeglądarki.
 let explainerOpen = false;
+/** Objaśnienie zajmuje obszar mapy (stolice na szerokim ekranie), a panel obok dalej działa. */
+let insetOpen = false;
+/** Otwarte miasto i kontekst objaśnienia w miejscu mapy (przez ctx.focus panel podświetla działkę dania). */
+let openCity: CapitalId | undefined;
+let insetCtx: ExplainerContext | null = null;
+/** Karta dania otwarta z planszy stolicy: jak wrócić do tekstu miasta i jaki panel był pod nim (region). */
+let cityBack: { label: string; restore: () => void } | null = null;
+let cityPanel: PanelState | null = null;
+/** Objaśnienie do otwarcia, gdy miasto skończy się zamykać. */
+let pendingExplainer: (() => void) | null = null;
+function backToCity() {
+  if (!cityBack || !cityPanel) return;
+  const back = cityBack;
+  state.panel = cityPanel;
+  cityBack = cityPanel = null;
+  highlight();
+  back.restore();
+}
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
 /** Adres odpowiada temu, co widać: otwarta karta dania albo nic. */
 function syncHash() {
@@ -606,11 +486,49 @@ function syncHash() {
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
+  // karta dania obok otwartego miasta: przycisk tego miasta wraca do niego, inne objaśnienie zamyka miasto i otwiera się po nim
+  if (explainerOpen && insetOpen && cityBack) {
+    if (id === 'capitals' && cityOf(dishId) === openCity) { backToCity(); if (dishId) insetCtx?.focus?.(dishId); return; }
+    pendingExplainer = () => showExplainer(id, trigger, dishId, free);
+    return closeExplainer();
+  }
   if (explainerOpen) return;
   explainerOpen = true;
-  setHash(`#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`);
-  void openExplainer(id, trigger, { dishId, free, onClose: () => { explainerOpen = false; syncHash(); },
-    onDish: (dishId) => { const d = dishes.find((x) => x.id === dishId); if (d) openDish(d); } });
+  const hash = `#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`;
+  // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
+  // ze strony. Przy wejściu z linku (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
+  if (free || location.hash === hash) setHash(hash); else history.pushState(null, '', hash);
+  const host = EXPLAINER_META[id].slide && !isPhone() ? wrap : undefined;
+  insetOpen = !!host;
+  openCity = id === 'capitals' ? cityOf(dishId) : undefined;
+  // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
+  const ctx: ExplainerContext = { dishId, free, host, side: host ? panelEl : undefined, onClose: () => {
+      explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined;
+      // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
+      const fromCity = !!cityBack;
+      cityBack = cityPanel = null;
+      if (fromCity && state.panel.kind === 'dish') setPanel(state.panel); else syncHash();
+      const next = pendingExplainer;
+      pendingExplainer = null;
+      next?.();
+    },
+    showDish: (dishId, back) => {
+      const d = dishes.find((x) => x.id === dishId);
+      if (!d) return;
+      if (!cityBack) cityPanel = state.panel;
+      cityBack = back;
+      openDish(d);
+    },
+    onDish: (dishId) => { const d = dishes.find((x) => x.id === dishId); if (d) openDish(d); } };
+  if (host) insetCtx = ctx;
+  void openExplainer(id, trigger, ctx);
+}
+
+/** Miasto z planszą dla klucza z adresu: id miasta, danie miasta (capitals/members.ts) albo danie z regionu miasta. */
+function cityOf(key?: string): CapitalId | undefined {
+  if (CAPITAL_IDS.includes(key as CapitalId)) return key as CapitalId;
+  const d = dishes.find((x) => x.id === key);
+  return CAPITAL_OF[key ?? ''] ?? (d ? CAPITAL_OF_REGION[d.region] : undefined);
 }
 
 /** `boot`: adres, z którym otwarto stronę. Post za pieniążki otwiera się wtedy bez kłódki (link zawsze działa). */
@@ -624,19 +542,23 @@ function route(hash = location.hash, boot = false) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
     // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
-    // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola)
-    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas') && extra ? extra : undefined), boot);
+    // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano)
+    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), boot);
   }
 }
-window.addEventListener('hashchange', () => route());
+window.addEventListener('hashchange', () => {
+  // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
+  if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
+  route();
+});
 initPassportToast((href) => route(href));
 initCoinsUi();
 // nitki w otwartej karcie: nowy pieniążek przesuwa postęp bez przerysowania całej karty (scena 8-bit gra dalej)
 onCoinsChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); }));
 
-// ---------- postęp: przerysowanie pinezek i panelu po zmianie (także z innej karty przeglądarki) ----------
+// ---------- postęp: przerysowanie specjałów i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {
-  drawMarkers();
+  drawCapitals();
   if (state.panel.kind === 'dish') { refreshMarks(panelEl); renderListView(); }
   else { const top = panelEl.scrollTop; setPanel(state.panel); panelEl.scrollTop = top; }
 });
@@ -754,7 +676,7 @@ function applyCats(cats: Set<Category>) {
   state.activeCats = cats;
   renderFilters();
   layout();
-  drawMarkers();
+  drawCapitals();
   rescale();
   setPanel(state.panel);
 }
@@ -776,5 +698,5 @@ renderFilters();
 const initialHash = location.hash;
 setPanel({ kind: 'intro' });
 route(initialHash, true);
-provincesReady.then(() => { drawProvinces(); layout(); drawMarkers(); rescale(); });
+provincesReady.then(() => { drawProvinces(); rescale(); });
 

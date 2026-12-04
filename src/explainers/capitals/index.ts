@@ -1,0 +1,299 @@
+// „Food capitals”: izometryczna plansza miasta z voxeli (silnik: engine.ts, miasta: cities/).
+// Kafel główny to znane miejsce w mieście, działki dookoła pokazują, skąd bierze się jego jedzenie.
+// Link: #explainer/capitals/<id miasta> albo /<id dania>: wtedy miasto z members.ts albo stolica regionu dania,
+// a w miejscu mapy od razu karta dania w panelu i podświetlona jego działka.
+// Wszystko pod .cp, żeby nie mieszać się ze stylami mapy.
+import './capitals.css';
+import type { MountExplainer } from '../index';
+import { dishes } from '../../data';
+import { createBoard, W, H, type Board } from './engine';
+import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
+import { CITIES } from './cities';
+import { CAPITAL_OF_REGION } from './members';
+import { regionName } from '../../strings';
+import { dishRowsHtml } from '../../panel';
+import { hasShield, shieldSvg } from './shields';
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.includes(v as CapitalId);
+
+const LAYOUT = `
+<div class="cp">
+  <header class="cp-head">
+    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker">FOOD CAPITALS</p><h1></h1></div></div><p class="cp-lede"></p></div>
+    <button type="button" class="cp-close" data-close>✕<span> Back to the map</span></button>
+  </header>
+  <nav class="cp-tabs" aria-label="Cities"></nav>
+  <div class="cp-wrap">
+    <div class="cp-card">
+      <div class="cp-stagewrap">
+        <div class="cp-stage"><canvas role="img"></canvas></div>
+        <div class="cp-building" role="status">Building the city…</div>
+        <div class="cp-controls">
+          <button type="button" class="cp-px" data-zoom aria-pressed="false">ZOOM IN</button>
+          <button type="button" class="cp-px" data-rot title="Rotate the board 90°">ROTATE</button>
+          <button type="button" class="cp-px" data-night aria-pressed="false">NIGHT</button>
+          <button type="button" class="cp-px" data-replay>REPLAY</button>
+        </div>
+      </div>
+      <div class="cp-legend" role="group" aria-label="On the board"></div>
+    </div>
+    <aside class="cp-info" aria-live="polite"></aside>
+  </div>
+</div>`;
+
+export const mount: MountExplainer = (root, close, ctx) => {
+  root.innerHTML = LAYOUT;
+  const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+  const home = ctx.dishId ? dishes.find((d) => d.id === ctx.dishId) : undefined;
+  const go = (hash: string) => { close(); location.hash = hash; };
+  const stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
+  const building = $<HTMLElement>('.cp-building'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
+  $<HTMLElement>('.cp-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
+  $<HTMLButtonElement>('[data-close]').onclick = close;
+
+  // W miejscu mapy (ctx.side): plansza wypełnia cały obszar, a opis, legenda i dania idą na czas otwarcia do panelu
+  // obok (jego dotychczasowa treść czeka i wraca przy zamknięciu). Na telefonie wszystko zostaje na planszy.
+  const side = ctx.side, full = !!side;
+  let sidePrev: Node[] = [];
+  const sideBox = document.createElement('div'), dishList = document.createElement('div');
+  if (side) {
+    $<HTMLElement>('.cp').classList.add('cp-full');
+    $<HTMLElement>('.cp-close span').textContent = ' Back to the map';
+    sideBox.className = 'cp-side';
+    sideBox.innerHTML = `<button type="button" class="back" data-cp-back>← All of Italy</button><p class="cp-k"></p><div class="cp-side-name"><span class="cp-side-shield"></span><h2></h2></div><p class="cp-side-lede"></p>`;
+    // Jedna lista: miejsca z planszy, pod każdym jego dania; dania bez działki na końcu (placesHtml).
+    // Najechanie na miejsce albo danie podświetla działkę, kliknięcie miejsca rozwija jego opis.
+    dishList.className = 'cp-places';
+    sideBox.append(dishList);
+    sideBox.querySelector<HTMLButtonElement>('[data-cp-back]')!.onclick = close;
+    sidePrev = [...side.childNodes];
+    side.replaceChildren(sideBox);
+    side.scrollTop = 0;
+  }
+
+  let cityId: CapitalId = isCapital(ctx.dishId) ? ctx.dishId : CAPITAL_OF[ctx.dishId ?? ''] ?? (home && CAPITAL_OF_REGION[home.region]) ?? CAPITAL_IDS[0];
+  /** Danie otwarte w panelu obok: jego działka jest podświetlona (też gdy plansza jeszcze się buduje). */
+  let focusDish = '';
+  const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
+  const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
+  let board: Board | null = null, night = false, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
+
+  const dishBtns = (ids: string[]) => ids.map((id) => dishes.find((d) => d.id === id)).filter((d) => !!d)
+    .map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('');
+
+  // Panel przerysowuje się tylko po zmianie wskazanego obiektu: inaczej kliknięcie dania gubiłoby się,
+  // gdy legenda traci fokus w trakcie kliknięcia.
+  let shown = '';
+  function renderInfo() {
+    if (full) return renderPlaces();
+    const city = CITIES[cityId], tag = board?.tags[hover || pinned] ?? null;
+    legend.querySelectorAll<HTMLButtonElement>('button').forEach((c) => c.classList.toggle('on', +c.dataset.tag! === (hover || pinned)));
+    const key = `${cityId}:${tag?.id ?? ''}`;
+    if (key === shown) return;
+    shown = key;
+    if (tag) {
+      info.innerHTML = `<p class="cp-k">ON THE BOARD</p><h2>${esc(tag.name)}</h2><p>${esc(tag.text)}</p>
+        ${tag.more ? `<dl>${tag.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        ${tag.dishes?.length ? `<h3>On the plate</h3><div class="cp-dishes">${dishBtns(tag.dishes)}</div>` : ''}
+        ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
+    } else if (full) {
+      // w panelu obok dania są niżej na liście, tu tylko podpowiedź
+      info.innerHTML = `<p class="cp-hint">Hover or tap anything on the board to see what it is. Hover a dish below to find its plot.</p>`;
+    } else {
+      info.innerHTML = `<p class="cp-k">${esc(city.label)} ON THE PLATE</p><h2>What ${esc(city.name)} eats</h2>
+        <p>Dishes on the map that belong to this city. Open one to read its card.</p>
+        <div class="cp-dishes">${dishBtns(city.dishes)}</div>
+        <p class="cp-hint">Hover or tap anything on the board to see what it is. Plots around the city are added one at a time.</p>`;
+    }
+    info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
+  }
+  const byId = (id: string) => dishes.find((d) => d.id === id);
+  /** Lista w panelu obok: miejsce → jego dania, potem reszta dań regionu (najpierw te z samego miasta). */
+  function placesHtml(id: CapitalId, code: string | undefined) {
+    const city = CITIES[id], seen = new Set<string>();
+    const groups = city.tags.map((t, i) => ({ t, i: i + 1 })).filter(({ t }) => t.chip !== false);
+    const html = groups.map(({ t, i }) => {
+      const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
+      const fresh = ds.filter((d) => !seen.has(d.id)), again = ds.filter((d) => seen.has(d.id));
+      fresh.forEach((d) => seen.add(d.id));
+      return `<section class="cp-place" data-tag="${i}">
+        <button type="button" class="cp-place-h" data-tag="${i}" aria-expanded="false"><span class="cp-place-pin" aria-hidden="true"></span><span class="cp-place-name">${esc(t.name)}</span><span class="cp-place-tog" aria-hidden="true">About</span></button>
+        <div class="cp-place-body" hidden></div>
+        ${fresh.length ? dishRowsHtml(fresh) : ''}
+        ${again.length ? `<p class="cp-also">Also from here: ${again.map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join(', ')}</p>` : ''}
+      </section>`;
+    }).join('');
+    const own = new Set(city.dishes);
+    const rest = dishes.filter((d) => !seen.has(d.id) && (d.region === code || own.has(d.id))).sort((a, b) => +own.has(b.id) - +own.has(a.id));
+    // ukryte miejsca (chip: false, np. easter egg za obrotem) dostają opis tutaj, dopiero po kliknięciu na planszy
+    return `<h3 class="cp-side-h">On the board</h3><section class="cp-place cp-secret" hidden><p class="cp-k">FOUND IT</p><h3 class="cp-secret-h"></h3><div class="cp-place-body"></div></section>${html}
+      ${rest.length ? `<section class="cp-rest" data-tag="0"><h3 class="cp-side-h">${code ? `More dishes of ${esc(regionName(code))}` : 'More dishes'} · ${rest.length}</h3>
+        <p class="cp-hint">Not on the board yet.</p>${dishRowsHtml(rest)}</section>` : ''}`;
+  }
+  /** Stan listy: wskazane miejsce podświetlone, przypięte (kliknięte) rozwinięte z opisem. */
+  let opened = 0;
+  function renderPlaces() {
+    const cur = hover || pinned;
+    dishList.querySelectorAll<HTMLElement>('.cp-place:not(.cp-secret)').forEach((s) => {
+      const i = +s.dataset.tag!;
+      s.classList.toggle('on', i === cur);
+      s.querySelector('.cp-place-h')!.setAttribute('aria-expanded', String(i === pinned));
+    });
+    if (opened === pinned) return;
+    opened = pinned;
+    dishList.querySelectorAll<HTMLElement>('.cp-place-body').forEach((b) => { b.hidden = true; b.innerHTML = ''; });
+    const tag = CITIES[cityId].tags[pinned - 1], secret = dishList.querySelector<HTMLElement>('.cp-secret')!;
+    secret.hidden = !tag || tag.chip !== false;
+    if (!secret.hidden) secret.querySelector('h3')!.textContent = tag!.name;
+    const body = secret.hidden ? dishList.querySelector<HTMLElement>(`.cp-place[data-tag="${pinned}"] .cp-place-body`) : secret.querySelector<HTMLElement>('.cp-place-body');
+    if (!tag || !body) return;
+    body.innerHTML = `<p>${esc(tag.text)}</p>
+      ${tag.more ? `<dl>${tag.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
+    body.hidden = false;
+  }
+  /** W miejscu mapy karta dania otwiera się w panelu obok i plansza zostaje; „← Milano” w karcie wraca tutaj. */
+  function openDish(id: string) {
+    if (!side || !ctx.showDish) return go(`#dish/${encodeURIComponent(id)}`);
+    ctx.showDish(id, { label: CITIES[cityId].name, restore: () => { side.replaceChildren(sideBox); side.scrollTop = 0; } });
+    focus(id);
+  }
+  /** Podświetla działkę dania (albo nic, gdy danie nie ma działki na planszy). */
+  function focus(id: string) {
+    focusDish = id;
+    if (!board) return;
+    pinned = tagOfDish(id); hover = 0; show();
+  }
+  ctx.focus = focus;
+  function show() { board?.highlight(hover || pinned); renderInfo(); }
+
+  /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
+  let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
+  function setZoom(i: number, fx = cfx, fy = cfy) {
+    zi = i; const z = levels[i];
+    cv.style.width = z ? `${W * z}px` : '100%'; cv.style.maxWidth = z ? 'none' : '';
+    const last = i === levels.length - 1 && levels.length > 1;
+    btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(i > 0));
+    stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
+  }
+  btnZoom.onclick = () => setZoom((zi + 1) % levels.length);
+  /** Na całym obszarze: cała plansza bez przycinania (po obrocie działki trafiają na różne brzegi), a pasy nad i pod
+   *  nią mają kolory brzegów nieba (capitals.css, .cp-full .cp-stagewrap). */
+  /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
+   *  nigdy mniejsza niż cała plansza. Środek widoku na środku miasta. */
+  function fitLevels() {
+    const b = board!.bounds(), padX = 40, padY = 64, sw = stage.clientWidth, sh = stage.clientHeight;
+    const s = Math.max(Math.min(sw / W, sh / H), Math.min((sw - 2 * padX) / (b[2] - b[0]), (sh - 2 * padY) / (b[3] - b[1])));
+    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
+    levels = [s, s * 2];
+  }
+  const ro = new ResizeObserver(() => { if (full && board) { fitLevels(); setZoom(zi); } });
+  ro.observe(stage);
+  cv.ondblclick = (e) => { const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+
+  // przeciąganie myszą po powiększeniu (dotyk przewija natywnie)
+  let drag: number[] | null = null, moved = false;
+  stage.onpointerdown = (e) => { moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
+  const onMove = (e: PointerEvent) => { if (!drag) return; if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > 4) moved = true; stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY; };
+  const onUp = () => { drag = null; };
+  window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+
+  cv.onpointermove = (e) => { if (e.pointerType !== 'mouse' || !board) return; const id = board.tagAt(e.clientX, e.clientY); if (id !== hover) { hover = id; show(); } };
+  cv.onpointerleave = () => { if (hover) { hover = 0; show(); } };
+  cv.onclick = (e) => {
+    if (!board || moved) return; const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show();
+    // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
+    if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  $<HTMLButtonElement>('[data-rot]').onclick = () => { hover = 0; board?.rotate(); show(); if (full && board) { fitLevels(); setZoom(zi); } };
+  $<HTMLButtonElement>('[data-replay]').onclick = () => board?.replay();
+  btnNight.onclick = () => { night = !night; root.querySelector('.cp')!.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; board?.setNight(night); };
+
+  const tabs = $<HTMLElement>('.cp-tabs');
+  // w miejscu mapy między miastami przechodzi się przez mapę
+  tabs.hidden = full || CAPITAL_IDS.length < 2;
+  tabs.innerHTML = CAPITAL_IDS.map((id) => `<button type="button" data-city="${id}">${esc(CITIES[id].name)}</button>`).join('');
+  tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(null, '', `#explainer/capitals/${cityId}`); } }));
+
+  // Nakładka wjeżdża z boku (EXPLAINER_META.capitals.slide): budowa czeka na koniec wjazdu, żeby liczenie nie szarpało animacją.
+  const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
+
+  function open(id: CapitalId) {
+    cityId = id; hover = pinned = 0;
+    const city = CITIES[id];
+    board?.destroy(); board = null;
+    $<HTMLElement>('.cp-head h1').textContent = city.name;
+    $<HTMLElement>('.cp-shield').innerHTML = hasShield(id) ? shieldSvg(id, 34) : '';
+    // w miejscu mapy nazwa i herb stoją tylko w panelu obok (karta na planszy jest ukryta)
+    if (side) sideBox.querySelector('.cp-side-shield')!.innerHTML = hasShield(id) ? shieldSvg(id, 30) : '';
+    $<HTMLElement>('.cp-lede').textContent = city.lede;
+    if (side) {
+      const code = regionOf(id);
+      sideBox.querySelector('.cp-k')!.textContent = `FOOD CAPITAL${code ? ` · ${regionName(code).toUpperCase()}` : ''}`;
+      sideBox.querySelector('h2')!.textContent = city.name;
+      dishList.innerHTML = placesHtml(id, code); opened = -1;
+      // danie w grupie miejsca podświetla to miejsce, danie z reszty: swoją działkę, jeśli jakąś ma
+      dishList.querySelectorAll<HTMLButtonElement>('.dish-row, [data-dish]').forEach((b) => {
+        const dishId = b.dataset.id ?? b.dataset.dish!, sec = +(b.closest<HTMLElement>('[data-tag]')?.dataset.tag ?? 0);
+        b.onclick = () => openDish(dishId);
+        b.onmouseenter = b.onfocus = () => board?.highlight(sec || tagOfDish(dishId) || hover || pinned);
+        b.onmouseleave = b.onblur = () => board?.highlight(hover || pinned);
+      });
+      dishList.querySelectorAll<HTMLButtonElement>('.cp-place-h').forEach((b) => {
+        const i = +b.dataset.tag!;
+        b.onmouseenter = b.onfocus = () => { hover = i; show(); };
+        b.onmouseleave = b.onblur = () => { hover = 0; show(); };
+        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      });
+      sideBox.querySelector('.cp-side-lede')!.textContent = city.lede;
+    }
+    cv.setAttribute('aria-label', city.alt);
+    tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.city === id)));
+    legend.replaceChildren();
+    building.hidden = false;
+    renderInfo();
+    // dwie klatki przerwy: najpierw pokazuje się układ strony i napis, potem budowa (kilkaset ms liczenia)
+    cancelAnimationFrame(raf);
+    const token = ++opening;
+    void slidIn.then(() => {
+      if (token !== opening || disposed) return;
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => { if (!disposed) build(city); })));
+    });
+  }
+  function build(city: (typeof CITIES)[CapitalId]) {
+    // parametry do zrzutów ekranu: ?cpt=<sekunda animacji>&cprot=<0..3>
+    const q = new URLSearchParams(location.search);
+    // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
+    board = createBoard(cv, city, { night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    building.hidden = true;
+    board.tags.forEach((t, i) => {
+      if (!t || t.chip === false) return;
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.tag = String(i); b.textContent = t.name;
+      b.onmouseenter = b.onfocus = () => { hover = i; show(); };
+      b.onmouseleave = b.onblur = () => { hover = 0; show(); };
+      b.onclick = () => { pinned = pinned === i ? 0 : i; show(); };
+      legend.append(b);
+    });
+    if (focusDish) { pinned = tagOfDish(focusDish); show(); }
+    if (full) { fitLevels(); setZoom(0); }
+    else {
+      const narrow = stage.clientWidth < 700;
+      levels = narrow ? [0, 1, 2] : [0, 2];
+      setZoom(narrow ? 1 : 0);
+    }
+    renderInfo();
+  }
+  open(cityId);
+  // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
+  if (full && home) openDish(home.id);
+
+  return () => {
+    disposed = true; cancelAnimationFrame(raf); ro.disconnect();
+    // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
+    if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
+    window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+    board?.destroy();
+  };
+};

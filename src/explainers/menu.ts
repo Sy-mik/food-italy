@@ -11,6 +11,7 @@ const MENU: { id: string; title: string; sub: string; glyph: string; dish?: stri
   { id: 'pasta-shapes', title: 'Pasta shapes', sub: 'Twenty shapes: where they come from and which sauce', glyph: '∿' },
   { id: 'aging', title: 'Aging timeline', sub: 'Cheese, ham and balsamic over months and years', glyph: '⧗' },
   { id: 'borders', title: 'Taste borders', sub: 'Butter or oil, rice or pasta, arancina or arancino', glyph: '≈' },
+  { id: 'capitals', title: 'Food capitals', sub: 'Cities in isometric pixels, and where their food comes from', glyph: '▦' },
   // post za pieniążki: w menu z ceną, przed zakupem kłódka
   { id: 'strange-pizzas', title: 'Strange pizzas', sub: 'Bonus board: unlock with coins', glyph: '✦' },
   { id: 'parmigiano-reggiano', title: 'Parmigiano Reggiano', sub: 'How it is made: a 3D tour of the dairy', glyph: '▶', dish: 'parmigiano-reggiano', hidden: true },

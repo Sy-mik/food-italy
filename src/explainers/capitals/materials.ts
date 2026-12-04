@@ -1,0 +1,101 @@
+// Materiały voxeli dla „stolic jedzenia” (silnik: engine.ts). Jeden wspólny rejestr dla wszystkich miast:
+// id materiału mieści się w bajcie, więc razem może ich być najwyżej 255 (pilnuje tego mat()).
+// Plik nie dotyka DOM, żeby dało się go importować także w skryptach (npm run check).
+
+export interface Material { c: number[]; noise: number; em: number[] | null; unlit: boolean }
+export const M: Record<string, number> = {};
+export const MATS: (Material | null)[] = [null];
+const hex = (s: string) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+
+/** Rejestruje materiały. `em`: kolor świecenia nocą, `unlit`: bez słońca i nocy (podziemia), `noise`: ziarno koloru. */
+export function mat(names: string, color: string, o: { noise?: number; em?: string; unlit?: boolean | number } = {}) {
+  for (const n of names.split(' ')) {
+    if (M[n]) throw new Error('capitals: duplicate material ' + n);
+    if (MATS.length > 255) throw new Error('capitals: more than 255 materials');
+    M[n] = MATS.length;
+    MATS.push({ c: hex(color), noise: o.noise ?? 0.05, em: o.em ? hex(o.em) : null, unlit: !!o.unlit });
+  }
+}
+/** Deterministyczny szum 0..1 z trzech liczb. */
+export function h3(x: number, y: number, z: number) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
+
+// Candoglia marble and friends
+mat('mar1', '#f1e8e1'); mat('mar2', '#ead8d2'); mat('mar3', '#d8d0cc'); mat('butt', '#e7d9d0'); mat('butt2', '#d3c2b8');
+mat('pin', '#f7f0ea', { noise: 0.03 }); mat('pin2', '#e2d6ce', { noise: 0.03 }); mat('tip', '#ffffff', { noise: 0 }); mat('trac', '#f4ece5', { noise: 0.02 });
+mat('relief', '#c7b6a9'); mat('roofM', '#cfc6c0'); mat('roofM2', '#c0b6b0'); mat('sagr', '#e8e1d5', { noise: 0.03 });
+mat('sg1', '#3c4f8c', { em: '#ffd27a', noise: 0.08 }); mat('sg2', '#6d3f72', { em: '#ff9a6a', noise: 0.08 }); mat('sg3', '#2f6f80', { em: '#a6e4ff', noise: 0.08 });
+mat('slit', '#3a3f52', { noise: 0 }); mat('door', '#5a4630', { noise: 0.12 }); mat('gold', '#f0c040', { em: '#fff0a0', noise: 0 });
+// ground and base
+mat('gran1', '#b9b2a6', { noise: 0.04 }); mat('gran2', '#aca598', { noise: 0.04 }); mat('paveL', '#ded6c5', { noise: 0.03 });
+mat('side1', '#c2bbb0', { noise: 0.03 }); mat('side2', '#b6afa4', { noise: 0.03 }); mat('kerb', '#e2dccf', { noise: 0.02 });
+mat('cobble', '#7d7770', { noise: 0.08 }); mat('rail', '#b0b0ae', { noise: 0 });
+mat('bed', '#8a8580'); mat('soil', '#8a5a33', { noise: 0.09 }); mat('soil2', '#6e4526', { noise: 0.09 }); mat('stoneS', '#a39a8c'); mat('rock', '#55504e', { noise: 0.08 }); mat('rock2', '#47423f', { noise: 0.08 });
+mat('brickR', '#a55a3c', { noise: 0.08 });
+// metro (underground, not touched by sun or night)
+mat('tunD', '#1c1a22', { unlit: 1, noise: 0 }); mat('tunC', '#77736e', { unlit: 1 }); mat('tile', '#e9e4d6', { unlit: 1, noise: 0.03 }); mat('tile2', '#cfc9b8', { unlit: 1, noise: 0.03 });
+mat('m1band', '#d6281e', { unlit: 1, noise: 0 }); mat('plat', '#a9a59c', { unlit: 1 }); mat('platY', '#f2c230', { unlit: 1, noise: 0 }); mat('ballast', '#3a3836', { unlit: 1 });
+mat('tunLight', '#ffe9a0', { unlit: 1, noise: 0 }); mat('m1red', '#d6281e', { unlit: 1, noise: 0 }); mat('trainD', '#3a3a40', { unlit: 1, noise: 0 });
+mat('trainWin', '#fff3c0', { unlit: 1, noise: 0 }); mat('trainW', '#f4f1ea', { unlit: 1, noise: 0 });
+// Galleria
+mat('gWall', '#e2c79a'); mat('gStone', '#cdb086'); mat('gTrim', '#f3e5c4', { noise: 0.03 }); mat('arcade', '#3a2c26', { em: '#f0b060', noise: 0 });
+mat('glassR', '#b9dde8', { em: '#e6c47c', noise: 0.03 }); mat('rib', '#7f9aa3', { em: '#96783e', noise: 0 }); mat('inscr', '#b99a6c'); mat('col', '#f6ecd4', { noise: 0.02 });
+mat('slate', '#8c8a8e', { noise: 0.06 }); mat('slate2', '#7f7d82', { noise: 0.06 });
+// palazzi
+mat('stY', '#e8c873'); mat('stP', '#e3a98f'); mat('stO', '#dba463'); mat('stC', '#ecdcb0'); mat('trimW', '#f6eeda', { noise: 0.02 }); mat('trimG', '#d8d0c0');
+mat('shutG', '#4f6b4a', { noise: 0.04 }); mat('shutB', '#7a4a32', { noise: 0.04 });
+mat('winD', '#3d4654', { noise: 0.04 }); mat('winL', '#485468', { em: '#ffd77a', noise: 0.04 }); mat('shop', '#2e3440', { em: '#ffe2a0', noise: 0 });
+mat('terra', '#b8573a', { noise: 0.08 }); mat('terra2', '#a64a31', { noise: 0.08 }); mat('chim', '#b0907a'); mat('chimT', '#3a302c', { noise: 0 });
+mat('awnR', '#c93a2a', { noise: 0 }); mat('awnG', '#2f6b4a', { noise: 0 }); mat('awnW', '#f5efe0', { noise: 0 }); mat('awnB', '#2f5f8f', { noise: 0 });
+mat('iron', '#2b2a2e', { noise: 0 }); mat('realW', '#ead7a4'); mat('realT', '#f7efd6', { noise: 0.02 });
+mat('arW', '#e9e5dc'); mat('arT', '#f6f3ec', { noise: 0.02 }); mat('arD', '#2f3a4e', { em: '#ffe0a0', noise: 0 });
+// props
+mat('stoneL', '#d8d3c8'); mat('granR', '#a8605a'); mat('bronze', '#3f5d4c', { noise: 0.08 }); mat('bronzeR', '#6a5a3c', { noise: 0.1 });
+mat('globe', '#fff6d8', { em: '#fff0b0', noise: 0 });
+mat('tree1', '#2c6a3c', { noise: 0.1 }); mat('tree2', '#225530', { noise: 0.1 }); mat('tree3', '#3a7d48', { noise: 0.1 }); mat('trunk', '#5e3a17');
+mat('baubR', '#d6362c', { noise: 0 }); mat('baubG', '#f0c040', { noise: 0 }); mat('baubB', '#3a7fc0', { noise: 0 }); mat('star', '#ffd84a', { em: '#fff6a0', noise: 0 });
+mat('bulbR', '#ff5a3a', { em: '#ff7a5a', noise: 0 }); mat('bulbY', '#ffe066', { em: '#fff08a', noise: 0 }); mat('bulbB', '#6ac8ff', { em: '#8ad8ff', noise: 0 });
+mat('wood', '#9a6a3a', { noise: 0.07 }); mat('wood2', '#7e5228', { noise: 0.07 }); mat('hutIn', '#4a3020', { em: '#ffcf80', noise: 0 });
+mat('pit', '#2a2830', { noise: 0 }); mat('pitStep', '#6a6660', { noise: 0 }); mat('metroR', '#d6281e', { em: '#ff4a3a', noise: 0 }); mat('metroW', '#ffffff', { em: '#ffffff', noise: 0 });
+mat('kioskG', '#2f5a44'); mat('kioskT', '#244836');
+mat('skin', '#f0b98a', { noise: 0 }); mat('skin2', '#c98d62', { noise: 0 }); mat('pInk', '#2a2630', { noise: 0 }); mat('jeans', '#3c4f78', { noise: 0 });
+mat('cRed', '#cf3b22', { noise: 0 }); mat('cBlue', '#2f7ca3', { noise: 0 }); mat('cGreen', '#5b9a2e', { noise: 0 }); mat('cYel', '#e8b64a', { noise: 0 }); mat('cPink', '#c05a8a', { noise: 0 });
+mat('cWhite', '#efe9df', { noise: 0 }); mat('cOrange', '#e0782a', { noise: 0 }); mat('cPurple', '#6a4a8a', { noise: 0 }); mat('cGrey', '#8a8a90', { noise: 0 }); mat('cTeal', '#2f8a80', { noise: 0 });
+mat('pig1', '#8a8f99', { noise: 0 }); mat('pig2', '#c3c7cf', { noise: 0 });
+mat('tramY', '#f2c230', { noise: 0 }); mat('tramY2', '#dcab22', { noise: 0 }); mat('tramC', '#f6ecc8', { noise: 0 }); mat('tramWin', '#2a3340', { em: '#ffe9a0', noise: 0 });
+mat('tramRoof', '#77757a', { noise: 0 }); mat('tramD', '#3a3836', { noise: 0 });
+mat('fG', '#2f8a4a', { noise: 0 }); mat('fW', '#f6f3ec', { noise: 0 }); mat('fR', '#cf3b22', { noise: 0 });
+mat('smoke1', '#eeeced', { noise: 0 }); mat('smoke2', '#d4d2d4', { noise: 0 });
+// countryside plots
+mat('grass1', '#6fa34a', { noise: 0.07 }); mat('grass2', '#5f9440', { noise: 0.07 }); mat('grass3', '#7db356', { noise: 0.07 }); mat('flowW', '#f4f0e4', { noise: 0 }); mat('flowY', '#f2c230', { noise: 0 });
+mat('water', '#6fb3d6', { noise: 0.03 }); mat('water2', '#4f8fa8', { noise: 0.03 }); mat('seedW', '#9bcb86', { noise: 0.05 }); mat('glint', '#eaf7ff', { em: '#b8c8f0', noise: 0 });
+mat('riceG1', '#5aa03c', { noise: 0.08 }); mat('riceG2', '#4a8c32', { noise: 0.08 }); mat('riceY1', '#dcb848', { noise: 0.08 }); mat('riceY2', '#c9a232', { noise: 0.08 });
+mat('stubble', '#b89a5a', { noise: 0.08 }); mat('stubble2', '#a4874a', { noise: 0.08 }); mat('levee', '#a08052', { noise: 0.07 }); mat('aia', '#d8cfb8', { noise: 0.04 });
+mat('cBrick', '#c07a52', { noise: 0.07 }); mat('cBrick2', '#a8623f', { noise: 0.07 }); mat('silo', '#b9bcc0', { noise: 0.03 }); mat('siloT', '#8a8f96', { noise: 0.03 });
+mat('pop1', '#4f8f3a', { noise: 0.1 }); mat('pop2', '#3f7a30', { noise: 0.1 }); mat('heron', '#f8f8f4', { noise: 0 }); mat('hvR', '#c8281e', { noise: 0 }); mat('trG', '#2f7a3a', { noise: 0 });
+mat('rope', '#f4f0e4', { noise: 0 }); mat('dust', '#e6d6a8', { noise: 0 });
+// Valtellina: śnieg i granit szczytów, murki z kamienia, winorośl na tarasach, gryka (kwitnąca i dojrzała), kamienny dom
+mat('snow', '#f4f6f8', { noise: 0.02 }); mat('snow2', '#e1e7ee', { noise: 0.02 }); mat('alp1', '#9a9690', { noise: 0.08 }); mat('alp2', '#85817c', { noise: 0.08 });
+mat('wallS', '#a29b90', { noise: 0.12 }); mat('vine1', '#5a9436', { noise: 0.1 }); mat('vine2', '#467c2a', { noise: 0.1 });
+mat('gsW', '#f2ecef', { noise: 0.03 }); mat('gsP', '#e4bccb', { noise: 0.04 }); mat('gsS', '#7d8a46', { noise: 0.08 }); mat('gsR', '#9a4230', { noise: 0.1 }); mat('stoneG', '#b5ac9e', { noise: 0.09 });
+// Napoli: tuf, bazalt, ołów kopuły, morze, Wezuwiusz
+mat('tuff1', '#e2c56c'); mat('tuff2', '#d4b45c'); mat('napR', '#b9503e'); mat('napO', '#dc9c50'); mat('napP', '#e8bca4'); mat('napG', '#8f8d90'); mat('napW', '#f0e8d6', { noise: 0.03 });
+mat('bas1', '#716e70', { noise: 0.05 }); mat('bas2', '#666366', { noise: 0.05 }); mat('trav', '#d9d2c2', { noise: 0.03 }); mat('terrF', '#d8cdb8', { noise: 0.04 }); mat('terrF2', '#cdc1aa', { noise: 0.04 });
+mat('domeL', '#8f969c', { noise: 0.04 }); mat('domeL2', '#7f868c', { noise: 0.04 }); mat('domeRib', '#a9aeb2', { noise: 0.02 });
+mat('colS', '#ebe4d4', { noise: 0.02 }); mat('colS2', '#d6cdba', { noise: 0.03 }); mat('statW', '#f8f4ec', { noise: 0 });
+mat('sea1', '#2f80a8', { noise: 0.04 }); mat('sea2', '#2a7399', { noise: 0.04 }); mat('sea3', '#3a8fb6', { noise: 0.04 }); mat('sand', '#d8c690', { noise: 0.06 }); mat('sand2', '#c6b27a', { noise: 0.06 });
+mat('boatB', '#2f6fb0', { noise: 0 }); mat('boatW', '#f4f1ea', { noise: 0 }); mat('boatR', '#c8392c', { noise: 0 }); mat('boatG', '#2f8a5a', { noise: 0 });
+mat('ovenG', '#5a2a12', { em: '#ff9a3a', noise: 0 }); mat('pizzSign', '#c8281e', { em: '#ff5a3a', noise: 0 });
+mat('lava1', '#4c4644', { noise: 0.08 }); mat('lava2', '#3a3533', { noise: 0.08 }); mat('lava3', '#5e5651', { noise: 0.08 }); mat('scrub1', '#6b7a3a', { noise: 0.09 }); mat('scrub2', '#7d8a40', { noise: 0.09 }); mat('broom', '#e8c838', { noise: 0 });
+mat('tomG', '#3f8a3a', { noise: 0.08 }); mat('tomG2', '#357a32', { noise: 0.08 }); mat('tomR', '#d8281e', { noise: 0 }); mat('stake', '#b89a6a', { noise: 0 });
+mat('palmT', '#8a6a44', { noise: 0.06 }); mat('palmL', '#3f8f4a', { noise: 0.08 }); mat('palmL2', '#357f42', { noise: 0.08 }); mat('busR', '#d8502a', { noise: 0 });
+// Napoli: mural z tyłu działki (1, 0)
+mat('murSky', '#86c2ea', { noise: 0.02 }); mat('murSky2', '#a9d6f2', { noise: 0.02 }); mat('murJ', '#2b8fd6', { noise: 0.03 }); mat('murN', '#16508e', { noise: 0.02 });
+mat('murW', '#f7f5ee', { noise: 0.01 }); mat('murH', '#231812', { noise: 0.05 }); mat('murK', '#4a3424', { noise: 0.04 }); mat('murS', '#c98e64', { noise: 0.03 });
+mat('tufU1', '#d8b860', { unlit: 1, noise: 0.05 }); mat('tufU2', '#c6a650', { unlit: 1, noise: 0.05 }); mat('cistW', '#3a8296', { unlit: 1, noise: 0.03 });
+// Napoli od strony morza: fioletowoszary stożek wulkanu, majolika kopuł, płycizna przy brzegu
+mat('vesA', '#746c7e', { noise: 0.07 }); mat('vesB', '#857c8c', { noise: 0.07 }); mat('vesC', '#625b6c', { noise: 0.07 }); mat('majY', '#e0b93a', { noise: 0.03 }); mat('majG', '#3f8f6a', { noise: 0.03 }); mat('seaS', '#4a9fc0', { noise: 0.04 });
+// Firenze: marmur zielony i różowy, dachówka kopuły, pietraforte, oliwki, wino
+mat('marG', '#4e6b59', { noise: 0.05 }); mat('marP', '#d9a696', { noise: 0.04 }); mat('cup1', '#c9623e', { noise: 0.06 }); mat('cup2', '#b85433', { noise: 0.06 });
+mat('pietraF', '#b79d76', { noise: 0.07 }); mat('olive1', '#8c9c70', { noise: 0.08 }); mat('olive2', '#7a8b60', { noise: 0.08 }); mat('wineR', '#7c1f30', { noise: 0 });
+
+export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

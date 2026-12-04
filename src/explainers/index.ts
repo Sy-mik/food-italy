@@ -9,7 +9,15 @@ import { mountLock } from './lock';
 /** Skąd otwarto objaśnienie. Jedno objaśnienie może obsługiwać kilka dań (np. pasty rzymskie). */
 /** `free`: wejście z linku przy starcie strony. Post za pieniążki otwiera się wtedy bez kłódki i bez płacenia
  *  (ktoś z Instagrama nie powinien trafić na ścianę). `onDish`: kłódka podpowiada dania do wykopania pieniążków. */
-export interface ExplainerContext { dishId?: string; onClose?: () => void; free?: boolean; onDish?: (id: string) => void }
+/** `host`: objaśnienie zajmuje tylko ten element (np. obszar mapy) zamiast całej strony; reszta strony działa dalej. */
+/** `side`: przy `host` panel obok, w którym objaśnienie może na czas otwarcia pokazać swój tekst (stolice). */
+/** `showDish`: przy `side` karta dania w panelu obok, bez zamykania objaśnienia; `back.restore` wraca do jego tekstu. */
+export interface ExplainerContext {
+  dishId?: string; onClose?: () => void; free?: boolean; onDish?: (id: string) => void; host?: HTMLElement; side?: HTMLElement;
+  showDish?: (id: string, back: { label: string; restore: () => void }) => void;
+  /** Wypełnia samo objaśnienie: panel obok otworzył danie, więc pokaż jego miejsce (stolice: podświetlona działka). */
+  focus?: (dishId: string) => void;
+}
 /** Montuje objaśnienie w `root` i zwraca funkcję sprzątającą. */
 export type MountExplainer = (root: HTMLElement, close: () => void, ctx: ExplainerContext) => () => void;
 
@@ -23,24 +31,32 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   aging: () => import('./aging'),
   borders: () => import('./borders'),
   'strange-pizzas': () => import('./strange-pizzas'),
+  capitals: () => import('./capitals'),
 };
 
 let active: { close: () => void } | null = null;
+/** Zamyka otwarte objaśnienie (np. gdy w panelu obok wybrano inny region). */
+export const closeExplainer = () => active?.close();
 
 export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | null, ctx: ExplainerContext = {}) {
   if (active) return;
   const root = document.createElement('div');
   root.className = 'xp-overlay';
+  // wjazd z lewej (tylko przy ruchu dozwolonym w systemie; bez niego nakładka pokazuje się od razu)
+  const slide = !!EXPLAINER_META[id].slide && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (slide) root.classList.add('xp-slide');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', EXPLAINER_META[id].label);
   root.innerHTML = `<div class="xp-loading" role="status">${EXPLAINER_META[id].loading}</div>`;
 
-  // Reszta strony jest nieaktywna, dopóki objaśnienie jest otwarte.
-  const siblings = [...document.body.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.inert);
+  // Na całym ekranie reszta strony jest nieaktywna, dopóki objaśnienie jest otwarte. W `host` (zamiast mapy)
+  // panel i górny pasek działają dalej.
+  const host = ctx.host;
+  const siblings = host ? [] : [...document.body.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.inert);
   siblings.forEach((c) => (c.inert = true));
-  document.body.appendChild(root);
-  document.documentElement.classList.add('xp-open');
+  if (host) { root.classList.add('xp-inset'); root.setAttribute('aria-modal', 'false'); host.appendChild(root); }
+  else { document.body.appendChild(root); document.documentElement.classList.add('xp-open'); }
 
   let dispose: (() => void) | null = null;
   let closed = false;
@@ -55,13 +71,24 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     if (closed) return;
     closed = true;
     window.removeEventListener('keydown', onKey, true);
-    try { dispose?.(); } finally {
+    const finish = () => {
       root.remove();
       siblings.forEach((c) => (c.inert = false));
       document.documentElement.classList.remove('xp-open');
       active = null;
       trigger?.focus();
       ctx.onClose?.();
+    };
+    try { dispose?.(); } finally {
+      if (!slide) finish();
+      else {
+        // wyjazd w lewo; zapas czasowy, gdyby animationend nie przyszedł (np. karta w tle)
+        root.classList.add('xp-leaving');
+        let done = false;
+        const end = () => { if (!done) { done = true; finish(); } };
+        root.addEventListener('animationend', (e) => { if (e.target === root) end(); });
+        setTimeout(end, 600);
+      }
     }
   };
   window.addEventListener('keydown', onKey, true);

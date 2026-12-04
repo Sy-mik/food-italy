@@ -1,0 +1,459 @@
+// Silnik voxeli „stolic jedzenia” (prototyp: prototypes/iso-capital-milano-v3.html).
+// Rzut: X = OX + (x - y)*2, Y = OY + (x + y) - 2(z+1). Voxel maluje blok 4×4 px: dwa wiersze góry,
+// dwa wiersze ścian (lewa = ściana +y, prawa = ściana +x). Statyczny świat renderuje się raz do buforów
+// kolor + głębia + tag; ruchome obiekty („aktorzy”) są dorysowywane co klatkę z testem głębi.
+// Świat to plansza 3×3: kafel główny 120×120 w środku i do ośmiu działek 40×40 dookoła.
+// Miasto = obiekt City z funkcją build(w), która stawia voxele przez API World (patrz cities/milano.ts).
+import { COATS, M, MATS, h3 } from './materials';
+
+export const W = 912, H = 512;
+const OX = 456, OY = 44;
+/** N: kafel główny, SAT: działka, GAP: odstęp, MO: początek kafla głównego w świecie, WN: bok świata. */
+export const N = 120, SAT = 40, GAP = 12, MO = SAT + GAP, WN = MO * 2 + N, ZMIN = -12, ZMAX = 84;
+const NZ = ZMAX - ZMIN, NN = WN * WN;
+/** Początek działki w świecie dla kolumny/wiersza 0, 1, 2 (środkowa działka stoi na osi kafla głównego). */
+export const SLOT = [0, MO + SAT, MO + N + GAP];
+
+export type Mat = string | number;
+export type MatFn = (x: number, y: number, z: number) => Mat;
+/** Miejsce związane z jedzeniem, które kursor może wskazać (zabytki i reszta scenografii nie mają tagów: bez informacji
+ *  turystycznej). `more`: karta faktów, `src`: źródła faktów [etykieta, adres], `dishes`: id dań z bazy, `chip: false`: bez przycisku w legendzie. */
+export interface TagInfo { id: string; name: string; text: string; more?: [string, string][]; src?: [string, string][]; dishes?: string[]; chip?: boolean }
+/** Nocne światło punktowe: pozycja, promień, kolor (0..1) i moc. */
+export interface Light { x: number; y: number; z: number; r: number; c: number[]; p: number }
+export interface PalazzoOpts {
+  x0: number; x1: number; y0: number; y1: number; h: number; wall: string; trim: string;
+  /** szerokość przęsła okiennego, wysokość dachu, materiały dachu, liczba kominów */
+  per?: number; R?: number; roof?: string[]; chim?: number;
+  shut?: string; shops?: boolean; court?: number[]; tag?: number;
+  /** własna elewacja: a = pozycja w przęśle, z = wysokość, id = numer przęsła, fc = numer ściany */
+  face?: (a: number, z: number, id: number, fc: number) => Mat;
+}
+/** API budowania. Współrzędne są lokalne dla kafla, który właśnie powstaje (kafel główny albo działka w plot()). */
+export interface World {
+  /** indeks tagu po id; id spoza listy tagów miasta daje 0 (scenografia bez opisu) */
+  T: Record<string, number>;
+  /** od teraz stawiane voxele należą do tego tagu (0 = żaden) */
+  tag(i: number): void;
+  set(x: number, y: number, z: number, m: Mat | 0): void;
+  get(x: number, y: number, z: number): number;
+  /** prostopadłościan, granice włącznie */
+  B(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: Mat | MatFn): void;
+  topZ(x: number, y: number): number;
+  /** warstwy ziemi pod polem (x, y) kafla głównego: od z = -1 w dół */
+  strata(x: number, y: number): void;
+  light(l: Light): void;
+  /** komin: silnik puszcza z niego dym (z = pierwszy voxel nad kominem) */
+  chimney(x: number, y: number, z: number, always?: boolean): void;
+  /** migająca lampka */
+  bulb(x: number, y: number, z: number): void;
+  seed(n: number): void;
+  rnd(): number;
+  person(x: number, y: number, z: number, coat?: string): void;
+  palazzo(o: PalazzoOpts): void;
+  grass(x: number, y: number): string;
+  /** działka 40×40 w kolumnie i, wierszu j planszy (0..2, bez środka); `top` daje materiał powierzchni */
+  plot(i: number, j: number, tag: number, top: (x: number, y: number) => Mat, fn?: () => void): void;
+  /** początek bieżącego kafla we współrzędnych świata */
+  origin(): [number, number];
+}
+/** Ruch. `actors`: współrzędne kafla głównego, `plotActors`: współrzędne świata (SLOT). Płaska lista [x, y, z, materiał, …]. */
+export interface CityActors { actors?(t: number): number[]; plotActors?(t: number, o: number[]): void }
+export interface City {
+  id: string; name: string; label: string; lede: string; alt: string;
+  /** dania tej stolicy (id z bazy): lista w panelu obok planszy */
+  dishes: string[];
+  tags: TagInfo[];
+  /** iskra na szczycie (np. Madonnina): voxel w kaflu głównym */
+  sparkle?: [number, number, number];
+  build(w: World): CityActors;
+}
+export interface Board {
+  tags: (TagInfo | null)[];
+  T: Record<string, number>;
+  destroy(): void;
+  rotate(): void;
+  setNight(v: boolean): void;
+  replay(): void;
+  highlight(tag: number): void;
+  tagAt(clientX: number, clientY: number): number;
+  /** Prostokąt samego miasta z działkami na płótnie [x0, y0, x1, y1] (bez nieba), dla bieżącego obrotu. */
+  bounds(): [number, number, number, number];
+}
+
+const hexc = (s: string) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+const cl = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
+const pk = (r: number, g: number, b: number) => (255 << 24) | (cl(b) << 16) | (cl(g) << 8) | cl(r);
+const pkh = (s: string) => { const c = hexc(s); return pk(c[0], c[1], c[2]); };
+const I = (x: number, y: number, z: number) => (z - ZMIN) * NN + y * WN + x;
+const inb = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < WN && y < WN && z >= ZMIN && z < ZMAX;
+const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+function rot(x: number, y: number, r: number): [number, number] {
+  switch (r & 3) { case 0: return [x, y]; case 1: return [WN - 1 - y, x]; case 2: return [WN - 1 - x, WN - 1 - y]; default: return [y, WN - 1 - x]; }
+}
+
+/* ---------- świat w bazowej orientacji ---------- */
+function createWorld(tags: (TagInfo | null)[]) {
+  const vox = new Uint8Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
+  const lights: Light[] = [], chimneys: number[][] = [], bulbs: number[][] = [];
+  const known: Record<string, number> = {};
+  tags.forEach((t, i) => { if (t) known[t.id] = i; });
+  const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
+  let curTag = 0, ox = MO, oy = MO, seed = 7, chimCount = 0;
+
+  function set(x: number, y: number, z: number, m: Mat | 0) {
+    x += ox; y += oy;
+    if (!inb(x, y, z)) return;
+    const i = I(x, y, z);
+    if (!m) { vox[i] = 0; return; }
+    const id = typeof m === 'string' ? M[m] : m;
+    if (!id) throw new Error('capitals: unknown material ' + m);
+    vox[i] = id; tagG[i] = curTag;
+  }
+  const get = (x: number, y: number, z: number) => (inb(x + ox, y + oy, z) ? vox[I(x + ox, y + oy, z)] : 0);
+  function B(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: Mat | MatFn) {
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, z, typeof m === 'function' ? m(x, y, z) : m);
+  }
+  const topZ = (x: number, y: number) => { for (let z = ZMAX - 1; z >= ZMIN; z--) if (get(x, y, z)) return z; return ZMIN; };
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const grass = (x: number, y: number) => { const h = h3(x, y, 3); return h > 0.985 ? 'flowW' : h > 0.97 ? 'flowY' : h < 0.4 ? 'grass1' : h < 0.75 ? 'grass2' : 'grass3'; };
+  function strata(x: number, y: number) {
+    const t = curTag; curTag = 0;
+    for (let z = -1; z >= ZMIN; z--) {
+      const h = h3(x, y, z);
+      set(x, y, z, z === -1 ? 'bed' : z >= -4 ? (h < 0.07 ? 'stoneS' : 'soil') : z >= -9 ? (h < 0.05 ? 'stoneS' : 'soil2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
+    }
+    curTag = t;
+  }
+  function person(x: number, y: number, z: number, coat?: string) {
+    set(x, y, z, rnd() < 0.5 ? 'pInk' : 'jeans'); set(x, y, z + 1, coat || COATS[(rnd() * COATS.length) | 0]); set(x, y, z + 2, rnd() < 0.8 ? 'skin' : 'skin2');
+  }
+  const chimney = (x: number, y: number, z: number, always = false) => { chimneys.push([x + ox, y + oy, z, always || chimCount++ % 2 === 0 ? 1 : 0]); };
+
+  /* kamienica: ściany po obwodzie z oknami, okiennicami i sklepami, dach czterospadowy, kominy */
+  function palazzo(o: PalazzoOpts) {
+    const prevTag = curTag;
+    if (o.tag !== undefined) curTag = o.tag;
+    const per = o.per ?? 4, R = o.R ?? 4, tiles = o.roof ?? ['terra', 'terra2'], c = o.court;
+    const inside = (x: number, y: number) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1 && !(c && x >= c[0] && x <= c[1] && y >= c[2] && y <= c[3]);
+    const dist = (x: number, y: number) => { for (let d = 1; d <= R + 1; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (!inside(x + dx, y + dy)) return d; return R + 2; };
+    const face = o.face ?? ((a: number, z: number, id: number, fc: number): Mat => {
+      const fl = Math.floor((z - 1) / 5), zz = (z - 1) % 5, w = a === 1 || a === 2;
+      if (z >= o.h) return o.trim;
+      if (fl === 0 && o.shops) return w && zz <= 2 ? 'shop' : zz === 4 ? o.trim : o.wall;
+      if (w && zz >= 1 && zz <= 3) return z + 3 - zz >= o.h ? o.wall : h3(id, fl, fc) < 0.5 ? 'winL' : 'winD';
+      if (w && zz === 4 && z < o.h - 1) return o.trim;
+      if (!w && zz >= 1 && zz <= 3 && o.shut && z + 3 - zz < o.h && h3(id + (a === 3 ? 1 : 0), fl, fc + 9) < 0.45) return o.shut;
+      return o.wall;
+    });
+    for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) {
+      if (!inside(x, y)) continue;
+      const d = dist(x, y), ex = !inside(x + 1, y) || !inside(x - 1, y), ey = !inside(x, y + 1) || !inside(x, y - 1);
+      const edge = ex || ey, corner = ex && ey;
+      const along = ex ? y - o.y0 : x - o.x0, fc = ex ? (inside(x + 1, y) ? 1 : 2) + x : (inside(x, y + 1) ? 3 : 4) + y * 3;
+      const a = along % per, id = Math.floor(along / per);
+      for (let z = 1; z <= o.h; z++) set(x, y, z, edge && !corner ? face(a, z, id, fc) : z >= o.h ? o.trim : o.wall);
+      for (let k = 1; k <= Math.min(d - 1, R); k++) set(x, y, o.h + k, tiles[(x + y + k) & 1]);
+      // markizy i balkony wystają ze ściany
+      if (edge && !corner && o.shops && (a === 1 || a === 2)) {
+        const sx = !inside(x + 1, y) ? 1 : !inside(x - 1, y) ? -1 : 0, sy = sx ? 0 : !inside(x, y + 1) ? 1 : -1;
+        const hh = h3(id, 77, fc);
+        if (hh < 0.7 && !(c && inside(x - sx * 2, y - sy * 2) === false)) set(x + sx, y + sy, 4, ['awnR', 'awnG', 'awnW', 'awnB'][((hh * 40) | 0) % 4]);
+        if (h3(id, 31, fc) < 0.3 && o.h > 12) set(x + sx, y + sy, 6, 'iron');
+      }
+    }
+    for (let i = 0; i < (o.chim ?? 4); i++) {
+      const x = o.x0 + 2 + ((rnd() * (o.x1 - o.x0 - 3)) | 0), y = o.y0 + 2 + ((rnd() * (o.y1 - o.y0 - 3)) | 0);
+      if (!inside(x, y) || dist(x, y) < 3) continue;
+      const z = topZ(x, y); set(x, y, z + 1, 'chim'); set(x, y, z + 2, 'chim'); set(x, y, z + 3, 'chimT');
+      chimney(x, y, z + 4);
+    }
+    curTag = prevTag;
+  }
+
+  function plot(i: number, j: number, tag: number, top: (x: number, y: number) => Mat, fn?: () => void) {
+    ox = SLOT[i]; oy = SLOT[j]; curTag = tag;
+    for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+      set(x, y, 0, top(x, y));
+      for (let z = -1; z >= -6; z--) { const h = h3(x + ox, y + oy, z); set(x, y, z, z >= -2 ? (h < 0.06 ? 'stoneS' : 'soil') : z >= -4 ? (h < 0.05 ? 'stoneS' : 'soil2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2'); }
+    }
+    fn?.();
+    ox = oy = MO; curTag = 0;
+  }
+
+  const w: World = {
+    T, tag: (i) => { curTag = i; }, set, get, B, topZ, strata, grass, person, palazzo, plot, chimney, rnd,
+    light: (l) => { lights.push({ ...l, x: l.x + ox, y: l.y + oy }); },
+    bulb: (x, y, z) => { bulbs.push([x + ox, y + oy, z]); },
+    seed: (n) => { seed = n; },
+    origin: () => [ox, oy],
+  };
+  return { w, vox, tagG, lights, chimneys, bulbs, T };
+}
+
+/* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
+interface List {
+  n: number; key: Int32Array; X: Int16Array; Y: Int16Array; z: Int8Array; sum: Int16Array; tag: Uint8Array;
+  col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
+}
+const SUN = [-0.256, 0.427, 0.626];
+function buildList(vox: Uint8Array, tagG: Uint8Array, lights: Light[], r: number): List {
+  const g = new Uint8Array(NN * NZ), tg = new Uint8Array(NN * NZ);
+  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
+    const i = I(x, y, z), m = vox[i]; if (!m) continue;
+    const p = rot(x, y, r), j = I(p[0], p[1], z); g[j] = m; tg[j] = tagG[i];
+  }
+  const G = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= WN || y >= WN || z < ZMIN || z >= ZMAX ? 0 : g[(z - ZMIN) * NN + y * WN + x]);
+  const shaded = (px: number, py: number, pz: number) => {
+    for (let k = 0; k < 240; k++) {
+      px += SUN[0]; py += SUN[1]; pz += SUN[2];
+      if (px < 0 || py >= WN || pz >= ZMAX) return false;
+      if (g[(Math.floor(pz) - ZMIN) * NN + (py | 0) * WN + (px | 0)]) return true;
+    }
+    return false;
+  };
+  const src = lights.map((l) => { const p = rot(l.x, l.y, r); return { x: p[0], y: p[1], z: l.z, r: l.r, c: l.c, p: l.p }; });
+  const keys: number[] = [], xs: number[] = [], ys: number[] = [], zs: number[] = [], sums: number[] = [], tags: number[] = [], day: number[] = [], night: number[] = [];
+  const SH = [0.64, 0.68, 0.82];
+  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
+    const m = g[(z - ZMIN) * NN + y * WN + x]; if (!m) continue;
+    const eT = !G(x, y, z + 1), eL = !G(x, y + 1, z), eR = !G(x + 1, y, z);
+    if (!eT && !eL && !eR && z !== 0) continue;
+    const mt = MATS[m]!, nz = 1 + (h3(x * 1.3 + r, y * 0.7, z) - 0.5) * 2 * mt.noise;
+    const b0 = mt.c[0] * nz, b1 = mt.c[1] * nz, b2 = mt.c[2] * nz;
+    keys.push((x + y + z) * 256 + z + 16); xs.push(OX + (x - y) * 2); ys.push(OY + (x + y) - 2 * (z + 1)); zs.push(z); sums.push(x + y); tags.push(tg[(z - ZMIN) * NN + y * WN + x]);
+    if (mt.unlit) { for (const a of [day, night]) a.push(pk(b0, b1, b2), pk(b0 * 0.9, b1 * 0.9, b2 * 0.9), pk(b0 * 0.86, b1 * 0.86, b2 * 0.86), pk(b0 * 0.7, b1 * 0.7, b2 * 0.7), pk(b0 * 0.66, b1 * 0.66, b2 * 0.66)); continue; }
+    // cieniowanie kontaktowe
+    let aT = 1, aL = 1, aR = 1;
+    if (eT) aT -= 0.07 * ((G(x - 1, y, z + 1) ? 1 : 0) + (G(x + 1, y, z + 1) ? 1 : 0) + (G(x, y - 1, z + 1) ? 1 : 0) + (G(x, y + 1, z + 1) ? 1 : 0));
+    if (eL) aL -= (G(x, y + 1, z - 1) ? 0.12 : 0) + (G(x - 1, y + 1, z) ? 0.08 : 0) + (G(x + 1, y + 1, z) ? 0.08 : 0);
+    if (eR) aR -= (G(x + 1, y, z - 1) ? 0.12 : 0) + (G(x + 1, y - 1, z) ? 0.08 : 0) + (G(x + 1, y + 1, z) ? 0.08 : 0);
+    const sT = eT && shaded(x + 0.5, y + 0.5, z + 1.02), sL = eL && shaded(x + 0.5, y + 1.02, z + 0.5);
+    const fT = sT ? [SH[0] * aT, SH[1] * aT, SH[2] * aT] : [1.02 * aT, aT, 0.97 * aT];
+    const fL = sL ? [((0.6 * SH[0]) / 0.64) * aL * 0.92, ((0.6 * SH[1]) / 0.64) * aL * 0.92, ((0.6 * SH[2]) / 0.64) * aL * 0.92] : [0.9 * aL, 0.885 * aL, 0.86 * aL];
+    const fR = [0.6 * aR, 0.62 * aR, 0.7 * aR];
+    const hi = eT ? 1.07 : 1, hiR = eT ? 1.12 : 1, lo = G(x, y, z - 1) ? 1 : 0.9;
+    day.push(pk(b0 * fT[0], b1 * fT[1], b2 * fT[2]), pk(b0 * fL[0] * hi, b1 * fL[1] * hi, b2 * fL[2] * hi), pk(b0 * fL[0] * lo, b1 * fL[1] * lo, b2 * fL[2] * lo),
+      pk(b0 * fR[0] * hiR, b1 * fR[1] * hiR, b2 * fR[2] * hiR), pk(b0 * fR[0] * lo, b1 * fR[1] * lo, b2 * fR[2] * lo));
+    if (mt.em) { const e = mt.em, n2 = 0.9 + h3(x, y, z) * 0.2; night.push(pk(e[0] * n2, e[1] * n2, e[2] * n2), pk(e[0] * n2, e[1] * n2 * 0.97, e[2] * n2 * 0.94), pk(e[0] * n2 * 0.95, e[1] * n2 * 0.92, e[2] * n2 * 0.88), pk(e[0] * 0.9, e[1] * 0.86, e[2] * 0.8), pk(e[0] * 0.85, e[1] * 0.8, e[2] * 0.74)); continue; }
+    let l0 = 0, l1 = 0, l2 = 0;
+    if (z >= 0) for (let s = 0; s < src.length; s++) {
+      const q = src[s], dx = x - q.x, dy = y - q.y, dz = z - q.z, d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 >= q.r * q.r) continue;
+      let k = 1 - Math.sqrt(d2) / q.r; k = k * k * q.p; l0 += k * q.c[0]; l1 += k * q.c[1]; l2 += k * q.c[2];
+    }
+    const nT = [(0.2 + l0) * aT, (0.24 + l1) * aT, (0.42 + l2) * aT], nL = [(0.17 + l0 * 0.95) * aL, (0.2 + l1 * 0.95) * aL, (0.36 + l2 * 0.95) * aL], nR = [(0.12 + l0 * 0.7) * aR, (0.15 + l1 * 0.7) * aR, (0.28 + l2 * 0.7) * aR];
+    night.push(pk(b0 * nT[0], b1 * nT[1], b2 * nT[2]), pk(b0 * nL[0] * hi, b1 * nL[1] * hi, b2 * nL[2] * hi), pk(b0 * nL[0] * lo, b1 * nL[1] * lo, b2 * nL[2] * lo),
+      pk(b0 * nR[0] * hiR, b1 * nR[1] * hiR, b2 * nR[2] * hiR), pk(b0 * nR[0] * lo, b1 * nR[1] * lo, b2 * nR[2] * lo));
+  }
+  const n = keys.length, order = new Uint32Array(n); for (let i = 0; i < n; i++) order[i] = i;
+  const K = Int32Array.from(keys); order.sort((a, b) => K[a] - K[b]);
+  const L: List = { n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int8Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
+  for (let i = 0; i < n; i++) {
+    const o = order[i]; L.key[i] = K[o]; L.X[i] = xs[o]; L.Y[i] = ys[o]; L.z[i] = zs[o]; L.sum[i] = sums[o]; L.tag[i] = tags[o];
+    for (let c = 0; c < 5; c++) { L.col[0][i * 5 + c] = day[o * 5 + c]; L.col[1][i * 5 + c] = night[o * 5 + c]; }
+  }
+  return L;
+}
+function paint(L: List, mode: number, out: Uint32Array, level: number, sweep: number, depth: Int32Array | null, tagb: Uint8Array | null) {
+  const col = L.col[mode], X = L.X, Y = L.Y, Z = L.z, S = L.sum;
+  for (let i = 0; i < L.n; i++) {
+    const z = Z[i]; if (z <= 0 ? S[i] > sweep : z > level) continue;
+    const c = i * 5, cT = col[c], p0 = Y[i] * W + X[i], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
+    out[p0 - 1] = cT; out[p0] = cT; out[p1 - 2] = cT; out[p1 - 1] = cT; out[p1] = cT; out[p1 + 1] = cT;
+    out[p2 - 2] = col[c + 1]; out[p2 - 1] = col[c + 1]; out[p2] = col[c + 3]; out[p2 + 1] = col[c + 3];
+    out[p3 - 2] = col[c + 2]; out[p3 - 1] = col[c + 2]; out[p3] = col[c + 4]; out[p3 + 1] = col[c + 4];
+    if (depth && tagb) {
+      const k = L.key[i], t = L.tag[i];
+      depth[p0 - 1] = k; depth[p0] = k; depth[p1 - 2] = k; depth[p1 - 1] = k; depth[p1] = k; depth[p1 + 1] = k; depth[p2 - 2] = k; depth[p2 - 1] = k; depth[p2] = k; depth[p2 + 1] = k; depth[p3 - 2] = k; depth[p3 - 1] = k; depth[p3] = k; depth[p3 + 1] = k;
+      tagb[p0 - 1] = t; tagb[p0] = t; tagb[p1 - 2] = t; tagb[p1 - 1] = t; tagb[p1] = t; tagb[p1 + 1] = t; tagb[p2 - 2] = t; tagb[p2 - 1] = t; tagb[p2] = t; tagb[p2 + 1] = t; tagb[p3 - 2] = t; tagb[p3 - 1] = t; tagb[p3] = t; tagb[p3 + 1] = t;
+    }
+  }
+}
+function cached(L: List, mode: number) {
+  if (!L.cache[mode]) {
+    const c = new Uint32Array(W * H), first = !L.depth;
+    if (first) { L.depth = new Int32Array(W * H); L.tagb = new Uint8Array(W * H); }
+    paint(L, mode, c, 999, 999, first ? L.depth : null, first ? L.tagb : null);
+    L.cache[mode] = c;
+  }
+  return L.cache[mode]!;
+}
+
+/* ---------- niebo ---------- */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function makeSky(stops: string[]) {
+  const out = new Uint32Array(W * H), c = stops.map(pkh), n = c.length - 1;
+  for (let y = 0; y < H; y++) { const f = (y / (H - 1)) * n, i = Math.min(n - 1, Math.floor(f)), fr = f - i; for (let x = 0; x < W; x++) out[y * W + x] = fr > (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 ? c[i + 1] : c[i]; }
+  return out;
+}
+function makeSkies() {
+  const SKY = [makeSky(['#4f9fd8', '#6fb4e2', '#8fc6ea', '#aed8f0', '#cbe7f4', '#e2f2f7']), makeSky(['#060a20', '#0a1030', '#101840', '#182252', '#222e66', '#2e3a78'])];
+  for (let i = 0; i < 220; i++) { const x = (h3(i, 1, 2) * W) | 0, y = (h3(i, 3, 4) * H * 0.8) | 0; SKY[1][y * W + x] = pkh(i % 7 ? '#aab4e6' : '#fff6c0'); }
+  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 84) SKY[1][(44 + y) * W + W - 70 + x] = pkh((x + 3) * (x + 3) + (y - 2) * (y - 2) < 9 || (x - 4) * (x - 4) + (y + 4) * (y + 4) < 5 ? '#d6d0b0' : '#f4f0d8');
+  return SKY;
+}
+function makeClouds() {
+  return Array.from({ length: 10 }, (_, i) => {
+    const w = 44 + ((h3(i, 7, 7) * 40) | 0), h = 16, m = new Uint8Array(w * h);
+    for (let k = 0; k < 6; k++) { const cx = 8 + h3(i, k, 1) * (w - 16), cy = 9 + h3(i, k, 2) * 3, r = 4 + h3(i, k, 3) * 4; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.hypot(x - cx, (y - cy) * 1.5) <= r && y <= 12) m[y * w + x] = 1; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] && (y + 2 >= h || !m[(y + 2) * w + x])) m[y * w + x] = 2;
+    return { w, h, m, y: 10 + ((h3(i, 4, 4) * H * 0.55) | 0), sp: 1.5 + h3(i, 5, 5) * 2.5, off: h3(i, 6, 6) * (W + 100) };
+  });
+}
+
+/* ---------- plansza na canvasie ---------- */
+const T_FLOOR = 1.1, T_BUILT = 5.2;
+
+/** Buduje miasto i rysuje je na canvasie 912×512. `opts.t`: sekunda animacji budowy, od której zacząć (zrzuty ekranu). */
+export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number } = {}): Board {
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d')!;
+  const img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
+  const world = createWorld(TAGS);
+  const acts = city.build(world.w);
+  const { vox, tagG, lights, chimneys, bulbs } = world;
+
+  // kolory aktorów: [dzień, noc] × [góra, lewa, prawa]
+  const DYN = MATS.map((m) => m && [0, 1].map((mode) => {
+    let c = m.c;
+    if (mode === 1 && !m.unlit) c = m.em ? m.em : [c[0] * 0.42, c[1] * 0.44, c[2] * 0.6];
+    return [pk(c[0], c[1], c[2]), pk(c[0] * 0.86, c[1] * 0.86, c[2] * 0.86), pk(c[0] * 0.66, c[1] * 0.67, c[2] * 0.72)];
+  }));
+  const SKY = makeSkies(), CLOUDS = makeClouds();
+  const CC = [[pkh('#ffffff'), pkh('#d6e6f2')], [pkh('#283364'), pkh('#1e2852')]];
+  const lists: (List | undefined)[] = [];
+  const list = (r: number) => (lists[r] ??= buildList(vox, tagG, lights, r));
+
+  let rotation = (opts.rotation ?? 0) & 3, night = !!opts.night, speed = 1, hoverTag = 0, raf = 0, dead = false;
+  let t0 = performance.now() - (opts.t ?? 0) * 1000;
+
+  function dynamic(t: number) {
+    const a = acts.actors?.(t) ?? [];
+    for (let i = 0; i < a.length; i += 4) { a[i] += MO; a[i + 1] += MO; }
+    acts.plotActors?.(t, a);
+    // dym z kominów
+    chimneys.forEach(([x, y, z, on], i) => { if (!on) return; for (let k = 0; k < 3; k++) { const p = (t * 0.35 + k / 3 + i * 0.17) % 1; a.push(x + Math.round(p * 3), y - Math.round(p * 2), z + Math.round(p * 8), p < 0.5 ? M.smoke2 : M.smoke1); } });
+    // lampki
+    const ph = (t * 2.2) | 0;
+    bulbs.forEach(([x, y, z], i) => { const k = (ph + i) % 4; if (k < 3) a.push(x, y, z, [M.bulbR, M.bulbY, M.bulbB][k]); });
+    return a;
+  }
+
+  function frame(now: number) {
+    raf = 0;
+    if (dead) return;
+    let t = ((now - t0) / 1000) * speed;
+    if (reduced) t = 60;
+    const mode = night ? 1 : 0, L = list(rotation);
+    buf.set(SKY[mode]);
+    for (const c of CLOUDS) {
+      const x0 = Math.floor((((now / 1000) * c.sp + c.off) % (W + 100)) - 80);
+      for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = c.m[y * c.w + x], xx = x0 + x; if (v && xx >= 0 && xx < W) buf[(c.y + y) * W + xx] = CC[mode][v - 1]; }
+    }
+    if (t < T_BUILT) {
+      const sweep = Math.min(1, t / T_FLOOR) * (WN * 2 + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
+      paint(L, mode, buf, level, sweep, null, null);
+    } else {
+      const c = cached(L, mode), dep = L.depth!, tb = L.tagb!;
+      // podświetlona działka: rozjaśniona, reszta przygaszona do ~60% (dawniej ~45%, działka ginęła w ciemności)
+      if (hoverTag) { for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000; } }
+      else for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = v; }
+      // aktorzy z testem głębi względem statycznej sceny
+      const a = dynamic(now / 1000), n = a.length / 4, items: number[][] = new Array(n);
+      for (let i = 0; i < n; i++) { const p = rot(a[i * 4], a[i * 4 + 1], rotation), z = a[i * 4 + 2]; items[i] = [(p[0] + p[1] + z) * 256 + z + 16, OX + (p[0] - p[1]) * 2, OY + p[0] + p[1] - 2 * (z + 1), a[i * 4 + 3]]; }
+      items.sort((p, q) => p[0] - q[0]);
+      for (let i = 0; i < n; i++) {
+        const it = items[i], k = it[0], dyn = DYN[it[3]];
+        if (!dyn || it[2] < 0 || it[2] > H - 4 || it[1] < 2 || it[1] > W - 2) continue;
+        const col = dyn[mode], p0 = it[2] * W + it[1], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
+        if (k >= dep[p0 - 1]) buf[p0 - 1] = col[0]; if (k >= dep[p0]) buf[p0] = col[0];
+        if (k >= dep[p1 - 2]) buf[p1 - 2] = col[0]; if (k >= dep[p1 - 1]) buf[p1 - 1] = col[0]; if (k >= dep[p1]) buf[p1] = col[0]; if (k >= dep[p1 + 1]) buf[p1 + 1] = col[0];
+        if (k >= dep[p2 - 2]) buf[p2 - 2] = col[1]; if (k >= dep[p2 - 1]) buf[p2 - 1] = col[1]; if (k >= dep[p2]) buf[p2] = col[2]; if (k >= dep[p2 + 1]) buf[p2 + 1] = col[2];
+        if (k >= dep[p3 - 2]) buf[p3 - 2] = col[1]; if (k >= dep[p3 - 1]) buf[p3 - 1] = col[1]; if (k >= dep[p3]) buf[p3] = col[2]; if (k >= dep[p3 + 1]) buf[p3 + 1] = col[2];
+      }
+      // iskra na szczycie
+      if (city.sparkle) {
+        const s = city.sparkle, p = rot(s[0] + MO, s[1] + MO, rotation), sx = OX + (p[0] - p[1]) * 2 - 1, sy = OY + p[0] + p[1] - 2 * (s[2] + 1) - 2, f = ((now / 90) | 0) % 10, w = pkh(night ? '#fff6a0' : '#ffffff');
+        if (f < 5 && sy > 4) { buf[sy * W + sx] = w; if (f > 0) { buf[sy * W + sx - 1] = w; buf[sy * W + sx + 1] = w; buf[(sy - 1) * W + sx] = w; buf[(sy + 1) * W + sx] = w; } if (f === 2 || f === 3) { buf[sy * W + sx - 2] = w; buf[sy * W + sx + 2] = w; buf[(sy - 2) * W + sx] = w; buf[(sy + 2) * W + sx] = w; } }
+      }
+    }
+    // obrys działki: piksele tuż za jej brzegiem, pulsuje między czerwienią a kremem (po aktorach, żeby nic go nie zasłoniło)
+    const box = t >= T_BUILT && hoverTag ? bbox(rotation, hoverTag) : null;
+    if (box) {
+      const tb = list(rotation).tagb!, pulse = reduced || ((now / 380) | 0) % 2 ? pkh('#fff1b8') : pkh('#cf3b22'), dark = pkh('#1b1410');
+      for (let y = Math.max(1, box[1] - 1); y <= Math.min(H - 2, box[3] + 1); y++) for (let x = Math.max(1, box[0] - 1); x <= Math.min(W - 2, box[2] + 1); x++) {
+        const i = y * W + x; if (tb[i] === hoverTag) continue;
+        if (tb[i - 1] === hoverTag || tb[i + 1] === hoverTag || tb[i - W] === hoverTag || tb[i + W] === hoverTag) buf[i] = pulse;
+        else if (tb[i - 2] === hoverTag || tb[i + 2] === hoverTag || tb[i - 2 * W] === hoverTag || tb[i + 2 * W] === hoverTag) buf[i] = dark;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    if (box) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2));
+    if (t >= T_BUILT) {
+      ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
+      ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, H - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, H - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, H - 12, 16, 2);
+    }
+    if (!reduced) raf = requestAnimationFrame(frame);
+  }
+  /** Działka na ekranie dla danego obrotu, liczona raz: prostokąt [x0, y0, x1, y1] i kotwica etykiety [x, y]
+   *  (środek ciężkości w poziomie, najwyższy piksel działki w pasie ±8 px wokół niego). */
+  const boxes = new Map<number, number[] | null>();
+  function bbox(r: number, tag: number) {
+    const key = r * 256 + tag;
+    if (!boxes.has(key)) {
+      const tb = list(r).tagb!; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tb[y * W + x] === tag) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) { boxes.set(key, null); return null; }
+      let sx = 0, n = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (tb[y * W + x] === tag) { sx += x; n++; }
+      const ax = Math.round(sx / n); let ay = y1;
+      for (let y = y0; y <= y1 && ay === y1; y++) for (let x = Math.max(x0, ax - 8); x <= Math.min(x1, ax + 8); x++) if (tb[y * W + x] === tag) { ay = y; break; }
+      boxes.set(key, [x0, y0, x1, y1, ax, ay]);
+    }
+    return boxes.get(key)!;
+  }
+  /** Pikselowa etykieta z nazwą nad działką i strzałką w dół; przy górnej krawędzi stoi pod nią. */
+  function label(text: string, cx: number, top: number, bob: number) {
+    ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
+    const tw = Math.ceil(ctx.measureText(text).width), w = tw + 12, h = 16;
+    const x = Math.max(4, Math.min(W - w - 4, cx - (w >> 1)));
+    let y = top - h - 9 + bob; const below = y < 4; if (below) y = top + 10 + bob;
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 2, y + 2, w, h);
+    ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+    ctx.fillStyle = '#b8321f'; ctx.fillText(text, x + 6, y + 4);
+    // strzałka do działki
+    const ax = Math.max(x + 4, Math.min(x + w - 5, cx));
+    ctx.fillStyle = '#1b1410';
+    if (below) for (let k = 0; k < 6; k++) ctx.fillRect(ax - k, y - 1 - (5 - k), 2 * k + 1, 1);
+    else for (let k = 0; k < 6; k++) ctx.fillRect(ax - (5 - k), y + h + k, 2 * (5 - k) + 1, 1);
+  }
+  // przy ograniczonym ruchu rysujemy tylko po zmianie
+  const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
+  kick();
+
+  return {
+    tags: TAGS, T: world.T,
+    destroy() { dead = true; if (raf) cancelAnimationFrame(raf); },
+    // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy); budowę powtarza REPLAY
+    rotate() { rotation = (rotation + 1) & 3; kick(); },
+    setNight(v) { night = v; kick(); },
+    replay() { speed = 1; t0 = performance.now(); kick(); },
+    highlight(tag) { hoverTag = tag; kick(); },
+    bounds() {
+      const L = list(rotation); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      for (let i = 0; i < L.n; i++) { const x = L.X[i], y = L.Y[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      return [Math.max(0, x0 - 2), Math.max(0, y0), Math.min(W, x1 + 2), Math.min(H, y1 + 4)];
+    },
+    tagAt(clientX, clientY) {
+      const L = lists[rotation]; if (!L || !L.tagb) return 0;
+      const r = cv.getBoundingClientRect(), x = (((clientX - r.left) * W) / r.width) | 0, y = (((clientY - r.top) * H) / r.height) | 0;
+      return x >= 0 && y >= 0 && x < W && y < H ? L.tagb[y * W + x] : 0;
+    },
+  };
+}

@@ -14,6 +14,8 @@ import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 import { BORDER_OF } from '../src/explainers/borders/members';
 import { LENSES } from '../src/explainers/borders/data';
+import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION } from '../src/explainers/capitals/members';
+import { CITIES } from '../src/explainers/capitals/cities';
 import { THREADS } from '../src/threads-data';
 import { POSTS } from '../src/posts-data';
 import { CATEGORIES } from '../src/categories';
@@ -102,6 +104,18 @@ for (const p of AGING) if (!ids.has(p.dish)) errors.push(`aging ${p.id}: danie "
 for (const [id, lens] of Object.entries(BORDER_OF)) {
   if (!ids.has(id)) errors.push(`borders members.ts: danie "${id}" nie istnieje w bazie`);
   if (!LENSES.some((l) => l.id === lens)) errors.push(`borders members.ts: brak soczewki "${lens}" w borders/data.ts`);
+}
+// stolice jedzenia: dania z members.ts i z tagów miast istnieją, każde miasto z listy jest zbudowane
+for (const [id, city] of Object.entries(CAPITAL_OF)) {
+  if (!ids.has(id)) errors.push(`capitals members.ts: danie "${id}" nie istnieje w bazie`);
+  if (!CAPITAL_IDS.includes(city)) errors.push(`capitals members.ts: brak miasta "${city}"`);
+}
+for (const city of Object.values(CAPITAL_OF_REGION)) if (!CAPITAL_IDS.includes(city)) errors.push(`capitals members.ts: brak miasta "${city}" (region)`);
+for (const cid of CAPITAL_IDS) {
+  const city = CITIES[cid];
+  if (!city) { errors.push(`capitals: miasto "${cid}" nie ma pliku w cities/`); continue; }
+  for (const id of [...city.dishes, ...city.tags.flatMap((t) => t.dishes ?? [])]) if (!ids.has(id)) errors.push(`capitals ${cid}: danie "${id}" nie istnieje w bazie`);
+  if (new Set(city.tags.map((t) => t.id)).size !== city.tags.length) errors.push(`capitals ${cid}: powtórzone id tagu`);
 }
 for (const l of LENSES) for (const v of [...Object.values(l.prov), ...Object.values(l.byRegion)])
   if (v !== '?' && v.split('+').some((k) => !l.cats[k])) errors.push(`borders ${l.id}: nieznana kategoria w "${v}"`);

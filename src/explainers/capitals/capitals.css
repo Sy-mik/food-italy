@@ -1,0 +1,147 @@
+/* Szerokość liczona od nakładki (@container xp), bo plansza może zajmować tylko obszar mapy, nie cały ekran.
+   „Food capitals” (prototyp: prototypes/iso-capital-milano-v3.html). Wszystko pod .cp; kolory jak w tokens.css,
+   bo nakładka .xp-overlay nadpisuje --paper, --ink i --accent własnymi wartościami. */
+.cp {
+  --cp-ink: #2a1c12; --cp-muted: #76604a; --cp-paper: #f6ead2; --cp-light: #fbf4e4; --cp-accent: #b8321f;
+  --cp-serif: var(--font-display, 'Bodoni Moda', Georgia, serif); --cp-pixel: 'Press Start 2P', ui-monospace, monospace;
+  height: 100%; overflow: auto; overscroll-behavior: contain; background: var(--cp-paper); color: var(--cp-ink);
+  font: 400 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); padding: 24px 24px 56px;
+}
+.cp > * { max-width: 1264px; margin-left: auto; margin-right: auto; }
+.cp button { font: inherit; color: inherit; cursor: pointer; }
+.cp :focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 2px; }
+.cp h1, .cp h2, .cp h3 { font-family: var(--cp-serif); font-weight: 700; margin: 0; text-wrap: balance; }
+.cp a { color: var(--cp-accent); }
+
+.cp-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; margin-bottom: 18px; }
+.cp-kicker { font: 400 10px/1 var(--cp-pixel); color: var(--cp-accent); margin: 0 0 12px; }
+.cp-head h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.05; }
+.cp-lede { max-width: 72ch; color: var(--cp-muted); margin: 10px 0 0; font-size: 16px; }
+.cp-close { border: 1.5px solid var(--cp-ink); background: var(--cp-ink); color: var(--cp-light) !important; border-radius: 4px; padding: 7px 14px;
+  font-size: 14px !important; box-shadow: 3px 3px 0 #2a1c1255; white-space: nowrap; }
+
+.cp-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.cp-tabs[hidden] { display: none; }
+.cp-tabs button { font: 400 9px/1 var(--cp-pixel) !important; padding: 10px 12px; border: 2px solid var(--cp-ink); border-radius: 0; background: var(--cp-light); box-shadow: 3px 3px 0 var(--cp-ink); }
+.cp-tabs button[aria-pressed="true"] { background: var(--cp-ink); color: var(--cp-light) !important; }
+
+.cp-wrap { display: grid; grid-template-columns: minmax(0, 916px) minmax(260px, 1fr); gap: 28px; align-items: start; }
+.cp-card { background: var(--cp-light); border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--cp-ink); overflow: hidden; min-width: 0; }
+.cp-stagewrap { position: relative; background: #0b1030; }
+.cp-stage { line-height: 0; overflow: auto; max-height: 78vh; scrollbar-width: thin; aspect-ratio: 912 / 512; }
+.cp-stage canvas { width: 100%; max-width: 912px; height: auto; margin: 0 auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; cursor: crosshair; }
+.cp-building { position: absolute; inset: 0; display: grid; place-content: center; color: #fff8e6; font: 400 9px/1.6 var(--cp-pixel); pointer-events: none; }
+.cp-building[hidden] { display: none; }
+.cp-controls { position: absolute; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; line-height: 1; }
+.cp-px { font: 400 8px/1 var(--cp-pixel) !important; color: #fff8e6 !important; background: #2a1c12cc; border: 2px solid #fff8e6; padding: 7px 8px; border-radius: 0; }
+.cp-px:hover, .cp-px[aria-pressed="true"] { background: var(--cp-accent); }
+.cp-legend { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 14px; border-top: 2px solid var(--cp-ink); }
+.cp-legend:empty { display: none; }
+.cp-legend button { font: 600 12.5px/1 var(--font-ui, sans-serif) !important; padding: 8px 10px; border: 1.5px solid var(--cp-ink); border-radius: 3px; background: var(--cp-paper); box-shadow: 2px 2px 0 var(--cp-ink); }
+.cp-legend button:hover, .cp-legend button.on { background: var(--cp-ink); color: var(--cp-light) !important; }
+
+.cp-info { background: var(--cp-light); border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--cp-ink); padding: 18px 18px 16px; min-height: 260px; position: sticky; top: 0; }
+.cp-k { font: 400 8px/1.4 var(--cp-pixel); color: var(--cp-accent); margin: 0 0 10px; }
+.cp-info h2 { font-size: 24px; line-height: 1.15; margin-bottom: 8px; }
+.cp-info h3 { font-size: 16px; margin: 14px 0 8px; }
+.cp-info p { margin: 0 0 10px; }
+.cp-info dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 14px; line-height: 1.4; }
+.cp-info dt { font: 400 7px/2.4 var(--cp-pixel); color: var(--cp-accent); white-space: nowrap; text-transform: uppercase; }
+.cp-info dd { margin: 0; }
+.cp-dishes { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 12px; }
+.cp-dishes button { font: 600 13px/1.2 var(--font-ui, sans-serif) !important; border: 1.5px solid var(--cp-ink); border-radius: 4px; background: var(--cp-paper); padding: 6px 10px; box-shadow: 2px 2px 0 var(--cp-ink); }
+.cp-dishes button:hover { background: var(--cp-ink); color: var(--cp-light) !important; }
+.cp-hint, .cp-src { color: var(--cp-muted); font-size: 13px; }
+.cp-src { margin-top: 12px !important; }
+
+@container xp (max-width: 1100px) {
+  .cp-wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cp-card { max-width: 916px; }
+  .cp-info { position: static; min-height: 180px; max-width: 916px; }
+}
+@container xp (max-width: 700px) {
+  .cp { padding: 16px 12px 40px; }
+  .cp-head { grid-template-columns: 1fr; }
+  .cp-close { position: absolute; right: 10px; top: 10px; z-index: 2; }
+  .cp-close span { display: none; }
+  .cp-head h1 { padding-right: 48px; }
+  .cp-lede { font-size: 15px; }
+  .cp-stage { aspect-ratio: auto; height: min(62vh, 512px); }
+  .cp-card, .cp-info { box-shadow: 4px 4px 0 var(--cp-ink); }
+}
+/* karta z nazwą miasta: pikselowy herb (shields.ts) obok nazwy */
+.cp-name { display: flex; align-items: center; gap: 12px; }
+.cp-shield { display: block; line-height: 0; flex: none; filter: drop-shadow(2px 2px 0 #2a1c1240); }
+.cp-shield:empty { display: none; }
+
+/* W miejscu mapy (.cp-full): plansza na cały obszar, nazwa miasta i przyciski na niej, tekst w panelu obok (.cp-side). */
+.cp.cp-full { padding: 0; overflow: hidden; position: relative; }
+.cp-full > * { max-width: none; }
+.cp-full .cp-head { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; margin: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+.cp-full .cp-head > div, .cp-full .cp-close { pointer-events: auto; }
+.cp-full .cp-head > div { background: var(--cp-light); border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--cp-ink); padding: 10px 14px 12px; }
+.cp-full .cp-kicker { margin-bottom: 6px; font-size: 8px; }
+.cp-full .cp-head h1 { font-size: 28px; padding: 0; }
+.cp-full .cp-lede, .cp-full .cp-tabs { display: none; }
+.cp-full .cp-close { position: static; }
+.cp-full .cp-close span { display: inline; }
+.cp-full .cp-wrap { display: block; height: 100%; }
+.cp-full .cp-card { height: 100%; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+/* pasy nad i pod planszą w kolorach brzegów jej nieba (engine.ts, makeSkies) */
+.cp-full .cp-stagewrap { height: 100%; background: linear-gradient(#4f9fd8 50%, #e2f2f7 50%); }
+.cp-full.cp-is-night .cp-stagewrap { background: linear-gradient(#060a20 50%, #2e3a78 50%); }
+.cp-full .cp-stage { height: 100%; max-height: none; aspect-ratio: auto; display: flex; }
+.cp-full .cp-stage canvas { margin: auto; flex: none; }
+.cp-full .cp-controls { right: 12px; bottom: 12px; }
+
+.cp-side {
+  --cp-ink: #2a1c12; --cp-muted: #76604a; --cp-paper: #f6ead2; --cp-light: #fbf4e4; --cp-accent: #b8321f;
+  --cp-serif: var(--font-display, 'Bodoni Moda', Georgia, serif); --cp-pixel: 'Press Start 2P', ui-monospace, monospace;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cp-side h2 { margin: 0; }
+.cp-side [data-cp-back] { align-self: flex-start; }
+.cp-side-lede { margin: 0; color: var(--cp-muted); font: 400 14.5px/1.5 var(--font-ui, system-ui, sans-serif); }
+.cp-side .cp-k { margin: 4px 0 0; }
+.cp-side-h { margin: 10px 0 0; font: 400 8px/1.4 var(--cp-pixel); color: var(--cp-accent); }
+.cp-side .cp-legend { padding: 0; border: 0; }
+.cp-side .cp-info { border: 0; border-top: 1.5px solid var(--cp-ink); border-radius: 0; box-shadow: none; background: none; padding: 14px 0 0; margin-top: 8px; min-height: 0; position: static; }
+.cp-side .cp-info h2 { font-size: 22px; }
+
+@media (prefers-reduced-motion: no-preference) { .cp-building { animation: cp-blink 1s steps(2) infinite; } }
+@keyframes cp-blink { 50% { opacity: .45; } }
+
+/* Panel obok planszy: miejsca z planszy z ich daniami (placesHtml w index.ts) */
+.cp-places { display: flex; flex-direction: column; gap: 10px; }
+.cp-place { border-top: 1.5px solid var(--cp-ink); padding-top: 8px; }
+.cp-place-h { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 0;
+  font: 700 19px/1.2 var(--cp-serif) !important; }
+.cp-place-pin { width: 12px; height: 12px; flex: none; background: var(--cp-paper); border: 2px solid var(--cp-ink); box-shadow: 2px 2px 0 var(--cp-ink); }
+.cp-place-name { flex: 1; }
+.cp-place-tog { font: 400 7px/1 var(--cp-pixel); color: var(--cp-accent); border: 1.5px solid currentColor; padding: 4px 5px; }
+.cp-place-h[aria-expanded="true"] .cp-place-tog { background: var(--cp-accent); color: var(--cp-light); border-color: var(--cp-accent); }
+.cp-place.on .cp-place-pin { background: var(--cp-accent); }
+.cp-place.on .cp-place-name { color: var(--cp-accent); }
+.cp-place-body { margin: 2px 0 8px; padding: 10px 12px; background: var(--cp-light); border: 1.5px solid var(--cp-ink); border-radius: 4px; font-size: 14.5px; line-height: 1.5; }
+.cp-place-body p { margin: 0 0 8px; }
+.cp-place-body dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: 13.5px; line-height: 1.4; }
+.cp-place-body dt { font: 400 7px/2.4 var(--cp-pixel); color: var(--cp-accent); text-transform: uppercase; white-space: nowrap; }
+.cp-place-body dd { margin: 0; }
+.cp-also { margin: 2px 0 4px; font-size: 13px; color: var(--cp-muted); }
+.cp-also button { border: 0; background: none; padding: 0; text-decoration: underline; color: var(--cp-ink); }
+.cp-rest { border-top: 1.5px solid var(--cp-ink); padding-top: 4px; }
+.cp-rest .cp-hint { margin: 4px 0 6px; }
+
+/* W miejscu mapy nazwa miasta i herb są tylko w panelu obok; na planszy zostaje „Back to the map”.
+   Plansza przybliżona do miasta (fitLevels w index.ts) przewija się przeciąganiem, bez pasków. */
+.cp-full .cp-head > div { display: none; }
+.cp-full .cp-head { justify-content: flex-end; }
+.cp-full .cp-stage { scrollbar-width: none; }
+.cp-full .cp-stage::-webkit-scrollbar { display: none; }
+.cp-side-name { display: flex; align-items: center; gap: 10px; }
+.cp-side-shield { line-height: 0; flex: none; filter: drop-shadow(2px 2px 0 #2a1c1240); }
+.cp-side-shield:empty { display: none; }
+/* easter egg: opis ukrytego miejsca po kliknięciu na planszy */
+.cp-secret .cp-k { margin: 4px 0 2px; }
+.cp-secret-h { font: 700 19px/1.2 var(--cp-serif); margin: 0 0 6px; color: var(--cp-accent); }
+.cp-secret .cp-place-body { border-style: dashed; }

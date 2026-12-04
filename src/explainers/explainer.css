@@ -13,7 +13,10 @@ html.xp-open, html.xp-open body { overflow: hidden; }
   background: var(--paper); color: var(--ink);
   font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   overflow: hidden; overscroll-behavior: contain;
+  container: xp / inline-size;
 }
+/* w miejscu mapy (ctx.host): tylko obszar mapy, nad jej przyciskami i listą */
+.xp-overlay.xp-inset { position: absolute; z-index: 15; }
 .xp-overlay button:focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
 .xp-loading { height: 100%; display: grid; place-content: center; gap: 12px; justify-items: center; padding: 24px; text-align: center;
   color: var(--muted); font: 1rem system-ui, sans-serif; }
@@ -120,3 +123,9 @@ html.xp-open, html.xp-open body { overflow: hidden; }
 .lk-buy:disabled { background: #e8dcc2; color: #76604a !important; box-shadow: none; cursor: default; }
 .lk-note { margin: 12px 0 0; font-size: 12.5px; color: #76604a; }
 .lk :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
+
+/* Wjazd z lewej („Food capitals”): mapa zostaje pod spodem i widać, jak plansza ją przykrywa. */
+.xp-overlay.xp-slide { animation: xp-slide-in 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both; box-shadow: 12px 0 40px #2a1c1240; }
+.xp-overlay.xp-slide.xp-leaving { animation: xp-slide-out 0.4s cubic-bezier(0.6, 0, 0.8, 0.4) both; pointer-events: none; }
+@keyframes xp-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes xp-slide-out { from { transform: none; } to { transform: translateX(-100%); } }

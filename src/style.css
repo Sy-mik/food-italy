@@ -168,6 +168,28 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 }
 #map.detail .region-label, .region-label.label-hidden { opacity: 0; }
 
+/* stolice regionów: kropka i nazwa, stolica z planszą „Food capitals” jako pikselowy herb; pod nimi specjały (pieczątki dań) */
+.capital-btn { cursor: pointer; outline: none; }
+.capital-dot { fill: var(--ink); stroke: var(--paper-light); stroke-width: 1.6px; }
+.capital-name {
+  font: 600 11px var(--font-ui); fill: var(--ink);
+  paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round;
+}
+.capital.built .capital-name { font-weight: 700; font-size: 13px; fill: var(--accent); }
+.capital-shield { filter: drop-shadow(1.5px 1.5px 0 rgb(42 28 18 / 0.35)); }
+.capital-mark { transition: transform 0.15s; }
+.capital-btn:hover .capital-mark, .capital-btn:focus-visible .capital-mark { transform: scale(1.35); }
+.capital-btn:hover .capital-name, .capital-btn:focus-visible .capital-name, .capital.selected .capital-name { text-decoration: underline; }
+.capital-btn:focus-visible .capital-dot { stroke: #e0a21a; stroke-width: 3px; }
+.capital-btn:focus-visible .capital-shield { filter: drop-shadow(0 0 2px #e0a21a) drop-shadow(0 0 2px #e0a21a); }
+.spec { cursor: pointer; outline: none; }
+.spec-in { transition: transform 0.15s; }
+.spec .ring { fill: var(--c); stroke: var(--ink); stroke-width: 1.5px; }
+.spec .stamp-inner { fill: var(--paper-light); stroke: var(--ink); stroke-width: 0.6px; }
+.spec:hover .spec-in, .spec:focus-visible .spec-in { transform: scale(1.25); }
+.spec:focus-visible .ring { stroke: #e0a21a; stroke-width: 3px; }
+.spec.selected .ring { stroke-width: 3px; }
+
 .marker { cursor: pointer; outline: none; }
 .marker-inner { transition: transform 0.15s; }
 .marker .stamp-shadow { fill: var(--ink); opacity: 0.3; }
@@ -200,7 +222,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .view-toggle button + button { border-left: var(--line); }
 .view-toggle button[aria-pressed='true'] { background: var(--ink); color: var(--paper-light); }
 .view-toggle button:focus-visible { outline: 3px solid #e0a21a; outline-offset: -3px; }
-.map-wrap.listing > :not(.list-view) { visibility: hidden; }
+.map-wrap.listing > :not(.list-view):not(.xp-overlay) { visibility: hidden; }
 .list-view {
   position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 0 clamp(16px, 4vw, 48px) 40px;
   background: var(--paper); overscroll-behavior: contain;
