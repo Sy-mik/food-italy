@@ -4,7 +4,7 @@
 // Opisy mają tylko miejsca związane z jedzeniem (wózek z lampredotto, trattoria, buchetta del vino, piekarnia);
 // katedra, dzwonnica i baptysterium to scenografia bez tagów. W rzeczywistości te miejsca są rozsiane po centrum,
 // plansza zbiera je przy jednym placu. Działki: (2, 0) Val di Chiana z bydłem chianina (na południowy wschód od miasta),
-// (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód).
+// (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód), (1, 2) Livorno z portem i cacciucco (na zachód).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -18,7 +18,7 @@ const marble = (a: number, z: number): string => (z % 6 === 0 || a % 5 === 0 ? '
 const cup = (z: number) => (z % 2 ? 'cup1' : 'cup2');
 
 function build(w: World): CityActors {
-  const { T, tag, set, get, B, topZ, strata, light, chimney, seed, rnd, person, palazzo, grass, plot } = w;
+  const { T, tag, set, get, B, topZ, strata, light, chimney, seed, rnd, person, palazzo, grass, plot, origin } = w;
   // AX: oś katedry, DY: środek kopuły, NY0..YF: nawa, BY: środek baptysterium
   const AX = 49.5, DY = 29.5, NY0 = 46, YF = 86, BY = 102.5;
   const WARM = [1, 0.8, 0.45], WHITE = [1, 0.96, 0.88];
@@ -402,6 +402,84 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Livorno: kanał, nabrzeże z targiem rybnym i osterią, Fortezza Vecchia, na zachód od miasta ---------- */
+  // Działka (1, 2). Lokalnie: x rośnie na południe, y na zachód. Od wschodu (małe y) kamienice nad kanałem (fosso) z mostem,
+  // potem nabrzeże z targiem rybnym i osterią, gdzie gotuje się cacciucco, a od y = 23 morze: łodzie przy nabrzeżu,
+  // ceglana Fortezza Vecchia z okrągłą wieżą od północy. Morze i kanał widać w przekroju podstawy (y = 39 i x = 39).
+  const livSea: number[][] = [];
+  function buildLivorno() {
+    const sea = (x: number, y: number) => y >= 23 && !(x >= 2 && x <= 13 && y >= 25 && y <= 36);
+    const canal = (y: number) => y === 9 || y === 10;
+    plot(1, 2, T.livorno, (x, y) => {
+      if (y === 8 || y === 11) return 'stoneS';
+      if (y >= 19 && y <= 22) return y === 22 ? 'stoneS' : (x + y) % 2 ? 'stoneL' : 'trav';
+      if (x >= 2 && x <= 13 && y >= 23 && y <= 36) return 'aia';
+      return (x + y) % 3 ? 'paveL' : 'side1';
+    }, () => {
+      const [ox0, oy0] = origin();
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        const k = h3(x, y, 1);
+        if (sea(x, y)) {
+          set(x, y, 0, 0);
+          for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (k < 0.3 ? 'sea3' : k < 0.75 ? 'sea1' : 'seaS') : z >= -4 ? 'sea2' : z === -5 ? 'sand' : 'sand2');
+          livSea.push([x + ox0, y + oy0]);
+        } else if (canal(y)) {
+          set(x, y, 0, 0); set(x, y, -1, k < 0.5 ? 'water' : 'water2'); set(x, y, -2, 'water2');
+        } else if (y === 22 || y === 8 || y === 11) { set(x, y, -1, 'stoneS'); set(x, y, -2, 'stoneS'); }
+      }
+      // Fortezza Vecchia: ceglane mury na skale, krenelaż, w środku okrągła wieża (Mastio di Matilde)
+      B(2, 13, 25, 36, -6, 0, (x, y, z) => (z === 0 ? 'aia' : h3(x, y, z) < 0.5 ? 'rock' : 'rock2'));
+      B(2, 13, 25, 36, 1, 7, (x, y, z) => {
+        const edge = x === 2 || x === 13 || y === 25 || y === 36;
+        if (!edge) return 0;
+        if (z === 7) return (x + y) % 2 ? 'cBrick' : 0;
+        return z === 6 ? 'cBrick2' : z === 4 && (x + y) % 5 === 0 ? 'slit' : h3(x, y, z) < 0.5 ? 'cBrick' : 'brickR';
+      });
+      for (let y = 26; y <= 35; y++) for (let x = 3; x <= 12; x++) {
+        const d = Math.hypot(x - 7.5, y - 30.5);
+        if (d <= 2.6) for (let z = 1; z <= 14; z++) set(x, y, z, z === 14 ? ((x + y) % 2 ? 'cBrick2' : 0) : z === 11 && d > 1.8 && (x + y) % 3 === 0 ? 'slit' : h3(x, y, z) < 0.5 ? 'brickR' : 'cBrick');
+      }
+      B(7, 8, 23, 24, 0, 0, 'stoneS'); for (const y of [23, 24]) { set(6, y, 1, 'iron'); set(9, y, 1, 'iron'); }
+      for (let z = 1; z <= 3; z++) for (const x of [7, 8]) set(x, 25, z, z === 3 ? 'cBrick2' : 'door');
+      set(7, 30, 15, 'iron'); set(7, 30, 16, 'iron'); set(7, 31, 16, 'fR'); set(7, 32, 16, 'fW'); set(7, 33, 16, 'fG');
+      // kamienice nad kanałem: niższe od wschodu, żeby nie zasłaniać kafla głównego
+      seed(1606);
+      const roof = ['terra', 'terra2'];
+      palazzo({ x0: 2, x1: 12, y0: 1, y1: 7, h: 9, wall: 'stO', trim: 'trimW', shut: 'shutG', per: 3, R: 3, roof, chim: 1 });
+      palazzo({ x0: 14, x1: 25, y0: 1, y1: 7, h: 10, wall: 'stP', trim: 'trimW', shut: 'shutB', per: 3, R: 3, roof, chim: 1 });
+      palazzo({ x0: 27, x1: 37, y0: 1, y1: 7, h: 9, wall: 'stY', trim: 'trimW', shut: 'shutG', per: 3, R: 3, roof, chim: 1 });
+      palazzo({ x0: 2, x1: 11, y0: 12, y1: 18, h: 12, wall: 'stY', trim: 'trimW', shut: 'shutG', per: 3, R: 3, roof, chim: 1, shops: true });
+      palazzo({ x0: 13, x1: 23, y0: 12, y1: 18, h: 11, wall: 'stO', trim: 'trimG', shut: 'shutG', per: 3, R: 3, roof, chim: 1, shops: true });
+      palazzo({ x0: 25, x1: 37, y0: 12, y1: 18, h: 8, wall: 'stP', trim: 'trimW', shut: 'shutB', per: 3, R: 3, roof, chim: 0 });
+      // most nad kanałem i łódki przycumowane w kanale
+      B(19, 21, 8, 11, 1, 1, 'stoneS'); for (const x of [19, 21]) for (const y of [8, 11]) set(x, y, 2, 'stoneS');
+      for (const x of [5, 30]) { B(x, x + 3, 9, 9, -1, 0, (a, b, z) => (z === -1 ? 'boatG' : a === x || a === x + 3 ? 'boatW' : 0)); }
+      // osteria: szyld, kuchnia z parującym garnkiem, stoły na nabrzeżu
+      for (let x = 26; x <= 36; x++) set(x, 18, 6, x % 2 ? 'wineR' : 'gold');
+      for (let x = 26; x <= 36; x++) set(x, 19, 4, x % 2 ? 'awnB' : 'awnW');
+      set(33, 15, topZ(33, 15) + 1, 'chim'); set(33, 15, topZ(33, 15) + 1, 'chimT'); chimney(33, 15, topZ(33, 15) + 1, true);
+      B(28, 29, 20, 20, 1, 1, 'iron'); set(28, 20, 2, 'tomR'); set(29, 20, 2, 'napR');
+      seed(52);
+      for (const x of [31, 34, 37]) { set(x, 21, 1, 'wood'); set(x, 21, 2, (x % 2) ? 'awnB' : 'awnW'); person(x - 1, 21, 1); person(x + 1, 21, 1); }
+      person(28, 21, 1, 'cWhite');
+      // targ rybny: skrzynki z rybami, waga, rybacy
+      for (let x = 13; x <= 23; x += 2) { set(x, 20, 1, 'wood'); set(x, 20, 2, ['pig2', 'napR', 'silo', 'pig1'][(x >> 1) % 4]); set(x, 21, 1, 'wood'); set(x, 21, 2, ['silo', 'pig2', 'napR'][(x >> 1) % 3]); }
+      person(14, 19, 1, 'cYel'); person(18, 19, 1, 'cBlue'); person(22, 19, 1, 'cOrange');
+      // łodzie rybackie przy nabrzeżu, dziobem w morze
+      const hulls: Mat[] = ['boatB', 'boatR', 'boatG', 'boatB', 'boatW', 'boatR'];
+      hulls.forEach((hm, i) => {
+        const x = 16 + i * 4;
+        B(x, x + 1, 23, 27, 0, 0, (a, b) => (b === 27 && a === x + 1 ? 0 : hm));
+        set(x, 24, 1, 'boatW'); set(x + 1, 24, 1, 'boatW');
+        if (i % 2 === 0) { set(x, 25, 1, 'wood2'); set(x, 25, 2, 'wood2'); set(x, 25, 3, 'boatW'); } else set(x + 1, 26, 1, 'rope');
+      });
+      // bitwy na nabrzeżu i latarnie
+      for (const x of [15, 27, 38]) set(x, 22, 1, 'iron');
+      for (const x of [12, 25]) { B(x, x, 19, 19, 1, 4, 'kioskT'); set(x, 19, 5, 'globe'); light({ x: x + 0.5, y: 19.5, z: 5, r: 12, c: WARM, p: 0.9 }); }
+      light({ x: 31, y: 20, z: 3, r: 10, c: WARM, p: 0.9 });
+    });
+  }
+
   /* ---------- ruch (współrzędne kafla głównego) ---------- */
   const WALK = [
     [80, 46, 80, 116, 3.6], [84, 116, 84, 70, 3], [64, 72, 118, 72, 4], [118, 76, 64, 76, 3.2], [64, 112, 118, 112, 4.4], [100, 48, 100, 116, 3.4],
@@ -450,6 +528,11 @@ function build(w: World): CityActors {
     o.push(rx + 25, ry + fy, 1, M.jeans, rx + 25, ry + fy, 2, M.cBlue, rx + 25, ry + fy, 3, M.cYel);
     // jaskółki nad pastwiskiem
     for (let i = 0; i < 4; i++) { const a = t * (0.6 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 13 + Math.cos(a) * (6 + i * 2)), Math.round(ry + 14 + Math.sin(a) * (6 + i * 2)), 9 + i * 2, M.pig1); }
+    // Livorno: odblaski na morzu i kuter wracający do portu
+    for (const [x, y] of livSea) if ((((x - t * 3) % 13) + 13) % 13 < 1 && h3(x, y, 2) < 0.5) o.push(x, y, -1, M.glint);
+    const lx0 = SLOT[1], ly0 = SLOT[2], bu = (t * 1.6) % 48, bx = Math.round(bu < 24 ? 15 + bu : 63 - bu);
+    for (let j = 0; j < 5; j++) for (const dx of [0, 1]) { const x = lx0 + bx + dx, y = ly0 + 31 + j; if (j === 0 && dx === 1) continue; o.push(x, y, 0, j === 0 ? M.boatW : M.boatR); if (j === 2) o.push(x, y, 1, M.boatW, x, y, 2, M.boatW); }
+    o.push(lx0 + bx, ly0 + 34, 1, M.cYel);
     // Colonnata: ciężarówka zwozi blok marmuru z kamieniołomu na placyk i wraca pusta
     const cx0 = SLOT[0], cy0 = SLOT[2], cu = (t * 2.5) % 24, down = cu < 12, tx = Math.round(down ? 9 + cu : 33 - cu);
     for (let i = 0; i < 4; i++) for (const y of [23, 24]) {
@@ -461,7 +544,7 @@ function build(w: World): CityActors {
   }
 
   buildGround(); buildDuomo(); buildCampanile(); buildBaptistery(); buildCity(); buildFood(); buildPeople();
-  buildChiana(); buildColonnata();
+  buildChiana(); buildColonnata(); buildLivorno();
   return { actors, plotActors };
 }
 
@@ -469,7 +552,7 @@ export const FIRENZE: City = {
   id: 'firenze', name: 'Firenze', label: 'FIRENZE',
   lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Two plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, and Colonnata to the north-west, where lard cures in marble tubs.',
   alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, and a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard.',
-  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata'],
+  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco'],
   sparkle: [50, 30, 71],
   // Tylko miejsca związane z jedzeniem. Katedra, dzwonnica, baptysterium i kamienice są scenografią: bez tagów, bez opisów.
   tags: [
@@ -496,6 +579,11 @@ export const FIRENZE: City = {
       ['The label', 'Vitellone Bianco dell’Appennino Centrale, a PGI since 1998, covers three breeds: Chianina, Marchigiana and Romagnola. The cattle are 12 to 24 months old.'],
       ['On the plate', 'The fiorentina is cut from Chianina and comes on the bone.']],
       src: [['Visit Tuscany: Chianina', 'https://www.visittuscany.com/en/flavors/chianina/'], ['Visit Tuscany: Vitellone Bianco', 'https://www.visittuscany.com/en/flavors/white-central-apennine-steer/'], ['GOV.UK: protected names', 'https://www.gov.uk/protected-food-drink-names/vitellone-bianco-dellappennino-centrale'], ['Google Arts & Culture', 'https://artsandculture.google.com/story/2QXhga2-FhkA8A']] },
+    { id: 'livorno', name: 'Livorno · cacciucco', text: 'The port of Livorno: fishing boats, a fish market on the quay and an osteria with cacciucco on the stove, a stew of many kinds of fish and shellfish.', dishes: ['cacciucco'], more: [
+      ['Five fish', 'A local saying wants at least five kinds of fish in the pot, one for each c in cacciucco. Older recipes list many more.'],
+      ['The base', 'Tomato, garlic, chili and wine. The cheap, bony fish from the day’s catch cook down first, then the rest goes in.'],
+      ['On the plate', 'Served over toasted bread rubbed with garlic.']],
+      src: [['Wikipedia: Cacciucco', 'https://en.wikipedia.org/wiki/Cacciucco'], ['Italy Magazine', 'https://italymagazine.com/featured-story/italian-fish-soup-cacciucco-alla-livornese'], ['Great Italian Chefs', 'https://greatitalianchefs.com/recipes/cacciucco-recipe-tuscan-seafood-stew']] },
     { id: 'colonnata', name: 'Colonnata · lardo', text: 'A marble village in the Apuan Alps above Carrara. In its cellars, pork back fat cures in marble tubs called conche.', dishes: ['lardo-di-colonnata'], more: [
       ['The tubs', 'The conche are cut from local marble and rubbed with garlic. The fat goes in in layers with salt, black pepper, rosemary and garlic. Each maker adds their own spices.'],
       ['How long', 'At least six months in the tub before it can be sold.'],

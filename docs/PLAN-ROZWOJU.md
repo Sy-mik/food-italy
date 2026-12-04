@@ -483,7 +483,7 @@ Plansza Florencji (`src/explainers/capitals/cities/firenze.ts`) ma w środku Pia
 |                | wschód (j=0)                       | środek (j=1)                                  | zachód (j=2)                 |
 | -------------- | ---------------------------------- | --------------------------------------------- | ---------------------------- |
 | północ (0,·)   | Casentino (bez dań w bazie)        | Prato / Mugello: cantucci                     | Colonnata: lardo ✓           |
-| środek (1,·)   | Arezzo (wolne)                     | [ DUOMO ]                                     | Livorno: cacciucco           |
+| środek (1,·)   | Arezzo (wolne)                     | [ DUOMO ]                                     | Livorno: cacciucco ✓         |
 | południe (2,·) | Val di Chiana ✓                    | Siena + Val d'Orcia: pici, panforte, pecorino | Maremma: pecorino            |
 
 **Val di Chiana przeniesiona 5 grudnia 2026.** Dolina leży na południowy wschód od Florencji, a działka stała na (2,2), czyli na południowym zachodzie. Teraz jest na (2,0), a (2,2) czeka na Maremmę.
@@ -493,7 +493,7 @@ Plansza Florencji (`src/explainers/capitals/cities/firenze.ts`) ma w środku Pia
 ### Działki, od najważniejszej
 
 1. **Colonnata (0,2). Zrobione 5 grudnia 2026.** Grzbiet Alp Apuańskich wzdłuż północnej krawędzi (wyższy od wschodu) z kamieniołomem: białe stopnie cięcia po 4 voxele, wycięte bloki, mały dźwig i usypisko odłamków. Niżej kasztanowce, kościół z dzwonnicą, kamienne domy z dachami z łupka, placyk ze stołem z chlebem i lardo oraz larderia ze schodami do piwnicy. Piwnica jest w przekroju podstawy (y = 39 i x = 39): kamienne sklepienia, marmurowa posadzka, conche ze słoniną pod solą, pieprzem i rozmarynem, lardaiolo. Ciężarówka zwozi blok marmuru na placyk. W widoku podstawowym to lewy róg i nic jej nie zasłania; po obrocie trafia do górnego rogu, więc wysokość ma clamp z ≤ 20 + (39 − y + x) / 2. Bez nowych materiałów. Danie: lardo-di-colonnata (dopisane w `members.ts`).
-2. **Livorno (1,2).** Kawałek portu z Fortezza Vecchia, kolorowe łodzie rybackie, skrzynki z rybami, osteria na nabrzeżu z garnkiem zupy. Byłaby to pierwsza działka z daniem rybnym. Danie: cacciucco.
+2. **Livorno (1,2). Zrobione 5 grudnia 2026.** Od wschodu kamienice nad kanałem (fosso) z mostem i łódkami, potem nabrzeże z targiem rybnym (skrzynki z rybami) i osterią z szyldem, markizą, garnkiem cacciucco i stołami. Od y = 23 morze z odblaskami, sześć łodzi rybackich dziobem w morze, kuter, który pływa po porcie, i ceglana Fortezza Vecchia z okrągłą wieżą i flagą. Morze i kanał widać w przekroju podstawy. Działka stoi przed lewą ścianą kafla głównego, więc kamienice od wschodu są niższe (h 9–10) i tylko trochę zachodzą na brzeg placu przy baptysterium. Bez nowych materiałów. Danie: cacciucco (dopisane w `members.ts`).
 3. **Siena / Val d'Orcia (2,1).** Fragment murów Sieny z bramą i drogą, za nimi pagórki z cyprysami, ktoś ręcznie wałkuje pici, owce i dojrzewalnia pecorino z Pienzy. Dania: pici, panforte, pecorino-toscano.
 4. **Maremma (2,2), po przeniesieniu Val di Chiana.** Pastwisko z butteri na koniach i owcami. Danie: pecorino-toscano, jeśli nie trafi do Val d'Orcia.
 5. **Prato (0,1).** Biscottificio: długie wałki ciasta krojone ukośnie na cantucci, obok Vin Santo. Danie: cantucci. Jedno danie, które słabo wygląda na planszy, więc może poczekać.
