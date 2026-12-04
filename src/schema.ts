@@ -48,6 +48,41 @@ export const DishSchema = z.object({
 });
 export type Dish = z.infer<typeof DishSchema>;
 
+/* ---------- „Gdzie zjeść”: miejsca (docs/PLAN-ROZWOJU.md, sekcja 2, model danych miejsc) ---------- */
+export const PLACE_TYPES = ['trattoria', 'osteria', 'ristorante', 'pizzeria', 'pasticceria', 'friggitoria', 'rosticceria', 'forno', 'focacceria', 'gelateria', 'caseificio', 'mercato', 'bar', 'street stall'] as const;
+
+export const PlaceSchema = z.object({
+  /** Unikalny identyfikator (kebab-case), np. "da-michele-napoli". */
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  type: z.enum(PLACE_TYPES),
+  /** Gmina (miejscowość) i sigla prowincji. */
+  comune: z.string(),
+  province: z.string().regex(/^[A-Z]{2}$/),
+  /** Adres do linku „Open in Maps” (bez kodu pocztowego). */
+  address: z.string().optional(),
+  /** [lon, lat] na przyszłe pinezki na mapie (sekcja 2, etap 3). */
+  coords: LonLat.optional(),
+  website: z.string().url().optional(),
+  /** Dania z bazy i krótka notatka własnymi słowami (po angielsku). */
+  dishes: z.array(z.object({ dish: z.string(), note: z.string().optional() })).min(1),
+  /** Kto poleca: tylko gdy jedno ze źródeł wpisu to potwierdza (lista stowarzyszenia, przewodnik). */
+  recommendedBy: z.array(z.string()).optional(),
+  /** Skąd wiemy, że miejsce istnieje i działa (strona lokalu, lista stowarzyszenia, przewodnik). */
+  sources: z.array(z.string().url()).min(1),
+  /** Data ostatniego sprawdzenia, RRRR-MM-DD. Walidator ostrzega po 12 miesiącach. */
+  verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  status: z.enum(['open', 'closed']),
+});
+export type Place = z.infer<typeof PlaceSchema>;
+
+export const PlacesFileSchema = z.object({
+  /** Kod ISTAT regionu, np. "15". */
+  region: z.string().regex(/^\d{2}$/),
+  places: z.array(PlaceSchema),
+});
+export type PlacesFile = z.infer<typeof PlacesFileSchema>;
+
 export const RegionFileSchema = z.object({
   /** Kod ISTAT regionu, np. "07". */
   region: z.string().regex(/^\d{2}$/),

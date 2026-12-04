@@ -16,6 +16,7 @@ npm run geo      # ponowne wygenerowanie granic (pobiera dane ISTAT)
 
 ```
 data/regions/NN-nazwa.json   ← baza wiedzy: jeden plik na region (NN = kod ISTAT)
+data/places/NN-nazwa.json    ← „Where to eat it”: lokale polecane dla dań (src/places.ts)
 src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
 src/icon-palette.ts          ← paleta i limity ikon (npm run check:icons)
 src/tokens.css               ← tokeny stylu (docs/STYL.md)
@@ -76,6 +77,18 @@ Danie może mieć pełnoekranowe objaśnienie, jak powstaje: klikalną makietę 
 - Nowe objaśnienie: dodaj katalog, wpisz `id` do `ids.ts` i loader do `LOADERS` w `src/explainers/index.ts`.
 - three.js ładuje się dopiero po kliknięciu przycisku (osobny plik ~640 kB, ~165 kB gzip), więc mapa startuje tak samo szybko jak wcześniej.
 - Escape albo przycisk „Back to the map” zamyka objaśnienie i wraca do karty dania. Strzałki przełączają kroki.
+
+## Miejsca „Where to eat it”
+
+Lokale są osobną kolekcją w `data/places/NN-nazwa.json` (jeden plik na region, `{ "region": "15", "places": [...] }`), bo jeden lokal serwuje wiele dań. Karta dania pokazuje sekcję „Where to eat it”, gdy danie ma choć jeden otwarty lokal. Pola (schemat `PlaceSchema` w `src/schema.ts`):
+
+- `id`, `name`, `type` (pizzeria, trattoria, pasticceria…), `comune`, `province` (sigla), opcjonalnie `address`, `website`, `coords` (`[lon, lat]`, na przyszłe pinezki).
+- `dishes`: `[{ "dish": "<id dania>", "note": "krótko, po angielsku, własnymi słowami" }]`.
+- `recommendedBy`: np. `Michelin Guide`, `Gambero Rosso`. Wpisuj tylko, gdy jedno ze źródeł wpisu pokazuje to polecenie.
+- `sources`: strona, która potwierdza, że lokal istnieje i działa (przewodnik, lista stowarzyszenia, recenzja). Same Wikipedie nie wystarczą. Opisów z przewodników nie kopiujemy.
+- `verifiedAt` (RRRR-MM-DD) i `status` (`open` / `closed`). `npm run check` ostrzega o wpisach starszych niż rok, odrzuca nieznane dania i prowincje spoza regionu.
+
+Link „Open in Maps” to wyszukiwanie w Mapach Google po nazwie i adresie, więc niczego z Google nie przechowujemy.
 
 ## Kierunek rozwoju
 

@@ -17,6 +17,7 @@ import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
+import { placesFor, mapsHref } from './places';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -143,6 +144,19 @@ function nextHtml(d: DishEntry) {
   }).join('')}</ul></section>`;
 }
 
+/* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
+function whereToEatHtml(d: DishEntry) {
+  const hits = placesFor(d.id);
+  if (!hits.length) return '';
+  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => `<li>
+      <p class="eat-name">${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</p>
+      <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${esc(p.comune)}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
+      ${note ? `<p class="eat-note">${esc(note)}</p>` : ''}
+      <p class="eat-links"><a href="${esc(mapsHref(p))}" target="_blank" rel="noopener">Open in Maps ↗</a>${p.sources.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(sourceLabel(u))}">${p.sources.length > 1 ? `Source ${i + 1}` : 'Source'} ↗</a>`).join('')}</p>
+    </li>`).join('')}</ul>
+    <p class="eat-foot muted">Picked by hand from the guides and reviews linked on each entry. Places change, so check before you go.</p></section>`;
+}
+
 function list(items: DishEntry[]) {
   if (!items.length) return `<p class="muted">No dishes in the selected categories.</p>`;
   return dishRowsHtml(items);
@@ -250,6 +264,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${border ? `<button class="how-btn how-family" data-explainer="borders" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${border.glyph}</span><span><strong>${esc(border.label)}</strong><small>${esc(border.sub)}</small></span></button>` : ''}
       ${tasteHtml(d, p.vs)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
+      ${whereToEatHtml(d)}
       ${nextHtml(d)}
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
   }

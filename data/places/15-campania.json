@@ -1,0 +1,100 @@
+{
+  "region": "15",
+  "places": [
+    {
+      "id": "da-michele-napoli",
+      "name": "L'Antica Pizzeria da Michele",
+      "type": "pizzeria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Via Cesare Sersale 1",
+      "dishes": [{ "dish": "pizza-napoletana", "note": "Open since 1870. Only two pizzas on the menu: marinara and margherita. Take a numbered ticket at the door." }],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/en/campania/napoli/restaurant/da-michele"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "sorbillo-tribunali-napoli",
+      "name": "Gino e Toto Sorbillo",
+      "type": "pizzeria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Via dei Tribunali 32",
+      "dishes": [{ "dish": "pizza-napoletana", "note": "On Via dei Tribunali, the old town’s “pizza street”. Expect a queue." }],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/en/campania/napoli/restaurant/gino-sorbillo"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "concettina-ai-tre-santi-napoli",
+      "name": "Da Concettina ai Tre Santi",
+      "type": "pizzeria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Via Arena alla Sanità 7 bis",
+      "dishes": [{ "dish": "pizza-napoletana", "note": "A family pizzeria in the Sanità district, run by the Oliva family for over sixty years." }],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/en/campania/napoli/restaurant/da-concettina-ai-tre-santi"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "starita-materdei-napoli",
+      "name": "Pizzeria Starita a Materdei",
+      "type": "pizzeria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Via Materdei 27",
+      "dishes": [
+        { "dish": "pizza-fritta", "note": "Known for the montanara: dough fried, then finished in the oven." },
+        { "dish": "pizza-napoletana" }
+      ],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/luoghi/locali/pizzeria/starita/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "di-matteo-napoli",
+      "name": "Antica Pizzeria e Friggitoria Di Matteo",
+      "type": "friggitoria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Via dei Tribunali 94",
+      "dishes": [{ "dish": "pizza-fritta", "note": "Fried pizza sold from the street window, since 1936." }],
+      "sources": ["https://www.50toppizza.it/recensione/pizzeria-di-matteo", "https://www.fodors.com/world/europe/italy/naples/restaurants/reviews/di-matteo-265159600"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "attanasio-napoli",
+      "name": "Sfogliatelle Attanasio",
+      "type": "pasticceria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Vico Ferrovia 1",
+      "dishes": [{ "dish": "sfogliatella", "note": "A few steps from the central station. Both riccia and frolla, warm from the oven." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/luoghi/locali/pasticceria/attanasio", "https://www.gamberorossointernational.com/news/where-to-buy-the-best-sfogliatelle-in-naples/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "scaturchio-napoli",
+      "name": "Pasticceria Scaturchio",
+      "type": "pasticceria",
+      "comune": "Napoli",
+      "province": "NA",
+      "address": "Piazza San Domenico Maggiore 19",
+      "dishes": [
+        { "dish": "baba", "note": "A historic pastry shop on Piazza San Domenico Maggiore." },
+        { "dish": "sfogliatella" }
+      ],
+      "sources": ["https://www.dissapore.com/locali/scaturchio-a-napoli-recensione-la-storia-della-citta-in-una-pasticceria/", "https://www.gamberorossointernational.com/news/where-to-eat-the-best-baba-in-naples-2/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    }
+  ]
+}

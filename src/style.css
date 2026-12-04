@@ -349,6 +349,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .facts dt { color: var(--ink-muted); }
 .facts dd { margin: 0; }
 .sources li { margin: 2px 0; }
+/* „Where to eat it”: miejsca z data/places */
+.eat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.eat-list li { border: var(--line); border-radius: var(--radius); background: var(--paper-light); padding: 10px 12px; }
+.eat-name { margin: 0; font: 700 16px var(--font-display); }
+.eat-name a { color: var(--ink); text-decoration-color: var(--ink-muted); }
+.eat-meta { margin: 2px 0 0; font: 13px var(--font-ui); color: var(--ink-muted); }
+.eat-meta .tag { color: var(--ink); }
+.eat-note { margin: 6px 0 0; font-size: 14px; }
+.eat-links { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.eat-links a { font: 600 13px var(--font-ui); color: var(--accent); }
+.eat-foot { font-size: 12px; margin: 8px 0 0; }
 .sources a { color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
 
 /* Przycisk objaśnienia w karcie dania (src/explainers) */
