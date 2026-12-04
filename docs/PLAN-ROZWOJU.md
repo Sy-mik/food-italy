@@ -459,7 +459,7 @@ Plansza Mediolanu (`src/explainers/capitals/cities/milano.ts`) ma w środku Piaz
 | -------------- | -------------------------------- | ----------------------------------- | ---------------------------- |
 | północ (0,·)   | Valtellina ✓                     | Brianza: verza + maiale ✓           | (wolne)                      |
 | środek (1,·)   | Bergamo/Brescia: casoncelli      | [ DUOMO ]                           | Novara: gorgonzola ✓         |
-| południe (2,·) | Mantova/Cremona: zucca           | Bassa: marcite + stalla ✓           | Risaia ✓                     |
+| południe (2,·) | Mantova: zucca ✓                 | Bassa: marcite + stalla ✓           | Risaia ✓                     |
 
 Valtellina leży na północny wschód od Mediolanu, a Brianza prawie dokładnie na północ, więc 5 grudnia przenieśliśmy Valtellinę z (0,1) na (0,0). Górna krawędź płótna ucina tam wszystko powyżej z ≈ 21 + (x + y) / 2, dlatego grzbiet przy rogu jest niższy, najwyższy szczyt stoi od zachodu, a funkcja wysokości ma clamp.
 
@@ -469,7 +469,7 @@ Valtellina leży na północny wschód od Mediolanu, a Brianza prawie dokładnie
 2. **Valtellina (0,0). Zrobione (od 5 grudnia na (0,0)).** Tarasy z murkami, gryka (pizzoccheri), suszarnia bresaoli, winnice Nebbiolo. Dania: pizzoccheri, bresaola-valtellina.
 3. **Novara, piwnice gorgonzoli (1,2). Zrobione 5 grudnia 2026.** Z tyłu oszronione ściernisko ryżowe i droga, po której przyjeżdża cysterna z mlekiem. Na środku mleczarnia z rampą, szyldem i chłodnią mleka, z przodu zejście do piwnicy. Piwnica jest w przekroju podstawy, na obu widocznych ścianach: ceglane łuki, kręgi na ciemnych półkach, dwa przekrojone kręgi z niebieską żyłką i serowar, który nakłuwa krąg igłą. Działka stoi przed tunelem metra: przy małym y wszystko powyżej z ≈ y + 6 zasłania metro, więc z tyłu są tylko niskie rzeczy. Doszły 3 materiały (`celB`, `gzR`, `gzP`). Po tej działce i materiałach Torino w rejestrze zostało 1 wolne miejsce z 255. Novara leży w Piemoncie, ale kierunki działek są orientacyjne, a większość gorgonzoli DOP powstaje właśnie tam. Danie: gorgonzola (dopisane w `members.ts`).
 4. **Brianza, verza + maiale (0,1). Zrobione 5 grudnia 2026.** Oszronione pole kapusty włoskiej (do cassoeuli zbiera się ją po pierwszym przymrozku), chlewik z zagrodą i świniami, dom, wiata z kiełbasami po świniobiciu, kapliczka Sant'Antonio (17 stycznia). Pas od x ≈ 26 zasłania Galleria, więc tam jest tylko łąka i drzewa. Danie: cassoeula.
-5. **Mantova/Cremona (2,0).** Pole dyń i lodownia. Danie: tortelli-di-zucca.
+5. **Mantova (2,0). Zrobione 5 grudnia 2026.** Zamiast lodowni (brak źródeł, że ma związek z daniem) jest corte mantovana: sad topolowy, pole dyń (pomarańczowe i szarozielone), grusze i pigwy na mostardę, dom i ceglana stodoła z portykiem otwartym na południe. Pod portykiem sfoglina przy stole z tortelli, a w obejściu dynie schną na słomie i stoi wóz. Z przodu wał (argine) i Pad z barką. Działka nie zasłania niczego na kafelku głównym, bo leży w kolumnach ekranu na prawo od niego, ale stoi przy prawej krawędzi płótna. Bez nowych materiałów. Danie: tortelli-di-zucca (dopisane w `members.ts`).
 6. **Bergamo/Brescia (1,0).** Kawałek murów Città Alta i laboratorium świeżego makaronu. Danie: casoncelli. Tu dań jest najmniej, więc działka może poczekać.
 
 Przy każdej działce: wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego i trzech obrotów (wysokie budynki z tyłu działki potrafią zasłonić przekrój kafla głównego).

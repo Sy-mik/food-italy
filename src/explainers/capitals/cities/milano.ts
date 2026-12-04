@@ -1,5 +1,6 @@
 // Mediolan: Piazza del Duomo jako kafel główny i działki dookoła: risaia (pole ryżu, południowy zachód), Valtellina (północ)
-// marcite z oborą (południe), Brianza (północ) i Novara z piwnicą gorgonzoli (zachód). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
+// marcite z oborą (południe), Brianza (północ), Novara z piwnicą gorgonzoli (zachód)
+// i Mantova z dyniami nad Padem (południowy wschód). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
 // Kod budujący pochodzi z prototypes/iso-capital-milano-v3.html. Nowa działka: funkcja z w.plot(i, j, …),
 // wpis w tags (pole `more` to karta faktów, `dishes` to id dań z bazy) i ewentualny ruch w plotActors.
 import { COATS, M, MATS, h3 } from '../materials';
@@ -575,6 +576,60 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Mantova: pumpkins, the corte and the Po, south-east of the city ---------- */
+  // Działka (2, 0). Lokalnie: x rośnie na południe, y na zachód. Ta działka nie zasłania niczego na kafelku głównym
+  // (leży w kolumnach ekranu na prawo od niego), ale stoi przy prawej krawędzi płótna, więc przy rogu (39, 0) nic wysokiego.
+  // Od wschodu sad topolowy, potem pole dyń i grusze z pigwami na mostardę, od zachodu corte: dom i stodoła z portykiem
+  // otwartym na południe, gdzie sfoglina lepi tortelli, a dynie leżą na słomie. Z przodu wał (argine) i Pad.
+  const poCells: number[][] = [];
+  function buildMantova() {
+    const argine = (x: number) => (x >= 29 && x <= 32 ? (x === 30 || x === 31 ? 2 : 1) : 0);
+    plot(2, 0, T.mantova, (x, y) => {
+      if (x >= 34 && x <= 38) return h3(x, y, 4) < 0.5 ? 'water' : 'water2';                      // the Po
+      if (x === 33 || x === 39) return h3(x, y, 6) < 0.4 ? 'stoneS' : 'sand';                       // banks
+      if (x >= 3 && x <= 20 && y >= 10 && y <= 23) return h3(x, y, 2) < 0.5 ? 'soil' : 'soil2';    // pumpkin field
+      if (x >= 22 && x <= 27 && y >= 26 && y <= 37) return 'aia';                                   // farmyard
+      if (y === 24 || y === 25) return x <= 28 ? 'aia' : grass(x, y);                               // farm track
+      return grass(x, y);
+    }, () => {
+      const [ox0, oy0] = origin();
+      for (let y = 0; y < SAT; y++) for (let x = 34; x <= 38; x++) poCells.push([x + ox0, y + oy0]);
+      // the argine: a grassy embankment with a track along the top
+      for (let y = 0; y < SAT; y++) for (let x = 29; x <= 32; x++) for (let z = 1; z <= argine(x); z++) set(x, y, z, z === 2 ? 'aia' : grass(x, y));
+      // a poplar plantation in rows, as all along the Po
+      const poplar = (x: number, y: number) => { set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk'); set(x, y, 3, 'trunk'); B(x, x, y, y, 4, 10, (a, b, z) => (h3(a, b, z) < 0.5 ? 'pop1' : 'pop2')); for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) B(x + dx, x + dx, y + dy, y + dy, 5, 9, (a, b, z) => (h3(a, b, z) < 0.5 ? 'pop1' : 'pop2')); set(x, y, 11, 'pop1'); };
+      for (let x = 3; x <= 25; x += 4) for (const y of [2, 6]) poplar(x, y);
+      // pumpkins among the dying leaves: orange ones and the grey-green zucca mantovana
+      for (let x = 4; x <= 19; x++) for (let y = 11; y <= 22; y++) if (h3(x, y, 3) < 0.35) set(x, y, 1, h3(x, y, 4) < 0.5 ? 'tomG' : 'gsS');
+      const pumpkin = (x: number, y: number, z = 1) => {
+        const c = h3(x, y, 9) < 0.65 ? (h3(x, y, 10) < 0.5 ? 'cOrange' : 'napO') : 'olive2';
+        B(x, x + 1, y, y + 1, z, z, c); set(x, y, z + 1, c); set(x + 1, y + 1, z + 1, c); set(x, y, z + 2, 'tomG2');
+      };
+      for (let x = 4; x <= 18; x += 3) for (let y = 11; y <= 21; y += 3) if (h3(x, y, 5) > 0.2) pumpkin(x + (y % 2), y);
+      // pear and quince trees for the mostarda
+      for (const [x, y] of [[23, 11], [26, 14], [23, 17], [26, 20], [23, 22]]) {
+        set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk');
+        B(x - 1, x + 1, y - 1, y + 1, 3, 4, (a, b, z) => (h3(a, b, z) > 0.8 ? 'cYel' : h3(a, b, z) < 0.5 ? 'tree1' : 'tree3')); set(x, y, 5, 'tree1');
+      }
+      // the corte: farmhouse, and a brick barn whose portico opens to the south
+      palazzo({ x0: 3, x1: 10, y0: 27, y1: 37, h: 9, wall: 'stO', trim: 'trimW', shut: 'shutG', per: 3, R: 4, chim: 0 });
+      set(6, 31, 14, 'chim'); set(6, 31, 15, 'chimT'); chimney(6, 31, 16, true);
+      B(12, 16, 27, 37, 1, 7, (x, y, z) => (z === 7 || x === 12 || y === 27 || y === 37 ? ((x + y + z) % 5 === 0 && z > 3 && z < 7 ? 'winD' : 'cBrick') : 'riceY2'));
+      for (const y of [27, 31, 34, 37]) B(20, 20, y, y, 1, 6, 'cBrick');                           // portico pillars
+      for (let i = 0; i < 4; i++) B(11 + i, 21 - i, 26, 38, 7 + i, 7 + i, (x, y) => ((x + y + i) % 2 ? 'terra' : 'terra2'));
+      // under the portico: the sfoglina's table, a sheet of pasta, rows of tortelli; pumpkins curing on straw
+      B(17, 18, 29, 32, 1, 1, 'wood2'); B(17, 18, 29, 32, 2, 2, (x, y) => ((x + y) % 2 ? 'cYel' : 'cWhite'));
+      person(19, 30, 1, 'cRed');
+      for (const [x, y] of [[17, 34], [17, 36]]) pumpkin(x, y);
+      // in the yard: straw, more pumpkins, a cart
+      B(22, 27, 27, 30, 1, 1, (x, y) => ((x + y) % 2 ? 'riceY1' : 'riceY2'));
+      for (const [x, y] of [[22, 27], [25, 27], [23, 29], [26, 29]]) pumpkin(x, y, 2);
+      B(23, 26, 33, 35, 1, 1, 'wood'); B(23, 26, 33, 35, 2, 2, (x, y) => ((x + y) % 2 ? 'cOrange' : 'napO')); for (const y of [33, 35]) set(24, y, 1, 'wood2');
+      seed(29); person(14, 24, 1, 'cBlue');
+      light({ x: 18, y: 31, z: 4, r: 10, c: [1, 0.8, 0.45], p: 0.9 });
+    });
+  }
+
   /* ---------- actors (base coordinates, flat [x,y,z,m,...]) ---------- */
   const WALK = [
     [30, 76, 90, 76, 5], [90, 76, 30, 76, 3.6], [56, 77, 88, 77, 4.4], [55, 75, 55, 105, 4], [69, 75, 69, 98, 3.4], [30, 103, 66, 103, 4.6], [66, 102, 30, 102, 3.2],
@@ -683,17 +738,30 @@ function build(w: World): CityActors {
     const pierce = ((t * 1.2) | 0) % 3, nu = 19 + pierce;
     o.push(nx + nu, ny + SAT - 1, -3, M.trainD); if (((t * 2.4) | 0) % 2) o.push(nx + nu, ny + SAT - 1, -2, M.trainD);
     o.push(nx + 21, ny + SAT - 1, -4, M.tile);                                                     // the cheesemaker's arm
+    // Mantova: the Po flowing east, a barge going downstream, a farmer carrying pumpkins to the yard
+    const ax = SLOT[2], ay = SLOT[0];
+    for (const [x, y] of poCells) if ((((-y - t * 4) % 11) + 11) % 11 < 1 && h3(x, y, 2) < 0.6) o.push(x, y, 0, M.glint);
+    const by0 = 44 - Math.round((t * 2) % 64);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) {
+      const y = by0 + i; if (y < 0 || y >= SAT) continue;
+      const x = ax + 35 + j, edge = j !== 1 || i === 0 || i === 6;
+      o.push(x, ay + y, 1, edge ? M.boatB : M.wood2);
+      if (i >= 4 && i <= 5 && j === 1) o.push(x, ay + y, 2, M.boatW, x, ay + y, 3, M.boatW);
+    }
+    const fu = (t * 1.4) % 36, fwx = 4 + Math.round(fu < 18 ? fu : 36 - fu);
+    o.push(ax + fwx, ay + 24, 1, M.pInk, ax + fwx, ay + 24, 2, M.cGreen, ax + fwx, ay + 24, 3, M.skin);
+    if (fu < 18) o.push(ax + fwx + 1, ay + 24, 2, M.cOrange);
   }
 
   buildGround(); buildDuomo(); buildGalleria(); buildCity(); buildPiazza();
-  buildRisaia(); buildValtellina(); buildMarcite(); buildBrianza(); buildNovara();
+  buildRisaia(); buildValtellina(); buildMarcite(); buildBrianza(); buildNovara(); buildMantova();
   return { actors, plotActors };
 }
 
 export const MILANO: City = {
   id: 'milano', name: 'Milano', label: 'MILANO',
-  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; the marcite, the water meadows that feed the cows behind cotoletta and ossobuco; Brianza, where frosted savoy cabbage and winter pork make cassoeula; and Novara, where gorgonzola ripens in cold cellars.',
-  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves. To the north, a frosty field of savoy cabbage, a pigsty, a farmhouse, a shed hung with salami and a roadside shrine. To the west, a dairy with a milk tank and a loading dock, and in the cutaway below it a brick-vaulted cellar with shelves of gorgonzola wheels, one cut open to show its blue veins, and a cheesemaker piercing a wheel with a needle.",
+  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; the marcite, the water meadows that feed the cows behind cotoletta and ossobuco; Brianza, where frosted savoy cabbage and winter pork make cassoeula; Novara, where gorgonzola ripens in cold cellars; and Mantova, where pumpkins from the Po plain go into tortelli di zucca.',
+  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves. To the north, a frosty field of savoy cabbage, a pigsty, a farmhouse, a shed hung with salami and a roadside shrine. To the west, a dairy with a milk tank and a loading dock, and in the cutaway below it a brick-vaulted cellar with shelves of gorgonzola wheels, one cut open to show its blue veins, and a cheesemaker piercing a wheel with a needle. To the south-east, a pumpkin field between rows of poplars and pear trees, a farmhouse and a brick barn whose portico shelters a table of fresh tortelli and pumpkins on straw, and an embankment above the Po with a barge on the river.",
   dishes: ['risotto-alla-milanese', 'cotoletta-alla-milanese', 'ossobuco', 'cassoeula', 'panettone'],
   sparkle: [62, 31, 82],
   // Tylko miejsca związane z jedzeniem. Zabytki (Duomo, Galleria…) są scenografią: bez tagów, bez opisów.
@@ -732,6 +800,12 @@ export const MILANO: City = {
       ['The needles', 'Penicillium spores go into the milk, but the mould needs air to grow. During ripening the wheels are pierced right through with long needles, several times, and the blue-green veins spread along the holes (cutaway: the cheesemaker at work, and a wheel cut open on the shelf).'],
       ['Dolce and piccante', 'Gorgonzola dolce is soft and creamy and ripens for at least 50 days. Piccante is firmer and sharper and ripens for at least 80 days (60 for the smaller wheels). The cellars are kept cold and very humid, 85–100%.']],
       src: [['Consorzio Gorgonzola: production area', 'https://en.gorgonzola.com/production-area/'], ['Consorzio Gorgonzola: 2025 production', 'https://en.gorgonzola.com/news/gorgonzola-pdo-2025-production-over-5-million-400000-wheels-2-72/'], ['Disciplinare Gorgonzola DOP (2017)', 'https://gorgonzola.com/wp-content/uploads/2023/08/Disciplinare_Gorgonzola_22.9.2017.pdf'], ['Wikipedia: Gorgonzola', 'https://en.wikipedia.org/wiki/Gorgonzola']] },
+    { id: 'mantova', name: 'Mantova · pumpkins by the Po', text: 'South-east of Milan, toward Mantua and Cremona, the low plain along the Po grows pumpkins. In autumn they are piled up to cure, and in winter they become the filling of tortelli di zucca.', dishes: ['tortelli-di-zucca'], more: [
+      ['Where', 'The flat farmland of the provinces of Mantua and Cremona, along the Po, with rows of poplars and big farm courtyards, the corti.'],
+      ['The filling', 'Baked pumpkin, crumbled amaretti, grated Grana or Parmigiano, nutmeg and mostarda. Recipes differ from house to house in how much of each goes in.'],
+      ['Mostarda', 'Fruit candied in syrup and sharpened with mustard. In Mantua it is traditionally made with small, tart apples (mele campanine), sometimes with pears or quince (the trees behind the field).'],
+      ['Christmas Eve', 'Tortelli di zucca are the classic dish of the Christmas Eve supper in Mantua and Cremona, a meatless meal by Church tradition. They are dressed simply with melted butter, sage and more cheese.']],
+      src: [['Dissapore: tortelli di zucca, la ricetta mantovana', 'https://www.dissapore.com/ricette/tortelli-di-zucca/'], ['Scatti di Gusto: la ricetta scientifica', 'https://www.scattidigusto.it/cibo-ricette/tortelli-zucca-mantovani-ricetta-scientifica'], ['Scatti di Gusto: tortelli con la mostarda', 'https://www.scattidigusto.it/2012/10/04/i-migliori-tortelli-di-zucca-con-la-mostarda-li-prepari-con-questa-ricetta/']] },
   ],
   build,
 };
