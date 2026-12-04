@@ -7,8 +7,11 @@ import { SHAPE_OF } from './explainers/pasta-atlas/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import { AGING_OF } from './explainers/aging/members';
 import { BORDER_OF } from './explainers/borders/members';
-import { tasteHtml, wireTaste } from './taste';
+import { similarDishes, tasteHtml, wireTaste } from './taste';
+import { isMined } from './coins';
+import { threadChipsHtml, threadListHtml, threadsHtml, wireChips } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
+import { coinMenuHtml } from './coins-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
@@ -101,6 +104,45 @@ export function refreshMarks(el: HTMLElement) {
   });
 }
 
+/* ---------- „Keep exploring”: dokąd dalej z karty dania (docs/PLAN-ROZWOJU.md, sekcja 12) ---------- */
+const FAMILY_NAME: Record<string, string> = { ragu: 'Ragù', rice: 'Rice', pizza: 'Pizza & focaccia', roman: 'Roman pasta' };
+
+/** Do 3 linków: krewny z rodziny, najbliższy smak, następne danie regionu. Pierwszeństwo mają dania
+ *  z niewykopanym pieniążkiem; żadne danie nie powtarza się w dwóch linkach. */
+function nextPicks(d: DishEntry): { why: string; dish: DishEntry }[] {
+  const used = new Set([d.id]);
+  const pick = (cands: DishEntry[]) => {
+    const free = cands.filter((x) => !used.has(x.id));
+    const best = free.find((x) => !isMined(x.id)) ?? free[0];
+    if (best) used.add(best.id);
+    return best;
+  };
+  const out: { why: string; dish: DishEntry }[] = [];
+  const fam = FAMILY_OF[d.id];
+  if (fam) {
+    const rel = pick(dishes.filter((x) => FAMILY_OF[x.id] === fam));
+    if (rel) out.push({ why: `Same family · ${FAMILY_NAME[fam] ?? fam}`, dish: rel });
+  }
+  const taste = pick(similarDishes(d, 3) as DishEntry[]);
+  if (taste) out.push({ why: 'Closest in taste', dish: taste });
+  // region po kolei: zaczynamy od dania za bieżącym i idziemy w kółko
+  const reg = dishesByRegion(d.region), i = reg.findIndex((x) => x.id === d.id);
+  const next = pick([...reg.slice(i + 1), ...reg.slice(0, i)]);
+  if (next) out.push({ why: `Next in ${regionName(d.region)}`, dish: next });
+  return out;
+}
+
+function nextHtml(d: DishEntry) {
+  const picks = nextPicks(d);
+  if (!picks.length) return '';
+  return `<section class="next"><h3>Keep exploring</h3>${threadsHtml(d.id)}<ul class="dish-list">${picks.map(({ why, dish }) => {
+    const coin = isMined(dish.id) ? 'Coin already found' : 'Coin still to dig up';
+    return `<li><button class="dish-row next-row" data-id="${esc(dish.id)}">${stamp(dish)}<span class="dish-text">
+      <em>${esc(why)}</em><strong>${esc(dish.name.it)}</strong></span>
+      <span class="next-coin${isMined(dish.id) ? ' mined' : ''}" style="${catVars(dish.category)}" title="${coin}" aria-label="${coin}" role="img"></span></button></li>`;
+  }).join('')}</ul></section>`;
+}
+
 function list(items: DishEntry[]) {
   if (!items.length) return `<p class="muted">No dishes in the selected categories.</p>`;
   return dishRowsHtml(items);
@@ -132,13 +174,13 @@ export function shortcutsHtml(compact = false) {
   const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
   if (compact) {
     const n = menus.reduce((k, m) => k + m.list.length, 0);
-    return `${passportLink()}
+    return `${passportLink()}${coinMenuHtml()}
       ${xs.length ? `<details class="ql-menu"><summary class="ql ql-drop">Diagrams <small>${xs.length}</small></summary>
         <div class="ql-pop">${xs.map((m) => `<a class="ql-item ql-xp-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span>${m.glyph} ${esc(m.title)}</span></a>`).join('')}</div></details>` : ''}
       ${menus.length ? `<details class="ql-menu"><summary class="ql ql-drop ql-8bit">8-bit <small>${n}</small></summary>
         <div class="ql-pop ql-pop-wide">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${m.id.toUpperCase()}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}`;
   }
-  return `${passportLink()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
+  return `${passportLink()}${coinMenuHtml()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
     ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
       <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
       <div class="ql-pop">${m.list.map((d) => `<a class="ql-item" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`).join('')}</div>
@@ -164,6 +206,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
+      <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes. Dig up each dish’s coin along the way; finish one for a golden coin.</p>${threadListHtml()}</section>
       <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
@@ -194,7 +237,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
     const plate = hasIllustration(d);
     html = `${ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
-      ${pixelStageHtml(d)}
+      ${pixelStageHtml(d)}${threadChipsHtml(d.id)}
       <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       ${markRowHtml(d)}
@@ -207,6 +250,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${border ? `<button class="how-btn how-family" data-explainer="borders" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${border.glyph}</span><span><strong>${esc(border.label)}</strong><small>${esc(border.sub)}</small></span></button>` : ''}
       ${tasteHtml(d, p.vs)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
+      ${nextHtml(d)}
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
   }
 
@@ -216,6 +260,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   if (p.kind === 'dish') {
     const d = dishes.find((x) => x.id === p.id)!;
     mountPixelStage(el, d);
+    wireChips(el);
     wireTaste(el, d, (id) => { p.vs = id; ctx.onCompare?.(id); });
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));

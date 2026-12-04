@@ -18,6 +18,9 @@ import { markOf, onProgressChange } from './progress';
 import { diagrams } from './explainers/menu';
 import { openExplainer } from './explainers';
 import { initPassportToast } from './passport/toast';
+import { initCoinsUi } from './coins-ui';
+import { onCoinsChange } from './coins';
+import { refreshThreadBoxes } from './threads';
 import { isExplainerId, type ExplainerId } from './explainers/ids';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
@@ -602,14 +605,16 @@ function syncHash() {
   setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}` : '');
 }
 
-function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string) {
+function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
   if (explainerOpen) return;
   explainerOpen = true;
   setHash(`#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`);
-  void openExplainer(id, trigger, { dishId, onClose: () => { explainerOpen = false; syncHash(); } });
+  void openExplainer(id, trigger, { dishId, free, onClose: () => { explainerOpen = false; syncHash(); },
+    onDish: (dishId) => { const d = dishes.find((x) => x.id === dishId); if (d) openDish(d); } });
 }
 
-function route(hash = location.hash) {
+/** `boot`: adres, z którym otwarto stronę. Post za pieniążki otwiera się wtedy bez kłódki (link zawsze działa). */
+function route(hash = location.hash, boot = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'dish') {
     const d = dishes.find((x) => x.id === id);
@@ -618,12 +623,16 @@ function route(hash = location.hash) {
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
-    // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat)
-    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders') && extra ? extra : undefined));
+    // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
+    // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola)
+    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas') && extra ? extra : undefined), boot);
   }
 }
 window.addEventListener('hashchange', () => route());
 initPassportToast((href) => route(href));
+initCoinsUi();
+// nitki w otwartej karcie: nowy pieniążek przesuwa postęp bez przerysowania całej karty (scena 8-bit gra dalej)
+onCoinsChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); }));
 
 // ---------- postęp: przerysowanie pinezek i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {
@@ -766,6 +775,6 @@ render();
 renderFilters();
 const initialHash = location.hash;
 setPanel({ kind: 'intro' });
-route(initialHash);
+route(initialHash, true);
 provincesReady.then(() => { drawProvinces(); layout(); drawMarkers(); rescale(); });
 

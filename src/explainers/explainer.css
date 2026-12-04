@@ -96,3 +96,27 @@ html.xp-open, html.xp-open body { overflow: hidden; }
   .xp-close span { display: none; }
   .xp-close { width: 38px; height: 38px; padding: 0; font-size: 1rem; }
 }
+
+/* Kłódka przed postem za pieniążki (lock.ts). Kolory wprost, bo .xp-overlay nadpisuje --paper i --ink. */
+.lk { height: 100%; overflow: auto; display: grid; place-items: center; padding: 64px 16px 24px; background: #f6ead2; color: #2a1c12;
+  font: 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); position: relative; }
+.lk button { font: inherit; color: inherit; cursor: pointer; }
+.lk-close { position: absolute; right: 16px; top: 14px; border: 1.5px solid #2a1c12; background: #2a1c12; color: #fbf4e4 !important; border-radius: 4px; padding: 7px 14px; font-size: 14px !important; }
+.lk-card { width: min(440px, 100%); background: #fbf4e4; border: 2px solid #2a1c12; border-radius: 4px; box-shadow: 6px 6px 0 #2a1c12; padding: 24px 22px 20px; }
+.lk-kicker { margin: 0 0 10px; font: 9px/1 'Press Start 2P', ui-monospace, monospace; color: #b8321f; }
+.lk h1 { margin: 0; font: italic 700 32px/1.1 var(--font-display, Georgia, serif); }
+.lk-sub { margin: 4px 0 18px; color: #76604a; }
+.lk-price { margin: 0 0 6px; font: 600 11px var(--font-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #76604a; }
+.lk-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.lk-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 10px; border: 1.5px dashed #2a1c12; border-radius: 4px; }
+.lk-row.ok { border-style: solid; background: #f3e6c8; }
+.lk-row i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e8b64a; box-shadow: 0 0 0 1px #2a1c12; background: var(--c); }
+.lk-row b { font: 9px 'Press Start 2P', ui-monospace, monospace; }
+.lk-hint { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #76604a; }
+.lk-hint button { border: 0; background: none; padding: 0; color: #b8321f; text-decoration: underline; }
+.lk-joker { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; font-weight: 600; }
+.lk-joker i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #b8862a; background: radial-gradient(circle at 35% 35%, #fff3c4, #e8b64a 55%, #b8862a); }
+.lk-buy { width: 100%; padding: 12px; border: 2px solid #2a1c12; border-radius: 4px; background: #b8321f; color: #fff !important; font-weight: 600 !important; box-shadow: 3px 3px 0 #2a1c12; }
+.lk-buy:disabled { background: #e8dcc2; color: #76604a !important; box-shadow: none; cursor: default; }
+.lk-note { margin: 12px 0 0; font-size: 12.5px; color: #76604a; }
+.lk :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }

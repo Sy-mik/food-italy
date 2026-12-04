@@ -14,6 +14,10 @@ import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 import { BORDER_OF } from '../src/explainers/borders/members';
 import { LENSES } from '../src/explainers/borders/data';
+import { THREADS } from '../src/threads-data';
+import { POSTS } from '../src/posts-data';
+import { CATEGORIES } from '../src/categories';
+import { EXPLAINER_IDS } from '../src/explainers/ids';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -108,6 +112,28 @@ for (const [id, key] of Object.entries(SEASON_OF)) {
 
 const known = new Set([...provs.values()]);
 for (const code of known) if (!regions.has(code)) console.warn(`Uwaga: brak pliku dla regionu ${code}`);
+
+// Nitki (src/threads-data.ts): 4–6 istniejących dań, bez powtórek, unikalne id.
+const threadIds = new Set<string>();
+for (const t of THREADS) {
+  if (threadIds.has(t.id)) errors.push(`nitka "${t.id}": powtórzone id`);
+  threadIds.add(t.id);
+  if (t.dishes.length < 4 || t.dishes.length > 6) errors.push(`nitka "${t.id}": ma ${t.dishes.length} dań, powinna 4–6`);
+  if (new Set(t.dishes).size !== t.dishes.length) errors.push(`nitka "${t.id}": danie się powtarza`);
+  for (const id of t.dishes) if (!ids.has(id)) errors.push(`nitka "${t.id}": danie "${id}" nie istnieje w bazie`);
+}
+
+// Posty za pieniążki (src/posts-data.ts): id objaśnienia, ceny w istniejących kategoriach, do zapłacenia daniami z bazy.
+const perCat = new Map<string, number>();
+for (const f of readdirSync(join(root, 'data/regions')).filter((f) => f.endsWith('.json')))
+  for (const d of JSON.parse(readFileSync(join(root, 'data/regions', f), 'utf8')).dishes) perCat.set(d.category, (perCat.get(d.category) ?? 0) + 1);
+for (const p of POSTS) {
+  if (!(EXPLAINER_IDS as readonly string[]).includes(p.id)) errors.push(`post "${p.id}": nie ma takiego objaśnienia w src/explainers/ids.ts`);
+  for (const [c, n] of Object.entries(p.cost)) {
+    if (!(c in CATEGORIES)) errors.push(`post "${p.id}": "${c}" nie jest kategorią`);
+    else if (!n || n < 1 || n > (perCat.get(c) ?? 0)) errors.push(`post "${p.id}": cena ${n}× ${c}, a w bazie jest ${perCat.get(c) ?? 0} takich dań`);
+  }
+}
 
 if (process.argv.includes('--links')) {
   for (const u of urls) {

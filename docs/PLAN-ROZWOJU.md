@@ -393,3 +393,51 @@ Nowe, dodatkowe plansze w aplikacji, np. „Strange pizzas” (`prototypes/stran
 1. `src/coins.ts` + kopanie w scenach + licznik i toast.
 2. Pierwszy post za pieniążki: „Strange pizzas” z prototypu, z ekranem kłódki i ceną.
 3. Strona sakiewki w paszporcie, potem kolejne posty (story z `dev/`).
+
+**Stan (3 grudnia 2026, krok 1 zrobiony):**
+
+- `src/coins.ts`: zapis pod `flavours-of-italy:coins:v1` (`mined`, `unlocked`), `mine()`, `wallet()` (saldo na kategorię, na razie bez wydatków), synchronizacja kart.
+- Kopanie w `src/pixel/index.ts`: każde kliknięcie akcji (przycisk albo scena) liczy się do pieniążka dania. Po 3 akcjach pojawia się napis „+1 … coin” nad sceną. Obok przycisków sceny jest mała moneta: przerywany kontur, który wypełnia się z każdą akcją, a po wykopaniu jest pełna w kolorze kategorii. Licznik akcji jest tylko w pamięci sesji.
+- Licznik w nagłówku obok „✦ Passport” (`src/coins-ui.ts`): moneta i liczba, a po rozwinięciu saldo w 10 kategoriach („1/49”) i krótka instrukcja. Na telefonie jest tam, gdzie link do paszportu (panel startowy).
+- Zamiast osobnego toastu wystarcza napis „+1” w scenie i krótkie „podbicie” licznika (mniej inwazyjne).
+
+**Stan (3 grudnia 2026, krok 2 zrobiony): „Strange pizzas” za pieniążki.**
+
+- Plansza z prototypu w `src/explainers/strange-pizzas/` (objaśnienie `strange-pizzas`, osobny plik ładowany po otwarciu, style pod `.sp`). Usunięte z prototypu: napis „PROTOTYPE”, notka o zablokowanej Wikipedii, obsługa adresu prototypu. Link do pizzy: `#explainer/strange-pizzas/<id pizzy>`.
+- Cena w `src/posts-data.ts`: 2× pizza, 1× formaggio, 1× street. `npm run check` sprawdza, czy post jest objaśnieniem, a cena da się zapłacić daniami z bazy.
+- Zapis zakupu w `src/coins.ts`: `unlocked: { postId: zapłacone }`, czyli dokładnie to, czym zapłacono. Do wydania = wykopane − zapłacone; jokery = ukończone nitki − zapłacone jokery (`src/posts.ts`). Płacimy najpierw pieniążkami kategorii, braki pokrywa joker. Monety w kartach, nitki i „Keep exploring” liczą się dalej z wykopanych, więc wydawanie ich nie cofa.
+- Kłódka (`src/explainers/lock.ts`) sprawdzana w `openExplainer`, przed wczytaniem planszy, więc działa z każdego wejścia (menu „Diagrams”, sakiewka, linki w aplikacji). Pokazuje cenę, co masz, wiersz jokera i przy brakach po 3 dania z niewykopanym pieniążkiem danej kategorii (kliknięcie otwiera kartę dania).
+- **Link zawsze działa:** adres, z którym otwarto stronę (`route(initialHash, true)`), otwiera planszę bez kłódki i bez płacenia. Taki podgląd nie zapisuje zakupu.
+- Sakiewka w nagłówku pokazuje pieniążki do wydania (pogrubione) i ile znaleziono („found 2/49”); licznik w nagłówku to suma do wydania z jokerami.
+
+## 12. Klikanie dalej: „Keep exploring” i nitki (3 grudnia 2026)
+
+Pytanie Szymona: co zachęci do klikania kolejnych dań po kolei? Przyjęta odpowiedź („Oki”): najpierw prosta sekcja linków w karcie dania, potem tematyczne nitki z nagrodą.
+
+### Krok 1: „Keep exploring” w karcie dania (zrobione 3 grudnia 2026)
+
+- Sekcja nad źródłami, do 3 linków (`nextPicks` w `src/panel.ts`): **krewny z rodziny** (`FAMILY_OF`), **najbliższy smak** (`similarDishes` z `src/taste.ts`) i **następne danie regionu** (po kolei, w kółko, więc da się przejść cały region).
+- Pierwszeństwo mają dania z niewykopanym pieniążkiem (sekcja 11). Żadne danie nie powtarza się w dwóch linkach.
+- Przy każdym daniu mała moneta: przerywany kontur = pieniążek jeszcze w ziemi, pełna w kolorze kategorii = wykopany.
+
+### Krok 2: nitki (*Threads*), plan
+
+- Nitka to krótki tematyczny ciąg 4–6 dań. Nazwa celowo inna niż szlaki w paszporcie: szlaki są do jedzenia na miejscu, nitki do odkrywania w aplikacji.
+- W karcie dania na nitce: „Następne na nitce →” i postęp („Ragù 2/5”). Kolejność jest podpowiedzią, nie wymogiem. Liczy się wykopany pieniążek każdego dania nitki.
+- **Nagroda: złoty pieniążek-joker,** wydawany jako dowolny typ. Rozwiązuje rzadkość pizzy (3 dania na mapie).
+- Treść z istniejących danych, bez pisania nowej: rodziny (gałąź lasagne), granice smaku (masło → oliwa), atlas makaronów (kształt → sos), sezony („grudzień”), sceny 8-bit (wszystkie SLICE: „u wędliniarza”).
+- Pierwsze 3 nitki: z rodzin i z atlasu makaronów. „Strange pizzas” (sekcja 11, krok 2) po nitkach, bo joker pomaga za nie zapłacić.
+
+**Stan (3 grudnia 2026, krok 2 zrobiony):**
+
+- Dane w `src/threads-data.ts` (czysty plik, sprawdzany przez `npm run check`: 4–6 istniejących dań, bez powtórek). Logika i ramka w `src/threads.ts`.
+- Trzy nitki: **Ragù, two ways** (tagliatelle → lasagne → vincisgrassi → ragù napoletano → timballo teramano), **Pasta shapes, north to south** (agnolotti del plin → tortellini → pici → amatriciana → orecchiette → malloreddus), **Butter, lard or olive oil** (focaccia genovese → piadina → sfogliatella → pastiera).
+- W karcie dania, na górze „Keep exploring”: ramka nitki z postępem („Thread 3/4”), monetami dań (klikalne, bieżące obwiedzione) i przyciskiem „Next on the thread” do następnego dania z niewykopanym pieniążkiem. Gdy brakuje już tylko pieniążka z otwartego dania, zamiast przycisku jest podpowiedź, żeby zagrać scenę.
+- Postęp i jokery nie mają własnego zapisu: wynikają z wykopanych pieniążków (1 joker = 1 ukończona nitka). Po ukończeniu powiadomienie „THREAD DONE · +1 golden coin”, a w sakiewce w nagłówku wiersz „Golden coin (any type) 1/3”. Ramka odświeża się po wykopaniu bez przerysowania karty.
+
+**Stan (4 grudnia 2026): wejście do nitek.** Wcześniej nitki było widać tylko w karcie dania, które do nich należy. Teraz lista wszystkich nitek jest:
+- w panelu startowym („Threads to follow”, też na telefonie): nazwa, jedno zdanie, monety postępu i „Start →” / „Continue →” / „Done”. Przycisk otwiera pierwsze danie z niewykopanym pieniążkiem;
+- w sakiewce w nagłówku, pod saldem (wersja skrócona, linki `#dish/…`; menu zamyka się po kliknięciu).
+Obie listy odświeżają się po wykopaniu pieniążka (`refreshThreadBoxes`).
+
+Dalej (uzgodnione 4 grudnia): finał nitki z treścią (dla Ragù: story o lasagne z drzewem i profilem smaku, ten sam materiał co story na Instagram), link `#thread/<id>`, potem nitka na mapie (numerki i linia, reszta przygaszona) i kolejne nitki z jednym „aha” na końcu (arancina/arancino, „co jeść w grudniu”, „u wędliniarza”).

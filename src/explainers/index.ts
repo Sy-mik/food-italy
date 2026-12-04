@@ -2,9 +2,14 @@
 // (np. z three.js) ładuje się dopiero po kliknięciu, więc mapa nie płaci za niego przy starcie.
 import './explainer.css';
 import { EXPLAINER_META, type ExplainerId } from './ids';
+import { isUnlocked } from '../coins';
+import { postById } from '../posts-data';
+import { mountLock } from './lock';
 
 /** Skąd otwarto objaśnienie. Jedno objaśnienie może obsługiwać kilka dań (np. pasty rzymskie). */
-export interface ExplainerContext { dishId?: string; onClose?: () => void }
+/** `free`: wejście z linku przy starcie strony. Post za pieniążki otwiera się wtedy bez kłódki i bez płacenia
+ *  (ktoś z Instagrama nie powinien trafić na ścianę). `onDish`: kłódka podpowiada dania do wykopania pieniążków. */
+export interface ExplainerContext { dishId?: string; onClose?: () => void; free?: boolean; onDish?: (id: string) => void }
 /** Montuje objaśnienie w `root` i zwraca funkcję sprzątającą. */
 export type MountExplainer = (root: HTMLElement, close: () => void, ctx: ExplainerContext) => () => void;
 
@@ -17,6 +22,7 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   seasons: () => import('./seasons'),
   aging: () => import('./aging'),
   borders: () => import('./borders'),
+  'strange-pizzas': () => import('./strange-pizzas'),
 };
 
 let active: { close: () => void } | null = null;
@@ -61,15 +67,25 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
   window.addEventListener('keydown', onKey, true);
   active = { close };
 
-  try {
-    const mod = await LOADERS[id]();
-    if (closed) return;
-    root.replaceChildren();
-    dispose = mod.mount(root, close, ctx);
-  } catch (err) {
-    console.error(err);
-    if (closed) return;
-    root.innerHTML = `<div class="xp-loading" role="alert">This explainer could not load. <button type="button" class="xp-close">Back to the map</button></div>`;
-    root.querySelector('button')!.addEventListener('click', close);
+  const load = async () => {
+    root.innerHTML = `<div class="xp-loading" role="status">${EXPLAINER_META[id].loading}</div>`;
+    try {
+      const mod = await LOADERS[id]();
+      if (closed) return;
+      root.replaceChildren();
+      dispose = mod.mount(root, close, ctx);
+    } catch (err) {
+      console.error(err);
+      if (closed) return;
+      root.innerHTML = `<div class="xp-loading" role="alert">This explainer could not load. <button type="button" class="xp-close">Back to the map</button></div>`;
+      root.querySelector('button')!.addEventListener('click', close);
+    }
+  };
+
+  const post = postById(id);
+  if (post && !isUnlocked(post.id) && !ctx.free) {
+    mountLock(root, post, EXPLAINER_META[id], close, () => void load(), (dishId) => { close(); ctx.onDish?.(dishId); });
+    return;
   }
+  await load();
 }
