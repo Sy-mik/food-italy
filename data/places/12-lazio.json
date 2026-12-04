@@ -1,0 +1,447 @@
+{
+  "region": "12",
+  "places": [
+    {
+      "id": "flavio-velavevodetto-roma",
+      "name": "Flavio al Velavevodetto",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via di Monte Testaccio 97",
+      "dishes": [
+        {
+          "dish": "carbonara",
+          "note": "Flavio De Maio’s Testaccio trattoria, a stronghold of Roman cooking."
+        },
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "In season, winter to spring."
+        },
+        {
+          "dish": "abbacchio",
+          "note": "Lamb ribs."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso",
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038",
+        "https://www.scattidigusto.it/la-carbonara-piu-buona-si-mangia-in-questi-7-ristoranti-di-roma",
+        "https://www.dissapore.com/ristoranti/roma-migliore-carbonara-cacio-e-pepe-amatriciana/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "salumeria-roscioli-roma",
+      "name": "Salumeria Roscioli",
+      "type": "ristorante",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via dei Giubbonari 21",
+      "dishes": [
+        {
+          "dish": "carbonara",
+          "note": "A deli with a kitchen. First in Gambero Rosso’s test of 21 Roman carbonaras."
+        },
+        {
+          "dish": "amatriciana",
+          "note": "Thick, crisp guanciale."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso",
+        "Dissapore"
+      ],
+      "sources": [
+        "https://www.gamberorosso.it/notizie/classifiche/la-migliore-carbonara-di-roma-la-classifica-dopo-21-test-in-4-giorni",
+        "https://www.dissapore.com/ristoranti/roma-migliore-carbonara-cacio-e-pepe-amatriciana/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-roberto-e-loretta-roma",
+      "name": "Da Roberto e Loretta",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via Saturnia 18",
+      "dishes": [
+        {
+          "dish": "carbonara",
+          "note": "On Scatti di Gusto’s list of the best carbonaras in Rome."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/la-carbonara-piu-buona-si-mangia-in-questi-7-ristoranti-di-roma"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-enzo-al-29-roma",
+      "name": "Da Enzo al 29",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via dei Vascellari 29",
+      "dishes": [
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "A small historic Trastevere trattoria, worth the queue."
+        },
+        {
+          "dish": "carbonara"
+        },
+        {
+          "dish": "amatriciana"
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "matricianella-roma",
+      "name": "Matricianella",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via del Leone 4",
+      "dishes": [
+        {
+          "dish": "amatriciana",
+          "note": "A city-centre institution with a wine list of nearly a thousand labels."
+        },
+        {
+          "dish": "carbonara"
+        },
+        {
+          "dish": "cacio-e-pepe"
+        },
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "Artichokes both alla giudia and alla romana."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "al-pompiere-roma",
+      "name": "Al Pompiere",
+      "type": "ristorante",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Piazza delle Cinque Scole 28",
+      "dishes": [
+        {
+          "dish": "cacio-e-pepe",
+          "note": "Roman classics under 16th-century frescoes, at the edge of the Ghetto."
+        },
+        {
+          "dish": "amatriciana"
+        },
+        {
+          "dish": "carciofi-alla-giudia"
+        },
+        {
+          "dish": "abbacchio",
+          "note": "Grilled lamb chops."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-teo-roma",
+      "name": "Da Teo",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Piazza dei Ponziani 7A",
+      "dishes": [
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "A family-run Trastevere trattoria with solid local cooking."
+        },
+        {
+          "dish": "carbonara"
+        },
+        {
+          "dish": "abbacchio",
+          "note": "Grilled lamb chops."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "sora-lella-roma",
+      "name": "Sora Lella",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via di Ponte Quattro Capi 16",
+      "dishes": [
+        {
+          "dish": "saltimbocca",
+          "note": "On Tiber Island, run by the grandchildren of the actress Sora Lella."
+        },
+        {
+          "dish": "carciofi-alla-giudia"
+        },
+        {
+          "dish": "maritozzo",
+          "note": "As a dessert."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "checco-er-carettiere-roma",
+      "name": "Checco er Carettiere",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via Benedetta 10",
+      "dishes": [
+        {
+          "dish": "suppli",
+          "note": "A family-run Trastevere address since 1935."
+        },
+        {
+          "dish": "amatriciana",
+          "note": "Mezze maniche all’amatriciana."
+        },
+        {
+          "dish": "carciofi-alla-giudia"
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-giggetto-roma",
+      "name": "Da Giggetto",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via del Portico d'Ottavia 21/a",
+      "dishes": [
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "A historic name in the Jewish Ghetto, frying artichokes since the 1920s."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "nonna-betta-roma",
+      "name": "Nonna Betta",
+      "type": "trattoria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via del Portico d'Ottavia 16",
+      "dishes": [
+        {
+          "dish": "carciofi-alla-giudia",
+          "note": "Home-style Jewish-Roman cooking in the Ghetto, served fast."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=542038"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "supplizio-roma",
+      "name": "Supplizio",
+      "type": "street stall",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via dei Banchi Vecchi 143",
+      "dishes": [
+        {
+          "dish": "suppli",
+          "note": "Arcangelo Dandini’s supplì shop: classic, arrabbiata, or butter and anchovy."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=481981",
+        "https://www.gamberorossointernational.com/?p=521650"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "i-suppli-roma",
+      "name": "I Supplì",
+      "type": "rosticceria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via San Francesco a Ripa 137",
+      "dishes": [
+        {
+          "dish": "suppli",
+          "note": "Trastevere takeaway: traditional supplì with stringy mozzarella, or cacio e pepe with candied lemon."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=481981",
+        "https://www.gamberorossointernational.com/?p=521650"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "casa-del-suppli-roma",
+      "name": "La Casa del Supplì",
+      "type": "rosticceria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Piazza Re di Roma 20",
+      "dishes": [
+        {
+          "dish": "suppli",
+          "note": "Traditional supplì and pizza by the slice. Try the cacio e pepe one."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=481981",
+        "https://www.gamberorossointernational.com/?p=521650"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "pizzarium-roma",
+      "name": "Pizzarium",
+      "type": "pizzeria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via della Meloria 43",
+      "dishes": [
+        {
+          "dish": "suppli",
+          "note": "Gabriele Bonci’s slice shop near the Vatican. Crunchy, dry supplì."
+        }
+      ],
+      "recommendedBy": [
+        "Gambero Rosso"
+      ],
+      "sources": [
+        "https://www.gamberorossointernational.com/?p=481981",
+        "https://www.gamberorossointernational.com/?p=521650"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "regoli-roma",
+      "name": "Pasticceria Regoli",
+      "type": "pasticceria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Via dello Statuto 60",
+      "dishes": [
+        {
+          "dish": "maritozzo",
+          "note": "A pastry shop since 1916 with a classic maritozzo con la panna."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/maritozzo-panna-roma-migliori-7"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "roscioli-caffe-roma",
+      "name": "Roscioli Caffè",
+      "type": "pasticceria",
+      "comune": "Roma",
+      "province": "RM",
+      "address": "Piazza Benedetto Cairoli 16",
+      "dishes": [
+        {
+          "dish": "maritozzo",
+          "note": "Top score in Scatti di Gusto’s week of maritozzi."
+        }
+      ],
+      "recommendedBy": [
+        "Scatti di Gusto"
+      ],
+      "sources": [
+        "https://www.scattidigusto.it/maritozzo-panna-roma-migliori-7"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    }
+  ]
+}
