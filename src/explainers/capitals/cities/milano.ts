@@ -1,5 +1,5 @@
 // Mediolan: Piazza del Duomo jako kafel główny i działki dookoła: risaia (pole ryżu, południowy zachód), Valtellina (północ)
-// i marcite z oborą (południe). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
+// marcite z oborą (południe), Brianza (północ) i Novara z piwnicą gorgonzoli (zachód). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
 // Kod budujący pochodzi z prototypes/iso-capital-milano-v3.html. Nowa działka: funkcja z w.plot(i, j, …),
 // wpis w tags (pole `more` to karta faktów, `dishes` to id dań z bazy) i ewentualny ruch w plotActors.
 import { COATS, M, MATS, h3 } from '../materials';
@@ -473,6 +473,108 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Brianza: savoy cabbage in the frost and the pigs, north of the city ---------- */
+  // Działka (0, 1). Lokalnie: x rośnie na południe (ku Duomo), y na zachód. Pas od x ≈ 26 zasłania w podstawowym
+  // widoku Galleria, więc wszystko, co ważne, stoi z tyłu (małe x): pole kapusty, chlewik z zagrodą, dom, wiata
+  // z kiełbasami po świniobiciu i kapliczka Sant'Antonio. Z przodu tylko oszroniona łąka i rząd drzew.
+  function buildBrianza() {
+    plot(0, 1, T.brianza, (x, y) => {
+      if (x >= 2 && x <= 25 && y >= 2 && y <= 16) return h3(x, y, 8) < 0.35 ? 'snow2' : h3(x, y, 9) < 0.5 ? 'soil' : 'soil2';   // cabbage field
+      if (x >= 9 && x <= 18 && y >= 19 && y <= 26) return h3(x, y, 2) < 0.5 ? 'soil2' : 'soil';                                  // pig pen
+      if (x === 20 || (x <= 19 && y >= 27 && y <= 38)) return 'aia';                                                              // road and yard
+      return h3(x, y, 5) < 0.5 ? (h3(x, y, 6) < 0.5 ? 'snow' : 'snow2') : grass(x, y);
+    }, () => {
+      // savoy cabbages in rows: frosted on top
+      for (let x = 3; x <= 24; x += 3) for (let y = 3; y <= 15; y += 3) {
+        if (h3(x, y, 1) < 0.12) continue;                                                           // some already cut
+        B(x, x + 1, y, y + 1, 1, 1, 'verza1'); B(x, x + 1, y, y + 1, 2, 2, (a, b) => (h3(a, b, 2) < 0.6 ? 'verza2' : 'verza1'));
+      }
+      // a basket of cut cabbages at the end of a row
+      B(22, 23, 17, 18, 1, 1, 'wood'); set(22, 17, 2, 'verza2'); set(23, 18, 2, 'verza1');
+      // pigsty: low brick sty with a tiled roof, fenced pen
+      B(3, 8, 19, 26, 1, 3, (x, y, z) => (x === 8 && (y === 21 || y === 24) && z <= 2 ? 'door' : 'cBrick'));
+      for (let i = 0; i < 2; i++) B(2, 9 - i, 18 + i, 27 - i, 4 + i, 4 + i, (x, y) => ((x + y + i) % 2 ? 'terra' : 'terra2'));
+      for (let x = 9; x <= 19; x++) { if (x % 3 === 0) { set(x, 18, 1, 'wood2'); set(x, 27, 1, 'wood2'); } set(x, 18, 2, 'wood'); set(x, 27, 2, 'wood'); }
+      for (let y = 18; y <= 27; y++) { if (y % 3 === 0) set(19, y, 1, 'wood2'); if (y < 22 || y > 23) set(19, y, 2, 'wood'); }
+      B(10, 12, 25, 26, 1, 1, 'wood2');                                                            // trough
+      const pig = (x: number, y: number) => { B(x, x + 2, y, y + 1, 1, 1, 'pigP'); B(x, x + 1, y, y + 1, 2, 2, 'pigP'); set(x + 3, y, 1, 'skin'); set(x + 3, y + 1, 1, 'skin'); };
+      pig(14, 20); pig(11, 23);
+      // farmhouse
+      palazzo({ x0: 3, x1: 11, y0: 29, y1: 37, h: 8, wall: 'stO', trim: 'trimW', shut: 'shutG', per: 3, R: 4, chim: 0 });
+      set(6, 33, 13, 'chim'); set(6, 33, 14, 'chimT'); chimney(6, 33, 15, true);
+      // open shed where salami and cotechini hang after the winter slaughter
+      for (const [x, y] of [[13, 29], [17, 29], [13, 36], [17, 36]]) B(x, x, y, y, 1, 5, 'wood2');
+      for (let x = 13; x <= 17; x++) for (let y = 29; y <= 36; y++) set(x, y, 6, (x + y) % 2 ? 'terra' : 'terra2');
+      for (const x of [14, 16]) for (let y = 30; y <= 35; y++) { set(x, y, 5, 'rope'); set(x, y, 4, 'wineR'); if ((x + y) % 2) set(x, y, 3, 'wineR'); }
+      B(14, 16, 32, 33, 1, 1, 'wood');                                                             // the norcino's table
+      // roadside shrine of Sant'Antonio Abate, patron of farm animals
+      B(22, 23, 31, 32, 1, 5, (x, y, z) => (z === 3 && x === 23 ? 'gold' : z === 3 && y === 32 ? 'pin2' : 'stoneG'));
+      B(21, 24, 30, 33, 6, 6, 'terra'); B(22, 23, 31, 32, 7, 7, 'terra2');
+      // a row of plane trees along the road at the front
+      for (const y of [4, 12, 20, 28, 36]) { set(31, y, 1, 'trunk'); set(31, y, 2, 'trunk'); B(30, 32, y - 1, y + 1, 3, 6, (a, b, z) => (h3(a, b, z) < 0.5 ? 'tree1' : 'tree3')); }
+      seed(17); person(20, 9, 1, 'cRed'); person(21, 30, 1, 'cPurple'); person(15, 34, 1, 'cWhite');
+      light({ x: 12, y: 33, z: 3, r: 10, c: [1, 0.8, 0.45], p: 0.9 });
+    });
+  }
+
+  /* ---------- Novara: the dairy and the gorgonzola cellar, west of the city ---------- */
+  // Działka (1, 2). Lokalnie: x rośnie na południe, y na zachód. Działka stoi przed ścianą +y kafla głównego (tunel metra):
+  // przy małym y wszystko powyżej z ≈ y + 6 zasłania metro, więc z tyłu jest tylko oszronione ściernisko ryżowe i droga
+  // dla cysterny z mlekiem. W środku mleczarnia z rampą i chłodnią, z przodu zejście do piwnicy. Sama piwnica jest
+  // w przekroju podstawy, na obu widocznych ścianach (y = 39 i x = 39): ceglane łuki, regały z kręgami, jeden krąg
+  // przekrojony z niebieskimi żyłkami i serowar, który nakłuwa krąg igłą (ruch w plotActors).
+  function buildNovara() {
+    plot(1, 2, T.novara, (x, y) => {
+      if (y <= 8) return h3(x, y, 8) < 0.3 ? 'snow2' : (x + y) % 2 ? 'stubble' : 'stubble2';    // rice stubble after the harvest
+      if (y === 9) return 'levee';
+      if (y >= 10 && y <= 12) return 'aia';                                                         // road
+      if (x <= 30 && y >= 13 && y <= 31) return 'aia';                                              // dairy yard
+      return h3(x, y, 5) < 0.45 ? (h3(x, y, 6) < 0.5 ? 'snow' : 'snow2') : grass(x, y);
+    }, () => {
+      // the cellar in the cutaway: brick vaults every 8 voxels, shelves of wheels, a lamp in each bay
+      const cellar = (u: number, z: number): Mat => {
+        const b = u % 8, bay = u >> 3;
+        if (u === 0 || u === 39 || b === 0 || z === -1 || (z === -2 && (b === 1 || b === 7))) return 'celB';
+        if (z === -6) return 'tunC';
+        if (z === -2 && b === 4) return 'tunLight';
+        if (bay === 2) {                                                                            // the needling bay
+          if (b >= 2 && b <= 4 && z >= -5 && z <= -4) return z === -4 && b === 3 ? 'gzP' : 'gzR';
+          if (b === 6) return z === -5 ? 'trainD' : z === -4 ? 'tile' : z === -3 ? 'skin' : 'tunD';
+          return 'tunD';
+        }
+        if (z === -5 || z === -3) return 'trainD';                                                  // dark wooden shelves
+        if (b === 3 || b === 5 || b === 2 || b === 6) {                                             // two wheels per shelf
+          const cut = (bay === 1 || bay === 3) && z === -4 && (b === 5 || b === 6);
+          return cut ? (b === 5 ? 'gzP' : 'cistW') : 'gzR';
+        }
+        return 'tunD';
+      };
+      for (let u = 0; u < SAT; u++) for (let z = -6; z <= -1; z++) { set(u, SAT - 1, z, cellar(u, z)); set(SAT - 1, u, z, cellar(u, z)); }
+      // caseificio: stucco walls, tiled roof, loading dock on the west side, a blue sign
+      palazzo({ x0: 4, x1: 23, y0: 16, y1: 27, h: 7, wall: 'stC', trim: 'trimW', shut: 'shutG', per: 3, R: 4, chim: 0 });
+      for (let x = 12; x <= 15; x++) for (let z = 1; z <= 3; z++) set(x, 27, z, 'door');
+      B(9, 18, 28, 29, 1, 1, 'stoneS');                                                            // dock
+      B(9, 18, 28, 29, 4, 4, 'shutG'); for (const x of [9, 18]) B(x, x, 29, 29, 1, 3, 'iron');     // canopy
+      for (let x = 6; x <= 21; x++) set(x, 28, 6, x === 6 || x === 21 ? 'trimW' : x % 3 ? 'cBlue' : 'gold');
+      set(19, 22, 12, 'chim'); set(19, 22, 13, 'chimT'); chimney(19, 22, 14, true);
+      // milk cooling tank and churns by the road
+      B(25, 27, 15, 17, 1, 6, (x, y, z) => (z === 6 || (x === 26 && y === 16) ? 'siloT' : 'silo'));
+      for (const [x, y] of [[24, 14], [25, 13], [28, 14]]) { set(x, y, 1, 'silo'); set(x, y, 2, 'siloT'); }
+      // crates of foil-wrapped half wheels on the dock
+      B(10, 12, 28, 29, 2, 2, 'wood'); for (const [x, y] of [[10, 28], [12, 28], [11, 29]]) set(x, y, 3, 'silo');
+      // steps down to the cellar: a small brick doorway at the top, open stairs with a railing in front of it
+      B(24, 29, 30, 31, 1, 3, (x, y, z) => (y === 31 && x >= 25 && x <= 28 && z <= 2 ? 'door' : 'cBrick'));
+      B(23, 30, 29, 32, 4, 4, 'terra'); B(24, 29, 30, 31, 5, 5, 'terra2');
+      for (let y = 32; y <= 37; y++) for (let x = 25; x <= 28; x++) set(x, y, 0, y > 34 ? 'pit' : 'pitStep');
+      for (let y = 32; y <= 37; y++) { set(24, y, 1, 'iron'); set(29, y, 1, 'iron'); }
+      // alders along the ditch at the front
+      const alder = (x: number, y: number) => { set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, 3, 6, (a, b, z) => (h3(a, b, z) < 0.5 ? 'pop1' : 'pop2')); set(x, y, 7, 'pop1'); };
+      for (const y of [17, 26, 35]) alder(35, y);
+      seed(23); person(20, 30, 1, 'cWhite'); person(27, 20, 1, 'cBlue');
+      light({ x: 13.5, y: 30, z: 3, r: 10, c: [1, 0.8, 0.45], p: 0.9 });
+    });
+  }
+
   /* ---------- actors (base coordinates, flat [x,y,z,m,...]) ---------- */
   const WALK = [
     [30, 76, 90, 76, 5], [90, 76, 30, 76, 3.6], [56, 77, 88, 77, 4.4], [55, 75, 55, 105, 4], [69, 75, 69, 98, 3.4], [30, 103, 66, 103, 4.6], [66, 102, 30, 102, 3.2],
@@ -559,20 +661,39 @@ function build(w: World): CityActors {
     const mx = SLOT[2], my = SLOT[1], mu = (t * 1.6) % 48, fx = mx + 12 + Math.round(mu < 24 ? mu : 48 - mu), fy = my + 17;
     o.push(fx, fy, 2, M.pInk, fx, fy, 3, M.cBlue, fx, fy, 4, M.skin);
     const sw = Math.sin(t * 5) > 0 ? 1 : -1; o.push(fx + (mu < 24 ? 1 : -1), fy + sw, 2, M.iron);
+    // Brianza: a piglet running around the pen
+    const bx = SLOT[0], by = SLOT[1], pu = (t * 0.8) % 12, px = bx + 10 + Math.round(pu < 6 ? pu : 12 - pu);
+    o.push(px, by + 21, 1, M.pigP, px + 1, by + 21, 1, M.pigP, px + (pu < 6 ? 2 : -1), by + 21, 1, M.skin);
     // a calf trotting along the fence
     const cu = (t * 0.7) % 10, cx = mx + 31 + Math.round(cu < 5 ? cu : 10 - cu);
     o.push(cx, my + 7, 1, M.pInk, cx + 1, my + 7, 1, M.pInk, cx, my + 7, 2, M.cWhite, cx + 1, my + 7, 2, M.pInk, cx + (cu < 5 ? 2 : -1), my + 7, 2, M.cWhite);
+    // Novara: the milk tanker comes up the road to the tank, waits, drives off; the cheesemaker's needle in the cellar
+    const nx = SLOT[1], ny = SLOT[2], tc = (t * 1) % 18;
+    const tx0 = tc < 6 ? -12 + Math.round((tc / 6) * 30) : tc < 11 ? 18 : 18 + Math.round(((tc - 11) / 7) * 30);
+    for (let i = 0; i < 9; i++) {
+      const x = tx0 + i; if (x < 0 || x >= SAT) continue;
+      const cab = i >= 7;
+      for (let j = 0; j < 3; j++) {
+        const y = 10 + j;
+        o.push(nx + x, ny + y, 1, M.iron);
+        if (cab) o.push(nx + x, ny + y, 2, M.cRed, nx + x, ny + y, 3, i === 8 && j === 1 ? M.winD : M.cRed);
+        else { o.push(nx + x, ny + y, 2, M.silo, nx + x, ny + y, 3, j === 1 ? M.silo : M.siloT); if (j === 1) o.push(nx + x, ny + y, 4, M.silo); }
+      }
+    }
+    const pierce = ((t * 1.2) | 0) % 3, nu = 19 + pierce;
+    o.push(nx + nu, ny + SAT - 1, -3, M.trainD); if (((t * 2.4) | 0) % 2) o.push(nx + nu, ny + SAT - 1, -2, M.trainD);
+    o.push(nx + 21, ny + SAT - 1, -4, M.tile);                                                     // the cheesemaker's arm
   }
 
   buildGround(); buildDuomo(); buildGalleria(); buildCity(); buildPiazza();
-  buildRisaia(); buildValtellina(); buildMarcite();
+  buildRisaia(); buildValtellina(); buildMarcite(); buildBrianza(); buildNovara();
   return { actors, plotActors };
 }
 
 export const MILANO: City = {
   id: 'milano', name: 'Milano', label: 'MILANO',
-  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; and the marcite, the water meadows that feed the cows behind cotoletta and ossobuco.',
-  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves.",
+  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; the marcite, the water meadows that feed the cows behind cotoletta and ossobuco; Brianza, where frosted savoy cabbage and winter pork make cassoeula; and Novara, where gorgonzola ripens in cold cellars.',
+  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves. To the north, a frosty field of savoy cabbage, a pigsty, a farmhouse, a shed hung with salami and a roadside shrine. To the west, a dairy with a milk tank and a loading dock, and in the cutaway below it a brick-vaulted cellar with shelves of gorgonzola wheels, one cut open to show its blue veins, and a cheesemaker piercing a wheel with a needle.",
   dishes: ['risotto-alla-milanese', 'cotoletta-alla-milanese', 'ossobuco', 'cassoeula', 'panettone'],
   sparkle: [62, 31, 82],
   // Tylko miejsca związane z jedzeniem. Zabytki (Duomo, Galleria…) są scenografią: bez tagów, bez opisów.
@@ -599,6 +720,18 @@ export const MILANO: City = {
       ['In the pot', 'Cotoletta alla milanese is a bone-in veal chop, breaded and fried in butter (Milan gave the costoletta a municipal De.Co. label in 2008). Ossobuco is braised veal shank, with the marrow in the bone, served with gremolata and often with risotto.'],
       ['Today', 'Only a few marcite are still kept. They take a lot of work and water, and most have been turned into ordinary fields.']],
       src: [['Città metropolitana di Milano: La marcita', 'https://opencms10.cittametropolitana.mi.it/export/sites/default/parco_agricolo_sud_milano/pubblicazioni/.content/allegati/pieghevoli/marcita.pdf'], ['Città metropolitana di Milano: Abbazia di Chiaravalle', 'https://cittametropolitana.mi.it/strada_abbazie_en/Abbazie/chiaravalle.html'], ['Wikipedia: Chiaravalle Abbey', 'https://en.wikipedia.org/wiki/Chiaravalle_Abbey'], ['Comune di Milano: Parco della Vettabbia', 'https://www.comune.milano.it/en/aree-tematiche/verde/verde-pubblico/parchi-cittadini/parco-della-vettabbia'], ['Gambero Rosso: la vera storia della costoletta', 'https://www.gamberorosso.it/attualita/la-vera-storia-della-costoletta-alla-milanese/'], ['Wikipedia: Veal milanese', 'https://en.wikipedia.org/wiki/Veal_milanese'], ['Wikipedia: Ossobuco', 'https://en.wikipedia.org/wiki/Ossobuco']] },
+    { id: 'brianza', name: 'Brianza · cabbage and pigs', text: 'North of Milan, toward Como and Lecco, winter means savoy cabbage left out until the frost and the pig killed in the cold. Together they make cassoeula.', dishes: ['cassoeula'], more: [
+      ['Where', 'Brianza, the hilly country between Milan, Como and Lecco. Cassoeula is cooked all over Lombardy.'],
+      ['The frost', "Tradition says the savoy cabbage should take the first frost before it is cut: it turns sweeter and more tender and gives off more liquid in the pot. Hence the saying 'verza congelada, cazzoeula bagnada'."],
+      ['17 January', "On the feast of Sant'Antonio Abate, the patron of farm animals, animals are blessed, and the day traditionally closed the pig-slaughtering season. Cassoeula is also called the dish of Sant'Antonio. Some tie it to San Martino, 11 November, instead."],
+      ['In the pot', 'The cheap cuts of the pig (ribs, rind, trotters and small sausages called verzini) cooked slowly with the cabbage. Recipes differ from town to town.']],
+      src: [['RSI: Nei giorni più freddi torna la cazzoeula', 'https://www.rsi.ch/food/extra/territorio-e-tradizioni/Nei-giorni-pi%C3%B9-freddi-torna-la-cazzoeula--3426948.html'], ['Linkiesta, 2024', 'https://www.linkiesta.it/2024/02/ricetta-cassoeula-come-vero-lombardo/'], ['Gambero Rosso: i segreti della cassoeula', 'https://www.gamberorosso.it/attualita/segreti-ricetta-cassoeula/'], ['Scatti di Gusto', 'https://www.scattidigusto.it/cassoeula-la-ricetta-scientifica-spiegata-in-5-punti/']] },
+    { id: 'novara', name: 'Novara · gorgonzola cellar', text: 'West of Milan, around Novara, the milk of the plain becomes gorgonzola. The wheels ripen in cold, damp cellars, and they are pierced with needles so that air can reach the blue mould inside.', dishes: ['gorgonzola'], more: [
+      ['Where', 'Gorgonzola PDO may be made in 15 provinces of Lombardy and Piedmont, Milan among them. Most of it comes from the province of Novara, just across the Ticino in Piedmont, where the consortium has been based since 1970. In 2025 Piedmont made about 73% of the 5.4 million wheels.'],
+      ['The name', 'The cheese is named after Gorgonzola, a small town just east of Milan. It still carries the name, but most wheels are now made around Novara.'],
+      ['The needles', 'Penicillium spores go into the milk, but the mould needs air to grow. During ripening the wheels are pierced right through with long needles, several times, and the blue-green veins spread along the holes (cutaway: the cheesemaker at work, and a wheel cut open on the shelf).'],
+      ['Dolce and piccante', 'Gorgonzola dolce is soft and creamy and ripens for at least 50 days. Piccante is firmer and sharper and ripens for at least 80 days (60 for the smaller wheels). The cellars are kept cold and very humid, 85–100%.']],
+      src: [['Consorzio Gorgonzola: production area', 'https://en.gorgonzola.com/production-area/'], ['Consorzio Gorgonzola: 2025 production', 'https://en.gorgonzola.com/news/gorgonzola-pdo-2025-production-over-5-million-400000-wheels-2-72/'], ['Disciplinare Gorgonzola DOP (2017)', 'https://gorgonzola.com/wp-content/uploads/2023/08/Disciplinare_Gorgonzola_22.9.2017.pdf'], ['Wikipedia: Gorgonzola', 'https://en.wikipedia.org/wiki/Gorgonzola']] },
   ],
   build,
 };

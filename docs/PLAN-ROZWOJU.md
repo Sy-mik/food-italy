@@ -457,18 +457,18 @@ Plansza Mediolanu (`src/explainers/capitals/cities/milano.ts`) ma w środku Piaz
 
 |                | wschód (j=0)                     | środek (j=1)                        | zachód (j=2)                 |
 | -------------- | -------------------------------- | ----------------------------------- | ---------------------------- |
-| północ (0,·)   | Brianza: verza + maiale          | Valtellina ✓                        | (wolne)                      |
-| środek (1,·)   | Bergamo/Brescia: casoncelli      | [ DUOMO ]                           | Novara: piwnice gorgonzoli   |
+| północ (0,·)   | Valtellina ✓                     | Brianza: verza + maiale ✓           | (wolne)                      |
+| środek (1,·)   | Bergamo/Brescia: casoncelli      | [ DUOMO ]                           | Novara: gorgonzola ✓         |
 | południe (2,·) | Mantova/Cremona: zucca           | Bassa: marcite + stalla ✓           | Risaia ✓                     |
 
-Zmiana względem pierwszej propozycji: Valtellina już stoi na (0,1), bo na (0,0) szczyty wychodzą poza płótno (wszystko powyżej z ≈ 20 jest tam ucięte). Brianza poszła więc na (0,0). Kapusta i chlewik są niskie, więc to nie przeszkadza.
+Valtellina leży na północny wschód od Mediolanu, a Brianza prawie dokładnie na północ, więc 5 grudnia przenieśliśmy Valtellinę z (0,1) na (0,0). Górna krawędź płótna ucina tam wszystko powyżej z ≈ 21 + (x + y) / 2, dlatego grzbiet przy rogu jest niższy, najwyższy szczyt stoi od zachodu, a funkcja wysokości ma clamp.
 
 ### Działki, od najważniejszej
 
 1. **Marcite + stalla (2,1), Bassa milanese. Zrobione 4 grudnia 2026.** Cotoletta i ossobuco to cielęcina, a wcześniej nie miały żadnej działki. Marcite to łąki wodne, które upowszechnili cystersi z Chiaravalle. Woda z fontanili ma przez cały rok ponad 10°C, więc trawa rośnie pod nią całą zimę, a krowy mają paszę i mleko przez cały rok. Na planszy są cienkie strugi wody na zielonej trawie (zimą z parą) wśród oszronionych pól, głowica fontanile, obora z fienile i portykiem, krowy z cielętami i bańki na mleko. Dania: cotoletta-alla-milanese, ossobuco.
-2. **Valtellina (0,1). Zrobione.** Tarasy z murkami, gryka (pizzoccheri), suszarnia bresaoli, winnice Nebbiolo. Dania: pizzoccheri, bresaola-valtellina.
-3. **Novara, piwnice gorgonzoli (1,2).** Mleczarnia na powierzchni, a w przekroju podstawy piwnica z kręgami sera przekłuwanymi igłami (dziurki wpuszczają powietrze dla pleśni). Pasuje do przekroju, który już działa przy metrze i fundamentach. Uwaga: działka stoi przed ścianą +y kafla głównego, tam gdzie tunel metra. Przed budową piwnicy sprawdzić na zrzutach, co zasłania. Danie: gorgonzola.
-4. **Brianza, verza + maiale (0,0).** Pole kapusty włoskiej w szronie (do cassoeuli zbiera się ją po pierwszym przymrozku), chlewik i zimowe świniobicie wokół Sant'Antonio, 17 stycznia. Wszystko poniżej z ≈ 20. Danie: cassoeula.
+2. **Valtellina (0,0). Zrobione (od 5 grudnia na (0,0)).** Tarasy z murkami, gryka (pizzoccheri), suszarnia bresaoli, winnice Nebbiolo. Dania: pizzoccheri, bresaola-valtellina.
+3. **Novara, piwnice gorgonzoli (1,2). Zrobione 5 grudnia 2026.** Z tyłu oszronione ściernisko ryżowe i droga, po której przyjeżdża cysterna z mlekiem. Na środku mleczarnia z rampą, szyldem i chłodnią mleka, z przodu zejście do piwnicy. Piwnica jest w przekroju podstawy, na obu widocznych ścianach: ceglane łuki, kręgi na ciemnych półkach, dwa przekrojone kręgi z niebieską żyłką i serowar, który nakłuwa krąg igłą. Działka stoi przed tunelem metra: przy małym y wszystko powyżej z ≈ y + 6 zasłania metro, więc z tyłu są tylko niskie rzeczy. Doszły 3 materiały (`celB`, `gzR`, `gzP`). Po tej działce i materiałach Torino w rejestrze zostało 1 wolne miejsce z 255. Novara leży w Piemoncie, ale kierunki działek są orientacyjne, a większość gorgonzoli DOP powstaje właśnie tam. Danie: gorgonzola (dopisane w `members.ts`).
+4. **Brianza, verza + maiale (0,1). Zrobione 5 grudnia 2026.** Oszronione pole kapusty włoskiej (do cassoeuli zbiera się ją po pierwszym przymrozku), chlewik z zagrodą i świniami, dom, wiata z kiełbasami po świniobiciu, kapliczka Sant'Antonio (17 stycznia). Pas od x ≈ 26 zasłania Galleria, więc tam jest tylko łąka i drzewa. Danie: cassoeula.
 5. **Mantova/Cremona (2,0).** Pole dyń i lodownia. Danie: tortelli-di-zucca.
 6. **Bergamo/Brescia (1,0).** Kawałek murów Città Alta i laboratorium świeżego makaronu. Danie: casoncelli. Tu dań jest najmniej, więc działka może poczekać.
 

@@ -13,6 +13,7 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'panettone': 'milano',
   'pizzoccheri': 'milano',
   'bresaola-valtellina': 'milano',
+  'gorgonzola': 'milano',
   'pizza-napoletana': 'napoli',
   'pizza-fritta': 'napoli',
   'ragu-napoletano': 'napoli',
