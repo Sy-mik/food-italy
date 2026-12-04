@@ -1,0 +1,189 @@
+{
+  "region": "07",
+  "places": [
+    {
+      "id": "antica-sciamadda-genova",
+      "name": "Antica Sciamadda",
+      "type": "forno",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via San Giorgio",
+      "dishes": [{ "dish": "farinata", "note": "A sciamadda near the Old Port: farinata and savoury pies straight from a wood-fired oven, eaten standing or taken away." }],
+      "recommendedBy": ["Italia.it", "Gambero Rosso"],
+      "sources": [
+        "https://www.italia.it/it/liguria/cosa-fare/10-food-experience-per-mangiare-a-genova",
+        "https://www.gamberorosso.it/rubriche/storie/sciamadde-genovesi-genova/"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "antica-sa-pesta-genova",
+      "name": "Antica Sà Pesta",
+      "type": "trattoria",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via dei Giustiniani",
+      "dishes": [
+        { "dish": "farinata", "note": "A family trattoria since the 1800s, baking farinata in huge round pans in a wood oven. Long queues on Saturdays." },
+        { "dish": "torta-pasqualina", "note": "Known for its Genoese vegetable pies, chard and greens among them." },
+        { "dish": "pesto-genovese", "note": "Fresh pasta with pesto made in house." }
+      ],
+      "recommendedBy": ["Italia.it", "National Geographic"],
+      "sources": [
+        "https://www.italia.it/it/liguria/cosa-fare/10-food-experience-per-mangiare-a-genova",
+        "https://www.nationalgeographic.com/travel/article/pesto-pandolce-pignolini-what-eat-genoa"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "rosmarino-genova",
+      "name": "Trattoria Rosmarino",
+      "type": "trattoria",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Salita del Fondaco 30",
+      "dishes": [{ "dish": "pesto-genovese", "note": "A Ligurian trattoria a few steps from Piazza De Ferrari, with a Michelin Bib Gourmand for good value." }],
+      "recommendedBy": ["Michelin Guide"],
+      "sources": ["https://guide.michelin.com/it/it/liguria/genova/ristorante/rosmarino"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "panificio-patrone-genova",
+      "name": "Panificio Patrone",
+      "type": "forno",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via di Ravecca",
+      "dishes": [{ "dish": "focaccia-genovese", "note": "An old-town bakery: crisp crust, soft inside." }],
+      "recommendedBy": ["Italia.it"],
+      "sources": ["https://www.italia.it/it/liguria/cosa-fare/10-food-experience-per-mangiare-a-genova"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "panificio-claretta-genova",
+      "name": "Panificio Claretta",
+      "type": "forno",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via Posta Vecchia",
+      "dishes": [{ "dish": "focaccia-genovese", "note": "No salt in the dough, coarse salt only on top. Crisp above, soft and oily underneath." }],
+      "recommendedBy": ["Italia.it", "Gambero Rosso"],
+      "sources": [
+        "https://www.italia.it/it/liguria/cosa-fare/10-food-experience-per-mangiare-a-genova",
+        "https://www.gamberorosso.it/notizie/migliori-panifici-di-genova-gambero-rosso"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "le-cicale-genova",
+      "name": "Le Cicale Trattoria",
+      "type": "trattoria",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via E. Ruspoli 55r",
+      "dishes": [{ "dish": "pansoti", "note": "Fresh pasta made in house; pansoti come with walnut sauce. Book ahead." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-i-tipici-pansoti-pansotti-a-genova/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "vico-palla-genova",
+      "name": "Antica Osteria di Vico Palla",
+      "type": "osteria",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Vico Palla",
+      "dishes": [{ "dish": "pansoti", "note": "An old osteria by the port. Homemade pansoti in walnut sauce." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-i-tipici-pansoti-pansotti-a-genova/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "romanengo-genova",
+      "name": "Pietro Romanengo fu Stefano",
+      "type": "pasticceria",
+      "comune": "Genova",
+      "province": "GE",
+      "address": "Via di Soziglia 74r",
+      "dishes": [{ "dish": "pandolce-genovese", "note": "One of the oldest confectioners in Genoa: candied fruit, syrups and sweets, and at Christmas a much-praised pandolce." }],
+      "recommendedBy": ["Italia.it", "Gambero Rosso"],
+      "sources": [
+        "https://www.italia.it/it/liguria/cosa-fare/10-food-experience-per-mangiare-a-genova",
+        "https://www.gamberorosso.it/notizie/classifiche/le-migliori-pasticcerie-di-genova-6-indirizzi-da-provare"
+      ],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "pasticceria-villa-genova",
+      "name": "Pasticceria Villa (Profumo)",
+      "type": "pasticceria",
+      "comune": "Genova",
+      "province": "GE",
+      "dishes": [{ "dish": "pandolce-genovese", "note": "A historic pasticceria for pandolce, chocolates and sweets." }],
+      "recommendedBy": ["National Geographic"],
+      "sources": ["https://www.nationalgeographic.com/travel/article/pesto-pandolce-pignolini-what-eat-genoa"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "manuelina-recco",
+      "name": "Manuelina",
+      "type": "focacceria",
+      "comune": "Recco",
+      "province": "GE",
+      "address": "Via Roma 296",
+      "dishes": [{ "dish": "focaccia-di-recco", "note": "Open since 1885. Its cheese focaccia is the one others are measured against." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/rubriche/classifiche/dove-comprare-migliore-focaccia-recco/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "da-o-vittorio-recco",
+      "name": "Da Ö Vittorio",
+      "type": "ristorante",
+      "comune": "Recco",
+      "province": "GE",
+      "address": "Via Roma",
+      "dishes": [{ "dish": "focaccia-di-recco", "note": "Started in 1895 as a country osteria. One of the families credited with making cheese focaccia a year-round dish." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/rubriche/classifiche/dove-comprare-migliore-focaccia-recco/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "panificio-moltedo-recco",
+      "name": "Panificio Moltedo",
+      "type": "forno",
+      "comune": "Recco",
+      "province": "GE",
+      "address": "Via XX Settembre 2",
+      "dishes": [{ "dish": "focaccia-di-recco", "note": "A bakery since 1874, still making the IGP focaccia the old way, without a tin." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/rubriche/classifiche/dove-comprare-migliore-focaccia-recco/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    },
+    {
+      "id": "panificio-tossini-recco",
+      "name": "Panificio Tossini",
+      "type": "forno",
+      "comune": "Recco",
+      "province": "GE",
+      "address": "Via Biagio Assereto 7",
+      "dishes": [{ "dish": "focaccia-di-recco", "note": "A historic Recco bakery: crisp and juicy cheese focaccia to take away." }],
+      "recommendedBy": ["Gambero Rosso"],
+      "sources": ["https://www.gamberorosso.it/rubriche/classifiche/dove-comprare-migliore-focaccia-recco/"],
+      "verifiedAt": "2026-12-04",
+      "status": "open"
+    }
+  ]
+}

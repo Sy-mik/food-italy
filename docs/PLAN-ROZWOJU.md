@@ -91,7 +91,8 @@ Mogę przygotować skrypt pomocniczy: wpisujesz nazwę lokalu i miasto, skrypt p
 4. **Skala:** skrypt OSM, alert o nieaktualnych wpisach, potem zgłoszenia.
 
 **Stan (4 grudnia 2026, etap 2 rozpoczęty):** schemat miejsc (`PlaceSchema` w `src/schema.ts`), pliki `data/places/NN-region.json`, walidacja w `npm run check` i sekcja „Where to eat it” w karcie dania (nazwa, typ, gmina, plakietki „poleca”, notatka, „Open in Maps ↗”, „Source ↗”). Pierwsza partia: 7 lokali w Neapolu (pizza napoletana, pizza fritta, sfogliatella, babà). Zasada: każdy lokal ma źródło z dnia sprawdzenia, a `recommendedBy` tylko wtedy, gdy źródło pokazuje polecenie. Współrzędnych jeszcze nie ma (potrzebne dopiero do pinezek). Strony gamberorosso.it blokują automatyczne pobieranie (Cloudflare), więc `npm run check --links` zgłosi je jako 403.
-**Następne miasta:** Genua (focaccia, pesto, farinata, Recco), Bolonia (tortellini, tagliatelle), Rzym (carbonara, cacio e pepe, supplì), Palermo (arancine, pani ca meusa), Florencja (lampredotto), Mediolan (risotto, cotoletta).
+**Genua i Recco (4 grudnia 2026):** 13 lokali w `data/places/07-liguria.json` (farinata, focaccia genovese, focaccia di Recco, pesto, pansoti, torta pasqualina, pandolce). Źródła: italia.it, National Geographic, Michelin, Gambero Rosso. Bez miejsc na razie: cima, cappon magro, sardenaira. Gdy źródła podają różne numery domów, wpisujemy tylko ulicę.
+**Następne miasta:** Bolonia (tortellini, tagliatelle), Rzym (carbonara, cacio e pepe, supplì), Palermo (arancine, pani ca meusa), Florencja (lampredotto), Mediolan (risotto, cotoletta).
 
 **Ograniczenie silnika mapy.** Obecna mapa D3 z uproszczonymi granicami dobrze pokazuje regiony i prowincje, ale nie ulice. Na poziomie konkretnego lokalu wystarczy na razie link do Map Google/OSM. Przejście na MapLibre z kaflami wektorowymi (np. OpenFreeMap) ma sens dopiero, gdy miejsc będą setki, i oznacza przepisanie warstwy mapy. Radzę odłożyć tę decyzję.
 
