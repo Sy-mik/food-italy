@@ -4,7 +4,8 @@
 // Opisy mają tylko miejsca związane z jedzeniem (wózek z lampredotto, trattoria, buchetta del vino, piekarnia);
 // katedra, dzwonnica i baptysterium to scenografia bez tagów. W rzeczywistości te miejsca są rozsiane po centrum,
 // plansza zbiera je przy jednym placu. Działki: (2, 0) Val di Chiana z bydłem chianina (na południowy wschód od miasta),
-// (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód), (1, 2) Livorno z portem i cacciucco (na zachód).
+// (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód), (1, 2) Livorno z portem i cacciucco (na zachód),
+// (2, 1) Val d'Orcia z pici i Siena z panforte (na południe).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -480,6 +481,103 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Val d'Orcia i Siena: pici i panforte, na południe od miasta ---------- */
+  // Działka (2, 1). Lokalnie: x rośnie na południe, y na zachód. Działka stoi przed ścianą +x kafla głównego, gdzie jest
+  // przekrój piwnicy trattorii: kolumna przy (x, y) zasłania go, gdy jest wyższa niż x + 3, ale tylko dla y ≤ x + 4.
+  // Dlatego z tyłu (małe x) są niskie wzgórza Val d'Orcia z polami, białą drogą, cyprysami i podere, gdzie lepi się pici,
+  // a z przodu Siena: mur z bramą, Palazzo Pubblico, Torre del Mangia od zachodu, Campo w kształcie muszli i sklep z panforte.
+  // W rzeczywistości Val d'Orcia leży na południe od Sieny; działka odwraca tę kolejność, żeby nie zasłonić piwnicy.
+  function buildSiena() {
+    const cap = (x: number, y: number, h: number) => (y <= x + 4 ? Math.min(h, x + 3) : h);
+    const roadY = (x: number) => 20 + 5 * Math.sin(x / 4) * (1 - x / 23);
+    const road = (x: number, y: number) => x <= 23 && Math.abs(y - roadY(x)) < 1.1;
+    const HH = (x: number, y: number) => (x > 21 ? 0 : Math.max(0, cap(x, y, Math.round(1.8 + 1.6 * Math.sin(y / 4.5 + x / 9) + 1.3 * Math.cos(x / 3.5 - y / 8)))));
+    const FIELD: Mat[] = ['riceY1', 'riceY2', 'stubble', 'grass2', 'stubble2', 'grass3'];
+    const field = (x: number, y: number) => FIELD[(h3((x + ((y * 0.3) | 0)) / 6 | 0, y >> 3, 12) * FIELD.length) | 0];
+    const PX = 8, PY = 27;
+    // podstawa działki należy do Sieny (od niej etykieta działki), wzgórza i pola do Val d'Orcia
+    plot(2, 1, T.siena, (x, y) => {
+      if (x >= 24) return x === 24 ? 'cBrick2' : 'stoneL';
+      return road(x, y) ? 'aia' : field(x, y);
+    }, () => {
+      // wzgórza z polami pszenicy, ściernisk i łąk; biała droga wije się do bramy
+      tag(T.orcia);
+      const hb = HH(PX, PY) + 1;
+      for (let y = 0; y < SAT; y++) for (let x = 0; x <= 23; x++) {
+        set(x, y, 0, road(x, y) ? 'aia' : field(x, y));
+        let h = HH(x, y);
+        if (x >= PX - 3 && x <= PX + 6 && y >= PY - 4 && y <= PY + 4) h = hb;   // płaski szczyt pod podere
+        const top: Mat = road(x, y) ? 'aia' : field(x, y);
+        for (let z = 1; z <= h; z++) set(x, y, z, z === h ? top : 'soil');
+      }
+      // cyprysy wzdłuż drogi i pojedyncze na grzbietach
+      const cypress = (x: number, y: number, hgt: number) => {
+        const z0 = topZ(x, y), zt = Math.min(z0 + hgt, cap(x, y, 99));
+        if (zt <= z0 + 2) return;
+        set(x, y, z0 + 1, 'trunk'); for (let z = z0 + 2; z <= zt; z++) set(x, y, z, z % 2 ? 'tree2' : 'tree1');
+      };
+      for (let x = 1; x <= 22; x += 3) cypress(x, Math.round(roadY(x)) + (x % 2 ? 2 : -2), 7);
+      for (const [x, y] of [[4, 34], [15, 33], [18, 6], [12, 2], [2, 28]]) cypress(x, y, 6);
+      // podere: kamienny dom z czerwonym dachem, przed nim stół, przy którym sfoglina wałkuje pici
+      palazzo({ x0: PX - 2, x1: PX + 3, y0: PY - 3, y1: PY + 3, h: hb + 5, wall: 'stC', trim: 'stoneL', shut: 'shutB', per: 3, R: 3, chim: 1 });
+      B(PX - 2, PX + 3, PY - 3, PY + 3, 1, hb, 'soil');
+      B(PX + 5, PX + 6, PY - 1, PY + 1, hb + 1, hb + 1, 'wood');
+      for (const y of [PY - 1, PY, PY + 1]) set(PX + 5, y, hb + 2, 'dust');
+      set(PX + 6, PY, hb + 2, 'gzR'); seed(41); person(PX + 7, PY, hb + 1, 'cWhite'); person(PX + 4, PY + 2, hb + 1, 'cBlue');
+      // bele słomy na ściernisku
+      for (const [x, y] of [[14, 30], [17, 27], [11, 36]]) { const z = topZ(x, y) + 1; B(x, x + 1, y, y, z, z + 1, (a, b, zz) => ((a + zz) % 2 ? 'riceY1' : 'riceY2')); }
+
+      // Siena: mur z krenelażem i bramą, na którą wychodzi biała droga
+      tag(T.siena);
+      for (let y = 0; y < SAT; y++) {
+        const gate = y >= 19 && y <= 21;
+        for (let z = 1; z <= 6; z++) {
+          if (gate && z <= 3) continue;
+          if (z === 6 && y % 2) continue;
+          set(24, y, z, gate && z === 4 ? 'trav' : h3(y, z, 3) < 0.5 ? 'cBrick' : 'cBrick2');
+        }
+      }
+      // Palazzo Pubblico: parter z kamienia, wyżej cegła z oknami, krenelaż
+      B(25, 29, 10, 31, 1, 10, (x, y, z) => {
+        const face = x === 29 || y === 10 || y === 31;
+        if (z === 10) return face && (x + y) % 2 ? 'cBrick' : face ? 0 : 'cBrick2';
+        if (!face) return 'cBrick2';
+        const a = x === 29 ? y : x;
+        if (z <= 3) return z <= 2 && a % 4 === 0 ? 'arcade' : 'trav';
+        return (z === 5 || z === 8) && a % 3 === 1 ? 'winD' : z === 4 ? 'trav' : 'cBrick';
+      });
+      // Torre del Mangia: smukła ceglana wieża, na szczycie biała korona z dzwonem
+      // (niższa niż w rzeczywistości: wyżej zasłaniałyby ją szyldy dań z kafla głównego)
+      for (let z = 1; z <= 22; z++) B(25, 27, 32, 34, z, z, (x, y) => (z >= 18 && z <= 20 && (x === 26 || y === 33) ? 'slit' : h3(x, y, z) < 0.5 ? 'cBrick' : 'brickR'));
+      B(24, 28, 31, 35, 23, 23, 'trav'); B(25, 27, 32, 34, 24, 25, (x, y) => (x === 26 && y === 33 ? 'bronze' : (x + y) % 2 ? 'trav' : 0));
+      B(26, 26, 33, 33, 26, 27, 'trav');
+      // Campo: muszla z cegły w jodełkę, dziewięć klinów z trawertynowymi liniami, Fonte Gaia
+      for (let y = 6; y <= 36; y++) for (let x = 30; x <= 39; x++) {
+        const d = Math.hypot(x - 29, y - 21), a = Math.atan2(y - 21, x - 29) / (Math.PI / 9);
+        if (d > 15) continue;
+        const line = (d > 4 && Math.abs(a - Math.round(a)) * d * (Math.PI / 9) < 0.28) || Math.abs(d - 14.5) < 0.5;
+        set(x, y, 0, line ? 'trav' : (x + y) % 2 ? 'cBrick' : 'brickR');
+      }
+      B(36, 37, 20, 23, 1, 1, (x, y) => (x === 36 && y >= 21 && y <= 22 ? 'water' : 'trav')); B(37, 37, 20, 23, 2, 2, 'trav');
+      // kamienice od wschodu i od zachodu, w zachodniej sklep z panforte
+      seed(1260);
+      palazzo({ x0: 31, x1: 38, y0: 0, y1: 5, h: 9, wall: 'cBrick2', trim: 'trav', shut: 'shutG', per: 3, R: 3, chim: 1, shops: true });
+      palazzo({ x0: 31, x1: 38, y0: 35, y1: 39, h: 8, wall: 'stO', trim: 'trav', shut: 'shutG', per: 3, R: 3, chim: 1 });
+      for (let x = 32; x <= 37; x++) { set(x, 35, 4, x % 2 ? 'gold' : 'wineR'); if (x >= 33 && x <= 35) for (let z = 1; z <= 2; z++) set(x, 35, z, 'shop'); }
+      // stragan z krążkami panforte: ciemne (panpepato) i białe od cukru pudru (Margherita)
+      B(33, 35, 31, 32, 1, 1, 'wood');
+      for (const [x, y, w2] of [[33, 31, 1], [34, 31, 0], [35, 31, 1], [33, 32, 0], [35, 32, 0]]) set(x, y, 2, w2 ? 'tip' : 'choc2');
+      seed(64);
+      for (let i = 0; i < 14; i++) {
+        const x = 30 + ((rnd() * 9) | 0), y = 8 + ((rnd() * 26) | 0);
+        if (!get(x, y, 1) && !get(x + 1, y, 1) && !get(x, y + 1, 1)) person(x, y, 1);
+      }
+      person(34, 33, 1, 'cWhite');
+      for (const [x, y] of [[30, 8], [30, 34], [39, 14], [39, 28]]) { B(x, x, y, y, 1, 4, 'kioskT'); set(x, y, 5, 'globe'); light({ x: x + 0.5, y: y + 0.5, z: 5, r: 12, c: WARM, p: 0.9 }); }
+      light({ x: 34, y: 34, z: 3, r: 9, c: WARM, p: 0.9 }); light({ x: PX + 5, y: PY, z: hb + 3, r: 9, c: WARM, p: 0.9 });
+    });
+  }
+
   /* ---------- ruch (współrzędne kafla głównego) ---------- */
   const WALK = [
     [80, 46, 80, 116, 3.6], [84, 116, 84, 70, 3], [64, 72, 118, 72, 4], [118, 76, 64, 76, 3.2], [64, 112, 118, 112, 4.4], [100, 48, 100, 116, 3.4],
@@ -533,6 +631,8 @@ function build(w: World): CityActors {
     const lx0 = SLOT[1], ly0 = SLOT[2], bu = (t * 1.6) % 48, bx = Math.round(bu < 24 ? 15 + bu : 63 - bu);
     for (let j = 0; j < 5; j++) for (const dx of [0, 1]) { const x = lx0 + bx + dx, y = ly0 + 31 + j; if (j === 0 && dx === 1) continue; o.push(x, y, 0, j === 0 ? M.boatW : M.boatR); if (j === 2) o.push(x, y, 1, M.boatW, x, y, 2, M.boatW); }
     o.push(lx0 + bx, ly0 + 34, 1, M.cYel);
+    // Siena: jaskółki wokół Torre del Mangia
+    for (let i = 0; i < 5; i++) { const a = t * (0.7 + i * 0.08) + i * 1.25, r = 4 + i * 1.5; o.push(Math.round(SLOT[2] + 26 + Math.cos(a) * r), Math.round(SLOT[1] + 33 + Math.sin(a) * r), 20 + (i % 3) * 3 + Math.round(Math.sin(t + i) * 2), M.pig1); }
     // Colonnata: ciężarówka zwozi blok marmuru z kamieniołomu na placyk i wraca pusta
     const cx0 = SLOT[0], cy0 = SLOT[2], cu = (t * 2.5) % 24, down = cu < 12, tx = Math.round(down ? 9 + cu : 33 - cu);
     for (let i = 0; i < 4; i++) for (const y of [23, 24]) {
@@ -544,15 +644,15 @@ function build(w: World): CityActors {
   }
 
   buildGround(); buildDuomo(); buildCampanile(); buildBaptistery(); buildCity(); buildFood(); buildPeople();
-  buildChiana(); buildColonnata(); buildLivorno();
+  buildChiana(); buildColonnata(); buildLivorno(); buildSiena();
   return { actors, plotActors };
 }
 
 export const FIRENZE: City = {
   id: 'firenze', name: 'Firenze', label: 'FIRENZE',
-  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Three plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, Colonnata to the north-west, where lard cures in marble tubs, and the port of Livorno to the west, home of cacciucco.',
-  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard, and a port with fishing boats, a fish market, an osteria and a red-brick fortress by the sea.',
-  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco'],
+  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Four plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, Colonnata to the north-west, where lard cures in marble tubs, the port of Livorno to the west, home of cacciucco, and to the south Siena with its panforte and the Val d’Orcia, where pici are rolled by hand.',
+  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard, a port with fishing boats, a fish market, an osteria and a red-brick fortress by the sea, and a plot with rolling wheat hills, cypresses and a farmhouse in front of a walled brick town with a tall tower and a shell-shaped square.',
+  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco', 'pici', 'panforte'],
   sparkle: [50, 30, 71],
   // Tylko miejsca związane z jedzeniem. Katedra, dzwonnica, baptysterium i kamienice są scenografią: bez tagów, bez opisów.
   tags: [
@@ -579,6 +679,16 @@ export const FIRENZE: City = {
       ['The label', 'Vitellone Bianco dell’Appennino Centrale, a PGI since 1998, covers three breeds: Chianina, Marchigiana and Romagnola. The cattle are 12 to 24 months old.'],
       ['On the plate', 'The fiorentina is cut from Chianina and comes on the bone.']],
       src: [['Visit Tuscany: Chianina', 'https://www.visittuscany.com/en/flavors/chianina/'], ['Visit Tuscany: Vitellone Bianco', 'https://www.visittuscany.com/en/flavors/white-central-apennine-steer/'], ['GOV.UK: protected names', 'https://www.gov.uk/protected-food-drink-names/vitellone-bianco-dellappennino-centrale'], ['Google Arts & Culture', 'https://artsandculture.google.com/story/2QXhga2-FhkA8A']] },
+    { id: 'orcia', name: 'Val d’Orcia · pici', text: 'Wheat hills, cypresses along a white road, and a farmhouse table where pici are rolled by hand.', dishes: ['pici'], more: [
+      ['The dough', 'Flour and water, no egg. The dough is cut into strips and each strip is rolled by hand into a thick, uneven string.'],
+      ['Where', 'The province of Siena, above all the Val d’Orcia and the Val di Chiana.'],
+      ['The sauce', 'Classic with aglione, the big local garlic, cooked in tomato. Another old way is with fried breadcrumbs: pici con le briciole.']],
+      src: [['Visit Tuscany: pici all’aglione', 'https://www.visittuscany.com/en/recipes/pici-allaglione'], ['Wikipedia: Pici', 'https://en.wikipedia.org/wiki/Pici'], ['Juls’ Kitchen', 'https://en.julskitchen.com/first-course/fresh-pasta/fresh-pasta-pici-aglione-valdorcia']] },
+    { id: 'siena', name: 'Siena · panforte', text: 'The Campo under the Torre del Mangia, and a stall with rounds of panforte: a dense cake of honey, almonds, candied fruit and spices.', dishes: ['panforte'], more: [
+      ['Inside', 'Almonds, honey, sugar, candied orange, a little flour and spices, baked on a sheet of wafer paper.'],
+      ['Dark and white', 'The older, spicier dark version was called panpepato. The white Margherita, under powdered sugar, is dated to 1879 and Queen Margherita’s visit to Siena.'],
+      ['The label', 'Panforte di Siena is a PGI, made in the province of Siena.']],
+      src: [['Visit Tuscany: Panforte di Siena', 'https://www.visittuscany.com/en/flavors/panforte-di-siena-pgi/'], ['Italybite', 'https://italybite.it/en/blog/post/Panforte-from-Siena-history-and-varieties.html']] },
     { id: 'livorno', name: 'Livorno · cacciucco', text: 'The port of Livorno: fishing boats, a fish market on the quay and an osteria with cacciucco on the stove, a stew of many kinds of fish and shellfish.', dishes: ['cacciucco'], more: [
       ['Five fish', 'A local saying wants at least five kinds of fish in the pot, one for each c in cacciucco. Older recipes list many more.'],
       ['The base', 'Tomato, garlic, chili and wine. The cheap, bony fish from the day’s catch cook down first, then the rest goes in.'],
