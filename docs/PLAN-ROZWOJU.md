@@ -448,3 +448,28 @@ Pytanie Szymona: co zachęci do klikania kolejnych dań po kolei? Przyjęta odpo
 Obie listy odświeżają się po wykopaniu pieniążka (`refreshThreadBoxes`).
 
 Dalej (uzgodnione 4 grudnia): finał nitki z treścią (dla Ragù: story o lasagne z drzewem i profilem smaku, ten sam materiał co story na Instagram), link `#thread/<id>`, potem nitka na mapie (numerki i linia, reszta przygaszona) i kolejne nitki z jednym „aha” na końcu (arancina/arancino, „co jeść w grudniu”, „u wędliniarza”).
+
+## 13. Plansze stolic: działki Mediolanu (plan, 4 grudnia 2026)
+
+Plansza Mediolanu (`src/explainers/capitals/cities/milano.ts`) ma w środku Piazza del Duomo, a dookoła do ośmiu działek 40×40. Każda działka leży w prawdziwym kierunku od miasta (w układzie planszy +x to południe, +y to zachód) i ma przynajmniej jedno danie z bazy, które da się na niej podświetlić.
+
+### Rozkład
+
+|                | wschód (j=0)                     | środek (j=1)                        | zachód (j=2)                 |
+| -------------- | -------------------------------- | ----------------------------------- | ---------------------------- |
+| północ (0,·)   | Brianza: verza + maiale          | Valtellina ✓                        | (wolne)                      |
+| środek (1,·)   | Bergamo/Brescia: casoncelli      | [ DUOMO ]                           | Novara: piwnice gorgonzoli   |
+| południe (2,·) | Mantova/Cremona: zucca           | Bassa: marcite + stalla ✓           | Risaia ✓                     |
+
+Zmiana względem pierwszej propozycji: Valtellina już stoi na (0,1), bo na (0,0) szczyty wychodzą poza płótno (wszystko powyżej z ≈ 20 jest tam ucięte). Brianza poszła więc na (0,0). Kapusta i chlewik są niskie, więc to nie przeszkadza.
+
+### Działki, od najważniejszej
+
+1. **Marcite + stalla (2,1), Bassa milanese. Zrobione 4 grudnia 2026.** Cotoletta i ossobuco to cielęcina, a wcześniej nie miały żadnej działki. Marcite to łąki wodne, które upowszechnili cystersi z Chiaravalle. Woda z fontanili ma przez cały rok ponad 10°C, więc trawa rośnie pod nią całą zimę, a krowy mają paszę i mleko przez cały rok. Na planszy są cienkie strugi wody na zielonej trawie (zimą z parą) wśród oszronionych pól, głowica fontanile, obora z fienile i portykiem, krowy z cielętami i bańki na mleko. Dania: cotoletta-alla-milanese, ossobuco.
+2. **Valtellina (0,1). Zrobione.** Tarasy z murkami, gryka (pizzoccheri), suszarnia bresaoli, winnice Nebbiolo. Dania: pizzoccheri, bresaola-valtellina.
+3. **Novara, piwnice gorgonzoli (1,2).** Mleczarnia na powierzchni, a w przekroju podstawy piwnica z kręgami sera przekłuwanymi igłami (dziurki wpuszczają powietrze dla pleśni). Pasuje do przekroju, który już działa przy metrze i fundamentach. Uwaga: działka stoi przed ścianą +y kafla głównego, tam gdzie tunel metra. Przed budową piwnicy sprawdzić na zrzutach, co zasłania. Danie: gorgonzola.
+4. **Brianza, verza + maiale (0,0).** Pole kapusty włoskiej w szronie (do cassoeuli zbiera się ją po pierwszym przymrozku), chlewik i zimowe świniobicie wokół Sant'Antonio, 17 stycznia. Wszystko poniżej z ≈ 20. Danie: cassoeula.
+5. **Mantova/Cremona (2,0).** Pole dyń i lodownia. Danie: tortelli-di-zucca.
+6. **Bergamo/Brescia (1,0).** Kawałek murów Città Alta i laboratorium świeżego makaronu. Danie: casoncelli. Tu dań jest najmniej, więc działka może poczekać.
+
+Przy każdej działce: wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego i trzech obrotów (wysokie budynki z tyłu działki potrafią zasłonić przekrój kafla głównego).

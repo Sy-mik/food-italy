@@ -1,4 +1,5 @@
-// Mediolan: Piazza del Duomo jako kafel główny i działki dookoła: risaia (pole ryżu, południowy zachód) i Valtellina (północ).
+// Mediolan: Piazza del Duomo jako kafel główny i działki dookoła: risaia (pole ryżu, południowy zachód), Valtellina (północ)
+// i marcite z oborą (południe). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
 // Kod budujący pochodzi z prototypes/iso-capital-milano-v3.html. Nowa działka: funkcja z w.plot(i, j, …),
 // wpis w tags (pole `more` to karta faktów, `dishes` to id dań z bazy) i ewentualny ruch w plotActors.
 import { COATS, M, MATS, h3 } from '../materials';
@@ -329,20 +330,21 @@ function build(w: World): CityActors {
   }
 
   /* ---------- Valtellina: the Alpine valley north of the city ---------- */
-  // Działka (0, 1) leży na północy planszy (z tyłu), więc góra niczego nie zasłania. Na (0, 0) szczyt wyszedłby poza płótno.
+  // Działka (0, 0): północny wschód, najwyżej na ekranie. Górna krawędź płótna ucina tu wszystko powyżej z ≈ 21 + (x + y) / 2,
+  // dlatego najwyższy szczyt stoi od zachodu (duże y), a grzbiet przy rogu (0, 0) jest niższy; clamp w H pilnuje reszty.
   // Lokalnie: x rośnie z północy na południe, y ze wschodu na zachód. Szczyty z tyłu, tarasy na stoku wystawionym na południe,
   // potem droga, pole gryki i dom z suszarnią bresaoli. Pas od x ≈ 26 zasłania w podstawowym widoku Galleria,
   // dlatego leży tam tylko łąka i Adda płynąca na zachód (widać je po obróceniu planszy).
   const riverCells: number[][] = [];
   function buildValtellina() {
-    const ridge = (y: number) => 27 + 7 * Math.exp(-(((y - 11) / 6) ** 2)) + 4 * Math.exp(-(((y - 30) / 5) ** 2));
+    const ridge = (y: number) => 18 + 0.25 * y + 4 * Math.exp(-(((y - 12) / 6) ** 2)) + 8 * Math.exp(-(((y - 30) / 5) ** 2));
     const terr = (x: number) => (x >= 8 && x <= 19 ? Math.floor((x - 8) / 3) : -1);   // four terraces, 3 deep, 2 high
     const H = (x: number, y: number) => {
-      if (x <= 7) { const u = 1 - x / 8; return Math.round(9 + (ridge(y) - 9) * Math.pow(u, 1.2) + (h3(x >> 1, y >> 1, 5) - 0.5) * 3 * u); }
+      if (x <= 7) { const u = 1 - x / 8; return Math.min(20 + ((x + y) >> 1), Math.round(9 + (ridge(y) - 9) * Math.pow(u, 1.2) + (h3(x >> 1, y >> 1, 5) - 0.5) * 3 * u)); }
       const k = terr(x); return k >= 0 ? 8 - 2 * k : 0;
     };
     const STAIR = (y: number) => y === 19 || y === 20;
-    plot(0, 1, T.valtellina, (x, y) => {
+    plot(0, 0, T.valtellina, (x, y) => {
       if (x === 31 || x === 32) return h3(x, y, 4) < 0.5 ? 'water' : 'water2';                     // the Adda
       if (x === 30 || x === 33) return h3(x, y, 6) < 0.3 ? 'stoneS' : 'aia';                        // gravel banks
       if (x === 20 || (x <= 25 && (y === 10 || y >= 21)) || (x <= 29 && (y === 12 || y === 13))) return 'aia';   // road, yard, path to the bridge
@@ -358,7 +360,7 @@ function build(w: World): CityActors {
           if (k < 0) {
             const n = h3(x, y, z);
             m = z < h ? (h < 19 && z > h - 3 ? 'soil' : n < 0.5 ? 'alp1' : 'alp2')
-              : z >= 27 || (z >= 23 && h3(x, y, 11) > 0.45) ? (n < 0.6 ? 'snow' : 'snow2')
+              : z >= 25 || (z >= 21 && h3(x, y, 11) > 0.45) ? (n < 0.6 ? 'snow' : 'snow2')
               : z >= 19 ? (n < 0.5 ? 'alp1' : 'alp2') : grass(x, y);
           } else if (front && z >= h - 1) m = h3(x, y, z) < 0.55 ? 'wallS' : 'stoneS';
           else m = z === h && STAIR(y) ? 'stoneS' : 'soil';
@@ -404,6 +406,70 @@ function build(w: World): CityActors {
       B(30, 33, 12, 13, 1, 1, 'stoneG'); for (const y of [12, 13]) { set(30, y, 2, 'stoneG'); set(33, y, 2, 'stoneG'); }
       for (const y of [4, 22, 31]) { set(36, y, 1, 'trunk'); B(35, 37, y - 1, y + 1, 2, 3, (a, b, z) => (h3(a, b, z) < 0.5 ? 'pop1' : 'pop2')); set(36, y, 4, 'pop1'); }
       seed(8); person(11, 8, H(11, 8) + 1, 'cRed'); person(25, 23, 1, 'cBlue');
+    });
+  }
+
+  /* ---------- marcite + stalla: the water meadows and the cowshed south of the city ---------- */
+  // Działka (2, 1), Bassa milanese. Lokalnie: x rośnie na południe, y na zachód. Od wschodu (małe y) obora z fienile
+  // i portykiem, przed nią zagroda z krowami i cielętami. Od zachodu marcita: grzbiety z rowem nawadniającym na górze,
+  // woda spływa cienką warstwą po trawie do rowów między grzbietami. Z tyłu głowica fontanile, skąd płynie ciepła woda.
+  // Dookoła szron, a marcita zostaje zielona. Wysokie rzeczy są przy małym y, żeby nie zasłaniać przekroju kafla głównego.
+  const filmCells: number[][] = [], crestCells: number[][] = [];
+  function buildMarcite() {
+    const MY = 15, bed = (y: number) => (y - MY) % 6;                                              // beds 6 wide from y = 15
+    const pool = (x: number, y: number) => ((x - 5) / 3.4) ** 2 + ((y - 27) / 8) ** 2 <= 1;        // fontanile head
+    plot(2, 1, T.marcite, (x, y) => {
+      if (pool(x, y)) return 'water';
+      if (y >= MY && x === 38) return 'water2';                                                     // collector ditch
+      if (y >= MY && x >= 9 && x <= 37) return bed(y) === 0 ? 'water2' : h3(x, y, 4) < 0.5 ? 'marc1' : 'marc2';
+      if (x === 9 && y === 27) return 'water';                                                      // pool outlet
+      if (y >= 9 && y <= 13 && x >= 4 && x <= 37) return 'aia';                                     // farmyard
+      if (x >= 30 && x <= 37 && y >= 1 && y <= 8) return h3(x, y, 2) < 0.6 ? 'soil' : 'soil2';      // trampled paddock
+      return h3(x, y, 5) < 0.5 ? (h3(x, y, 6) < 0.5 ? 'snow' : 'snow2') : grass(x, y);             // frost everywhere else
+    }, () => {
+      const [ox0, oy0] = origin();
+      // the beds: raised flanks and a feeder channel on each crest, all fed by the roggia along x = 10
+      for (let y = MY; y <= 38; y++) {
+        const k = bed(y);
+        set(10, y, 1, 'water'); crestCells.push([10 + ox0, y + oy0, 1]);
+        for (let x = 11; x <= 37; x++) {
+          if (k === 2 || k === 4) { set(x, y, 1, h3(x, y, 7) < 0.5 ? 'marc1' : 'marc2'); filmCells.push([x + ox0, y + oy0, 1]); }
+          else if (k === 3) { set(x, y, 1, 'water'); crestCells.push([x + ox0, y + oy0, 1]); }
+          else if (k !== 0) filmCells.push([x + ox0, y + oy0, 0]);
+        }
+      }
+      B(9, 9, 26, 28, 1, 1, 'cBrick'); set(9, 27, 1, 'iron');                                       // sluice from the pool
+      // fontanile: a stone rim, the iron pipes that tap the spring, alders around it
+      for (let y = 17; y <= 37; y++) for (let x = 0; x <= 9; x++) if (!pool(x, y) && (pool(x + 1, y) || pool(x - 1, y) || pool(x, y + 1) || pool(x, y - 1))) set(x, y, 1, 'stoneS');
+      for (const [x, y] of [[4, 23], [6, 26], [4, 30], [6, 32]]) set(x, y, 1, 'iron');
+      const alder = (x: number, y: number) => { set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, 3, 6, (a, b, z) => (h3(a, b, z) < 0.5 ? 'pop1' : 'pop2')); B(x, x, y, y, 7, 7, 'pop1'); };
+      for (const y of [16, 22, 33, 38]) alder(1, y);
+      // cascina: cowshed below, hayloft above with brick lattice, portico in front, roof on top
+      B(6, 27, 2, 7, 1, 4, (x, y, z) => (y === 7 && (x === 16 || x === 17) && z <= 3 ? 'door' : y === 7 && z === 3 && x % 3 === 0 ? 'winD' : x === 27 && z === 3 && y === 4 ? 'winL' : 'cBrick'));
+      B(6, 27, 2, 7, 5, 9, (x, y, z) => {
+        const face = y === 7 || x === 27 || y === 2 || x === 6;
+        if (z === 9 || (face && (x === 6 || x === 27 || x % 5 === 1))) return 'cBrick2';            // floor band and piers
+        return face ? ((x + y + z) % 2 ? 'cBrick2' : 'riceY1') : 'riceY2';                          // gelosie with hay behind
+      });
+      for (let i = 0; i < 4; i++) B(5, 28, 1 + i, 8 - i, 10 + i, 10 + i, (x, y) => ((x + y + i) % 2 ? 'terra' : 'terra2'));
+      for (const x of [6, 11, 16, 21, 27]) B(x, x, 11, 11, 1, 4, 'cBrick');                        // portico pillars
+      B(5, 28, 8, 12, 5, 5, (x, y) => ((x + y) % 2 ? 'terra2' : 'terra'));
+      for (let x = 8; x <= 25; x++) if (x !== 16 && x !== 17) set(x, 8, 1, 'wood');                 // manger along the wall
+      B(22, 25, 9, 10, 1, 2, (x, y, z) => (z === 2 && (x + y) % 2 ? 'riceY2' : 'riceY1'));          // hay under the portico
+      for (const [x, y] of [[28, 9], [28, 10], [29, 9]]) { set(x, y, 1, 'silo'); set(x, y, 2, 'siloT'); }   // milk churns
+      // paddock fence and the herd: cows and their calves
+      for (let x = 29; x <= 38; x++) { if (x % 3 === 2) set(x, 0, 1, 'wood2'); set(x, 0, 2, 'wood'); }
+      for (let y = 0; y <= 8; y++) { if (y % 3 === 0) { set(29, y, 1, 'wood2'); set(38, y, 1, 'wood2'); } set(29, y, 2, 'wood'); set(38, y, 2, 'wood'); }
+      for (let x = 29; x <= 38; x++) if (x < 32 || x > 34) { if (x % 3 === 2) set(x, 8, 1, 'wood2'); set(x, 8, 2, 'wood'); }
+      const spot = (x: number, y: number, z: number) => (h3(x, y, z * 3) < 0.42 ? 'pInk' : 'cWhite');
+      const cow = (x: number, y: number) => {
+        for (const [dx, dy] of [[0, 0], [2, 0], [0, 1], [2, 1]]) set(x + dx, y + dy, 1, 'pInk');
+        B(x, x + 2, y, y + 1, 2, 3, spot); set(x + 3, y, 3, 'cWhite'); set(x + 3, y + 1, 3, 'cWhite'); set(x + 4, y, 3, 'skin'); set(x + 4, y + 1, 3, 'skin');
+      };
+      const calf = (x: number, y: number) => { set(x, y, 1, 'pInk'); set(x + 1, y, 1, 'pInk'); set(x, y, 2, spot(x, y, 2)); set(x + 1, y, 2, spot(x + 1, y, 2)); set(x + 2, y, 2, 'cWhite'); };
+      cow(31, 2); cow(30, 5); calf(35, 3); calf(35, 6);
+      seed(12); person(20, 12, 1, 'cGreen'); person(8, 21, 1, 'cOrange');
+      light({ x: 16.5, y: 9, z: 3, r: 10, c: [1, 0.8, 0.45], p: 0.9 });
     });
   }
 
@@ -481,19 +547,32 @@ function build(w: World): CityActors {
     for (let i = 0; i < 4; i++) { const a = t * (0.7 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 20 + Math.cos(a) * 14), Math.round(ry + 20 + Math.sin(a * 1.3) * 12), 9 + i * 2, M.pInk); }
     // Valtellina: the Adda flowing west, an eagle circling the peak
     for (const [x, y] of riverCells) if ((((y - t * 6) % 9) + 9) % 9 < 1 && h3(x, y, 1) < 0.6) o.push(x, y, 0, M.glint);
-    const vx = SLOT[0], vy = SLOT[1];
-    for (let i = 0; i < 2; i++) { const a = t * (0.35 + i * 0.12) + i * 2.5, rr = 6 + i * 3; o.push(Math.round(vx + 4 + Math.cos(a) * rr), Math.round(vy + 13 + Math.sin(a) * rr), 40 + i * 3 + Math.round(Math.sin(t * 0.7 + i) * 1.5), M.iron); }
+    const vx = SLOT[0], vy = SLOT[0];
+    for (let i = 0; i < 2; i++) { const a = t * (0.35 + i * 0.12) + i * 2.5, rr = 6 + i * 3; o.push(Math.round(vx + 6 + Math.cos(a) * rr), Math.round(vy + 28 + Math.sin(a) * rr), 32 + i * 3 + Math.round(Math.sin(t * 0.7 + i) * 1.5), M.iron); }
+    // marcite: water running down the crests and over the grass, winter steam, a farmer cutting the winter grass
+    for (let i = 0; i < crestCells.length; i++) { const [x, y, z] = crestCells[i]; if ((((x - t * 5) % 7) + 7) % 7 < 1) o.push(x, y, z, M.glint); }
+    for (let i = 0; i < filmCells.length; i++) { const [x, y, z] = filmCells[i]; if ((((t * 2.5 + h3(i, 3, 9) * 60) | 0) % 17) === 0) o.push(x, y, z, M.glint); }
+    for (let i = 0; i < 6; i++) {
+      const c = crestCells[(i * 37 + 11) % crestCells.length], p = (t * 0.3 + i / 6) % 1;
+      if (p < 0.5) o.push(c[0] + Math.round(p * 2), c[1] - Math.round(p * 1.5), c[2] + 1 + Math.round(p * 5), p < 0.35 ? M.smoke1 : M.smoke2);
+    }
+    const mx = SLOT[2], my = SLOT[1], mu = (t * 1.6) % 48, fx = mx + 12 + Math.round(mu < 24 ? mu : 48 - mu), fy = my + 17;
+    o.push(fx, fy, 2, M.pInk, fx, fy, 3, M.cBlue, fx, fy, 4, M.skin);
+    const sw = Math.sin(t * 5) > 0 ? 1 : -1; o.push(fx + (mu < 24 ? 1 : -1), fy + sw, 2, M.iron);
+    // a calf trotting along the fence
+    const cu = (t * 0.7) % 10, cx = mx + 31 + Math.round(cu < 5 ? cu : 10 - cu);
+    o.push(cx, my + 7, 1, M.pInk, cx + 1, my + 7, 1, M.pInk, cx, my + 7, 2, M.cWhite, cx + 1, my + 7, 2, M.pInk, cx + (cu < 5 ? 2 : -1), my + 7, 2, M.cWhite);
   }
 
   buildGround(); buildDuomo(); buildGalleria(); buildCity(); buildPiazza();
-  buildRisaia(); buildValtellina();
+  buildRisaia(); buildValtellina(); buildMarcite();
   return { actors, plotActors };
 }
 
 export const MILANO: City = {
   id: 'milano', name: 'Milano', label: 'MILANO',
-  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese, and Valtellina, the Alpine valley of pizzoccheri and bresaola.',
-  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries.",
+  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; and the marcite, the water meadows that feed the cows behind cotoletta and ossobuco.',
+  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves.",
   dishes: ['risotto-alla-milanese', 'cotoletta-alla-milanese', 'ossobuco', 'cassoeula', 'panettone'],
   sparkle: [62, 31, 82],
   // Tylko miejsca związane z jedzeniem. Zabytki (Duomo, Galleria…) są scenografią: bez tagów, bez opisów.
@@ -512,6 +591,14 @@ export const MILANO: City = {
       ['Bresaola', 'Beef from the hind leg, salted with spices, then dried and aged. The PGI is about where it is made, the province of Sondrio, not where the cattle come from: much of the beef is zebu from South America.'],
       ['The field', 'Buckwheat flowers white and pink in summer (back strip) and turns rust-red when it ripens in autumn (front strip).']],
       src: [['Regione Lombardia: PGI products', 'https://www.buonalombardia.regione.lombardia.it/wps/portal/site/buonalombardia/prodotti/igp'], ['Wikipedia: Pizzoccheri', 'https://en.wikipedia.org/wiki/Pizzoccheri'], ['Consorzio Bresaola della Valtellina', 'https://bresaolavaltellina.it/?p=9390'], ['Wine Enthusiast', 'https://www.wineenthusiast.com/culture/wine/nebbiolo-altitude-italy-alps/']] },
+    { id: 'marcite', name: 'Marcite · water meadows', text: 'South of Milan, in the Bassa, spring water flows over the meadows all winter, so the grass keeps growing while the fields around it freeze. That grass feeds the cows, and the cows give the veal and butter of cotoletta and ossobuco.', dishes: ['cotoletta-alla-milanese', 'ossobuco'], more: [
+      ['Where', "The Bassa milanese, the flat farmland south of the city, now largely inside the Parco Agricolo Sud Milano."],
+      ['The trick', 'The meadow is shaped into long, gently sloping beds. A channel runs along each crest, and water spills over it in a thin sheet down both sides into ditches between the beds (front of the plot).'],
+      ['Why it works', 'The water comes from fontanili, springs where groundwater rises at about the same temperature all year, above 10°C. Running water that warm stops the grass from freezing, so it can be cut even in winter (back left: a fontanile head with its iron pipes).'],
+      ['Who', 'The Cistercian monks of Chiaravalle, whose abbey was founded in 1135 just south-east of Milan, reclaimed the marshy land south of the city, and the marcite are traditionally credited to them.'],
+      ['In the pot', 'Cotoletta alla milanese is a bone-in veal chop, breaded and fried in butter (Milan gave the costoletta a municipal De.Co. label in 2008). Ossobuco is braised veal shank, with the marrow in the bone, served with gremolata and often with risotto.'],
+      ['Today', 'Only a few marcite are still kept. They take a lot of work and water, and most have been turned into ordinary fields.']],
+      src: [['Città metropolitana di Milano: La marcita', 'https://opencms10.cittametropolitana.mi.it/export/sites/default/parco_agricolo_sud_milano/pubblicazioni/.content/allegati/pieghevoli/marcita.pdf'], ['Città metropolitana di Milano: Abbazia di Chiaravalle', 'https://cittametropolitana.mi.it/strada_abbazie_en/Abbazie/chiaravalle.html'], ['Wikipedia: Chiaravalle Abbey', 'https://en.wikipedia.org/wiki/Chiaravalle_Abbey'], ['Comune di Milano: Parco della Vettabbia', 'https://www.comune.milano.it/en/aree-tematiche/verde/verde-pubblico/parchi-cittadini/parco-della-vettabbia'], ['Gambero Rosso: la vera storia della costoletta', 'https://www.gamberorosso.it/attualita/la-vera-storia-della-costoletta-alla-milanese/'], ['Wikipedia: Veal milanese', 'https://en.wikipedia.org/wiki/Veal_milanese'], ['Wikipedia: Ossobuco', 'https://en.wikipedia.org/wiki/Ossobuco']] },
   ],
   build,
 };

@@ -77,6 +77,8 @@ mat('rope', '#f4f0e4', { noise: 0 }); mat('dust', '#e6d6a8', { noise: 0 });
 mat('snow', '#f4f6f8', { noise: 0.02 }); mat('snow2', '#e1e7ee', { noise: 0.02 }); mat('alp1', '#9a9690', { noise: 0.08 }); mat('alp2', '#85817c', { noise: 0.08 });
 mat('wallS', '#a29b90', { noise: 0.12 }); mat('vine1', '#5a9436', { noise: 0.1 }); mat('vine2', '#467c2a', { noise: 0.1 });
 mat('gsW', '#f2ecef', { noise: 0.03 }); mat('gsP', '#e4bccb', { noise: 0.04 }); mat('gsS', '#7d8a46', { noise: 0.08 }); mat('gsR', '#9a4230', { noise: 0.1 }); mat('stoneG', '#b5ac9e', { noise: 0.09 });
+// Bassa milanese: soczysta zieleń marcite, która rośnie także zimą (wokół szron: snow/snow2)
+mat('marc1', '#86c95a', { noise: 0.06 }); mat('marc2', '#74b84b', { noise: 0.06 });
 // Napoli: tuf, bazalt, ołów kopuły, morze, Wezuwiusz
 mat('tuff1', '#e2c56c'); mat('tuff2', '#d4b45c'); mat('napR', '#b9503e'); mat('napO', '#dc9c50'); mat('napP', '#e8bca4'); mat('napG', '#8f8d90'); mat('napW', '#f0e8d6', { noise: 0.03 });
 mat('bas1', '#716e70', { noise: 0.05 }); mat('bas2', '#666366', { noise: 0.05 }); mat('trav', '#d9d2c2', { noise: 0.03 }); mat('terrF', '#d8cdb8', { noise: 0.04 }); mat('terrF2', '#cdc1aa', { noise: 0.04 });
