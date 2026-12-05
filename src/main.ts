@@ -221,8 +221,8 @@ function drawCapitals() {
     .on('click', function (e, c) { e.stopPropagation(); hideTip(); goRegion(c.code, true, this as unknown as HTMLElement); })
     .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(c.code, true, this as unknown as HTMLElement); } })
     .on('mousemove', (e, c) => showTip(e, c.built ? `${c.name} · open the city` : `${c.name} · capital of ${regionName(c.code)}`))
-    .on('mouseenter.demo', (_, c) => mapPlots?.hover(c.code))
-    .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); });
+    .on('mouseenter.demo', (_, c) => mapPlots.hover(c.code))
+    .on('mouseleave', () => { hideTip(); mapPlots.hover(null); });
 }
 
 /** Stolica z planszą otwiera miasto (na szerokim ekranie także kliknięcie samego regionu); inaczej panel regionu.
@@ -244,7 +244,7 @@ function render() {
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
   const top = matchMedia('(max-width: 800px)').matches ? 58 : pad;
   projection.fitExtent([[pad, top], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
-  mapPlots?.reproject();
+  mapPlots.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
@@ -257,8 +257,8 @@ function render() {
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
     .on('mousemove', (e, d) => showTip(e, regionName(d.properties.reg_istat_code)))
-    .on('mouseenter.demo', (_, d) => mapPlots?.hover(d.properties.reg_istat_code))
-    .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); })
+    .on('mouseenter.demo', (_, d) => mapPlots.hover(d.properties.reg_istat_code))
+    .on('mouseleave', () => { hideTip(); mapPlots.hover(null); })
     .on('click', (e, d) => { e.stopPropagation(); goRegion(d.properties.reg_istat_code, false); });
 
   gRegBorders.attr('d', path(mesh(regionsTopo, regionsTopo.objects.regions, (a: any, b: any) => a !== b)));
@@ -299,7 +299,7 @@ function rescale() {
   const k = state.k;
   // po zmianie zoomu sprawdź, które nazwy się mieszczą (miejsca stolic się nie zmieniają)
   if (Math.abs(Math.log(k / placedAtK)) > 0.03) { placeCapitals(k); drawCapitals(); }
-  mapPlots?.rescale(k, k >= PROVINCE_K);
+  mapPlots.rescale(k, k >= PROVINCE_K);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);
@@ -340,7 +340,7 @@ function highlight() {
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion);
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
   drawCapitals();
-  mapPlots?.region(state.selectedRegion);
+  mapPlots.region(state.selectedRegion);
 }
 
 function setPanel(p: PanelState) {

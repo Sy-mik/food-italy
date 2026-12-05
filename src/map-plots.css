@@ -17,3 +17,8 @@
 
 /* wioski przy przybliżeniu do regionu: szlaki spokojniejsze, bez marszu */
 .map-routes.villages .map-route { opacity: 0.45; animation: none; }
+
+/* pieczątka głównego produktu pod wioską (jak dawne specjały pod stolicami) */
+.map-stamp .ring { fill: var(--c); stroke: var(--ink, #2a1c12); stroke-width: 1.3px; }
+.map-stamp .stamp-inner { fill: var(--paper-light, #fbf4e4); stroke: var(--ink, #2a1c12); stroke-width: 0.5px; }
+.map-stamp use { pointer-events: none; }

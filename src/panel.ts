@@ -219,7 +219,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .map((r) => ({ code: r.region, n: dishesByRegion(r.region).length }))
       .sort((a, b) => a.code.localeCompare(b.code));
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats, region by region. Pick a region or its capital on the map, or one below. Under each capital: its specialties.</p>
+      <p class="lede">A map of what Italy eats, region by region. Pick a region or its capital on the map, or one below. Zoom in on a region to see the villages each food capital draws on.</p>
       <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}

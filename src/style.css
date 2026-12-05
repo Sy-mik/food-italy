@@ -182,13 +182,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--cat-primo); out
 .capital-btn:hover .capital-name, .capital-btn:focus-visible .capital-name, .capital.selected .capital-name { text-decoration: underline; }
 .capital-btn:focus-visible .capital-dot { stroke: #e0a21a; stroke-width: 3px; }
 .capital-btn:focus-visible .capital-shield { filter: drop-shadow(0 0 2px #e0a21a) drop-shadow(0 0 2px #e0a21a); }
-.spec { cursor: pointer; outline: none; }
-.spec-in { transition: transform 0.15s; }
-.spec .ring { fill: var(--c); stroke: var(--ink); stroke-width: 1.5px; }
-.spec .stamp-inner { fill: var(--paper-light); stroke: var(--ink); stroke-width: 0.6px; }
-.spec:hover .spec-in, .spec:focus-visible .spec-in { transform: scale(1.25); }
-.spec:focus-visible .ring { stroke: #e0a21a; stroke-width: 3px; }
-.spec.selected .ring { stroke-width: 3px; }
 
 .marker { cursor: pointer; outline: none; }
 .marker-inner { transition: transform 0.15s; }

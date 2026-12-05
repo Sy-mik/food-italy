@@ -13,6 +13,7 @@ import { demo } from './demo-flags';
 import { PLOT_WHERE } from './explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from './region-capitals';
 import { CAPITAL_OF_REGION } from './explainers/capitals/members';
+import { catVars, dishes, iconFor } from './data';
 
 
 interface Plot { city: string; id: string; name: string; short: string; dish?: string; x: number; y: number; img: HTMLCanvasElement }
@@ -20,6 +21,9 @@ type Layer = Selection<SVGGElement, unknown, HTMLElement, unknown>;
 
 /** Szerokość klocka na ekranie (px): stały klocek (blocks) i znacznik na końcu szlaku (routes). */
 const BLOCK_W = 58, ROUTE_W = 34;
+/** Pieczątka głównego produktu pod wioską (tylko przy przybliżeniu do regionu): średnica i środek pod przednim rogiem klocka;
+ *  nazwa wioski stoi wtedy niżej, pod pieczątką. */
+const STAMP_PX = 22, STAMP_Y = 14, NAME_Y = 14, NAME_Y_STAMP = 37;
 
 export function createMapPlots(viewport: Layer, projection: GeoProjection, open: (dishOrCity: string, trigger: HTMLElement) => void) {
   // pod stolicami: herby, nazwy i specjały zostają na wierzchu
@@ -106,7 +110,18 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
       .attr('class', 'map-route')
       .attr('d', (p) => { const [cx, cy] = capOf(p.city)!, mx = (cx + p.x) / 2, my = (cy + p.y) / 2, dx = p.x - cx, dy = p.y - cy; return `M${cx},${cy}Q${mx - dy * 0.18},${my + dx * 0.18} ${p.x},${p.y}`; });
     const marks = blocks(gRoutes, list, ROUTE_W, 'map-route-mark');
-    marks.append('text').attr('class', 'map-route-name').attr('y', 14).attr('text-anchor', 'middle').text((p) => p.short);
+    // pieczątka dania jak dawniej pod stolicami: krążek w kolorze kategorii z ikoną; pełna nazwa dania w dymku
+    if (detail) marks.each(function (p) {
+      const d = p.dish ? dishes.find((x) => x.id === p.dish) : undefined;
+      if (!d) return;
+      const r = STAMP_PX / 2, iz = STAMP_PX * 0.66;
+      const g = select(this).append('g').attr('class', 'map-stamp').attr('transform', `translate(0,${STAMP_Y})`).attr('style', catVars(d.category));
+      g.append('circle').attr('class', 'ring').attr('r', r);
+      g.append('circle').attr('class', 'stamp-inner').attr('r', r - 2.5);
+      g.append('use').attr('href', `#ic-${iconFor(d)}`).attr('x', -iz / 2).attr('y', -iz / 2).attr('width', iz).attr('height', iz);
+      select(this).select('title').text(`${p.name}: ${d.name.it}`);
+    });
+    marks.append('text').attr('class', 'map-route-name').attr('y', (p) => (detail && p.dish ? NAME_Y_STAMP : NAME_Y)).attr('text-anchor', 'middle').text((p) => p.short);
     marks.style('animation-delay', (_, i) => `${0.1 + i * 0.05}s`);
     place();
   }
@@ -130,6 +145,24 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     const grow = Math.min(2.5, Math.max(1, (k / 2.2) ** 0.75));
     gBlocks.selectAll<SVGGElement, Plot>('g.map-block').attr('transform', (p) => `translate(${p.x},${p.y}) scale(${grow / k})`);
     gRoutes.selectAll<SVGGElement, Plot>('g.map-route-mark').attr('transform', (p) => `translate(${p.x},${p.y}) scale(${1 / k})`);
+    // nazwy wiosek, które zachodzą na wcześniejsze (bliskie miejsca, np. Modena i acetaia), chowamy; nazwa jest w dymku
+    // (zasłania je też obrazek sąsiedniej wioski)
+    type Box = [number, number, number, number];
+    const over = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    const imgs = gRoutes.selectAll<SVGGElement, Plot>('g.map-route-mark').data().map((p): [Plot, Box] => {
+      const h = (ROUTE_W * p.img.height) / p.img.width, sx = p.x * k, sy = p.y * k;
+      // z pieczątką przeszkoda sięga do jej dołu
+      const bottom = detail && p.dish ? STAMP_Y + STAMP_PX / 2 : 3;
+      return [p, [sx - ROUTE_W / 2, sy - h + 3, sx + ROUTE_W / 2, sy + bottom]];
+    });
+    const boxes: Box[] = [];
+    gRoutes.selectAll<SVGTextElement, Plot>('text.map-route-name').each(function (p) {
+      const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.5) / 2 + 2, sx = p.x * k, sy = p.y * k + +(this.getAttribute('y') ?? NAME_Y);
+      const b: Box = [sx - hw, sy - 9, sx + hw, sy + 3];
+      const hit = boxes.some((q) => over(b, q)) || imgs.some(([o, q]) => o !== p && over(b, q));
+      select(this).attr('display', hit ? 'none' : null);
+      if (!hit) boxes.push(b);
+    });
   }
   function rescale(nk: number, nDetail: boolean) {
     k = nk;
