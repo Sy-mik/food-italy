@@ -16,7 +16,6 @@ import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
-import { diagrams } from './explainers/menu';
 import { closeExplainer, openExplainer } from './explainers';
 import { initPassportToast } from './passport/toast';
 import { onVisitedChange } from './visited';
@@ -40,6 +39,8 @@ const tooltip = document.getElementById('tooltip')!;
 const levelBadge = document.getElementById('level-badge')!;
 const panelEl = document.getElementById('panel')!;
 const sheet = createSheet(document.getElementById('sheet')!, document.getElementById('sheet-handle')!, panelEl, document.querySelector('.topbar')!);
+// telefon: na start mapa i połowa panelu startowego (z „This month in Italy”), docs/PLAN-UX.md, krok 3
+if (isPhone()) sheet.set('half');
 
 const state = {
   k: 1,
@@ -243,13 +244,13 @@ function render() {
   svg.attr('viewBox', `0 0 ${width} ${height}`);
   const pad = Math.min(width, height) * 0.05;
   interiorCache.clear();
-  // na telefonie dół mapy zasłania karta panelu (zwinięta), więc Włochy mieszczą się nad nią
+  // na telefonie dół mapy zasłania karta panelu (na start do połowy), więc Włochy mieszczą się nad nią
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
   const phone = matchMedia('(max-width: 800px)').matches;
   const top = phone ? 58 : pad;
   // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
   const padX = phone ? Math.max(pad, 44) : pad;
-  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
+  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
@@ -440,7 +441,7 @@ document.getElementById('zoom-out')!.onclick = () => svg.transition().duration(3
 document.getElementById('zoom-reset')!.onclick = resetView;
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (topbar.classList.contains('filters-open')) setFiltersOpen(false);
+  if (filtersWrap.classList.contains('open')) setFiltersOpen(false);
   else resetView();
 });
 
@@ -563,12 +564,14 @@ onProgressChange(() => {
 
 // ---------- widok: lista (domyślnie) albo mapa; wybór i grupowanie zapamiętane, gdy użytkownik sam je zmieni ----------
 type View = 'map' | 'list';
-// v2: v1 zapisywało widok przy każdym wejściu, więc stare „map” przykryłoby nowy domyślny widok listy
-const VIEW_KEY = 'flavours-of-italy:view:v2';
+// v3 (5 grudnia 2026): domyślny widok to znów mapa (docs/PLAN-UX.md, krok 3); nowy klucz, żeby wszyscy raz zaczęli od mapy
+const VIEW_KEY = 'flavours-of-italy:view:v3';
 const listEl = document.getElementById('list-view')!;
+const viewBar = document.getElementById('view-bar')!;
+const filtersWrap = document.getElementById('filters-wrap')!;
 const viewPrefs = (() => {
-  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'map' ? 'map' : 'list', groupBy: ['region', 'category', 'mine'].includes(v.groupBy) ? v.groupBy : 'region' } as { view: View; groupBy: GroupBy }; }
-  catch { return { view: 'list' as View, groupBy: 'region' as GroupBy }; }
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: ['region', 'category', 'mine'].includes(v.groupBy) ? v.groupBy : 'region' } as { view: View; groupBy: GroupBy }; }
+  catch { return { view: 'map' as View, groupBy: 'region' as GroupBy }; }
 })();
 const saveViewPrefs = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewPrefs)); } catch { /* bez zapisu */ } };
 function renderListView() {
@@ -580,12 +583,15 @@ function renderListView() {
     onGroupBy: (g) => { viewPrefs.groupBy = g; saveViewPrefs(); listEl.scrollTop = 0; renderListView(); },
     onDish: openDish,
   });
+  // filtry stoją w nagłówku listy (przerysowywanym), więc po każdym rysowaniu wracają do niego
+  listEl.querySelector('.lv-controls')?.append(filtersWrap);
 }
 function setView(v: View, save = true) {
   viewPrefs.view = v;
   if (save) saveViewPrefs();
   wrap.classList.toggle('listing', v === 'list');
   listEl.hidden = v !== 'list';
+  if (v === 'map') viewBar.append(filtersWrap);
   document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   renderListView();
   // panel ma inny przycisk „wstecz” na stronie dania w widoku listy
@@ -621,30 +627,22 @@ const quicklinks = document.getElementById('quicklinks')!;
 quicklinks.innerHTML = shortcutsHtml(true);
 wireLinks(quicklinks, (h) => route(h));
 
-// ---------- filtry: na telefonie rozwijane spod przycisku „Filters” ----------
-const topbar = document.querySelector<HTMLElement>('.topbar')!;
+// ---------- filtry: przycisk „Filters” na pasku nad mapą albo w nagłówku listy (filtrują to, co tam widać) ----------
 const filtersToggle = document.getElementById('filters-toggle')!;
 const setFiltersOpen = (open: boolean) => {
-  topbar.classList.toggle('filters-open', open);
-  // telefon: szuflada sięga do dołu ekranu, żeby spod niej nie prześwitywała lista
-  if (open) topbar.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - document.getElementById('filters-panel')!.getBoundingClientRect().top)}px`);
+  filtersWrap.classList.toggle('open', open);
+  document.body.classList.toggle('filters-open', open);
+  // telefon: szuflada od paska w dół do końca ekranu, żeby spod niej nie prześwitywała mapa ani lista
+  if (open) {
+    const top = Math.round(filtersToggle.getBoundingClientRect().bottom + 8);
+    filtersWrap.style.setProperty('--drawer-top', `${top}px`);
+    filtersWrap.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - top)}px`);
+  }
   filtersToggle.setAttribute('aria-expanded', String(open));
 };
-// pod kategoriami: lista interaktywnych diagramów (explainers/menu.ts)
-const diagramsNav = document.getElementById('diagrams')!;
-const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-diagramsNav.innerHTML = `<p class="drawer-title">Interactive diagrams</p>${diagrams()
-  .map((m) => `<a class="diagram-row" href="${escHtml(m.href)}"><span class="how-play" aria-hidden="true">${m.glyph}</span><span><strong>${escHtml(m.title)}</strong><small>${escHtml(m.sub)}</small></span></a>`)
-  .join('')}`;
-diagramsNav.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => (a.onclick = (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-  e.preventDefault();
-  setFiltersOpen(false);
-  route(a.getAttribute('href')!);
-}));
-filtersToggle.onclick = (e) => { e.stopPropagation(); setFiltersOpen(!topbar.classList.contains('filters-open')); };
+filtersToggle.onclick = (e) => { e.stopPropagation(); setFiltersOpen(!filtersWrap.classList.contains('open')); };
 document.addEventListener('click', (e) => {
-  if (topbar.classList.contains('filters-open') && !(e.target as Element).closest('.filters-panel, .filters-toggle')) setFiltersOpen(false);
+  if (filtersWrap.classList.contains('open') && !(e.target as Element).closest('.filters-panel, .filters-toggle')) setFiltersOpen(false);
 });
 
 // ---------- filtr kategorii ----------

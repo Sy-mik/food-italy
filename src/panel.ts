@@ -172,10 +172,9 @@ export function dishRowsHtml(items: DishEntry[]) {
     .join('')}</ul>`;
 }
 
-/** Skróty: interaktywne diagramy (explainers/menu.ts) i dania ze scenami 8-bit. Prawdziwe linki (można je
- *  skopiować i wysłać). Na desktopie stoją w nagłówku, na telefonie w panelu startowym. */
-/** Skróty: paszport, diagramy i sceny 8-bit. `compact` (nagłówek na desktopie): diagramy i sceny
- *  jako dwa rozwijane menu, żeby nagłówek mieścił się w jednym rzędzie. Bez niego (panel na telefonie): przycisk na diagram i menu na scenę. */
+/** Skróty: plansze (explainers/menu.ts), „This month in Italy” i dania według sceny 8-bit. Prawdziwe linki (można je
+ *  skopiować i wysłać). `compact` (nagłówek na desktopie): „Explore ▾” i paszport, nic więcej (docs/PLAN-UX.md, krok 3).
+ *  Bez niego (panel startowy na telefonie): przycisk na planszę i menu na scenę. */
 export function shortcutsHtml(compact = false) {
   // wizytówka sceny na górze, potem pozostałe dania tej sceny
   const menus = SCENE_IDS.map((id) => {
@@ -185,18 +184,21 @@ export function shortcutsHtml(compact = false) {
   }).filter((m) => m.list.length);
   const xs = diagrams();
   const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
+  const sceneName = (id: string) => id[0].toUpperCase() + id.slice(1);
   if (compact) {
     const n = menus.reduce((k, m) => k + m.list.length, 0);
-    return `${passportLink()}${nowHtml('menu')}
-      ${xs.length ? `<details class="ql-menu"><summary class="ql ql-drop">Diagrams <small>${xs.length}</small></summary>
-        <div class="ql-pop">${xs.map((m) => `<a class="ql-item ql-xp-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span>${m.glyph} ${esc(m.title)}</span></a>`).join('')}</div></details>` : ''}
-      ${menus.length ? `<details class="ql-menu"><summary class="ql ql-drop ql-8bit">8-bit <small>${n}</small></summary>
-        <div class="ql-pop ql-pop-wide">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${m.id.toUpperCase()}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}`;
+    return `<details class="ql-menu xm-menu"><summary class="ql ql-drop">Explore</summary>
+      <div class="ql-pop xm-pop">
+        ${nowHtml('explore')}
+        ${xs.length ? `<p class="xm-head">Boards and diagrams</p>${xs.map((m) => `<a class="ql-item xm-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span class="xm-glyph" aria-hidden="true">${m.glyph}</span><span class="xm-text">${esc(m.title)}<small>${esc(m.sub)}</small></span></a>`).join('')}` : ''}
+        ${menus.length ? `<details class="xm-scenes"><summary>Dishes by 8-bit scene <small>${n}</small></summary>
+          <div class="xm-scene-grid">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${esc(sceneName(m.id))}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}
+      </div></details>${passportLink()}`;
   }
-  return `${passportLink()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
-    ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
-      <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
-      <div class="ql-pop">${m.list.map((d) => `<a class="ql-item" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`).join('')}</div>
+  return `${xs.length ? `<span class="ql-label-plain">Boards and diagrams</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
+    ${menus.length ? `<span class="ql-label-plain">Dishes by 8-bit scene</span>${menus.map((m) => `<details class="ql-menu">
+      <summary class="ql ql-scene">${esc(sceneName(m.id))} <small>${m.list.length}</small></summary>
+      <div class="ql-pop">${m.list.map((d) => item(d)).join('')}</div>
     </details>`).join('')}` : ''}`;
 }
 
@@ -212,14 +214,14 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const counts = [...regionsMeta.values()]
       .map((r) => ({ code: r.region, n: dishesByRegion(r.region).length }))
       .sort((a, b) => a.code.localeCompare(b.code));
+    // kolejność z docs/PLAN-UX.md, krok 3: powitanie, ten miesiąc, postęp i paszport, nitki, regiony
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats, region by region. Pick a region or its capital on the map, or one below. Zoom in on a region to see the villages each food capital draws on.</p>
-      <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
+      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a region or its capital on the map, and mark what you have tried as you go.</p>
+      ${nowHtml()}
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
-      ${nowHtml()}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
-      <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
+      <nav class="intro-shortcuts" aria-label="Explore"><h3>Explore</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
   } else if (p.kind === 'region') {
@@ -302,7 +304,8 @@ export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
   root.querySelectorAll<HTMLAnchorElement>('a.ql, a.ql-item').forEach((a) => (a.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    a.closest('details')?.removeAttribute('open');
+    // zamykamy całe menu, także zagnieżdżone grupy (Explore ▾ › Dishes by 8-bit scene)
+    for (let d = a.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.removeAttribute('open');
     onRoute(a.getAttribute('href')!);
   }));
   // otwarte jest najwyżej jedno menu scen

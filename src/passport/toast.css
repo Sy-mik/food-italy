@@ -20,6 +20,6 @@
 
 /* Link do paszportu: w nagłówku, w postępie (panel startowy i region) i w karcie dania */
 .ql.pp-link { background: #5c1d22; color: #e8b64a; border-color: #2a1c12; font-weight: 600; gap: 6px; }
-.ql.pp-link b { font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #f6ead2; }
+.ql.pp-link b { font: 600 12px/1 var(--font-ui); color: #f6ead2; }
 .progress-box .pp-link { margin-top: 8px; align-self: flex-start; }
 .mark-row .pp-link { padding: 3px 8px; font-size: 12px; }

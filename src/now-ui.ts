@@ -1,4 +1,4 @@
-// „This month in Italy”: sekcja w panelu startowym i rozwijany skrót z nazwą miesiąca w nagłówku.
+// „This month in Italy”: sekcja w panelu startowym, pozycja w menu „Explore ▾” i pasek nad listą na telefonie.
 // Dane wybiera seasonNow (explainers/seasons/now.ts); pełny kalendarz to objaśnienie „seasons”.
 import './now.css';
 import { dishes } from './data';
@@ -29,9 +29,9 @@ function sagraWhen({ s, status }: SagraPick) {
   return `<span class="now-badge">usually</span> ${esc(s.usual.replace(/^Usually /, '').replace(/^\w/, (c) => c.toLowerCase()))}`;
 }
 
-/** `panel`: sekcja w panelu startowym. `menu`: rozwijany skrót w nagłówku (desktop).
+/** `panel`: sekcja w panelu startowym. `explore`: pierwsza, zwijana pozycja menu „Explore ▾” w nagłówku (desktop).
  *  `list`: zwijany pasek nad widokiem listy na telefonie, gdzie panelu startowego nie widać. */
-export function nowHtml(variant: 'panel' | 'menu' | 'list' = 'panel', open = false) {
+export function nowHtml(variant: 'panel' | 'explore' | 'list' = 'panel', open = false) {
   const compact = variant !== 'panel';
   const n = seasonNow(today(), { produce: compact ? 3 : 4, sagre: 3, knownDish: (id) => byDish.has(id) });
   const month = MONTHS[n.month - 1];
@@ -49,8 +49,7 @@ export function nowHtml(variant: 'panel' | 'menu' | 'list' = 'panel', open = fal
     <a class="ql-item now-all" href="#explainer/seasons">See the whole calendar →</a>`;
   if (variant === 'list')
     return `<details class="lv-now"${open ? ' open' : ''}><summary>◷ This month in Italy <small>${month}</small></summary><div class="lv-now-body">${body}</div></details>`;
-  if (variant === 'menu')
-    return `<details class="ql-menu now-menu"><summary class="ql ql-drop" title="What is in season this month">◷ <span class="now-m">${month}</span><span class="now-m-short">${month.slice(0, 3)}</span></summary>
-      <div class="ql-pop now-pop"><p class="now-kicker">This month in Italy</p>${body}</div></details>`;
+  if (variant === 'explore')
+    return `<details class="xm-now"><summary><span aria-hidden="true">◷</span> This month in Italy <small>${month}</small></summary><div class="xm-now-body">${body}</div></details>`;
   return `<section class="intro-now" aria-label="This month in Italy"><h3>This month in Italy <small>${month}</small></h3>${body}</section>`;
 }

@@ -17,15 +17,7 @@
           role="combobox" aria-label="Search dishes, towns and regions" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
       </div>
-      <nav class="quicklinks" id="quicklinks" aria-label="Shortcuts"></nav>
-      <div class="filters-wrap">
-      <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">Filters<span id="filters-count"></span></button>
-      <div class="filters-panel" id="filters-panel">
-        <p class="drawer-title">Categories <button type="button" class="filters-reset" id="filters-reset" hidden>Show all</button></p>
-        <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
-        <nav class="diagrams" id="diagrams" aria-label="Interactive diagrams"></nav>
-      </div>
-      </div>
+      <nav class="quicklinks" id="quicklinks" aria-label="Explore and passport"></nav>
     </header>
     <main class="layout">
       <div class="map-wrap" id="map-wrap">
@@ -36,9 +28,19 @@
           <button id="zoom-reset" title="All of Italy" aria-label="Show all of Italy">⌂</button>
         </div>
         <div class="tooltip" id="tooltip" hidden></div>
-        <div class="view-toggle" id="view-toggle" role="group" aria-label="View">
-          <button type="button" data-view="map" aria-pressed="true">Map</button>
-          <button type="button" data-view="list" aria-pressed="false">List</button>
+        <!-- pasek nad mapą: przełącznik widoku i filtry kategorii (w widoku listy filtry przenoszą się do jej nagłówka) -->
+        <div class="view-bar" id="view-bar">
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="View">
+            <button type="button" data-view="map" aria-pressed="true">Map</button>
+            <button type="button" data-view="list" aria-pressed="false">List</button>
+          </div>
+          <div class="filters-wrap" id="filters-wrap">
+            <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel">Filters<span id="filters-count"></span></button>
+            <div class="filters-panel" id="filters-panel">
+              <p class="drawer-title">Categories <button type="button" class="filters-reset" id="filters-reset" hidden>Show all</button></p>
+              <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+            </div>
+          </div>
         </div>
         <div class="list-view" id="list-view" hidden></div>
         <div class="level-badge" id="level-badge">Regional capitals · click a city or a region</div>

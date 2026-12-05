@@ -117,6 +117,14 @@
 
 **Gotowe, gdy:** w nagłówku desktopu są dokładnie 4 elementy; świeży profil otwiera się na mapie; na telefonie widać mapę i połowę panelu z „This month”.
 
+**Stan (5 grudnia 2026): zrobione, z jednym otwartym pytaniem (telefon).**
+- Nagłówek desktopu: logo · wyszukiwarka · **Explore ▾** · **✦ Passport 0/20**. W Explore jest najpierw zwijane „This month in Italy” (`nowHtml('explore')`), potem lista plansz z opisami, a na dole zwijane „Dishes by 8-bit scene”. Menu „Diagrams”, „8-bit” i skrót miesiąca zniknęły z nagłówka. Kliknięcie linku zamyka całe menu, także grupy zagnieżdżone (`wireLinks`).
+- Bez fontu pikselowego w nawigacji: nazwy scen (`.ql-head`, `.ql-scene`) i licznik paszportu są fontem UI.
+- **Filters** stoją na pasku nad mapą (`.view-bar`, obok Map | List), a w widoku listy przenoszą się do jej nagłówka (`renderListView` przypina `#filters-wrap` do `.lv-controls`). Na telefonie szuflada jest `position: fixed` od paska do dołu ekranu. Lista plansz zniknęła z szuflady: plansze są w Explore, a na telefonie w panelu startowym (sekcja „Explore”, do kroku 7).
+- Domyślny widok to mapa (`view:v3`). Telefon startuje z sheetem w pozycji `half`, a mapa dopasowuje się do miejsca nad nim.
+- Panel startowy: powitanie (2 zdania) → This month → postęp i paszport → Threads → (telefon: Explore) → regiony.
+- **Do decyzji:** na telefonie nad sheetem w pozycji `half` zostaje ok. 290 px wysokości na Włochy. Mapa jest mała, a nazwy stolic z herbami zachodzą na siebie (Genova, Bologna). Opcje: (a) zostawić, (b) niższy `half` na starcie (np. 40% ekranu), (c) dopasować mapę do `peek`, a sheet `half` niech zasłoni południe. Zrzut: `docs/ux-handoff/screens/after/m-start-step3.png`.
+
 ---
 
 ## Krok 4. Karta dania
