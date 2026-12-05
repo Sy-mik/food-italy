@@ -1,0 +1,39 @@
+// Gdzie naprawdę leżą miejsca z działek plansz: [długość, szerokość geograficzna]. Działki w samym mieście pomijamy.
+// Używa tego prezentacja działek (src/demo-flags.ts): szlaki na mapie (map-plots.ts) i mini-mapka na planszy.
+export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
+  milano: {
+    risaia: [8.74, 45.25], // Lomellina, Mortara
+    valtellina: [9.87, 46.17], // Sondrio
+    marcite: [9.1, 45.3], // Bassa, Parco Agricolo Sud
+    brianza: [9.3, 45.72],
+    novara: [8.62, 45.45],
+    mantova: [10.79, 45.16],
+    bergamo: [9.67, 45.7],
+  },
+  napoli: {
+    vesuvio: [14.43, 40.82],
+  },
+  firenze: {
+    chianina: [11.86, 43.25], // Valdichiana, Foiano/Cortona
+    orcia: [11.68, 43.08], // Pienza
+    siena: [11.33, 43.32],
+    livorno: [10.31, 43.55],
+    maremma: [11.1, 42.66], // Alberese, pod Grosseto
+    colonnata: [10.15, 44.08],
+  },
+  torino: {
+    langhe: [7.98, 44.65], // między Albą a Barolo
+    castelmagno: [7.21, 44.41],
+    monferrato: [8.21, 44.9], // Asti
+    carru: [7.88, 44.48],
+  },
+  bologna: {
+    parmigiano: [10.78, 44.62], // między Modeną a Reggio
+    acetaia: [10.93, 44.55], // Modena
+    piadina: [12.57, 44.06], // Rimini
+  },
+  genova: {
+    recco: [9.14, 44.36],
+    basilico: [8.79, 44.42], // Pra’
+  },
+};

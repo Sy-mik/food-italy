@@ -14,6 +14,8 @@ import { CAPITAL_OF_REGION } from './members';
 import { regionName } from '../../strings';
 import { dishRowsHtml } from '../../panel';
 import { hasShield, shieldSvg } from './shields';
+import { demo } from '../../demo-flags';
+import { applyThumbs, createMinimap, thumbImg } from './demos';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -129,7 +131,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (key === shown) return;
     shown = key;
     if (tag) {
-      info.innerHTML = `<p class="cp-k">ON THE BOARD</p><h2>${esc(tag.name)}</h2><p>${esc(tag.text)}</p>
+      const thumb = demo('thumbs') && board ? thumbImg(board, tag.id, 'cp-thumb cp-thumb-lg') : '';
+      info.innerHTML = `${thumb}<p class="cp-k">ON THE BOARD</p><h2>${esc(tag.name)}</h2><p>${esc(tag.text)}</p>
         ${tag.more ? `<dl>${tag.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
         ${tag.dishes?.length ? `<h3>On the plate</h3><div class="cp-dishes">${dishBtns(tag.dishes)}</div>` : ''}
         ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
@@ -202,7 +205,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     pinned = tagOfDish(id); hover = 0; show();
   }
   ctx.focus = focus;
-  function show() { board?.highlight(hover || pinned); renderInfo(); }
+  function show() { board?.highlight(hover || pinned); renderInfo(); minimap?.update(hover || pinned); }
+  /** Demo mini-mapki regionu (demos.ts), tworzone po zbudowaniu planszy. */
+  let minimap: ReturnType<typeof createMinimap> = null;
 
   /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
   let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
@@ -348,6 +353,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     cityId = id; hover = pinned = zoomed = 0;
     const city = CITIES[id];
     board?.destroy(); board = null;
+    minimap?.destroy(); minimap = null;
     $<HTMLElement>('.cp-head h1').textContent = city.name;
     $<HTMLElement>('.cp-shield').innerHTML = hasShield(id) ? shieldSvg(id, 34) : '';
     // w miejscu mapy nazwa i herb stoją tylko w panelu obok (karta na planszy jest ukryta)
@@ -406,6 +412,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
       legend.append(b);
     });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
+    if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
+    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); zoomTo(i); revealInfo(); });
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     if (full) { fitLevels(); setZoom(0); }
@@ -421,6 +429,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
     if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
     window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
-    board?.destroy();
+    board?.destroy(); minimap?.destroy();
   };
 };

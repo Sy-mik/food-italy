@@ -1,62 +1,57 @@
-// DEMO (włączane adresem z ?plots): działki z plansz stolic jako małe voxelowe klocki na mapie, w prawdziwych miejscach.
-// Widać je dopiero po przybliżeniu (poziom prowincji); kliknięcie otwiera planszę miasta z tą działką.
-// Obrazki działek liczy silnik plansz (renderPlotSprites w capitals/engine.ts), raz, przy pierwszym przybliżeniu.
+// Działki plansz stolic na mapie, w prawdziwych miejscach („wioski” wokół stolicy):
+// - po przybliżeniu do poziomu regionu (PROVINCE_K w main.ts) wioski wszystkich miast z planszą stoją na mapie na stałe,
+//   z przerywanymi szlakami od stolicy; to działa zawsze, niezależnie od flag demo.
+// Dema (src/demo-flags.ts):
+// - routes: po najechaniu na stolicę (na telefonie po wybraniu jej regionu) od miasta rozchodzą się przerywane
+//   „szlaki dostaw” do prawdziwych miejsc działek, na końcu mały klocek działki z nazwą;
+// - blocks: klocki działek stoją na mapie na stałe od poziomu prowincji (pierwsze demo, odłożone).
+// Kliknięcie klocka otwiera planszę miasta z tą działką. Obrazki działek liczy silnik plansz (renderPlotSprites), raz na miasto.
 import './map-plots.css';
 import { select, type Selection } from 'd3-selection';
 import type { GeoProjection } from 'd3-geo';
+import { demo } from './demo-flags';
+import { PLOT_WHERE } from './explainers/capitals/plot-geo';
+import { REGION_CAPITALS } from './region-capitals';
+import { CAPITAL_OF_REGION } from './explainers/capitals/members';
 
-export const plotsDemo = new URLSearchParams(location.search).has('plots');
 
-/** Gdzie naprawdę leży miejsce z działki: [długość, szerokość geograficzna]. Działki w samym mieście (jarmark) pomijamy. */
-const WHERE: Record<string, Record<string, [number, number]>> = {
-  milano: {
-    risaia: [8.74, 45.25], // Lomellina, Mortara
-    valtellina: [9.87, 46.17], // Sondrio
-    marcite: [9.1, 45.3], // Bassa, Parco Agricolo Sud
-    brianza: [9.3, 45.72],
-    novara: [8.62, 45.45],
-    mantova: [10.79, 45.16],
-    bergamo: [9.67, 45.7],
-  },
-};
+interface Plot { city: string; id: string; name: string; short: string; dish?: string; x: number; y: number; img: HTMLCanvasElement }
+type Layer = Selection<SVGGElement, unknown, HTMLElement, unknown>;
 
-interface Plot { city: string; id: string; name: string; dish?: string; x: number; y: number; img: HTMLCanvasElement }
+/** Szerokość klocka na ekranie (px): stały klocek (blocks) i znacznik na końcu szlaku (routes). */
+const BLOCK_W = 58, ROUTE_W = 34;
 
-/** Szerokość klocka na ekranie (px); obrazek działki ma ok. 160 px szerokości, więc jest zmniejszany. */
-const PLOT_W = 58;
-
-export function createMapPlots(
-  viewport: Selection<SVGGElement, unknown, HTMLElement, unknown>,
-  projection: GeoProjection,
-  open: (dishOrCity: string, trigger: HTMLElement) => void,
-) {
+export function createMapPlots(viewport: Layer, projection: GeoProjection, open: (dishOrCity: string, trigger: HTMLElement) => void) {
   // pod stolicami: herby, nazwy i specjały zostają na wierzchu
-  const layer = viewport.insert('g', '.capitals').attr('class', 'map-plots').attr('display', 'none');
-  let plots: Plot[] = [], loading: Promise<void> | null = null, k = 1, visible = false;
+  const layer = viewport.insert('g', '.capitals').attr('class', 'map-plots');
+  const sprites = new Map<string, Promise<Plot[]>>();
+  let k = 1, detail = false, routeCity: string | null = null, regionCity: string | null = null, hideTimer = 0;
 
-  function load() {
-    loading ??= (async () => {
+  const cityOfRegion = (code: string | null) => (code ? (CAPITAL_OF_REGION[code] as string | undefined) ?? null : null);
+  const regionOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === city);
+
+  /** Działki miasta z obrazkami (liczone przy pierwszym użyciu). */
+  function plotsOf(cityId: string) {
+    if (!sprites.has(cityId)) sprites.set(cityId, (async () => {
       const [{ renderPlotSprites }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
-      for (const [cityId, where] of Object.entries(WHERE)) {
-        const city = CITIES[cityId as keyof typeof CITIES];
-        if (!city) continue;
-        const imgs = renderPlotSprites(city);
-        for (const t of city.tags) {
-          const ll = where[t.id], img = imgs[t.id];
-          if (!ll || !img) continue;
-          const [x, y] = projection(ll)!;
-          plots.push({ city: cityId, id: t.id, name: t.name, dish: t.dishes?.[0], x, y, img });
-        }
-      }
-      draw();
-    })();
+      const city = CITIES[cityId as keyof typeof CITIES], where = PLOT_WHERE[cityId];
+      if (!city || !where) return [];
+      const imgs = renderPlotSprites(city);
+      return city.tags.flatMap((t) => {
+        const ll = where[t.id], img = imgs[t.id];
+        if (!ll || !img) return [];
+        const [x, y] = projection(ll)!;
+        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], x, y, img }];
+      });
+    })());
+    return sprites.get(cityId)!;
   }
 
-  function draw() {
-    // z tyłu (wyżej na mapie) rysowane najpierw, żeby niższe klocki na nie nachodziły jak na planszy
-    const sorted = [...plots].sort((a, b) => a.y - b.y);
-    const sel = layer.selectAll<SVGGElement, Plot>('g.map-plot').data(sorted, (p) => p.city + p.id);
-    const e = sel.enter().append('g').attr('class', 'map-plot').attr('role', 'button').attr('tabindex', 0);
+  /** Klocek działki: obrazek stoi przednim rogiem w miejscu na mapie, pod nim cień. */
+  function blocks(g: Layer, list: Plot[], w: number, cls: string) {
+    const sel = g.selectAll<SVGGElement, Plot>(`g.${cls}`).data([...list].sort((a, b) => a.y - b.y), (p) => p.city + p.id);
+    sel.exit().remove();
+    const e = sel.enter().append('g').attr('class', `map-plot ${cls}`).attr('role', 'button').attr('tabindex', 0);
     e.append('ellipse').attr('class', 'map-plot-shadow');
     e.append('image').attr('preserveAspectRatio', 'none');
     e.append('title');
@@ -64,32 +59,89 @@ export function createMapPlots(
     all.attr('aria-label', (p) => `${p.name}: open the ${p.city} board`);
     all.select('title').text((p) => p.name);
     all.select('image').each(function (p) {
-      const h = (PLOT_W * p.img.height) / p.img.width;
-      // dół klocka (przedni róg) stoi w miejscu na mapie
-      select(this).attr('href', p.img.toDataURL()).attr('x', -PLOT_W / 2).attr('y', -h + 4).attr('width', PLOT_W).attr('height', h);
+      const h = (w * p.img.height) / p.img.width;
+      select(this).attr('href', p.img.toDataURL()).attr('x', -w / 2).attr('y', -h + 3).attr('width', w).attr('height', h);
     });
-    all.select('ellipse').attr('cx', 2).attr('cy', 3).attr('rx', PLOT_W * 0.42).attr('ry', PLOT_W * 0.12);
+    all.select('ellipse').attr('cx', 1).attr('cy', 2).attr('rx', w * 0.42).attr('ry', w * 0.12);
     all.on('click', function (ev: MouseEvent, p) { ev.stopPropagation(); open(p.dish ?? p.city, this as unknown as HTMLElement); })
       .on('keydown', function (ev: KeyboardEvent, p) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(p.dish ?? p.city, this as unknown as HTMLElement); } });
-    rescale(k);
+    return all;
   }
 
-  /** Widoczne od poziomu prowincji; rozmiar na ekranie rośnie z przybliżeniem. */
-  function rescale(nk: number, detail = visible) {
-    k = nk; visible = detail;
-    layer.attr('display', visible ? null : 'none');
-    if (visible && !loading) load();
-    // przy progu prowincji klocek ma PLOT_W px, potem rośnie razem z mapą (wolniej niż ona), najwyżej ok. 2,5×
-    const grow = Math.min(2.5, Math.max(1, (k / 2.2) ** 0.75));
-    layer.selectAll<SVGGElement, Plot>('g.map-plot').attr('transform', (p) => `translate(${p.x},${p.y}) scale(${grow / k})`);
-  }
-  /** Po zmianie rozmiaru mapy (nowa projekcja) przelicz pozycje. */
-  function reproject() {
-    for (const p of plots) {
-      const ll = WHERE[p.city]?.[p.id];
-      if (ll) [p.x, p.y] = projection(ll)!;
+  /* ---------- blocks: klocki na stałe od poziomu prowincji ---------- */
+  const gBlocks = layer.append('g').attr('class', 'map-blocks');
+  let blocksLoaded = false;
+  function drawBlocks() {
+    if (!demo('blocks')) return;
+    gBlocks.attr('display', detail ? null : 'none');
+    if (detail && !blocksLoaded) {
+      blocksLoaded = true;
+      void Promise.all(Object.keys(PLOT_WHERE).map(plotsOf)).then((all) => { blocks(gBlocks, all.flat(), BLOCK_W, 'map-block'); place(); });
     }
-    rescale(k);
   }
-  return { rescale, reproject };
+
+  /* ---------- routes: szlaki od stolicy do miejsc działek ---------- */
+  const gRoutes = layer.append('g').attr('class', 'map-routes');
+  gRoutes.on('mouseenter', () => clearTimeout(hideTimer)).on('mouseleave', () => hover(null));
+  let shown: string | null = null;
+  /** Miasta, których wioski są na mapie: przy przybliżeniu do regionu wszystkie, wyżej tylko najechane albo wybrane (demo routes). */
+  function routeCities() {
+    if (detail) return Object.keys(PLOT_WHERE);
+    const city = demo('routes') ? routeCity ?? regionCity : null;
+    return city && PLOT_WHERE[city] ? [city] : [];
+  }
+  async function drawRoutes() {
+    const cities = routeCities(), key = (detail ? 'all:' : '') + cities.join(',');
+    if (key === shown) return;
+    shown = key;
+    if (!cities.length) { gRoutes.selectAll('*').remove(); return; }
+    const lists = await Promise.all(cities.map(plotsOf));
+    if (shown !== key) return;
+    gRoutes.selectAll('*').remove();
+    gRoutes.classed('villages', detail);
+    const list = lists.flat();
+    const capOf = (city: string) => { const code = regionOfCity(city), cap = code ? REGION_CAPITALS[code] : undefined; return cap ? projection(cap.coords)! : null; };
+    // linie: lekki łuk od miasta do miejsca; grubość i kreski stałe na ekranie (vector-effect w CSS)
+    gRoutes.append('g').attr('class', 'map-route-lines').selectAll('path').data(list.filter((p) => capOf(p.city))).enter().append('path')
+      .attr('class', 'map-route')
+      .attr('d', (p) => { const [cx, cy] = capOf(p.city)!, mx = (cx + p.x) / 2, my = (cy + p.y) / 2, dx = p.x - cx, dy = p.y - cy; return `M${cx},${cy}Q${mx - dy * 0.18},${my + dx * 0.18} ${p.x},${p.y}`; });
+    const marks = blocks(gRoutes, list, ROUTE_W, 'map-route-mark');
+    marks.append('text').attr('class', 'map-route-name').attr('y', 14).attr('text-anchor', 'middle').text((p) => p.short);
+    marks.style('animation-delay', (_, i) => `${0.1 + i * 0.05}s`);
+    place();
+  }
+  /** Najechanie na stolicę regionu (kod ISTAT) albo zjechanie (null); chowanie z opóźnieniem, żeby dało się przejść na szlak. */
+  function hover(code: string | null) {
+    if (!demo('routes')) return;
+    clearTimeout(hideTimer);
+    const city = cityOfRegion(code);
+    if (city) { routeCity = city; void drawRoutes(); return; }
+    hideTimer = window.setTimeout(() => { routeCity = null; void drawRoutes(); }, 400);
+  }
+  /** Wybrany region (na telefonie stuknięcie regionu): jego szlaki zostają widoczne. */
+  function region(code: string | null) {
+    if (!demo('routes')) return;
+    regionCity = cityOfRegion(code);
+    void drawRoutes();
+  }
+
+  /** Znaczniki szlaków mają stały rozmiar na ekranie; klocki (blocks) rosną z przybliżeniem. */
+  function place() {
+    const grow = Math.min(2.5, Math.max(1, (k / 2.2) ** 0.75));
+    gBlocks.selectAll<SVGGElement, Plot>('g.map-block').attr('transform', (p) => `translate(${p.x},${p.y}) scale(${grow / k})`);
+    gRoutes.selectAll<SVGGElement, Plot>('g.map-route-mark').attr('transform', (p) => `translate(${p.x},${p.y}) scale(${1 / k})`);
+  }
+  function rescale(nk: number, nDetail: boolean) {
+    k = nk;
+    if (detail !== nDetail) { detail = nDetail; void drawRoutes(); }
+    drawBlocks(); place();
+  }
+  /** Po zmianie rozmiaru mapy (nowa projekcja): obrazki zostają, pozycje liczone od nowa. */
+  function reproject() {
+    void Promise.all([...sprites.values()]).then((all) => {
+      for (const pl of all.flat()) [pl.x, pl.y] = projection(PLOT_WHERE[pl.city][pl.id])!;
+      shown = null; void drawRoutes();
+    });
+  }
+  return { rescale, reproject, hover, region };
 }

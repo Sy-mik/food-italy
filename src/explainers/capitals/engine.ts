@@ -85,6 +85,8 @@ export interface Board {
   bounds(): [number, number, number, number];
   /** Szyldy z ikonami dań przy przednim rogu działek (rysowane po zbudowaniu miasta). */
   setSigns(signs: Sign[]): void;
+  /** Obrazki działek w podstawowym obrocie, według id (z już zbudowanego miasta, liczone raz). */
+  plotSprites(): Record<string, HTMLCanvasElement>;
   /** Szyld pod punktem ekranu (dla kliknięcia i kursora). */
   signAt(clientX: number, clientY: number): Sign | null;
   /** Prostokąt miejsca (tagu) na płótnie [x0, y0, x1, y1] w bieżącym obrocie, null gdy go nie widać. */
@@ -368,6 +370,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   const lists: (List | undefined)[] = [];
   const list = (r: number) => (lists[r] ??= buildList(vox, tagG, lights, r));
 
+  let sprites: Record<string, HTMLCanvasElement> | undefined;
   let signs: Sign[] = [], signRects: [number, number, number, number, Sign][] = [];
   let rotation = (opts.rotation ?? 0) & 3, night = !!opts.night, speed = 1, hoverTag = 0, raf = 0, dead = false, quiet = false;
   let t0 = performance.now() - (opts.t ?? 0) * 1000;
@@ -612,6 +615,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     replay() { speed = 1; t0 = performance.now(); kick(); },
     highlight(tag) { hoverTag = tag; kick(); },
     setSigns(list) { signs = list; kick(); },
+    plotSprites() { return (sprites ??= spritesFrom(list(0), TAGS)); },
     signAt(clientX, clientY) {
       const r = cv.getBoundingClientRect(), x = ((clientX - r.left) * W) / r.width, y = ((clientY - r.top) * H) / r.height;
       // margines 2 px: na dotyku łatwiej trafić
@@ -628,14 +632,9 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   };
 }
 
-/* ---------- pojedyncze działki jako obrazki (demo klocków na mapie: src/map-plots.ts) ---------- */
-/** Buduje miasto bez animacji i maluje każdą działkę osobno (bez kafla głównego i sąsiadów, więc nic jej nie zasłania).
- *  Zwraca przycięte obrazki według id działki; kilkaset ms liczenia, więc wołać leniwie i trzymać wynik. */
-export function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasElement> {
-  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
-  const world = createWorld(TAGS);
-  city.build(world.w);
-  const L = buildList(world.vox, world.tagG, world.lights, rotation & 3);
+/* ---------- pojedyncze działki jako obrazki (dema prezentacji działek: src/demo-flags.ts) ---------- */
+/** Maluje każdą działkę osobno (bez kafla głównego i sąsiadów, więc nic jej nie zasłania) i przycina do jej pikseli. */
+function spritesFrom(L: List, TAGS: (TagInfo | null)[]): Record<string, HTMLCanvasElement> {
   const out: Record<string, HTMLCanvasElement> = {};
   TAGS.forEach((t, tag) => {
     if (!t) return;
@@ -659,4 +658,11 @@ export function renderPlotSprites(city: City, rotation = 0): Record<string, HTML
     out[t.id] = cv;
   });
   return out;
+}
+/** Buduje miasto bez planszy i zwraca obrazki działek według id (kilkaset ms: wołać leniwie, trzymać wynik). */
+export function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasElement> {
+  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
+  const world = createWorld(TAGS);
+  city.build(world.w);
+  return spritesFrom(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }

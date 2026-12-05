@@ -1,6 +1,19 @@
-/* DEMO ?plots: klocki działek na mapie (src/map-plots.ts) */
+/* DEMA działek na mapie (src/map-plots.ts): klocki i szlaki dostaw */
 .map-plot { cursor: pointer; outline: none; }
 .map-plot image { image-rendering: auto; transition: transform 0.12s; }
 .map-plot-shadow { fill: #2a1c12; opacity: 0.18; }
 .map-plot:hover image, .map-plot:focus-visible image { transform: translateY(-3px); }
 .map-plot:focus-visible .map-plot-shadow { opacity: 0.4; }
+
+.map-route { fill: none; stroke: var(--ink, #2a1c12); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.75; }
+.map-route-name { font: 700 10px var(--font-ui, system-ui, sans-serif); fill: var(--ink, #2a1c12); paint-order: stroke; stroke: var(--paper-light, #fbf4e4); stroke-width: 3px; pointer-events: none; }
+.map-route-mark { animation: route-pop 0.3s backwards; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-route { animation: route-march 0.8s linear infinite, route-in 0.3s ease-out; }
+}
+@keyframes route-march { to { stroke-dashoffset: -9; } }
+@keyframes route-in { from { opacity: 0; } }
+@keyframes route-pop { from { opacity: 0; } }
+
+/* wioski przy przybliżeniu do regionu: szlaki spokojniejsze, bez marszu */
+.map-routes.villages .map-route { opacity: 0.45; animation: none; }
