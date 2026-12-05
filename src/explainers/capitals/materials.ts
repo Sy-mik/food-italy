@@ -1,5 +1,5 @@
 // Materiały voxeli dla „stolic jedzenia” (silnik: engine.ts). Jeden wspólny rejestr dla wszystkich miast:
-// id materiału mieści się w bajcie, więc razem może ich być najwyżej 255 (pilnuje tego mat()).
+// Voxele trzymają id materiału w Uint16Array (engine.ts), więc limit to 65535, a nie 255 jak przy bajcie (do 5 grudnia 2026).
 // Plik nie dotyka DOM, żeby dało się go importować także w skryptach (npm run check).
 
 export interface Material { c: number[]; noise: number; em: number[] | null; unlit: boolean }
@@ -11,7 +11,7 @@ const hex = (s: string) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5),
 export function mat(names: string, color: string, o: { noise?: number; em?: string; unlit?: boolean | number } = {}) {
   for (const n of names.split(' ')) {
     if (M[n]) throw new Error('capitals: duplicate material ' + n);
-    if (MATS.length > 255) throw new Error('capitals: more than 255 materials');
+    if (MATS.length > 65535) throw new Error('capitals: more than 65535 materials');
     M[n] = MATS.length;
     MATS.push({ c: hex(color), noise: o.noise ?? 0.05, em: o.em ? hex(o.em) : null, unlit: !!o.unlit });
   }
@@ -103,5 +103,11 @@ mat('vesA', '#746c7e', { noise: 0.07 }); mat('vesB', '#857c8c', { noise: 0.07 })
 // Firenze: marmur zielony i różowy, dachówka kopuły, pietraforte, oliwki, wino
 mat('marG', '#4e6b59', { noise: 0.05 }); mat('marP', '#d9a696', { noise: 0.04 }); mat('cup1', '#c9623e', { noise: 0.06 }); mat('cup2', '#b85433', { noise: 0.06 });
 mat('pietraF', '#b79d76', { noise: 0.07 }); mat('olive1', '#8c9c70', { noise: 0.08 }); mat('olive2', '#7a8b60', { noise: 0.08 }); mat('wineR', '#7c1f30', { noise: 0 });
+// Torino: czekolada (cioccolateria) i jesienne liście Nebbiolo w Langhe
+mat('choc', '#5b3220', { noise: 0.04 }); mat('choc2', '#8a5a34', { noise: 0.03 }); mat('vinA1', '#c0602a', { noise: 0.1 }); mat('vinA2', '#9a3f22', { noise: 0.1 });
+// Bologna: cegła i tynki (czerwień, ochra, żółć), mortadela, szynka, sfoglia, parmigiano, miedź kotłów, beczki, piadina
+mat('bolB', '#a4523a', { noise: 0.09 }); mat('bolB2', '#8f4430', { noise: 0.09 }); mat('bolR', '#b85a3c'); mat('bolO', '#cf7f45'); mat('bolY', '#dcaa5c');
+mat('morta', '#e9a3a0', { noise: 0.04 }); mat('prosc', '#b9473f', { noise: 0.06 }); mat('sfog', '#f2cf6a', { noise: 0.03 }); mat('parmR', '#d39a3e', { noise: 0.05 }); mat('parmI', '#f0d996', { noise: 0.04 });
+mat('copper', '#c4683a', { noise: 0.04 }); mat('whey', '#e9e6c9', { noise: 0.02 }); mat('barr1', '#6b3a20', { noise: 0.06 }); mat('barr2', '#94562e', { noise: 0.06 }); mat('piadW', '#efd49a', { noise: 0.05 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

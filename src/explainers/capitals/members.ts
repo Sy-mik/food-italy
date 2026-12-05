@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna' };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -15,6 +15,7 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'bresaola-valtellina': 'milano',
   'gorgonzola': 'milano',
   'tortelli-di-zucca': 'milano',
+  'casoncelli': 'milano',
   'pizza-napoletana': 'napoli',
   'pizza-fritta': 'napoli',
   'ragu-napoletano': 'napoli',
@@ -31,6 +32,23 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'cacciucco': 'firenze',
   'pici': 'firenze',
   'panforte': 'firenze',
+  'vitello-tonnato': 'torino',
+  'bagna-cauda': 'torino',
+  'agnolotti-del-plin': 'torino',
+  'tartufo-bianco-alba': 'torino',
+  'tajarin': 'torino',
+  'brasato-al-barolo': 'torino',
+  'bollito-misto-piemontese': 'torino',
+  'castelmagno': 'torino',
+  'gianduiotto': 'torino',
+  'grissini-torinesi': 'torino',
+  'tortellini': 'bologna',
+  'tagliatelle-al-ragu': 'bologna',
+  'lasagne-alla-bolognese': 'bologna',
+  'mortadella-bologna': 'bologna',
+  'parmigiano-reggiano': 'bologna',
+  'aceto-balsamico-tradizionale': 'bologna',
+  'piadina-romagnola': 'bologna',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna' };

@@ -28,13 +28,15 @@
 .cp-wrap { display: grid; grid-template-columns: minmax(0, 916px) minmax(260px, 1fr); gap: 28px; align-items: start; }
 .cp-card { background: var(--cp-light); border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--cp-ink); overflow: hidden; min-width: 0; }
 .cp-stagewrap { position: relative; background: #0b1030; }
-.cp-stage { line-height: 0; overflow: auto; max-height: 78vh; scrollbar-width: thin; aspect-ratio: 912 / 512; }
+.cp-stage { width: 100%; line-height: 0; overflow: auto; max-height: 78vh; scrollbar-width: thin; aspect-ratio: 912 / 512; }
 .cp-stage canvas { width: 100%; max-width: 912px; height: auto; margin: 0 auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; cursor: crosshair; }
 .cp-building { position: absolute; inset: 0; display: grid; place-content: center; color: #fff8e6; font: 400 9px/1.6 var(--cp-pixel); pointer-events: none; }
 .cp-building[hidden] { display: none; }
 .cp-controls { position: absolute; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; line-height: 1; }
 .cp-px { font: 400 8px/1 var(--cp-pixel) !important; color: #fff8e6 !important; background: #2a1c12cc; border: 2px solid #fff8e6; padding: 7px 8px; border-radius: 0; }
 .cp-px:hover, .cp-px[aria-pressed="true"] { background: var(--cp-accent); }
+/* dotyk: większe przyciski na planszy (także w miejscu mapy na tablecie i telefonie w poziomie) */
+@media (hover: none) { .cp-px { min-height: 36px; padding: 0 10px; } }
 .cp-legend { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 14px; border-top: 2px solid var(--cp-ink); }
 .cp-legend:empty { display: none; }
 .cp-legend button { font: 600 12.5px/1 var(--font-ui, sans-serif) !important; padding: 8px 10px; border: 1.5px solid var(--cp-ink); border-radius: 3px; background: var(--cp-paper); box-shadow: 2px 2px 0 var(--cp-ink); }
@@ -59,15 +61,33 @@
   .cp-card { max-width: 916px; }
   .cp-info { position: static; min-height: 180px; max-width: 916px; }
 }
+.cp-more { display: none; }
+/* Telefon: nazwa i dwie linie opisu, od razu plansza; przyciski pod planszą (nie zasłaniają działek),
+   zaraz pod nimi opis wskazanego miejsca, a legenda na końcu. Zamknięcie stoi w rogu także po przewinięciu. */
 @container xp (max-width: 700px) {
-  .cp { padding: 16px 12px 40px; }
-  .cp-head { grid-template-columns: 1fr; }
-  .cp-close { position: absolute; right: 10px; top: 10px; z-index: 2; }
-  .cp-close span { display: none; }
-  .cp-head h1 { padding-right: 48px; }
-  .cp-lede { font-size: 15px; }
-  .cp-stage { aspect-ratio: auto; height: min(62vh, 512px); }
-  .cp-card, .cp-info { box-shadow: 4px 4px 0 var(--cp-ink); }
+  .cp:not(.cp-full) { padding: 12px 12px 40px; }
+  .cp:not(.cp-full) .cp-head { grid-template-columns: 1fr; margin-bottom: 12px; }
+  .cp:not(.cp-full) .cp-close { position: fixed; right: 10px; top: 10px; z-index: 3; width: 44px; height: 44px; padding: 0; }
+  .cp:not(.cp-full) .cp-close span { display: none; }
+  .cp:not(.cp-full) .cp-head h1 { padding-right: 52px; font-size: 32px; }
+  .cp:not(.cp-full) .cp-kicker { margin-bottom: 8px; }
+  .cp:not(.cp-full) .cp-lede { font-size: 15px; margin-top: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .cp-lede-open:not(.cp-full) .cp-lede { display: block; }
+  .cp:not(.cp-full) .cp-more { display: inline-block; border: 0; background: none; padding: 6px 0; min-height: 32px; color: var(--cp-accent) !important;
+    font: 600 14px/1 var(--font-ui, sans-serif) !important; text-decoration: underline; }
+  .cp:not(.cp-full) .cp-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 12px; padding: 0 12px 4px; scrollbar-width: none; }
+  .cp:not(.cp-full) .cp-tabs::-webkit-scrollbar { display: none; }
+  .cp:not(.cp-full) .cp-tabs button { flex: none; }
+  .cp:not(.cp-full) .cp-wrap { gap: 16px; }
+  .cp:not(.cp-full) .cp-card { display: contents; }
+  .cp:not(.cp-full) .cp-stagewrap { order: 1; border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--cp-ink); overflow: hidden; }
+  .cp:not(.cp-full) .cp-stage { aspect-ratio: auto; height: min(56svh, 512px); overscroll-behavior-x: contain; }
+  .cp:not(.cp-full) .cp-controls { position: static; justify-content: space-between; gap: 6px; padding: 8px; background: var(--cp-ink); border-top: 2px solid var(--cp-ink); }
+  .cp:not(.cp-full) .cp-px { flex: 1 1 0; min-height: 40px; padding: 0 4px; white-space: nowrap; }
+  .cp:not(.cp-full) .cp-info { order: 2; min-height: 0; box-shadow: 4px 4px 0 var(--cp-ink); scroll-margin: 12px; }
+  .cp:not(.cp-full) .cp-legend { order: 3; padding: 0; border: 0; }
+  .cp:not(.cp-full) .cp-legend button { min-height: 40px; }
+  .cp:not(.cp-full) .cp-dishes button { min-height: 40px; }
 }
 /* karta z nazwą miasta: pikselowy herb (shields.ts) obok nazwy */
 .cp-name { display: flex; align-items: center; gap: 12px; }
@@ -88,7 +108,7 @@
 .cp-full .cp-wrap { display: block; height: 100%; }
 .cp-full .cp-card { height: 100%; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
 /* pasy nad i pod planszą w kolorach brzegów jej nieba (engine.ts, makeSkies) */
-.cp-full .cp-stagewrap { height: 100%; background: linear-gradient(#4f9fd8 50%, #e2f2f7 50%); }
+.cp-full .cp-stagewrap { height: 100%; background: linear-gradient(#dde3dd 50%, #f6f1e5 50%); }
 .cp-full.cp-is-night .cp-stagewrap { background: linear-gradient(#060a20 50%, #2e3a78 50%); }
 .cp-full .cp-stage { height: 100%; max-height: none; aspect-ratio: auto; display: flex; }
 .cp-full .cp-stage canvas { margin: auto; flex: none; }

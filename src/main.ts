@@ -26,6 +26,7 @@ import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/id
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
 import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
+import { createMapPlots, plotsDemo } from './map-plots';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -109,6 +110,8 @@ const gCapitals = viewport.append('g').attr('class', 'capitals');
 
 const projection = geoConicConformal().parallels([38, 44]).rotate([-12.5, 0]);
 const path = geoPath(projection);
+// DEMO ?plots: działki z plansz stolic jako klocki na mapie (src/map-plots.ts)
+const mapPlots = plotsDemo ? createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key)) : null;
 let width = 0;
 let height = 0;
 
@@ -295,6 +298,7 @@ function render() {
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
   const top = matchMedia('(max-width: 800px)').matches ? 58 : pad;
   projection.fitExtent([[pad, top], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
+  mapPlots?.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
@@ -348,6 +352,7 @@ function rescale() {
   const k = state.k;
   // po zmianie zoomu sprawdź, ile specjałów i nazw się mieści (miejsca stolic się nie zmieniają)
   if (Math.abs(Math.log(k / placedAtK)) > 0.03) { placeCapitals(k); drawCapitals(); }
+  mapPlots?.rescale(k, k >= PROVINCE_K);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);

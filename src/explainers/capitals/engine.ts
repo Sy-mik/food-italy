@@ -66,6 +66,8 @@ export interface City {
   tags: TagInfo[];
   /** iskra na szczycie (np. Madonnina): voxel w kaflu głównym */
   sparkle?: [number, number, number];
+  /** północ jako wektor w osiach kafla (domyślnie [-1, 0]: x rośnie na południe, jak we wszystkich miastach) */
+  north?: [number, number];
   build(w: World): CityActors;
 }
 export interface Board {
@@ -76,10 +78,21 @@ export interface Board {
   setNight(v: boolean): void;
   replay(): void;
   highlight(tag: number): void;
+  /** true: bez podpisów działek, etykiety wskazanego miejsca i kompasu (przybliżenie na jedno miejsce) */
+  setQuiet(v: boolean): void;
   tagAt(clientX: number, clientY: number): number;
   /** Prostokąt samego miasta z działkami na płótnie [x0, y0, x1, y1] (bez nieba), dla bieżącego obrotu. */
   bounds(): [number, number, number, number];
+  /** Szyldy z ikonami dań przy przednim rogu działek (rysowane po zbudowaniu miasta). */
+  setSigns(signs: Sign[]): void;
+  /** Szyld pod punktem ekranu (dla kliknięcia i kursora). */
+  signAt(clientX: number, clientY: number): Sign | null;
+  /** Prostokąt miejsca (tagu) na płótnie [x0, y0, x1, y1] w bieżącym obrocie, null gdy go nie widać. */
+  tagBounds(tag: number): [number, number, number, number] | null;
 }
+/** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold` gdy pieniążek dania jest wykopany. */
+export interface Sign { tag: number; dish: string; img: CanvasImageSource; gold: boolean }
+export const SIGN_ICON = 18;
 
 const hexc = (s: string) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const cl = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
@@ -94,7 +107,7 @@ function rot(x: number, y: number, r: number): [number, number] {
 
 /* ---------- świat w bazowej orientacji ---------- */
 function createWorld(tags: (TagInfo | null)[]) {
-  const vox = new Uint8Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
+  const vox = new Uint16Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
   const lights: Light[] = [], chimneys: number[][] = [], bulbs: number[][] = [];
   const known: Record<string, number> = {};
   tags.forEach((t, i) => { if (t) known[t.id] = i; });
@@ -197,8 +210,8 @@ interface List {
   col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
 }
 const SUN = [-0.256, 0.427, 0.626];
-function buildList(vox: Uint8Array, tagG: Uint8Array, lights: Light[], r: number): List {
-  const g = new Uint8Array(NN * NZ), tg = new Uint8Array(NN * NZ);
+function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
+  const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ);
   for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
     const i = I(x, y, z), m = vox[i]; if (!m) continue;
     const p = rot(x, y, r), j = I(p[0], p[1], z); g[j] = m; tg[j] = tagG[i];
@@ -270,6 +283,33 @@ function paint(L: List, mode: number, out: Uint32Array, level: number, sweep: nu
     }
   }
 }
+/** Klatka płynnego obrotu: voxele gotowej listy obrócone o kąt `phi` (radiany) wokół środka świata, rzucone na nowo
+ *  i posortowane kubełkowo po głębokości. Kolory ścian zostają z listy (to tylko ułamek sekundy przejścia). */
+const TB = (WN * 2 + ZMAX - ZMIN + 8) * 4;
+let tOrd = new Uint32Array(0), tX = new Int16Array(0), tY = new Int16Array(0), tK = new Uint16Array(0);
+const tCnt = new Uint32Array(TB + 1);
+function turntable(L: List, mode: number, out: Uint32Array, phi: number) {
+  const n = L.n, co = Math.cos(phi), si = Math.sin(phi), C = (WN - 1) / 2, col = L.col[mode];
+  if (tOrd.length < n) { tOrd = new Uint32Array(n); tX = new Int16Array(n); tY = new Int16Array(n); tK = new Uint16Array(n); }
+  tCnt.fill(0);
+  for (let i = 0; i < n; i++) {
+    // współrzędne voxela w siatce tego obrotu odzyskane z rzutu: x - y z kolumny ekranu, x + y z L.sum
+    const d = (L.X[i] - OX) / 2, sm = L.sum[i], x = (sm + d) / 2 - C, y = (sm - d) / 2 - C, z = L.z[i];
+    const xr = co * x - si * y + C, yr = si * x + co * y + C;
+    tX[i] = Math.round(OX + (xr - yr) * 2); tY[i] = Math.round(OY + xr + yr - 2 * (z + 1));
+    const k = Math.max(0, Math.min(TB, ((xr + yr + z - ZMIN + 4) * 4) | 0)); tK[i] = k; tCnt[k]++;
+  }
+  for (let k = 0, acc = 0; k <= TB; k++) { const c = tCnt[k]; tCnt[k] = acc; acc += c; }
+  for (let i = 0; i < n; i++) tOrd[tCnt[tK[i]]++] = i;
+  for (let j = 0; j < n; j++) {
+    const i = tOrd[j], X = tX[i], Y = tY[i];
+    if (X < 2 || X > W - 2 || Y < 0 || Y > H - 4) continue;
+    const c = i * 5, cT = col[c], p0 = Y * W + X, p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
+    out[p0 - 1] = cT; out[p0] = cT; out[p1 - 2] = cT; out[p1 - 1] = cT; out[p1] = cT; out[p1 + 1] = cT;
+    out[p2 - 2] = col[c + 1]; out[p2 - 1] = col[c + 1]; out[p2] = col[c + 3]; out[p2 + 1] = col[c + 3];
+    out[p3 - 2] = col[c + 2]; out[p3 - 1] = col[c + 2]; out[p3] = col[c + 4]; out[p3 + 1] = col[c + 4];
+  }
+}
 function cached(L: List, mode: number) {
   if (!L.cache[mode]) {
     const c = new Uint32Array(W * H), first = !L.depth;
@@ -288,7 +328,7 @@ function makeSky(stops: string[]) {
   return out;
 }
 function makeSkies() {
-  const SKY = [makeSky(['#4f9fd8', '#6fb4e2', '#8fc6ea', '#aed8f0', '#cbe7f4', '#e2f2f7']), makeSky(['#060a20', '#0a1030', '#101840', '#182252', '#222e66', '#2e3a78'])];
+  const SKY = [makeSky(['#dde3dd', '#e4e7dd', '#eae9dc', '#efecdd', '#f3efe2', '#f6f1e5']), makeSky(['#060a20', '#0a1030', '#101840', '#182252', '#222e66', '#2e3a78'])];
   for (let i = 0; i < 220; i++) { const x = (h3(i, 1, 2) * W) | 0, y = (h3(i, 3, 4) * H * 0.8) | 0; SKY[1][y * W + x] = pkh(i % 7 ? '#aab4e6' : '#fff6c0'); }
   for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 84) SKY[1][(44 + y) * W + W - 70 + x] = pkh((x + 3) * (x + 3) + (y - 2) * (y - 2) < 9 || (x - 4) * (x - 4) + (y + 4) * (y + 4) < 5 ? '#d6d0b0' : '#f4f0d8');
   return SKY;
@@ -324,12 +364,16 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     return [pk(c[0], c[1], c[2]), pk(c[0] * 0.86, c[1] * 0.86, c[2] * 0.86), pk(c[0] * 0.66, c[1] * 0.67, c[2] * 0.72)];
   }));
   const SKY = makeSkies(), CLOUDS = makeClouds();
-  const CC = [[pkh('#ffffff'), pkh('#d6e6f2')], [pkh('#283364'), pkh('#1e2852')]];
+  const CC = [[pkh('#fffdf7'), pkh('#e4ddcb')], [pkh('#283364'), pkh('#1e2852')]];
   const lists: (List | undefined)[] = [];
   const list = (r: number) => (lists[r] ??= buildList(vox, tagG, lights, r));
 
-  let rotation = (opts.rotation ?? 0) & 3, night = !!opts.night, speed = 1, hoverTag = 0, raf = 0, dead = false;
+  let signs: Sign[] = [], signRects: [number, number, number, number, Sign][] = [];
+  let rotation = (opts.rotation ?? 0) & 3, night = !!opts.night, speed = 1, hoverTag = 0, raf = 0, dead = false, quiet = false;
   let t0 = performance.now() - (opts.t ?? 0) * 1000;
+  // trwający płynny obrót: z którego obrotu i od kiedy (rotation to już obrót docelowy)
+  const TURN_MS = 450;
+  let turn: { from: number; t0: number } | null = null;
 
   function dynamic(t: number) {
     const a = acts.actors?.(t) ?? [];
@@ -357,7 +401,14 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     if (t < T_BUILT) {
       const sweep = Math.min(1, t / T_FLOOR) * (WN * 2 + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
       paint(L, mode, buf, level, sweep, null, null);
+    } else if (turn && now - turn.t0 < TURN_MS) {
+      // pierwsza połowa: lista obrotu wyjściowego obrócona o φ, druga: docelowa obrócona o φ − 90°, więc na końcu obraz
+      // zgadza się co do piksela ze zwykłym rzutem
+      const phi = ease((now - turn.t0) / TURN_MS) * (Math.PI / 2);
+      if (phi < Math.PI / 4) turntable(list(turn.from), mode, buf, phi);
+      else turntable(L, mode, buf, phi - Math.PI / 2);
     } else {
+      turn = null;
       const c = cached(L, mode), dep = L.depth!, tb = L.tagb!;
       // podświetlona działka: rozjaśniona, reszta przygaszona do ~60% (dawniej ~45%, działka ginęła w ciemności)
       if (hoverTag) { for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000; } }
@@ -382,7 +433,9 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       }
     }
     // obrys działki: piksele tuż za jej brzegiem, pulsuje między czerwienią a kremem (po aktorach, żeby nic go nie zasłoniło)
-    const box = t >= T_BUILT && hoverTag ? bbox(rotation, hoverTag) : null;
+    // w trakcie obrotu bez nakładek (obrys, szyldy, podpisy, kompas): wracają w gotowym rzucie
+    const settled = t >= T_BUILT && !turn;
+    const box = settled && hoverTag ? bbox(rotation, hoverTag) : null;
     if (box) {
       const tb = list(rotation).tagb!, pulse = reduced || ((now / 380) | 0) % 2 ? pkh('#fff1b8') : pkh('#cf3b22'), dark = pkh('#1b1410');
       for (let y = Math.max(1, box[1] - 1); y <= Math.min(H - 2, box[3] + 1); y++) for (let x = Math.max(1, box[0] - 1); x <= Math.min(W - 2, box[2] + 1); x++) {
@@ -392,7 +445,14 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       }
     }
     ctx.putImageData(img, 0, 0);
-    if (box) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2));
+    signRects = [];
+    if (settled) drawSigns();
+    // podpis pod działką z szyldem schodzi niżej, pod szyld
+    if (settled && !quiet) {
+      for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.low && signRects.some((g) => g[4].tag === l.tag) ? Math.min(H - CH - 2, l.y + 16) : l.y);
+      compass(rotation);
+    }
+    if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2));
     if (t >= T_BUILT) {
       ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
       ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
@@ -406,16 +466,115 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   function bbox(r: number, tag: number) {
     const key = r * 256 + tag;
     if (!boxes.has(key)) {
-      const tb = list(r).tagb!; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      // bufor działek powstaje przy pierwszym rysowaniu danego obrotu; zaraz po obrocie może go jeszcze nie być
+      const L = list(r); if (!L.tagb) cached(L, night ? 1 : 0);
+      const tb = L.tagb!; let x0 = W, y0 = H, x1 = -1, y1 = -1;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tb[y * W + x] === tag) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (x1 < 0) { boxes.set(key, null); return null; }
       let sx = 0, n = 0;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (tb[y * W + x] === tag) { sx += x; n++; }
       const ax = Math.round(sx / n); let ay = y1;
       for (let y = y0; y <= y1 && ay === y1; y++) for (let x = Math.max(x0, ax - 8); x <= Math.min(x1, ax + 8); x++) if (tb[y * W + x] === tag) { ay = y; break; }
-      boxes.set(key, [x0, y0, x1, y1, ax, ay]);
+      // przedni róg: środek najniższych pikseli działki (tam wisi szyld z daniami)
+      let bx = 0, bn = 0;
+      for (let y = Math.max(y0, y1 - 2); y <= y1; y++) for (let x = x0; x <= x1; x++) if (tb[y * W + x] === tag) { bx += x; bn++; }
+      boxes.set(key, [x0, y0, x1, y1, ax, ay, Math.round(bx / bn)]);
     }
     return boxes.get(key)!;
+  }
+  /** Szyldy dań: ramka z ikoną zahaczona o przedni róg działki, kilka dań obok siebie. Przy małej skali planszy
+   *  (cały widok na telefonie) ich nie ma, bo nie dałoby się w nie trafić; poza wskazaną działką są przygaszone. */
+  function drawSigns() {
+    if (!signs.length || cv.getBoundingClientRect().width / W < 0.7) return;
+    const S = SIGN_ICON + 4, GAP = 3, byTag = new Map<number, Sign[]>();
+    for (const g of signs) byTag.set(g.tag, [...(byTag.get(g.tag) ?? []), g]);
+    for (const [tag, list] of byTag) {
+      const b = bbox(rotation, tag);
+      if (!b) continue;
+      const total = list.length * S + (list.length - 1) * GAP;
+      let x = Math.max(4, Math.min(W - total - 6, b[6] - (total >> 1)));
+      const y = Math.max(4, Math.min(H - S - 6, b[3] - 10));
+      ctx.globalAlpha = hoverTag && hoverTag !== tag ? 0.55 : 1;
+      // haczyk: krótka linka od rogu działki do szyldu
+      ctx.fillStyle = '#1b1410'; ctx.fillRect(b[6], y - 3, 1, 3);
+      for (const g of list) {
+        ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 2, y + 2, S, S);
+        ctx.fillStyle = g.gold ? '#e8b64a' : '#1b1410'; ctx.fillRect(x, y, S, S);
+        if (g.gold) { ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, S, 1); ctx.fillRect(x, y + S - 1, S, 1); ctx.fillRect(x, y, 1, S); ctx.fillRect(x + S - 1, y, 1, S); }
+        ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x + 2, y + 2, S - 4, S - 4);
+        ctx.drawImage(g.img, x + 2, y + 2);
+        signRects.push([x, y, S, S, g]);
+        x += S + GAP;
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  /** Prostokąt całego miasta z działkami (bez nieba) dla obrotu, liczony raz. */
+  const cityBoxes: number[][] = [];
+  function cityBox(r: number) {
+    if (!cityBoxes[r]) {
+      const L = list(r); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      for (let i = 0; i < L.n; i++) { const x = L.X[i], y = L.Y[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      cityBoxes[r] = [Math.max(0, x0 - 2), Math.max(0, y0), Math.min(W, x1 + 2), Math.min(H, y1 + 4)];
+    }
+    return cityBoxes[r];
+  }
+  /** Krótkie podpisy działek, widoczne zawsze po zbudowaniu: dla każdej zbudowanej działki tag, który ma w niej najwięcej
+   *  voxeli (nazwa do „ · ”). Podpis stoi na zewnątrz planszy: działka w dolnej połowie ma go pod sobą, w górnej nad sobą,
+   *  a gdy przy brzegu płótna brak miejsca, z boku. Liczone raz na obrót. */
+  const CH = 12, plotLbl: { tag: number; text: string; x: number; y: number; low: boolean }[][] = [];
+  function plotLabels(r: number) {
+    if (plotLbl[r]) return plotLbl[r];
+    const out: { tag: number; text: string; x: number; y: number; low: boolean }[] = [];
+    const mc = rot(MO + N / 2, MO + N / 2, r), midY = OY + mc[0] + mc[1];
+    ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
+    for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) {
+      if (i === 1 && j === 1) continue;
+      const x0 = SLOT[i], y0 = SLOT[j], cnt = new Map<number, number>(); let top = H, bot = -1, left = W, right = -1;
+      for (let z = ZMIN; z < ZMAX; z++) for (let y = y0; y < y0 + SAT; y++) for (let x = x0; x < x0 + SAT; x++) {
+        const k = I(x, y, z); if (!vox[k]) continue;
+        const tg = tagG[k]; if (tg) cnt.set(tg, (cnt.get(tg) ?? 0) + 1);
+        const p = rot(x, y, r), sx = OX + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
+        if (sy < top) top = sy; if (sy + 4 > bot) bot = sy + 4; if (sx - 2 < left) left = sx - 2; if (sx + 2 > right) right = sx + 2;
+      }
+      let best = 0, bn = 0; cnt.forEach((n, tg) => { if (n > bn) { bn = n; best = tg; } });
+      if (!best || !TAGS[best]) continue;
+      const text = TAGS[best]!.name.split(' · ')[0], w = Math.ceil(ctx.measureText(text).width) + 8, cx = Math.round((left + right) / 2 - w / 2), my = Math.round((top + bot) / 2 - CH / 2);
+      const above: [number, number] = [cx, top - CH - 5], below: [number, number] = [cx, bot + 5], side: [number, number] = left - w - 6 >= 2 ? [left - w - 6, my] : [right + 6, my];
+      const fits = (q: [number, number]) => q[1] >= 2 && q[1] + CH <= H - 2 && q[0] >= 2 && q[0] + w <= W - 2;
+      const order = (top + bot) / 2 > midY ? [below, side, above] : [above, side, below];
+      const q = order.find(fits) ?? [cx, Math.max(2, top)];
+      out.push({ tag: best, text, x: Math.max(2, Math.min(W - w - 2, q[0])), y: q[1], low: q === below });
+    }
+    return (plotLbl[r] = out);
+  }
+  /** Mały podpis działki w ramce. */
+  function chip(text: string, x: number, y: number) {
+    ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
+    const w = Math.ceil(ctx.measureText(text).width) + 8, h = CH;
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 1, y + 1, w + 1, h + 1);
+    ctx.fillStyle = night ? '#f3e6c4' : '#fbf4e4'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+    ctx.fillText(text, x + 4, y + 2);
+  }
+  /** Kompas w pustym lewym dolnym rogu prostokąta miasta: tarcza leży na ziemi (elipsa 2:1 jak rzut), igła wskazuje
+   *  północ i obraca się razem z planszą. */
+  function compass(r: number) {
+    const b = cityBox(r); let [vx, vy] = city.north ?? [-1, 0];
+    for (let k = 0; k < (r & 3); k++) [vx, vy] = [-vy, vx];
+    const sx = (vx - vy) * 2, sy = vx + vy, l = Math.hypot(sx, sy), ux = sx / l, uy = sy / l, RX = 17, RY = 9, cx = b[0] + 32, cy = b[3] - 24;
+    const reach = 1 / Math.hypot(ux / RX, uy / RY), ink = '#2a1c12', red = '#b8321f', paper = night ? '#f3e6c4' : '#fbf4e4';
+    const px = (x: number, y: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    const e = (x: number, y: number) => (x / RX) ** 2 + (y / RY) ** 2;
+    for (let y = -RY - 1; y <= RY + 1; y++) for (let x = -RX - 1; x <= RX + 1; x++) if (e(x, y) <= 1.02) px(cx + x, cy + y + 2, '#1b1410');
+    for (let y = -RY; y <= RY; y++) for (let x = -RX; x <= RX; x++) { const v = e(x, y); if (v <= 1.02) px(cx + x, cy + y, v > 0.72 ? ink : paper); }
+    // igła: czerwony grot na północ, ciemny na południe
+    const len = reach * 0.68;
+    for (let k = -len; k <= len; k += 0.5) { const wdt = Math.max(0, 1.6 * (1 - Math.abs(k) / len)); for (let s2 = -wdt; s2 <= wdt; s2 += 0.5) px(cx + ux * k - uy * s2 * 2, cy + uy * k + ux * s2, k > 0 ? red : ink); }
+    ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
+    const nx = Math.round(cx + ux * (reach + 8)) - 4, ny = Math.round(cy + uy * (reach + 8)) - 4;
+    ctx.fillStyle = night ? '#1b1410' : paper; ctx.fillText('N', nx + 1, ny + 1);
+    ctx.fillStyle = night ? '#ffe08a' : ink; ctx.fillText('N', nx, ny);
   }
   /** Pikselowa etykieta z nazwą nad działką i strzałką w dół; przy górnej krawędzi stoi pod nią. */
   function label(text: string, cx: number, top: number, bob: number) {
@@ -441,19 +600,63 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     tags: TAGS, T: world.T,
     destroy() { dead = true; if (raf) cancelAnimationFrame(raf); },
     // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy); budowę powtarza REPLAY
-    rotate() { rotation = (rotation + 1) & 3; kick(); },
+    // płynnie tylko po zbudowaniu i bez ograniczonego ruchu; lista docelowa liczy się od razu (przed animacją, nie w jej środku)
+    rotate() {
+      const built = ((performance.now() - t0) / 1000) * speed >= T_BUILT;
+      const from = rotation; rotation = (rotation + 1) & 3;
+      cached(list(rotation), night ? 1 : 0);
+      turn = built && !reduced ? { from, t0: performance.now() } : null;
+      kick();
+    },
     setNight(v) { night = v; kick(); },
     replay() { speed = 1; t0 = performance.now(); kick(); },
     highlight(tag) { hoverTag = tag; kick(); },
-    bounds() {
-      const L = list(rotation); let x0 = W, y0 = H, x1 = 0, y1 = 0;
-      for (let i = 0; i < L.n; i++) { const x = L.X[i], y = L.Y[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      return [Math.max(0, x0 - 2), Math.max(0, y0), Math.min(W, x1 + 2), Math.min(H, y1 + 4)];
+    setSigns(list) { signs = list; kick(); },
+    signAt(clientX, clientY) {
+      const r = cv.getBoundingClientRect(), x = ((clientX - r.left) * W) / r.width, y = ((clientY - r.top) * H) / r.height;
+      // margines 2 px: na dotyku łatwiej trafić
+      return signRects.find(([sx, sy, sw, sh]) => x >= sx - 2 && x < sx + sw + 2 && y >= sy - 2 && y < sy + sh + 2)?.[4] ?? null;
     },
+    setQuiet(v) { quiet = v; kick(); },
+    bounds() { const b = cityBox(rotation); return [b[0], b[1], b[2], b[3]]; },
+    tagBounds(tag) { const b = tag ? bbox(rotation, tag) : null; return b ? [b[0], b[1], b[2], b[3]] : null; },
     tagAt(clientX, clientY) {
       const L = lists[rotation]; if (!L || !L.tagb) return 0;
       const r = cv.getBoundingClientRect(), x = (((clientX - r.left) * W) / r.width) | 0, y = (((clientY - r.top) * H) / r.height) | 0;
       return x >= 0 && y >= 0 && x < W && y < H ? L.tagb[y * W + x] : 0;
     },
   };
+}
+
+/* ---------- pojedyncze działki jako obrazki (demo klocków na mapie: src/map-plots.ts) ---------- */
+/** Buduje miasto bez animacji i maluje każdą działkę osobno (bez kafla głównego i sąsiadów, więc nic jej nie zasłania).
+ *  Zwraca przycięte obrazki według id działki; kilkaset ms liczenia, więc wołać leniwie i trzymać wynik. */
+export function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasElement> {
+  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
+  const world = createWorld(TAGS);
+  city.build(world.w);
+  const L = buildList(world.vox, world.tagG, world.lights, rotation & 3);
+  const out: Record<string, HTMLCanvasElement> = {};
+  TAGS.forEach((t, tag) => {
+    if (!t) return;
+    const buf = new Uint32Array(W * H), col = L.col[0];
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let i = 0; i < L.n; i++) {
+      if (L.tag[i] !== tag) continue;
+      const c = i * 5, p0 = L.Y[i] * W + L.X[i], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
+      buf[p0 - 1] = buf[p0] = buf[p1 - 2] = buf[p1 - 1] = buf[p1] = buf[p1 + 1] = col[c];
+      buf[p2 - 2] = buf[p2 - 1] = col[c + 1]; buf[p2] = buf[p2 + 1] = col[c + 3];
+      buf[p3 - 2] = buf[p3 - 1] = col[c + 2]; buf[p3] = buf[p3 + 1] = col[c + 4];
+      if (L.X[i] - 2 < x0) x0 = L.X[i] - 2; if (L.X[i] + 1 > x1) x1 = L.X[i] + 1;
+      if (L.Y[i] < y0) y0 = L.Y[i]; if (L.Y[i] + 3 > y1) y1 = L.Y[i] + 3;
+    }
+    if (x1 < 0) return;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d')!, im = g.createImageData(w, h), dst = new Uint32Array(im.data.buffer);
+    for (let y = 0; y < h; y++) dst.set(buf.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + w), y * w);
+    g.putImageData(im, 0, 0);
+    out[t.id] = cv;
+  });
+  return out;
 }

@@ -1,0 +1,6 @@
+/* DEMO ?plots: klocki działek na mapie (src/map-plots.ts) */
+.map-plot { cursor: pointer; outline: none; }
+.map-plot image { image-rendering: auto; transition: transform 0.12s; }
+.map-plot-shadow { fill: #2a1c12; opacity: 0.18; }
+.map-plot:hover image, .map-plot:focus-visible image { transform: translateY(-3px); }
+.map-plot:focus-visible .map-plot-shadow { opacity: 0.4; }

@@ -457,8 +457,8 @@ Plansza Mediolanu (`src/explainers/capitals/cities/milano.ts`) ma w środku Piaz
 
 |                | wschód (j=0)                     | środek (j=1)                        | zachód (j=2)                 |
 | -------------- | -------------------------------- | ----------------------------------- | ---------------------------- |
-| północ (0,·)   | Valtellina ✓                     | Brianza: verza + maiale ✓           | (wolne)                      |
-| środek (1,·)   | Bergamo/Brescia: casoncelli      | [ DUOMO ]                           | Novara: gorgonzola ✓         |
+| północ (0,·)   | Valtellina ✓                     | Brianza: verza + maiale ✓           | Panettone (bez geografii) ✓  |
+| środek (1,·)   | Bergamo: casoncelli ✓            | [ DUOMO ]                           | Novara: gorgonzola ✓         |
 | południe (2,·) | Mantova: zucca ✓                 | Bassa: marcite + stalla ✓           | Risaia ✓                     |
 
 Valtellina leży na północny wschód od Mediolanu, a Brianza prawie dokładnie na północ, więc 5 grudnia przenieśliśmy Valtellinę z (0,1) na (0,0). Górna krawędź płótna ucina tam wszystko powyżej z ≈ 21 + (x + y) / 2, dlatego grzbiet przy rogu jest niższy, najwyższy szczyt stoi od zachodu, a funkcja wysokości ma clamp.
@@ -470,7 +470,11 @@ Valtellina leży na północny wschód od Mediolanu, a Brianza prawie dokładnie
 3. **Novara, piwnice gorgonzoli (1,2). Zrobione 5 grudnia 2026.** Z tyłu oszronione ściernisko ryżowe i droga, po której przyjeżdża cysterna z mlekiem. Na środku mleczarnia z rampą, szyldem i chłodnią mleka, z przodu zejście do piwnicy. Piwnica jest w przekroju podstawy, na obu widocznych ścianach: ceglane łuki, kręgi na ciemnych półkach, dwa przekrojone kręgi z niebieską żyłką i serowar, który nakłuwa krąg igłą. Działka stoi przed tunelem metra: przy małym y wszystko powyżej z ≈ y + 6 zasłania metro, więc z tyłu są tylko niskie rzeczy. Doszły 3 materiały (`celB`, `gzR`, `gzP`). Po tej działce i materiałach Torino w rejestrze zostało 1 wolne miejsce z 255. Novara leży w Piemoncie, ale kierunki działek są orientacyjne, a większość gorgonzoli DOP powstaje właśnie tam. Danie: gorgonzola (dopisane w `members.ts`).
 4. **Brianza, verza + maiale (0,1). Zrobione 5 grudnia 2026.** Oszronione pole kapusty włoskiej (do cassoeuli zbiera się ją po pierwszym przymrozku), chlewik z zagrodą i świniami, dom, wiata z kiełbasami po świniobiciu, kapliczka Sant'Antonio (17 stycznia). Pas od x ≈ 26 zasłania Galleria, więc tam jest tylko łąka i drzewa. Danie: cassoeula.
 5. **Mantova (2,0). Zrobione 5 grudnia 2026.** Zamiast lodowni (brak źródeł, że ma związek z daniem) jest corte mantovana: sad topolowy, pole dyń (pomarańczowe i szarozielone), grusze i pigwy na mostardę, dom i ceglana stodoła z portykiem otwartym na południe. Pod portykiem sfoglina przy stole z tortelli, a w obejściu dynie schną na słomie i stoi wóz. Z przodu wał (argine) i Pad z barką. Działka nie zasłania niczego na kafelku głównym, bo leży w kolumnach ekranu na prawo od niego, ale stoi przy prawej krawędzi płótna. Bez nowych materiałów. Danie: tortelli-di-zucca (dopisane w `members.ts`).
-6. **Bergamo/Brescia (1,0).** Kawałek murów Città Alta i laboratorium świeżego makaronu. Danie: casoncelli. Tu dań jest najmniej, więc działka może poczekać.
+6. **Bergamo (1,0). Zrobione 5 grudnia 2026.** Z tyłu wzgórze Città Alta na murach weneckich: kamienna skarpa z białym kordonem, bastion, drzewa na murach, biała Porta San Giacomo, ciasne kamienice, Campanone i kaplica z kopułą. Kolejka linowa z czerwonym wagonikiem zjeżdża do dolnego miasta. Od ulicy na południe (+x) laboratorium casoncelli z zieloną markizą, tacą świeżych casoncelli i stolikami. W podstawowym widoku Duomo i Palazzo Reale zasłaniają pas przy dużym y (lewy dolny róg działki), dlatego wszystko, co ważne, stoi z tyłu albo od południa. Bez nowych materiałów. Danie: casoncelli (dopisane w `members.ts`).
+
+7. **Panettone (0,2). Zrobione 5 grudnia 2026.** Pole bez geografii: panettone jako jedyne danie Mediolanu nie miało własnej działki (tylko jarmark na placu). Mediolańska casa di ringhiera z dwoma skrzydłami i długimi balkonami z żelazną balustradą, pod otwartymi belkami rzędy panettone wiszących do góry nogami (złota foremka na górze, kopułka w dół), piec z ceglanym kominem pod tylnym skrzydłem, mąka, rodzynki i kandyzowana skórka, a od ulicy niski sklep z szyldem i kolejką. Dachu nad stojakiem nie ma, bo zasłaniał panettone. W obrocie 3 tylne skrzydło lekko zachodzi na przedni róg kafla głównego. Bez nowych materiałów.
+
+Wszystkie 8 pól wokół Duomo jest zajętych. Dalej: więcej dań z Lombardii w bazie (np. polenta taragna, missoltini, sbrisolona, torrone di Cremona, mostarda, taleggio), które mogą dostać miejsce na istniejących działkach.
 
 Przy każdej działce: wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego i trzech obrotów (wysokie budynki z tyłu działki potrafią zasłonić przekrój kafla głównego).
 
@@ -488,7 +492,7 @@ Plansza Florencji (`src/explainers/capitals/cities/firenze.ts`) ma w środku Pia
 
 **Val di Chiana przeniesiona 5 grudnia 2026.** Dolina leży na południowy wschód od Florencji, a działka stała na (2,2), czyli na południowym zachodzie. Teraz jest na (2,0), a (2,2) czeka na Maremmę.
 
-**Materiały:** w rejestrze jest 254 z 255 (razem ze zmianami Torino). Nowe działki muszą korzystać z istniejących kolorów albo trzeba najpierw połączyć w rejestrze prawie identyczne materiały.
+**Materiały:** limit 255 zniknął 5 grudnia 2026. Voxele trzymają id materiału w `Uint16Array`, więc rejestr mieści do 65535 kolorów i nowe działki mogą dodawać własne.
 
 ### Działki, od najważniejszej
 
@@ -499,3 +503,29 @@ Plansza Florencji (`src/explainers/capitals/cities/firenze.ts`) ma w środku Pia
 5. **Prato (0,1).** Biscottificio: długie wałki ciasta krojone ukośnie na cantucci, obok Vin Santo. Danie: cantucci. Jedno danie, które słabo wygląda na planszy, więc może poczekać.
 
 Przy każdej działce: dania dopisane w `members.ts` (CAPITAL_OF), wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego i trzech obrotów.
+
+## 15. Plansze stolic: Bolonia (5 grudnia 2026)
+
+Plansza Bolonii (`src/explainers/capitals/cities/bologna.ts`) ma w środku Piazza Maggiore. Zespół placu jest odbity jak w Neapolu, żeby fasady patrzyły na widza: San Petronio stoi od północy z niedokończoną fasadą (marmur na dole, goła cegła wyżej), Palazzo d'Accursio z wieżą zegarową od wschodu, obok fontanna Neptuna, a w tylnym rogu Due Torri (Asinelli i przechylona Garisenda). Od zachodu Palazzo dei Banchi z portykiem od strony placu, a za nim uliczka Quadrilatero. Od południa rząd z portykiem od ulicy. W przekroju podstawy są ukryty kanał (od zachodu) i piwnica trattorii (od południa). Osie są takie same jak w innych miastach: +x to południe, +y to zachód, kierunki orientacyjne.
+
+Miejsca z opisami na kaflu głównym: salumeria w Quadrilatero (mortadella, tortellini), Osteria del Sole (od 1465 roku, jedzenie przynosi się własne), sfoglina (tortellini, tagliatelle, złota miara 8 mm) i trattoria (tagliatelle al ragù, lasagne).
+
+**Kolory:** nowe materiały Bolonii (cegła, tynki, mortadela, szynka, sfoglia, parmigiano, miedź, beczki, piadina) jako pierwsze mają id powyżej 255. Działają dzięki zmianie na `Uint16Array` (zob. sekcja 14).
+
+### Rozkład
+
+|                | wschód (j=0)                        | środek (j=1)                          | zachód (j=2)                                     |
+| -------------- | ----------------------------------- | ------------------------------------- | ------------------------------------------------ |
+| północ (0,·)   | Ferrara: cappellacci di zucca       | (wolne: równina, konopie)             | Zibello nad Padem: culatello                     |
+| środek (1,·)   | Imola / Romania (wolne)             | [ PIAZZA MAGGIORE ]                   | Modena i Reggio: parmigiano, acetaia ✓           |
+| południe (2,·) | Rimini: piadina ✓                   | Apeniny: crescentine, tigelle (wolne) | Langhirano: prosciutto di Parma                  |
+
+### Działki
+
+1. **Modena i Reggio (1,2). Zrobione 5 grudnia 2026.** Caseificio z otwartą ścianą od zachodu: dwa miedziane kotły w kształcie dzwonu, serowarzy, formy z serem. Z tyłu magazyn z kołami parmigiano na regałach aż pod dach, otwarty od południa. Pastwisko z krowami, topole przy drodze, cysterna z mlekiem. Dom z acetaią: otwarty strych z dwiema bateriami beczek coraz mniejszych, z różnych drewien. Dania: parmigiano-reggiano, aceto-balsamico-tradizionale.
+2. **Rimini (2,0). Zrobione 5 grudnia 2026.** Morze od wschodu, plaża z parasolami w trzech kolorowych rzędach, leżaki, kabiny w pasy, wieżyczka ratownika, palmy na promenadzie, kiosk z piadiną w zielono-białe pasy, dwa pastelowe hotele, żaglówka. Danie: piadina-romagnola.
+3. **Zibello (0,2).** Mgła nad Padem, wał, ceglany dom, w przekroju podstawy piwnica z culatelli na sznurkach. Danie: culatello-di-zibello. Tylna działka: wysokie rzeczy przy tylnej krawędzi, przekrój od strony widza.
+4. **Langhirano (2,2).** Pagórki i wysokie, wąskie prosciuttifici z rzędami okien do suszenia, szynki w środku. Danie: prosciutto-di-parma.
+5. **Ferrara (0,0).** Castello Estense z fosą (nisko, bo to tylny róg i płótno ucina wysokie voxele), pole dyni, sfoglina składająca cappellacci. Danie: cappellacci-di-zucca.
+
+Przy każdej działce: dania dopisane w `members.ts` (CAPITAL_OF), wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego, trzech obrotów i nocy.

@@ -1,6 +1,7 @@
 // Mediolan: Piazza del Duomo jako kafel główny i działki dookoła: risaia (pole ryżu, południowy zachód), Valtellina (północ)
 // marcite z oborą (południe), Brianza (północ), Novara z piwnicą gorgonzoli (zachód)
-// i Mantova z dyniami nad Padem (południowy wschód). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
+// Mantova z dyniami nad Padem (południowy wschód) Bergamo z Città Alta i casoncelli (wschód)
+// oraz pracownia panettone (północny zachód, tu bez geografii). Plan kolejnych działek: docs/PLAN-ROZWOJU.md, sekcja 13.
 // Kod budujący pochodzi z prototypes/iso-capital-milano-v3.html. Nowa działka: funkcja z w.plot(i, j, …),
 // wpis w tags (pole `more` to karta faktów, `dishes` to id dań z bazy) i ewentualny ruch w plotActors.
 import { COATS, M, MATS, h3 } from '../materials';
@@ -630,6 +631,109 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Bergamo: Città Alta on its walls and a casoncelli shop below, east of the city ---------- */
+  // Działka (1, 0). Lokalnie: x rośnie na południe, y na zachód (ku Duomo). Przed ścianą +y stoją w podstawowym widoku
+  // Duomo i Palazzo Reale, więc pas przy dużym y jest zasłonięty: wzgórze z murami weneckimi stoi z tyłu (małe x, małe y),
+  // a dolne miasto z laboratorium casoncelli patrzy na południe (+x), skąd widać je najlepiej. Kolejka linowa
+  // (funicolare) łączy obie części; wagonik jeździ w plotActors.
+  const FUN = (x: number) => 9 - (x - 21);                                                          // track height, x = 22..30
+  function buildBergamo() {
+    const PZ = 9;                                                                                   // the top of the walls
+    const bastion = (x: number, y: number) => x >= 18 && y >= 20 && x <= 25 && y <= 27 && (x - 18) + (y - 20) <= 11;
+    const R = (x: number, y: number) => x >= 0 && y >= 0 && ((x <= 21 && y <= 23) || bastion(x, y));
+    const edge = (x: number, y: number) => R(x, y) && (!R(x + 1, y) || !R(x, y + 1) || !R(x - 1, y) || !R(x, y - 1));
+    plot(1, 0, T.bergamo, (x, y) => {
+      if (x >= 37) return x === 37 ? 'kerb' : 'cobble';                                             // street along the front
+      if (x >= 22 && x <= 24 && !bastion(x, y)) return 'cobble';                                    // road at the foot of the walls
+      return h3(x, y, 0) < 0.5 ? 'side1' : 'side2';
+    }, () => {
+      // the Venetian walls: a battered stone face with a white cordon, earth behind, an avenue of trees on top
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        if (!R(x, y)) continue;
+        const e = edge(x, y) && (x >= 19 || y >= 21);
+        for (let z = 1; z <= PZ; z++) set(x, y, z, e ? (z === PZ - 1 ? 'stoneL' : h3(x, y, z) < 0.5 ? 'wallS' : 'stoneG') : z === PZ ? (h3(x, y, 1) < 0.5 ? 'side1' : 'side2') : 'soil');
+        if (e) set(x, y, PZ + 1, (x + y) % 2 ? 'stoneG' : 0);                                       // parapet
+      }
+      for (let i = 0; i < 6; i++) {                                                                 // trees on the walls
+        const [x, y] = i < 3 ? [17, 3 + i * 7] : [4 + (i - 3) * 6, 19];
+        set(x, y, PZ + 1, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, PZ + 2, PZ + 4, (a, b, z) => (h3(a, b, z) < 0.5 ? 'tree1' : 'tree3'));
+      }
+      // Porta San Giacomo: white marble gate in the south wall
+      B(21, 22, 6, 10, 1, PZ + 2, (x, y, z) => (y >= 7 && y <= 9 && z <= 4 ? (x === 22 ? 'door' : 'soil') : z === PZ + 2 ? 'tip' : 'mar1'));
+      // Città Alta: tall houses packed on the hill, the Campanone, the chapel with its dome
+      palazzo({ x0: 1, x1: 7, y0: 1, y1: 9, h: PZ + 8, wall: 'stY', trim: 'trimW', shut: 'shutG', per: 3, R: 3, chim: 1 });
+      palazzo({ x0: 12, x1: 16, y0: 1, y1: 7, h: PZ + 6, wall: 'stO', trim: 'trimW', shut: 'shutB', per: 3, R: 3, chim: 1 });
+      palazzo({ x0: 1, x1: 6, y0: 12, y1: 17, h: PZ + 6, wall: 'stC', trim: 'trimG', shut: 'shutG', per: 3, R: 3, chim: 0 });
+      B(9, 11, 8, 10, 1, PZ + 20, (x, y, z) => (z >= PZ + 15 && z <= PZ + 17 && (x === 10 || y === 9) ? 'slit' : z === PZ + 14 || z === PZ + 18 ? 'stoneL' : 'stoneG'));
+      B(9, 11, 8, 10, PZ + 21, PZ + 21, 'cup1'); set(10, 9, PZ + 22, 'cup2');
+      B(10, 15, 12, 17, PZ + 1, PZ + 7, (x, y, z) => (x === 15 ? ((y + z) % 2 ? 'mar1' : 'marP') : y === 17 && z % 3 === 0 ? 'marP' : 'mar2'));
+      for (let z = PZ + 8; z <= PZ + 12; z++) for (let y = 12; y <= 17; y++) for (let x = 10; x <= 15; x++) {
+        const d = Math.hypot(x - 12.5, y - 14.5), r = 3.2 - (z - PZ - 8) * 0.55;
+        if (d <= r) set(x, y, z, (x + y) % 3 ? 'domeL' : 'domeL2');
+      }
+      set(12, 14, PZ + 13, 'tip'); set(13, 15, PZ + 13, 'tip');
+      // the funicular: a straight track up the slope, a station at each end
+      for (let x = 22; x <= 30; x++) for (const y of [14, 15]) { const h = FUN(x); for (let z = 1; z < h; z++) set(x, y, z, 'stoneS'); set(x, y, h, y === 14 || x % 2 ? 'iron' : 'wood2'); }
+      B(18, 20, 13, 16, PZ + 1, PZ + 3, (x, y, z) => (x === 20 && z <= PZ + 2 ? 'arcade' : 'stC')); B(17, 21, 12, 17, PZ + 4, PZ + 4, 'terra');
+      B(31, 34, 12, 17, 1, 4, (x, y, z) => (x === 34 && z <= 3 && (y === 14 || y === 15) ? 'arcade' : z === 4 ? 'trimW' : 'stC')); B(30, 35, 11, 18, 5, 5, (x, y) => ((x + y) % 2 ? 'terra' : 'terra2'));
+      // the lower town along the street: houses, and the pasta shop with tables outside
+      palazzo({ x0: 27, x1: 35, y0: 1, y1: 9, h: 9, wall: 'stP', trim: 'trimW', shut: 'shutB', shops: true, per: 3, R: 3, chim: 1 });
+      palazzo({ x0: 27, x1: 35, y0: 20, y1: 30, h: 8, wall: 'stY', trim: 'trimW', shut: 'shutG', shops: true, per: 3, R: 3, chim: 0 });
+      for (let y = 21; y <= 29; y++) set(36, y, 4, y % 2 ? 'awnG' : 'awnW');                          // the shop's awning
+      for (let y = 22; y <= 28; y++) set(35, y, 6, y === 22 || y === 28 ? 'trimW' : 'cYel');          // sign
+      for (const y of [22, 25, 28]) { set(38, y, 1, 'wood2'); set(38, y, 2, 'cWhite'); set(38, y + 1, 1, 'wood'); }   // tables
+      B(36, 36, 31, 34, 1, 1, 'wood2'); for (let y = 31; y <= 34; y++) set(36, y, 2, (y % 2) ? 'cYel' : 'riceY1');   // a tray of fresh casoncelli
+      for (const y of [33, 37]) { set(36, y + 1, 1, 'trunk'); B(35, 37, y, y + 2, 2, 4, (a, b, z) => (h3(a, b, z) < 0.5 ? 'tree1' : 'tree3')); }
+      seed(41); person(37, 23, 1, 'cWhite'); person(38, 27, 1); person(39, 24, 1); person(24, 20, 1, 'cTeal');
+      light({ x: 37, y: 25, z: 3, r: 10, c: [1, 0.8, 0.45], p: 0.9 });
+    });
+  }
+
+  /* ---------- panettone: a bakery in a casa di ringhiera, north-west of the city ---------- */
+  // Działka (0, 2). Tu nie chodzi o geografię: to mediolańska pracownia panettone, jedynego dania miasta bez własnej działki.
+  // Lokalnie: x rośnie na południe, y na zachód. Działka nie zasłania niczego (leży w kolumnach ekranu na lewo od kafla
+  // głównego), ale jej róg (0, 39) jest przy lewej krawędzi płótna. Skrzydła kamienicy z balkonami (ringhiera) stoją z tyłu
+  // (małe x i małe y), podwórze otwiera się ku widzowi: pod wiatą panettone wiszą do góry nogami na szpikulcach, obok piec,
+  // a od ulicy (+x) sklep z kolejką.
+  function buildPanettone() {
+    plot(0, 2, T.panettone, (x, y) => {
+      if (x >= 38) return x === 38 ? 'kerb' : 'cobble';                                             // street
+      if (y >= 38) return h3(x, y, 0) < 0.5 ? 'side1' : 'side2';                                    // pavement on the west side
+      return (x + y) % 2 ? 'paveL' : 'gran2';                                                       // courtyard
+    }, () => {
+      // casa di ringhiera: two wings with long balconies on the courtyard side
+      palazzo({ x0: 1, x1: 9, y0: 1, y1: 37, h: 14, wall: 'stY', trim: 'trimW', shut: 'shutG', per: 3, R: 3, chim: 3 });
+      palazzo({ x0: 10, x1: 29, y0: 1, y1: 8, h: 14, wall: 'stO', trim: 'trimW', shut: 'shutG', per: 3, R: 3, chim: 2 });
+      for (const z of [5, 10]) {
+        for (let y = 9; y <= 37; y++) { set(10, y, z - 1, 'stoneL'); if (y % 2 || y === 37) set(10, y, z, 'iron'); }
+        for (let x = 10; x <= 29; x++) { set(x, 9, z - 1, 'stoneL'); if (x % 2 || x === 29) set(x, 9, z, 'iron'); }
+      }
+      for (const [x, y] of [[10, 15], [10, 27], [18, 9], [25, 9]]) { set(x, y, 6, 'cWhite'); set(x, y, 11, 'cBlue'); }   // washing on the rails
+      // the cooling rack: open beams on posts, so the rows of panettoni hanging upside down from skewers stay in view
+      for (const [x, y] of [[15, 12], [15, 34], [28, 12], [28, 34]]) B(x, x, y, y, 1, 8, 'wood2');
+      for (const y of [12, 34]) for (let x = 15; x <= 28; x++) set(x, y, 8, 'wood');               // two beams carry the skewers
+      for (const x of [18, 22, 26]) {
+        for (const y of [12, 34]) set(x, y, 9, 'iron');                                           // skewer ends on the beams
+        for (let y = 14; y <= 31; y += 4) {
+          B(x - 1, x, y, y + 1, 7, 7, 'riceY2');                                                    // golden paper case, now on top
+          B(x - 1, x, y, y + 1, 5, 6, 'choc2'); set(x - 1, y, 4, 'choc'); set(x, y + 1, 4, 'choc');  // the dark crown hangs down
+        }
+      }
+      // the oven against the back wing with its brick chimney, a rack of trays, flour sacks, raisins and candied peel
+      B(11, 14, 29, 36, 1, 5, (x, y, z) => (x === 14 && y >= 31 && y <= 34 && z >= 2 && z <= 3 ? 'ovenG' : z === 5 ? 'cBrick2' : 'cBrick'));
+      B(11, 12, 29, 30, 6, 16, 'cBrick'); set(11, 29, 17, 'chimT'); chimney(11, 29, 18, true);
+      B(11, 12, 18, 21, 1, 4, (x, y, z) => (z % 2 ? 'iron' : y % 2 ? 'choc2' : 'trimW'));
+      for (const [x, y] of [[12, 12], [13, 12], [12, 13]]) { set(x, y, 1, 'cWhite'); set(x, y, 2, 'stC'); }
+      B(12, 13, 15, 16, 1, 1, 'wood'); set(12, 15, 2, 'cOrange'); set(13, 16, 2, 'cYel'); set(12, 16, 2, 'wineR');
+      // the shop on the street: a low pavilion with a window full of panettoni, a queue outside
+      palazzo({ x0: 33, x1: 37, y0: 12, y1: 36, h: 5, wall: 'stC', trim: 'trimW', shut: 'shutB', shops: true, per: 3, R: 2, chim: 0 });
+      for (let y = 14; y <= 34; y++) set(37, y, 5, y === 14 || y === 34 ? 'trimW' : y % 4 === 0 ? 'gold' : 'cBlue');   // sign
+      for (const y of [17, 23, 29]) { B(38, 38, y, y + 1, 1, 2, (_x, yy, z) => (z === 2 ? 'gold' : yy % 2 ? 'cBlue' : 'cRed')); }   // boxes outside
+      seed(53); for (const y of [20, 21, 25, 26, 32]) person(39, y, 1); person(16, 24, 1, 'cWhite'); person(15, 32, 1, 'cWhite');
+      light({ x: 15.5, y: 32.5, z: 3, r: 10, c: [1, 0.6, 0.3], p: 1 }); light({ x: 38, y: 24, z: 3, r: 12, c: [1, 0.8, 0.45], p: 0.9 });
+    });
+  }
+
   /* ---------- actors (base coordinates, flat [x,y,z,m,...]) ---------- */
   const WALK = [
     [30, 76, 90, 76, 5], [90, 76, 30, 76, 3.6], [56, 77, 88, 77, 4.4], [55, 75, 55, 105, 4], [69, 75, 69, 98, 3.4], [30, 103, 66, 103, 4.6], [66, 102, 30, 102, 3.2],
@@ -751,17 +855,25 @@ function build(w: World): CityActors {
     const fu = (t * 1.4) % 36, fwx = 4 + Math.round(fu < 18 ? fu : 36 - fu);
     o.push(ax + fwx, ay + 24, 1, M.pInk, ax + fwx, ay + 24, 2, M.cGreen, ax + fwx, ay + 24, 3, M.skin);
     if (fu < 18) o.push(ax + fwx + 1, ay + 24, 2, M.cOrange);
+    // Bergamo: the funicular car climbing to Città Alta, waiting, coming back down
+    const gx = SLOT[1], gy = SLOT[0], fc = (t * 0.8) % 16;
+    const fp = fc < 5 ? fc / 5 : fc < 8 ? 1 : fc < 13 ? 1 - (fc - 8) / 5 : 0, cx0 = Math.round(28 - fp * 6);
+    for (let i = 0; i < 3; i++) { const x = cx0 + i, z = FUN(x) + 1; for (const y of [14, 15]) o.push(gx + x, gy + y, z, M.cRed, gx + x, gy + y, z + 1, i === 1 ? M.tramWin : M.cRed); }
+    // panettone: a baker carrying a fresh one from the oven to the cooling shed
+    const kx = SLOT[0], ky = SLOT[2], ku = (t * 1.5) % 26, ky0 = 13 + Math.round(ku < 13 ? ku : 26 - ku);
+    o.push(kx + 16, ky + ky0, 1, M.pInk, kx + 16, ky + ky0, 2, M.cWhite, kx + 16, ky + ky0, 3, M.skin, kx + 16, ky + ky0, 4, M.cWhite);
+    if (ku >= 13) o.push(kx + 17, ky + ky0, 2, M.choc2, kx + 17, ky + ky0, 3, M.trimW);
   }
 
   buildGround(); buildDuomo(); buildGalleria(); buildCity(); buildPiazza();
-  buildRisaia(); buildValtellina(); buildMarcite(); buildBrianza(); buildNovara(); buildMantova();
+  buildRisaia(); buildValtellina(); buildMarcite(); buildBrianza(); buildNovara(); buildMantova(); buildBergamo(); buildPanettone();
   return { actors, plotActors };
 }
 
 export const MILANO: City = {
   id: 'milano', name: 'Milano', label: 'MILANO',
-  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; the marcite, the water meadows that feed the cows behind cotoletta and ossobuco; Brianza, where frosted savoy cabbage and winter pork make cassoeula; Novara, where gorgonzola ripens in cold cellars; and Mantova, where pumpkins from the Po plain go into tortelli di zucca.',
-  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves. To the north, a frosty field of savoy cabbage, a pigsty, a farmhouse, a shed hung with salami and a roadside shrine. To the west, a dairy with a milk tank and a loading dock, and in the cutaway below it a brick-vaulted cellar with shelves of gorgonzola wheels, one cut open to show its blue veins, and a cheesemaker piercing a wheel with a needle. To the south-east, a pumpkin field between rows of poplars and pear trees, a farmhouse and a brick barn whose portico shelters a table of fresh tortelli and pumpkins on straw, and an embankment above the Po with a barge on the river.",
+  lede: 'The board puts Piazza del Duomo in the middle and, around it, the places Milan’s food comes from. So far: a risaia, the rice paddies behind risotto alla milanese; Valtellina, the Alpine valley of pizzoccheri and bresaola; the marcite, the water meadows that feed the cows behind cotoletta and ossobuco; Brianza, where frosted savoy cabbage and winter pork make cassoeula; Novara, where gorgonzola ripens in cold cellars; Mantova, where pumpkins from the Po plain go into tortelli di zucca; Bergamo, where casoncelli are made below the walls of the old town; and, back in the city, a bakery where panettoni hang upside down to cool.',
+  alt: "Isometric pixel-art model of Milan's Piazza del Duomo: the cathedral, Galleria Vittorio Emanuele II, Palazzo Reale, the Arengario, trams, a Christmas market and a metro tunnel in the cutaway base. Around it, a rice-paddy plot with a farmstead and an Alpine valley with snowy peaks, terraced vineyards, a buckwheat field and a stone house where bresaola dries. To the south, green water meadows steaming among frosty fields, a spring-fed pool and a brick cowshed with a hayloft, cows and calves. To the north, a frosty field of savoy cabbage, a pigsty, a farmhouse, a shed hung with salami and a roadside shrine. To the west, a dairy with a milk tank and a loading dock, and in the cutaway below it a brick-vaulted cellar with shelves of gorgonzola wheels, one cut open to show its blue veins, and a cheesemaker piercing a wheel with a needle. To the south-east, a pumpkin field between rows of poplars and pear trees, a farmhouse and a brick barn whose portico shelters a table of fresh tortelli and pumpkins on straw, and an embankment above the Po with a barge on the river. To the east, Bergamo's upper town on its Venetian walls, with a white gate, a bell tower and a domed chapel, a red funicular car running down to the lower town, and a pasta shop with a green awning, a tray of fresh casoncelli and tables on the street. To the north-west, a Milanese courtyard house with long iron balconies, a shed where rows of panettoni hang upside down on skewers, a brick oven, and a shop on the street with a queue outside.",
   dishes: ['risotto-alla-milanese', 'cotoletta-alla-milanese', 'ossobuco', 'cassoeula', 'panettone'],
   sparkle: [62, 31, 82],
   // Tylko miejsca związane z jedzeniem. Zabytki (Duomo, Galleria…) są scenografią: bez tagów, bez opisów.
@@ -806,6 +918,17 @@ export const MILANO: City = {
       ['Mostarda', 'Fruit candied in syrup and sharpened with mustard. In Mantua it is traditionally made with small, tart apples (mele campanine), sometimes with pears or quince (the trees behind the field).'],
       ['Christmas Eve', 'Tortelli di zucca are the classic dish of the Christmas Eve supper in Mantua and Cremona, a meatless meal by Church tradition. They are dressed simply with melted butter, sage and more cheese.']],
       src: [['Dissapore: tortelli di zucca, la ricetta mantovana', 'https://www.dissapore.com/ricette/tortelli-di-zucca/'], ['Scatti di Gusto: la ricetta scientifica', 'https://www.scattidigusto.it/cibo-ricette/tortelli-zucca-mantovani-ricetta-scientifica'], ['Scatti di Gusto: tortelli con la mostarda', 'https://www.scattidigusto.it/2012/10/04/i-migliori-tortelli-di-zucca-con-la-mostarda-li-prepari-con-questa-ricetta/']] },
+    { id: 'bergamo', name: 'Bergamo · casoncelli', text: 'East of Milan, where the Alps meet the plain, Bergamo and Brescia make casoncelli: folded pasta with a filling that in Bergamo is both savoury and sweet.', dishes: ['casoncelli'], more: [
+      ['Where', 'Bergamo, about 50 km north-east of Milan. The old upper town, Città Alta, sits on a hill inside the walls the Republic of Venice began in 1561. The walls run for about 6 km and have been a UNESCO World Heritage Site since 2017. A funicular climbs from the lower town.'],
+      ['In Bergamo', 'Casonsèi are filled with roast beef and salame, Grana Padano, breadcrumbs, garlic and parsley, plus something sweet: crumbled amaretti, raisins or pear. They are served with melted butter, crisp sage and pancetta.'],
+      ['In Brescia', 'Casoncelli bresciani have a simpler filling of breadcrumbs, Grana Padano and butter, and the pasta is rolled very thin.']],
+      src: [['Dissapore: casoncelli alla bergamasca', 'https://www.dissapore.com/ricette/casoncelli-alla-bergamasca/'], ['Scatti di Gusto: piatti tipici di Bergamo e Brescia', 'https://www.scattidigusto.it/cibo/piatti-tipici-di-bergamo-e-brescia/'], ['Camera di Commercio di Bergamo: disciplinare casonsei', 'https://bg.camcom.it/sites/default/files/contenuto_redazione/mille-sapori/disciplinari/casonsei-de-la-bergamasca-2024.pdf'], ['Italia.it: Venetian walls', 'https://italia.it/en/lombardy/bergamo/venetian-walls'], ['Wikipedia: Casoncelli', 'https://en.wikipedia.org/wiki/Casoncelli']] },
+    { id: 'panettone', name: 'Panettone · the bakery', text: 'Not a place outside the city but a Milanese courtyard: in the shed, fresh panettoni hang upside down on skewers, because the soft, buttery crumb would sink under its own weight if they cooled standing up.', dishes: ['panettone'], more: [
+      ['What it is', 'A tall, domed sweet bread from Milan with raisins and candied citrus peel, made for Christmas. The dough rises slowly over many hours, traditionally with a natural sourdough starter.'],
+      ['By law', 'Since a 2005 decree, a cake sold in Italy as panettone must contain at least 16% butterfat and at least 20% raisins and candied citrus peel.'],
+      ['Upside down', 'Straight from the oven, each panettone is pierced near the base with two long skewers and hung upside down for several hours, often overnight, until the crumb sets (the shed in the courtyard).'],
+      ['The courtyard', "The building is a casa di ringhiera, Milan's typical working-class tenement, where long iron-railed balconies run around a shared courtyard and workshops often filled the ground floor."]],
+      src: [['Decreto 22 luglio 2005 (dolci da ricorrenza)', 'https://www.frareg.com/cms/wp-content/uploads/DM_22072005.pdf'], ['Altroconsumo: come scegliere il panettone', 'https://www.altroconsumo.it/alimentazione/panettone/come-scegliere'], ['Eataly: how panettone is made', 'https://www.eataly.com/us_en/magazine/culture-and-tradition/how-panettone-is-made'], ['Saveur: how to make panettone', 'https://www.saveur.com/techniques/how-to-make-panettone/']] },
   ],
   build,
 };

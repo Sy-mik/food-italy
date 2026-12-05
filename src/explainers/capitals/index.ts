@@ -5,8 +5,9 @@
 // Wszystko pod .cp, żeby nie mieszać się ze stylami mapy.
 import './capitals.css';
 import type { MountExplainer } from '../index';
-import { dishes } from '../../data';
-import { createBoard, W, H, type Board } from './engine';
+import { dishes, ICONS, iconFor } from '../../data';
+import { isMined } from '../../coins';
+import { createBoard, W, H, SIGN_ICON, type Board, type Sign } from './engine';
 import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
 import { CAPITAL_OF_REGION } from './members';
@@ -15,12 +16,42 @@ import { dishRowsHtml } from '../../panel';
 import { hasShield, shieldSvg } from './shields';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+/** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
+const sprites = new Map<string, Promise<HTMLCanvasElement | null>>();
+function dishSprite(dishId: string) {
+  if (!sprites.has(dishId)) sprites.set(dishId, new Promise((done) => {
+    const d = dishes.find((x) => x.id === dishId), inner = d && ICONS.get(iconFor(d));
+    if (!inner) return done(null);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = SIGN_ICON;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0, SIGN_ICON, SIGN_ICON);
+      const px = g.getImageData(0, 0, SIGN_ICON, SIGN_ICON), a = px.data;
+      for (let i = 0; i < a.length; i += 4) a[i + 3] = a[i + 3] < 110 ? 0 : 255;
+      g.putImageData(px, 0, 0);
+      done(c);
+    };
+    img.onerror = () => done(null);
+    // kontur 2.5 w 64 px po zmniejszeniu do 18 px znika, więc pogrubiamy go
+    const svg = inner.replace(/stroke-width="[\d.]+"/g, 'stroke-width="4.5"');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${svg}</svg>`);
+  }));
+  return sprites.get(dishId)!;
+}
+/** Szyldy dla działek planszy: najwyżej dwa dania na działkę, bez ukrytych miejsc. */
+async function boardSigns(board: Board): Promise<Sign[]> {
+  const want = board.tags.flatMap((t, tag) => (t && t.chip !== false ? (t.dishes ?? []).slice(0, 2).map((dish) => ({ tag, dish })) : []));
+  const imgs = await Promise.all(want.map((w) => dishSprite(w.dish)));
+  return want.flatMap((w, i) => (imgs[i] ? [{ ...w, img: imgs[i]!, gold: isMined(w.dish) }] : []));
+}
+
 const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.includes(v as CapitalId);
 
 const LAYOUT = `
 <div class="cp">
   <header class="cp-head">
-    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker">FOOD CAPITALS</p><h1></h1></div></div><p class="cp-lede"></p></div>
+    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker">FOOD CAPITALS</p><h1></h1></div></div><p class="cp-lede"></p><button type="button" class="cp-more" aria-expanded="false">More</button></div>
     <button type="button" class="cp-close" data-close>✕<span> Back to the map</span></button>
   </header>
   <nav class="cp-tabs" aria-label="Cities"></nav>
@@ -51,6 +82,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const building = $<HTMLElement>('.cp-building'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
   $<HTMLElement>('.cp-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
   $<HTMLButtonElement>('[data-close]').onclick = close;
+  // na telefonie opis miasta jest zwinięty do dwóch linii (capitals.css), żeby plansza była od razu widoczna
+  const more = $<HTMLButtonElement>('.cp-more');
+  more.onclick = () => { const on = $<HTMLElement>('.cp').classList.toggle('cp-lede-open'); more.textContent = on ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(on)); };
+  const touch = matchMedia('(hover: none)').matches;
+  const pointHint = touch ? 'Tap anything on the board to see what it is.' : 'Hover or tap anything on the board to see what it is.';
 
   // W miejscu mapy (ctx.side): plansza wypełnia cały obszar, a opis, legenda i dania idą na czas otwarcia do panelu
   // obok (jego dotychczasowa treść czeka i wraca przy zamknięciu). Na telefonie wszystko zostaje na planszy.
@@ -99,12 +135,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
         ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
     } else if (full) {
       // w panelu obok dania są niżej na liście, tu tylko podpowiedź
-      info.innerHTML = `<p class="cp-hint">Hover or tap anything on the board to see what it is. Hover a dish below to find its plot.</p>`;
+      info.innerHTML = `<p class="cp-hint">${pointHint} Hover a dish below to find its plot.</p>`;
     } else {
       info.innerHTML = `<p class="cp-k">${esc(city.label)} ON THE PLATE</p><h2>What ${esc(city.name)} eats</h2>
         <p>Dishes on the map that belong to this city. Open one to read its card.</p>
         <div class="cp-dishes">${dishBtns(city.dishes)}</div>
-        <p class="cp-hint">Hover or tap anything on the board to see what it is. Plots around the city are added one at a time.</p>`;
+        <p class="cp-hint">${pointHint}${touch ? ' Pinch or use ZOOM IN to look closer.' : ''} Plots around the city are added one at a time.</p>`;
     }
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
   }
@@ -177,37 +213,125 @@ export const mount: MountExplainer = (root, close, ctx) => {
     btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(i > 0));
     stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
   }
-  btnZoom.onclick = () => setZoom((zi + 1) % levels.length);
+  btnZoom.onclick = () => { if (zoomed && zi) { zoomTo(0); return; } setZoom((zi + 1) % levels.length); };
+  /** Przybliżenie do miejsca: po kliknięciu działki (na planszy albo w panelu) wypełnia ona kadr, 0 wraca do całej planszy.
+   *  W nakładce (telefon) tylko przesuwa widok na miejsce, bez zmiany skali. */
+  let zoomed = 0, zanim = 0;
+  function zoomTo(tag: number, animate = true) {
+    if (!board) return;
+    const b = tag ? board.tagBounds(tag) : null;
+    if (!full) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
+    fitLevels(); board.setQuiet(!!b);
+    if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
+    const pad = 56, fit = levels[0];
+    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * pad) / (b[2] - b[0] + 1), (stage.clientHeight - 2 * pad) / (b[3] - b[1] + 1), fit * 3));
+    levels = [fit, z]; zoomed = tag;
+    glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
+  }
+  /** Płynna zmiana skali i środka widoku (ok. 0,4 s); na końcu zwykłe setZoom, które ustawia też przycisk. */
+  function glide(i: number, z: number, fx: number, fy: number, animate: boolean) {
+    cancelAnimationFrame(zanim);
+    const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+    const z0 = cr.width / W, fx0 = (sr.left + stage.clientWidth / 2 - cr.left) / cr.width, fy0 = (sr.top + stage.clientHeight / 2 - cr.top) / cr.height;
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { setZoom(i, fx, fy); return; }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / 420), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      cv.style.width = `${W * (z0 + (z - z0) * e)}px`; cv.style.maxWidth = 'none';
+      stage.scrollLeft = cv.clientWidth * (fx0 + (fx - fx0) * e) - stage.clientWidth / 2;
+      stage.scrollTop = cv.clientHeight * (fy0 + (fy - fy0) * e) - stage.clientHeight / 2;
+      if (u < 1) zanim = requestAnimationFrame(step); else setZoom(i, fx, fy);
+    };
+    zanim = requestAnimationFrame(step);
+  }
+  /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. */
+  function refit() { fitLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(zi); }
   /** Na całym obszarze: cała plansza bez przycinania (po obrocie działki trafiają na różne brzegi), a pasy nad i pod
    *  nią mają kolory brzegów nieba (capitals.css, .cp-full .cp-stagewrap). */
   /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
    *  nigdy mniejsza niż cała plansza. Środek widoku na środku miasta. */
   function fitLevels() {
-    const b = board!.bounds(), padX = 40, padY = 64, sw = stage.clientWidth, sh = stage.clientHeight;
+    const b = board!.bounds(), padX = 28, padY = 48, sw = stage.clientWidth, sh = stage.clientHeight;
     const s = Math.max(Math.min(sw / W, sh / H), Math.min((sw - 2 * padX) / (b[2] - b[0]), (sh - 2 * padY) / (b[3] - b[1])));
     cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
     levels = [s, s * 2];
   }
-  const ro = new ResizeObserver(() => { if (full && board) { fitLevels(); setZoom(zi); } });
+  /** W nakładce: na wąskim ekranie skala „całe miasto”, 1:1 i 2× (start 1:1), na szerokim cała plansza i 2×. */
+  let narrow: boolean | null = null;
+  function overlayLevels() {
+    const wasNarrow = narrow;
+    narrow = stage.clientWidth < 700;
+    if (narrow === wasNarrow) return false;
+    if (narrow) {
+      const b = board!.bounds(), sw = stage.clientWidth;
+      const city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
+      cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
+      levels = city < 0.95 ? [city, 1, 2] : [0, 1, 2];
+      zi = 1;
+    } else { levels = [0, 2]; zi = 0; }
+    return true;
+  }
+  // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko przy przejściu wąski ↔ szeroki)
+  const ro = new ResizeObserver(() => {
+    if (!board) return;
+    if (full) refit(); else if (overlayLevels()) setZoom(zi);
+  });
   ro.observe(stage);
   cv.ondblclick = (e) => { const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
 
+  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
+  let pinch: { d: number } | null = null;
+  const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  stage.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
+    const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
+    if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
+    else if (k < 0.75 && zi > 0) { setZoom(zi - 1, fx, fy); pinch.d = d; }
+  }, { passive: false });
+  stage.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
+
   // przeciąganie myszą po powiększeniu (dotyk przewija natywnie)
   let drag: number[] | null = null, moved = false;
-  stage.onpointerdown = (e) => { moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
+  stage.onpointerdown = (e) => { if (!pinch) moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
   const onMove = (e: PointerEvent) => { if (!drag) return; if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > 4) moved = true; stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY; };
   const onUp = () => { drag = null; };
   window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 
-  cv.onpointermove = (e) => { if (e.pointerType !== 'mouse' || !board) return; const id = board.tagAt(e.clientX, e.clientY); if (id !== hover) { hover = id; show(); } };
+  // szyld z daniem: kursor ręki, podświetla swoją działkę, kliknięcie otwiera kartę dania
+  cv.onpointermove = (e) => {
+    if (e.pointerType !== 'mouse' || !board) return;
+    const sign = board.signAt(e.clientX, e.clientY), id = sign?.tag ?? board.tagAt(e.clientX, e.clientY);
+    cv.style.cursor = sign ? 'pointer' : '';
+    if (id !== hover) { hover = id; show(); }
+  };
   cv.onpointerleave = () => { if (hover) { hover = 0; show(); } };
   cv.onclick = (e) => {
-    if (!board || moved) return; const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show();
+    if (!board || moved) return;
+    const sign = board.signAt(e.clientX, e.clientY);
+    if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
+    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoomTo(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    revealInfo();
   };
+  /** Na telefonie opis stoi pod planszą: po wskazaniu miejsca pokazujemy jego początek, jeśli jest poza ekranem. */
+  function revealInfo() {
+    if (full || !pinned) return;
+    const r = info.getBoundingClientRect();
+    if (r.top > innerHeight - 120 || r.bottom < 0) info.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 
-  $<HTMLButtonElement>('[data-rot]').onclick = () => { hover = 0; board?.rotate(); show(); if (full && board) { fitLevels(); setZoom(zi); } };
+  // obrót wokół zaznaczonego miejsca: po obrocie jego działka zostaje na środku kadru (bez zaznaczenia: środek miasta)
+  $<HTMLButtonElement>('[data-rot]').onclick = () => {
+    hover = 0; board?.rotate(); show();
+    if (!board) return;
+    if (full) refit();
+    const b = pinned ? board.tagBounds(pinned) : null;
+    if (b && !(full && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
+  };
   $<HTMLButtonElement>('[data-replay]').onclick = () => board?.replay();
   btnNight.onclick = () => { night = !night; root.querySelector('.cp')!.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; board?.setNight(night); };
 
@@ -221,7 +345,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
   function open(id: CapitalId) {
-    cityId = id; hover = pinned = 0;
+    cityId = id; hover = pinned = zoomed = 0;
     const city = CITIES[id];
     board?.destroy(); board = null;
     $<HTMLElement>('.cp-head h1').textContent = city.name;
@@ -245,7 +369,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         const i = +b.dataset.tag!;
         b.onmouseenter = b.onfocus = () => { hover = i; show(); };
         b.onmouseleave = b.onblur = () => { hover = 0; show(); };
-        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoomTo(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       });
       sideBox.querySelector('.cp-side-lede')!.textContent = city.lede;
     }
@@ -271,18 +395,21 @@ export const mount: MountExplainer = (root, close, ctx) => {
     board.tags.forEach((t, i) => {
       if (!t || t.chip === false) return;
       const b = document.createElement('button'); b.type = 'button'; b.dataset.tag = String(i); b.textContent = t.name;
-      b.onmouseenter = b.onfocus = () => { hover = i; show(); };
-      b.onmouseleave = b.onblur = () => { hover = 0; show(); };
-      b.onclick = () => { pinned = pinned === i ? 0 : i; show(); };
+      // podgląd tylko myszą i klawiaturą: na dotyku stuknięcie zmieniałoby opis nad legendą i przesuwało przycisk spod palca
+      const peek = (on: boolean) => { if (on || hover === i) { hover = on ? i : 0; show(); } };
+      b.onpointerenter = (e) => { if (e.pointerType === 'mouse') peek(true); };
+      b.onpointerleave = (e) => { if (e.pointerType === 'mouse') peek(false); };
+      b.onfocus = () => { if (b.matches(':focus-visible')) peek(true); };
+      b.onblur = () => peek(false);
+      // na dotyku po stuknięciu zostaje fokus (i „hover”), więc kliknięcie go zeruje: drugie stuknięcie odpina miejsce
+      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoomTo(pinned); revealInfo(); };
       legend.append(b);
     });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
+    const b = board;
+    void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     if (full) { fitLevels(); setZoom(0); }
-    else {
-      const narrow = stage.clientWidth < 700;
-      levels = narrow ? [0, 1, 2] : [0, 2];
-      setZoom(narrow ? 1 : 0);
-    }
+    else { narrow = null; overlayLevels(); setZoom(zi); }
     renderInfo();
   }
   open(cityId);

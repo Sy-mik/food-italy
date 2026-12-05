@@ -37,6 +37,32 @@ const GIGLIO = [
   '....RR....',
 ];
 
+/** Byk Turynu (toro rampante) w polu tarczy, uproszczony do 10×11 pikseli. */
+const TORO = [
+  '......Y.Y.',
+  '......YYY.',
+  '.....YYYY.',
+  '....YYYY..',
+  '..YYYYY...',
+  '.YYYYYY...',
+  'YYYYYYYY..',
+  'Y.YYYY.Y..',
+  '..Y..Y..Y.',
+  '..Y..Y....',
+  '.YY..YY...',
+];
+
+/** Bolonia: tarcza czwarta. Pola 1 i 4 srebrne z czerwonym krzyżem, pola 2 i 3 błękitne ze złotym LIBERTAS
+ *  (tu ukośna złota kreska, bo napis biegnie w skos), u góry błękitna głowica ze złotymi liliami i czerwonym lambrekinem. */
+function bologna(x: number, y: number) {
+  const W = '#f4efe4', R = '#c0392b', B = '#2f5aa8', G = '#e0a21a';
+  if (y <= 2) return y === 2 && (x === 2 || x === 5 || x === 6 || x === 9) ? G : y === 1 && x >= 2 && x <= 9 && x % 2 === 0 ? R : B;
+  const left = x <= 5, top = y <= 7;
+  if (left === top) { const cx = left ? 3 : 8, cy = top ? 5 : 10; return x === cx || y === cy ? R : W; }
+  const u = left ? x : x - 5, v = top ? y - 2 : y - 7;   // 1..5 w obu osiach
+  return u + v === 6 ? G : B;
+}
+
 /** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
 const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) => string }> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
@@ -45,6 +71,10 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   napoli: { alt: 'Coat of arms of Napoli: gold and red halves', field: (x) => (x <= 5 ? '#e0a21a' : '#b8321f') },
   // srebrne pole, czerwona lilia (giglio)
   firenze: { alt: 'Coat of arms of Firenze: a red lily on white', field: (x, y) => (GIGLIO[y - 1]?.[x - 1] === 'R' ? '#c0392b' : '#f4efe4') },
+  // błękitne pole, złoty byk
+  torino: { alt: 'Coat of arms of Torino: a gold bull on blue', field: (x, y) => (TORO[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#2f5aa8') },
+  // tarcza czwarta: czerwone krzyże na srebrze i złote LIBERTAS na błękicie, głowica z liliami
+  bologna: { alt: 'Coat of arms of Bologna: red crosses on white and gold on blue, quartered', field: bologna },
 };
 
 export const hasShield = (id: string): id is CapitalId => id in SHIELDS;
