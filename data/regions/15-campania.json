@@ -306,6 +306,30 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Pomodoro_di_San_Marzano_dell'agro_sarnese-nocerino"
       ]
+    },
+    {
+      "id": "limone-di-sorrento",
+      "scene": "pick",
+      "name": {
+        "it": "Limone di Sorrento",
+        "en": "Sorrento lemon",
+        "pl": "Cytryna z Sorrento"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "NA"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "en": "An oval, very fragrant lemon from the Sorrento peninsula and Capri, grown under pergolas covered with straw mats. Its peel goes into limoncello.",
+        "pl": "Owalna, bardzo aromatyczna cytryna z półwyspu Sorrento i z Capri, uprawiana pod pergolami przykrytymi matami ze słomy. Ze skórki robi się limoncello."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Limone_di_Sorrento",
+        "https://eur-lex.europa.eu/eli/reg/2000/2446/oj"
+      ]
     }
   ]
 }

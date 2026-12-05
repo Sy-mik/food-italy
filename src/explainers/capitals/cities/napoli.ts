@@ -5,7 +5,7 @@
 // powiększone, żeby dało się je rozpoznać. Zespół placu jest odbity lustrzanie (bazylika od wschodu), bo inaczej
 // kolumnada stałaby tyłem do widza. Opisy mają tylko miejsca związane z jedzeniem (pizzeria, Caffè Gambrinus,
 // zatoka, Wezuwiusz z polami pomidorów); reszta to scenografia bez tagów.
-// Działka (2, 2): tarasy z pomidorami na dolnym zboczu wulkanu. Mural z Maradoną (easter egg) jest na tylnej
+// Działka (2, 2): tarasy z pomidorami na dolnym zboczu wulkanu. Działka (0, 2): bawoły i caseificio pod Castel Volturno. Działka (2, 1): cytryny w Sorrento. Mural z Maradoną (easter egg) jest na tylnej
 // ścianie kamienicy przy północnej krawędzi kafla (buildMural). Poprzednie plansze leżą w
 // /mnt/project-files/food-italy/app-capitals-archive/.
 import { M, h3 } from '../materials';
@@ -78,7 +78,7 @@ function along(pts: number[][], u: number): [number, number] {
 }
 
 function build(w: World): CityActors {
-  const { T, tag, set, get, B, light, chimney, seed, rnd, grass, plot } = w;
+  const { T, tag, set, get, B, light, chimney, seed, rnd, grass, plot, palazzo, person, topZ } = w;
   const WARM = [1, 0.8, 0.45], WHITE = [1, 0.96, 0.88];
   const HS = new Int8Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) HS[y * N + x] = height(x, y);
@@ -408,6 +408,142 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Castel Volturno: bawoły w sadzawce z błota, obora pod daszkiem, caseificio (działka (0, 2), na północny zachód) ----------
+     Lokalnie: x na południe, y na zachód. W widoku podstawowym działka jest lewym rogiem planszy, widać ściany od +x i +y.
+     Droga z mlekiem biegnie wzdłuż x (y = 21–22). Na wschód od niej pastwisko z rowem melioracyjnym (Mazzoni to dawne
+     bagna), na zachód obora i caseificio. Caseificio ma otwartą ścianę od południa (x = 37), jak domek dla lalek:
+     kocioł z serwatką, kadź, w której serowar ciągnie masę w gorącej wodzie, i basen z solanką pełen kulek mozzarelli. */
+  function buildBufala() {
+    const road = (y: number) => y === 21 || y === 22;
+    const ditch = (y: number) => y === 1 || y === 2;
+    const pond = (x: number, y: number) => ((x - 12) / 6.5) ** 2 + ((y - 11) / 4.2) ** 2 <= 1;
+    const pondIn = (x: number, y: number) => ((x - 12) / 4.6) ** 2 + ((y - 11) / 2.6) ** 2 <= 1;
+    const yard = (x: number, y: number) => y >= 24 && x >= 2;
+    plot(0, 2, T.bufala, (x, y) => {
+      if (road(y)) return (x + y) % 3 ? 'aia' : 'levee';
+      if (ditch(y)) return h3(x, y, 2) < 0.7 ? 'water' : 'water2';
+      if (pondIn(x, y)) return h3(x, y, 3) < 0.3 ? 'mud2' : 'water2';
+      if (pond(x, y)) return 'mud';
+      if (yard(x, y)) return (x + y) % 2 ? 'aia' : 'paveL';
+      return grass(x, y);
+    }, () => {
+      // trzciny przy rowie
+      for (let x = 0; x < 40; x++) if (h3(x, 0, 8) < 0.35) { set(x, 0, 1, 'scrub2'); if (h3(x, 0, 9) < 0.5) set(x, 0, 2, 'broom'); }
+      // ogrodzenie pastwiska
+      for (let x = 3; x <= 37; x++) for (const y of [5, 19]) { set(x, y, 1, 'wood'); if (x % 3 === 0) set(x, y, 2, 'wood2'); }
+      for (let y = 5; y <= 19; y++) for (const x of [3, 37]) { set(x, y, 1, 'wood'); if (y % 3 === 0) set(x, y, 2, 'wood2'); }
+      // bawół: ciemny, 4 × 2, rogi zakręcone do tyłu; dir 0 = głowa w stronę +x, 1 = w stronę +y
+      const buf = (x: number, y: number, dir: number, graze: boolean) => {
+        const p = (i: number, j: number): [number, number] => (dir ? [x + j, y + i] : [x + i, y + j]);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+          const [bx, by] = p(i, j);
+          if (i === 0 || i === 3) set(bx, by, 1, 'bufK');
+          set(bx, by, 2, h3(bx, by, 2) < 0.6 ? 'bufK' : 'bufK2'); set(bx, by, 3, 'bufK');
+        }
+        const hz = graze ? 1 : 3, [hx, hy] = p(4, 0), [sx, sy] = p(4, 1), [rx, ry] = p(3, 1);
+        set(hx, hy, hz, 'bufK2'); set(hx, hy, hz + 1, 'bufH'); set(sx, sy, hz + 1, 'bufH');
+        if (!graze) { set(hx, hy, 2, 'bufK'); set(rx, ry, 4, 'bufH'); }
+      };
+      // bawoły w sadzawce: widać tylko grzbiety i głowy z rogami
+      const wallow = (x: number, y: number, dir: number) => {
+        const p = (i: number): [number, number] => (dir ? [x, y + i] : [x + i, y]);
+        for (let i = 0; i < 3; i++) { const [a, b] = p(i); set(a, b, 1, 'bufK'); }
+        const [hx, hy] = p(3); set(hx, hy, 1, 'bufK2'); set(hx, hy, 2, 'bufH');
+      };
+      wallow(9, 10, 0); wallow(14, 12, 1); wallow(11, 13, 0);
+      buf(22, 8, 0, true); buf(28, 13, 1, false); buf(31, 7, 0, true); buf(20, 14, 0, false); buf(6, 16, 0, true);
+      // czaple złotawe chodzą przy bawołach
+      for (const [x, y] of [[27, 11], [26, 16], [8, 7]]) set(x, y, 1, 'heron');
+      seed(211); person(33, 16, 1, 'cGreen');
+      // obora: daszek na słupach, żłób i siano, dwa bawoły w środku
+      for (const x of [3, 11]) for (const y of [26, 37]) B(x, x, y, y, 1, 5, 'wood2');
+      B(2, 12, 25, 38, 6, 6, (x, y) => ((x + y) % 2 ? 'terra' : 'terra2'));
+      B(4, 10, 26, 26, 1, 1, 'wood'); for (let x = 4; x <= 10; x += 2) set(x, 26, 2, 'riceY1');
+      buf(5, 28, 1, false); buf(14, 31, 0, true);
+      for (const [x, y] of [[18, 26], [18, 28], [19, 27]]) B(x, x + 1, y, y + 1, 1, 2, (a, b, z) => ((a + z) % 2 ? 'riceY1' : 'riceY2'));
+      // caseificio z otwartą ścianą od południa
+      palazzo({ x0: 24, x1: 37, y0: 25, y1: 37, h: 7, wall: 'napW', trim: 'trimW', shut: 'shutG', R: 3, chim: 0 });
+      for (let x = 33; x <= 37; x++) for (let y = 26; y <= 36; y++) { for (let z = 1; z <= 5; z++) set(x, y, z, 0); set(x, y, 0, (x + y) & 1 ? 'tile' : 'tile2'); }
+      // kocioł z serwatką (ricotta) i kadź z gorącą wodą do ciągnięcia masy
+      B(33, 35, 27, 29, 1, 2, (x, y, z) => (z === 2 && x === 34 && y === 28 ? 'whey' : 'silo'));
+      B(33, 35, 31, 32, 1, 1, 'wood'); B(34, 35, 31, 32, 2, 2, (x, y) => ((x + y) & 1 ? 'mozz' : 'whey'));
+      seed(213); person(36, 31, 1, 'cWhite'); set(35, 31, 3, 'wood');
+      // basen z solanką i kulki mozzarelli; na stole koszyczki z ricottą
+      B(33, 35, 34, 36, 1, 1, (x, y) => ((x + y) % 2 ? 'mozz' : 'brine'));
+      B(37, 37, 27, 28, 1, 1, 'wood'); set(37, 27, 2, 'mozz'); set(37, 28, 2, 'whey');
+      // wejście do sklepiku od zachodu, z markizą
+      B(28, 29, 37, 37, 1, 3, 'door'); for (const x of [27, 28, 29, 30]) set(x, 38, 4, 'awnB');
+      const cz = topZ(27, 30); set(27, 30, cz + 1, 'chim'); set(27, 30, cz + 2, 'chimT'); chimney(27, 30, cz + 3, true);
+      light({ x: 35, y: 31, z: 4, r: 10, c: WARM, p: 0.9 });
+      // eukaliptusy jako wiatrochron wzdłuż tylnej krawędzi
+      for (let y = 24; y <= 38; y += 4) { set(0, y, 1, 'trunk'); for (let z = 2; z <= 8; z++) set(0, y, z, z % 2 ? 'olive1' : 'olive2'); set(0, y, 9, 'olive1'); }
+    });
+  }
+
+  /* ---------- Sorrento: gaje cytrynowe na tarasach nad klifem z tufu (działka (2, 1), na południe, po drugiej stronie zatoki) ----------
+     Lokalnie: x na południe, y na zachód. Od północy (małe x) morze, potem żółty klif; tarasy schodzą ku zachodowi
+     (duże y), więc mury oporowe patrzą na widza (+y). Drzewa rosną pod pergolami z kasztanowych pali, część pergoli
+     przykrywają maty ze słomy (pagliarelle). Na najniższym tarasie dom z limoncello, otwarty od zachodu (y = 38).
+     Z przodu kafla głównego działka musi zostać niska: przy małym x wysokość rośnie dopiero od klifu (z ≤ x + 3). */
+  function buildLimoni() {
+    const terr = (y: number) => (y >= 30 ? 2 : y >= 24 ? 4 : y >= 18 ? 6 : y >= 12 ? 8 : y >= 6 ? 10 : 12);
+    const ll = (x: number, y: number) => (x <= 5 ? 0 : Math.min(terr(y), 2 * (x - 5)));
+    const beach = (x: number, y: number) => x >= 3 && x <= 5 && y >= 31;
+    const house = (x: number, y: number) => x >= 25 && x <= 36 && y >= 31 && y <= 38;
+    const riser = (y: number) => y < 39 && terr(y) > terr(y + 1);
+    plot(2, 1, T.limoni, (x, y) => (beach(x, y) ? (h3(x, y, 2) < 0.5 ? 'sand' : 'sand2') : x <= 5 ? (h3(x, y, 3) < 0.6 ? 'sea1' : 'sea3') : 'tuff1'), () => {
+      // klif, tarasy i mury oporowe
+      for (let y = 0; y < 40; y++) for (let x = 6; x < 40; x++) {
+        const h = ll(x, y), flat = h === terr(y);
+        for (let z = 1; z <= h; z++) {
+          const n = h3(x, y, z);
+          const top: Mat = !flat ? (n < 0.5 ? 'scrub1' : 'scrub2') : riser(y) ? 'stoneS' : house(x, y) || (y >= 30 && x >= 22) ? ((x + y) & 1 ? 'aia' : 'paveL') : n < 0.6 ? 'soil' : 'grass2';
+          set(x, y, z, z === h ? top : riser(y) && flat && z > terr(y + 1) ? (n < 0.5 ? 'wallS' : 'stoneS') : n < 0.5 ? 'tuff1' : 'tuff2');
+        }
+      }
+      // drzewa cytrynowe i pergole: słupy co 4 pola, belki wzdłuż x co 2 rzędy, część przykryta matami
+      for (let y = 0; y < 40; y++) for (let x = 8; x < 40; x++) {
+        const h = ll(x, y);
+        if (h !== terr(y) || riser(y) || house(x, y) || (y >= 30 && x >= 22) || h + 4 > x + 3) continue;
+        const pole = x % 4 === 0 && y % 3 === 0, mat = h3(x >> 2, y >> 2, 31) < 0.16;
+        if (pole) for (let z = h + 1; z <= h + 3; z++) set(x, y, z, 'wood2');
+        else if ((x + y * 3) % 5 !== 0) {
+          const n = h3(x, y, 11);
+          set(x, y, h + 1, n < 0.15 ? 'lemY' : 'trunk');
+          set(x, y, h + 2, n < 0.3 ? 'lemY' : n < 0.65 ? 'lemL' : 'lemL2');
+          if (n > 0.1) set(x, y, h + 3, n < 0.38 ? 'lemY' : n < 0.7 ? 'lemL' : 'lemL2');
+        }
+        if (mat) set(x, y, h + 4, (x + y) % 3 ? 'pagl' : 'stubble');
+        else if (y % 3 === 0 && x % 2 === 0) set(x, y, h + 4, 'wood');
+      }
+      // zbieracz z drabiną i skrzynki cytryn
+      seed(311); person(30, 26, terr(26) + 1, 'cBlue'); for (let z = terr(27) + 1; z <= terr(27) + 3; z++) set(31, 27, z, 'wood');
+      for (const [x, y] of [[28, 27], [29, 28]]) { set(x, y, terr(y) + 1, 'wood2'); set(x, y, terr(y) + 2, 'lemY'); }
+      // dom z limoncello: ochra, płaski dach z tarasem, otwarta ściana od zachodu; na ladzie butelki, z tyłu skrzynki
+      const z0 = terr(31) + 1;
+      B(25, 36, 31, 38, z0, z0 + 6, (x, y, z) => {
+        const edge = x === 25 || x === 36 || y === 31 || y === 38;
+        if (!edge) return 0;
+        if (y === 38) return z === z0 + 6 || x === 25 || x === 36 ? 'tuff2' : 0;
+        if (x === 36 && (y === 33 || y === 36) && z === z0 + 3) return 'winL';
+        if (x === 36 && y >= 34 && y <= 35 && z <= z0 + 2) return 'door';
+        return z === z0 + 6 ? 'trimW' : 'genY';
+      });
+      B(25, 36, 31, 38, z0 + 7, z0 + 7, (x, y) => ((x + y) % 2 ? 'terrF' : 'terrF2'));
+      B(26, 35, 32, 37, z0 - 1, z0 - 1, (x, y) => ((x + y) & 1 ? 'tile' : 'tile2'));
+      B(27, 34, 36, 37, z0, z0, 'wood2'); for (let x = 27; x <= 34; x++) set(x, 37, z0 + 1, x % 2 ? 'limc' : 'glint');
+      for (const x of [27, 29, 31]) { set(x, 32, z0, 'wood'); set(x, 32, z0 + 1, 'lemY'); set(x + 1, 33, z0, 'wood'); }
+      seed(313); person(31, 35, z0, 'cWhite');
+      for (let x = 25; x <= 36; x++) set(x, 39, z0 + 5, x % 2 ? 'awnW' : 'majY');
+      light({ x: 31, y: 36, z: z0 + 3, r: 10, c: WARM, p: 0.9 });
+      // pergola z cytrynami na dachu
+      for (const [x, y] of [[26, 32], [35, 32], [26, 37], [35, 37]]) B(x, x, y, y, z0 + 8, z0 + 9, 'wood2');
+      B(26, 35, 32, 37, z0 + 10, z0 + 10, (x, y) => ((x + y) % 3 === 0 ? 'lemY' : (x + y) % 2 ? 'lemL' : 'wood'));
+      // dwie łodzie na plaży
+      for (const y of [33, 37]) { B(4, 5, y, y + 2, 1, 1, (x, yy) => (yy === y + 1 ? 'boatW' : 'boatB')); }
+    });
+  }
+
   /* ---------- easter egg: Largo Maradona w Quartieri Spagnoli. Kamienica przy północnej krawędzi kafla ma mural na ścianie
      zwróconej do tyłu planszy (x = 3), więc widać go dopiero po obrocie (ROTATE dwa albo trzy razy). Własny rysunek:
      piłkarz z dziesiątką od tyłu, z rękami w górze, na tle promieni. Wiersz 0 to góra muralu, kolumna 0 to y = MY
@@ -500,19 +636,26 @@ function build(w: World): CityActors {
     o.push(rx + 26, ry + fy, fz + 1, M.jeans, rx + 26, ry + fy, fz + 2, M.cWhite, rx + 26, ry + fy, fz + 3, M.cYel);
     // ptaki nad zboczem
     for (let i = 0; i < 4; i++) { const a = t * (0.5 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 12 + Math.cos(a) * (6 + i * 2)), Math.round(ry + 12 + Math.sin(a) * (6 + i * 2)), 15 + i, M.pig1); }
+    // Sorrento: gozzo płynie wzdłuż klifu
+    const lx = SLOT[2], ly = SLOT[1], gu = (t * 1.4) % 64, gy = Math.round(gu < 32 ? 2 + gu : 66 - gu);
+    for (let i = 0; i < 4; i++) { const y = gy + i; if (y < 0 || y > 39) continue; o.push(lx + 2, ly + y, 1, i === 0 || i === 3 ? M.boatW : M.boatG); }
+    o.push(lx + 2, ly + gy + 1, 2, M.cWhite, lx + 2, ly + gy + 1, 3, M.skin);
+    // Castel Volturno: cysterna z mlekiem jedzie drogą do caseificio
+    const bx = SLOT[0], by = SLOT[2], mu = (t * 2.2) % 70, mf = mu < 35, mx = Math.round(mf ? -2 + mu : 68 - mu), mcab = mf ? mx + 3 : mx;
+    for (let i = 0; i < 4; i++) { const x = mx + i; if (x < 0 || x > 39) continue; for (const y of [21, 22]) o.push(bx + x, by + y, 1, M.iron, bx + x, by + y, 2, x === mcab ? M.cBlue : M.silo); }
   }
 
   buildGround(); buildWaterfront(); buildPiazza(); buildHills(); buildFood(); buildCity();
-  buildFields();
+  buildFields(); buildBufala(); buildLimoni();
   buildMural();
   return { actors, plotActors };
 }
 
 export const NAPOLI: City = {
   id: 'napoli', name: 'Napoli', label: 'NAPOLI',
-  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. The first plot is built: tomato terraces on the volcano’s lower slope.',
-  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope.',
-  dishes: ['pizza-napoletana', 'pizza-fritta', 'ragu-napoletano', 'spaghetti-alle-vongole', 'sfogliatella', 'baba', 'pastiera'],
+  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. Three plots are built: tomato terraces on the volcano’s lower slope, a buffalo farm with a dairy on the plain to the north-west, and lemon groves on the cliffs of Sorrento across the gulf.',
+  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope; and a farm on the plain with dark water buffalo in a mud pond and in a pasture, white egrets, a shed with hay, and a white dairy open on one side, with a whey cauldron, a cheesemaker stretching curd in a wooden tub and a brine tank full of mozzarella balls; and yellow tuff cliffs above the sea with terraces of lemon trees under wooden pergolas, some covered with straw mats, a picker on a ladder, boats on a small beach and an ochre house with a counter of limoncello bottles and lemons growing over its roof.',
+  dishes: ['pizza-napoletana', 'pizza-fritta', 'ragu-napoletano', 'spaghetti-alle-vongole', 'sfogliatella', 'baba', 'pastiera', 'mozzarella-di-bufala', 'limone-di-sorrento'],
   // Tylko miejsca związane z jedzeniem. Zamki, port, plac z kopułą i domy są scenografią: bez tagów, bez opisów.
   tags: [
     { id: 'pizzeria', name: 'Pizzeria', text: 'A wood-fired oven that never goes out. The pizza spends 60 to 90 seconds in it.', dishes: ['pizza-napoletana', 'pizza-fritta'] },
@@ -524,6 +667,15 @@ export const NAPOLI: City = {
       ['San Marzano', 'The long plum tomato of the Sarno valley, on the plain behind Vesuvius, in the provinces of Salerno, Naples and Avellino. A PDO since 1996.'],
       ['On the plate', 'San Marzano is the classic tomato for pizza napoletana and for a slow ragù.']],
       src: [['Wikipedia: Piennolo', 'https://en.wikipedia.org/wiki/Pomodorino_del_Piennolo_del_Vesuvio'], ['Google Arts & Culture: San Marzano', 'https://artsandculture.google.com/story/pomodoro-s-marzano-dell-agro-sarnese-nocerino/ngVxg9E9qgAA8A'], ['Wikipedia: San Marzano', 'https://en.wikipedia.org/wiki/San_Marzano_tomato']] },
+    { id: 'bufala', name: 'Castel Volturno · buffalo mozzarella', text: 'Water buffalo cool off in a mud pond on the plain north-west of Naples. In the dairy next door the curd is stretched by hand in hot water and pinched off into balls: mozzare means to cut off.', dishes: ['mozzarella-di-bufala', 'pastiera', 'sfogliatella'], more: [
+      ['The PDO', 'Mozzarella di Bufala Campana has been a PDO since 1996. Its area covers the provinces of Caserta and Salerno, parts of the provinces of Naples and Benevento, and smaller areas of Lazio, Puglia and Molise.'],
+      ['Ricotta', 'The whey left after the mozzarella is heated again to make ricotta. Ricotta di Bufala Campana has been a PDO since 2010 (Regulation (EU) No 634/2010). Ricotta is the filling of pastiera and sfogliatella.']],
+      src: [['Consorzio Mozzarella di Bufala Campana: territory', 'https://www.mozzarelladop.it/territory'], ['Wikipedia: Buffalo mozzarella', 'https://en.wikipedia.org/wiki/Buffalo_mozzarella'], ['EUR-Lex: Regulation (EU) No 634/2010', 'https://eur-lex.europa.eu/eli/reg/2010/634/oj']] },
+    { id: 'limoni', name: 'Sorrento · lemon groves', text: 'Lemon groves on the cliffs of the Sorrento peninsula, across the gulf from Naples. The trees grow under pergolas of wooden poles, and straw mats laid on top protect them from cold and wind.', dishes: ['limone-di-sorrento'], more: [
+      ['Two PGIs', 'Limone di Sorrento, the oval femminello of the peninsula and Capri, has been a PGI since 2000. Limone Costa d’Amalfi, the tapered sfusato from the other side of the hills, has been a PGI since 2001.'],
+      ['Pagliarelle', 'The straw mats on the pergolas are called pagliarelle. Besides sheltering the trees, they delay ripening.'],
+      ['Limoncello', 'A liqueur made from lemon zest, served chilled after a meal. Sorrento lemons also go into babà al limone.']],
+      src: [['Wikipedia: Limone di Sorrento', 'https://it.wikipedia.org/wiki/Limone_di_Sorrento'], ['EUR-Lex: Regulation (EC) No 2446/2000', 'https://eur-lex.europa.eu/eli/reg/2000/2446/oj'], ['EUR-Lex: Regulation (EC) No 1356/2001', 'https://eur-lex.europa.eu/eli/reg/2001/1356/oj'], ['Wikipedia: Limoncello', 'https://en.wikipedia.org/wiki/Limoncello']] },
     // easter egg: bez przycisku na liście (chip: false), widać go po obrocie planszy
     { id: 'maradona', name: 'Largo Maradona', chip: false, text: 'Diego Maradona played for Napoli from 1984 to 1991 and brought the club its first league titles, in 1987 and 1990. A mural of him in the Quartieri Spagnoli turned a small square into a place of pilgrimage, with scarves and candles under the wall. The board hides a small mural of its own on the back of a building: rotate the city to find it.' },
   ],

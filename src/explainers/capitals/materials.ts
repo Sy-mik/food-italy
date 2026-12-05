@@ -109,5 +109,10 @@ mat('choc', '#5b3220', { noise: 0.04 }); mat('choc2', '#8a5a34', { noise: 0.03 }
 mat('bolB', '#a4523a', { noise: 0.09 }); mat('bolB2', '#8f4430', { noise: 0.09 }); mat('bolR', '#b85a3c'); mat('bolO', '#cf7f45'); mat('bolY', '#dcaa5c');
 mat('morta', '#e9a3a0', { noise: 0.04 }); mat('prosc', '#b9473f', { noise: 0.06 }); mat('sfog', '#f2cf6a', { noise: 0.03 }); mat('parmR', '#d39a3e', { noise: 0.05 }); mat('parmI', '#f0d996', { noise: 0.04 });
 mat('copper', '#c4683a', { noise: 0.04 }); mat('whey', '#e9e6c9', { noise: 0.02 }); mat('barr1', '#6b3a20', { noise: 0.06 }); mat('barr2', '#94562e', { noise: 0.06 }); mat('piadW', '#efd49a', { noise: 0.05 });
+// Napoli, działka z bawołami: sierść, rogi, błoto w sadzawce, mozzarella i solanka w caseificio
+mat('bufK', '#2b2728', { noise: 0.05 }); mat('bufK2', '#3d3637', { noise: 0.06 }); mat('bufH', '#77705f', { noise: 0.04 });
+mat('mud', '#6b5236', { noise: 0.08 }); mat('mud2', '#584329', { noise: 0.08 }); mat('mozz', '#fbfaf2', { noise: 0.01 }); mat('brine', '#cfe3dd', { noise: 0.02 });
+// Napoli, Sorrento: liście i owoce cytryn, maty ze słomy na pergolach (pagliarelle), limoncello
+mat('lemL', '#2f6e34', { noise: 0.08 }); mat('lemL2', '#3f8640', { noise: 0.08 }); mat('lemY', '#f4d83a', { noise: 0.04 }); mat('pagl', '#c8a65a', { noise: 0.1 }); mat('limc', '#f1e76a', { noise: 0.02 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

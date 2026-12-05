@@ -24,6 +24,8 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'baba': 'napoli',
   'pastiera': 'napoli',
   'pomodoro-san-marzano': 'napoli',
+  'mozzarella-di-bufala': 'napoli',
+  'limone-di-sorrento': 'napoli',
   'bistecca-fiorentina': 'firenze',
   'lampredotto': 'firenze',
   'ribollita': 'firenze',
