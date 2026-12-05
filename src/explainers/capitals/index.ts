@@ -213,6 +213,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
   function setZoom(i: number, fx = cfx, fy = cfy) {
     zi = i; const z = levels[i];
+    // telefon: cały kadr bez przewijania; okno rośnie tylko przy ręcznym powiększeniu (ZOOM IN, dwa palce), żeby było co przesuwać
+    if (!full) {
+      stage.style.height = narrow ? `${i && !zoomed ? Math.round(Math.min(H * z, innerHeight * 0.56)) : baseH}px` : '';
+      stage.style.overflow = narrow && !i ? 'hidden' : '';
+    }
     cv.style.width = z ? `${W * z}px` : '100%'; cv.style.maxWidth = z ? 'none' : '';
     const last = i === levels.length - 1 && levels.length > 1;
     btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(i > 0));
@@ -230,7 +235,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
     // na telefonie kadr jest mały, więc margines na etykietę działki węższy, a skala najwyżej 2× (piksele 1:2)
     const padX = full ? 56 : 20, padY = full ? 56 : 36, fit = levels[0];
-    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), (stage.clientHeight - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
+    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), ((full ? stage.clientHeight : baseH) - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
     levels = [fit, z]; zoomed = tag;
     glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
   }
@@ -264,16 +269,16 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   /** Skale bez przybliżonego miejsca. W nakładce na wąskim ekranie (telefon): całe miasto na szerokość okna, 1:1 i 2×,
    *  a okno planszy ma wysokość płótna w skali miasta, więc na starcie nic się nie przewija. Na szerokim: cała plansza i 2×. */
-  let narrow = false, lastW = 0;
+  let narrow = false, lastW = 0, baseH = 0;
   function baseLevels() {
     if (full) return fitLevels();
     const sw = stage.clientWidth;
     narrow = sw < 700;
-    if (!narrow) { levels = [0, 2]; stage.style.height = ''; return; }
+    if (!narrow) { levels = [0, 2]; return; }
     const b = board!.bounds(), city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
     cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
     levels = city < 0.8 ? [city, 1, 2] : [city, 2];
-    stage.style.height = `${Math.ceil(H * city)}px`;
+    baseH = Math.ceil(H * city);
   }
   // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko po zmianie szerokości, bo wysokość okna ustawiamy sami)
   const ro = new ResizeObserver(() => {
@@ -283,10 +288,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
     lastW = stage.clientWidth;
     const was = narrow; baseLevels();
     if (narrow !== was) { zoomed = 0; zi = 0; board.setQuiet(false); }
-    refit();
+    // szeroka nakładka: skale się nie zmieniają, więc widok zostaje tam, gdzie go przesunięto
+    if (narrow || was) refit();
   });
   ro.observe(stage);
-  cv.ondblclick = (e) => { const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+  cv.ondblclick = (e) => { if (narrow) return; const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
 
   // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
   let pinch: { d: number } | null = null;
