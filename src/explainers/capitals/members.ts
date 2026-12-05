@@ -32,6 +32,7 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'cacciucco': 'firenze',
   'pici': 'firenze',
   'panforte': 'firenze',
+  'pecorino-toscano': 'firenze',
   'vitello-tonnato': 'torino',
   'bagna-cauda': 'torino',
   'agnolotti-del-plin': 'torino',

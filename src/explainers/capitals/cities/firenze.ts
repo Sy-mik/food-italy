@@ -5,7 +5,7 @@
 // katedra, dzwonnica i baptysterium to scenografia bez tagów. W rzeczywistości te miejsca są rozsiane po centrum,
 // plansza zbiera je przy jednym placu. Działki: (2, 0) Val di Chiana z bydłem chianina (na południowy wschód od miasta),
 // (0, 2) Colonnata z kamieniołomem i piwnicą lardo (na północny zachód), (1, 2) Livorno z portem i cacciucco (na zachód),
-// (2, 1) Val d'Orcia z pici i Siena z panforte (na południe).
+// (2, 1) Val d'Orcia z pici i Siena z panforte (na południe), (2, 2) Maremma z bydłem, owcami i pecorino (na południowy zachód).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -578,6 +578,116 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Maremma: pastwisko z bydłem maremmana, butteri, owce i dojrzewalnia pecorino, na południowy zachód ---------- */
+  // Działka (2, 2), przedni róg planszy: nic jej nie zasłania, ale wysokie rzeczy przy tylnym rogu (małe x i y) zakryłyby
+  // przedni róg kafla głównego, więc tam są tylko niskie wzgórza z makią. Od zachodu (duże y) wybrzeże: piniowy las na
+  // wydmach i morze, widoczne w przekroju ściany y = 39. Pośrodku pastwisko z szarym bydłem i butteri na koniach, z przodu od
+  // wschodu casale z serowarnią, owce z pasterzem i psem; dojrzewalnia pecorino w przekroju ściany x = 39. Po obrocie o 180°
+  // działka trafia do górnego rogu, gdzie płótno ucina powyżej z ≈ 21 przy przednim rogu, więc nic nie jest wyższe niż 14.
+  function buildMaremma() {
+    const SEA = 32;
+    const dune = (y: number) => y >= 27 && y < SEA;
+    const pasture = (x: number, y: number) => x >= 12 && x <= 25 && y >= 2 && y <= 22;
+    const track = (x: number, y: number) => (x === 26 || x === 27) && y <= 26;
+    // wzgórza z makią przy tylnym rogu: niskie, opadają w stronę pastwiska
+    const HM = (x: number, y: number) => (x > 10 || y > 21 ? 0 : Math.max(0, Math.round((1.8 + 1.4 * Math.sin(y / 3.4 + x / 6) + Math.cos(x / 2.6)) * (1 - x / 11))));
+    plot(2, 2, T.maremma, (x, y) => {
+      if (dune(y)) return h3(x, y, 3) < 0.2 ? 'scrub2' : (x + y) % 3 ? 'sand' : 'sand2';
+      if (track(x, y)) return 'aia';
+      if (y >= 22) return h3(x, y, 5) < 0.4 ? 'scrub1' : 'grass3';
+      return pasture(x, y) ? (h3(x, y, 6) < 0.15 ? 'flowY' : grass(x, y)) : h3(x, y, 9) < 0.35 ? 'scrub1' : grass(x, y);
+    }, () => {
+      const [ox0, oy0] = origin();
+      // morze: przekrój na ścianie y = 39 i od frontu x = 39
+      for (let y = SEA; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        const k = h3(x, y, 1);
+        set(x, y, 0, 0);
+        for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (k < 0.3 ? 'sea3' : k < 0.75 ? 'sea1' : 'seaS') : z >= -3 ? 'sea2' : z === -4 ? 'sand' : 'sand2');
+        livSea.push([x + ox0, y + oy0]);
+      }
+      // wydmy
+      for (let y = 27; y < SEA; y++) for (let x = 0; x < SAT; x++) {
+        const h = Math.round(1.2 * Math.sin(x / 3 + y) + (y === 29 || y === 30 ? 1 : 0));
+        for (let z = 1; z <= h; z++) set(x, y, z, z === h && h3(x, y, 4) < 0.25 ? 'scrub2' : 'sand');
+      }
+      // dojrzewalnia w przekroju ściany x = 39: kamienne sklepienia, drewniane półki z krążkami pecorino, serowar
+      const cellar = (u: number, z: number): Mat => {
+        const b = u % 8;
+        if (u === 0 || u === SEA - 1 || b === 0 || z === -1 || (z === -2 && (b === 1 || b === 7))) return h3(u, z, 5) < 0.5 ? 'stoneS' : 'wallS';
+        if (z === -6) return (u + z) % 2 ? 'stoneL' : 'colS2';
+        if (z === -2 && b === 4) return 'tunLight';
+        if (u >= 17 && u <= 18) return z === -5 ? 'pInk' : z === -4 ? 'cWhite' : z === -3 ? 'skin' : 'tunD';
+        if (z === -5 || z === -3) return b >= 2 && b <= 6 ? 'wood' : 'tunD';
+        if (z === -4 || z === -2) return b >= 2 && b <= 6 ? (h3(u, z, 8) < 0.15 ? 'parmI' : z === -2 || u > 20 ? 'parmR' : 'realW') : 'tunD';
+        return 'tunD';
+      };
+      for (let u = 0; u < SEA; u++) for (let z = -6; z <= -1; z++) set(SAT - 1, u, z, cellar(u, z));
+      // wzgórza z makią, dęby korkowe na zboczach
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        const h = HM(x, y);
+        for (let z = 1; z <= h; z++) set(x, y, z, z === h ? (h3(x, y, z) < 0.5 ? 'scrub1' : 'scrub2') : h3(x, y, z) < 0.5 ? 'rock' : 'soil');
+      }
+      for (const [x, y] of [[2, 4], [5, 12], [3, 19], [8, 7], [1, 23], [9, 16]]) {
+        const z0 = topZ(x, y);
+        set(x, y, z0 + 1, 'wood2'); set(x, y, z0 + 2, 'wood2');
+        B(x - 1, x + 1, y - 1, y + 1, z0 + 3, z0 + 4, (a, b, z) => (z === z0 + 4 && a !== x && b !== y ? 0 : h3(a, b, z) < 0.5 ? 'olive1' : 'tree3'));
+      }
+      // pinie na wydmach: wysoki pień i płaska korona jak parasol
+      for (const [x, y] of [[4, 29], [12, 30], [20, 29], [28, 30], [35, 29]]) {
+        const z0 = topZ(x, y), zc = z0 + 6 + (x % 2);
+        for (let z = z0 + 1; z < zc; z++) set(x, y, z, 'trunk');
+        B(x - 2, x + 2, y - 2, y + 2, zc, zc + 1, (a, b, z) => {
+          const d = Math.abs(a - x) + Math.abs(b - y);
+          return d > 3 || (z === zc + 1 && d > 2) ? 0 : h3(a, b, z) < 0.5 ? 'tree2' : 'tree1';
+        });
+      }
+      // ogrodzenie pastwiska z bramą od strony drogi
+      for (let x = 12; x <= 25; x++) for (const y of [2, 22]) { set(x, y, 1, 'wood'); if (x % 3 === 0) set(x, y, 2, 'wood2'); }
+      for (let y = 2; y <= 22; y++) for (const x of [12, 25]) { if (x === 25 && y >= 10 && y <= 12) continue; set(x, y, 1, 'wood'); if (y % 3 === 2) set(x, y, 2, 'wood2'); }
+      // bydło maremmana: szare, ciemniejszy przód, duże jasne rogi z ciemnymi końcami
+      const cow = (x: number, y: number, dir: number, graze: boolean) => {
+        const p = (i: number, j: number): [number, number] => (dir ? [x + j, y + i] : [x + i, y + j]);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+          const [cx, cy] = p(i, j);
+          if (i === 0 || i === 3) set(cx, cy, 1, 'pig1');
+          set(cx, cy, 2, 'silo'); set(cx, cy, 3, i === 3 ? 'silo' : 'pig2');
+        }
+        const [hx, hy] = p(4, 0), [nx, ny] = p(5, 0), [lx, ly] = p(4, -1), [rx, ry] = p(4, 1), [lt, lu] = p(4, -2), [rt, ru] = p(4, 2);
+        const hz = graze ? 2 : 3;
+        set(hx, hy, hz, 'silo'); set(nx, ny, hz, 'pig1');
+        set(lx, ly, hz + 1, 'colS'); set(rx, ry, hz + 1, 'colS'); set(lt, lu, hz + 2, 'colS2'); set(rt, ru, hz + 2, 'colS2');
+        const [tx, ty] = p(-1, 1); set(tx, ty, 2, 'pig1');
+      };
+      cow(14, 5, 0, true); cow(19, 9, 1, false); cow(14, 14, 0, false); cow(20, 17, 0, true); cow(15, 19, 1, true);
+      B(16, 18, 11, 11, 1, 1, 'stoneL'); set(17, 11, 1, 'water');
+      // buttero na koniu pod pastwiskiem: brązowy koń, ciemna kurtka, czarny kapelusz, długi kij (uncino)
+      const horse = (x: number, y: number) => {
+        for (let i = 0; i < 4; i++) { if (i === 0 || i === 3) set(x + i, y, 1, 'choc'); set(x + i, y, 2, 'barr1'); }
+        set(x + 4, y, 3, 'barr1'); set(x + 4, y, 2, 'choc'); set(x - 1, y, 2, 'pInk');
+        person(x + 1, y, 3, 'cGreen'); set(x + 1, y, 6, 'pInk');
+        for (let k = 0; k <= 3; k++) set(x + 2 + (k >> 1), y + 1, 4 + k, 'wood2');
+      };
+      horse(20, 4);
+      // casale z serowarnią: kamienny dom, szyld, przed drzwiami stół z krążkami sera
+      seed(1996);
+      palazzo({ x0: 29, x1: 37, y0: 2, y1: 11, h: 8, wall: 'stC', trim: 'stoneL', shut: 'shutG', per: 3, R: 3, chim: 1 });
+      for (let x = 30; x <= 36; x++) set(x, 11, 6, x % 2 ? 'gold' : 'wineR');
+      for (let x = 32; x <= 33; x++) for (let z = 1; z <= 3; z++) set(x, 11, z, 'door');
+      B(34, 36, 13, 13, 1, 1, 'wood'); for (const x of [34, 35, 36]) set(x, 13, 2, x === 35 ? 'parmI' : 'parmR');
+      person(35, 14, 1, 'cWhite');
+      // owce z pasterzem i białym psem (pastore maremmano)
+      seed(77);
+      for (let i = 0; i < 16; i++) {
+        const x = 29 + ((rnd() * 10) | 0), y = 14 + ((rnd() * 11) | 0);
+        if (get(x, y, 1) || get(x + 1, y, 1)) continue;
+        set(x, y, 1, 'butt2'); set(x + 1, y, 1, 'butt2'); set(x, y, 2, 'butt'); set(x + 1, y, 2, 'butt'); set(x + 2, y, 2, i % 4 ? 'butt2' : 'pInk');
+      }
+      person(31, 24, 1, 'cOrange'); set(30, 24, 1, 'wood2'); set(30, 24, 2, 'wood2'); set(30, 24, 3, 'wood2');
+      set(33, 26, 1, 'heron'); set(34, 26, 1, 'heron'); set(35, 26, 2, 'heron');
+      light({ x: 33, y: 12, z: 4, r: 10, c: WARM, p: 0.9 });
+    });
+  }
+
   /* ---------- ruch (współrzędne kafla głównego) ---------- */
   const WALK = [
     [80, 46, 80, 116, 3.6], [84, 116, 84, 70, 3], [64, 72, 118, 72, 4], [118, 76, 64, 76, 3.2], [64, 112, 118, 112, 4.4], [100, 48, 100, 116, 3.4],
@@ -641,18 +751,23 @@ function build(w: World): CityActors {
       if (cab) o.push(x, cy0 + y, 2, M.cOrange, x, cy0 + y, 3, M.cOrange);
       else if (down && i !== (down ? 0 : 3)) o.push(x, cy0 + y, 2, M.statW);
     }
+    // Maremma: buttero na koniu jedzie wzdłuż pastwiska i z powrotem
+    const mx0 = SLOT[2], my0 = SLOT[2], mu = (t * 2.2) % 56, mf = mu < 28, hx = Math.round(mf ? 1 + mu : 57 - mu), y = my0 + 24;
+    for (let i = 0; i < 4; i++) { const x = mx0 + hx + i; if (i === 0 || i === 3) o.push(x, y, 1, M.choc); o.push(x, y, 2, M.barr1); }
+    const head = mx0 + hx + (mf ? 4 : -1), tail = mx0 + hx + (mf ? -1 : 4), rd = mx0 + hx + (mf ? 2 : 1);
+    o.push(head, y, 2, M.choc, head, y, 3, M.barr1, tail, y, 2, M.pInk, rd, y, 3, M.jeans, rd, y, 4, M.cRed, rd, y, 5, M.skin, rd, y, 6, M.pInk);
   }
 
   buildGround(); buildDuomo(); buildCampanile(); buildBaptistery(); buildCity(); buildFood(); buildPeople();
-  buildChiana(); buildColonnata(); buildLivorno(); buildSiena();
+  buildChiana(); buildColonnata(); buildLivorno(); buildSiena(); buildMaremma();
   return { actors, plotActors };
 }
 
 export const FIRENZE: City = {
   id: 'firenze', name: 'Firenze', label: 'FIRENZE',
-  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Four plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, Colonnata to the north-west, where lard cures in marble tubs, the port of Livorno to the west, home of cacciucco, and to the south Siena with its panforte and the Val d’Orcia, where pici are rolled by hand.',
-  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard, a port with fishing boats, a fish market, an osteria and a red-brick fortress by the sea, and a plot with rolling wheat hills, cypresses and a farmhouse in front of a walled brick town with a tall tower and a shell-shaped square.',
-  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco', 'pici', 'panforte'],
+  lede: 'The board puts Piazza del Duomo in the middle, with a tripe cart, a trattoria, a wine window and a bakery around it. Five plots are built: the Val di Chiana to the south-east, with the white cattle behind bistecca alla fiorentina, Colonnata to the north-west, where lard cures in marble tubs, the port of Livorno to the west, home of cacciucco, to the south Siena with its panforte and the Val d’Orcia, where pici are rolled by hand, and to the south-west the Maremma, with cattle herders on horseback and a farm where pecorino ages.',
+  alt: 'Isometric pixel-art model of Florence: the cathedral with its red-tiled dome, the bell tower and the octagonal baptistery in white, green and pink marble, houses with terracotta roofs, a lampredotto cart, trattoria tables, a wine window and a bakery. Next to it, a plot with white Chianina cattle in a pasture, a farmhouse, cypresses and olive trees, a plot with a white marble quarry, a stone village and a cellar of marble tubs filled with cured lard, a port with fishing boats, a fish market, an osteria and a red-brick fortress by the sea, and a plot with rolling wheat hills, cypresses and a farmhouse in front of a walled brick town with a tall tower and a shell-shaped square, and a coastal plot with grey long-horned cattle, a herder on horseback, sheep, umbrella pines on the dunes and a cellar of cheese wheels on wooden shelves.',
+  dishes: ['bistecca-fiorentina', 'lampredotto', 'ribollita', 'pappa-al-pomodoro', 'lardo-di-colonnata', 'cacciucco', 'pici', 'panforte', 'pecorino-toscano'],
   sparkle: [50, 30, 71],
   // Tylko miejsca związane z jedzeniem. Katedra, dzwonnica, baptysterium i kamienice są scenografią: bez tagów, bez opisów.
   tags: [
@@ -694,6 +809,12 @@ export const FIRENZE: City = {
       ['The base', 'Tomato, garlic, chili and wine. The cheap, bony fish from the day’s catch cook down first, then the rest goes in.'],
       ['On the plate', 'Served over toasted bread rubbed with garlic.']],
       src: [['Wikipedia: Cacciucco', 'https://en.wikipedia.org/wiki/Cacciucco'], ['Italy Magazine', 'https://italymagazine.com/featured-story/italian-fish-soup-cacciucco-alla-livornese'], ['Great Italian Chefs', 'https://greatitalianchefs.com/recipes/cacciucco-recipe-tuscan-seafood-stew']] },
+    { id: 'maremma', name: 'Maremma · pecorino', text: 'Tuscany’s south-west: grey Maremmana cattle and the butteri who herd them on horseback, sheep on the pasture, and a farm where pecorino ages on wooden shelves.', dishes: ['pecorino-toscano'], more: [
+      ['The cheese', 'Pecorino Toscano is a PDO cheese made only from whole sheep’s milk, raw or heat-treated.'],
+      ['Soft or aged', 'The soft tenero ages at least 20 days, the semi-hard stagionato at least four months.'],
+      ['Where', 'All of Tuscany, plus a few neighbouring municipalities in Umbria and Lazio.'],
+      ['The herd', 'Maremmana cattle are greyish white with large horns: lyre-shaped on the cows, crescent-shaped on the bulls. The butteri are the mounted herders who work them.']],
+      src: [['Visit Tuscany: Pecorino Toscano', 'https://www.visittuscany.com/en/flavors/pdo-tuscan-pecorino/'], ['Wikipedia: Pecorino toscano', 'https://en.wikipedia.org/wiki/Pecorino_toscano'], ['Visit Tuscany: Maremmana', 'https://www.visittuscany.com/en/flavors/maremmana/'], ['Parco della Maremma', 'https://parco-maremma.it/en/?p=23458']] },
     { id: 'colonnata', name: 'Colonnata · lardo', text: 'A marble village in the Apuan Alps above Carrara. In its cellars, pork back fat cures in marble tubs called conche.', dishes: ['lardo-di-colonnata'], more: [
       ['The tubs', 'The conche are cut from local marble and rubbed with garlic. The fat goes in in layers with salt, black pepper, rosemary and garlic. Each maker adds their own spices.'],
       ['How long', 'At least six months in the tub before it can be sold.'],
