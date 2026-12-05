@@ -368,6 +368,8 @@ Każda scena obsługuje grupę dań, tak jak ROLL wszystkie sery w kręgach. Kol
 
 ## 11. Pieniążki za odkrywanie (plan, 3 grudnia 2026)
 
+> **Wycofane 5 grudnia 2026** (decyzja Szymona po przeglądzie UX): monety, złote monety, sakiewka i kłódka znikają, Strange pizzas są darmowe. Gamifikacja zostaje tylko jako „Eat”: Tried it, paszport, odznaki, szlaki. Plan prac: `docs/PLAN-UX.md`.
+
 Pomysł Szymona: z każdego dania da się „wykopać” jeden pieniążek, a pieniążki odblokowują kolejne treści. Na przykład „Strange pizzas” wymagają kilku rodzajów pieniążków. Gamifikacja ma być **nieinwazyjna**. Propozycja została przyjęta („ok”).
 
 ### Zasady
@@ -418,6 +420,8 @@ Nowe, dodatkowe plansze w aplikacji, np. „Strange pizzas” (`prototypes/stran
 - Sakiewka w nagłówku pokazuje pieniążki do wydania (pogrubione) i ile znaleziono („found 2/49”); licznik w nagłówku to suma do wydania z jokerami.
 
 ## 12. Klikanie dalej: „Keep exploring” i nitki (3 grudnia 2026)
+
+> **Zmiana 5 grudnia 2026:** nitki zostają jako kuratorowane szlaki dań bez nagrody (bez złotej monety). Postęp nitki liczy się ze „Tried it”. Patrz `docs/PLAN-UX.md`, krok 0.
 
 Pytanie Szymona: co zachęci do klikania kolejnych dań po kolei? Przyjęta odpowiedź („Oki”): najpierw prosta sekcja linków w karcie dania, potem tematyczne nitki z nagrodą.
 

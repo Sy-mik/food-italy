@@ -13,24 +13,3 @@
 .pixel-act:hover, .pixel-replay:hover { background: var(--accent); }
 @media (hover: none) { .pixel-replay { opacity: 0.85; } }
 
-/* Pieniążek dania (src/coins.ts): kontur wypełnia się z każdą akcją, po wykopaniu pełny w kolorze kategorii */
-.pixel-coin {
-  align-self: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e8b64a; box-shadow: 0 0 0 1.5px #2a1c12;
-  background: conic-gradient(var(--c) calc(var(--p) * 360deg), #2a1c12cc 0);
-}
-.pixel-coin:not(.mined) { border-style: dashed; opacity: 0.8; }
-.pixel-coin.mined { background: var(--c); box-shadow: 0 0 0 1.5px #2a1c12, inset 0 0 0 2px #fff8e655; }
-
-.pixel-coin-pop {
-  position: absolute; left: 50%; top: 18%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; pointer-events: none;
-  padding: 6px 8px; background: #2a1c12e6; border: 2px solid #e8b64a; color: #fff8e6;
-  font: 8px/1 'Press Start 2P', ui-monospace, monospace; animation: coin-pop 2.6s steps(26) forwards;
-}
-.pixel-coin-pop i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); border: 2px solid #e8b64a; }
-.pixel-coin-pop b { color: #e8b64a; font-weight: normal; }
-@keyframes coin-pop {
-  0% { transform: translate(-50%, 14px); opacity: 0; }
-  12%, 75% { transform: translate(-50%, 0); opacity: 1; }
-  100% { transform: translate(-50%, -10px); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .pixel-coin-pop { animation: none; } }

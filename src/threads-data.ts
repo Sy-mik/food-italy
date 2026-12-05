@@ -1,5 +1,5 @@
 // Nitki (Threads): krótkie tematyczne ciągi dań do przejścia w aplikacji (docs/PLAN-ROZWOJU.md, sekcja 12).
-// Nitka jest ukończona, gdy z każdego jej dania wykopano pieniążek; nagroda to złoty pieniążek-joker.
+// Postęp liczy się z odwiedzonych dań (src/visited.ts), bez nagrody (docs/PLAN-UX.md, krok 0).
 // Treść pochodzi z istniejących objaśnień (rodziny, atlas makaronu, granice smaku). npm run check
 // pilnuje, żeby dania istniały, nie powtarzały się w nitce i żeby nitka miała 4–6 dań.
 // Czysty plik danych: bez importów z przeglądarki, bo czyta go też scripts/check-data.ts.

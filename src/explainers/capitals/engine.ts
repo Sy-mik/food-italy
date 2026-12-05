@@ -92,7 +92,7 @@ export interface Board {
   /** Prostokąt miejsca (tagu) na płótnie [x0, y0, x1, y1] w bieżącym obrocie, null gdy go nie widać. */
   tagBounds(tag: number): [number, number, number, number] | null;
 }
-/** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold` gdy pieniążek dania jest wykopany. */
+/** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold`, gdy danie jest oznaczone „Tried it” (src/progress.ts). */
 export interface Sign { tag: number; dish: string; img: CanvasImageSource; gold: boolean }
 export const SIGN_ICON = 18;
 

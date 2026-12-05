@@ -2,18 +2,13 @@
 // (np. z three.js) ładuje się dopiero po kliknięciu, więc mapa nie płaci za niego przy starcie.
 import './explainer.css';
 import { EXPLAINER_META, type ExplainerId } from './ids';
-import { isUnlocked } from '../coins';
-import { postById } from '../posts-data';
-import { mountLock } from './lock';
 
 /** Skąd otwarto objaśnienie. Jedno objaśnienie może obsługiwać kilka dań (np. pasty rzymskie). */
-/** `free`: wejście z linku przy starcie strony. Post za pieniążki otwiera się wtedy bez kłódki i bez płacenia
- *  (ktoś z Instagrama nie powinien trafić na ścianę). `onDish`: kłódka podpowiada dania do wykopania pieniążków. */
 /** `host`: objaśnienie zajmuje tylko ten element (np. obszar mapy) zamiast całej strony; reszta strony działa dalej. */
 /** `side`: przy `host` panel obok, w którym objaśnienie może na czas otwarcia pokazać swój tekst (stolice). */
 /** `showDish`: przy `side` karta dania w panelu obok, bez zamykania objaśnienia; `back.restore` wraca do jego tekstu. */
 export interface ExplainerContext {
-  dishId?: string; onClose?: () => void; free?: boolean; onDish?: (id: string) => void; host?: HTMLElement; side?: HTMLElement;
+  dishId?: string; onClose?: () => void; host?: HTMLElement; side?: HTMLElement;
   showDish?: (id: string, back: { label: string; restore: () => void }) => void;
   /** Wypełnia samo objaśnienie: panel obok otworzył danie, więc pokaż jego miejsce (stolice: podświetlona działka). */
   focus?: (dishId: string) => void;
@@ -109,10 +104,5 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     }
   };
 
-  const post = postById(id);
-  if (post && !isUnlocked(post.id) && !ctx.free) {
-    mountLock(root, post, EXPLAINER_META[id], close, () => void load(), (dishId) => { close(); ctx.onDish?.(dishId); });
-    return;
-  }
   await load();
 }

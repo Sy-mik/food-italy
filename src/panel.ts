@@ -9,10 +9,9 @@ import { AGING_OF } from './explainers/aging/members';
 import { BORDER_OF } from './explainers/borders/members';
 import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { similarDishes, tasteHtml, wireTaste } from './taste';
-import { isMined } from './coins';
+import { isVisited, markVisited } from './visited';
 import { threadChipsHtml, threadListHtml, threadsHtml, wireChips } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
-import { coinMenuHtml } from './coins-ui';
 import { nowHtml } from './now-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
@@ -113,12 +112,12 @@ export function refreshMarks(el: HTMLElement) {
 const FAMILY_NAME: Record<string, string> = { ragu: 'Ragù', rice: 'Rice', pizza: 'Pizza & focaccia', roman: 'Roman pasta' };
 
 /** Do 3 linków: krewny z rodziny, najbliższy smak, następne danie regionu. Pierwszeństwo mają dania
- *  z niewykopanym pieniążkiem; żadne danie nie powtarza się w dwóch linkach. */
+ *  jeszcze nieotwarte (src/visited.ts); żadne danie nie powtarza się w dwóch linkach. */
 function nextPicks(d: DishEntry): { why: string; dish: DishEntry }[] {
   const used = new Set([d.id]);
   const pick = (cands: DishEntry[]) => {
     const free = cands.filter((x) => !used.has(x.id));
-    const best = free.find((x) => !isMined(x.id)) ?? free[0];
+    const best = free.find((x) => !isVisited(x.id)) ?? free[0];
     if (best) used.add(best.id);
     return best;
   };
@@ -140,12 +139,9 @@ function nextPicks(d: DishEntry): { why: string; dish: DishEntry }[] {
 function nextHtml(d: DishEntry) {
   const picks = nextPicks(d);
   if (!picks.length) return '';
-  return `<section class="next"><h3>Keep exploring</h3>${threadsHtml(d.id)}<ul class="dish-list">${picks.map(({ why, dish }) => {
-    const coin = isMined(dish.id) ? 'Coin already found' : 'Coin still to dig up';
-    return `<li><button class="dish-row next-row" data-id="${esc(dish.id)}">${stamp(dish)}<span class="dish-text">
-      <em>${esc(why)}</em><strong>${esc(dish.name.it)}</strong></span>
-      <span class="next-coin${isMined(dish.id) ? ' mined' : ''}" style="${catVars(dish.category)}" title="${coin}" aria-label="${coin}" role="img"></span></button></li>`;
-  }).join('')}</ul></section>`;
+  return `<section class="next"><h3>Keep exploring</h3>${threadsHtml(d.id)}<ul class="dish-list">${picks.map(({ why, dish }) =>
+    `<li><button class="dish-row next-row" data-id="${esc(dish.id)}">${stamp(dish)}<span class="dish-text">
+      <em>${esc(why)}</em><strong>${esc(dish.name.it)}</strong></span></button></li>`).join('')}</ul></section>`;
 }
 
 /* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
@@ -192,13 +188,13 @@ export function shortcutsHtml(compact = false) {
   const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
   if (compact) {
     const n = menus.reduce((k, m) => k + m.list.length, 0);
-    return `${passportLink()}${coinMenuHtml()}${nowHtml('menu')}
+    return `${passportLink()}${nowHtml('menu')}
       ${xs.length ? `<details class="ql-menu"><summary class="ql ql-drop">Diagrams <small>${xs.length}</small></summary>
         <div class="ql-pop">${xs.map((m) => `<a class="ql-item ql-xp-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span>${m.glyph} ${esc(m.title)}</span></a>`).join('')}</div></details>` : ''}
       ${menus.length ? `<details class="ql-menu"><summary class="ql ql-drop ql-8bit">8-bit <small>${n}</small></summary>
         <div class="ql-pop ql-pop-wide">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${m.id.toUpperCase()}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}`;
   }
-  return `${passportLink()}${coinMenuHtml()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
+  return `${passportLink()}${xs.length ? `<span class="ql-label ql-label-plain">Diagrams:</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
     ${menus.length ? `<span class="ql-label">8-bit:</span>${menus.map((m) => `<details class="ql-menu">
       <summary class="ql ql-scene">${m.id.toUpperCase()} <small>${m.list.length}</small></summary>
       <div class="ql-pop">${m.list.map((d) => `<a class="ql-item" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`).join('')}</div>
@@ -225,7 +221,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       ${nowHtml()}
-      <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes. Dig up each dish’s coin along the way; finish one for a golden coin.</p>${threadListHtml()}</section>
+      <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
       <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
@@ -248,6 +244,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${regional.length ? `<h3>Found across the region</h3>${list(regional)}` : ''}`;
   } else {
     const d = dishes.find((x) => x.id === p.id)!;
+    // otwarta karta liczy się do postępu nitek, zanim policzymy ramkę nitki i „Keep exploring”
+    markVisited(d.id);
     const xp = d.explainer ? EXPLAINER_META[d.explainer] : null;
     const fam = FAMILY_OF[d.id] && d.explainer !== 'families' ? EXPLAINER_META.families : null;
     const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;

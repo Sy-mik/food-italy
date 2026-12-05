@@ -1,4 +1,4 @@
-// „Strange pizzas”: plansza dodatkowa za pieniążki (cena w src/posts-data.ts, kłódka w ../lock.ts).
+// „Strange pizzas”: plansza dodatkowa, darmowa jak każda inna.
 // Prototyp: prototypes/strange-pizza-menu.html. Wszystko pod .sp, żeby nie mieszać się ze stylami mapy.
 // Link do pizzy: #explainer/strange-pizzas/<id pizzy> (ctx.dishId niesie id pizzy).
 import './pizzas.css';

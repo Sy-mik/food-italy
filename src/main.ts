@@ -19,8 +19,7 @@ import { markOf, onProgressChange } from './progress';
 import { diagrams } from './explainers/menu';
 import { closeExplainer, openExplainer } from './explainers';
 import { initPassportToast } from './passport/toast';
-import { initCoinsUi } from './coins-ui';
-import { onCoinsChange } from './coins';
+import { onVisitedChange } from './visited';
 import { refreshThreadBoxes } from './threads';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
@@ -455,7 +454,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   insetOpen = !!host;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
-  const ctx: ExplainerContext = { dishId, free, host, side: host ? panelEl : undefined, onClose: () => {
+  const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined;
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
@@ -472,7 +471,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       cityBack = back;
       openDish(d);
     },
-    onDish: (dishId) => { const d = dishes.find((x) => x.id === dishId); if (d) openDish(d); } };
+  };
   if (host) insetCtx = ctx;
   void openExplainer(id, trigger, ctx);
 }
@@ -505,9 +504,8 @@ window.addEventListener('hashchange', () => {
   route();
 });
 initPassportToast((href) => route(href));
-initCoinsUi();
-// nitki w otwartej karcie: nowy pieniążek przesuwa postęp bez przerysowania całej karty (scena 8-bit gra dalej)
-onCoinsChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); }));
+// nitki: danie otwarte w innej karcie przeglądarki przesuwa postęp bez przerysowania karty (scena 8-bit gra dalej)
+onVisitedChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); }));
 
 // ---------- postęp: przerysowanie stolic i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {

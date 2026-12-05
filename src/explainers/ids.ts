@@ -18,7 +18,6 @@ export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; g
   aging: { label: 'Aging', sub: 'How it changes over months and years', glyph: '⧗', loading: 'Loading the aging timeline…' },
   // „Taste border” też nie jest w polu explainer: przycisk pokazuje się dla dań z borders/members.ts.
   borders: { label: 'Taste border', sub: 'Where this tradition fades into the next one', glyph: '≈', loading: 'Loading the taste borders…' },
-  // Post za pieniążki (src/posts-data.ts): przed zakupem kłódka (src/explainers/lock.ts).
   'strange-pizzas': { label: 'Strange pizzas', sub: 'Pizzas that shock visitors and bore Italians', glyph: '✦', loading: 'Warming up the oven…' },
   // `slide`: nakładka wjeżdża z lewej strony i tam wraca przy zamykaniu (src/explainers/explainer.css).
   // „Food capital” też nie jest w polu explainer: przycisk pokazuje się dla dań i regionów z capitals/members.ts.

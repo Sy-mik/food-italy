@@ -1,0 +1,44 @@
+/* „Keep exploring” w karcie dania (src/panel.ts) */
+.next { margin-top: 18px; }
+.next-row .dish-text em { order: -1; font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; }
+.next-row .dish-text { display: flex; flex-direction: column; }
+
+/* Nitka w karcie dania (src/threads.ts). Kropka: przerywany kontur = danie jeszcze nieotwarte, pełna w kolorze kategorii = otwarte. */
+.thread { margin: 4px 0 14px; padding: 12px 14px; border: var(--line); border-radius: var(--radius); background: var(--paper-light); box-shadow: 3px 3px 0 var(--ink); }
+.thread-k { margin: 0; font: 600 11px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.thread-k b { color: var(--ink); }
+.thread h4 { margin: 2px 0 4px; font: italic 700 19px var(--font-display); }
+.thread-sub { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); }
+.thread-dots { display: flex; gap: 8px; margin-bottom: 10px; }
+.thread-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px dashed var(--ink-muted); background: transparent; cursor: pointer; }
+.thread-dot.seen { border-style: solid; border-color: var(--ink); background: var(--c); }
+.thread-dot.here { outline: 2px solid var(--ink); outline-offset: 2px; }
+.thread-next { width: 100%; text-align: left; padding: 8px 10px; border: var(--line); border-radius: var(--radius); background: var(--paper); font: 13px var(--font-ui); }
+.thread-next:hover { background: var(--ink); color: var(--paper-light); }
+.thread-done { margin: 0; font: 600 13px var(--font-ui); }
+
+/* znaczek nitki pod sceną 8-bit */
+.thread-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.thread-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1.5px dashed var(--ink); border-radius: 999px; background: var(--paper-light); font: 600 12px var(--font-ui); }
+.thread-chip b { font-weight: 700; color: var(--accent); }
+.thread-chip.done { border-style: solid; }
+.thread-chip:hover { background: var(--ink); color: var(--paper-light); }
+.thread-chip:hover b { color: var(--paper-light); }
+.thread-chip-k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* lista nitek w panelu startowym (src/threads.ts) */
+.intro-threads { margin: 14px 0 6px; }
+.intro-threads h3 { margin: 0 0 2px; }
+.intro-threads > p { margin: 0 0 8px; font-size: 13px; }
+.thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; width: 100%; text-align: left; padding: 10px 12px;
+  border: var(--line); border-radius: var(--radius); background: var(--paper-light); box-shadow: 2px 2px 0 var(--ink); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
+.tl-row:hover { background: #f3e6c8; }
+.tl-text { display: flex; flex-direction: column; min-width: 0; }
+.tl-text b { font: italic 700 16px/1.2 var(--font-display); }
+.tl-text small { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+.tl-dots { grid-column: 1; display: flex; gap: 5px; }
+.tl-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--ink-muted); }
+.tl-dots i.seen { border-style: solid; border-color: var(--ink); background: var(--c); }
+.tl-go { grid-column: 2; grid-row: 1 / span 2; font: 600 13px var(--font-ui); color: var(--accent); white-space: nowrap; }
+.tl-row.done .tl-go { color: var(--ink-muted); }

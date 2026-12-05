@@ -6,7 +6,7 @@
 import './capitals.css';
 import type { MountExplainer } from '../index';
 import { dishes, ICONS, iconFor } from '../../data';
-import { isMined } from '../../coins';
+import { markOf } from '../../progress';
 import { createBoard, W, H, SIGN_ICON, type Board, type Sign } from './engine';
 import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
@@ -45,7 +45,7 @@ function dishSprite(dishId: string) {
 async function boardSigns(board: Board): Promise<Sign[]> {
   const want = board.tags.flatMap((t, tag) => (t && t.chip !== false ? (t.dishes ?? []).slice(0, 2).map((dish) => ({ tag, dish })) : []));
   const imgs = await Promise.all(want.map((w) => dishSprite(w.dish)));
-  return want.flatMap((w, i) => (imgs[i] ? [{ ...w, img: imgs[i]!, gold: isMined(w.dish) }] : []));
+  return want.flatMap((w, i) => (imgs[i] ? [{ ...w, img: imgs[i]!, gold: markOf(w.dish) === 'tried' }] : []));
 }
 
 const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.includes(v as CapitalId);
