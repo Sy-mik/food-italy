@@ -241,8 +241,11 @@ function render() {
   interiorCache.clear();
   // na telefonie dół mapy zasłania karta panelu (zwinięta), więc Włochy mieszczą się nad nią
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
-  const top = matchMedia('(max-width: 800px)').matches ? 58 : pad;
-  projection.fitExtent([[pad, top], [width - pad, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
+  const phone = matchMedia('(max-width: 800px)').matches;
+  const top = phone ? 58 : pad;
+  // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
+  const padX = phone ? Math.max(pad, 44) : pad;
+  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset('peek')]], { type: 'FeatureCollection', features: regions });
   mapPlots.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
@@ -335,6 +338,14 @@ function zoomToFeature(f: Feature, maxK = 9) {
   svg.transition().duration(750).call(zoom.transform, t);
 }
 
+/** Czy środek obszaru jest w widocznej części mapy (bez części zasłoniętej kartą panelu na telefonie).
+ *  Mapa przybliżona na innym regionie nie pokazuje dania otwartego z linku albo z wyszukiwarki, więc wtedy przesuwamy. */
+function inView(f: Feature) {
+  const [[x0, y0], [x1, y1]] = path.bounds(f);
+  const [cx, cy] = state.transform.apply([(x0 + x1) / 2, (y0 + y1) / 2]);
+  return cx >= 0 && cx <= width && cy >= 0 && cy <= Math.max(120, height - sheet.inset());
+}
+
 function highlight() {
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion);
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
@@ -350,7 +361,7 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, provinces, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   highlight();
   syncHash();
@@ -377,8 +388,9 @@ function openDish(d: DishEntry, vs?: string) {
   state.selectedRegion = d.region;
   sheet.raise('half');
   // plansza miasta zamiast mapy: mapa się nie rusza, a plansza podświetla działkę dania
+  const reg = regions.find((r) => r.properties.reg_istat_code === d.region)!;
   if (insetOpen) insetCtx?.focus?.(d.id);
-  else if (state.k < PROVINCE_K) zoomToFeature(regions.find((r) => r.properties.reg_istat_code === d.region)!);
+  else if (state.k < PROVINCE_K || !inView(reg)) zoomToFeature(reg);
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
 }
 
@@ -421,6 +433,8 @@ let cityBack: { label: string; restore: () => void } | null = null;
 let cityPanel: PanelState | null = null;
 /** Objaśnienie do otwarcia, gdy miasto skończy się zamykać. */
 let pendingExplainer: (() => void) | null = null;
+/** Adres otwartego objaśnienia (ten sam adres drugi raz niczego nie zmienia). */
+let openHash = '';
 function backToCity() {
   if (!cityBack || !cityPanel) return;
   const back = cityBack;
@@ -444,18 +458,26 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     pendingExplainer = () => showExplainer(id, trigger, dishId, free);
     return closeExplainer();
   }
-  if (explainerOpen) return;
-  explainerOpen = true;
   const hash = `#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`;
+  if (explainerOpen) {
+    // inne objaśnienie z adresu (link, „wstecz”/„dalej”) przy otwartym: zamykamy bieżące, nowe otwiera się po nim.
+    // Gdy adres już jest bieżącym wpisem historii, nowe go tylko podmienia (free).
+    if (hash === openHash) return;
+    const replace = free || location.hash === hash;
+    pendingExplainer = () => showExplainer(id, trigger, dishId, replace);
+    return closeExplainer();
+  }
+  explainerOpen = true;
+  openHash = hash;
   // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
-  // ze strony. Przy wejściu z linku (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
+  // ze strony. Przy wejściu z linku albo zmianie adresu (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
   if (free || location.hash === hash) setHash(hash); else history.pushState(null, '', hash);
   const host = EXPLAINER_META[id].slide && !isPhone() ? wrap : undefined;
   insetOpen = !!host;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
-      explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined;
+      explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = '';
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
@@ -483,7 +505,7 @@ function cityOf(key?: string): CapitalId | undefined {
   return CAPITAL_OF[key ?? ''] ?? (d ? CAPITAL_OF_REGION[d.region] : undefined);
 }
 
-/** `boot`: adres, z którym otwarto stronę. Post za pieniążki otwiera się wtedy bez kłódki (link zawsze działa). */
+/** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
 function route(hash = location.hash, boot = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'dish') {
@@ -579,6 +601,8 @@ const topbar = document.querySelector<HTMLElement>('.topbar')!;
 const filtersToggle = document.getElementById('filters-toggle')!;
 const setFiltersOpen = (open: boolean) => {
   topbar.classList.toggle('filters-open', open);
+  // telefon: szuflada sięga do dołu ekranu, żeby spod niej nie prześwitywała lista
+  if (open) topbar.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - document.getElementById('filters-panel')!.getBoundingClientRect().top)}px`);
   filtersToggle.setAttribute('aria-expanded', String(open));
 };
 // pod kategoriami: lista interaktywnych diagramów (explainers/menu.ts)

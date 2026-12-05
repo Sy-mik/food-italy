@@ -391,6 +391,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     }
     cv.setAttribute('aria-label', city.alt);
     tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.city === id)));
+    // telefon: pasek zakładek się przewija, więc bieżące miasto ma być widoczne
+    tabs.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     legend.replaceChildren();
     building.hidden = false;
     renderInfo();

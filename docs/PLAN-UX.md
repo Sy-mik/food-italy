@@ -72,6 +72,16 @@
 
 **Gotowe, gdy:** każdy punkt sprawdzony na zrzucie z `shoot.mjs` (desktop i telefon).
 
+**Stan (5 grudnia 2026): zrobione.** Sprawdzone na wersji lokalnej (`vite preview`), bo `shoot.mjs` robi zrzuty strony na produkcji.
+- 8: `openDish` przesuwa mapę także wtedy, gdy środek regionu dania jest poza kadrem (`inView` w `main.ts`). Lista przewija się do otwartego dania, jeśli go nie widać (`listview.ts`).
+- 12: okienko Filters jest przypięte do prawej krawędzi przycisku, szerokość `min(380px, 100vw − 24px)`.
+- 14: szuflada nie dziedziczy już `nowrap` z nagłówka, opisy diagramów się zawijają, a jej wysokość sięga do dołu ekranu (`--drawer-h` liczone przy otwarciu).
+- 15: na telefonie szerszy margines z boków mapy (44 px), więc „Torino” się mieści. Pozycja `half` sheetu na start należy do kroku 3.
+- 16: paszport ma 28 px zapasu na ramkę okładki, a pasek zakładek zanika przy prawej krawędzi. Bieżąca zakładka już wcześniej przewijała się do środka.
+- 17: plansza mieści się w kadrze bez przewijania (commit `3f62a32`, zmiana z równoległej sesji). Po ZOOM IN podpisy działek częściowo w kadrze przyciągają się do jego krawędzi, a podpisy działek całkiem poza kadrem się nie rysują. Pasek zakładek miast zanika przy prawej krawędzi i przewija się do bieżącego miasta.
+- 18: nazwy prowincji to stała w `src/province-names.ts`. `npm run check` sprawdza jej zgodność z TopoJSON.
+- 19: zmiana adresu na inne objaśnienie zamyka bieżące i otwiera nowe (`showExplainer` w `main.ts`, przez `pendingExplainer`). Obejście w `shoot.mjs` (`about:blank` przed każdym adresem) zostaje, dopóki zmiana nie trafi na produkcję.
+
 ---
 
 ## Krok 2. Karta ↔ mapa

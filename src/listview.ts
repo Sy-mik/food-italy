@@ -72,7 +72,13 @@ export function renderList(el: HTMLElement, o: ListOpts) {
   headObserver?.disconnect();
   headObserver = new ResizeObserver(setH);
   headObserver.observe(head);
-  if (o.selectedId) el.querySelector(`[data-id="${CSS.escape(o.selectedId)}"]`)?.classList.add('is-selected');
+  const sel = o.selectedId ? el.querySelector<HTMLElement>(`[data-id="${CSS.escape(o.selectedId)}"]`) : null;
+  if (sel) {
+    sel.classList.add('is-selected');
+    // danie otwarte spoza listy (link, wyszukiwarka, mapa): przewijamy do niego, jeśli go nie widać (pod przyklejonym nagłówkiem)
+    const r = sel.getBoundingClientRect(), box = el.getBoundingClientRect();
+    if (box.height && (r.top < box.top + head.offsetHeight + 40 || r.bottom > box.bottom)) sel.scrollIntoView({ block: 'center' });
+  }
   el.querySelector<HTMLSelectElement>('[data-groupby]')!.onchange = (e) => o.onGroupBy((e.target as HTMLSelectElement).value as GroupBy);
   const jump = el.querySelector<HTMLSelectElement>('[data-jump]');
   if (jump) jump.onchange = () => {

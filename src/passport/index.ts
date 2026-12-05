@@ -404,7 +404,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function fit() {
     const st = $<HTMLElement>('.pp-stage'), wrap = $<HTMLElement>('.pp-wrap');
     const w = spread() ? (opened ? 840 : 440) : 400, h = 560;
-    const s = Math.max(0.5, Math.min((st.clientWidth - (spread() ? 120 : 8)) / w, (st.clientHeight - 8) / h, 1.4));
+    // telefon: zapas na ramkę i cień okładki, żeby książeczka nie wychodziła poza ekran
+    const s = Math.max(0.5, Math.min((st.clientWidth - (spread() ? 120 : 28)) / w, (st.clientHeight - 8) / h, 1.4));
     book.style.setProperty('--s', String(s));
     wrap.style.width = `${w * s}px`; wrap.style.height = `${h * s}px`;
   }

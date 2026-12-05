@@ -19,6 +19,7 @@ import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
 import { placesFor, mapsHref } from './places';
+import { PROVINCE_NAMES } from './province-names';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -28,7 +29,6 @@ export type PanelState =
 
 interface Ctx {
   activeCats: Set<Category>;
-  provinces: unknown[];
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
@@ -52,11 +52,10 @@ const stamp = (d: DishEntry, size = 40, cls = '') => dishStamp(d, size, cls);
 const alt = (d: DishEntry) => d.name.en ?? d.name.pl;
 const tags = (d: DishEntry) => (d.tags ?? []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
 
-/** Nazwy prowincji z geodanych (sigla → nazwa), uzupełniane po wczytaniu prowincji. */
-const provNames = new Map<string, string>();
+/** Skąd danie: miejsce, prowincje (pełne nazwy ze stałej, niezależnie od wczytania granic) albo cały region. */
 function where(d: DishEntry) {
   if (d.place) return d.place;
-  if (d.provinces?.length) return d.provinces.map((a) => provNames.get(a) ?? a).join(', ');
+  if (d.provinces?.length) return d.provinces.map((a) => PROVINCE_NAMES[a] ?? a).join(', ');
   return 'Across the region';
 }
 
@@ -206,8 +205,6 @@ const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.
   Dish notes are our own summaries of the sources listed on each card.</p>`;
 
 export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
-  for (const f of ctx.provinces as { properties: { prov_acr: string; prov_name: string } }[])
-    provNames.set(f.properties.prov_acr, f.properties.prov_name);
   const vis = (d: DishEntry) => ctx.activeCats.has(d.category);
   let html = '';
 

@@ -448,7 +448,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       }
     }
     ctx.putImageData(img, 0, 0);
-    signRects = []; labelRect = null;
+    signRects = []; labelRect = null; vx = viewX();
     if (settled && !quiet) {
       for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.y);
       compass(rotation);
@@ -524,10 +524,25 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     }
     return (plotLbl[r] = out);
   }
+  /** Widoczna w oknie część płótna, poziomo, w pikselach planszy. Na telefonie płótno bywa szersze niż okno
+   *  (przewijane), więc podpisy częściowo w kadrze i etykieta przyciągają się do jego krawędzi, zamiast wychodzić poza niego. */
+  let vx: [number, number] = [0, W];
+  function viewX(): [number, number] {
+    const host = cv.parentElement, c = cv.getBoundingClientRect();
+    if (!host || !c.width) return [0, W];
+    const h = host.getBoundingClientRect(), k = W / c.width;
+    return [Math.max(0, (h.left - c.left) * k), Math.min(W, (h.right - c.left) * k)];
+  }
+  const inView = (x: number, w: number, m: number) => Math.round(Math.max(vx[0] + m, Math.min(vx[1] - w - m, x)));
+  // przy „ogranicz ruch” pętla nie kręci się sama: po przewinięciu kadru trzeba przerysować podpisy
+  cv.parentElement?.addEventListener('scroll', () => kick(), { passive: true });
   /** Mały podpis działki w ramce. */
-  function chip(text: string, x: number, y: number) {
+  function chip(text: string, x0: number, y: number) {
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const w = Math.ceil(ctx.measureText(text).width) + 8, h = CH;
+    // podpis działki całkiem poza kadrem pomijamy (inaczej wszystkie dalekie działki zbiłyby się przy krawędzi)
+    if (x0 + w <= vx[0] || x0 >= vx[1]) return;
+    const x = inView(x0, w, 2);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 1, y + 1, w + 1, h + 1);
     ctx.fillStyle = night ? '#f3e6c4' : '#fbf4e4'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
@@ -553,12 +568,12 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     ctx.fillStyle = night ? '#ffe08a' : ink; ctx.fillText('N', nx, ny);
   }
   /** Pikselowa etykieta z nazwą nad działką i strzałką w dół; przy górnej krawędzi stoi pod nią. Pod nazwą rząd szyldów
-   *  dań działki (ramka z ikoną, złota gdy pieniążek dania jest wykopany); kliknięcie szyldu otwiera kartę dania. */
+   *  dań działki (ramka z ikoną, złota gdy danie jest oznaczone „Tried it”); kliknięcie szyldu otwiera kartę dania. */
   function label(text: string, cx: number, top: number, bob: number, list: Sign[]) {
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const S = SIGN_ICON + 4, GAP = 3, row = list.length ? list.length * S + (list.length - 1) * GAP : 0;
     const tw = Math.ceil(ctx.measureText(text).width), w = Math.max(tw, row) + 12, h = list.length ? 16 + S + 4 : 16;
-    const x = Math.max(4, Math.min(W - w - 4, cx - (w >> 1)));
+    const x = inView(Math.max(4, Math.min(W - w - 4, cx - (w >> 1))), w, 4);
     let y = top - h - 9 + bob; const below = y < 4; if (below) y = top + 10 + bob;
     // etykieta: kursor nad nią (i w pasie między nią a działką) dalej wskazuje działkę, więc da się dojechać do szyldów
     labelRect = [x, y, w, h, below ? 1 : 0];

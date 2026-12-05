@@ -18,6 +18,7 @@ import { LENSES } from '../src/explainers/borders/data';
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION } from '../src/explainers/capitals/members';
 import { CITIES } from '../src/explainers/capitals/cities';
 import { THREADS } from '../src/threads-data';
+import { PROVINCE_NAMES } from '../src/province-names';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'data', 'regions');
@@ -27,6 +28,10 @@ const provs = new Map<string, string>(); // sigla -> kod regionu
 for (const g of topo.objects.provinces.geometries) provs.set(g.properties.prov_acr, g.properties.reg_istat_code);
 
 const errors: string[] = [];
+// stała nazw prowincji w kodzie (src/province-names.ts) musi się zgadzać z granicami
+for (const g of topo.objects.provinces.geometries)
+  if (PROVINCE_NAMES[g.properties.prov_acr] !== g.properties.prov_name) errors.push(`src/province-names.ts: ${g.properties.prov_acr} powinno być "${g.properties.prov_name}"`);
+if (Object.keys(PROVINCE_NAMES).length !== provs.size) errors.push(`src/province-names.ts: ${Object.keys(PROVINCE_NAMES).length} prowincji, w TopoJSON ${provs.size}`);
 const ids = new Set<string>();
 const regions = new Set<string>();
 const urls: string[] = [];
