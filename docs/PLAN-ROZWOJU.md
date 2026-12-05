@@ -531,3 +531,74 @@ Miejsca z opisami na kaflu głównym: salumeria w Quadrilatero (mortadella, tort
 5. **Ferrara (0,0).** Castello Estense z fosą (nisko, bo to tylny róg i płótno ucina wysokie voxele), pole dyni, sfoglina składająca cappellacci. Danie: cappellacci-di-zucca.
 
 Przy każdej działce: dania dopisane w `members.ts` (CAPITAL_OF), wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego, trzech obrotów i nocy.
+
+## 16. Plansze stolic: Turyn (5 grudnia 2026)
+
+Plansza Turynu (`src/explainers/capitals/cities/torino.ts`) ma w środku Piazza Castello. Od północy stoi Palazzo Reale z ogrodzeniem i dwoma posągami przy bramie. Na środku Palazzo Madama: od zachodu biała fasada Juvarry, od wschodu ceglany zamek z okrągłymi wieżami. Na wschodzie, w prześwicie między kamienicami, Mole Antonelliana z iglicą i gwiazdą (w rzeczywistości kilkaset metrów dalej, przy via Po). Kamienice z podcieniami stoją od wschodu, południa i zachodu. Osie są takie same jak w innych miastach: +x to południe, +y to zachód.
+
+Miejsca z opisami na kaflu głównym: cioccolateria (gianduiotto) od ulicy w południowo-zachodniej kamienicy, bar z vermouthem (Carpano, 1786, sklep przy tym placu) i piola z piwnicą w przekroju (vitello tonnato, agnolotti) w pierzei południowej od ulicy, piekarnia z grissini w północno-zachodniej kamienicy od ulicy. Wszystkie stoją na ścianach +x albo +y, bo wejścia od strony placu zasłania w widoku podstawowym Palazzo Madama i pierzeja południowa. Herb w `shields.ts`: złoty byk na niebieskim polu.
+
+Wszystkie 10 dań piemonckich z bazy ma już miejsce na planszy. Kolejne działki potrzebują nowych dań w bazie.
+
+### Rozkład
+
+|                | wschód (j=0)                              | środek (j=1)                              | zachód (j=2)                          |
+| -------------- | ----------------------------------------- | ----------------------------------------- | ------------------------------------- |
+| północ (0,·)   | Vercelli: ryż, panissa                    | Canavese (wolne)                          | Valli di Lanzo: toma                  |
+| środek (1,·)   | Monferrato: bagna càuda ✓                 | [ PIAZZA CASTELLO ]                       | Val di Susa: kasztany                 |
+| południe (2,·) | Langhe: trufla, tajarin, brasato ✓        | Carrù: bollito misto ✓                    | Valle Grana: castelmagno ✓            |
+
+### Zrobione
+
+1. **Langhe (2,0).** Wzgórza z winnicami Nebbiolo w jesiennych kolorach, ceglany zamek na szczycie, rzędy leszczyny od południa, las dębowy od zachodu, po którym chodzi trifolau z psem. Dania: tartufo-bianco-alba, tajarin, brasato-al-barolo. Karta wspomina też o leszczynie z gianduiotto.
+2. **Valle Grana (2,2).** Grzbiet ze śniegiem przy tylnej krawędzi (małe x, z ≤ 12: nie zasłania kafla głównego), hala z krowami, kamienna baita z otwartą dojrzewalnią (kręgi sera na półkach), kaplica z dzwonnicą, potok. Danie: castelmagno.
+3. **Monferrato (1,0).** Wzgórze z rzędami Barbery, pole cardo gobbo (tylne rzędy stoją, przednie przysypane z bladym garbem), ceglana cascina, a pod nią w przekroju od strony +x infernot wykuty w kamieniu (tufU1/tufU2, butelki w niszach, świeca). Infernot są koło Casale, cardo gobbo w Nizza Monferrato: działka zbiera je razem. Danie: bagna-cauda (przeniesiona z pioli).
+4. **Carrù (2,1).** Grudzień, szron. Stalla z fienile i zagroda z białymi krowami piemontese, rynek w dzień Fiera del Bue Grasso: zagrody z wołami, namiot z garami bollito, wieża kościoła na przednim rogu (wysokie rzeczy daleko od tylnej krawędzi). Danie: bollito-misto-piemontese (przeniesione z pioli).
+
+### Dalej, od najważniejszego
+
+1. **Kafel główny: bicerin.** Kawiarnia z bicerin (kawa, czekolada, śmietanka). W rzeczywistości przy Piazza della Consolata, więc jak inne miejsca: zebrana przy placu i opisana w komentarzu. Napój nie jest daniem z bazy; można dodać danie albo zostawić tag bez dań. Musi stać na ścianie +x albo +y.
+2. **Kafel główny: Porta Palazzo.** Stragany z owocami i warzywami w wolnym północno-zachodnim rogu kafla (mniej więcej x 0–26, y 97–119). Targ naprawdę leży na północ od placu. Fakty (np. „największy targ pod gołym niebem w Europie”) trzeba sprawdzić przed wpisaniem.
+3. **Vercelli (0,0).** Zalane pola ryżowe z cascina, płasko, więc mieści się pod limitem tylnego rogu (płótno ucina powyżej z ≈ 20). Danie do dodania: panissa. Uwaga: Mediolan ma już risaię, więc trzeba czymś odróżnić (np. inna pora roku).
+4. **Val di Susa (1,2).** Kasztanowce, suszarnia kasztanów, Alpy w tle. Działka stoi przed ścianą +y kafla głównego, więc od wschodu (małe y) tylko niskie rzeczy, wyższe przy zachodniej krawędzi. Dania do dodania (np. kasztany, toma).
+5. **Valli di Lanzo (0,2).** Hala i dojrzewalnia sera toma. Lewy róg w widoku podstawowym, górny po obrocie: wysokość z clampem jak Colonnata (sekcja 14). Danie do dodania: toma di Lanzo.
+6. **Canavese (0,1).** Winnice Erbaluce. Najsłabsze jedzeniowo, na koniec. Tylna działka za Palazzo Reale (h 21–24): rzeczy do pokazania przy małym x.
+7. **Tramwaj.** Usunięty, bo na chodniku pierzei południowej kolidował ze stolikami. Można go puścić via Garibaldi albo wzdłuż wschodniej pierzei.
+
+Przy każdej działce: fakty sprawdzone w sieci przed wpisaniem do karty, nowe dania dopisane do bazy i do `members.ts` (CAPITAL_OF), wpis w `tags` ze źródłami, zrzuty widoku podstawowego, trzech obrotów i nocy, podświetlenie każdego tagu.
+
+## 16. Strona główna: co jest teraz w sezonie i najbliższe sagry (plan, 5 grudnia 2026)
+
+Kalendarz sezonów i sagr już istnieje (`src/explainers/seasons/`, prototyp `prototypes/seasons-and-sagre.html`), ale otwiera się tylko z karty dania przyciskiem „In season”. Na stronie głównej (panel startowy „Benvenuti”) dochodzi krótka sekcja na dziś: co jest teraz w sezonie i jakie sagry są w toku albo najbliżej. Dzięki temu strona przy każdej wizycie wygląda trochę inaczej, a ktoś, kto jedzie do Włoch, od razu widzi, na co trafi.
+
+### Co pokazujemy
+
+Sekcja **„This month in Italy”** w panelu startowym, nad „Threads to follow” (też na telefonie):
+
+1. **In season now:** do 4 produktów z `PRODUCE`, których `months` obejmuje bieżący miesiąc. Najpierw te w szczycie (`peak`), potem reszta. Przy każdym glif, nazwa, miejsce i do 2 dań z `dishes`, które otwierają kartę dania. Produkty bez dań w bazie (np. puntarelle) pokazujemy, ale na końcu.
+2. **Feasts:** święta z `FEASTS` w tym miesiącu, w jednej linii z daniami (w grudniu: Santa Lucia 13 grudnia → arancine, Christmas → panettone, pandoro, panforte…).
+3. **Sagre:** do 3 pozycji z `SAGRE`:
+   - **„On now”**, gdy `start ≤ dziś ≤ end` (5 grudnia 2026: Fiera del Tartufo Bianco w Albie do 6 grudnia, Mostra del Radicchio Tardivo w Martellago do 13 grudnia);
+   - potem **najbliższe** po dacie `start` (albo `end`, gdy brak `start`), np. Bagna della Merla w Turynie, 28–31 stycznia 2027;
+   - dla sagr bez potwierdzonej daty (`confirmed: false`) albo z datą z minionej edycji tylko tekst `usual` („usually in late September”), bez żadnej daty. To ta sama zasada co w `data.ts`: nie wymyślamy dat.
+4. Link **„See the whole calendar →”**, który otwiera kalendarz sezonów od razu na bieżącym miesiącu.
+
+Gdy w danym miesiącu nie ma żadnej sagry z datą, sekcja mówi to wprost i podaje 1–2 sagry z najbliższego miesiąca z tekstem `usual`.
+
+### Technicznie
+
+- Czysta funkcja `seasonNow(today: Date)` w nowym pliku `src/explainers/seasons/now.ts`: zwraca produkty, święta i sagry (on now / next / usual). Bez DOM, żeby dało się ją sprawdzać w `npm run check` dla kilku dat.
+- „Dziś” bierzemy z zegara przeglądarki (strona jest statyczna). Do testów przełącznik w adresie, np. `?today=2027-04-10`, obok `?demo` w `src/demo-flags.ts`.
+- Rozmiar: `data.ts` ma ok. 200 linii, więc import do głównego pakietu jest akceptowalny. Jeśli zrobi się większy, sekcja renderuje się z pustym miejscem i dociąga dane przez `import()`, tak jak cały kalendarz.
+- Kalendarz musi umieć otworzyć się na zadanym miesiącu (parametr przy wejściu z linku).
+- Daty sagr są z 2026 roku. Po minionej edycji pozycja przechodzi sama na tekst `usual`, więc strona nie kłamie, ale bez odświeżania danych sekcja „Sagre” z czasem ubożeje. Przed każdym sezonem trzeba sprawdzić daty na nowo (pole `edition`, linki w `src`). Warto, żeby `npm run check` ostrzegał o sagrach, których `end` minął ponad 30 dni temu, a nie ma daty następnej edycji.
+
+### Etapy
+
+1. `seasonNow` + przełącznik `?today=` + sprawdzenie w `npm run check` dla 4 dat (grudzień, kwiecień, lipiec, wrzesień).
+2. Sekcja w panelu startowym: produkty, święta, sagry, link do kalendarza. Styl jak „Threads to follow”: krótko, bez zdjęć, glify z `seasons/glyphs.ts`.
+3. Otwieranie kalendarza na bieżącym miesiącu.
+4. Później: warstwa na mapie „this month” (glify produktów i pinezki sagr w miejscach `at`, reszta przygaszona) oraz nitka „What to eat in December” (zob. sekcja 12), z tych samych danych.
+5. Później: odświeżenie dat sagr na 2027 i ostrzeżenie w `npm run check` o przeterminowanych datach.
+
+Poza zakresem: powiadomienia, kalendarz `.ics`, scrapowanie stron z sagrami (zasada z `data.ts` zostaje: ręczna kuratela ze źródłami).
