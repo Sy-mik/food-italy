@@ -93,6 +93,12 @@
 
 **Gotowe, gdy:** na zrzucie carbonary (`d06`) widać wyróżnione Lazio i znacznik Rzymu; na zrzucie regionu (`d04`) nie ma linii przecinających sąsiednie regiony, dopóki nic nie jest zaznaczone.
 
+**Stan (5 grudnia 2026): zrobione.**
+- Wybrany region (region albo danie) ma obrys w kolorze akcentu (`--map-selected-stroke`, osobna ścieżka `.region-outline` nad granicami), a pozostałe regiony mają jednolity, wyblakły kolor `--map-dim`. Przezroczystość odpadła, bo prześwitywało przez nią morze. Kod: `drawFocus` w `main.ts`.
+- Miejsce pochodzenia: danie z `coords` (37) dostaje pinezkę, danie z `provinces` (132) ma zaznaczone prowincje (`.province.origin`), a danie „Across the region” (32) tylko wyróżniony region. Samego `place` bez współrzędnych żadne danie nie ma. Carbonara ma `provinces: RM`, więc zamiast pinezki Rzymu zaznaczona jest prowincja.
+- Linie do wiosek w widoku regionu (`map-plots.ts`, `lines`) są widoczne tylko do wiosek otwartego dania i od stolicy pod kursorem. Najechanie na sam region ich nie pokazuje.
+- Punkt 4 (lista) zrobiony w kroku 1.
+
 ---
 
 ## Krok 3. Nagłówek i start

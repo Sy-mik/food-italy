@@ -104,6 +104,8 @@ const gRegions = viewport.append('g').attr('class', 'regions');
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
 const gRegBorders = viewport.append('path').attr('class', 'reg-borders');
+// obrys wybranego regionu w kolorze akcentu, nad granicami (docs/PLAN-UX.md, krok 2)
+const gSelected = viewport.append('path').attr('class', 'region-outline');
 const gLabels = viewport.append('g').attr('class', 'labels');
 const gCapitals = viewport.append('g').attr('class', 'capitals');
 
@@ -111,6 +113,8 @@ const projection = geoConicConformal().parallels([38, 44]).rotate([-12.5, 0]);
 const path = geoPath(projection);
 // wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do regionu, plus dema szlaków (src/map-plots.ts)
 const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key));
+// znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
+const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
 let width = 0;
 let height = 0;
 
@@ -220,7 +224,7 @@ function drawCapitals() {
     .on('click', function (e, c) { e.stopPropagation(); hideTip(); goRegion(c.code, true, this as unknown as HTMLElement); })
     .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(c.code, true, this as unknown as HTMLElement); } })
     .on('mousemove', (e, c) => showTip(e, c.built ? `${c.name} · open the city` : `${c.name} · capital of ${regionName(c.code)}`))
-    .on('mouseenter.demo', (_, c) => mapPlots.hover(c.code))
+    .on('mouseenter.demo', (_, c) => mapPlots.hover(c.code, true))
     .on('mouseleave', () => { hideTip(); mapPlots.hover(null); });
 }
 
@@ -265,6 +269,7 @@ function render() {
 
   gRegBorders.attr('d', path(mesh(regionsTopo, regionsTopo.objects.regions, (a: any, b: any) => a !== b)));
   drawProvinces();
+  drawFocus();
 
   gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text')
     .data(regions, (d) => d.properties.reg_istat_code)
@@ -305,6 +310,7 @@ function rescale() {
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);
+  gOrigin.selectAll<SVGGElement, [number, number]>('g').attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / k})`);
   gLabels.selectAll<SVGTextElement, unknown>('text').attr('transform', function () {
     const t = this as SVGTextElement;
     return `translate(${t.dataset.x},${t.dataset.y}) scale(${1 / k}) translate(${t.dataset.dx ?? 0},${t.dataset.dy})`;
@@ -315,7 +321,7 @@ function updateLevel() {
   const detail = state.k >= PROVINCE_K;
   svg.classed('detail', detail);
   levelBadge.textContent = detail ? 'Provinces · click one for its dishes' : 'Regional capitals · click a city or a region';
-  if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); rescale(); });
+  if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }
 
@@ -351,6 +357,25 @@ function highlight() {
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
   drawCapitals();
   mapPlots.region(state.selectedRegion);
+  drawFocus();
+}
+
+/** Wybrany region: obrys w kolorze akcentu i przygaszone pozostałe. Otwarte danie: znacznik w miejscu `coords` albo
+ *  zaznaczone prowincje (`provinces`); danie „Across the region” ma tylko wyróżniony region. Linie do wiosek
+ *  tylko dla otwartego dania (src/map-plots.ts). */
+function drawFocus() {
+  const sel = regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
+  svg.classed('focus', !!sel);
+  gSelected.attr('d', sel ? path(sel) : null);
+  const d = state.panel.kind === 'dish' ? dishes.find((x) => x.id === (state.panel as { id: string }).id) : undefined;
+  gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('origin', (p) => !!d && !d.coords && !!d.provinces?.includes(p.properties.prov_acr));
+  const pins = gOrigin.selectAll<SVGGElement, [number, number]>('g').data(d?.coords ? [projection(d.coords)!] : []);
+  pins.exit().remove();
+  const e = pins.enter().append('g').attr('aria-hidden', 'true');
+  e.append('path').attr('d', 'M0,0 C-2,-6 -9,-10 -9,-17 a9,9 0 1 1 18,0 C9,-10 2,-6 0,0Z');
+  e.append('circle').attr('cy', -17).attr('r', 3.5);
+  e.merge(pins).attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / state.k})`);
+  mapPlots.focusDish(d?.id ?? null);
 }
 
 function setPanel(p: PanelState) {

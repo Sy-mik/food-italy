@@ -20,6 +20,9 @@
   --land-3: #f6e7c4;
   --land-4: #e8cf9f;
   --land-selected: #fff3d4;
+  /* wybrany region i miejsce pochodzenia dania; przygaszenie pozostałych regionów */
+  --map-selected-stroke: var(--accent);
+  --map-dim: #e2d5b8;
   --border-width: 0.9px;
 
   /* makroregiony: nieużywane w stylu vintage, potrzebne dla motywu 4X */

@@ -1,6 +1,7 @@
 // Działki plansz stolic na mapie, w prawdziwych miejscach („wioski” wokół stolicy):
 // - po przybliżeniu do poziomu regionu (PROVINCE_K w main.ts) wioski wszystkich miast z planszą stoją na mapie na stałe,
-//   z przerywanymi szlakami od stolicy; to działa zawsze, niezależnie od flag demo.
+//   zawsze, niezależnie od flag demo. Przerywane szlaki od stolicy widać tylko do wiosek otwartego dania albo wszystkie
+//   od stolicy pod kursorem (docs/PLAN-UX.md, krok 2), żeby linie nie przecinały sąsiednich regionów.
 // Dema (src/demo-flags.ts):
 // - routes: po najechaniu na stolicę (na telefonie po wybraniu jej regionu) od miasta rozchodzą się przerywane
 //   „szlaki dostaw” do prawdziwych miejsc działek, na końcu mały klocek działki z nazwą;
@@ -16,7 +17,7 @@ import { CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { catVars, dishes, iconFor } from './data';
 
 
-interface Plot { city: string; id: string; name: string; short: string; dish?: string; x: number; y: number; img: HTMLCanvasElement }
+interface Plot { city: string; id: string; name: string; short: string; dish?: string; dishes: string[]; x: number; y: number; img: HTMLCanvasElement }
 type Layer = Selection<SVGGElement, unknown, HTMLElement, unknown>;
 
 /** Szerokość klocka na ekranie (px): stały klocek (blocks) i znacznik na końcu szlaku (routes). */
@@ -30,6 +31,8 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
   const layer = viewport.insert('g', '.capitals').attr('class', 'map-plots');
   const sprites = new Map<string, Promise<Plot[]>>();
   let k = 1, detail = false, routeCity: string | null = null, regionCity: string | null = null, hideTimer = 0;
+  /** Linie w widoku regionu: stolica pod kursorem i otwarte danie. */
+  let lineCity: string | null = null, lineDish: string | null = null, lineTimer = 0;
 
   const cityOfRegion = (code: string | null) => (code ? (CAPITAL_OF_REGION[code] as string | undefined) ?? null : null);
   const regionOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === city);
@@ -45,7 +48,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
         const ll = where[t.id], img = imgs[t.id];
         if (!ll || !img) return [];
         const [x, y] = projection(ll)!;
-        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], x, y, img }];
+        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], dishes: t.dishes ?? [], x, y, img }];
       });
     })());
     return sprites.get(cityId)!;
@@ -123,10 +126,22 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     });
     marks.append('text').attr('class', 'map-route-name').attr('y', (p) => (detail && p.dish ? NAME_Y_STAMP : NAME_Y)).attr('text-anchor', 'middle').text((p) => p.short);
     marks.style('animation-delay', (_, i) => `${0.1 + i * 0.05}s`);
+    lines();
     place();
   }
+  /** Widok regionu: linia tylko do wiosek otwartego dania i od stolicy pod kursorem. Poza nim (demo routes) wszystkie. */
+  function lines() {
+    gRoutes.selectAll<SVGPathElement, Plot>('path.map-route')
+      .classed('on', (p) => !detail || p.city === lineCity || (!!lineDish && p.dishes.includes(lineDish)));
+  }
+  function focusDish(id: string | null) { lineDish = id; lines(); }
   /** Najechanie na stolicę regionu (kod ISTAT) albo zjechanie (null); chowanie z opóźnieniem, żeby dało się przejść na szlak. */
-  function hover(code: string | null) {
+  function hover(code: string | null, capital = false) {
+    // linie w widoku regionu (zawsze, bez demo) tylko od stolicy pod kursorem, nie od całego regionu;
+    // chowanie z opóźnieniem, jak szlaki demo
+    const lc = cityOfRegion(code);
+    if (lc && capital) { clearTimeout(lineTimer); lineCity = lc; lines(); }
+    else if (!code) { clearTimeout(lineTimer); lineTimer = window.setTimeout(() => { lineCity = null; lines(); }, 400); }
     if (!demo('routes')) return;
     clearTimeout(hideTimer);
     const city = cityOfRegion(code);
@@ -176,5 +191,5 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
       shown = null; void drawRoutes();
     });
   }
-  return { rescale, reproject, hover, region };
+  return { rescale, reproject, hover, region, focusDish };
 }

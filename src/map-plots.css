@@ -16,7 +16,9 @@
 @keyframes route-pop { from { opacity: 0; } }
 
 /* wioski przy przybliżeniu do regionu: szlaki spokojniejsze, bez marszu */
-.map-routes.villages .map-route { opacity: 0.45; animation: none; }
+.map-routes.villages .map-route { opacity: 0.6; animation: none; }
+/* widok regionu: linie tylko do wiosek otwartego dania albo od stolicy pod kursorem (map-plots.ts, lines) */
+.map-route:not(.on) { display: none; }
 
 /* pieczątka głównego produktu pod wioską (jak dawne specjały pod stolicami) */
 .map-stamp .ring { fill: var(--c); stroke: var(--ink, #2a1c12); stroke-width: 1.3px; }
