@@ -449,12 +449,11 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     }
     ctx.putImageData(img, 0, 0);
     signRects = [];
-    if (settled) drawSigns();
-    // podpis pod działką z szyldem schodzi niżej, pod szyld
     if (settled && !quiet) {
-      for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.low && signRects.some((g) => g[4].tag === l.tag) ? Math.min(H - CH - 2, l.y + 16) : l.y);
+      for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.y);
       compass(rotation);
     }
+    if (settled) drawSigns();
     if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2));
     if (t >= T_BUILT) {
       ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
@@ -485,21 +484,28 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     }
     return boxes.get(key)!;
   }
-  /** Szyldy dań: ramka z ikoną zahaczona o przedni róg działki, kilka dań obok siebie. Przy małej skali planszy
-   *  (cały widok na telefonie) ich nie ma, bo nie dałoby się w nie trafić; poza wskazaną działką są przygaszone. */
+  /** Szyldy dań: rząd ramek z ikonami przy podpisie działki, po stronie z dala od planszy (pod podpisem dolnej działki,
+   *  nad podpisem górnej, obok bocznego), więc nie zasłaniają voxeli. Danie z tagu bez podpisu (np. z głównego kafla)
+   *  nie ma szyldu: jest na liście obok planszy. Przy małej skali planszy (cały widok na telefonie) szyldów nie ma,
+   *  bo nie dałoby się w nie trafić; poza wskazaną działką są przygaszone. */
   function drawSigns() {
     if (!signs.length || cv.getBoundingClientRect().width / W < 0.7) return;
-    const S = SIGN_ICON + 4, GAP = 3, byTag = new Map<number, Sign[]>();
-    for (const g of signs) byTag.set(g.tag, [...(byTag.get(g.tag) ?? []), g]);
-    for (const [tag, list] of byTag) {
-      const b = bbox(rotation, tag);
-      if (!b) continue;
+    const S = SIGN_ICON + 4, GAP = 3, labels = plotLabels(rotation);
+    const groups = new Map<PlotLabel, Sign[]>();
+    for (const g of signs) {
+      const at = labels.find((q) => q.tags.includes(g.tag));
+      if (at) groups.set(at, [...(groups.get(at) ?? []), g]);
+    }
+    for (const [at, list] of groups) {
       const total = list.length * S + (list.length - 1) * GAP;
-      let x = Math.max(4, Math.min(W - total - 6, b[6] - (total >> 1)));
-      const y = Math.max(4, Math.min(H - S - 6, b[3] - 10));
-      ctx.globalAlpha = hoverTag && hoverTag !== tag ? 0.55 : 1;
-      // haczyk: krótka linka od rogu działki do szyldu
-      ctx.fillStyle = '#1b1410'; ctx.fillRect(b[6], y - 3, 1, 3);
+      let x: number, y: number;
+      if (at.pos === 'side') {
+        x = at.x + at.w / 2 < W / 2 ? at.x - total - 4 : at.x + at.w + 5; y = at.y + (CH >> 1) - (S >> 1);
+      } else {
+        x = at.x + (at.w >> 1) - (total >> 1); y = at.pos === 'below' ? at.y + CH + 4 : at.y - S - 4;
+      }
+      x = Math.max(4, Math.min(W - total - 6, x)); y = Math.max(4, Math.min(H - S - 6, y));
+      ctx.globalAlpha = hoverTag && !at.tags.includes(hoverTag) ? 0.55 : 1;
       for (const g of list) {
         ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 2, y + 2, S, S);
         ctx.fillStyle = g.gold ? '#e8b64a' : '#1b1410'; ctx.fillRect(x, y, S, S);
@@ -525,10 +531,11 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   /** Krótkie podpisy działek, widoczne zawsze po zbudowaniu: dla każdej zbudowanej działki tag, który ma w niej najwięcej
    *  voxeli (nazwa do „ · ”). Podpis stoi na zewnątrz planszy: działka w dolnej połowie ma go pod sobą, w górnej nad sobą,
    *  a gdy przy brzegu płótna brak miejsca, z boku. Liczone raz na obrót. */
-  const CH = 12, plotLbl: { tag: number; text: string; x: number; y: number; low: boolean }[][] = [];
+  type PlotLabel = { tag: number; tags: number[]; text: string; x: number; y: number; w: number; pos: 'above' | 'below' | 'side' };
+  const CH = 12, plotLbl: PlotLabel[][] = [];
   function plotLabels(r: number) {
     if (plotLbl[r]) return plotLbl[r];
-    const out: { tag: number; text: string; x: number; y: number; low: boolean }[] = [];
+    const out: PlotLabel[] = [];
     const mc = rot(MO + N / 2, MO + N / 2, r), midY = OY + mc[0] + mc[1];
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
     for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) {
@@ -547,7 +554,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       const fits = (q: [number, number]) => q[1] >= 2 && q[1] + CH <= H - 2 && q[0] >= 2 && q[0] + w <= W - 2;
       const order = (top + bot) / 2 > midY ? [below, side, above] : [above, side, below];
       const q = order.find(fits) ?? [cx, Math.max(2, top)];
-      out.push({ tag: best, text, x: Math.max(2, Math.min(W - w - 2, q[0])), y: q[1], low: q === below });
+      out.push({ tag: best, tags: [...cnt.keys()], text, x: Math.max(2, Math.min(W - w - 2, q[0])), y: q[1], w, pos: q === below ? 'below' : q === side ? 'side' : 'above' });
     }
     return (plotLbl[r] = out);
   }
