@@ -53,7 +53,8 @@ const NS = 'http://www.w3.org/2000/svg';
 /** Mini-mapka w rogu planszy; `pick` dostaje numer działki po kliknięciu kropki. */
 export function createMinimap(host: HTMLElement, cityId: string, regionCode: string | undefined, board: Board, pick: (tag: number) => void) {
   const where = PLOT_WHERE[cityId], cap = regionCode ? REGION_CAPITALS[regionCode] : undefined;
-  if (!where || !cap || !regionCode) return null;
+  // jedno miejsce (Neapol: Wezuwiusz tuż za miastem) to kropka na kwadracie miasta: mapka nic nie mówi
+  if (!where || Object.keys(where).length < 2 || !cap || !regionCode) return null;
   const box = document.createElement('div');
   box.className = 'cp-mini';
   box.innerHTML = `<svg viewBox="0 0 100 100" role="group" aria-label="Where the places are in ${regionName(regionCode)}"></svg><p class="cp-mini-cap"></p>`;

@@ -186,4 +186,8 @@
 .cp-mini-dot:hover .dot, .cp-mini-dot:focus-visible .dot { fill: #e8b64a; }
 .cp-mini-dot.on .dot { fill: #b8321f; r: 5.2; }
 .cp-mini-cap { margin: 2px 0 0; text-align: center; font: 400 7px/1.3 'Press Start 2P', ui-monospace, monospace; color: #b8321f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container xp (max-width: 700px) { .cp:not(.cp-full) .cp-mini { left: 8px; top: 8px; width: 88px; } }
+/* na telefonie mniejsza i bez podpisu (nazwę wskazanego miejsca pokazuje karta pod planszą), żeby nie zasłaniała domów w rogu */
+@container xp (max-width: 700px) {
+  .cp:not(.cp-full) .cp-mini { left: 6px; top: 6px; width: 60px; padding: 3px; border-width: 1.5px; box-shadow: 2px 2px 0 #2a1c12; }
+  .cp:not(.cp-full) .cp-mini-cap { display: none; }
+}
