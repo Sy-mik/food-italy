@@ -567,7 +567,7 @@ Wszystkie 10 dań piemonckich z bazy ma już miejsce na planszy. Kolejne działk
 
 Przy każdej działce: fakty sprawdzone w sieci przed wpisaniem do karty, nowe dania dopisane do bazy i do `members.ts` (CAPITAL_OF), wpis w `tags` ze źródłami, zrzuty widoku podstawowego, trzech obrotów i nocy, podświetlenie każdego tagu.
 
-## 16. Strona główna: co jest teraz w sezonie i najbliższe sagry (plan, 5 grudnia 2026)
+## 17. Strona główna: co jest teraz w sezonie i najbliższe sagry (plan, 5 grudnia 2026)
 
 Kalendarz sezonów i sagr już istnieje (`src/explainers/seasons/`, prototyp `prototypes/seasons-and-sagre.html`), ale otwiera się tylko z karty dania przyciskiem „In season”. Na stronie głównej (panel startowy „Benvenuti”) dochodzi krótka sekcja na dziś: co jest teraz w sezonie i jakie sagry są w toku albo najbliżej. Dzięki temu strona przy każdej wizycie wygląda trochę inaczej, a ktoś, kto jedzie do Włoch, od razu widzi, na co trafi.
 
