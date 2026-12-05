@@ -96,6 +96,15 @@ for (const s of SAGRE) {
   if (s.confirmed && !(s.d2026 && s.end)) errors.push(`seasons ${s.id}: confirmed wymaga d2026 i end`);
   if (!s.src.length) errors.push(`seasons ${s.id}: sagra bez źródła`);
 }
+// sagry do odświeżenia: ostatnia edycja skończyła się ponad 30 dni temu, a jej miesiąc wraca w ciągu 2 miesięcy
+{
+  const now = new Date(), pad = (n: number) => String(n).padStart(2, '0');
+  const ago = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+  const agoIso = `${ago.getFullYear()}-${pad(ago.getMonth() + 1)}-${pad(ago.getDate())}`;
+  const soon = [0, 1, 2].map((k) => ((now.getMonth() + k) % 12) + 1);
+  const due = SAGRE.filter((s) => s.end && s.end < agoIso && s.months.some((m) => soon.includes(m)));
+  if (due.length) console.warn(`Uwaga: sagry z datą minionej edycji, a sezon wraca w ciągu 2 miesięcy — sprawdź daty następnej: ${due.map((s) => `${s.id} (${s.end})`).join(', ')}`);
+}
 for (const [id, pid] of Object.entries(AGING_OF)) {
   if (!ids.has(id)) errors.push(`aging members.ts: danie "${id}" nie istnieje w bazie`);
   if (!AGING.some((p) => p.id === pid)) errors.push(`aging members.ts: brak produktu "${pid}" w aging/data.ts`);
