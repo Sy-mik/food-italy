@@ -23,14 +23,19 @@ const at = (a: number, ds: number): [number, number] => { const r = coastR(a) + 
 const bump = (x: number, y: number, cx: number, cy: number, r: number, h: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * (0.5 + 0.5 * Math.cos(Math.PI * d)); };
 const cone = (x: number, y: number, cx: number, cy: number, r: number, h: number, p: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * Math.pow(1 - d, p); };
 
-// Wezuwiusz: szeroka podstawa, na niej dwa stożki. Gran Cono (z kraterem) bliżej morza, Monte Somma od północy.
-const VX = 64, VY = 20, GX = 72, GY = 20, SX = 53, SY = 17, VCITY = 6.5;   // do VCITY miasto wchodzi na dolne zbocza
+// Wezuwiusz: szeroka podstawa o wklęsłych zboczach, na niej dwa stożki. Gran Cono (ścięty, z kraterem) jest wyższy
+// i stoi z prawej, Monte Somma niższa z lewej, między nimi wyraźne siodło. Oba wierzchołki leżą prawie na tej samej
+// przekątnej (x + y), bo w rzucie izometrycznym to, co dalej, wypada wyżej na ekranie i Somma przerastałaby stożek.
+const VX = 78, VY = 19, GX = 80, GY = 17, SX = 63, SY = 28, VCITY = 6.5;   // do VCITY miasto wchodzi na dolne zbocza
+const VBARE = 24, VSCRUB = 15;   // od VBARE goła skała, od VSCRUB zarośla, niżej las
 function vesu(x: number, y: number) {
   const d0 = Math.hypot(x - VX, y - VY);
-  if (d0 >= 45) return 0;
-  const base = 15 * Math.pow(Math.max(0, 1 - d0 / 44), 1.3), dg = Math.hypot(x - GX, y - GY);
-  let a = cone(x, y, GX, GY, 16, 24, 1.05); if (dg < 3.5) a -= (3.5 - dg) * 1.7;
-  return base + Math.max(a, cone(x, y, SX, SY, 14, 18, 1.1)) + (h3(x >> 1, y >> 1, 4) - 0.5) * 1.4 * Math.min(1, base / 6);
+  if (d0 >= 49) return 0;
+  const base = 22 * Math.pow(Math.max(0, 1 - d0 / 48), 1.4), dg = Math.hypot(x - GX, y - GY);
+  let a = cone(x, y, GX, GY, 21, 33, 1.5); if (dg < 5) a = cone(GX + 5, GY, GX, GY, 21, 33, 1.5) - (dg < 3.2 ? 1 + (3.2 - dg) * 1.6 : 0);
+  const v = base + Math.max(a, cone(x, y, SX, SY, 14, 24, 1.25));
+  // nierówności tylko na dolnych zboczach: wyżej sylwetka ma być czysta
+  return v + (h3(x >> 1, y >> 1, 4) - 0.5) * 1.4 * Math.min(1, base / 6) * Math.max(0, Math.min(1, (VSCRUB + 3 - v) / 6));
 }
 /** strugi zastygłej lawy schodzące ze stożka */
 const flow = (x: number, y: number) => { const a = Math.atan2(y - GY, x - GX), d = Math.hypot(x - GX, y - GY); return d < 30 && h3(Math.round(a * 8 + Math.sin(d / 5) * 0.8), 5, 5) < 0.22; };
@@ -109,8 +114,8 @@ function build(w: World): CityActors {
       const v = vesu(x, y), volc = v > VCITY && !islet(x, y), zn = zone(x, y);
       let top: Mat;
       if (islet(x, y)) top = y >= 91 ? 'stoneL' : n < 0.5 ? 'tufU1' : 'tufU2';
-      else if (volc) top = v >= 23 || (v >= 12 && flow(x, y)) ? (n < 0.38 ? 'vesA' : n < 0.72 ? 'vesB' : n < 0.92 ? 'vesC' : 'lava3')
-        : v >= 15 ? (n < 0.3 ? 'vesB' : n < 0.68 ? 'scrub1' : n < 0.94 ? 'scrub2' : 'broom')
+      else if (volc) top = v >= VBARE || (v >= 12 && flow(x, y)) ? (n < 0.45 ? 'vesA' : n < 0.8 ? 'vesB' : 'vesC')
+        : v >= VSCRUB ? (n < 0.3 ? 'vesB' : n < 0.68 ? 'scrub1' : n < 0.94 ? 'scrub2' : 'broom')
         : n < 0.42 ? 'pop2' : n < 0.78 ? 'tree2' : 'scrub2';
       else if (ds < 1.3) top = 'stoneL';
       else if (promenade(x, y)) top = ds < 3 ? ((x + y) & 1 ? 'paveL' : 'trav') : n < 0.5 ? 'bas1' : 'bas2';
@@ -363,7 +368,7 @@ function build(w: World): CityActors {
       const h = H(x, y); if (h < 0 || get(x, y, h + 1) || isBlocked(x, y)) continue;
       const r = rnd(), vo = vomero(x, y), v = vesu(x, y), zn = zone(x, y);
       if ((vo > 4 && vo < 15.5 && r < 0.3) || (capod(x, y) > 2.5 && r < 0.4)) { set(x, y, h + 1, r < 0.1 ? 'tree3' : r < 0.2 ? 'tree1' : 'tree2'); if (r < 0.08) set(x, y, h + 2, 'tree3'); }
-      else if (v > VCITY && v < 15 && zn !== 5 && r < 0.2) { tag(T.vesuvio); set(x, y, h + 1, r < 0.1 ? 'tree2' : 'pop2'); tag(0); }
+      else if (v > VCITY && v < VSCRUB && zn !== 5 && r < 0.2) { tag(T.vesuvio); set(x, y, h + 1, r < 0.1 ? 'tree2' : 'pop2'); tag(0); }
       else if (zn === 4) { const k = patch(x, y); if (k === 2 ? x % 3 === 0 && y % 3 === 0 : k === 0 && r < 0.05) set(x, y, h + 1, k === 2 ? ((x + y) % 2 ? 'olive1' : 'olive2') : 'tree2'); }
     }
     // pola pomidorów między miasteczkami pod wulkanem

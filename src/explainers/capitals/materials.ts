@@ -109,10 +109,23 @@ mat('choc', '#5b3220', { noise: 0.04 }); mat('choc2', '#8a5a34', { noise: 0.03 }
 mat('bolB', '#a4523a', { noise: 0.09 }); mat('bolB2', '#8f4430', { noise: 0.09 }); mat('bolR', '#b85a3c'); mat('bolO', '#cf7f45'); mat('bolY', '#dcaa5c');
 mat('morta', '#e9a3a0', { noise: 0.04 }); mat('prosc', '#b9473f', { noise: 0.06 }); mat('sfog', '#f2cf6a', { noise: 0.03 }); mat('parmR', '#d39a3e', { noise: 0.05 }); mat('parmI', '#f0d996', { noise: 0.04 });
 mat('copper', '#c4683a', { noise: 0.04 }); mat('whey', '#e9e6c9', { noise: 0.02 }); mat('barr1', '#6b3a20', { noise: 0.06 }); mat('barr2', '#94562e', { noise: 0.06 }); mat('piadW', '#efd49a', { noise: 0.05 });
+// Genova: pasy San Lorenzo, tynki Genui, Lanterna, port, focaccia, farinata, pesto, szklarnie z bazylią w Pra'
+mat('genBk', '#2e2d33', { noise: 0.04 }); mat('genWh', '#ece6d8', { noise: 0.03 }); mat('genY', '#e3b25a'); mat('genO', '#d6904f'); mat('genP', '#dc9a8c');
+mat('genR', '#b14a36', { noise: 0.06 }); mat('genC', '#efdcb4', { noise: 0.04 }); mat('genS', '#d7c39a'); mat('genFr', '#7e9bb5', { noise: 0.04 });
+mat('lantS', '#d9d2c4', { noise: 0.05 }); mat('lantL', '#fff4c2', { em: '#fff2a0', noise: 0 }); mat('genGl', '#a9d6e3', { em: '#d4f2ff', noise: 0.02 });
+mat('genAq', '#5f7f99', { noise: 0.05 }); mat('foc', '#e3b24f', { noise: 0.06 }); mat('focH', '#c48a2f', { noise: 0.05 }); mat('fari', '#e39a34', { noise: 0.05 });
+mat('recc', '#f4ead0', { noise: 0.05 }); mat('reccB', '#c9893b', { noise: 0.06 }); mat('pesto', '#5c8c2c', { noise: 0.05 }); mat('basil', '#3f8f2e', { noise: 0.1 });
+mat('basil2', '#5fae3c', { noise: 0.1 }); mat('serra', '#cfe6e2', { noise: 0.03 }); mat('pand', '#c98a44', { noise: 0.06 }); mat('pebl', '#beb6a8', { noise: 0.1 }); mat('pebl2', '#a19a8d', { noise: 0.1 });
+mat('fire', '#ff8a2a', { em: '#ffb050', noise: 0.1 });
+// Roma: zielonkawy Tyber, pinie, skorupy amfor z Monte dei Cocci, karczochy (surowe i smażone), skórka porchetty
+mat('tev1', '#6c9c7c', { noise: 0.04 }); mat('tev2', '#5c8c70', { noise: 0.04 }); mat('pine1', '#2f5f38', { noise: 0.1 }); mat('pine2', '#3d7242', { noise: 0.1 });
+mat('cocci1', '#c88a5c', { noise: 0.1 }); mat('cocci2', '#ad6f48', { noise: 0.1 }); mat('carc', '#6f7f4c', { noise: 0.08 }); mat('carcF', '#b98a34', { noise: 0.08 }); mat('porch', '#b9773a', { noise: 0.06 });
 // Napoli, działka z bawołami: sierść, rogi, błoto w sadzawce, mozzarella i solanka w caseificio
 mat('bufK', '#2b2728', { noise: 0.05 }); mat('bufK2', '#3d3637', { noise: 0.06 }); mat('bufH', '#77705f', { noise: 0.04 });
 mat('mud', '#6b5236', { noise: 0.08 }); mat('mud2', '#584329', { noise: 0.08 }); mat('mozz', '#fbfaf2', { noise: 0.01 }); mat('brine', '#cfe3dd', { noise: 0.02 });
 // Napoli, Sorrento: liście i owoce cytryn, maty ze słomy na pergolach (pagliarelle), limoncello
 mat('lemL', '#2f6e34', { noise: 0.08 }); mat('lemL2', '#3f8640', { noise: 0.08 }); mat('lemY', '#f4d83a', { noise: 0.04 }); mat('pagl', '#c8a65a', { noise: 0.1 }); mat('limc', '#f1e76a', { noise: 0.02 });
+// Rzym, Ladispoli: srebrzyste liście karczocha i fioletowo-zielone główki romanesco
+mat('carcL', '#8fa08a', { noise: 0.1 }); mat('carcL2', '#76896f', { noise: 0.1 }); mat('carcV', '#6f5a7e', { noise: 0.08 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

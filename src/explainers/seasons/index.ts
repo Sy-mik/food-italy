@@ -11,6 +11,7 @@ import { dishes } from '../../data';
 import { KINDS, PRODUCE, SAGRE, FEASTS, type KindKey, type Produce, type Sagra, type Feast } from './data';
 import { GLYPH } from './glyphs';
 import { SEASON_OF } from './members';
+import { isoDate, today } from './now';
 
 type Item = { t: 'produce'; o: Produce } | { t: 'sagra'; o: Sagra } | { t: 'feast'; o: Feast };
 type LayerKey = 'produce' | 'sagre' | 'feasts';
@@ -32,7 +33,7 @@ const keyOf = (it: Item) => `${it.t}:${it.o.id}`;
 const layerOf = (t: Item['t']): LayerKey => (t === 'produce' ? 'produce' : t === 'sagra' ? 'sagre' : 'feasts');
 const colorOf = (it: Item) => (it.t === 'produce' ? KINDS[it.o.kind].hex : it.t === 'sagra' ? SAGRA_RED : FEAST_RED);
 const glyphOf = (it: Item) => GLYPH[it.t === 'produce' ? it.o.glyph : it.t === 'sagra' ? 'flag' : 'star'];
-const isoToday = () => new Date().toISOString().slice(0, 10);
+const isoToday = () => isoDate(today());
 
 function findItem(key: string): Item | null {
   const [t, id] = key.split(':');
@@ -84,7 +85,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const home = ctx.dishId ? byDish.get(ctx.dishId) : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
 
-  const todayM = new Date().getMonth() + 1;
+  const todayM = today().getMonth() + 1;
   const state: { m: number; sel: Item | null; layers: Record<LayerKey, boolean> } = { m: todayM, sel: null, layers: { produce: true, sagre: true, feasts: true } };
   const homeItem = home && SEASON_OF[home.id] ? findItem(SEASON_OF[home.id]) : null;
   if (homeItem) { state.m = bestMonth(homeItem); state.sel = homeItem; }

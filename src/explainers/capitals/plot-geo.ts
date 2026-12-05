@@ -38,4 +38,10 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     recco: [9.14, 44.36],
     basilico: [8.79, 44.42], // Pra’
   },
+  roma: {
+    ariccia: [12.9, 41.72], // naprawdę 12.67: odsunięte, żeby znaki nie zlewały się z Rzymem
+    campagna: [12.5, 41.55], // Agro Romano na południe od miasta (akwedukty stoją bliżej, przy Via Appia)
+    amatrice: [13.29, 42.63],
+    ladispoli: [12.07, 41.95],
+  },
 };

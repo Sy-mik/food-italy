@@ -4,6 +4,7 @@ import { dishes, regionsMeta, type DishEntry } from './data';
 import { dishRowsHtml } from './panel';
 import { markOf, tally } from './progress';
 import { regionName } from './strings';
+import { nowHtml } from './now-ui';
 
 export type GroupBy = 'region' | 'category' | 'mine';
 const GROUP_LABEL: Record<GroupBy, string> = { region: 'Region', category: 'Category', mine: 'Your list' };
@@ -39,6 +40,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 let headObserver: ResizeObserver | null = null;
 
+let nowOpen = false;
 export function renderList(el: HTMLElement, o: ListOpts) {
   const items = dishes.filter((d) => o.activeCats.has(d.category));
   const gs = groups(items, o.groupBy).filter((g) => g.items.length);
@@ -57,6 +59,7 @@ export function renderList(el: HTMLElement, o: ListOpts) {
       </div>
       <p class="lv-count"><b>${items.length}</b> ${items.length === 1 ? 'dish' : 'dishes'}${items.length < dishes.length ? ' (filtered)' : ''} · ${t.tried} of ${t.total} tried${t.want ? ` · ${t.want} on your list` : ''}</p>
     </div>
+    ${nowHtml('list', nowOpen)}
     ${gs.length ? gs.map((g) => `<section class="lv-section" id="lv-${esc(g.key)}" aria-labelledby="lvh-${esc(g.key)}">
       <h2 id="lvh-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}${g.progress ? ` · ${esc(g.progress)}` : ''}</small></h2>
       ${dishRowsHtml(g.items)}
@@ -76,6 +79,15 @@ export function renderList(el: HTMLElement, o: ListOpts) {
     el.querySelector(`#lv-${CSS.escape(jump.value)}`)?.scrollIntoView({ block: 'start' });
     jump.value = '';
   };
+  // „This month in Italy” (tylko telefon): stan rozwinięcia przetrwa przerysowanie listy
+  const now = el.querySelector<HTMLDetailsElement>('.lv-now');
+  if (now) now.ontoggle = () => (nowOpen = now.open);
+  now?.querySelectorAll<HTMLAnchorElement>('a[href^="#dish/"]').forEach((a) => (a.onclick = (e) => {
+    const d = dishes.find((x) => x.id === decodeURIComponent(a.getAttribute('href')!.slice(6)));
+    if (!d || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    o.onDish(d);
+  }));
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => {
     const d = dishes.find((x) => x.id === b.dataset.id);
     if (d) o.onDish(d);

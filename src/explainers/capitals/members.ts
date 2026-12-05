@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma' };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -52,6 +52,26 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'parmigiano-reggiano': 'bologna',
   'aceto-balsamico-tradizionale': 'bologna',
   'piadina-romagnola': 'bologna',
+  'pesto-genovese': 'genova',
+  'focaccia-genovese': 'genova',
+  'focaccia-di-recco': 'genova',
+  'farinata': 'genova',
+  'pansoti': 'genova',
+  'torta-pasqualina': 'genova',
+  'cappon-magro': 'genova',
+  'pandolce-genovese': 'genova',
+  'cima-alla-genovese': 'genova',
+  'sardenaira': 'genova',
+  'carbonara': 'roma',
+  'cacio-e-pepe': 'roma',
+  'amatriciana': 'roma',
+  'carciofi-alla-giudia': 'roma',
+  'saltimbocca': 'roma',
+  'suppli': 'roma',
+  'porchetta-di-ariccia': 'roma',
+  'abbacchio': 'roma',
+  'maritozzo': 'roma',
+  'pecorino-romano': 'roma',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma' };

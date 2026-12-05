@@ -13,6 +13,7 @@ import { isMined } from './coins';
 import { threadChipsHtml, threadListHtml, threadsHtml, wireChips } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { coinMenuHtml } from './coins-ui';
+import { nowHtml } from './now-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
 import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
@@ -191,7 +192,7 @@ export function shortcutsHtml(compact = false) {
   const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
   if (compact) {
     const n = menus.reduce((k, m) => k + m.list.length, 0);
-    return `${passportLink()}${coinMenuHtml()}
+    return `${passportLink()}${coinMenuHtml()}${nowHtml('menu')}
       ${xs.length ? `<details class="ql-menu"><summary class="ql ql-drop">Diagrams <small>${xs.length}</small></summary>
         <div class="ql-pop">${xs.map((m) => `<a class="ql-item ql-xp-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span>${m.glyph} ${esc(m.title)}</span></a>`).join('')}</div></details>` : ''}
       ${menus.length ? `<details class="ql-menu"><summary class="ql ql-drop ql-8bit">8-bit <small>${n}</small></summary>
@@ -223,6 +224,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <p class="muted">${dishes.length} dishes across ${regionsMeta.size} regions. Mark what you have tried as you go.</p>
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
+      ${nowHtml()}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes. Dig up each dish’s coin along the way; finish one for a golden coin.</p>${threadListHtml()}</section>
       <nav class="intro-shortcuts" aria-label="Shortcuts"><h3>Try these</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>

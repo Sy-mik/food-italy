@@ -10,6 +10,7 @@ import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { SEASON_OF } from '../src/explainers/seasons/members';
+import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 import { BORDER_OF } from '../src/explainers/borders/members';
@@ -104,6 +105,24 @@ for (const s of SAGRE) {
   const soon = [0, 1, 2].map((k) => ((now.getMonth() + k) % 12) + 1);
   const due = SAGRE.filter((s) => s.end && s.end < agoIso && s.months.some((m) => soon.includes(m)));
   if (due.length) console.warn(`Uwaga: sagry z datą minionej edycji, a sezon wraca w ciągu 2 miesięcy — sprawdź daty następnej: ${due.map((s) => `${s.id} (${s.end})`).join(', ')}`);
+}
+// „This month in Italy” (seasons/now.ts): reguły dla kilku dat i granica ostatniego dnia sagry
+{
+  const at = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return seasonNow(new Date(y, m - 1, d), { knownDish: (id) => ids.has(id) }); };
+  const status = (n: SeasonNow, id: string) => n.sagre.find((p) => p.s.id === id)?.status;
+  for (const iso of ['2026-12-05', '2026-12-06', '2026-12-07', '2027-04-10', '2026-07-15', '2026-09-10']) {
+    const n = at(iso);
+    if (!n.produce.length) errors.push(`seasonNow ${iso}: brak produktów w sezonie`);
+    for (const p of n.produce) if (!p.months.includes(n.month)) errors.push(`seasonNow ${iso}: ${p.id} poza sezonem`);
+    for (const { s, status: st } of n.sagre) {
+      if (st === 'on' && !(s.start! <= iso && iso <= s.end!)) errors.push(`seasonNow ${iso}: ${s.id} „on now” poza datami`);
+      if (st === 'dated' && !(s.confirmed && s.end! >= iso)) errors.push(`seasonNow ${iso}: ${s.id} z datą minionej albo niepotwierdzonej edycji`);
+    }
+  }
+  if (status(at('2026-12-05'), 'alba') !== 'on' || status(at('2026-12-06'), 'alba') !== 'on') errors.push('seasonNow: Alba powinna trwać do 6 grudnia włącznie');
+  if (status(at('2026-12-07'), 'alba') === 'on') errors.push('seasonNow: Alba po 6 grudnia nie może być „on now”');
+  if (!at('2026-12-05').feasts.some((f) => f.id === 'santa-lucia')) errors.push('seasonNow: brak Santa Lucia w grudniu');
+  if (at('2027-04-10').sagre.some((p) => p.status !== 'usual')) errors.push('seasonNow 2027-04-10: po edycjach 2026 tylko zwyczajowe terminy');
 }
 for (const [id, pid] of Object.entries(AGING_OF)) {
   if (!ids.has(id)) errors.push(`aging members.ts: danie "${id}" nie istnieje w bazie`);

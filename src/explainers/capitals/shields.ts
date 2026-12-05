@@ -75,6 +75,10 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   torino: { alt: 'Coat of arms of Torino: a gold bull on blue', field: (x, y) => (TORO[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#2f5aa8') },
   // tarcza czwarta: czerwone krzyże na srebrze i złote LIBERTAS na błękicie, głowica z liliami
   bologna: { alt: 'Coat of arms of Bologna: red crosses on white and gold on blue, quartered', field: bologna },
+  // srebrne pole, czerwony krzyż św. Jerzego; złota korona w głowicy odróżnia herb od Mediolanu
+  genova: { alt: 'Coat of arms of Genova: a red cross on white under a gold crown', field: (x, y) => (y === 1 ? (x === 2 || x === 5 || x === 6 || x === 9 ? '#e0a21a' : '#f4efe4') : y === 2 ? (x >= 2 && x <= 9 ? '#e0a21a' : '#f4efe4') : x === 5 || x === 6 || y === 6 || y === 7 ? '#c0392b' : '#f4efe4') },
+  // purpurowe pole, złoty krzyż grecki i ukośny rząd złotych znaków (S.P.Q.R.)
+  roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };
 
 export const hasShield = (id: string): id is CapitalId => id in SHIELDS;

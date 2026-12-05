@@ -602,3 +602,126 @@ Gdy w danym miesiącu nie ma żadnej sagry z datą, sekcja mówi to wprost i pod
 5. Później: odświeżenie dat sagr na 2027 i ostrzeżenie w `npm run check` o przeterminowanych datach.
 
 Poza zakresem: powiadomienia, kalendarz `.ics`, scrapowanie stron z sagrami (zasada z `data.ts` zostaje: ręczna kuratela ze źródłami).
+
+**Stan (5 grudnia 2026): etapy 1–3 zrobione.**
+- Logika: `src/explainers/seasons/now.ts`, czyli `seasonNow(date)` i `today()` z przełącznikiem `?today=RRRR-MM-DD`. Przełącznik jest tutaj, a nie w `demo-flags.ts`, bo moduł musi się wczytać w `npm run check`. Daty porównujemy jako lokalne RRRR-MM-DD, ostatni dzień sagry się liczy.
+- Sagry dzielą się na trzy rodzaje:
+  - **on now:** znany start i koniec;
+  - **z datą:** potwierdzona edycja w tym miesiącu albo w ciągu ~2 miesięcy, pokazujemy tekst `d2026`;
+  - **usually:** reszta, tylko zwyczajowy termin.
+  Gdy w miesiącu nic nie ma, sekcja bierze zwyczajowe terminy z najbliższego miesiąca, który je ma.
+- Wygląd: `src/now-ui.ts` i `src/now.css`, trzy warianty z tych samych danych:
+  - sekcja „This month in Italy” w panelu startowym;
+  - rozwijany skrót „◷ <miesiąc>” w nagłówku obok paszportu i monet (desktop);
+  - zwijany pasek nad widokiem listy na telefonie, bo tam panelu startowego nie widać.
+- Kalendarz już otwierał się na bieżącym miesiącu. Teraz bierze „dziś” z `today()`, więc `?today=` działa też w nim.
+- `npm run check` sprawdza reguły dla 6 dat, w tym granicę Alby (6 i 7 grudnia) oraz kwiecień 2027, kiedy zostają tylko zwyczajowe terminy.
+- Zostają etapy 4–5.
+
+## 18. Plansze stolic: Genua (5 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/genova.ts`. Liguria (`'07'`) prowadzi teraz do Genui, a 10 dań regionu ma przycisk „Food capital”. Cima i sardenaira są na liście dań, ale nie mają jeszcze miejsca na planszy.
+
+**Kafel główny.** Bez odbicia lustrzanego: morze naprawdę leży na południu (z przodu po prawej). Teren to amfiteatr wokół portu, a nie kilka prostych pasów:
+- funkcja `lev`: zbocze rośnie coraz stromiej w głąb planszy i ku bokom, od nabrzeża na z = 0 do około z = 34 w tylnych rogach
+- na górze zieleń, fort i kolejka zębata na Righi, która jedzie po zboczu
+- płaskie tarasy wcięte w zbocze (`FLATS`): plac i trattoria przy San Lorenzo (z = 3), Piazza De Ferrari (z = 7), Via Garibaldi (z = 13)
+- kamienice (`casa`) stoją każda na swoim kawałku zbocza: dach liczy się od najwyższego pola, a od strony doliny fasada schodzi niżej, jak w Genui
+- domy przy porcie są niższe, żeby było widać spadek
+- na krawędziach planszy przekrój pokazuje ziemię i skałę, a w środku mury oporowe
+
+Fasada San Lorenzo naprawdę patrzy na zachód, czyli na widza.
+
+**Miejsca z opisami:**
+
+| Miejsce | Dania |
+|---|---|
+| focacceria pod Sottoripą | focaccia genovese |
+| sciamadda | farinata, torta pasqualina |
+| trattoria w caruggi, z piwnicą w przekroju y = N − 1 | pesto, pansoti, cappon magro |
+| pasticceria przy placu San Lorenzo | pandolce |
+
+**Scenografia:** Lanterna z herbem, San Giorgio, Porto Antico (Bigo, Biosfera, akwarium), galeon i falochron.
+
+**Smaczki bez opisów (De André).** Zrobione jak mural w Neapolu: bez portretu, bez nazwiska i bez tekstów piosenek (`buildEasterEggs`):
+- creuza wzdłuż zachodniej krawędzi, a na stopniach ktoś z gitarą, jako aluzja do „Crêuza de mä”
+- biała tabliczka z czerwonym „29r” (Via del Campo 29 rosso) i gitary w witrynie domu przy Via Gramsci
+
+**Działki.** Rząd i = 2 to otwarte morze, więc działki idą wzdłuż wybrzeża:
+
+| Działka | Położenie | Co jest | Danie |
+|---|---|---|---|
+| (1, 0) | wschód | Recco: focacceria na promenadzie, łodzie na kamykach, wiadukt kolei | focaccia di Recco |
+| (1, 2) | zachód | Pra’: szklarnie z bazylią na tarasach nad torami | pesto |
+
+Morze na obu działkach jest od strony dużego x.
+
+**Herb.** Czerwony krzyż na bieli, czyli to samo pole co w herbie Mediolanu. Dlatego w głowicy jest złota korona, żeby na mapie odróżnić sąsiednie regiony.
+
+**Fakty pominięte celowo:**
+- rok najstarszej wzmianki o farinacie: źródła podają 1447 albo 1477
+- szczegóły mistrzostw pesto w moździerzu: niepotwierdzone
+- cima: strona Visit Genoa zwraca 404
+
+**Następne miejsca:**
+- Camogli z łodziami rybackimi albo Portofino na (0, 0)
+- Sanremo z sardenairą na (0, 2) lub (2, 2), jeśli przyjmiemy działkę na wodzie
+- cima w trattorii, gdy znajdzie się źródło
+
+## 19. Plansze stolic: Rzym (5 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/roma.ts`. Lacjum (`'12'`) prowadzi teraz do Rzymu, a wszystkie 10 dań regionu ma przycisk „Food capital”.
+
+**Kafel główny.** Osią planszy jest Tyber: płynie z północy na południe pasem y = 87..95, dwa pola poniżej ulic, między murami z trawertynu. Na rzece są Isola Tiberina i trzy mosty, a w przekroju od południa widać koryto.
+- wschodni brzeg (w głąb planszy): Panteon z Piazza della Rotonda, Koloseum, Campo de' Fiori, Getto z Portykiem Oktawii, na południu Testaccio
+- zachodni brzeg: kopuła św. Piotra na północy, Janikul, plac na Trastevere przy przednim rogu
+- odbity jest tylko Panteon: portyk patrzy na południe (naprawdę na północ), żeby było go widać
+- Koloseum ma pełny mur zewnętrzny od północy i niższy pierścień od południa, jak naprawdę, więc z podstawowego widoku widać wnętrze
+- przy rzece nie stoją wyższe domy na Trastevere, bo zasłaniałyby wyspę
+
+Kierunki są orientacyjne: Campo de' Fiori leży tu na wschód od Getta, a naprawdę na północny zachód.
+
+**Miejsca z opisami:**
+
+| Miejsce | Dania |
+|---|---|
+| trattoria na placu na Trastevere | carbonara, amatriciana, saltimbocca |
+| rosticceria na Trastevere | supplì |
+| trattoria przy Portyku Oktawii (Getto) | carciofi alla giudia |
+| Campo de' Fiori: targ i norcineria | cacio e pepe |
+| pasticceria przy Campo de' Fiori | maritozzo |
+| Testaccio: trattoria pod Monte dei Cocci, hala targowa, dawna rzeźnia | abbacchio |
+
+**Scenografia bez opisów:** Panteon, Koloseum, św. Piotr, piramida Cestiusza z murem Aureliana, Palatyn i Circus Maximus, wyspa. Ruch: wioślarze na Tybrze, skutery na bulwarze, chmara szpaków nad rzeką.
+
+**Działki:**
+
+| Działka | Położenie | Co jest | Dania |
+|---|---|---|---|
+| (2, 0) | południowy wschód | Ariccia: wiadukt nad zalesioną doliną (wciętą w podstawę działki), kościół z kopułą, fraschetta z całą porchettą na ladzie | porchetta di Ariccia |
+| (2, 1) | południe | Campagna Romana: akwedukt z wyrwą, Via Appia z piniami, stado owiec, szałas ze słomy, wiata z serami | pecorino romano, abbacchio |
+| (0, 0) | północny wschód | Amatrice (5 grudnia 2026): Monti della Laga ze śniegiem i bukami, kamienna zagroda z owcami, dom z otwartą suszarnią guanciale, chlewik, stoły sagry pod lampkami i miedziane kotły, miasteczko z wieżą | amatriciana |
+| (1, 2) | zachód | Ladispoli (5 grudnia 2026): rzędy karczochów romanesco (przy kaflu głównym tylko do z = 3), casale ze skrzynkami, ape z ładunkiem, pinie na wydmie, stragan sagry ze smażonymi karczochami, Torre Flavia w morzu | carciofi alla giudia |
+
+**Herb.** Ciemnoczerwone pole, złoty krzyż grecki i ukośny rząd złotych pikseli zamiast liter S.P.Q.R.
+
+**Fakty.** Numery rozporządzeń (pecorino romano 1107/96, abbacchio 507/2009, porchetta 567/2011, carciofo romanesco 2066/2002, amatriciana 2020/395) są potwierdzone wyszukiwaniem z 5 grudnia 2026. Pominięte celowo:
+- udział Sardynii w produkcji pecorino romano: jedyna liczba (95%) pochodzi z jednego nieoficjalnego źródła
+- wysokość Monte Testaccio: źródła podają od 35 do 54 m
+- rok zamknięcia rzeźni: 1975 albo 1973
+- pierwsza wzmianka o supplì: 1847 albo 1874
+- procent guanciale w specyfikacji amatriciany
+
+Adresy źródeł w opisach sprawdzone 5 grudnia 2026: 12 odpowiada, Britannica i Gambero Rosso odrzucają automaty (403), ale strony istnieją. Opis supplì opiera się na Wikipedii. Czas dojrzewania pecorino romano (5 i 8 miesięcy) wypadł z opisu: nie udało się go potwierdzić w żadnym źródle, które da się otworzyć.
+
+**Mapa.** Współrzędne działek w `plot-geo.ts` są celowo odsunięte od Rzymu (Ariccia na wschód, Campagna na południe), bo prawdziwe miejsca leżą kilkanaście kilometrów od miasta i znaki zlewałyby się w jeden.
+
+**Następne miejsca:**
+- carciofi alla romana do bazy i do działki Ladispoli; rok pierwszej sagry w Ladispoli (1950?) się nie zgadza z numeracją edycji, więc w opisie go nie ma
+- warzywniki Maccarese na (2, 2), przedni róg (musi zostać niski): puntarelle, broccolo romanesco
+- Sabina (0, 1): oliwa DOP; Tuscia i Monti Cimini (0, 2): Nocciola Romana DOP
+- quinto quarto na Testaccio, gdy coda alla vaccinara albo trippa trafi do bazy
+- forno z pizza bianca przy Campo de' Fiori
+- Frascati albo Marino z winnicą na (1, 0)
+
+Sagra w Amatrice: koniec sierpnia, od połowy lat 60. (ARSIAL); rok 1966 podaje tylko jedno źródło, więc w opisie go nie ma.

@@ -81,7 +81,8 @@
   .cp:not(.cp-full) .cp-wrap { gap: 16px; }
   .cp:not(.cp-full) .cp-card { display: contents; }
   .cp:not(.cp-full) .cp-stagewrap { order: 1; border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--cp-ink); overflow: hidden; }
-  .cp:not(.cp-full) .cp-stage { aspect-ratio: auto; height: min(56svh, 512px); overscroll-behavior-x: contain; }
+  /* wysokość okna ustawia index.ts (baseLevels): całe miasto bez przewijania; do tego czasu proporcje płótna */
+  .cp:not(.cp-full) .cp-stage { overscroll-behavior-x: contain; }
   .cp:not(.cp-full) .cp-controls { position: static; justify-content: space-between; gap: 6px; padding: 8px; background: var(--cp-ink); border-top: 2px solid var(--cp-ink); }
   .cp:not(.cp-full) .cp-px { flex: 1 1 0; min-height: 40px; padding: 0 4px; white-space: nowrap; }
   .cp:not(.cp-full) .cp-info { order: 2; min-height: 0; box-shadow: 4px 4px 0 var(--cp-ink); scroll-margin: 12px; }

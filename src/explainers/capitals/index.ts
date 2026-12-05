@@ -143,7 +143,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       info.innerHTML = `<p class="cp-k">${esc(city.label)} ON THE PLATE</p><h2>What ${esc(city.name)} eats</h2>
         <p>Dishes on the map that belong to this city. Open one to read its card.</p>
         <div class="cp-dishes">${dishBtns(city.dishes)}</div>
-        <p class="cp-hint">${pointHint}${touch ? ' Pinch or use ZOOM IN to look closer.' : ''} Plots around the city are added one at a time.</p>`;
+        <p class="cp-hint">${pointHint}${touch ? ' A tapped plot fills the view; tap it again to step back.' : ''} Plots around the city are added one at a time.</p>`;
     }
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
   }
@@ -219,17 +219,18 @@ export const mount: MountExplainer = (root, close, ctx) => {
     stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
   }
   btnZoom.onclick = () => { if (zoomed && zi) { zoomTo(0); return; } setZoom((zi + 1) % levels.length); };
-  /** Przybliżenie do miejsca: po kliknięciu działki (na planszy albo w panelu) wypełnia ona kadr, 0 wraca do całej planszy.
-   *  W nakładce (telefon) tylko przesuwa widok na miejsce, bez zmiany skali. */
+  /** Przybliżenie do miejsca: po kliknięciu działki (na planszy albo w panelu) wypełnia ona kadr, 0 wraca do całego miasta.
+   *  W szerokiej nakładce tylko przesuwa widok na miejsce, bez zmiany skali. */
   let zoomed = 0, zanim = 0;
   function zoomTo(tag: number, animate = true) {
     if (!board) return;
     const b = tag ? board.tagBounds(tag) : null;
-    if (!full) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
-    fitLevels(); board.setQuiet(!!b);
+    if (!full && !narrow) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
+    baseLevels(); board.setQuiet(!!b);
     if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
-    const pad = 56, fit = levels[0];
-    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * pad) / (b[2] - b[0] + 1), (stage.clientHeight - 2 * pad) / (b[3] - b[1] + 1), fit * 3));
+    // na telefonie kadr jest mały, więc margines na etykietę działki węższy, a skala najwyżej 2× (piksele 1:2)
+    const padX = full ? 56 : 20, padY = full ? 56 : 36, fit = levels[0];
+    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), (stage.clientHeight - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
     levels = [fit, z]; zoomed = tag;
     glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
   }
@@ -250,7 +251,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     zanim = requestAnimationFrame(step);
   }
   /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. */
-  function refit() { fitLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(zi); }
+  function refit() { baseLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(Math.min(zi, levels.length - 1)); }
   /** Na całym obszarze: cała plansza bez przycinania (po obrocie działki trafiają na różne brzegi), a pasy nad i pod
    *  nią mają kolory brzegów nieba (capitals.css, .cp-full .cp-stagewrap). */
   /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
@@ -261,25 +262,28 @@ export const mount: MountExplainer = (root, close, ctx) => {
     cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
     levels = [s, s * 2];
   }
-  /** W nakładce: na wąskim ekranie skala „całe miasto”, 1:1 i 2× (start 1:1), na szerokim cała plansza i 2×. */
-  let narrow: boolean | null = null;
-  function overlayLevels() {
-    const wasNarrow = narrow;
-    narrow = stage.clientWidth < 700;
-    if (narrow === wasNarrow) return false;
-    if (narrow) {
-      const b = board!.bounds(), sw = stage.clientWidth;
-      const city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
-      cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
-      levels = city < 0.95 ? [city, 1, 2] : [0, 1, 2];
-      zi = 1;
-    } else { levels = [0, 2]; zi = 0; }
-    return true;
+  /** Skale bez przybliżonego miejsca. W nakładce na wąskim ekranie (telefon): całe miasto na szerokość okna, 1:1 i 2×,
+   *  a okno planszy ma wysokość płótna w skali miasta, więc na starcie nic się nie przewija. Na szerokim: cała plansza i 2×. */
+  let narrow = false, lastW = 0;
+  function baseLevels() {
+    if (full) return fitLevels();
+    const sw = stage.clientWidth;
+    narrow = sw < 700;
+    if (!narrow) { levels = [0, 2]; stage.style.height = ''; return; }
+    const b = board!.bounds(), city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
+    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
+    levels = city < 0.8 ? [city, 1, 2] : [city, 2];
+    stage.style.height = `${Math.ceil(H * city)}px`;
   }
-  // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko przy przejściu wąski ↔ szeroki)
+  // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko po zmianie szerokości, bo wysokość okna ustawiamy sami)
   const ro = new ResizeObserver(() => {
     if (!board) return;
-    if (full) refit(); else if (overlayLevels()) setZoom(zi);
+    if (full) { refit(); return; }
+    if (stage.clientWidth === lastW) return;
+    lastW = stage.clientWidth;
+    const was = narrow; baseLevels();
+    if (narrow !== was) { zoomed = 0; zi = 0; board.setQuiet(false); }
+    refit();
   });
   ro.observe(stage);
   cv.ondblclick = (e) => { const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
@@ -294,7 +298,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
     const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
     if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
-    else if (k < 0.75 && zi > 0) { setZoom(zi - 1, fx, fy); pinch.d = d; }
+    else if (k < 0.75 && zi > 0) { if (zoomed) zoomTo(0); else setZoom(zi - 1, fx, fy); pinch.d = d; }
   }, { passive: false });
   stage.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
 
@@ -333,9 +337,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   $<HTMLButtonElement>('[data-rot]').onclick = () => {
     hover = 0; board?.rotate(); show();
     if (!board) return;
-    if (full) refit();
+    if (full || narrow) refit();
     const b = pinned ? board.tagBounds(pinned) : null;
-    if (b && !(full && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
+    if (b && !((full || narrow) && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
   };
   $<HTMLButtonElement>('[data-replay]').onclick = () => board?.replay();
   btnNight.onclick = () => { night = !night; root.querySelector('.cp')!.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; board?.setNight(night); };
@@ -417,7 +421,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     if (full) { fitLevels(); setZoom(0); }
-    else { narrow = null; overlayLevels(); setZoom(zi); }
+    else { baseLevels(); lastW = stage.clientWidth; setZoom(0); }
     renderInfo();
   }
   open(cityId);
