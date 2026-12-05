@@ -151,6 +151,7 @@
         "rich": 4,
         "heat": 0
       },
+      "icon": "stufato",
       "description": {
         "en": "Cross-cut veal shanks braised in white wine and broth, topped with gremolata and served with saffron risotto. The marrow is the prize."
       },
@@ -304,6 +305,7 @@
         "rich": 5,
         "heat": 0
       },
+      "icon": "stufato",
       "description": {
         "en": "A hearty winter stew of pork ribs, rind, trotters and sausages cooked with Savoy cabbage, served with polenta."
       },

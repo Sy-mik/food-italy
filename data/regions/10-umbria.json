@@ -51,6 +51,7 @@
         42.828
       ],
       "place": "Castelluccio di Norcia",
+      "icon": "legumi",
       "tags": [
         "IGP"
       ],
@@ -292,6 +293,7 @@
       "provinces": [
         "PG"
       ],
+      "icon": "legumi",
       "tags": [
         "Slow Food"
       ],
