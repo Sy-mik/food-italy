@@ -132,7 +132,7 @@
   font: 700 19px/1.2 var(--cp-serif) !important; }
 .cp-place-pin { width: 12px; height: 12px; flex: none; background: var(--cp-paper); border: 2px solid var(--cp-ink); box-shadow: 2px 2px 0 var(--cp-ink); }
 .cp-place-name { flex: 1; }
-.cp-place-tog { font: 400 7px/1 var(--cp-pixel); color: var(--cp-accent); border: 1.5px solid currentColor; padding: 4px 5px; }
+.cp-place-tog { font: 600 11px/1 var(--font-ui, system-ui, sans-serif); color: var(--cp-accent); border: 1.5px solid currentColor; padding: 4px 5px; }
 .cp-place-h[aria-expanded="true"] .cp-place-tog { background: var(--cp-accent); color: var(--cp-light); border-color: var(--cp-accent); }
 .cp-place.on .cp-place-pin { background: var(--cp-accent); }
 .cp-place.on .cp-place-name { color: var(--cp-accent); }

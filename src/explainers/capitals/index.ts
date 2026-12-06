@@ -140,7 +140,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       // w panelu obok dania są niżej na liście, tu tylko podpowiedź
       info.innerHTML = `<p class="cp-hint">${pointHint} Hover a dish below to find its plot.</p>`;
     } else {
-      info.innerHTML = `<p class="cp-k">${esc(city.label)} ON THE PLATE</p><h2>What ${esc(city.name)} eats</h2>
+      info.innerHTML = `<p class="cp-k">${esc(city.name)} on the plate</p><h2>What ${esc(city.name)} eats</h2>
         <p>Dishes on the map that belong to this city. Open one to read its card.</p>
         <div class="cp-dishes">${dishBtns(city.dishes)}</div>
         <p class="cp-hint">${pointHint}${touch ? ' A tapped plot fills the view; tap it again to step back.' : ''} Plots around the city are added one at a time.</p>`;

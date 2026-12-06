@@ -480,7 +480,7 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .topbar { flex-wrap: nowrap; justify-content: space-between; padding: 8px 12px; gap: 10px; }
   .brand { flex: 1 1 auto; min-width: 0; }
   .brand h1 { font-size: 24px; overflow: hidden; text-overflow: ellipsis; }
-  .brand p, .quicklinks, .level-badge { display: none; }
+  .brand p, .level-badge { display: none; }
   /* wyszukiwarka zwinięta do lupy; po dotknięciu zajmuje cały pasek */
   .search { flex: 0 0 44px; min-width: 0; }
   .search input { min-height: 40px; padding: 0 0 0 42px; color: transparent; background-position: 13px 50%; background-size: 17px; cursor: pointer; }
@@ -515,9 +515,10 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .controls { top: 10px; left: auto; right: 10px; }
   .view-bar { top: 10px; left: 10px; right: 62px; flex-wrap: wrap; }
-  .layer-toggle button { padding: 0 10px; }
-  .lt-long { display: none; }
-  .lt-short { display: inline; }
+  .layer-toggle button { padding: 0 9px; font-size: 13px; }
+  /* na telefonie Filters nad mapą to sama ikonka (napis zostaje w nagłówku listy) */
+  .view-bar .ft-label { display: none; }
+  .view-bar .filters-toggle { padding: 0 13px; }
   .view-toggle button { min-height: 42px; }
   .list-view { padding: 0 14px 32px; }
   .lv-select select { min-height: 42px; }
@@ -551,8 +552,11 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 }
 
 /* ---------- warstwy mapy: This month · Your passport (src/map-layers.ts, docs/PLAN-UX.md krok 6) ---------- */
-.layer-toggle button { padding: 0 12px; }
+.layer-toggle button { padding: 0 12px; white-space: nowrap; flex-shrink: 0; }
+/* pasek nad mapą zawija się, zamiast wychodzić za jej prawy brzeg (niski ekran poziomo) */
+.view-bar { right: 12px; flex-wrap: wrap; }
 .lt-short { display: none; }
+@media (max-width: 800px) { .lt-long { display: none; } .lt-short { display: inline; } }
 #map.layer-this-month .capitals, #map.layer-passport .capitals { opacity: 0.35; pointer-events: none; }
 #map.layer-this-month .map-route, #map.layer-passport .map-route { display: none; }
 .map-layer .layer-pin { cursor: pointer; filter: drop-shadow(1px 1px 0 var(--ink)); }
@@ -590,6 +594,8 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   /* menu Explore z nagłówka otwiera się nad paskiem, na całą szerokość */
   .quicklinks { display: contents !important; }
   .quicklinks > .pp-link, .xm-menu > summary { display: none; }
+  /* samo menu bez przycisku nie zajmuje miejsca w nagłówku (inaczej odstęp przesuwa lupę) */
+  .quicklinks > .xm-menu { position: absolute; }
   .ql-pop.xm-pop {
     position: fixed; left: 0; right: 0; top: auto; bottom: var(--tabbar-h); z-index: 75; width: auto; max-width: none;
     max-height: calc(100dvh - var(--tabbar-h) - 64px); overflow-y: auto; padding: 10px 8px 14px;

@@ -677,7 +677,8 @@ const setFiltersOpen = (open: boolean) => {
   if (open) {
     const top = Math.round(filtersToggle.getBoundingClientRect().bottom + 8);
     filtersWrap.style.setProperty('--drawer-top', `${top}px`);
-    filtersWrap.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - top)}px`);
+    // do dolnego paska (telefon, krok 7), a bez niego do końca ekranu
+    filtersWrap.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - top - (document.getElementById('tabbar')?.offsetHeight ?? 0))}px`);
   }
   filtersToggle.setAttribute('aria-expanded', String(open));
 };
