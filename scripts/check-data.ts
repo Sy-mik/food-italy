@@ -10,7 +10,8 @@ import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
-import { ProduceFileSchema } from '../src/seasons/schema';
+import { ProduceFileSchema, NutritionFileSchema } from '../src/seasons/schema';
+import { badges } from '../src/seasons/claims';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
@@ -184,6 +185,35 @@ for (const s of SAGRE) {
   if (sic.produce.length + sic.elsewhere.length !== dec.produce.length) errors.push('monthView 12/19: region + reszta ≠ całe Włochy');
   if (sic.cook.some((c) => dishRegion.get(c.dish) !== '19')) errors.push('monthView 12/19: danie spoza Sycylii');
   if (dec.cook.some((c) => c.via.some((p) => !p.months.includes(12)))) errors.push('monthView 12: danie z produktu poza sezonem');
+}
+{
+  // wartości odżywcze (krok S5): schemat, klucze wskazują istniejące produkty, energia zgodna z makro, odznaki jak w ręcznym przeliczeniu
+  const parsed = NutritionFileSchema.safeParse(JSON.parse(readFileSync(join(root, 'data/nutrition.json'), 'utf8')));
+  if (!parsed.success) for (const i of parsed.error.issues) errors.push(`nutrition.json: ${i.path.join('.')} — ${i.message}`);
+  else {
+    const items = parsed.data.items;
+    urls.push(...parsed.data.urls);
+    for (const [key, n] of Object.entries(items)) {
+      if (!PRODUCE.some((p) => 'produce:' + p.id === key)) errors.push(`nutrition.json: "${key}" nie wskazuje produktu z produce.json`);
+      urls.push(n.source.url);
+      // CREA liczy energię współczynnikami Southgate: węglowodany jako monosacharydy 3,75 kcal/g, błonnik 2 kcal/g
+      const calc = 4 * n.protein_g + 9 * n.fat_g + 3.75 * n.carbs_g + 2 * (n.fibre_g ?? 0);
+      if (Math.abs(calc - n.kcal) > Math.max(5, 0.15 * n.kcal)) console.warn(`Uwaga: ${key}: ${n.kcal} kcal, a z makro wychodzi ${calc.toFixed(0)}`);
+    }
+    // ręczne przeliczenie z wartości CREA (progi 1924/2006, NRV 1169/2011), wpisane na sztywno 2026-12-06
+    const expect: Record<string, string[]> = {
+      'blood-orange': ['High in vitamin C', 'Source of vitamin A'],                 // C 53/80 = 66%, A 210/800 = 26%
+      'new-oil': ['High in vitamin E'],                                            // E 22,4/12 = 187%
+      cherries: [],                                                                // C 14%, K 11%, błonnik 1,3 g
+      chestnuts: ['Source of fibre', 'Source of potassium'],                       // błonnik 4,7 g, K 395/2000 = 20%
+      'cime-di-rapa': ['High protein', 'High in vitamin C', 'Source of vitamin A', 'High in folate', 'Source of potassium'], // białko 41% energii, błonnik 2,9 g < 3
+    };
+    for (const [id, want] of Object.entries(expect)) {
+      const n = items['produce:' + id];
+      const got = n ? badges(n).map((b) => b.label) : ['(brak wartości)'];
+      if (got.join('|') !== want.join('|')) errors.push(`claims ${id}: odznaki ${JSON.stringify(got)}, oczekiwane ${JSON.stringify(want)}`);
+    }
+  }
 }
 for (const [id, pid] of Object.entries(AGING_OF)) {
   if (!ids.has(id)) errors.push(`aging members.ts: danie "${id}" nie istnieje w bazie`);

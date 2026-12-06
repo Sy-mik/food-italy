@@ -57,3 +57,25 @@ export const ProduceFileSchema = z.array(ProduceSchema);
 export type Produce = z.infer<typeof ProduceSchema>;
 export type KindKey = (typeof KIND_KEYS)[number];
 export type SeasonVariant = z.infer<typeof SeasonVariantSchema>;
+
+// ---------- wartości odżywcze (krok S5): data/nutrition.json, z tabel CREA 2019 (scripts/fetch-crea.mjs) ----------
+export const MICRO_KEYS = ['vitC_mg', 'vitA_ug', 'folate_ug', 'vitE_mg', 'K_mg', 'Ca_mg', 'Fe_mg', 'Mg_mg'] as const;
+/** Na 100 g części jadalnej. Brak składnika na stronie CREA = brak pola, nigdy 0. Odznaki liczy src/seasons/claims.ts. */
+export const NutritionSchema = z.object({
+  per: z.literal('100g'),
+  kcal: z.number(), protein_g: z.number(), fat_g: z.number(), carbs_g: z.number(),
+  fibre_g: z.number().optional(),
+  micro: z.partialRecord(z.enum(MICRO_KEYS), z.number()).optional(),
+  /** Pozycja CREA: kod, strona, angielska nazwa i nazwa naukowa (pokazywane w karcie jako „Values for”). */
+  source: z.object({ db: z.literal('CREA'), code: z.string(), url: z.string().url(), name: z.string(), latin: z.string() }),
+  /** exact: ta sama żywność; generic: produkt to odmiana/pochodzenie, a CREA podaje zwykły produkt. */
+  match: z.enum(['exact', 'generic']),
+  /** Notatka o zmianie wartości z porą roku: tylko z podlinkowanym badaniem. */
+  seasonalNote: z.object({ text: z.string(), sources: z.array(z.string().url()).min(1) }).optional(),
+});
+export const NutritionFileSchema = z.object({
+  source: z.string(), urls: z.array(z.string().url()).min(1), read: z.string(),
+  items: z.record(z.string().regex(/^produce:[a-z0-9-]+$/), NutritionSchema),
+});
+export type Nutrition = z.infer<typeof NutritionSchema>;
+export type MicroKey = (typeof MICRO_KEYS)[number];
