@@ -125,6 +125,8 @@ mat('bufK', '#2b2728', { noise: 0.05 }); mat('bufK2', '#3d3637', { noise: 0.06 }
 mat('mud', '#6b5236', { noise: 0.08 }); mat('mud2', '#584329', { noise: 0.08 }); mat('mozz', '#fbfaf2', { noise: 0.01 }); mat('brine', '#cfe3dd', { noise: 0.02 });
 // Napoli, Sorrento: liście i owoce cytryn, maty ze słomy na pergolach (pagliarelle), limoncello
 mat('lemL', '#2f6e34', { noise: 0.08 }); mat('lemL2', '#3f8640', { noise: 0.08 }); mat('lemY', '#f4d83a', { noise: 0.04 }); mat('pagl', '#c8a65a', { noise: 0.1 }); mat('limc', '#f1e76a', { noise: 0.02 });
+// Napoli, Gragnano: makaron schnący na trzcinach, worki z semoliną, złota brązowa trafila
+mat('pastaY', '#eed58e', { noise: 0.05 }); mat('pastaY2', '#dcbd6c', { noise: 0.05 }); mat('semola', '#efe7cf', { noise: 0.04 }); mat('trafila', '#b07a3a', { noise: 0.06 });
 // Rzym, Ladispoli: srebrzyste liście karczocha i fioletowo-zielone główki romanesco
 mat('carcL', '#8fa08a', { noise: 0.1 }); mat('carcL2', '#76896f', { noise: 0.1 }); mat('carcV', '#6f5a7e', { noise: 0.08 });
 // Wenecja: jadeitowa woda laguny (lagS: jaśniejsza przy nabrzeżu)

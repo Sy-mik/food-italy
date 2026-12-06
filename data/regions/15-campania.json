@@ -330,6 +330,31 @@
         "https://it.wikipedia.org/wiki/Limone_di_Sorrento",
         "https://eur-lex.europa.eu/eli/reg/2000/2446/oj"
       ]
+    },
+    {
+      "id": "pasta-di-gragnano",
+      "scene": "pick",
+      "name": {
+        "it": "Pasta di Gragnano",
+        "en": "Gragnano pasta",
+        "pl": "Makaron z Gragnano"
+      },
+      "category": "prodotto",
+      "provinces": [
+        "NA"
+      ],
+      "tags": [
+        "IGP"
+      ],
+      "description": {
+        "en": "Dried durum wheat pasta from the town of Gragnano, south-east of Naples. It is pushed through bronze dies, which leave a rough surface, and dried slowly.",
+        "pl": "Suszony makaron z semoliny z miasteczka Gragnano na południowy wschód od Neapolu. Ciasto przeciska się przez matryce z brązu, które zostawiają chropowatą powierzchnię, a potem powoli suszy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pasta_di_Gragnano",
+        "https://eur-lex.europa.eu/eli/reg_impl/2013/969/oj",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pasta-di-gragnano-igp/"
+      ]
     }
   ]
 }
