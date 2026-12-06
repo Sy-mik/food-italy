@@ -1,0 +1,56 @@
+/* Plansza „Drying the grapes” (src/wine/explainers/appassimento): grono z suwakiem czasu i karta ze sposobami i winami. */
+.ap { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.ap-head { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+.ap-lead { margin: 6px 0 0; max-width: 66ch; font-size: 0.98rem; line-height: 1.45; }
+.ap-main { display: grid; grid-template-columns: minmax(0, 1fr) 430px; min-height: 0; }
+.ap-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding: 16px 24px; min-height: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, #3b2a1e0a 22px 24px), var(--stage); }
+.ap-bunch { width: 100%; max-width: 380px; height: 100%; min-height: 200px; }
+.ap-berry { stroke: var(--ink); stroke-width: 1.6; transition: r 0.2s, cy 0.2s; }
+.ap-wrinkle path { fill: none; stroke: #00000066; stroke-width: 1.3; stroke-linecap: round; }
+.ap-stem { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.ap-leaf { fill: #6f8f4a; stroke: var(--ink); stroke-width: 1.6; }
+.ap-time { width: 100%; max-width: 620px; }
+.ap-tl { font: 600 14px var(--font-ui, system-ui, sans-serif); }
+.ap-scale { position: relative; padding-bottom: 60px; }
+.ap-scale input { width: 100%; accent-color: var(--ink); }
+.ap-pins { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 26px; height: 30px; }
+.ap-pins li { position: absolute; left: var(--x); transform: translateX(-50%); }
+.ap-pins li.low { top: 26px; }
+.ap-pins li.low::before { top: -34px; height: 34px; }
+.ap-pins li::before { content: ''; position: absolute; left: 50%; top: -8px; height: 8px; border-left: 1.5px solid var(--ink); }
+.ap-pins button { border: 1.5px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 2px 8px; font: 600 11px var(--font-ui, system-ui, sans-serif); color: var(--ink); white-space: nowrap; cursor: pointer; }
+.ap-pins button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.ap-pinnote { min-height: 1.4em; margin: 4px 0; font: 14px var(--font-ui, system-ui, sans-serif); }
+.ap-small { margin: 6px 0; font: 12px/1.45 var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ap-card { border-left: 1px solid var(--line); overflow-y: auto; padding: 16px 22px 28px; }
+.ap-h2 { margin: 18px 0 8px; font: italic 700 1.35rem var(--font-display, Georgia, serif); }
+.ap-h2:first-child { margin-top: 0; }
+.ap-ways { display: grid; gap: 8px; }
+.ap-way { border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--paper); }
+.ap-way h3 { margin: 0 0 4px; font: 600 15px var(--font-ui, system-ui, sans-serif); }
+.ap-way ul { margin: 0; padding-left: 18px; line-height: 1.45; font-size: 0.95rem; }
+.ap-when { margin: 0; font: 600 11px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ap-ex { margin: 6px 0 0; font: 13px var(--font-ui, system-ui, sans-serif); }
+.ap-link { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.ap-twin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ap-glass { display: grid; justify-items: center; gap: 2px; padding: 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; text-align: center; }
+.ap-glass:hover { background: var(--chip); }
+.ap-glass strong { font: italic 700 1.1rem var(--font-display, Georgia, serif); }
+.ap-glass small { font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ap-h3 { margin: 14px 0 6px; font: 600 13px var(--font-ui, system-ui, sans-serif); }
+.ap-wines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ap-also { grid-template-columns: 1fr 1fr; }
+.ap-wine { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--ink); cursor: pointer; }
+.ap-wine:hover { background: var(--chip); }
+.ap-wine strong { display: block; font: 600 13px var(--font-ui, system-ui, sans-serif); }
+.ap-wine small { display: block; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ap-src { margin: 0; padding-left: 18px; font: 13px var(--font-ui, system-ui, sans-serif); }
+@media (max-width: 800px) {
+  .ap { display: block; overflow-y: auto; }
+  .ap-main { display: block; }
+  .ap-stage { padding: 12px 16px; }
+  .ap-bunch { height: 34vh; }
+  .ap-card { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .ap-also { grid-template-columns: 1fr; }
+}
