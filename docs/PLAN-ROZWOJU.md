@@ -789,3 +789,55 @@ Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) p
 **Następne kroki (działki):**
 - Vicenza: baccalà alla vicentina
 - wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw
+
+## 21. Plansze stolic: regiony bez dużych miast (plan, 6 grudnia 2026)
+
+Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i działki według kierunków świata), więc działki dalej trafiają na mapę przez `plot-geo.ts`. W małych regionach kuchnia nie siedzi w mieście, tylko w krajobrazie wokół niego, więc plansza to „miasteczko i krajobraz”, a nie „miasto i przedmieścia”. Mały capoluogo to atut: mieści się na kaflu w całości (zamek, piazza, targ), bez kłopotów z zasłanianiem, jakie mają Galeria w Mediolanie czy Palazzo Madama w Turynie.
+
+### Zasady
+
+1. Domyślnie plansza stoi w stolicy regionu (Aosta, L'Aquila, Campobasso, Catanzaro, Perugia, Ancona, Trento, Trieste).
+2. Wyjątek: „serce kuchni” zamiast stolicy, tylko gdy stolica naprawdę nie ma jedzenia. Na razie jedyny taki przypadek to Basilicata (Matera zamiast Potenzy).
+3. Każda plansza ma jeden motyw wizualny, żeby się nie powtarzały.
+
+### Decyzje (6 grudnia 2026, zaakceptowane przez użytkownika)
+
+- Basilicata: plansza w Materze. Ikona na mapie stoi przy Materze, a nie przy Potenzy (wpis w `REGION_CAPITALS` i `CAPITAL_OF_REGION` trzeba będzie zmienić albo dodać wyjątek).
+- Pierwsza z tych plansz: Kalabria.
+
+### Kalabria: Catanzaro, motyw „ostro i morze”
+
+- Kafel główny: Catanzaro na grzbiecie, osteria z morzello, do tego soppressata i pitta 'mpigliata. Morze z dwóch stron, więc teren może być stromy, jak w Genui.
+- Sila (N): las, hala, caciocavallo silano.
+- Rossano (NE): korzeń lukrecji, wytwórnia.
+- Pizzo (W): gelateria z tartufo di Pizzo.
+- Tropea i Spilinga (SW): czerwona cebula na klifie nad morzem, 'nduja (fileja z Vibo też tutaj).
+- Reggio (S): gaje bergamotki, Cieśnina.
+
+### Molise: Campobasso, motyw „transumanza i trufle”
+
+- Kafel główny: miasteczko na wzgórzu z zamkiem Monforte; przez planszę biegnie tratturo ze stadem (transumanza jest na liście UNESCO).
+- Agnone (NW): caciocavallo dojrzewający w grotach; obok Capracotta z pezzatą.
+- Termoli (NE): port, brodetto alla termolese.
+- Montenero di Bisaccia (NE): ventricina.
+- San Pietro Avellana (W): las i pies szukający białej trufli.
+- Conca Casale (W): signora di Conca Casale.
+- San Martino in Pensilis (E): pampanella.
+- Na kafel główny lub wolne działki: cavatelli, fiadone, torcinelli.
+
+### Basilicata: Matera, motyw „miasto w skale”
+
+- Kafel główny: Sassi jako amfiteatr na zboczu (stromy teren czyta się dobrze, patrz Genua), piekarnia z pane di Matera, wnętrza w skale.
+- Senise (S): peperoni cruschi suszone na sznurach na balkonach.
+- Rotonda (S): melanzana rossa di Rotonda.
+- Sarconi i Moliterno (SW): fasola, canestrato w grotach.
+- Picerno (W): lucanica.
+- Vulture (N): krowy podolica (caciocavallo podolico), aglianico jako łącznik do zakładki z winem.
+- Na kafel główny: lagane e ceci, strascinati, crapiata.
+
+### Motywy pozostałych mniejszych regionów (do rozpisania)
+
+- Valle d'Aosta: alpejskie hale z fontiną, lardo z Arnad, mocetta.
+- Abruzja: L'Aquila; Campo Imperatore z arrosticini, szafran z Navelli, confetti z Sulmony, mortadella z Campotosto, trabocchi i ventricina z Vasto.
+- Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno.
+- Marche: Ancona; oliwki z Ascoli, makaron z Campofilone.
