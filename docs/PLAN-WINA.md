@@ -62,7 +62,7 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** na produkcji działają `/food-italy/` i `/food-italy/wine/`, a przełącznik prowadzi w obie strony na desktopie i telefonie; zrzuty dań różnią się tylko przełącznikiem w nagłówku.
 
-**Stan (6 grudnia 2026): zrobione lokalnie, produkcja do sprawdzenia po wdrożeniu.**
+**Stan (6 grudnia 2026): zrobione i sprawdzone na produkcji** (przejście Food → Wine → Food pod `sy-mik.github.io/food-italy/` na desktopie i telefonie).
 - `wine/index.html` (klasa `wine` na `<body>`), `src/wine/main.ts`, `src/wine/wine.css`. Strona rysuje mapę regionów (morze, cień, odcienie lądu, granice, nazwy regionów, dymek z nazwą) z `src/map/geo.ts` i pokazuje panel „Wine is coming”. Na razie bez zoomu, wyszukiwarki, filtrów i dolnego paska (na telefonie `--tabbar-h: 0`, więc karta sięga do dołu ekranu).
 - Pakiet strony win ma 2,4 kB JS i nie wczytuje danych dań. Style bazowe (`tokens.css`, `style.css`) Vite wydziela do wspólnego pliku obu stron.
 - Przełącznik `.domain-switch` stoi za logo na obu stronach. Linki to `%BASE_URL%` i `%BASE_URL%wine/` (Vite podstawia ścieżkę w HTML). Na telefonie stoi między logo a lupą i „Flavours of Italy” dalej mieści się w całości na 390 px.
