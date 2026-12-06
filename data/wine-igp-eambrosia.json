@@ -1,0 +1,797 @@
+{
+ "source": "https://webgate.ec.europa.eu/eambrosia-api/api/geographical-indications",
+ "retrieved": "2026-12-06",
+ "note": "Włoskie wina IGP (IGT) z rejestru UE eAmbrosia, status REGISTERED (bez 8 unieważnionych). Dla porównania ten sam rejestr ma 411 włoskich win DOP, tyle co lista MASAF (data/wine-dop-masaf.json). Rejestr nie podaje regionów.",
+ "pdoRegistered": 411,
+ "igp": [
+  {
+   "id": "EUGI00000005686",
+   "names": [
+    "Allerona"
+   ],
+   "file": "PGI-IT-A0852"
+  },
+  {
+   "id": "EUGI00000005085",
+   "names": [
+    "Alpi Retiche"
+   ],
+   "file": "PGI-IT-A1352"
+  },
+  {
+   "id": "EUGI00000006703",
+   "names": [
+    "Alta Valle della Greve"
+   ],
+   "file": "PGI-IT-A1443"
+  },
+  {
+   "id": "EUGI00000005443",
+   "names": [
+    "Alto Livenza"
+   ],
+   "file": "PGI-IT-A0864"
+  },
+  {
+   "id": "EUGI00000005072",
+   "names": [
+    "Alto Mincio"
+   ],
+   "file": "PGI-IT-A1076"
+  },
+  {
+   "id": "EUGI00000002582",
+   "names": [
+    "Anagni"
+   ],
+   "file": "PGI-IT-A0765"
+  },
+  {
+   "id": "EUGI00000004804",
+   "names": [
+    "Arghillà"
+   ],
+   "file": "PGI-IT-A0662"
+  },
+  {
+   "id": "EUGI00000005883",
+   "names": [
+    "Avola"
+   ],
+   "file": "PGI-IT-A0804"
+  },
+  {
+   "id": "EUGI00000005088",
+   "names": [
+    "Barbagia"
+   ],
+   "file": "PGI-IT-A0784"
+  },
+  {
+   "id": "EUGI00000002503",
+   "names": [
+    "Basilicata"
+   ],
+   "file": "PGI-IT-A0531"
+  },
+  {
+   "id": "EUGI00000005073",
+   "names": [
+    "Benaco Bresciano"
+   ],
+   "file": "PGI-IT-A1205"
+  },
+  {
+   "id": "EUGI00000005064",
+   "names": [
+    "Benevento",
+    "Beneventano"
+   ],
+   "file": "PGI-IT-A0283"
+  },
+  {
+   "id": "EUGI00000005074",
+   "names": [
+    "Bergamasca"
+   ],
+   "file": "PGI-IT-A1369"
+  },
+  {
+   "id": "EUGI00000005701",
+   "names": [
+    "Bettona"
+   ],
+   "file": "PGI-IT-A0853"
+  },
+  {
+   "id": "EUGI00000004781",
+   "names": [
+    "Bianco del Sillaro",
+    "Sillaro"
+   ],
+   "file": "PGI-IT-A0526"
+  },
+  {
+   "id": "EUGI00000004806",
+   "names": [
+    "Calabria"
+   ],
+   "file": "PGI-IT-A0637"
+  },
+  {
+   "id": "EUGI00000005791",
+   "names": [
+    "Camarro"
+   ],
+   "file": "PGI-IT-A0805"
+  },
+  {
+   "id": "EUGI00000005108",
+   "names": [
+    "Campania"
+   ],
+   "file": "PGI-IT-A0253"
+  },
+  {
+   "id": "EUGI00000005923",
+   "names": [
+    "Cannara"
+   ],
+   "file": "PGI-IT-A0854"
+  },
+  {
+   "id": "EUGI00000004641",
+   "names": [
+    "Castelfranco Emilia"
+   ],
+   "file": "PGI-IT-A0508"
+  },
+  {
+   "id": "EUGI00000005109",
+   "names": [
+    "Catalanesca del Monte Somma"
+   ],
+   "file": "PGI-IT-A0254"
+  },
+  {
+   "id": "EUGI00000002583",
+   "names": [
+    "Civitella d'Agliano"
+   ],
+   "file": "PGI-IT-A0766"
+  },
+  {
+   "id": "EUGI00000002662",
+   "names": [
+    "Colli Cimini"
+   ],
+   "file": "PGI-IT-A0767"
+  },
+  {
+   "id": "EUGI00000004082",
+   "names": [
+    "Colli del Limbara"
+   ],
+   "file": "PGI-IT-A0788"
+  },
+  {
+   "id": "EUGI00000007022",
+   "names": [
+    "Colli della Toscana centrale"
+   ],
+   "file": "PGI-IT-A1436"
+  },
+  {
+   "id": "EUGI00000005111",
+   "names": [
+    "Colli di Salerno"
+   ],
+   "file": "PGI-IT-A0255"
+  },
+  {
+   "id": "EUGI00000005444",
+   "names": [
+    "Colli Trevigiani"
+   ],
+   "file": "PGI-IT-A0518"
+  },
+  {
+   "id": "EUGI00000005075",
+   "names": [
+    "Collina del Milanese"
+   ],
+   "file": "PGI-IT-A1053"
+  },
+  {
+   "id": "EUGI00000005301",
+   "names": [
+    "Colline del Genovesato"
+   ],
+   "file": "PGI-IT-A0361"
+  },
+  {
+   "id": "EUGI00000005302",
+   "names": [
+    "Colline Savonesi"
+   ],
+   "file": "PGI-IT-A0362"
+  },
+  {
+   "id": "EUGI00000005445",
+   "names": [
+    "Conselvano"
+   ],
+   "file": "PGI-IT-A0519"
+  },
+  {
+   "id": "EUGI00000006160",
+   "names": [
+    "Costa Etrusco Romana"
+   ],
+   "file": "PGI-IT-A0768"
+  },
+  {
+   "id": "EUGI00000006664",
+   "names": [
+    "Costa Toscana"
+   ],
+   "file": "PGI-IT-A1434"
+  },
+  {
+   "id": "EUGI00000004807",
+   "names": [
+    "Costa Viola"
+   ],
+   "file": "PGI-IT-A0640"
+  },
+  {
+   "id": "EUGI00000004921",
+   "names": [
+    "Daunia"
+   ],
+   "file": "PGI-IT-A0599"
+  },
+  {
+   "id": "EUGI00000004802",
+   "names": [
+    "dell'Emilia",
+    "Emilia"
+   ],
+   "file": "PGI-IT-A0509"
+  },
+  {
+   "id": "EUGI00000005403",
+   "names": [
+    "Dugenta"
+   ],
+   "file": "PGI-IT-A0256"
+  },
+  {
+   "id": "EUGI00000005224",
+   "names": [
+    "Epomeo"
+   ],
+   "file": "PGI-IT-A0258"
+  },
+  {
+   "id": "EUGI00000005882",
+   "names": [
+    "Fontanarossa di Cerda"
+   ],
+   "file": "PGI-IT-A0806"
+  },
+  {
+   "id": "EUGI00000004642",
+   "names": [
+    "Forlì"
+   ],
+   "file": "PGI-IT-A0512"
+  },
+  {
+   "id": "EUGI00000004649",
+   "names": [
+    "Fortana del Taro"
+   ],
+   "file": "PGI-IT-A0513"
+  },
+  {
+   "id": "EUGI00000002664",
+   "names": [
+    "Frusinate",
+    "del Frusinate"
+   ],
+   "file": "PGI-IT-A0770"
+  },
+  {
+   "id": "EUGI00000005091",
+   "names": [
+    "Isola dei Nuraghi"
+   ],
+   "file": "PGI-IT-A1140"
+  },
+  {
+   "id": "EUGI00000002761",
+   "names": [
+    "Lazio"
+   ],
+   "file": "PGI-IT-A0771"
+  },
+  {
+   "id": "EUGI00000005321",
+   "names": [
+    "Liguria di Levante"
+   ],
+   "file": "PGI-IT-A0363"
+  },
+  {
+   "id": "EUGI00000004808",
+   "names": [
+    "Lipuda"
+   ],
+   "file": "PGI-IT-A0665"
+  },
+  {
+   "id": "EUGI00000004810",
+   "names": [
+    "Locride"
+   ],
+   "file": "PGI-IT-A0644"
+  },
+  {
+   "id": "EUGI00000005447",
+   "names": [
+    "Marca Trevigiana"
+   ],
+   "file": "PGI-IT-A0520"
+  },
+  {
+   "id": "EUGI00000003242",
+   "names": [
+    "Marche"
+   ],
+   "file": "PGI-IT-A0484"
+  },
+  {
+   "id": "EUGI00000005093",
+   "names": [
+    "Marmilla"
+   ],
+   "file": "PGI-IT-A0789"
+  },
+  {
+   "id": "EUGI00000004261",
+   "names": [
+    "Mitterberg"
+   ],
+   "file": "PGI-IT-A0295"
+  },
+  {
+   "id": "EUGI00000007041",
+   "names": [
+    "Montecastelli"
+   ],
+   "file": "PGI-IT-A1438"
+  },
+  {
+   "id": "EUGI00000005076",
+   "names": [
+    "Montenetto di Brescia"
+   ],
+   "file": "PGI-IT-A1256"
+  },
+  {
+   "id": "EUGI00000004922",
+   "names": [
+    "Murgia"
+   ],
+   "file": "PGI-IT-A0600"
+  },
+  {
+   "id": "EUGI00000005925",
+   "names": [
+    "Narni"
+   ],
+   "file": "PGI-IT-A0855"
+  },
+  {
+   "id": "EUGI00000005094",
+   "names": [
+    "Nurra"
+   ],
+   "file": "PGI-IT-A0791"
+  },
+  {
+   "id": "EUGI00000005096",
+   "names": [
+    "Ogliastra"
+   ],
+   "file": "PGI-IT-A0794"
+  },
+  {
+   "id": "EUGI00000005065",
+   "names": [
+    "Osco",
+    "Terre degli Osci"
+   ],
+   "file": "PGI-IT-A0693"
+  },
+  {
+   "id": "EUGI00000005351",
+   "names": [
+    "Paestum"
+   ],
+   "file": "PGI-IT-A0261"
+  },
+  {
+   "id": "EUGI00000004812",
+   "names": [
+    "Palizzi"
+   ],
+   "file": "PGI-IT-A0645"
+  },
+  {
+   "id": "EUGI00000005097",
+   "names": [
+    "Parteolla"
+   ],
+   "file": "PGI-IT-A0796"
+  },
+  {
+   "id": "EUGI00000004814",
+   "names": [
+    "Pellaro"
+   ],
+   "file": "PGI-IT-A0648"
+  },
+  {
+   "id": "EUGI00000005098",
+   "names": [
+    "Planargia"
+   ],
+   "file": "PGI-IT-A0799"
+  },
+  {
+   "id": "EUGI00000005381",
+   "names": [
+    "Pompeiano"
+   ],
+   "file": "PGI-IT-A0262"
+  },
+  {
+   "id": "EUGI00000005078",
+   "names": [
+    "Provincia di Mantova"
+   ],
+   "file": "PGI-IT-A1078"
+  },
+  {
+   "id": "EUGI00000005113",
+   "names": [
+    "Provincia di Nuoro"
+   ],
+   "file": "PGI-IT-A0808"
+  },
+  {
+   "id": "EUGI00000005641",
+   "names": [
+    "Provincia di Pavia"
+   ],
+   "file": "PGI-IT-A1015"
+  },
+  {
+   "id": "EUGI00000004924",
+   "names": [
+    "Puglia"
+   ],
+   "file": "PGI-IT-A0601"
+  },
+  {
+   "id": "EUGI00000005080",
+   "names": [
+    "Quistello"
+   ],
+   "file": "PGI-IT-A1081"
+  },
+  {
+   "id": "EUGI00000004657",
+   "names": [
+    "Ravenna"
+   ],
+   "file": "PGI-IT-A0523"
+  },
+  {
+   "id": "EUGI00000005112",
+   "names": [
+    "Roccamonfina"
+   ],
+   "file": "PGI-IT-A0263"
+  },
+  {
+   "id": "EUGI00000005114",
+   "names": [
+    "Romangia"
+   ],
+   "file": "PGI-IT-A0812"
+  },
+  {
+   "id": "EUGI00000005081",
+   "names": [
+    "Ronchi di Brescia"
+   ],
+   "file": "PGI-IT-A1265"
+  },
+  {
+   "id": "EUGI00000005082",
+   "names": [
+    "Ronchi Varesini"
+   ],
+   "file": "PGI-IT-A1037"
+  },
+  {
+   "id": "EUGI00000005066",
+   "names": [
+    "Rotae"
+   ],
+   "file": "PGI-IT-A0688"
+  },
+  {
+   "id": "EUGI00000004663",
+   "names": [
+    "Rubicone"
+   ],
+   "file": "PGI-IT-A0525"
+  },
+  {
+   "id": "EUGI00000005083",
+   "names": [
+    "Sabbioneta"
+   ],
+   "file": "PGI-IT-A1082"
+  },
+  {
+   "id": "EUGI00000004927",
+   "names": [
+    "Salento"
+   ],
+   "file": "PGI-IT-A0602"
+  },
+  {
+   "id": "EUGI00000005781",
+   "names": [
+    "Salina"
+   ],
+   "file": "PGI-IT-A0809"
+  },
+  {
+   "id": "EUGI00000004821",
+   "names": [
+    "Scilla"
+   ],
+   "file": "PGI-IT-A0651"
+  },
+  {
+   "id": "EUGI00000005084",
+   "names": [
+    "Sebino"
+   ],
+   "file": "PGI-IT-A1041"
+  },
+  {
+   "id": "EUGI00000005115",
+   "names": [
+    "Sibiola"
+   ],
+   "file": "PGI-IT-A0813"
+  },
+  {
+   "id": "EUGI00000005927",
+   "names": [
+    "Spello"
+   ],
+   "file": "PGI-IT-A0856"
+  },
+  {
+   "id": "EUGI00000004931",
+   "names": [
+    "Tarantino"
+   ],
+   "file": "PGI-IT-A0603"
+  },
+  {
+   "id": "EUGI00000005349",
+   "names": [
+    "Terrazze dell'Imperiese"
+   ],
+   "file": "PGI-IT-A0364"
+  },
+  {
+   "id": "EUGI00000018906",
+   "names": [
+    "Terre Abruzzesi",
+    "Terre d'Abruzzo"
+   ],
+   "file": "PGI-IT-02874"
+  },
+  {
+   "id": "EUGI00000003261",
+   "names": [
+    "Terre Aquilane",
+    "Terre de L'Aquila"
+   ],
+   "file": "PGI-IT-A0898"
+  },
+  {
+   "id": "EUGI00000005116",
+   "names": [
+    "Terre del Volturno"
+   ],
+   "file": "PGI-IT-A0264"
+  },
+  {
+   "id": "EUGI00000004741",
+   "names": [
+    "Terre di Veleja"
+   ],
+   "file": "PGI-IT-A0529"
+  },
+  {
+   "id": "EUGI00000005086",
+   "names": [
+    "Terre Lariane"
+   ],
+   "file": "PGI-IT-A1069"
+  },
+  {
+   "id": "EUGI00000005822",
+   "names": [
+    "Terre Siciliane"
+   ],
+   "file": "PGI-IT-A0810"
+  },
+  {
+   "id": "EUGI00000005117",
+   "names": [
+    "Tharros"
+   ],
+   "file": "PGI-IT-A0814"
+  },
+  {
+   "id": "EUGI00000003824",
+   "names": [
+    "Toscano",
+    "Toscana"
+   ],
+   "file": "PGI-IT-A1517"
+  },
+  {
+   "id": "EUGI00000005446",
+   "names": [
+    "Trevenezie",
+    "Tri Benečije"
+   ],
+   "file": "PGI-IT-A0862"
+  },
+  {
+   "id": "EUGI00000005118",
+   "names": [
+    "Trexenta"
+   ],
+   "file": "PGI-IT-A0815"
+  },
+  {
+   "id": "EUGI00000005933",
+   "names": [
+    "Umbria"
+   ],
+   "file": "PGI-IT-A0857"
+  },
+  {
+   "id": "EUGI00000006666",
+   "names": [
+    "Val di Magra"
+   ],
+   "file": "PGI-IT-A1431"
+  },
+  {
+   "id": "EUGI00000004822",
+   "names": [
+    "Val di Neto"
+   ],
+   "file": "PGI-IT-A0655"
+  },
+  {
+   "id": "EUGI00000004743",
+   "names": [
+    "Val Tidone"
+   ],
+   "file": "PGI-IT-A0532"
+  },
+  {
+   "id": "EUGI00000005087",
+   "names": [
+    "Valcamonica"
+   ],
+   "file": "PGI-IT-A1317"
+  },
+  {
+   "id": "EUGI00000004823",
+   "names": [
+    "Valdamato"
+   ],
+   "file": "PGI-IT-A0658"
+  },
+  {
+   "id": "EUGI00000004621",
+   "names": [
+    "Vallagarina"
+   ],
+   "file": "PGI-IT-A0756"
+  },
+  {
+   "id": "EUGI00000005821",
+   "names": [
+    "Valle Belice"
+   ],
+   "file": "PGI-IT-A0811"
+  },
+  {
+   "id": "EUGI00000004933",
+   "names": [
+    "Valle d'Itria"
+   ],
+   "file": "PGI-IT-A0604"
+  },
+  {
+   "id": "EUGI00000005119",
+   "names": [
+    "Valle del Tirso"
+   ],
+   "file": "PGI-IT-A0816"
+  },
+  {
+   "id": "EUGI00000005121",
+   "names": [
+    "Valli di Porto Pino"
+   ],
+   "file": "PGI-IT-A0817"
+  },
+  {
+   "id": "EUGI00000005449",
+   "names": [
+    "Veneto"
+   ],
+   "file": "PGI-IT-A0521"
+  },
+  {
+   "id": "EUGI00000005450",
+   "names": [
+    "Veneto Orientale"
+   ],
+   "file": "PGI-IT-A0522"
+  },
+  {
+   "id": "EUGI00000006547",
+   "names": [
+    "Venezia Giulia"
+   ],
+   "file": "PGI-IT-A0977"
+  },
+  {
+   "id": "EUGI00000005448",
+   "names": [
+    "Verona",
+    "Veronese",
+    "Provincia di Verona"
+   ],
+   "file": "PGI-IT-A0524"
+  },
+  {
+   "id": "EUGI00000004684",
+   "names": [
+    "Vigneti delle Dolomiti",
+    "Weinberg Dolomiten"
+   ],
+   "file": "PGI-IT-A0755"
+  }
+ ]
+}
