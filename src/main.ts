@@ -158,16 +158,34 @@ function placeCapitals(k: number) {
   // nazwy regionów: w środku regionu albo trochę niżej/wyżej
   gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
     const [ax, ay] = regionAnchor(d.properties.reg_istat_code).map((v) => v * k);
-    const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.6) / 2 + 2;
+    const hw = labelWidth(this) / 2 + 2;
     const spot = [0, 16, -16, 30, -30].map((dy) => [ax, ay + dy] as const).find(([cx, cy]) => !hit([cx - hw, cy - 7, cx + hw, cy + 7], obstacles));
     if (spot) obstacles.push([spot[0] - hw, spot[1] - 7, spot[0] + hw, spot[1] + 7]);
     select(this).attr('data-dx', 0).attr('data-dy', spot ? spot[1] - ay + 4 : 0).classed('label-hidden', !spot);
   });
 }
+// szerokości nazw są stałe na ekranie, więc mierzone raz: układ liczy się przy każdym kroku zoomu, a pomiar wymusza układ strony
+const labelW = new Map<string, number>();
+function labelWidth(el: SVGTextElement) {
+  const t = el.textContent ?? '';
+  let w = labelW.get(t);
+  if (w === undefined) {
+    w = el.getComputedTextLength?.() || 0;
+    if (w > 0) labelW.set(t, w); else w = t.length * 5.6;
+  }
+  return w;
+}
 const measureCtx = document.createElement('canvas').getContext('2d')!;
+const capitalW = new Map<string, number>();
 function capitalTextWidth(c: { name: string; built?: boolean }) {
-  measureCtx.font = `${c.built ? 700 : 600} ${c.built ? 13 : 11}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
-  return measureCtx.measureText(c.name).width;
+  const key = `${c.built ? 1 : 0}${c.name}`;
+  let w = capitalW.get(key);
+  if (w === undefined) {
+    measureCtx.font = `${c.built ? 700 : 600} ${c.built ? 13 : 11}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
+    w = measureCtx.measureText(c.name).width;
+    capitalW.set(key, w);
+  }
+  return w;
 }
 
 function drawCapitals() {
@@ -181,9 +199,9 @@ function drawCapitals() {
   all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion);
   all.select('g.capital-btn')
     .attr('aria-label', (c) => c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
-  all.select<SVGGElement>('g.capital-mark').each(function (c) {
+  // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
+  enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
-    g.selectAll('*').remove();
     if (c.built) {
       // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
       const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
@@ -717,6 +735,7 @@ new ResizeObserver(() => {
 
 render();
 renderFilters();
+mapPlots.prewarm();
 const initialHash = location.hash;
 setPanel({ kind: 'intro' });
 route(initialHash, true);

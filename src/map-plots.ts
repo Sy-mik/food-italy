@@ -17,7 +17,7 @@ import { CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { catVars, dishes, iconFor } from './data';
 
 
-interface Plot { city: string; id: string; name: string; short: string; dish?: string; dishes: string[]; x: number; y: number; img: HTMLCanvasElement }
+interface Plot { city: string; id: string; name: string; short: string; dish?: string; dishes: string[]; x: number; y: number; img: HTMLCanvasElement; href: string }
 type Layer = Selection<SVGGElement, unknown, HTMLElement, unknown>;
 
 /** Szerokość klocka na ekranie (px): stały klocek (blocks) i znacznik na końcu szlaku (routes). */
@@ -48,10 +48,31 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
         const ll = where[t.id], img = imgs[t.id];
         if (!ll || !img) return [];
         const [x, y] = projection(ll)!;
-        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], dishes: t.dishes ?? [], x, y, img }];
+        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], dishes: t.dishes ?? [], x, y, img, href: img.toDataURL() }];
       });
     })());
     return sprites.get(cityId)!;
+  }
+
+  /** Obrazki wiosek liczą się w tle zaraz po starcie mapy, po jednym mieście w wolnej chwili przeglądarki, żeby pierwsze
+   *  przybliżenie do regionu nie zamrażało mapy (silnik plansz liczy całe miasto naraz). */
+  function prewarm() {
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 200));
+    const queue = Object.keys(PLOT_WHERE);
+    const next = () => { const c = queue.shift(); if (c) void plotsOf(c).then(() => idle(next)); };
+    idle(next);
+  }
+
+  /** Szerokość nazwy wioski w px ekranu; stała dla danego tekstu, więc mierzona raz (pomiar wymusza układ strony). */
+  const nameW = new Map<string, number>();
+  function nameWidth(el: SVGTextElement) {
+    const t = el.textContent ?? '';
+    let w = nameW.get(t);
+    if (w === undefined) {
+      w = el.getComputedTextLength?.() || 0;
+      if (w > 0) nameW.set(t, w); else w = t.length * 5.5;
+    }
+    return w;
   }
 
   /** Klocek działki: obrazek stoi przednim rogiem w miejscu na mapie, pod nim cień. */
@@ -67,7 +88,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     all.select('title').text((p) => p.name);
     all.select('image').each(function (p) {
       const h = (w * p.img.height) / p.img.width;
-      select(this).attr('href', p.img.toDataURL()).attr('x', -w / 2).attr('y', -h + 3).attr('width', w).attr('height', h);
+      select(this).attr('href', p.href).attr('x', -w / 2).attr('y', -h + 3).attr('width', w).attr('height', h);
     });
     all.select('ellipse').attr('cx', 1).attr('cy', 2).attr('rx', w * 0.42).attr('ry', w * 0.12);
     all.on('click', function (ev: MouseEvent, p) { ev.stopPropagation(); open(p.dish ?? p.city, this as unknown as HTMLElement); })
@@ -172,7 +193,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     });
     const boxes: Box[] = [];
     gRoutes.selectAll<SVGTextElement, Plot>('text.map-route-name').each(function (p) {
-      const hw = (this.getComputedTextLength?.() || this.textContent!.length * 5.5) / 2 + 2, sx = p.x * k, sy = p.y * k + +(this.getAttribute('y') ?? NAME_Y);
+      const hw = nameWidth(this) / 2 + 2, sx = p.x * k, sy = p.y * k + +(this.getAttribute('y') ?? NAME_Y);
       const b: Box = [sx - hw, sy - 9, sx + hw, sy + 3];
       const hit = boxes.some((q) => over(b, q)) || imgs.some(([o, q]) => o !== p && over(b, q));
       select(this).attr('display', hit ? 'none' : null);
@@ -191,5 +212,5 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
       shown = null; void drawRoutes();
     });
   }
-  return { rescale, reproject, hover, region, focusDish };
+  return { rescale, reproject, hover, region, focusDish, prewarm };
 }
