@@ -1,0 +1,44 @@
+{
+  "region": "04",
+  "spirits": [
+    {
+      "id": "grappa-trentina",
+      "name": {
+        "it": "Grappa trentina"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "provinces": [
+        "TN"
+      ],
+      "description": {
+        "en": "Grappa from Trentino, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014181",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
+    },
+    {
+      "id": "sudtiroler-grappa",
+      "name": {
+        "it": "Südtiroler Grappa",
+        "en": "Grappa dell'Alto Adige"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "provinces": [
+        "BZ"
+      ],
+      "description": {
+        "en": "Grappa from South Tyrol (Grappa dell'Alto Adige), a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014171",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
+    }
+  ]
+}

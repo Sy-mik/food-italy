@@ -1,0 +1,24 @@
+{
+  "region": "20",
+  "spirits": [
+    {
+      "id": "mirto-di-sardegna",
+      "name": {
+        "it": "Mirto di Sardegna"
+      },
+      "kind": "liqueur",
+      "status": "IG",
+      "base": "Myrtle berries (or berries and leaves) macerated in alcohol",
+      "botanicals": [
+        "myrtle"
+      ],
+      "description": {
+        "en": "A popular Sardinian liqueur made by macerating ripe myrtle berries in alcohol; the red colour comes from the berries. Mirto di Sardegna is the official name adopted by the region and the producers."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015376",
+        "https://it.wikipedia.org/wiki/Liquore_di_mirto"
+      ]
+    }
+  ]
+}

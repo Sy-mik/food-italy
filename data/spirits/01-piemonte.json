@@ -3,17 +3,108 @@
   "spirits": [
     {
       "id": "campari",
-      "name": { "it": "Campari" },
+      "name": {
+        "it": "Campari"
+      },
       "kind": "aperitivo",
       "status": "brand",
       "base": "An infusion of bitter herbs, aromatic plants and fruit in alcohol and water",
-      "botanicals": ["chinotto", "cascarilla"],
+      "botanicals": [
+        "chinotto",
+        "cascarilla"
+      ],
       "producer": "Davide Campari-Milano",
       "founded": 1860,
-      "provinces": ["NO"],
+      "provinces": [
+        "NO"
+      ],
       "place": "Novara",
-      "description": { "en": "A carmine-red bitter that Gaspare Campari began making and selling in Novara in 1860. It is served at aperitivo time, chilled with a splash of soda, and goes into cocktails such as the Americano, the Negroni and the Spritz." },
-      "sources": ["https://it.wikipedia.org/wiki/Campari"]
+      "description": {
+        "en": "A carmine-red bitter that Gaspare Campari began making and selling in Novara in 1860. It is served at aperitivo time, chilled with a splash of soda, and goes into cocktails such as the Americano, the Negroni and the Spritz."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Campari"
+      ]
+    },
+    {
+      "id": "vermut-di-torino",
+      "name": {
+        "it": "Vermut di Torino"
+      },
+      "kind": "vermouth",
+      "status": "IG",
+      "base": "Wine aromatised with herbs, above all wormwood (Artemisia)",
+      "botanicals": [
+        "wormwood"
+      ],
+      "place": "Torino",
+      "description": {
+        "en": "A vermouth from Turin and all of Piedmont. Antonio Benedetto Carpano began making it on an industrial scale in Turin in 1786, naming it after Wermut, the German word for wormwood. A protected geographical indication since 2017."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000017290",
+        "https://it.wikipedia.org/wiki/Vermut"
+      ]
+    },
+    {
+      "id": "genepi-del-piemonte",
+      "name": {
+        "it": "Genepì del Piemonte"
+      },
+      "kind": "liqueur",
+      "status": "IG",
+      "base": "Alpine wormwood (genepì) macerated in alcohol, with sugar syrup",
+      "botanicals": [
+        "Artemisia spicata",
+        "Artemisia umbelliformis"
+      ],
+      "description": {
+        "en": "A digestive liqueur made by steeping the flowering stems of alpine Artemisia in alcohol. The Piedmont version became a geographical indication in 2012, the first of the genepì names."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015374",
+        "https://it.wikipedia.org/wiki/Genepì_(liquore)"
+      ]
+    },
+    {
+      "id": "grappa-piemontese",
+      "name": {
+        "it": "Grappa piemontese"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "description": {
+        "en": "Grappa from Piedmont, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014184",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
+    },
+    {
+      "id": "punt-e-mes",
+      "name": {
+        "it": "Punt e Mes"
+      },
+      "kind": "vermouth",
+      "status": "brand",
+      "base": "Red vermouth blended with cinchona (china) elixir",
+      "botanicals": [
+        "cinchona"
+      ],
+      "producer": "Carpano",
+      "founded": 1870,
+      "provinces": [
+        "TO"
+      ],
+      "place": "Torino",
+      "description": {
+        "en": "A Turin vermouth said to be named on 19 April 1870 in the Carpano shop opposite the stock exchange, when a broker asked for “a point and a half”: in Piedmontese, one point of sweet and half a point of bitter. It goes into the Negroni, the Americano and the Milano Torino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Punt_e_Mes"
+      ]
     }
   ]
 }

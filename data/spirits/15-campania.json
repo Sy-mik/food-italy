@@ -1,0 +1,71 @@
+{
+  "region": "15",
+  "spirits": [
+    {
+      "id": "strega",
+      "name": {
+        "it": "Strega"
+      },
+      "kind": "liqueur",
+      "status": "brand",
+      "base": "Liqueur of about 70 herbs, coloured yellow by saffron",
+      "botanicals": [
+        "mint",
+        "fennel",
+        "saffron"
+      ],
+      "producer": "Strega Alberti",
+      "founded": 1860,
+      "provinces": [
+        "BN"
+      ],
+      "place": "Benevento",
+      "description": {
+        "en": "A herbal digestive liqueur (40%) made since 1860 by Giuseppe Alberti in Benevento, with about 70 herbs including mint and fennel, and saffron for the colour. Its name recalls the legends of witches (streghe) in Benevento."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Liquore_Strega"
+      ]
+    },
+    {
+      "id": "liquore-di-limone-di-sorrento",
+      "name": {
+        "it": "Liquore di limone di Sorrento",
+        "en": "Sorrento limoncello"
+      },
+      "kind": "liqueur",
+      "status": "IG",
+      "base": "Lemon peel macerated in alcohol, mixed with sugar syrup",
+            "provinces": [
+        "NA"
+      ],
+      "description": {
+        "en": "Limoncello from Sorrento, a geographical indication. By tradition limoncello was born in the early 20th century, and Sorrento, Amalfi and Capri all claim it; in Campania it is made with the Sorrento lemon (femminello) or the sfusato amalfitano."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015375",
+        "https://it.wikipedia.org/wiki/Limoncello"
+      ]
+    },
+    {
+      "id": "liquore-di-limone-della-costa-d-amalfi",
+      "name": {
+        "it": "Liquore di limone della Costa d'Amalfi",
+        "en": "Amalfi Coast limoncello"
+      },
+      "kind": "liqueur",
+      "status": "IG",
+      "base": "Lemon peel macerated in alcohol, mixed with sugar syrup",
+            "provinces": [
+        "SA"
+      ],
+      "description": {
+        "en": "Limoncello from the Amalfi Coast, a geographical indication. Lemon peel is steeped in alcohol and then mixed with sugar syrup."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015828",
+        "https://it.wikipedia.org/wiki/Limoncello"
+      ]
+    }
+  ]
+}

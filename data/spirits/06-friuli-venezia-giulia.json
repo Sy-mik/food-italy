@@ -1,0 +1,21 @@
+{
+  "region": "06",
+  "spirits": [
+    {
+      "id": "grappa-friulana",
+      "name": {
+        "it": "Grappa friulana"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "description": {
+        "en": "Grappa from Friuli, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014170",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
+    }
+  ]
+}

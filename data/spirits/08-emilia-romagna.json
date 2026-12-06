@@ -1,0 +1,48 @@
+{
+  "region": "08",
+  "spirits": [
+    {
+      "id": "amaro-montenegro",
+      "name": {
+        "it": "Amaro Montenegro"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Herbal amaro",
+      "producer": "Stanislao Cobianchi",
+      "founded": 1885,
+      "provinces": [
+        "BO"
+      ],
+      "place": "Bologna",
+      "description": {
+        "en": "Created in Bologna in 1885 by Stanislao Cobianchi as Elisir Lungavita and renamed eleven years later for Elena of Montenegro, who married Victor Emmanuel III. It is made at Zola Predosa near Bologna."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amaro_Montenegro"
+      ]
+    },
+    {
+      "id": "nocino-di-modena",
+      "name": {
+        "it": "Nocino di Modena"
+      },
+      "kind": "liqueur",
+      "status": "IG",
+      "base": "Green walnut husks macerated in alcohol",
+      "botanicals": [
+        "green walnuts"
+      ],
+      "provinces": [
+        "MO"
+      ],
+      "description": {
+        "en": "A walnut liqueur from the province of Modena. By tradition the walnuts are picked on the night of San Giovanni by the most expert woman, barefoot and by hand, without iron tools."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015413",
+        "https://it.wikipedia.org/wiki/Nocino"
+      ]
+    }
+  ]
+}

@@ -88,7 +88,14 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 
 **Gotowe, gdy:** `npm run check:wines -- --links` przechodzi, każdy wpis ma źródło, marki mają miasto i rok ze źródła.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione.**
+
+- 30 napojów w 14 plikach `data/spirits/NN-region.json`: 15 z oznaczeniem geograficznym (IG) i 15 marek.
+- IG (źródło urzędowe: adres oznaczenia w API eAmbrosii, opis z it.wikipedia): Vermut di Torino, Genepì del Piemonte, Genepì della Valle d'Aosta, Nocino di Modena, limoncello z Sorrento i z Wybrzeża Amalfitańskiego, Mirto di Sardegna i grappy regionalne (Piemont, Valle d'Aosta, Lombardia, Trentino, Alto Adige, Veneto, Friuli, Sycylia).
+- Marki (miasto, rok i producent z artykułu it.wikipedia): Campari, Aperol, Punt e Mes, Fernet-Branca, Bràulio, Amaro Ramazzotti, Select, Cynar, Amaro Montenegro, Galliano, Varnelli, Aurum, Strega, Amaro Lucano, Amaro Averna.
+- Pominięte, bo artykuł nie daje miejsca i roku albo opisuje firmę, a nie napój: Vecchio Amaro del Capo (brak roku), Martini i Cinzano (artykuły o firmach), sambuca (napój ogólny), Ratafia Ciociara (artykuł nie opisuje odmiany z Ciociarii). Liguria, Umbria, Lazio, Molise i Apulia nie mają jeszcze innych napojów.
+- `pairs` nie ma przy żadnym napoju: artykuły nie wymieniają dań z bazy. Wpisy z kodem z wikitekstu, a nie ze streszczeń.
+- Linki: wszystkie adresy z `data/spirits/` zwracają 200 (curl).
 
 ---
 

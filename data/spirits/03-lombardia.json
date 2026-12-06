@@ -1,0 +1,84 @@
+{
+  "region": "03",
+  "spirits": [
+    {
+      "id": "fernet-branca",
+      "name": {
+        "it": "Fernet-Branca"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Neutral alcohol with infusions of 27 herbs and spices from four continents",
+      "producer": "Fratelli Branca Distillerie",
+      "founded": 1845,
+      "provinces": [
+        "MI"
+      ],
+      "place": "Milano",
+      "description": {
+        "en": "A bitter amaro invented in 1845 by Bernardino Branca in his Milan shop. The recipe is kept secret and handed down in the family, and it is still made in Milan."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fernet-Branca"
+      ]
+    },
+    {
+      "id": "braulio",
+      "name": {
+        "it": "Bràulio"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Neutral alcohol, sugar and infusions of herbs and roots",
+      "producer": "Peloni family, Bormio",
+      "founded": 1826,
+      "provinces": [
+        "SO"
+      ],
+      "place": "Bormio",
+      "description": {
+        "en": "A Valtellina herbal amaro (21%) from a recipe written in 1826 by Francesco Peloni, a pharmacist and botanist in Bormio. It has been produced since 1875, still in the Peloni plants in Bormio."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Braulio"
+      ]
+    },
+    {
+      "id": "amaro-ramazzotti",
+      "name": {
+        "it": "Amaro Ramazzotti"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Neutral alcohol, caramelised sugar and infusions of herbs, spices and roots",
+      "producer": "Ausano Ramazzotti",
+      "founded": 1815,
+      "provinces": [
+        "MI"
+      ],
+      "place": "Milano",
+      "description": {
+        "en": "First made in Milan in 1815 from a secret recipe by Ausano Ramazzotti, a pharmacist from Bologna. It was the first aperitivo not based on wine."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amaro_Ramazzotti"
+      ]
+    },
+    {
+      "id": "grappa-lombarda",
+      "name": {
+        "it": "Grappa lombarda"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "description": {
+        "en": "Grappa from Lombardy, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014179",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
+    }
+  ]
+}

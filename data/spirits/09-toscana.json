@@ -1,0 +1,31 @@
+{
+  "region": "09",
+  "spirits": [
+    {
+      "id": "galliano",
+      "name": {
+        "it": "Galliano"
+      },
+      "kind": "liqueur",
+      "status": "brand",
+      "base": "Sweetened infusion of herbs and spices, made with seven infusions and six distillations",
+      "botanicals": [
+        "anise",
+        "liquorice",
+        "vanilla"
+      ],
+      "producer": "Distilleria Arturo Vaccari",
+      "founded": 1896,
+      "provinces": [
+        "LI"
+      ],
+      "place": "Livorno",
+      "description": {
+        "en": "A yellow liqueur (42.3%) first made in 1896 by the Arturo Vaccari distillery in Livorno, flavoured with anise, liquorice and vanilla. It is used in several classic cocktails."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Liquore_Galliano"
+      ]
+    }
+  ]
+}

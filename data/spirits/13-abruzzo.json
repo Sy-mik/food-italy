@@ -1,0 +1,29 @@
+{
+  "region": "13",
+  "spirits": [
+    {
+      "id": "aurum",
+      "name": {
+        "it": "Aurum"
+      },
+      "kind": "liqueur",
+      "status": "brand",
+      "base": "Brandy with an infusion of oranges",
+      "botanicals": [
+        "orange"
+      ],
+      "producer": "Pomilio",
+      "founded": 1925,
+      "provinces": [
+        "PE"
+      ],
+      "place": "Pescara",
+      "description": {
+        "en": "A liqueur of brandy and oranges from Pescara. Its name, chosen in 1914, plays on the Latin aurum (gold) and aurantium (orange); industrial production began in 1925."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aurum_(liquore)"
+      ]
+    }
+  ]
+}

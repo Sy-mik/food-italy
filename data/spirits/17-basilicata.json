@@ -1,0 +1,26 @@
+{
+  "region": "17",
+  "spirits": [
+    {
+      "id": "amaro-lucano",
+      "name": {
+        "it": "Amaro Lucano"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Bittersweet liqueur of medicinal herbs",
+      "producer": "Pasquale Vena",
+      "founded": 1894,
+      "provinces": [
+        "MT"
+      ],
+      "place": "Pisticci",
+      "description": {
+        "en": "A bittersweet herbal amaro invented in 1894 by Pasquale Vena, a pastry maker in Pisticci, province of Matera. From 1900 the Venas supplied the royal house of Savoy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amaro_Lucano"
+      ]
+    }
+  ]
+}

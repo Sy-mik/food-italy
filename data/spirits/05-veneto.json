@@ -3,17 +3,90 @@
   "spirits": [
     {
       "id": "aperol",
-      "name": { "it": "Aperol" },
+      "name": {
+        "it": "Aperol"
+      },
       "kind": "aperitivo",
       "status": "brand",
       "base": "Extracts of citrus peel, gentian root, rhubarb and aromatic herbs",
-      "botanicals": ["citrus peel", "gentian", "rhubarb"],
+      "botanicals": [
+        "citrus peel",
+        "gentian",
+        "rhubarb"
+      ],
       "producer": "Fratelli Barbieri",
       "founded": 1919,
-      "provinces": ["PD"],
+      "provinces": [
+        "PD"
+      ],
       "place": "Padova",
-      "description": { "en": "An orange-red, bittersweet aperitivo created by the brothers Luigi and Silvio Barbieri at their distillery in Padua, and presented at the city's first trade fair on 21 July 1919. It has 11% alcohol and is often mixed into a spritz." },
-      "sources": ["https://it.wikipedia.org/wiki/Aperol"]
+      "description": {
+        "en": "An orange-red, bittersweet aperitivo created by the brothers Luigi and Silvio Barbieri at their distillery in Padua, and presented at the city's first trade fair on 21 July 1919. It has 11% alcohol and is often mixed into a spritz."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aperol"
+      ]
+    },
+    {
+      "id": "select",
+      "name": {
+        "it": "Select"
+      },
+      "kind": "aperitivo",
+      "status": "brand",
+      "base": "Bitter herbal liqueur (17.5%)",
+      "producer": "Fratelli Pilla & C.",
+      "founded": 1920,
+      "provinces": [
+        "VE"
+      ],
+      "place": "Venezia",
+      "description": {
+        "en": "A bitter created in 1920 in Venice by the brothers Mario and Vittorio Pilla. Some enthusiasts consider it the first bitter used in the Venetian spritz."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Select_(bevanda)"
+      ]
+    },
+    {
+      "id": "cynar",
+      "name": {
+        "it": "Cynar"
+      },
+      "kind": "amaro",
+      "status": "brand",
+      "base": "Artichoke-leaf essence and an infusion of thirteen herbs and plants",
+      "botanicals": [
+        "artichoke"
+      ],
+      "producer": "G.B. Pezziol, Padova",
+      "founded": 1948,
+      "provinces": [
+        "PD"
+      ],
+      "place": "Padova",
+      "description": {
+        "en": "An artichoke-based amaro created in 1948 by Rino Dondi Pinton and first made by G.B. Pezziol of Padua. Dark amber and bittersweet (16.5%), drunk on ice or with soda and a slice of citrus."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cynar"
+      ]
+    },
+    {
+      "id": "grappa-veneta",
+      "name": {
+        "it": "Grappa veneta"
+      },
+      "kind": "grappa",
+      "status": "IG",
+      "base": "Fermented grape pomace",
+      "description": {
+        "en": "Grappa from Veneto, a protected geographical indication; some of the best-known distilleries are in Bassano del Grappa. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
+      },
+      "sources": [
+        "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014172",
+        "https://it.wikipedia.org/wiki/Grappa"
+      ]
     }
   ]
 }
