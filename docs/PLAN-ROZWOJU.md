@@ -894,25 +894,35 @@ Plik: `src/explainers/capitals/cities/palermo.ts`. Sycylia (`'19'`) prowadzi ter
 |---|---|---|---|
 | (1, 2) | południowy wschód | Katania: Etna ze śniegiem i dymem, pole bakłażanów, targ rybny, słoń z lawy, trattoria; osobny tag dla chiosco z granitą | pasta alla Norma, granita |
 | (0, 0) | zachód | Trapani: baseny solne, pryzmy soli pod dachówką, wiatrak z obracanymi skrzydłami, dom ze stołem z cuscus | cuscus trapanese |
+| (2, 0) | północ | Mondello: Monte Pellegrino z różowym zamkiem, turkusowa zatoka, kabiny, pawilon kąpielowy na palach, budki z ośmiornicą | (bez dania) |
+| (0, 2) | południe | Modica: miasto na tarasach, kościół z kopułą na szczycie schodów, pracownia czekolady; osobny tag Ragusa: krowy za murkiem, sery ragusano na belce | (bez dań) |
+
+Na działce Katanii doszedł trzeci tag, Bronte: gaj pistacji na lawie za polem bakłażanów.
+
+Mondello, Modica, Ragusa i Bronte nie mają dań w bazie (kanon 200 jest zamknięty), więc ich tagi mają sam opis i kartę faktów, bez szyldów dań. Gdyby dopisać produkty spoza kanonu (jak cytryna z Sorrento), kandydaci to: cioccolato di Modica, pistacchio di Bronte, ragusano.
+
+Odkąd są działki w rogach (2, 0) i (0, 2), plansza w widoku podstawowym jest pomniejszona, żeby zmieścić wszystko. Kompas przestał przez to nachodzić na Katanię.
 
 Etna stoi przy zewnętrznej krawędzi działki (duże y). Na działce (1, 2) wysokość musi zostać pod z ≈ 13 + y, bo inaczej zasłania kafel główny.
 
 **Herb.** Złoty orzeł na czerwonym polu.
 
-**Fakty ze źródłami** (sprawdzone 7 grudnia 2026): pani câ meusa (Italia.it), arancina/arancino (Geopop za Accademia della Crusca, jak w „Taste borders”), cukiernia Santa Caterina (Gambero Rosso, 2019), Sale Marino di Trapani IGP (rozporządzenie (UE) 1175/2012).
+**Fakty ze źródłami** (sprawdzone 7 grudnia 2026): pani câ meusa (Italia.it), arancina/arancino (Geopop za Accademia della Crusca, jak w „Taste borders”), cukiernia Santa Caterina (Gambero Rosso, 2019), Sale Marino di Trapani IGP (rozporządzenie (UE) 1175/2012), Cioccolato di Modica IGP (rozporządzenie (UE) 2018/1529) i obróbka na zimno w 40 °C (Visit Sicily), Pistacchio Verde di Bronte DOP (rozporządzenie (UE) 21/2010).
 
 **Fakty pominięte celowo:**
 - skąd nazwa pasta alla Norma: historia z Nino Martoglio to tradycja, a nie udokumentowany fakt; Wikipedii nie dało się otworzyć
 - Cous Cous Fest w San Vito Lo Capo (od 1998 roku według wyszukiwarki): strona Italia.it nie pokazała treści
 - wiek i pochodzenie targu Ballarò: strona Visit Sicily zwraca 404
 - rok otwarcia cukierni Santa Caterina: artykuł go nie podaje
+- Ragusano DOP: rozporządzenie (WE) 1263/96 jest dostępne tylko jako PDF, załącznika nie dało się przeczytać
+- zbiór pistacji co dwa lata: strony Visit Sicily i Italia.it zwracają 404
 
 **Znane ograniczenia:**
-- kompas nachodzi na róg działki Katanii w widoku podstawowym (tak samo jak przy Ladispoli i Weronie)
-- pałac w Katanii jest niski, żeby nie zasłaniał targu
+- pałac w Katanii jest niski, a Etna ścięta od strony miasta, żeby nie zasłaniały targu
+- budki z ośmiornicą w Mondello są częściowo schowane za parasolami
+- jeżowce w Mondello pominięte: nie sprawdziłem, czy ich połów jest dziś dozwolony
 
 **Następne miejsca:**
-- Mondello i Monte Pellegrino na (2, 0), na północ: plaża, budki z ośmiornicą i jeżowcami
-- pistacje z Bronte: dopisać na działce Katanii, na zboczu Etny
-- Marsala na (0, 1): beczki i winnice
-- Ragusa i Modica na (0, 2): caciocavallo ragusano, czekolada
+- Marsala na (0, 1): beczki i winnice (pokrywa się z zakładką Drinks)
+- Noto albo Syrakuzy: granita migdałowa, pomidor z Pachino
+- wolne: (0, 1), (1, 0), (2, 1), (2, 2); dwa ostatnie to otwarte morze

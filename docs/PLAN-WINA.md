@@ -308,6 +308,15 @@ Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku rycin
 - **Dodatkowa `cantina`, „Inside a cantina”** (ogólna winiarnia bez nazw producentów, zamiast plansz pojedynczych winiarni): przekrój z sześcioma stanowiskami w kolejności ścieżki czerwonej, białej lub rosé, suwak dni maceracji (poniżej doby rosé, 3–5 dni wino młode, 7–21 dni do długiego dojrzewania, do 40 dni), naczynia (terakota, drewno, beton, stal), wykres minimalnego dojrzewania 14 win (razem i w drewnie, z opisów win). Źródła: it.wikipedia „Vinificazione” i „Vino” (rosé). Go deeper przy 14 winach z wykresu.
 - Pominięte celowo: fermentacja malolaktyczna (brak w źródle). Kandydaci z `PLAN-NAPOJE.md` (grappa, aperitivo) czekają.
 
+**Następne plansze (pomysły z 7 grudnia 2026, kolejność proponowana):**
+
+1. **10.5 `grape-family`, drzewo genealogiczne szczepów** (pierwsza w kolejce). Rodowody z badań DNA, np. Sangiovese = Ciliegiolo × Calabrese di Montenuovo; Primitivo = Zinfandel = Tribidrag (Crljenak Kaštelanski); Garganega w relacji rodzic–dziecko z wieloma szczepami Południa (Catarratto, Malvasia Bianca di Candia i inne); Nebbiolo z krewnymi z Piemontu i Valtelliny (Freisa, Vespolina); rodzina Moscato.
+   - Dane: `data/grapes.json` (94 szczepy) ma dziś tylko nazwę, kolor, synonimy i źródło. Trzeba dodać pole `parents` ze źródłem przy każdej parze (VIVC, it.wikipedia, prace z badań DNA). Część związków to „rodzic albo dziecko” bez znanego kierunku, więc schemat i plansza muszą to rozróżniać, bez dopowiadania kierunku.
+   - Forma: graf rodziny z wybranym szczepem w środku (rodzice, dzieci, rodzeństwo), kolor węzła według regionu, klik prowadzi do karty w `grape-atlas`. Go deeper przy winach, których główny szczep ma znanych krewnych.
+2. **Grappa** i **Aperitivo**: kandydaci z `PLAN-NAPOJE.md`, poszerzają plansze na całą zakładkę Drinks.
+3. **Rok w winnicy**: kalendarz prac od przycinania po winobranie, z możliwym powiązaniem z modułem sezonów.
+4. **Wina wulkaniczne** (Etna, Vulture, Soave, Campi Flegrei i inne): mapa gleb wulkanicznych z winami z bazy.
+
 ---
 
 ## Krok 11. Karta napoju: „Goes well with” i profil smaku

@@ -308,7 +308,7 @@ function build(w: World): CityActors {
       // Bronte: pistacje na lawie, niskie drzewka z różowymi gronami, murki z czarnego kamienia
       tag(T.bronte);
       for (let y = 1; y <= 11; y++) for (let x = 1; x <= 17; x++) { if (etna(x, y) > 0) continue; set(x, y, 0, h3(x, y, 7) < 0.45 ? 'lava3' : h3(x, y, 7) < 0.8 ? 'lava2' : 'scrub1'); if (x === 17 || y === 1 || y === 11) set(x, y, 1, 'lava1'); }
-      for (let y = 3; y <= 9; y += 3) for (let x = 3; x <= 15; x += 4) { if (etna(x, y) > 0) continue; set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, 3, 3, (a, b) => ((a + b) % 2 ? 'siPist' : 'siPistR')); set(x, y, 4, 'siPist'); }
+      for (let y = 3; y <= 9; y += 3) for (let x = 3; x <= 15; x += 4) { if (etna(x, y) > 0) continue; set(x, y, 1, 'trunk'); set(x, y, 2, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, 3, 3, (a, b) => ((a === x - 1 && b === y + 1) || (a === x + 1 && b === y - 1) ? 'siPistR' : 'siPist')); set(x, y, 4, 'siPist'); }
       person(9, 5, 1, 'cWhite'); set(10, 5, 1, 'wood2'); set(10, 5, 2, 'siPist'); set(13, 8, 1, 'wood2'); set(13, 8, 2, 'siPistR');
       tag(T.catania);
       // trattoria: stoliki z pasta alla Norma (makaron, sos, bakłażan, biała ricotta salata)
@@ -372,7 +372,7 @@ function build(w: World): CityActors {
 
   /* ---------- Mondello pod Monte Pellegrino (działka (2, 0), na północ) ---------- */
   // Lokalnie: +x ku morzu, lewy róg (małe x, duże y) to strona Palermo: tam stoi Monte Pellegrino ze ściętym szczytem.
-  // Zatoka z turkusową wodą, plaża z kabinami, pawilon kąpielowy na palach, budki z ośmiornicą i jeżowcami.
+  // Zatoka z turkusową wodą, plaża z kabinami, pawilon kąpielowy na palach, budki z ośmiornicą.
   function buildMondello() {
     const shore = (y: number) => 27 - Math.round(5 * Math.sin((y / 39) * Math.PI));
     const peak = (x: number, y: number) => Math.max(0, Math.min(21, Math.round(cone(x, y, 2, 37, 21, 40, 1.1)), (16 - x) * 5));
@@ -401,12 +401,12 @@ function build(w: World): CityActors {
       // kabiny i parasole na plaży
       for (let y = 3; y <= 36; y++) { const x = shore(y) - 6; if (y >= 18 && y <= 22) continue; for (let z = 1; z <= 3; z++) set(x, y, z, z === 3 ? 'awnW' : ['boatB', 'awnW', 'cYel', 'awnW', 'boatR', 'awnW'][y % 6]); }
       for (let y = 5; y <= 35; y += 5) { if (y === 20) continue; const x = shore(y) - 3; B(x, x, y, y, 1, 3, 'iron'); B(x - 1, x + 1, y - 1, y + 1, 4, 4, (a, b) => (a === x && b === y ? 'awnW' : y % 10 ? 'cOrange' : 'awnB')); set(x + 1, y + 1, 1, 'awnW'); }
-      // budki na promenadzie: ośmiornica z garnka, jeżowce na lodzie
+      // budki na promenadzie: ośmiornica z garnka, druga lada z lodem i cytrynami
       const sx = shore(10) - 9;
       B(sx, sx + 2, 8, 12, 1, 1, 'wood2'); set(sx + 1, 9, 2, 'copper'); set(sx + 1, 10, 2, 'siPolp'); set(sx + 1, 11, 2, 'siPolp'); set(sx + 1, 11, 3, 'siPolp'); set(sx + 2, 9, 2, 'lemY');
       for (const y of [8, 12]) B(sx, sx, y, y, 2, 4, 'iron'); B(sx, sx + 2, 8, 12, 5, 5, (x, y) => (y % 2 ? 'awnR' : 'awnW'));
       const ux = shore(30) - 9;
-      B(ux, ux + 2, 28, 32, 1, 1, 'wood2'); for (const y of [29, 30, 31]) { set(ux + 1, y, 2, 'glint'); set(ux + 2, y, 2, y % 2 ? 'siRicc' : 'cOrange'); set(ux + 1, y, 3, 'siRicc'); }
+      B(ux, ux + 2, 28, 32, 1, 1, 'wood2'); for (const y of [29, 30, 31]) { set(ux + 1, y, 2, 'glint'); set(ux + 2, y, 2, y % 2 ? 'fishS' : 'lemY'); set(ux + 1, y, 3, 'siPolp'); }
       for (const y of [28, 32]) B(ux, ux, y, y, 2, 4, 'iron'); B(ux, ux + 2, 28, 32, 5, 5, (x, y) => (y % 2 ? 'awnB' : 'awnW'));
       seed(63); person(sx + 1, 8, 2, 'cWhite'); person(sx + 3, 10, 1); person(sx + 3, 12, 1); person(ux + 1, 28, 2, 'cWhite'); person(ux + 3, 30, 1);
       for (let i = 0; i < 12; i++) { const y = 2 + ((rnd() * 36) | 0), x = shore(y) - 1 - ((rnd() * 4) | 0); if (!get(x, y, 1) && !get(x, y, 4)) person(x, y, 1); }
@@ -432,9 +432,9 @@ function build(w: World): CityActors {
       const WALLS = ['palT1', 'palP', 'palO', 'cWhite', 'palT2'];
       for (let s2 = 6; s2 <= 42; s2 += 5) for (let d = -18; d <= 18; d += 5) {
         const x = Math.round((s2 + d) / 2), y = s2 - x;
-        if (Math.abs(x - y) <= 3 || x < 1 || y < 1 || x > 36 || y > 36 || lev(x, y) !== lev(x + 2, y + 2) || !lev(x, y)) continue;
+        if (Math.abs(x - y) <= 3 || x < 1 || y < 1 || x > 36 || y > 36 || !lev(x + 2, y + 2)) continue;
         const h0 = lev(x, y), hh = 3 + ((rnd() * 3) | 0), wall = WALLS[(rnd() * WALLS.length) | 0];
-        B(x, x + 2, y, y + 2, h0 + 1, h0 + hh, (a, b, z) => ((a === x + 2 || b === y + 2) && (a + b) % 2 === 1 && z === h0 + 2 ? 'winD' : wall));
+        B(x, x + 2, y, y + 2, lev(x + 2, y + 2) + 1, h0 + hh, (a, b, z) => ((a === x + 2 || b === y + 2) && (a + b) % 2 === 1 && (z === h0 + 2 || z === h0 - 1) ? 'winD' : wall));
         B(x, x + 2, y, y + 2, h0 + hh + 1, h0 + hh + 1, (a, b) => ((a + b) & 1 ? 'terra' : 'terra2'));
       }
       // kościół na szczycie schodów: wysoka fasada-wieża, kopuła
@@ -542,8 +542,8 @@ export const PALERMO: City = {
     { id: 'bronte', name: 'Bronte · pistachio', text: 'Pistachio trees on the black lava of Etna’s western slope, around the town of Bronte. The green nuts go into pastries, gelato and pesto.', more: [
       ['The label', 'Pistacchio Verde di Bronte has been a PDO since 2010 (Commission Regulation (EU) No 21/2010).']],
       src: [['Regulation (EU) 21/2010', 'https://www.legislation.gov.uk/eur/2010/21']] },
-    { id: 'mondello', name: 'Mondello · beach stalls', text: 'Palermo’s beach, in a bay under Monte Pellegrino. Stalls on the seafront sell boiled octopus with lemon and fresh sea urchins.' },
-    { id: 'modica', name: 'Modica · chocolate', text: 'A baroque town climbing its hillside in the south-east. Its chocolate is worked cold, so the sugar does not melt and the bar stays rough and grainy.', more: [
+    { id: 'mondello', name: 'Mondello · beach stalls', text: 'Palermo’s beach, in a bay under Monte Pellegrino. Stalls on the seafront sell boiled octopus with lemon.' },
+    { id: 'modica', name: 'Modica · chocolate', text: 'A baroque town climbing its hillside in the south-east. Its chocolate is worked cold, and the sugar gives the bar a rough look and a grainy texture.', more: [
       ['Cold chocolate', 'The cocoa mass is worked at 40 °C with caster sugar and is not conched. The sugar gives the bar its rough look and grainy texture.'],
       ['Where it came from', 'Sicily’s tourism site calls the recipe Aztec in origin, brought to Modica by the Spaniards.'],
       ['The label', 'Cioccolato di Modica has been a PGI since 2018 (Commission Implementing Regulation (EU) 2018/1529).']],
