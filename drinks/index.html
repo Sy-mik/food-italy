@@ -23,7 +23,10 @@
           role="combobox" aria-label="Search drinks, grapes and regions" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
       </div>
-      <nav class="quicklinks" aria-label="Cellar book"><a class="ql pp-link" href="#cellar"><span aria-hidden="true">✦</span> Cellar book <b data-cellar-count></b></a></nav>
+      <nav class="quicklinks" aria-label="Explore and Cellar book">
+        <!-- Explore: plansze napojów (src/wine/explainers/menu.ts); listę wypełnia src/wine/main.ts -->
+        <details class="ql-menu xm-menu" id="explore-menu"><summary class="ql ql-drop">Explore</summary><div class="ql-pop xm-pop" id="explore-pop"></div></details>
+        <a class="ql pp-link" href="#cellar"><span aria-hidden="true">✦</span> Cellar book <b data-cellar-count></b></a></nav>
     </header>
     <main class="layout">
       <div class="map-wrap" id="map-wrap">
@@ -39,6 +42,7 @@
     <nav class="tabbar" id="tabbar" aria-label="Main">
       <button type="button" class="tab" data-view="map" aria-pressed="true"><span class="tab-ico" aria-hidden="true">◎</span>Map</button>
       <button type="button" class="tab" data-view="list" aria-pressed="false"><span class="tab-ico" aria-hidden="true">☰</span>List</button>
+      <button type="button" class="tab" data-tab-explore aria-expanded="false"><span class="tab-ico" aria-hidden="true">✧</span>Explore</button>
       <a class="tab" href="#cellar"><span class="tab-ico" aria-hidden="true">✦</span><span class="tab-label">Cellar book <b data-cellar-count></b></span></a>
     </nav>
     <script type="module" src="/src/wine/main.ts"></script>

@@ -20,6 +20,7 @@ import { refreshMarks, renderPanel, type PanelState } from './panel';
 import { cellarCount, onProgressChange } from './progress';
 import { cellarOpen, closeCellar, openCellar, refreshCellar } from './cellar';
 import { boardOpen, closeBoard, openBoard } from './explainers';
+import { boards } from './explainers/menu';
 import { isGroupBy, renderList, type GroupBy } from './listview';
 import { initSearch } from './search';
 import { createDrinkLayers, isLayer, isRoute, LAYERS, type Layer } from './layers';
@@ -532,6 +533,20 @@ initSearch({ onDrink: openDrink, onGrape: openGrape, onRegion: (c) => { if (view
 const syncCount = () => document.querySelectorAll('[data-cellar-count]').forEach((b) => (b.textContent = cellarCount()));
 onProgressChange(() => { syncCount(); refreshMarks(panelEl); renderListView(); refreshCellar(); layers.draw(); if (state.panel.kind === 'route') setPanel(state.panel); });
 syncCount();
+
+// ---------- Explore w nagłówku i w dolnym pasku (krok 10): lista plansz z src/wine/explainers/menu.ts ----------
+const exploreMenu = document.getElementById('explore-menu') as HTMLDetailsElement;
+const exploreTab = document.querySelector<HTMLButtonElement>('[data-tab-explore]')!;
+document.getElementById('explore-pop')!.innerHTML = `<p class="xm-head">Boards and diagrams</p>${boards().map((b) =>
+  `<a class="ql-item xm-item" href="#explainer/${b.id}"><span class="xm-glyph" aria-hidden="true">${b.glyph}</span><span class="xm-text">${b.title}<small>${b.sub}</small></span></a>`).join('')}`;
+exploreTab.onclick = () => { exploreMenu.open = !exploreMenu.open; };
+exploreMenu.addEventListener('toggle', () => exploreTab.setAttribute('aria-expanded', String(exploreMenu.open)));
+// wybór planszy albo kliknięcie obok zamyka menu
+document.addEventListener('click', (e) => {
+  const t = e.target as Element;
+  if (!exploreMenu.open || t.closest('[data-tab-explore]')) return;
+  if (!exploreMenu.contains(t) || t.closest('.xm-item')) exploreMenu.open = false;
+});
 
 homeBtn.onclick = resetView;
 svg.on('click', () => { if (state.panel.kind !== 'intro') resetView(); });

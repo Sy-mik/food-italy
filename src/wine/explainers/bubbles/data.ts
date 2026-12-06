@@ -88,7 +88,7 @@ export const SWEETNESS: { label: string; range: string }[] = [
 /** Nadciśnienie w butelce w 20 °C (artykuły „Vino frizzante” i „Spumante”, które powołują się na przepisy UE). */
 export const PRESSURE: { label: string; it: string; range: string; from: number; to: number }[] = [
   { label: 'Lightly sparkling', it: 'frizzante', range: '1 to 2.5 bar', from: 1, to: 2.5 },
-  { label: 'Sparkling', it: 'spumante', range: 'at least 3 bar', from: 3, to: 6.5 },
+  { label: 'Sparkling', it: 'spumante', range: 'at least 3 bar', from: 3, to: 7 },
 ];
 
 /** Notka przy winie z bazy: tylko to, co podaje jego artykuł. */

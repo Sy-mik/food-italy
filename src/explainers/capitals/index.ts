@@ -3,9 +3,12 @@
 // Link: #explainer/capitals/<id miasta> albo /<id dania>: wtedy miasto z members.ts albo stolica regionu dania,
 // a w miejscu mapy od razu karta dania w panelu i podświetlona jego działka.
 // Wszystko pod .cp, żeby nie mieszać się ze stylami mapy.
+// Telefon (nakładka węższa niż 700 px, klasa .cp-cards): plansza stoi w przyklejonym oknie w skali 1:1, pod nią karty miejsc
+// (kierunek, km, dania). Przy przewijaniu okno przybliża się do miejsca z karty tuż pod nim, na górze wraca do miasta.
+// Prototyp tego widoku: dev/city-phone.ts (?view=postcard).
 import './capitals.css';
 import type { MountExplainer } from '../index';
-import { dishes, ICONS, iconFor } from '../../data';
+import { dishes, ICONS, iconFor, catVars } from '../../data';
 import { markOf } from '../../progress';
 import { createBoard, W, H, SIGN_ICON, type Board, type Sign } from './engine';
 import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
@@ -16,6 +19,8 @@ import { dishRowsHtml } from '../../panel';
 import { hasShield, shieldSvg } from './shields';
 import { demo } from '../../demo-flags';
 import { applyThumbs, createMinimap, thumbImg } from './demos';
+import { PLOT_WHERE } from './plot-geo';
+import { REGION_CAPITALS } from '../../region-capitals';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -89,6 +94,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // W miejscu mapy (ctx.side): plansza wypełnia cały obszar, a opis, legenda i dania idą na czas otwarcia do panelu
   // obok (jego dotychczasowa treść czeka i wraca przy zamknięciu). Na telefonie wszystko zostaje na planszy.
   const side = ctx.side, full = !!side;
+  // telefon: okno z planszą + karty (szerokość 0 = nakładka jeszcze niewidoczna, wtedy liczy się szerokość ekranu)
+  const cards = !full && (root.getBoundingClientRect().width || innerWidth) < 700;
+  const WIN_H = Math.max(200, Math.min(280, Math.round(innerHeight * 0.38)));
+  const cp = $<HTMLElement>('.cp'), wrap = $<HTMLElement>('.cp-stagewrap');
+  if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
   let sidePrev: Node[] = [];
   const sideBox = document.createElement('div'), dishList = document.createElement('div');
   if (side) {
@@ -122,6 +132,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let shown = '';
   function renderInfo() {
     if (full) return renderPlaces();
+    if (cards) return renderCards();
     const city = CITIES[cityId], tag = board?.tags[hover || pinned] ?? null;
     legend.querySelectorAll<HTMLButtonElement>('button').forEach((c) => c.classList.toggle('on', +c.dataset.tag! === (hover || pinned)));
     const key = `${cityId}:${tag?.id ?? ''}`;
@@ -191,6 +202,98 @@ export const mount: MountExplainer = (root, close, ctx) => {
       ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
     body.hidden = false;
   }
+  /* ---------- telefon: karty miejsc pod oknem z planszą ---------- */
+  const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  /** Kierunek i odległość miejsca od miasta (przybliżenie płaskie, wystarcza w obrębie regionu); null = miejsce w samym mieście. */
+  function whereOf(id: CapitalId, tagId: string) {
+    const code = regionOf(id), home = code ? REGION_CAPITALS[code]?.coords : undefined, at = PLOT_WHERE[id]?.[tagId];
+    if (!home || !at) return null;
+    const dx = (at[0] - home[0]) * 111.32 * Math.cos((home[1] * Math.PI) / 180), dy = (at[1] - home[1]) * 110.57;
+    return { km: Math.hypot(dx, dy), deg: ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360 };
+  }
+  const dishChip = (d: (typeof dishes)[number]) => `<button type="button" class="cp-pc-dish" data-dish="${esc(d.id)}" style="${catVars(d.category)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(iconFor(d)) ?? ''}</svg>${esc(d.name.en ?? d.name.it)}</button>`;
+  function cardsHtml(id: CapitalId) {
+    const city = CITIES[id], name = esc(city.name), seen = new Set<string>();
+    const all = city.tags.map((t, i) => ({ t, tag: i + 1, w: whereOf(id, t.id) })).filter((x) => x.t.chip !== false);
+    const inside = all.filter((x) => !x.w), around = all.filter((x) => x.w).sort((a, b) => a.w!.km - b.w!.km);
+    const card = ({ t, tag, w }: (typeof all)[number]) => {
+      const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
+      ds.forEach((d) => seen.add(d.id));
+      const dir = w ? `<svg class="cp-pc-arrow" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7"/><path d="M0,-5.5 L3.2,3 L0,1.4 L-3.2,3Z" transform="rotate(${w.deg.toFixed(0)})"/></svg>${COMPASS[Math.round(w.deg / 45) % 8]} · ${Math.round(w.km)} km from ${name}` : `In ${name}`;
+      return `<section class="cp-pc" data-tag="${tag}">
+        <button type="button" class="cp-pc-h" aria-expanded="false"><span class="cp-pc-pic" data-pic="${esc(t.id)}"></span><b>${esc(t.name.split(' · ')[0])}</b><span class="cp-pc-dir">${dir}</span></button>
+        <p class="cp-pc-txt">${esc(t.text)}</p>
+        <div class="cp-pc-more" hidden>${t.more ? `<dl>${t.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+          ${t.src ? `<p class="cp-src">Sources: ${t.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}</div>
+        ${ds.length ? `<div class="cp-pc-dishes">${ds.map(dishChip).join('')}</div>` : ''}</section>`;
+    };
+    const inHtml = inside.map(card).join(''), outHtml = around.map(card).join('');
+    const rest = city.dishes.map(byId).filter((d) => !!d && !seen.has(d.id));
+    // ukryte miejsce (chip: false) dostaje kartę dopiero po stuknięciu go na planszy
+    return `<section class="cp-pc cp-pc-secret" hidden><p class="cp-k">FOUND IT</p><b></b><p class="cp-pc-txt"></p></section>
+      ${inHtml ? `<p class="cp-pc-group">IN ${name.toUpperCase()}</p>${inHtml}` : ''}
+      ${outHtml ? `<p class="cp-pc-group">AROUND ${name.toUpperCase()}</p>${outHtml}` : ''}
+      ${rest.length ? `<section class="cp-pc-rest"><h3>Also from ${name}</h3><div class="cp-pc-dishes">${rest.map((d) => dishChip(d!)).join('')}</div></section>` : ''}
+      <p class="cp-hint">Tap a place on the board to jump to its card.</p>
+      <p class="cp-info-lede">${esc(city.lede)}</p>`;
+  }
+  function wireCards() {
+    info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
+    info.querySelectorAll<HTMLButtonElement>('.cp-pc-h').forEach((b) => (b.onclick = () => {
+      const sec = b.parentElement!, open = !sec.classList.contains('open');
+      sec.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+      sec.querySelector<HTMLElement>('.cp-pc-more')!.hidden = !open;
+      scrollToCard(+sec.dataset.tag!);
+    }));
+  }
+  function renderCards() {
+    const cur = hover || pinned;
+    info.querySelectorAll<HTMLElement>('.cp-pc').forEach((c) => c.classList.toggle('on', !!cur && +c.dataset.tag! === cur));
+  }
+  /** Obrazki działek na kartach (z gotowej planszy); miejsce bez własnej działki (mniej niż 30% pełnych pikseli) zostaje bez obrazka. */
+  function fillThumbs() {
+    const sp = board!.plotSprites();
+    info.querySelectorAll<HTMLElement>('[data-pic]').forEach((el) => {
+      const c = sp[el.dataset.pic!];
+      if (!c) return;
+      const a = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i]) n++;
+      if (n / (c.width * c.height) > 0.3) el.innerHTML = `<img src="${c.toDataURL()}" alt="">`;
+    });
+  }
+  /** Przewija kartę miejsca tuż pod okno i od razu kieruje na nie widok (po drodze inne karty nie przejmują okna). */
+  let lockTag = 0, lockUntil = 0;
+  function scrollToCard(tag: number, smooth = true) {
+    const el = info.querySelector<HTMLElement>(`.cp-pc[data-tag="${tag}"]:not([hidden])`);
+    if (!el) return;
+    lockTag = tag; lockUntil = performance.now() + 1500;
+    const top = cp.scrollTop + el.getBoundingClientRect().top - cp.getBoundingClientRect().top - parseFloat(getComputedStyle(cp).paddingTop) - wrap.offsetHeight - 10;
+    cp.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+    if (pinned !== tag) { pinned = tag; hover = 0; show(); zoomTo(tag); }
+  }
+  /** Przewijanie: okno pokazuje miejsce z pierwszej karty pod nim; zanim okno się przyklei (i za ostatnią kartą), całe miasto. */
+  function onCardsScroll() {
+    if (!board) return;
+    // okno przykleja się pod górnym odstępem .cp (obszar przyklejania nie obejmuje paddingu)
+    const wr = wrap.getBoundingClientRect(), stuck = wr.top <= cp.getBoundingClientRect().top + parseFloat(getComputedStyle(cp).paddingTop) + 1;
+    const el = stuck ? [...info.querySelectorAll<HTMLElement>('.cp-pc:not([hidden])')].find((c) => c.getBoundingClientRect().bottom > wr.bottom + 48) : undefined;
+    const tag = el ? +el.dataset.tag! : 0;
+    if ((performance.now() < lockUntil && tag !== lockTag) || tag === pinned) return;
+    pinned = tag; hover = 0; show(); zoomTo(tag);
+  }
+  if (cards) {
+    cp.addEventListener('scroll', onCardsScroll, { passive: true });
+    // koniec płynnego przewijania zdejmuje blokadę wcześniej (przeglądarki bez scrollend czekają do jej końca)
+    cp.addEventListener('scrollend', () => { lockUntil = 0; });
+  }
+  /** Ukryte miejsce znalezione na planszy: jego karta pojawia się na początku listy. */
+  function revealSecret(tag: number) {
+    const t = CITIES[cityId].tags[tag - 1], sec = info.querySelector<HTMLElement>('.cp-pc-secret');
+    if (!t || !sec) return;
+    sec.dataset.tag = String(tag); sec.hidden = false;
+    sec.querySelector('b')!.textContent = t.name; sec.querySelector('.cp-pc-txt')!.textContent = t.text;
+  }
+
   /** W miejscu mapy karta dania otwiera się w panelu obok i plansza zostaje; „← Milano” w karcie wraca tutaj. */
   function openDish(id: string) {
     if (!side || !ctx.showDish) return go(`#dish/${encodeURIComponent(id)}`);
@@ -213,7 +316,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function setZoom(i: number, fx = cfx, fy = cfy) {
     zi = i; const z = levels[i];
     // telefon: cały kadr bez przewijania; okno rośnie tylko przy ręcznym powiększeniu (ZOOM IN, dwa palce), żeby było co przesuwać
-    if (!full) {
+    if (cards) { stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
+    else if (!full) {
       stage.style.height = narrow ? `${i && !zoomed ? Math.round(Math.min(H * z, innerHeight * 0.56)) : baseH}px` : '';
       stage.style.overflow = narrow && !i ? 'hidden' : '';
     }
@@ -271,6 +375,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let narrow = false, lastW = 0, baseH = 0;
   function baseLevels() {
     if (full) return fitLevels();
+    // telefon z kartami: miasto 1:1 w oknie o stałej wysokości, przybliżenie do miejsca najwyżej 2×
+    if (cards) { const b = board!.bounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
     const sw = stage.clientWidth;
     narrow = sw < 700;
     if (!narrow) { levels = [0, 2]; return; }
@@ -296,7 +402,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
   let pinch: { d: number } | null = null;
   const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  stage.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
+  stage.addEventListener('touchstart', (e) => { if (cards) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
   stage.addEventListener('touchmove', (e) => {
     if (!pinch || e.touches.length !== 2) return;
     e.preventDefault();
@@ -326,6 +432,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!board || moved) return;
     const sign = board.signAt(e.clientX, e.clientY);
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
+    // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
+    if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); scrollToCard(t); return; }
     const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoomTo(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -393,6 +501,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // telefon: pasek zakładek się przewija, więc bieżące miasto ma być widoczne
     tabs.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     legend.replaceChildren();
+    if (cards) { info.innerHTML = cardsHtml(id); wireCards(); cp.scrollTop = 0; }
     building.hidden = false;
     renderInfo();
     // dwie klatki przerwy: najpierw pokazuje się układ strony i napis, potem budowa (kilkaset ms liczenia)
@@ -422,6 +531,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoomTo(pinned); revealInfo(); };
       legend.append(b);
     });
+    if (cards) fillThumbs();
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
     if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); zoomTo(i); revealInfo(); });
@@ -430,6 +540,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (full) { fitLevels(); setZoom(0); }
     else { baseLevels(); lastW = stage.clientWidth; setZoom(0); }
     renderInfo();
+    // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
+    if (cards && pinned) { const t = pinned; pinned = 0; scrollToCard(t, false); }
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok

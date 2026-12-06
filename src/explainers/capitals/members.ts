@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro' };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -83,6 +83,26 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'pandoro': 'venezia',
   'asiago': 'venezia',
   'baccala-alla-vicentina': 'venezia',
+  'arancine': 'palermo',
+  'pani-ca-meusa': 'palermo',
+  'pasta-con-le-sarde': 'palermo',
+  'sarde-a-beccafico': 'palermo',
+  'caponata': 'palermo',
+  'cannolo': 'palermo',
+  'cassata': 'palermo',
+  'pasta-alla-norma': 'palermo',
+  'granita-siciliana': 'palermo',
+  'cuscus-trapanese': 'palermo',
+  'morzello': 'catanzaro',
+  'soppressata-di-calabria': 'catanzaro',
+  'pitta-mpigliata': 'catanzaro',
+  'caciocavallo-silano': 'catanzaro',
+  'liquirizia-di-calabria': 'catanzaro',
+  'tartufo-di-pizzo': 'catanzaro',
+  'cipolla-tropea': 'catanzaro',
+  'nduja': 'catanzaro',
+  'fileja': 'catanzaro',
+  'bergamotto': 'catanzaro',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro' };

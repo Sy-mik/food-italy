@@ -53,4 +53,21 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     baccala: [11.55, 45.55], // Vicenza
     laguna: [12.42, 45.48], // Burano i Sant’Erasmo
   },
+  palermo: {
+    catania: [15.09, 37.5],
+    granita: [15.17, 37.61], // Acireale, na wybrzeżu pod Etną
+    trapani: [12.5, 37.98], // saliny na południe od miasta
+    bronte: [14.83, 37.79],
+    mondello: [13.32, 38.2],
+    modica: [14.76, 36.86],
+    ragusano: [14.6, 36.93], // płaskowyż na zachód od Ragusy; odsunięte od Modiki, żeby znaki się nie zlewały
+  },
+  catanzaro: {
+    sila: [16.45, 39.33], // Camigliatello Silano
+    rossano: [16.63, 39.57],
+    pizzo: [16.16, 38.73],
+    tropea: [15.9, 38.68],
+    spilinga: [15.91, 38.63],
+    reggio: [15.65, 38.11],
+  },
 };

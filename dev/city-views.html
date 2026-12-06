@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>City views: 4 variants</title>
+    <link rel="stylesheet" href="../src/tokens.css" />
+    <link rel="stylesheet" href="./city-views.css" />
+  </head>
+  <body>
+    <header class="cv-top">
+      <div>
+        <p class="cv-kicker">Prototype · not in the app</p>
+        <h1>How to show a city and its food plots</h1>
+        <p class="cv-note">Same data in every variant: the plots of the city board, their real direction and distance from the city, and the dishes. Compare how much screen each one takes.</p>
+      </div>
+      <div class="cv-bars">
+        <nav class="cv-row" id="cities" aria-label="City"></nav>
+        <nav class="cv-row" id="variants" aria-label="Variant"></nav>
+        <nav class="cv-row" id="frames" aria-label="Screen width"></nav>
+      </div>
+    </header>
+    <p class="cv-size" id="size"></p>
+    <main class="cv-frame" id="frame">
+      <section class="cv-view" id="view"></section>
+      <aside class="cv-info" id="info" aria-live="polite"></aside>
+    </main>
+    <script type="module" src="./city-views.ts"></script>
+  </body>
+</html>

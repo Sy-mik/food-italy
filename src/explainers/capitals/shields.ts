@@ -67,6 +67,21 @@ const LEONE = [
   '..........',
 ];
 
+/** Orzeł Palermo z rozpostartymi skrzydłami, uproszczony do 10×11 pikseli. */
+const AQUILA = [
+  '....YY....',
+  '...YYY....',
+  'Y...YY...Y',
+  'YY.YYYY.YY',
+  'YYYYYYYYYY',
+  'YYYYYYYYYY',
+  '.YYYYYYYY.',
+  '..YYYYYY..',
+  '...YYYY...',
+  '..YY..YY..',
+  '.YY....YY.',
+];
+
 /** Bolonia: tarcza czwarta. Pola 1 i 4 srebrne z czerwonym krzyżem, pola 2 i 3 błękitne ze złotym LIBERTAS
  *  (tu ukośna złota kreska, bo napis biegnie w skos), u góry błękitna głowica ze złotymi liliami i czerwonym lambrekinem. */
 function bologna(x: number, y: number) {
@@ -95,6 +110,10 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   // purpurowe pole, złoty krzyż grecki i ukośny rząd złotych znaków (S.P.Q.R.)
   // czerwone pole, złoty lew św. Marka (barwy sztandaru; czerwień odróżnia tarczę od błękitnego Turynu)
   venezia: { alt: 'Emblem of Venezia: the gold lion of Saint Mark on red', field: (x, y) => (LEONE[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#a3282a') },
+  // czerwone pole, złoty orzeł z rozpostartymi skrzydłami
+  // czerwone pole, trzy zielone wzgórza pod złotą koroną (godło z tarczy na piersi orła; samego orła i wstęgi z dewizą nie rysujemy)
+  catanzaro: { alt: 'Emblem of Catanzaro: three hills under a gold crown on red', field: (x, y) => (y === 2 && (x === 3 || x === 5 || x === 6 || x === 8) ? '#e0a21a' : y === 3 && x >= 3 && x <= 8 ? '#e0a21a' : y >= 6 + Math.floor(Math.abs(x - 5.5)) || y >= 9 + Math.floor(Math.abs(x - 2.5)) || y >= 9 + Math.floor(Math.abs(x - 8.5)) ? '#3f7a3a' : '#b8321f') },
+  palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };
 

@@ -177,7 +177,7 @@ function deeperSection(d: DrinkEntry) {
   if (!bs.length) return '';
   const label = (t: string) => t.replace('{level}', d.type === 'wine' ? d.denomination : '');
   return `<section class="deeper"><h3>Go deeper</h3><ul class="deeper-list">${bs.map((b) =>
-    `<li><a class="deeper-row" href="#explainer/${b.id}/${encodeURIComponent(d.id)}"><span class="xm-glyph" aria-hidden="true">${b.glyph}</span><span><strong>${esc(label(b.deeper))}</strong><small>${esc(b.title)}</small></span></a></li>`).join('')}</ul></section>`;
+    `<li><a class="deeper-row" href="#explainer/${b.id}/${encodeURIComponent(d.id)}"><span class="xm-glyph" aria-hidden="true">${b.glyph}</span><span><strong>${esc(label(b.deeper))}</strong><small>${esc(b.title)}</small></span><span class="deeper-go" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`;
 }
 
 /** Menu plansz w panelu startowym. */
@@ -202,11 +202,11 @@ function cardHtml(d: DrinkEntry, listPage = false) {
     <p class="meta"><span class="cat" style="${wineVars(drinkLook(d))}">${esc(lookName(drinkLook(d)))}</span><span class="tag drink-badge" title="${esc(badgeTitle(d))}">${badge(d)}</span></p>
     ${markRowHtml(d)}
     <p class="desc">${esc(d.description.en)}</p>
+    ${deeperSection(d)}
     ${made}
     ${tasteSection(d)}
     ${goesWithSection(d)}
     ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
-    ${deeperSection(d)}
     ${picks.length ? `<section class="next"><h3>Keep exploring</h3><ul class="dish-list">${picks.map(({ why, d: x }) =>
       `<li><button class="dish-row next-row" data-drink="${esc(x.id)}">${stampOf(x)}<span class="dish-text"><em>${esc(why)}</em><strong>${esc(x.name.it)}</strong></span></button></li>`).join('')}</ul></section>` : ''}
     <dl class="facts">

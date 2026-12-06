@@ -183,3 +183,40 @@
   .cp:not(.cp-full) .cp-mini { left: 6px; top: 6px; width: 60px; padding: 3px; border-width: 1.5px; box-shadow: 2px 2px 0 #2a1c12; }
   .cp:not(.cp-full) .cp-mini-cap { display: none; }
 }
+
+/* Telefon, widok „okno + karty” (.cp-cards, index.ts): plansza 1:1 w przyklejonym oknie, pod nią karty miejsc.
+   Selektory z :not(.cp-full), żeby wygrać z blokiem telefonu wyżej. Miejsce pod listą pozwala dojechać ostatniej karcie pod okno. */
+.cp.cp-cards:not(.cp-full) { padding-bottom: 45vh; }
+/* cień w górę w kolorze tła zakrywa karty przejeżdżające w odstępie nad przyklejonym oknem */
+.cp.cp-cards:not(.cp-full) .cp-stagewrap { position: sticky; top: 0; z-index: 3; box-shadow: 4px 4px 0 var(--cp-ink), 0 -14px 0 2px var(--cp-paper); }
+.cp.cp-cards:not(.cp-full) .cp-stage { aspect-ratio: auto; max-height: none; }
+.cp.cp-cards:not(.cp-full) .cp-stage canvas { max-width: none; margin: 0; cursor: pointer; }
+.cp.cp-cards:not(.cp-full) .cp-controls { position: absolute; right: 6px; bottom: 6px; padding: 0; background: none; border: 0; justify-content: flex-end; }
+.cp.cp-cards:not(.cp-full) .cp-px { flex: none; min-height: 34px; padding: 0 8px; }
+.cp.cp-cards:not(.cp-full) [data-zoom], .cp.cp-cards:not(.cp-full) [data-replay], .cp.cp-cards:not(.cp-full) .cp-legend { display: none; }
+.cp.cp-cards:not(.cp-full) .cp-info { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.cp-pc-group { font: 400 8px/1 var(--cp-pixel); color: var(--cp-muted); margin: 14px 2px 10px; }
+.cp-pc { display: block; padding: 10px; margin: 0 0 10px; border: 1.5px solid var(--cp-ink); border-radius: 4px; background: var(--cp-light); transition: box-shadow .15s, transform .15s; }
+.cp-pc[hidden] { display: none; }
+.cp-pc.on { border-color: var(--cp-accent); box-shadow: 4px 4px 0 var(--cp-accent); transform: translate(-1px, -1px); }
+.cp-pc-h { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 2px 0; align-items: center; text-align: left; padding: 0; border: 0; background: none; min-height: 44px; }
+.cp-pc-h b, .cp-pc-dir { grid-column: 2; }
+.cp-pc-pic { grid-column: 1; grid-row: 1 / span 2; width: 60px; height: 52px; display: grid; place-items: center; }
+.cp-pc-pic:empty { display: none; }
+.cp-pc-pic:not(:empty) { margin-right: 10px; }
+.cp-pc-pic img { max-width: 60px; max-height: 52px; image-rendering: pixelated; }
+.cp-pc-h b, .cp-pc-secret b { font: 700 18px/1.1 var(--cp-serif); align-self: end; }
+.cp-pc-dir { font-size: 12.5px; color: var(--cp-muted); display: flex; gap: 6px; align-items: center; align-self: start; }
+.cp-pc-arrow { width: 17px; height: 17px; flex: none; }
+.cp-pc-arrow circle { fill: var(--cp-paper); stroke: var(--cp-ink); stroke-width: 1.3; }
+.cp-pc-arrow path { fill: var(--cp-accent); }
+.cp-pc-txt { font-size: 13.5px; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cp-pc.open .cp-pc-txt, .cp-pc-secret .cp-pc-txt { display: block; }
+.cp-pc-more dl { margin: 4px 0 8px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13.5px; line-height: 1.4; }
+.cp-pc-more dt { font: 600 12px/1.6 var(--font-ui, system-ui, sans-serif); color: var(--cp-accent); white-space: nowrap; }
+.cp-pc-more dd { margin: 0; }
+.cp-pc-dishes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp .cp-pc-dish { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; min-height: 36px; border: 1.5px solid var(--cp-ink); border-radius: 99px; background: var(--cp-paper); font: 600 13px/1.2 var(--font-ui, sans-serif); text-align: left; }
+.cp-pc-dish svg { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); color: var(--on); padding: 2px; }
+.cp-pc-rest { padding: 10px; margin: 0 0 12px; border: 1.5px dashed var(--cp-muted); border-radius: 4px; }
+.cp-pc-rest h3 { font-size: 16px; margin-bottom: 8px; }

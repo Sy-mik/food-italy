@@ -828,6 +828,14 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 - Tropea i Spilinga (SW): czerwona cebula na klifie nad morzem, 'nduja (fileja z Vibo też tutaj).
 - Reggio (S): gaje bergamotki, Cieśnina.
 
+**Zrobione (7 grudnia 2026):** plansza `src/explainers/capitals/cities/catanzaro.ts`, wpisana w `members.ts`, `cities/index.ts`, `plot-geo.ts` i `shields.ts` (uproszczone godło: trzy wzgórza pod koroną na czerwonym polu).
+
+- Kafel główny: stare miasto na płaskowyżu (z = 16), od zachodu wąwóz Fiumarelli z jednym betonowym łukiem wiaduktu (Ponte Bisantis, scenografia), od południa zbocze z wagonikiem kolejki i Lido nad Morzem Jońskim. Jedzenie stoi na placu na południowym końcu płaskowyżu, na zewnątrz: osteria z garnkiem morzello, salumeria z soppressatą i papryczkami na żerdzi, piekarnia z pittą 'mpigliatą.
+- Działki: Sila (0, 1) na cokole z = 8 (inaczej miasto zasłania jej przód), Rossano (0, 0) z concio i kominem, Pizzo (1, 2) z lodziarnią i zamkiem nad klifem, Tropea (2, 2) z osobnym tagiem Spilinga ('nduja i fileja), Reggio (2, 1) z gajem bergamotki, niska przy tylnej krawędzi.
+- Fakty w opisach pochodzą tylko z otwartych stron it.wikipedia (te same, co źródła dań w `data/regions/18-calabria.json`, plus hasło Amarelli).
+
+**Dalej:** wolne działki (0, 2) na północnym zachodzie, (1, 0) i (2, 0) od strony Morza Jońskiego. Pomysły: Diamante (papryczki) albo cedr z Riviera dei Cedri na (0, 2); tych produktów nie ma jeszcze w bazie dań. Do sprawdzenia w źródle: barwy herbu Catanzaro (kolor wzgórz przyjęty jako zielony).
+
 ### Molise: Campobasso, motyw „transumanza i trufle”
 
 - Kafel główny: miasteczko na wzgórzu z zamkiem Monforte; przez planszę biegnie tratturo ze stadem (transumanza jest na liście UNESCO).
@@ -855,3 +863,56 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 - Abruzja: L'Aquila; Campo Imperatore z arrosticini, szafran z Navelli, confetti z Sulmony, mortadella z Campotosto, trabocchi i ventricina z Vasto.
 - Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno.
 - Marche: Ancona; oliwki z Ascoli, makaron z Campofilone.
+
+## 22. Plansze stolic: Palermo (7 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/palermo.ts`. Sycylia (`'19'`) prowadzi teraz do Palermo, a wszystkie 10 dań regionu ma przycisk „Food capital”. Decyzja: jedna plansza na całą wyspę. Katania jest działką, a nie drugim miastem. Kiedyś klik w tę działkę może otwierać osobną planszę Katanii (ten sam pomysł co dzielnice Rzymu).
+
+**Osie.** To pierwsza plansza z obróconymi osiami: +x to północny wschód (morze), +y to południowy wschód. Widz stoi na wodzie od wschodu, a północ wypada po prawej (`north: [1, -1]`, kompas pokazuje to sam). Dzięki temu Cassaro biegnie prosto wzdłuż x, od Porta Nuova do Porta Felice, a nabrzeże jest proste jak w Genui.
+
+**Kafel główny.** Scenografia bez opisów:
+- katedra z czterema wieżami, kopułą i portykiem od strony Cassaro
+- Teatro Massimo z zieloną kopułą na końcu Via Maqueda
+- Quattro Canti ze ściętymi narożnikami
+- Santa Caterina z kopułą z majoliki, Fontana Pretoria, San Cataldo z trzema czerwonymi kopułami, dzwonnica Martorany
+- San Giovanni degli Eremiti w ogrodzie z palmami, Porta Nuova, Porta Felice
+- zatoczka La Cala z łodziami
+
+**Miejsca z opisami:**
+
+| Miejsce | Dania |
+|---|---|
+| targ Ballarò (pięć rzędów straganów) | caponata |
+| budka z pani câ meusa przy Cali | pani câ meusa |
+| friggitoria przy Cali | arancine |
+| trattoria na nabrzeżu Cali | pasta con le sarde, sarde a beccafico |
+| cukiernia w klasztorze Santa Caterina | cannolo, cassata |
+
+**Działki:**
+
+| Działka | Położenie | Co jest | Dania |
+|---|---|---|---|
+| (1, 2) | południowy wschód | Katania: Etna ze śniegiem i dymem, pole bakłażanów, targ rybny, słoń z lawy, trattoria; osobny tag dla chiosco z granitą | pasta alla Norma, granita |
+| (0, 0) | zachód | Trapani: baseny solne, pryzmy soli pod dachówką, wiatrak z obracanymi skrzydłami, dom ze stołem z cuscus | cuscus trapanese |
+
+Etna stoi przy zewnętrznej krawędzi działki (duże y). Na działce (1, 2) wysokość musi zostać pod z ≈ 13 + y, bo inaczej zasłania kafel główny.
+
+**Herb.** Złoty orzeł na czerwonym polu.
+
+**Fakty ze źródłami** (sprawdzone 7 grudnia 2026): pani câ meusa (Italia.it), arancina/arancino (Geopop za Accademia della Crusca, jak w „Taste borders”), cukiernia Santa Caterina (Gambero Rosso, 2019), Sale Marino di Trapani IGP (rozporządzenie (UE) 1175/2012).
+
+**Fakty pominięte celowo:**
+- skąd nazwa pasta alla Norma: historia z Nino Martoglio to tradycja, a nie udokumentowany fakt; Wikipedii nie dało się otworzyć
+- Cous Cous Fest w San Vito Lo Capo (od 1998 roku według wyszukiwarki): strona Italia.it nie pokazała treści
+- wiek i pochodzenie targu Ballarò: strona Visit Sicily zwraca 404
+- rok otwarcia cukierni Santa Caterina: artykuł go nie podaje
+
+**Znane ograniczenia:**
+- kompas nachodzi na róg działki Katanii w widoku podstawowym (tak samo jak przy Ladispoli i Weronie)
+- pałac w Katanii jest niski, żeby nie zasłaniał targu
+
+**Następne miejsca:**
+- Mondello i Monte Pellegrino na (2, 0), na północ: plaża, budki z ośmiornicą i jeżowcami
+- pistacje z Bronte: dopisać na działce Katanii, na zboczu Etny
+- Marsala na (0, 1): beczki i winnice
+- Ragusa i Modica na (0, 2): caciocavallo ragusano, czekolada

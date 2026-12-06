@@ -150,5 +150,23 @@ mat('buss', '#e9c46a', { noise: 0.04 }); mat('crab', '#5e7a3a', { noise: 0.06 })
 mat('cowB', '#7a4e2e', { noise: 0.06 }); mat('cowW', '#ece4d4', { noise: 0.04 }); mat('cowK', '#2a2420', { noise: 0.04 });
 mat('spr1', '#1f4a32', { noise: 0.1 }); mat('spr2', '#2b5c3c', { noise: 0.1 }); mat('shing', '#7a6a58', { noise: 0.08 }); mat('shing2', '#665848', { noise: 0.08 });
 mat('asR', '#d6b56a', { noise: 0.05 }); mat('asI', '#f1e2a8', { noise: 0.03 }); mat('sav', '#d9a35a', { noise: 0.05 }); mat('cacao', '#6a3f26', { noise: 0.05 }); mat('fresco', '#c98f6e', { noise: 0.05 });
+// Palermo: złoty wapień (calcarenite), tynki, czerwone kopuły, bakłażany, arancine, bułka z sezamem i śledziona,
+// cassata (zielony marcepan, lukier, kandyzowana wiśnia), cannolo i ricotta; saliny Trapani (baseny, sól, wiatrak), granita, brioszka, cuscus
+mat('palT1', '#e3c88e', { noise: 0.06 }); mat('palT2', '#d4b676', { noise: 0.06 }); mat('palO', '#dba86a', { noise: 0.05 }); mat('palP', '#e6bfa2', { noise: 0.05 });
+mat('domeR', '#c4473a', { noise: 0.04 }); mat('domeR2', '#a93a30', { noise: 0.04 });
+mat('melan', '#4a2a5e', { noise: 0.06 }); mat('melan2', '#5e3a72', { noise: 0.06 }); mat('aranc', '#d98a2e', { noise: 0.06 }); mat('sesam', '#d9b877', { noise: 0.05 }); mat('meusa', '#6e4a44', { noise: 0.08 });
+mat('cassG', '#b7dba4', { noise: 0.03 }); mat('cassW', '#fbf6ea', { noise: 0.02 }); mat('cand', '#d6304a', { noise: 0.03 }); mat('cann', '#a8662e', { noise: 0.06 }); mat('ricot', '#fbf7ee', { noise: 0.02 });
+mat('saltW', '#fbfbf8', { noise: 0.03 }); mat('saltP', '#dcb4b0', { noise: 0.04 }); mat('saltP2', '#ead6cf', { noise: 0.04 }); mat('saltB', '#8fc0cf', { noise: 0.04 }); mat('millW', '#f2ece0', { noise: 0.03 }); mat('millS', '#b5442e', { noise: 0.04 });
+mat('granI', '#f3ecd8', { noise: 0.03 }); mat('granL', '#f2e58a', { noise: 0.03 }); mat('brio', '#c98a3c', { noise: 0.05 }); mat('cusc', '#e8cf8a', { noise: 0.06 });
+// Sycylia, kolejne działki (przedrostek si): pistacje z Bronte, turkus zatoki Mondello, wapień Monte Pellegrino, pawilon, jeżowce, ośmiornica, ragusano
+mat('siPist', '#8fb04a', { noise: 0.08 }); mat('siPistR', '#c9788a', { noise: 0.06 }); mat('siTurq', '#58c6c8', { noise: 0.04 }); mat('siTurq2', '#3fa9bb', { noise: 0.04 });
+mat('siRock', '#d2c4b0', { noise: 0.07 }); mat('siRock2', '#bba990', { noise: 0.07 }); mat('siLib', '#ecd27a', { noise: 0.03 }); mat('siRicc', '#3a2a4a', { noise: 0.05 }); mat('siPolp', '#b0566e', { noise: 0.06 }); mat('siRag', '#e3c36a', { noise: 0.04 });
+// Catanzaro (przedrostek cz): beton wiaduktu, skała wąwozu i klifów, biały tynk, caciocavallo, lukrecja (liście, korzenie, ekstrakt),
+// cebula z Tropei, 'nduja, papryczki, bergamotka (liście i owoce), morzello, pitta, biały piasek
+mat('czConc', '#d2cdc2', { noise: 0.03 }); mat('czConc2', '#b8b3a8', { noise: 0.03 }); mat('czCliff', '#c9b48c', { noise: 0.09 }); mat('czCliff2', '#b39c74', { noise: 0.09 });
+mat('czWh', '#f1ead8', { noise: 0.03 }); mat('czCacio', '#ecd894', { noise: 0.04 }); mat('czLiqL', '#5c8a3c', { noise: 0.1 }); mat('czRoot', '#a8783c', { noise: 0.08 }); mat('czLiq', '#1d1a1c', { noise: 0.03 });
+mat('czCip', '#a3336a', { noise: 0.06 }); mat('czCip2', '#c45a90', { noise: 0.06 }); mat('czNduja', '#b3321c', { noise: 0.06 }); mat('czPep', '#e02418', { noise: 0.03 });
+mat('czBerg', '#d2d83c', { noise: 0.04 }); mat('czBergL', '#2f6a3a', { noise: 0.1 }); mat('czBergL2', '#3d7f44', { noise: 0.1 }); mat('czMorz', '#a8402a', { noise: 0.07 }); mat('czPitta', '#d9b676', { noise: 0.06 });
+mat('czSand', '#efe6cc', { noise: 0.04 });
 
-export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];
+export const COATS =['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];
