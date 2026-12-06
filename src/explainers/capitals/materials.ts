@@ -133,6 +133,9 @@ mat('carcL', '#8fa08a', { noise: 0.1 }); mat('carcL2', '#76896f', { noise: 0.1 }
 mat('lag1', '#4a9d96', { noise: 0.04 }); mat('lag2', '#3f8d88', { noise: 0.04 }); mat('lag3', '#5aaba2', { noise: 0.04 }); mat('lagS', '#72bcae', { noise: 0.03 });
 // Wenecja, Treviso: radicchio tardivo (liście na polu, czerwono-fioletowe pędy z białym nerwem po bieleniu), tiramisù
 mat('radG', '#5f7a45', { noise: 0.1 }); mat('radG2', '#7a5048', { noise: 0.1 }); mat('radR', '#8a1d3c', { noise: 0.06 }); mat('radR2', '#a8304e', { noise: 0.06 });
-mat('radW', '#f2ede2', { noise: 0.02 }); mat('sav', '#d9a35a', { noise: 0.05 }); mat('cacao', '#6a3f26', { noise: 0.05 }); mat('fresco', '#c98f6e', { noise: 0.05 });
+mat('radW', '#f2ede2', { noise: 0.02 });
+// Wenecja, Werona: różowawy kamień Areny, piasek areny, skórka i miąższ pandoro
+mat('arenaS', '#d9b39a', { noise: 0.08 }); mat('arenaS2', '#c79d84', { noise: 0.08 }); mat('arenaF', '#d8c39a', { noise: 0.06 });
+mat('pdoro', '#d99a3e', { noise: 0.05 }); mat('pdoroI', '#f3d27a', { noise: 0.03 }); mat('sav', '#d9a35a', { noise: 0.05 }); mat('cacao', '#6a3f26', { noise: 0.05 }); mat('fresco', '#c98f6e', { noise: 0.05 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

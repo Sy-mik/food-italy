@@ -8,9 +8,9 @@
 // targ Rialto (Pescheria i stragany Erberii), bàcaro, a z przodu Dorsoduro z Salute, Doganą i trattorią na Zattere.
 // Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
 // Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
-// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso).
+// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona).
 import { COATS, M, h3 } from '../materials';
-import { N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
+import { N, SAT, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
 /** poziom bruku */
 const G = 1;
@@ -646,6 +646,97 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Werona: pandoro przy Arenie (działka (1, 2), na zachód) ----------
+     Lokalnie: x na południe, y na zachód. Działka stoi przed ścianą +y kafla głównego, więc przy małym y wszystko musi
+     zostać niskie (z ≤ y + 6), żeby nie zasłaniać przekroju z palami: tam jest tylko bruk Piazza Bra i fontanna.
+     Arena (scenografia) stoi w środku, z „Alą”, czyli resztką zewnętrznego pierścienia, od północy (małe x). Piekarnia
+     z pandoro jest od południa, otwarta od strony x = 37 (w podstawowym widoku ściana z prawej): piec, regały z formami
+     w kształcie gwiazdy i ciasto, które w nich rośnie. Od zachodu (y = 37) sklep z ladą pandori pod markizą. */
+  function buildVerona() {
+    const { plot, B } = w;
+    const AX = 13, AY = 22, RA = 11, RB = 9;
+    const er = (x: number, y: number) => Math.hypot((x - AX) / RA, (y - AY) / RB);
+    const shopB = [27, 37, 18, 36];
+    plot(1, 2, T.pandoro, (x, y) => {
+      if (er(x, y) < 0.42) return h3(x, y, 3) < 0.5 ? 'arenaF' : 'sand';
+      return (x + y) % 5 === 0 ? 'kerb' : h3(x, y, 4) < 0.5 ? 'gran1' : 'gran2';
+    }, () => {
+      // Arena: zewnętrzny mur z dwoma rzędami arkad, w środku schodkowa widownia opadająca ku piaskowi
+      tag(0);
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        const r = er(x, y); if (r > 1 || r < 0.42) continue;
+        if (r > 0.86) {
+          const a = Math.round(Math.atan2((y - AY) / RB, (x - AX) / RA) * 14) & 1;
+          for (let z = 1; z <= 7; z++) set(x, y, z, (z === 3 || z === 7) ? 'arenaS' : a && (z <= 2 || (z >= 4 && z <= 6)) ? 'arcade' : z % 2 ? 'arenaS' : 'arenaS2');
+        } else {
+          const h = Math.max(1, Math.round(((r - 0.42) / 0.44) * 6));
+          for (let z = 1; z <= h; z++) set(x, y, z, z === h ? ((x + y + z) % 2 ? 'arenaS' : 'kerb') : 'arenaS2');
+        }
+      }
+      // Ala: cztery łuki zewnętrznego pierścienia, które przetrwały, od północy
+      for (let y = AY - 3; y <= AY + 3; y++) for (let x = 1; x <= 2; x++) for (let z = 8; z <= 12; z++) {
+        const pier = (y - AY + 3) % 2 === 0;
+        set(x, y, z, pier || z === 9 || z === 12 ? 'arenaS' : 'arcade');
+      }
+      // Piazza Bra przy kaflu głównym: tylko niska fontanna i ławki
+      B(4, 6, 3, 5, 1, 1, 'kerb'); set(5, 4, 1, 'water'); set(5, 4, 2, 'trimW');
+      for (const x of [12, 18, 24]) B(x, x + 1, 2, 2, 1, 1, 'wood2');
+      seed(1894);
+      for (const [x, y] of [[9, 5], [15, 8], [21, 4], [27, 9], [30, 3]]) w.person(x, y, 1);
+      // stoliki na Liston, przed Areną od zachodu
+      for (const x of [4, 9, 14, 19, 24]) { set(x, 36, 1, 'iron'); set(x, 36, 2, 'cWhite'); B(x - 1, x + 1, 35, 37, 4, 4, (a, b) => ((a + b) % 2 ? 'awnW' : 'awnR')); set(x, 36, 3, 'iron'); }
+      seed(1895); for (const x of [5, 10, 20]) w.person(x, 37, 1);
+
+      // piekarnia z pandoro
+      tag(T.pandoro);
+      const [X0, X1, Y0, Y1] = shopB, Hh = 8;
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+        const ex = x === X0 || x === X1, ey = y === Y0 || y === Y1;
+        for (let z = 1; z <= Hh; z++) {
+          let m: Mat | 0 = 'stY';
+          if (x === X1 && z <= 5 && y > Y0 && y < Y1) m = 0;                                         // otwarta ściana pracowni
+          else if (!ex && !ey) m = z === 6 ? 'trimW' : z < 6 ? 0 : 'stY';
+          else if (z === 6 || z === Hh) m = 'trimW';
+          else if (y === Y1 && z <= 3) m = x === 32 ? 'door' : (x - X0) % 3 === 1 ? 'shop' : 'stY';
+          else if (z === 7 && (ex ? y - Y0 : x - X0) % 3 === 1) m = h3(x, y, z) < 0.5 ? 'winL' : 'winD';
+          set(x, y, z, m);
+        }
+        set(x, y, 0, (x + y) & 1 ? 'tile' : 'tile2');
+        const d = Math.min(x - X0, X1 - x, y - Y0, Y1 - y) + 1;
+        for (let k = 1; k <= Math.min(d - 1, 2); k++) set(x, y, Hh + k, (x + y + k) & 1 ? 'terra' : 'terra2');
+      }
+      // piec przy tylnej ścianie, ustami ku widzowi
+      B(28, 30, 20, 24, 1, 5, (x, y, z) => (x === 30 && y >= 21 && y <= 23 && z <= 2 ? 'fire' : h3(x, y, z) < 0.5 ? 'bolB' : 'bolB2'));
+      set(29, 22, 9, 'chim'); set(29, 22, 10, 'chim'); set(29, 22, 11, 'chimT'); chimney(29, 22, 12, true);
+      light({ x: 32, y: 22, z: 3, r: 11, c: [1, 0.6, 0.3], p: 1 });
+      // regały z formami (srebrne gwiazdy) i rosnącym ciastem
+      for (const y of [27, 30, 33]) {
+        B(28, 33, y, y + 1, 2, 2, 'wood2'); B(28, 33, y, y + 1, 4, 4, 'wood2');
+        for (const x of [28, 30, 32]) for (const z of [3, 5]) { set(x, y, z, 'silo'); set(x + 1, y + 1, z, 'pdoroI'); set(x + 1, y, z, 'silo'); set(x, y + 1, z, 'silo'); }
+        for (const x of [28, 33]) B(x, x, y, y, 1, 5, 'wood');
+      }
+      // stół z ciastem i piekarze
+      B(34, 35, 20, 25, 1, 1, 'wood'); for (let y = 20; y <= 25; y++) set(34 + (y % 2), y, 2, y % 3 ? 'pdoroI' : 'recc');
+      seed(1896); w.person(36, 22, 1, 'cWhite'); w.person(33, 26, 1, 'cWhite');
+      light({ x: 34, y: 30, z: 4, r: 10, c: WARM, p: 0.9 });
+      // pandoro: gwiazda z ośmioma ramionami na trzech piętrach, czubek oprószony cukrem jak ośnieżony szczyt
+      const pandoro = (x: number, y: number, z: number) => {
+        B(x, x + 2, y, y + 2, z, z, (a, b) => ((a - x + b - y) % 2 ? 'pdoro' : 'pdoro'));
+        for (const [dx, dy] of [[1, 0], [0, 1], [2, 1], [1, 2]]) set(x + dx, y + dy, z + 1, 'mozz');
+        set(x + 1, y + 1, z + 1, 'pdoro'); set(x + 1, y + 1, z + 2, 'mozz');
+      };
+      // przed sklepem lada pod markizą, na niej pandori i jeden przekrojony (żółty miąższ)
+      B(28, 36, 38, 38, 1, 1, 'wood2');
+      pandoro(28, 37, 2); pandoro(32, 37, 2);
+      B(35, 36, 38, 38, 2, 2, 'pdoroI'); set(35, 38, 3, 'mozz');
+      for (let x = X0; x <= X1; x++) set(x, 37, 5, x % 2 ? 'awnB' : 'awnW');
+      for (let x = X0; x <= X1; x++) set(x, 36, 7, x % 4 === 1 ? 'gold' : 'stY');
+      seed(1897); w.person(31, 39, 1, 'cRed'); w.person(37, 39, 1, 'cTeal');
+      light({ x: 32, y: 38, z: 3, r: 11, c: WARM, p: 1 });
+      tag(0);
+    });
+  }
+
   // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso
   function plotActors(t: number, o: number[]) {
     const bx = SLOT[0], by = SLOT[1], u = (t * 2) % 72, fwd = u < 36, x = Math.round(fwd ? 2 + u : 74 - u);
@@ -654,15 +745,15 @@ function build(w: World): CityActors {
 
   buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
   buildFood(); buildHouses(); buildProps();
-  buildTreviso();
+  buildTreviso(); buildVerona();
   return { actors, plotActors };
 }
 
 export const VENEZIA: City = {
   id: 'venezia', name: 'Venezia', label: 'VENEZIA',
-  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. On a plot to the north is Treviso, with its radicchio and its tiramisù.',
-  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù.',
-  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu'],
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Two plots are built: Treviso to the north, with its radicchio and tiramisù, and Verona to the west, with the Roman Arena and a pandoro bakery.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb.',
+  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro'],
   sparkle: [81, 61, G + 55],
   // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
   tags: [
@@ -688,6 +779,12 @@ export const VENEZIA: City = {
       ['Le Beccherie', 'Treviso’s best-known claim: the dessert was made at the restaurant Le Beccherie by the pastry cook Roberto Linguanotto with Alba Campeol, and it was on the menu by 1972.'],
       ['Friuli disagrees', 'Pieris and Tolmezzo in Friuli tell older stories of a similar dessert. In 2017 tiramisù was put on Friuli-Venezia Giulia’s list of traditional food products, but the list does not settle where it was invented.']],
       src: [['Wikipedia: Tiramisu', 'https://en.wikipedia.org/wiki/Tiramisu'], ['Wikipedia (it): Tiramisù', 'https://it.wikipedia.org/wiki/Tiramis%C3%B9']] },
+    { id: 'pandoro', name: 'Verona · pandoro', text: 'Verona, west of Venice, by its Roman Arena. In the bakery the sweet dough rises in tall star-shaped moulds before it goes into the oven. At the counter the pandori wait for their snow of icing sugar.', dishes: ['pandoro'], more: [
+      ['The patent', 'On 14 October 1894 the Verona pastry maker Domenico Melegatti applied for a patent for “Pandoro (dolce speciale)”. He also designed a metal mould: a truncated pyramid on an eight-pointed star. The painter Angelo Dall’Oca Bianca is credited with drawing the star.'],
+      ['36 hours', 'The dough starts from sourdough. Flour, sugar, eggs and butter go in over six or seven additions, with more than ten hours of rising: about 36 hours of work in all.'],
+      ['A snowy peak', 'Icing sugar is shaken over it when it is served, to look like a mountain top under snow.'],
+      ['Older breads', 'Verona’s older Christmas breads are named as its forerunners: the nadalin, said to date from the 1200s, and the levà that country women made on Christmas Eve.']],
+      src: [['Wikipedia (it): Pandoro', 'https://it.wikipedia.org/wiki/Pandoro'], ['Wikipedia: Pandoro', 'https://en.wikipedia.org/wiki/Pandoro']] },
   ],
   build,
 };

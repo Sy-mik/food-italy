@@ -769,8 +769,16 @@ Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) p
 - opis tiramisù: Le Beccherie (Linguanotto, Alba Campeol, w karcie od 1972) i spór z Friuli (Pieris, Tolmezzo, lista PAT z 2017), bez rozstrzygania
 - nowe materiały: `radG`, `radG2`, `radR`, `radR2`, `radW`, `sav`, `cacao`, `fresco`
 
+**Działka Werona (1, 2), zbudowana 6 grudnia 2026.** Werona leży na zachód od Wenecji. Tag `pandoro` obejmuje piekarnię, a Arena jest scenografią bez tagu.
+- działka stoi przed ścianą +y kafla głównego, więc przy małym y jest tylko niski bruk Piazza Bra z fontanną i ławkami (z ≤ y + 6)
+- Arena to elipsa: mur z dwoma rzędami arkad, schodkowa widownia i piasek; od północy stoi „Ala”, czyli cztery łuki zewnętrznego pierścienia
+- piekarnia jest otwarta od x = 37 (w widoku podstawowym ściana z prawej): piec z ogniem, regały ze srebrnymi formami-gwiazdami i rosnącym ciastem, piekarze
+- od zachodu (y = 37) jest lada pod markizą, na niej pandori (gwiazda na trzech piętrach, cukier na czubku) i jeden przekrojony
+- stoliki na Liston stoją przed Areną od zachodu
+- kompas planszy zachodzi na lewy róg działki (jak w Rzymie), ale nie zasłania lady
+- nowe materiały: `arenaS`, `arenaS2`, `arenaF`, `pdoro`, `pdoroI`
+
 **Następne kroki (działki):**
-- Werona: pandoro
 - Asiago: ser
 - Vicenza: baccalà alla vicentina
 - wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw
