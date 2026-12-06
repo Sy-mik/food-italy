@@ -17,7 +17,7 @@ import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
 import { closeExplainer, openExplainer } from './explainers';
-import { initPassportToast } from './passport/toast';
+import { initPassportToast, stampCount } from './passport/toast';
 import { onVisitedChange } from './visited';
 import { refreshThreadBoxes } from './threads';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
@@ -592,7 +592,7 @@ function setView(v: View, save = true) {
   wrap.classList.toggle('listing', v === 'list');
   listEl.hidden = v !== 'list';
   if (v === 'map') viewBar.append(filtersWrap);
-  document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  document.querySelectorAll<HTMLButtonElement>('#view-toggle [data-view], #tabbar [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   renderListView();
   // panel ma inny przycisk „wstecz” na stronie dania w widoku listy
   if (state.panel.kind === 'dish') setPanel(state.panel); else syncPage();
@@ -624,8 +624,16 @@ initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (co
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;
-quicklinks.innerHTML = shortcutsHtml(true);
+quicklinks.innerHTML = shortcutsHtml();
 wireLinks(quicklinks, (h) => route(h));
+// dolny pasek na telefonie: Map i List obsługuje wspólny nasłuch [data-view], Explore otwiera to samo menu co w nagłówku
+const tabbar = document.getElementById('tabbar')!;
+wireLinks(tabbar, (h) => route(h));
+tabbar.querySelector<HTMLElement>('[data-pp-count]')!.textContent = stampCount();
+const exploreMenu = quicklinks.querySelector<HTMLDetailsElement>('details.xm-menu')!;
+const exploreTab = tabbar.querySelector<HTMLButtonElement>('[data-tab-explore]')!;
+exploreTab.onclick = () => { exploreMenu.open = !exploreMenu.open; };
+exploreMenu.addEventListener('toggle', () => exploreTab.setAttribute('aria-expanded', String(exploreMenu.open)));
 
 // ---------- filtry: przycisk „Filters” na pasku nad mapą albo w nagłówku listy (filtrują to, co tam widać) ----------
 const filtersToggle = document.getElementById('filters-toggle')!;

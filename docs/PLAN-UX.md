@@ -187,6 +187,13 @@ Dolny pasek z 4 pozycjami: **Map · List · Explore · Passport**. W nagłówku 
 
 **Gotowe, gdy:** z każdego ekranu na telefonie paszport i Explore są jednym dotknięciem.
 
+**Stan (6 grudnia 2026): zrobione (przed krokami 5 i 6, za zgodą).** Pasek `#tabbar` w `index.html` widać tylko do 800 px szerokości.
+- Map i List obsługuje wspólny nasłuch `[data-view]`. Przełącznik Map | List nad mapą i w nagłówku listy znika na telefonie.
+- Explore otwiera to samo menu co w nagłówku desktopu (`details.xm-menu`), na całą szerokość nad paskiem. Kliknięcie poza menu zamyka je, ale przycisk w pasku jest z tego wyłączony.
+- Passport z licznikiem `0/20` prowadzi do `#explainer/passport`.
+- Karta (sheet), strona dania w widoku listy i powiadomienie paszportu stoją nad paskiem (`--tabbar-h`, wysokości w `bottom-sheet.ts` liczone bez paska). Sekcja „Explore” w panelu startowym na telefonie zniknęła.
+- Otwarta plansza (objaśnienie) zasłania pasek, bo ma `position: fixed; inset: 0`. Wyjście z niej to nadal ✕. Do ujednolicenia w kroku 5.
+
 ---
 
 ## Poza zakresem tego planu

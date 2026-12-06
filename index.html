@@ -50,6 +50,13 @@
         <div class="panel" id="panel" aria-live="polite"></div>
       </aside>
     </main>
+    <!-- dolny pasek: tylko telefon (docs/PLAN-UX.md, krok 7) -->
+    <nav class="tabbar" id="tabbar" aria-label="Main">
+      <button type="button" class="tab" data-view="map" aria-pressed="true"><span class="tab-ico" aria-hidden="true">◎</span>Map</button>
+      <button type="button" class="tab" data-view="list" aria-pressed="false"><span class="tab-ico" aria-hidden="true">☰</span>List</button>
+      <button type="button" class="tab" data-tab-explore aria-expanded="false"><span class="tab-ico" aria-hidden="true">✧</span>Explore</button>
+      <a class="tab" data-route href="#explainer/passport"><span class="tab-ico" aria-hidden="true">✦</span><span class="tab-label">Passport <b data-pp-count></b></span></a>
+    </nav>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

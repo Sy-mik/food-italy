@@ -192,7 +192,7 @@ export function dishRowsHtml(items: DishEntry[]) {
 /** Skróty: plansze (explainers/menu.ts), „This month in Italy” i dania według sceny 8-bit. Prawdziwe linki (można je
  *  skopiować i wysłać). `compact` (nagłówek na desktopie): „Explore ▾” i paszport, nic więcej (docs/PLAN-UX.md, krok 3).
  *  Bez niego (panel startowy na telefonie): przycisk na planszę i menu na scenę. */
-export function shortcutsHtml(compact = false) {
+export function shortcutsHtml() {
   // wizytówka sceny na górze, potem pozostałe dania tej sceny
   const menus = SCENE_IDS.map((id) => {
     const all = dishes.filter((d) => d.scene === id);
@@ -202,21 +202,14 @@ export function shortcutsHtml(compact = false) {
   const xs = diagrams();
   const item = (d: DishEntry, show = false) => `<a class="ql-item${show ? ' ql-show' : ''}" href="#dish/${encodeURIComponent(d.id)}">${esc(d.name.it)}<small>${esc(regionName(d.region))}</small></a>`;
   const sceneName = (id: string) => id[0].toUpperCase() + id.slice(1);
-  if (compact) {
-    const n = menus.reduce((k, m) => k + m.list.length, 0);
-    return `<details class="ql-menu xm-menu"><summary class="ql ql-drop">Explore</summary>
-      <div class="ql-pop xm-pop">
-        ${nowHtml('explore')}
-        ${xs.length ? `<p class="xm-head">Boards and diagrams</p>${xs.map((m) => `<a class="ql-item xm-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span class="xm-glyph" aria-hidden="true">${m.glyph}</span><span class="xm-text">${esc(m.title)}<small>${esc(m.sub)}</small></span></a>`).join('')}` : ''}
-        ${menus.length ? `<details class="xm-scenes"><summary>Dishes by 8-bit scene <small>${n}</small></summary>
-          <div class="xm-scene-grid">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${esc(sceneName(m.id))}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}
-      </div></details>${passportLink()}`;
-  }
-  return `${xs.length ? `<span class="ql-label-plain">Boards and diagrams</span>${xs.map((m) => `<a class="ql ql-xp" href="${esc(m.href)}" title="${esc(m.sub)}">${m.glyph} ${esc(m.title)}</a>`).join('')}` : ''}
-    ${menus.length ? `<span class="ql-label-plain">Dishes by 8-bit scene</span>${menus.map((m) => `<details class="ql-menu">
-      <summary class="ql ql-scene">${esc(sceneName(m.id))} <small>${m.list.length}</small></summary>
-      <div class="ql-pop">${m.list.map((d) => item(d)).join('')}</div>
-    </details>`).join('')}` : ''}`;
+  const n = menus.reduce((k, m) => k + m.list.length, 0);
+  return `<details class="ql-menu xm-menu"><summary class="ql ql-drop">Explore</summary>
+    <div class="ql-pop xm-pop">
+      ${nowHtml('explore')}
+      ${xs.length ? `<p class="xm-head">Boards and diagrams</p>${xs.map((m) => `<a class="ql-item xm-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span class="xm-glyph" aria-hidden="true">${m.glyph}</span><span class="xm-text">${esc(m.title)}<small>${esc(m.sub)}</small></span></a>`).join('')}` : ''}
+      ${menus.length ? `<details class="xm-scenes"><summary>Dishes by 8-bit scene <small>${n}</small></summary>
+        <div class="xm-scene-grid">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${esc(sceneName(m.id))}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}
+    </div></details>${passportLink()}`;
 }
 
 const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
@@ -238,7 +231,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
-      <nav class="intro-shortcuts" aria-label="Explore"><h3>Explore</h3>${shortcutsHtml()}</nav>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits}`;
   } else if (p.kind === 'region') {
@@ -320,6 +312,8 @@ export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
   if (!menusOutsideClick) {
     menusOutsideClick = true;
     document.addEventListener('click', (e) => {
+      // przycisk Explore w dolnym pasku sam przełącza menu (main.ts), więc go tu pomijamy
+      if ((e.target as Element).closest?.('[data-tab-explore]')) return;
       document.querySelectorAll<HTMLDetailsElement>('details.ql-menu[open]').forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; });
     });
   }

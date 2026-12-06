@@ -14,7 +14,8 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
   let locked = false;
 
   const heights = (): Record<SheetState, number> => {
-    const vh = window.innerHeight;
+    // dolny pasek (krok 7) zabiera dół ekranu; karta stoi nad nim
+    const vh = window.innerHeight - (document.getElementById('tabbar')?.offsetHeight ?? 0);
     const full = Math.round(vh - header.getBoundingClientRect().bottom - 8);
     return { peek: PEEK_PX, half: Math.min(full, Math.round(vh * 0.52)), full };
   };

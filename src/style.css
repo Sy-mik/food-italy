@@ -296,7 +296,6 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .sheet { display: flex; flex-direction: column; min-height: 0; background: var(--paper-light); border-left: var(--line-strong); }
 .sheet-handle { display: none; }
 .panel { flex: 1; overflow-y: auto; min-height: 0; padding: 20px 22px 32px; }
-.intro-shortcuts { display: none; }
 .panel h2 { margin: 6px 0 2px; font: 700 30px/1.08 var(--font-display); text-wrap: balance; }
 .panel h3 { margin: 24px 0 8px; font: 700 19px var(--font-display); }
 .panel p { line-height: 1.55; }
@@ -501,14 +500,6 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .filters { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .chip { min-height: 44px; font-size: 14px; }
   .chip svg { width: 28px; height: 28px; }
-  .intro-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
-  .intro-shortcuts h3 { flex-basis: 100%; margin: 12px 0 2px; }
-  .intro-shortcuts .ql { min-height: 40px; font-size: 14px; }
-  .intro-shortcuts .ql-label { margin: 4px 0 0; flex-basis: 100%; font-size: 9px; }
-  .intro-shortcuts .ql-label-plain { font-size: 12px; }
-  .intro-shortcuts .ql-menu[open] { flex-basis: 100%; }
-  .intro-shortcuts .ql-pop { position: static; margin-top: 6px; max-height: none; box-shadow: none; }
-  .intro-shortcuts .ql-item { min-height: 40px; align-items: center; }
   .controls button { width: 42px; height: 42px; }
 }
 
@@ -531,12 +522,12 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   /* widok listy na telefonie: bez karty od dołu; otwarte danie to strona na cały ekran z „Back to list” */
   body.view-list .sheet { display: none; }
   body.view-list.dish-page .sheet {
-    display: flex; inset: 0; height: auto; z-index: 60; border-top: none; border-radius: 0; box-shadow: none; transition: none;
+    display: flex; inset: 0 0 var(--tabbar-h); height: auto; z-index: 60; border-top: none; border-radius: 0; box-shadow: none; transition: none;
   }
   body.view-list.dish-page .sheet-handle { display: none; }
   body.view-list.dish-page .sheet .panel { overflow-y: auto; padding-top: 12px; }
   .sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: 108px;
+    position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 20; height: 108px;
     border-left: none; border-top: var(--line-strong); border-radius: 14px 14px 0 0;
     box-shadow: 0 -3px 0 #2a1c1226; transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -554,6 +545,36 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .dish-row { min-height: 52px; }
   .region-list button { min-height: 40px; }
   .panel[data-kind='dish'] > .dish-head { margin-top: 4px; }
+}
+
+/* ---------- dolny pasek na telefonie: Map · List · Explore · Passport (docs/PLAN-UX.md, krok 7) ---------- */
+.tabbar { display: none; }
+@media (max-width: 800px) {
+  :root { --tabbar-h: calc(58px + env(safe-area-inset-bottom)); }
+  body { box-sizing: border-box; padding-bottom: var(--tabbar-h); }
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: repeat(4, 1fr);
+    height: var(--tabbar-h); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box;
+    background: var(--paper); border-top: var(--line-strong);
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 4px 2px;
+    border: 0; background: none; color: var(--ink-muted); font: 600 12px var(--font-ui); text-decoration: none; cursor: pointer;
+  }
+  .tab-ico { font-size: 19px; line-height: 1; }
+  .tab-label { white-space: nowrap; }
+  .tab b { font-weight: 600; font-size: 10.5px; }
+  .tab[aria-pressed='true'], .tab[aria-expanded='true'] { color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+  /* Map | List przejmuje pasek, więc przełączniki nad mapą i w nagłówku listy znikają */
+  .view-toggle { display: none !important; }
+  /* menu Explore z nagłówka otwiera się nad paskiem, na całą szerokość */
+  .quicklinks { display: contents !important; }
+  .quicklinks > .pp-link, .xm-menu > summary { display: none; }
+  .ql-pop.xm-pop {
+    position: fixed; left: 0; right: 0; top: auto; bottom: var(--tabbar-h); z-index: 75; width: auto; max-width: none;
+    max-height: calc(100dvh - var(--tabbar-h) - 64px); overflow-y: auto; padding: 10px 8px 14px;
+    border-radius: 14px 14px 0 0; border-bottom: none; box-shadow: 0 -3px 0 #2a1c1226;
+  }
 }
 
 /* dotyk: dymki z nazwą regionu nie mają sensu (nie ma najechania), a zoom robi się dwoma palcami */
