@@ -38,6 +38,20 @@ Stara włoska książka kucharska skrzyżowana z plakatem turystycznym ENIT z la
 
 Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papierze 5,4:1, akcent na jasnym papierze 5,5:1.
 
+**Kolory stylów win** (strona win, `docs/PLAN-WINA.md`, krok 3). Tokeny `--wine-*` i `--wine-*-on` w `src/tokens.css`. Kolory różnią się odcieniem i jasnością. Najbliższa para ma ΔE (CIE76) 14 w symulacji protanopii, deuteranopii i tritanopii (macierze Machado 2009). Dla porównania: kategorie dań schodzą do ΔE 2–3. Ikony stylów też się od siebie różnią (kieliszek, flet, butelka, karafka), więc kolor nie jest jedynym sygnałem.
+
+| Styl | Kolor | Tekst na nim | Kontrast tekstu |
+| --- | --- | --- | --- |
+| red | `#7a1f2b` | biały | 10,2:1 |
+| white | `#e3cf6a` | atrament | 10,5:1 |
+| rosato | `#e58fa0` | atrament | 6,9:1 |
+| sparkling | `#34789a` | biały | 4,9:1 |
+| frizzante | `#9cc6d8` | atrament | 9,0:1 |
+| sweet | `#c47a1e` | atrament | 4,8:1 |
+| fortified | `#8a4b2a` | biały | 6,7:1 |
+
+Najbliższe pary: protanopia rosato/frizzante ΔE 17, deuteranopia red/fortified 17, tritanopia rosato/sweet 14. Ikony win (`src/wine/icons`) używają palety dań poszerzonej o kolory wina i szkła (`WINE_ICON_PALETTE` w `src/icon-palette.ts`), a `npm run check:icons` sprawdza oba katalogi.
+
 ## Typografia
 
 - **Bodoni Moda** (700, kursywa 500): nazwa strony (kursywa), nazwy dań, nagłówki panelu, etykiety regionów na mapie (kursywa 600).

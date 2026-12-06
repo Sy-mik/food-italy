@@ -128,7 +128,11 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** strona próbna (albo panel startowy win) pokazuje wszystkie style obok siebie; kontrasty są wpisane w `STYL.md`; `check:icons` przechodzi.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione.**
+- Tokeny `--wine-<styl>` i `--wine-<styl>-on` w `src/tokens.css`, tabela z kontrastami w `docs/STYL.md`. Kolory wybrane skryptem: kontrast tekstu (WCAG) i ΔE w symulacji trzech rodzajów daltonizmu. Najmniejszy kontrast to 4,8:1 (sweet), najbliższa para ma ΔE 14 (rosato/sweet w tritanopii). Wcześniejsza wersja sparkling (`#3b7ea1`) miała 4,48:1, więc ją przyciemniłem.
+- 7 ikon w `src/wine/icons`: kieliszek czerwonego, różowego i (węższy) białego, flet z bąbelkami (sparkling), butelka z korkiem na sznurku (frizzante), mały kieliszek i grono (sweet), karafka z kieliszkiem (fortified). Paleta: `WINE_ICON_PALETTE` (paleta dań i 7 kolorów wina, szkła i butelki). `check:icons` sprawdza oba katalogi.
+- `src/wine/stamp.ts`: `wineStamp(styl, rozmiar?, ikona?)` na klasie `.dish-icon`, więc wygląda jak pieczątka dania, i `wineVars(styl)`.
+- Panel startowy strony win pokazuje legendę „Wine styles” (pieczątka i nazwa na kolorze stylu). Zrzut: `docs/ux-handoff/screens/wine/step3-styles.png`.
 
 ---
 

@@ -21,3 +21,17 @@ export const ICON_COLORS = new Set<string>(Object.values(ICON_PALETTE));
 
 /** Limity jakości ikon. */
 export const ICON_RULES = { viewBox: '0 0 64 64', maxBytes: 2048 } as const;
+
+/** Paleta ikon win (src/wine/icons, docs/PLAN-WINA.md, krok 3): paleta dań i kolory wina oraz szkła. */
+export const WINE_ICON_PALETTE = {
+  ...ICON_PALETTE,
+  glass: '#e4eef0', // szkło kieliszka i butelki
+  'wine-red': '#6e1a28', // czerwone wino
+  straw: '#efd77a', // białe wino, bąbelki w kieliszku
+  rose: '#f2a7b5', // różowe wino
+  amber: '#d08a2a', // wino słodkie (passito)
+  tawny: '#9a4f22', // wino wzmacniane
+  'bottle-green': '#3d5a3a', // szkło butelki
+} as const;
+
+export const WINE_ICON_COLORS = new Set<string>(Object.values(WINE_ICON_PALETTE));

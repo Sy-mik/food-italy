@@ -12,3 +12,8 @@ body.wine .region { cursor: default; }
 /* link w treści panelu: akcent jak linki „This month” na stronie dań */
 .wine-link { font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .wine-link:hover { color: var(--ink); }
+
+/* legenda stylów win w panelu startowym (krok 3): pieczątka i nazwa na pełnym kolorze stylu */
+.wine-styles ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
+.wine-styles li { display: flex; align-items: center; gap: 8px; }
+.ws-chip { padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--c); color: var(--on); font: 600 13px var(--font-ui); }

@@ -9,6 +9,8 @@ import { select } from 'd3-selection';
 import { createInterior, createProjection, loadRegions, type Geo, type RegionProps } from '../map/geo';
 import { createSheet, isPhone } from '../bottom-sheet';
 import { regionName } from '../strings';
+import { WINE_STYLES, type WineStyle } from './styles';
+import { styleName, wineStamp, wineVars } from './stamp';
 
 const svg = select<SVGSVGElement, unknown>('#map');
 const wrap = document.getElementById('map-wrap')!;
@@ -19,7 +21,10 @@ if (isPhone()) sheet.set('half');
 
 panelEl.innerHTML = `<h2>Wine is coming</h2>
   <p class="lede">This tab will map Italian wines the way the Food tab maps dishes: region by region, with their grapes, their styles and the dishes each one goes with.</p>
-  <p><a class="wine-link" href="${import.meta.env.BASE_URL}">Back to the food map</a></p>`;
+  <p><a class="wine-link" href="${import.meta.env.BASE_URL}">Back to the food map</a></p>
+  <section class="wine-styles"><h3>Wine styles</h3>
+    <ul>${(Object.keys(WINE_STYLES) as WineStyle[]).map((st) => `<li>${wineStamp(st, 44)}<span class="ws-chip" style="${wineVars(st)}">${styleName(st)}</span></li>`).join('')}</ul>
+  </section>`;
 
 const { regions, borders, landTint } = await loadRegions();
 const projection = createProjection();
