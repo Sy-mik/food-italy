@@ -9,6 +9,7 @@
 // Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
 // Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
 // Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona). Działka (0, 2): malga na płaskowyżu Asiago (buildAsiago). Działka (2, 2): Vicenza z Bazyliką Palladiana, sztokfiszem i trattorią z baccalà (buildVicenza).
+// Działka (0, 0): wyspy laguny, Burano i Sant’Erasmo (buildLaguna).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -913,22 +914,90 @@ function build(w: World): CityActors {
     });
   }
 
-  // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso
+  /* ---------- Laguna: Burano i Sant’Erasmo (działka (0, 0), na północny wschód) ----------
+     Lokalnie: x na południe, y na zachód. Działka jest górnym rogiem planszy: górna krawędź płótna obcina voxele powyżej
+     z ≈ 21 + (x + y) / 2, a przedni róg (duże x + y) zasłania zabudowa Cannaregio, więc tam jest tylko woda.
+     Woda ma lustro na z = 0, ląd stoi na z = 1. Z lewej (duże y) Burano: kolorowe domy po obu stronach kanału biegnącego
+     wzdłuż y, krzywa dzwonnica San Martino, a na przednim nabrzeżu lada z bussolai i łódź rybaka z koszami krabów. Z prawej (małe y) Sant’Erasmo:
+     pola fioletowych karczochów, dom, skrzynki castraure i niska okrągła wieża (Torre Massimiliana, scenografia). */
+  function buildLaguna() {
+    const { plot, B } = w;
+    const burano = (x: number, y: number) => x >= 4 && x <= 27 && y >= 22 && y <= 38;
+    const canal = (x: number, y: number) => x >= 15 && x <= 16 && y >= 22 && y <= 38;
+    const erasmo = (x: number, y: number) => Math.hypot((x - 15) / 13, (y - 9) / 7.5) <= 1;
+    const land = (x: number, y: number) => (burano(x, y) && !canal(x, y)) || erasmo(x, y);
+    plot(0, 0, T.laguna, (x, y) => (land(x, y) ? 'stoneL' : h3(x, y, 2) < 0.25 ? 'lag3' : h3(x, y, 3) < 0.6 ? 'lag1' : 'lag2'), () => {
+      for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
+        if (!land(x, y)) { set(x, y, -1, 'lag2'); set(x, y, -2, h3(x, y, 1) < 0.5 ? 'mud' : 'mud2'); continue; }
+        const shore = !land(x + 1, y) || !land(x - 1, y) || !land(x, y + 1) || !land(x, y - 1);
+        set(x, y, 1, shore ? 'stoneL' : erasmo(x, y) ? (x % 2 ? 'soil' : 'soil2') : (x + y) % 2 ? 'side1' : 'side2');
+      }
+      // Sant’Erasmo: rzędy karczochów (srebrne liście, fioletowe główki), dom i skrzynki pierwszych pąków
+      for (let y = 4; y <= 14; y += 2) for (let x = 5; x <= 22; x++) {
+        if (!erasmo(x, y) || !erasmo(x, y + 1) || (x >= 16 && y >= 10)) continue;
+        const n = h3(x, y, 4);
+        set(x, y, 2, n < 0.5 ? 'carcL' : 'carcL2'); if (n < 0.45) set(x, y, 3, 'carcV');
+      }
+      B(17, 22, 11, 15, 2, 5, (x, y, z) => (y === 15 && x === 20 && z <= 4 ? 'door' : z === 4 && (x === 22 || y === 15) && (x + y) % 3 === 0 ? 'winD' : 'stC'));
+      for (let k = 0; k < 2; k++) B(17 + k, 22 - k, 11, 15, 6 + k, 6 + k, (x, y) => ((x + y) % 2 ? 'terra' : 'terra2'));
+      for (const [x, y] of [[15, 13], [15, 14], [14, 14]]) { set(x, y, 2, 'wood2'); set(x, y, 3, 'carcV'); }
+      seed(1517); w.person(12, 10, 2, 'cBlue');
+      // Torre Massimiliana: niski okrągły fort na skraju wyspy
+      for (let y = 1; y <= 8; y++) for (let x = 22; x <= 29; x++) { const r = Math.hypot(x - 25.5, y - 4.5); if (r <= 3.6 && erasmo(x, y)) for (let z = 2; z <= 5; z++) set(x, y, z, r > 2.6 ? (z === 5 && (x + y) % 2 ? 0 : 'cBrick') : z === 5 ? 'grass2' : 'cBrick2'); }
+
+      // Burano: domy w jaskrawych kolorach po obu stronach kanału (kanał biegnie wzdłuż y, otwarty ku widzowi),
+      // z przodu nabrzeże (x = 25–27) z ladą bussolai, a przy nim łódź rybaka z koszami krabów
+      const COL: Mat[] = ['burB', 'burG', 'burV', 'burO', 'genR', 'genY', 'napP', 'burB', 'genY', 'burG', 'burV', 'burO'];
+      let ci = 0;
+      for (const [x0, x1] of [[5, 13], [18, 24]]) for (let y0 = 23; y0 <= 35; y0 += 4) {
+        if (x0 === 5 && y0 >= 31) continue;                                                   // tu stoi kościół
+        const y1 = Math.min(y0 + 3, 38), h = 4 + (ci % 3 === 0 ? 3 : 0), m = COL[ci++ % COL.length];
+        B(x0, x1, y0, y1, 2, h + 1, (x, y, z) => (z === h + 1 ? 'trimW' : (x === x1 || y === y1) && (z - 2) % 3 === 1 && (x + y) % 2 ? 'winD' : z === 2 && (x === x1 || y === y1) && (x + y) % 3 === 0 ? 'door' : m));
+        B(x0, x1, y0, y1, h + 2, h + 2, (x, y) => ((x + y) % 2 ? 'terra' : 'terra2'));
+      }
+      // San Martino i krzywa dzwonnica: pochyla się ku zachodowi (do widza), bo fundamenty na palach osiadły
+      B(5, 12, 31, 37, 2, 8, (x, y, z) => (x === 12 && y === 34 && z <= 4 ? 'door' : z === 6 && (x === 12 || y === 37) && (x + y) % 2 ? 'winD' : 'stC'));
+      B(5, 12, 31, 37, 9, 9, 'terra');
+      for (let z = 2; z <= 22; z++) { const o = Math.floor((z - 2) / 6); B(5, 6, 26 + o, 27 + o, z, z, z >= 18 && z <= 19 ? 'arcade' : (z + o) % 2 ? 'bolB' : 'bolB2'); }
+      B(5, 6, 29, 30, 23, 23, 'trimW'); set(5, 29, 24, 'trimW'); set(5, 29, 25, 'gold');
+      // łodzie w kanale
+      for (const y of [24, 33]) { B(15, 15, y, y + 3, 0, 0, y === 24 ? 'boatG' : 'boatR'); set(15, y + 1, 1, 'boatW'); }
+      tag(T.laguna);
+      // lada z bussolai pod markizą na przednim nabrzeżu
+      for (let y = 27; y <= 33; y++) { set(26, y, 2, 'wood'); set(26, y, 3, y % 2 ? 'buss' : 'sfog'); set(26, y, 6, y % 2 ? 'awnW' : 'awnB'); if (y % 3 === 0) B(26, 26, y, y, 4, 5, 'wood2'); }
+      seed(1518); w.person(25, 30, 2, 'cWhite'); w.person(27, 35, 2); w.person(27, 25, 2, 'cPink');
+      light({ x: 27, y: 30, z: 4, r: 11, c: WARM, p: 0.9 });
+      // łódź rybaka z koszami zielonych krabów, kosze w wodzie
+      B(29, 30, 26, 31, 0, 0, (_x, y) => (y === 26 || y === 31 ? 'boatW' : 'boatB'));
+      for (const y of [27, 29]) { set(29, y, 1, 'wood2'); set(29, y, 2, 'crab'); set(30, y + 1, 1, 'wood2'); }
+      seed(1519); w.person(30, 30, 1, 'cYel');
+      for (const [x, y] of [[33, 25], [32, 33], [35, 29], [34, 36]]) { set(x, y, 0, 'wood2'); set(x, y, 1, 'wood'); }
+      // pale cumownicze między wyspami
+      for (const [x, y] of [[10, 19], [14, 19], [24, 18], [30, 14]]) { set(x, y, 0, 'wood2'); set(x, y, 1, 'wood2'); set(x, y, 2, 'wood'); }
+      tag(0);
+    });
+  }
+
+  // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso, łódka w lagunie
   function plotActors(t: number, o: number[]) {
     const bx = SLOT[0], by = SLOT[1], u = (t * 2) % 72, fwd = u < 36, x = Math.round(fwd ? 2 + u : 74 - u);
     o.push(bx + x, by + 18, 1, M.iron, bx + x + 1, by + 18, 1, M.iron, bx + x, by + 18, 2, M.jeans, bx + x, by + 18, 3, M.cYel, bx + x, by + 18, 4, M.skin);
+    // laguna: łódka płynie między Sant’Erasmo a Burano
+    const lx = SLOT[0], ly = SLOT[0], lu = (t * 1.6) % 76, lf = lu < 38, px = Math.round(lf ? lu : 76 - lu);
+    for (let i = 0; i < 4; i++) { const xx = px + i; if (xx > 39) continue; o.push(lx + xx, ly + 19, 0, i === 0 || i === 3 ? M.boatW : M.boatB); }
+    if (px + 1 <= 39) o.push(lx + px + 1, ly + 19, 1, M.cRed, lx + px + 1, ly + 19, 2, M.skin);
   }
 
   buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
   buildFood(); buildHouses(); buildProps();
-  buildTreviso(); buildVerona(); buildAsiago(); buildVicenza();
+  buildTreviso(); buildVerona(); buildAsiago(); buildVicenza(); buildLaguna();
   return { actors, plotActors };
 }
 
 export const VENEZIA: City = {
   id: 'venezia', name: 'Venezia', label: 'VENEZIA',
-  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Four plots are built: Treviso to the north, with its radicchio and tiramisù; Verona to the west, with the Roman Arena and a pandoro bakery; a summer dairy on the Asiago plateau; and Vicenza, with Palladio’s Basilica, a stockfish shop and a trattoria serving baccalà.',
-  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb. On a third plot, a mountain pasture with dark spruces on a hill, a dry-stone wall, brown and spotted cows around a small pond, a long stone barn with a shingle roof, and a stone dairy open on one side, with a copper cauldron over a fire, a cheesemaker, a press with wheels under a stone, and shelves of ageing cheese wheels. On a fourth plot, a white building with two storeys of arches, statues along its balustrade and a green copper roof shaped like an upturned hull, a slim brick tower, a shop with wooden racks of dried fish outside and a man beating one on a stone, and a yellow trattoria with an open kitchen, clay pans on a fire and a board of sliced polenta, and people eating at tables on a terrace under a pergola.',
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Five plots are built: Treviso to the north, with its radicchio and tiramisù; Verona to the west, with the Roman Arena and a pandoro bakery; a summer dairy on the Asiago plateau; Vicenza, with Palladio’s Basilica, a stockfish shop and a trattoria serving baccalà; and two islands of the lagoon, Burano and Sant’Erasmo.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb. On a third plot, a mountain pasture with dark spruces on a hill, a dry-stone wall, brown and spotted cows around a small pond, a long stone barn with a shingle roof, and a stone dairy open on one side, with a copper cauldron over a fire, a cheesemaker, a press with wheels under a stone, and shelves of ageing cheese wheels. On a fourth plot, a white building with two storeys of arches, statues along its balustrade and a green copper roof shaped like an upturned hull, a slim brick tower, a shop with wooden racks of dried fish outside and a man beating one on a stone, and a yellow trattoria with an open kitchen, clay pans on a fire and a board of sliced polenta, and people eating at tables on a terrace under a pergola. On a fifth plot, two islands in green water: one with rows of silvery artichokes with violet heads, a farmhouse and a low round brick fort; the other with houses painted blue, green, violet and orange along a canal with boats, a church with a leaning brick bell tower, a counter of yellow ring biscuits under an awning, and a fisherman in a boat with baskets of green crabs.',
   dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro', 'asiago', 'baccala-alla-vicentina'],
   sparkle: [81, 61, G + 55],
   // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
@@ -973,6 +1042,12 @@ export const VENEZIA: City = {
       ['Pietro Querini', 'In 1432 the Venetian merchant Pietro Querini, shipwrecked in the far north, was rescued by fishermen of Røst in the Lofoten islands. He brought stockfish home to Venice and told the Senate that it dries in the wind and sun without salt.'],
       ['The brotherhood', 'Since 1987 the Confraternita del Bacalà, founded in Sandrigo near Vicenza, has looked after the recipe and holds a festival every year that lasts two weeks.']],
       src: [['Wikipedia (it): Baccalà alla vicentina', 'https://it.wikipedia.org/wiki/Baccal%C3%A0_alla_vicentina'], ['Wikipedia (it): Pietro Querini', 'https://it.wikipedia.org/wiki/Pietro_Querini']] },
+    { id: 'laguna', name: 'Lagoon · Burano and Sant’Erasmo', text: 'Two islands in the northern lagoon. On Burano, with its brightly painted houses, the fishermen catch the green crabs that become moeche, and the bakeries sell bussolai. Sant’Erasmo is called the vegetable garden of Venice: its violet artichokes give the first small buds of spring, the castraure.', dishes: ['moeche'], more: [
+      ['Moeche', 'Green crabs of the lagoon, taken while they moult, in April and May and in October and November, when their shell is soft. They are cooked alive, often fried whole. The 43 fishermen of the Cooperativa San Marco of Burano are named as their producers.'],
+      ['Bussolai', 'Burano biscuits made of a rich shortcrust of egg yolks, butter, sugar and flour: rings with a hole in the middle (buso, in Venetian) or an S shape for dipping in sweet wine. Sailors’ and fishermen’s wives baked them before long voyages; they are eaten especially at Easter.'],
+      ['Castraure', 'The violetto di Sant’Erasmo is a long, spiny artichoke with violet bracts. The castraure are its first small buds, picked early. The island holds an artichoke festival on the second Sunday of May.'],
+      ['The colours', 'Why Burano’s houses are painted so brightly is not certain. One story says each family had its colour; another, perhaps better founded, that fishermen could find their homes in the thick fog. The bell tower of San Martino leans because its foundations on piles have partly sunk.']],
+      src: [['Wikipedia (it): Moeche e masanete', 'https://it.wikipedia.org/wiki/Moeche_e_masanete'], ['Wikipedia (it): Bussolai di Burano', 'https://it.wikipedia.org/wiki/Bussol%C3%A0'], ['Wikipedia (it): Sant’Erasmo', 'https://it.wikipedia.org/wiki/Sant%27Erasmo_(Venezia)'], ['Wikipedia (it): Burano', 'https://it.wikipedia.org/wiki/Burano']] },
   ],
   build,
 };

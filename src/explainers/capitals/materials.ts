@@ -143,6 +143,9 @@ mat('pdoro', '#d99a3e', { noise: 0.05 }); mat('pdoroI', '#f3d27a', { noise: 0.03
 // Wenecja, Vicenza: zielona miedź dachu Bazyliki Palladiana, sztokfisz, gliniane tegami, polenta, baccalà z mlekiem
 mat('verdR', '#5f9b84', { noise: 0.05 }); mat('verdR2', '#4e8873', { noise: 0.05 }); mat('stock', '#b8a68a', { noise: 0.08 }); mat('stock2', '#9c8a70', { noise: 0.08 });
 mat('cocc', '#a85a32', { noise: 0.05 }); mat('polY', '#f0c64a', { noise: 0.04 }); mat('bacc', '#efe3c4', { noise: 0.04 });
+// Wenecja, laguna: jaskrawe domy Burano, bussolai (żółte kółka z kruchego ciasta), zielone kraby
+mat('burB', '#3f7fc4', { noise: 0.04 }); mat('burG', '#4caf6a', { noise: 0.04 }); mat('burV', '#9a6ac0', { noise: 0.04 }); mat('burO', '#e8823a', { noise: 0.04 });
+mat('buss', '#e9c46a', { noise: 0.04 }); mat('crab', '#5e7a3a', { noise: 0.06 });
 // Wenecja, Asiago: krowy na hali, świerki, gont na dachu malgi, skórka i miąższ sera
 mat('cowB', '#7a4e2e', { noise: 0.06 }); mat('cowW', '#ece4d4', { noise: 0.04 }); mat('cowK', '#2a2420', { noise: 0.04 });
 mat('spr1', '#1f4a32', { noise: 0.1 }); mat('spr2', '#2b5c3c', { noise: 0.1 }); mat('shing', '#7a6a58', { noise: 0.08 }); mat('shing2', '#665848', { noise: 0.08 });

@@ -794,8 +794,15 @@ Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) p
 - pierwsza wersja miała ryby i stoliki w środku budynków; w rzucie były ciemne i prawie niewidoczne, więc wyszły na zewnątrz, a belki pergoli są rzadkie, żeby nie zasłaniały stolików
 - nowe materiały: `verdR`, `verdR2`, `stock`, `stock2`, `cocc`, `polY`, `bacc`
 
-**Następne kroki (działki):**
-- wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw
+**Działka laguna (0, 0), zbudowana 6 grudnia 2026.** Burano i Sant’Erasmo leżą na północny wschód od Wenecji. Tag `laguna` (danie: moeche) obejmuje ladę z bussolai i łódź rybaka.
+- woda ma lustro na z = 0, ląd stoi na z = 1; pod wodą muł na przekroju
+- Sant’Erasmo (małe y): rzędy fioletowych karczochów, dom, skrzynki castraure i niska okrągła Torre Massimiliana (scenografia)
+- Burano (duże y): kolorowe domy po obu stronach kanału, który biegnie wzdłuż y (pierwsza wersja z kanałem wzdłuż x chowała ladę za domami), kościół San Martino i dzwonnica pochylona ku zachodowi
+- na przednim nabrzeżu Burano lada z bussolai pod markizą, obok łódź rybaka z koszami zielonych krabów; między wyspami pływa łódka (`plotActors`)
+- karta podaje tylko fakty z Wikipedii (it); nazw koszy i sortowania krabów tam nie ma, więc w opisie ich nie ma
+- nowe materiały: `burB`, `burG`, `burV`, `burO`, `buss`, `crab`
+
+Plansza Wenecji ma teraz pięć działek. Wolne zostały (1, 0), (2, 0) i (2, 1) od strony morza.
 
 ## 21. Plansze stolic: regiony bez dużych miast (plan, 6 grudnia 2026)
 

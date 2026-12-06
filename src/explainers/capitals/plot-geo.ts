@@ -51,5 +51,6 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     pandoro: [10.99, 45.44], // Werona
     asiago: [11.51, 45.87],
     baccala: [11.55, 45.55], // Vicenza
+    laguna: [12.42, 45.48], // Burano i Sant’Erasmo
   },
 };
