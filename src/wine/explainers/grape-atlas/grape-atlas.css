@@ -1,0 +1,55 @@
+/* Plansza „Grape atlas” (src/wine/explainers/grape-atlas): lista szczepów, mapa regionów, karta szczepu. */
+.ga { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.ga-head { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+.ga-lead { margin: 6px 0 0; max-width: 64ch; font-size: 0.98rem; line-height: 1.45; }
+.ga-main { display: grid; grid-template-columns: 260px minmax(0, 1fr) 380px; min-height: 0; }
+.ga-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.ga-tools { padding: 10px 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+.ga-q { font: 14px var(--font-ui, system-ui, sans-serif); padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; }
+.ga-col { display: flex; gap: 4px; }
+.ga-col button { flex: 1; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 4px 0; font: 600 12px var(--font-ui, system-ui, sans-serif); color: var(--ink); cursor: pointer; }
+.ga-col button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.ga-items { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.ga-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; text-align: left;
+  font: 14px var(--font-ui, system-ui, sans-serif); color: var(--ink); cursor: pointer; }
+.ga-item:hover { background: var(--chip); }
+.ga-item[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.ga-item b { margin-left: auto; font-weight: 600; font-size: 12px; opacity: 0.7; }
+.ga-nm small { display: block; font-size: 11px; opacity: 0.75; }
+.ga-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.ga-red .ga-dot { background: var(--wine-red, #7a1f2b); }
+.ga-white .ga-dot { background: var(--wine-white, #e6d27a); }
+.ga-none { padding: 10px; font: 13px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ga-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; padding: 12px; min-height: 0; background: var(--stage); }
+.ga-map { width: 100%; height: 100%; max-height: 640px; }
+.ga-reg { fill: var(--paper); stroke: var(--ink); stroke-width: 0.8; }
+.ga-map[data-colour='red'] .ga-reg.on { fill: color-mix(in srgb, var(--wine-red, #7a1f2b) calc(var(--a) * 100%), var(--paper)); }
+.ga-map[data-colour='white'] .ga-reg.on { fill: color-mix(in srgb, #c9a227 calc(var(--a) * 100%), var(--paper)); }
+.ga-legend { margin: 6px 0 0; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); text-align: center; max-width: 46ch; }
+.ga-card { border-left: 1px solid var(--line); overflow-y: auto; padding: 18px 22px 28px; }
+.ga-kick { margin: 0; font: 600 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ga-title { margin: 4px 0 6px; font: italic 700 2rem/1.1 var(--font-display, Georgia, serif); }
+.ga-syn { margin: 0 0 6px; }
+.ga-syn b { font: 600 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); margin-right: 4px; }
+.ga-h3 { margin: 18px 0 8px; font: 600 13px var(--font-ui, system-ui, sans-serif); }
+.ga-wines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ga-wine { width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 1.5px solid transparent; border-radius: 8px; background: none; text-align: left; color: var(--ink); cursor: pointer; }
+.ga-wine:hover { border-color: var(--line); background: var(--chip); }
+.ga-wine.is-focus { border-color: var(--ink); }
+.ga-wine.minor { opacity: 0.7; }
+.ga-wine strong { display: block; font: 600 14px var(--font-ui, system-ui, sans-serif); }
+.ga-wine small { display: block; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ga-note { margin: 10px 0 0; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ga-src { margin: 0; padding-left: 18px; font: 13px var(--font-ui, system-ui, sans-serif); }
+@media (max-width: 1000px) { .ga-main { grid-template-columns: 220px minmax(0, 1fr) 320px; } }
+@media (max-width: 800px) {
+  .ga { display: block; overflow-y: auto; }
+  .ga-main { display: block; }
+  .ga-list { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ga-items { display: flex; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 8px; }
+  .ga-items li { flex: none; }
+  .ga-item { border: 1.5px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .ga-nm small { display: none; }
+  .ga-stage { height: 46vh; }
+  .ga-card { border-left: 0; overflow: visible; }
+}
