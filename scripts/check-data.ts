@@ -9,6 +9,8 @@ import { FAMILY_OF } from '../src/explainers/families/members';
 import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
+import { GLYPH } from '../src/explainers/seasons/glyphs';
+import { ProduceFileSchema } from '../src/seasons/schema';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { AGING_OF } from '../src/explainers/aging/members';
@@ -92,11 +94,19 @@ for (const [id, shape] of Object.entries(SHAPE_OF)) {
 // kalendarz sezonów: dania istnieją, pozycje z members.ts istnieją, sagra „confirmed” ma daty i źródło
 const seasonKeys = new Set([...PRODUCE.map((p) => 'produce:' + p.id), ...SAGRE.map((s) => 'sagra:' + s.id), ...FEASTS.map((f) => 'feast:' + f.id)]);
 for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.push(`seasons ${p.id}: danie "${id}" nie istnieje w bazie`);
-for (const p of PRODUCE) {
-  if (!p.src?.length) errors.push(`seasons ${p.id}: produkt bez źródła`);
-  if (!p.src?.every((u) => /^https:\/\//.test(u))) errors.push(`seasons ${p.id}: źródło nie jest adresem https`);
-  for (const m of p.peak) if (!p.months.includes(m)) errors.push(`seasons ${p.id}: szczyt ${m} poza miesiącami sezonu`);
-  urls.push(...(p.src ?? []));
+{
+  // produkty: schemat (src/seasons/schema.ts), regiony z data/regions, piktogram z glyphs.ts, szczyt w sezonie
+  const parsed = ProduceFileSchema.safeParse(JSON.parse(readFileSync(join(root, 'data/seasons/produce.json'), 'utf8')));
+  if (!parsed.success) for (const i of parsed.error.issues) errors.push(`seasons/produce.json: ${i.path.join('.')} — ${i.message}`);
+  const seen = new Set<string>();
+  for (const p of PRODUCE) {
+    if (seen.has(p.id)) errors.push(`seasons ${p.id}: id się powtarza`);
+    seen.add(p.id);
+    if (!GLYPH[p.glyph]) errors.push(`seasons ${p.id}: brak piktogramu "${p.glyph}" w glyphs.ts`);
+    for (const r of p.regions ?? []) if (!regions.has(r)) errors.push(`seasons ${p.id}: region ${r} nie istnieje w data/regions`);
+    for (const m of p.peak) if (!p.months.includes(m)) errors.push(`seasons ${p.id}: szczyt ${m} poza miesiącami sezonu`);
+    urls.push(...(p.sources ?? []));
+  }
 }
 for (const f of FEASTS) for (const id of f.dishes) if (!ids.has(id)) errors.push(`seasons ${f.id}: danie "${id}" nie istnieje w bazie`);
 for (const s of SAGRE) {

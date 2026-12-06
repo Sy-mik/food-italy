@@ -1,0 +1,38 @@
+// Schemat danych modułu Seasons (plan: docs/"Flavours of Italy — Seasons module plan.md").
+// Produkty sezonowe leżą w data/seasons/produce.json; npm run check waliduje je tym schematem.
+import { z } from 'zod';
+import { TAGS } from '../categories';
+
+export const KIND_KEYS = ['veg', 'fruit', 'forest', 'sea', 'harvest'] as const;
+export const Month = z.number().int().min(1).max(12);
+/** Kod ISTAT regionu, jak w nazwach plików data/regions ("01"–"20"). */
+const RegionCode = z.string().regex(/^(0[1-9]|1[0-9]|20)$/);
+const LonLat = z.tuple([z.number().min(6).max(19), z.number().min(35).max(48)]);
+
+export const ProduceSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** Nazwa angielska (UI) i włoska. */
+  name: z.string(),
+  it: z.string(),
+  kind: z.enum(KIND_KEYS),
+  /** Piktogram z src/explainers/seasons/glyphs.ts. */
+  glyph: z.string(),
+  /** Punkt na mapie kalendarza [lon, lat]. */
+  at: LonLat,
+  place: z.string(),
+  /** Regiony do filtra w widoku miesiąca. */
+  regions: z.array(RegionCode).min(1),
+  /** Typowy sezon i miesiące szczytu (szczyt: ocena redakcyjna w granicach sezonu). */
+  months: z.array(Month).min(1),
+  peak: z.array(Month).min(1),
+  text: z.string(),
+  /** Id dań z data/regions. */
+  dishes: z.array(z.string()),
+  tags: z.array(z.enum(TAGS)).optional(),
+  /** Strony, które podają miesiące wprost (it.wikipedia, disciplinare, konsorcjum, Slow Food). */
+  sources: z.array(z.string().url()).min(1),
+});
+
+export const ProduceFileSchema = z.array(ProduceSchema);
+export type Produce = z.infer<typeof ProduceSchema>;
+export type KindKey = (typeof KIND_KEYS)[number];

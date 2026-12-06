@@ -1,19 +1,17 @@
 // Dane kalendarza sezonów i sagr. Prototyp: prototypes/seasons-and-sagre.html.
 // Zasady (ważne przy dopisywaniu):
-// - Produkty: typowy sezon (miesiące 1–12) i miesiące szczytu. Każdy produkt ma co najmniej jedno źródło w `src`
-//   (it.wikipedia, disciplinare, ustawa 752/1985, Slow Food). Miesiące poprawione tam, gdzie źródło im przeczyło
-//   (szparagi od marca, miecznik od kwietnia, pistacje sierpień–październik, kasztany od września, bergamotka od
-//   października, karczoch od stycznia, bakłażan lipiec–październik, borowiki także lipiec–sierpień, szczyt cavolo nero
-//   styczeń–luty). Linki podają miesiące wprost; gdy źródła się różnią, bierzemy disciplinare lub agencję regionalną.
-//   Szczyt (`peak`) to nadal ocena redakcyjna w granicach `months`.
+// - Produkty są w data/seasons/produce.json (schemat ProduceSchema w src/seasons/schema.ts). Każdy ma `sources`:
+//   strony, które podają miesiące wprost; `regions` to kody ISTAT do filtra regionów. Szczyt (`peak`) to ocena
+//   redakcyjna w granicach `months`.
 // - Sagry: `confirmed: true` TYLKO gdy strona z programem podała daty edycji (link w `src`). Inaczej `usual`
 //   opisuje zwyczajowy termin i nie wpisujemy żadnej daty. `end`/`start` (ISO) służą do „on now” i „over”.
 // - Daty sagr zmieniają się co roku: przed każdym sezonem sprawdź je na nowo. Nie scrapujemy TasteAtlas ani Google.
 // - `dishes`/`dish`: id dań z bazy (data/regions); npm run check sprawdza, że istnieją.
 
-export type KindKey = 'veg' | 'fruit' | 'forest' | 'sea' | 'harvest';
+import produceFile from '../../../data/seasons/produce.json';
+import type { Produce, KindKey } from '../../seasons/schema';
+export type { Produce, KindKey };
 export type LonLat = [number, number];
-export interface Produce { id: string; name: string; it: string; kind: KindKey; glyph: string; at: LonLat; place: string; months: number[]; peak: number[]; text: string; dishes: string[]; src: string[] }
 export interface Sagra { id: string; name: string; it: string; town: string; region: string; at: LonLat; months: number[]; product?: string | null; dish?: string | null;
   d2026?: string; start?: string; end?: string; confirmed: boolean; next?: boolean; edition?: string; usual: string; note?: string; skipped?: string; src: string[] }
 export interface Feast { id: string; name: string; when: string; months: number[]; at: LonLat; text: string; dishes: string[] }
@@ -26,63 +24,8 @@ export const KINDS: Record<KindKey, { label: string; hex: string }> = {
   harvest: { label: 'Harvests (wine, oil, saffron)', hex: '#d99a14' },
 };
 
-// ---------- produkty: typowy sezon ----------
-export const PRODUCE: Produce[] = [
-  { id: 'white-truffle', name: 'White truffle', it: 'Tartufo bianco', kind: 'forest', glyph: 'truffle', at: [8.035, 44.70], place: 'Langhe and Roero (Alba), also San Miniato and Acqualagna',
-    months: [10,11,12], peak: [11], text: 'The most prized truffle, found only wild under oaks, poplars and willows. It is shaved raw over buttered tajarin or fried eggs, never cooked.', dishes: ['tartufo-bianco-alba','tajarin'], src: ['https://it.wikipedia.org/wiki/Tuber_magnatum', 'https://faolex.fao.org/docs/pdf/ita32087.pdf'] },
-  { id: 'black-truffle', name: 'Black winter truffle', it: 'Tartufo nero pregiato', kind: 'forest', glyph: 'truffle', at: [13.093, 42.793], place: 'Norcia and the Valnerina, Umbria',
-    months: [12,1,2,3], peak: [1,2], text: 'Unlike the white truffle it is cooked: grated into sauces with oil, garlic and anchovy for strangozzi.', dishes: ['strangozzi-al-tartufo'], src: ['https://it.wikipedia.org/wiki/Tuber_melanosporum', 'https://faolex.fao.org/docs/pdf/ita32087.pdf'] },
-  { id: 'chestnuts', name: 'Chestnuts', it: 'Castagne e marroni', kind: 'forest', glyph: 'chestnut', at: [11.612, 44.075], place: 'Apennine chestnut woods, e.g. Marradi (Marrone del Mugello IGP)',
-    months: [9,10,11], peak: [10], text: 'Roasted in the street (caldarroste), dried into flour for castagnaccio and necci, and eaten with new wine on St Martin\'s Day.', dishes: [], src: ['https://it.wikipedia.org/wiki/Castanea_sativa'] },
-  { id: 'porcini', name: 'Porcini mushrooms', it: 'Funghi porcini', kind: 'forest', glyph: 'mushroom', at: [9.769, 44.488], place: 'Borgotaro (Fungo di Borgotaro IGP) and Apennine woods',
-    months: [6,7,8,9,10], peak: [9], text: 'Picked after late-summer rain. A first flush can come in early summer, the main one in September and October.', dishes: [], src: ['https://it.wikipedia.org/wiki/Fungo_di_Borgotaro'] },
-  { id: 'saffron', name: 'Saffron harvest', it: 'Zafferano dell\'Aquila', kind: 'harvest', glyph: 'flower', at: [13.73, 42.24], place: 'Navelli plateau, Abruzzo',
-    months: [10,11], peak: [10], text: 'The crocus flowers open for a few weeks in autumn. They are picked at dawn and the red stigmas are toasted over embers.', dishes: ['zafferano-dell-aquila','risotto-alla-milanese'], src: ['https://it.wikipedia.org/wiki/Zafferano_dell%27Aquila'] },
-  { id: 'grape-harvest', name: 'Grape harvest', it: 'Vendemmia', kind: 'harvest', glyph: 'grape', at: [12.659, 41.77], place: 'Everywhere; the Castelli Romani celebrate it in Marino',
-    months: [9,10], peak: [9], text: 'Most picking happens from late August to October, depending on grape and altitude.', dishes: [], src: ['https://it.wikipedia.org/wiki/Vendemmia'] },
-  { id: 'new-oil', name: 'New olive oil', it: 'Olio nuovo', kind: 'harvest', glyph: 'olive', at: [16.3, 41.0], place: 'Puglia, Tuscany, Umbria, Sicily and other olive regions',
-    months: [10,11,12], peak: [11], text: 'Freshly pressed oil is green, peppery and bitter. In Tuscany it is poured over grilled bread (fettunta) and ribollita.', dishes: ['ribollita'], src: ['https://it.wikipedia.org/wiki/Olio_di_oliva'] },
-  { id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', kind: 'veg', glyph: 'leaf', at: [12.243, 45.667], place: 'Treviso and the Venetian plain',
-    months: [11,12,1,2,3], peak: [12,1], text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.', dishes: ['radicchio-di-treviso'], src: ['https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso'] },
-  { id: 'cavolo-nero', name: 'Tuscan kale', it: 'Cavolo nero', kind: 'veg', glyph: 'leaf', at: [11.255, 43.77], place: 'Tuscany',
-    months: [11,12,1,2], peak: [1,2], text: 'Tuscan cooks say it is only good after the first frost. It is the backbone of ribollita.', dishes: ['ribollita'], src: ['https://it.wikipedia.org/wiki/Cavolo_nero'] },
-  { id: 'puntarelle', name: 'Puntarelle', it: 'Cicoria di Catalogna, puntarelle', kind: 'veg', glyph: 'leaf', at: [12.35, 41.95], place: 'Rome and Lazio',
-    months: [11,12,1,2,3], peak: [1,2], text: 'Crisp chicory shoots, sliced thin, curled in iced water and dressed with anchovy, garlic and vinegar.', dishes: [], src: ['https://www.linkiesta.it/2024/02/puntarelle-cicoria-asparago-roma-lazio-puglia/', 'https://www.turismoroma.it/it/pagina/puntarelle-alla-romana'] },
-  { id: 'cime-di-rapa', name: 'Turnip greens', it: 'Cime di rapa', kind: 'veg', glyph: 'leaf', at: [16.872, 41.117], place: 'Puglia',
-    months: [11,12,1,2,3], peak: [12,1], text: 'Bitter flowering tops, cooked in the same water as the orecchiette.', dishes: ['orecchiette-cime-di-rapa'], src: ['https://it.wikipedia.org/wiki/Cima_di_rapa'] },
-  { id: 'artichoke', name: 'Romanesco artichoke', it: 'Carciofo romanesco IGP', kind: 'veg', glyph: 'artichoke', at: [12.073, 41.954], place: 'Lazio coast: Ladispoli, Cerveteri, Sezze',
-    months: [1,2,3,4,5], peak: [3,4], text: 'Large, round and thornless. Rome fries it whole (alla giudia) or braises it with mint (alla romana).', dishes: ['carciofi-alla-giudia'], src: ['https://www.arsial.it/wp-content/uploads/2025/06/CarciofoRomanescodelLazioIGP.pdf', 'https://it.wikipedia.org/wiki/Carciofo_romanesco_del_Lazio'] },
-  { id: 'fave', name: 'Fresh broad beans', it: 'Fave fresche', kind: 'veg', glyph: 'pod', at: [12.55, 41.85], place: 'Rome and central Italy',
-    months: [4,5], peak: [5], text: 'Eaten raw from the pod with Pecorino Romano, especially on 1 May outings in Rome.', dishes: ['pecorino-romano'], src: ['https://www.turismoroma.it/it/pagina/le-fave-e-il-pecorino-del-1-maggio', 'https://it.wikipedia.org/wiki/Vicia_faba'] },
-  { id: 'peas', name: 'Spring peas', it: 'Piselli', kind: 'veg', glyph: 'pod', at: [12.316, 45.44], place: 'Venetian lagoon gardens',
-    months: [4,5,6], peak: [4,5], text: 'The first sweet peas went into risi e bisi, served to the Doge on St Mark\'s Day, 25 April.', dishes: ['risi-e-bisi'], src: ['https://it.wikipedia.org/wiki/Risi_e_bisi'] },
-  { id: 'asparagus', name: 'White asparagus', it: 'Asparago bianco di Bassano DOP', kind: 'veg', glyph: 'spear', at: [11.735, 45.766], place: 'Bassano del Grappa, Veneto',
-    months: [3,4,5,6], peak: [4,5], text: 'Grown under earth so it stays white. Eaten with boiled egg sauce. By tradition the season ends on 13 June, St Anthony\'s Day.', dishes: [], src: ['https://it.wikipedia.org/wiki/Asparago_bianco_di_Bassano', 'https://www.unioncamereveneto.it/wp-content/uploads/pre/ID477__VIasparagobianco.pdf'] },
-  { id: 'cherries', name: 'Cherries', it: 'Ciliegia di Vignola IGP', kind: 'fruit', glyph: 'cherry', at: [11.01, 44.477], place: 'Vignola, Modena hills',
-    months: [5,6,7], peak: [6], text: 'Early varieties ripen in late May, the dark firm Moretta and Durone in June.', dishes: [], src: ['https://it.wikipedia.org/wiki/Ciliegia_di_Vignola'] },
-  { id: 'onion', name: 'Tropea red onion', it: 'Cipolla rossa di Tropea IGP', kind: 'veg', glyph: 'onion', at: [15.9, 38.677], place: 'Tropea coast, Calabria',
-    months: [4,5,6,7,8], peak: [5,6], text: 'Sweet enough to eat raw. The fresh spring onions come first, the dried bulbs keep into autumn.', dishes: ['cipolla-tropea'], src: ['https://www.arsacweb.it/wp-content/uploads/2015/11/10-Cipolla-Tropea.pdf', 'https://www.greatitalianfoodtrade.it/verdure/cipolla-rossa-tropea-calabria-igp/'] },
-  { id: 'swordfish', name: 'Swordfish', it: 'Pesce spada dello Stretto', kind: 'sea', glyph: 'fish', at: [15.72, 38.26], place: 'Strait of Messina (Scilla, Bagnara)',
-    months: [4,5,6,7,8], peak: [6], text: 'Hunted from feluccas with tall lookout masts as the fish pass the Strait in late spring and summer.', dishes: [], src: ['https://www.fondazioneslowfood.com/it/presidi-slow-food/pesca-tradizionale-dello-stretto-di-messina/'] },
-  { id: 'moeche', name: 'Soft-shell crabs', it: 'Moeche', kind: 'sea', glyph: 'crab', at: [12.27, 45.22], place: 'Venetian lagoon (Chioggia, Burano)',
-    months: [4,5,10,11], peak: [4,10], text: 'Shore crabs caught during their moult, in two short windows a year, then fried whole.', dishes: ['moeche'], src: ['https://it.wikipedia.org/wiki/Moleche'] },
-  { id: 'tomato', name: 'San Marzano tomatoes', it: 'Pomodoro San Marzano DOP', kind: 'veg', glyph: 'tomato', at: [14.62, 40.75], place: 'Sarno valley, Campania',
-    months: [7,8,9], peak: [8], text: 'Long, thick-fleshed plum tomatoes. Families still bottle a year of passata in August.', dishes: ['pomodoro-san-marzano','pizza-napoletana','ragu-napoletano'], src: ['https://www.fondazioneslowfood.com/it/presidi-slow-food/antichi-pomodori-di-napoli/'] },
-  { id: 'aubergine', name: 'Aubergines', it: 'Melanzane', kind: 'veg', glyph: 'aubergine', at: [15.05, 37.5], place: 'Sicily and the South; red aubergine of Rotonda in Basilicata',
-    months: [7,8,9,10], peak: [7,8], text: 'Summer is when parmigiana, caponata and pasta alla Norma taste best.', dishes: ['pasta-alla-norma','parmigiana-di-melanzane','caponata','melanzana-rossa-di-rotonda'], src: ['https://it.wikipedia.org/wiki/Solanum_melongena'] },
-  { id: 'chilli', name: 'Chilli peppers', it: 'Peperoncino', kind: 'veg', glyph: 'pepper', at: [15.818, 39.677], place: 'Calabria and Basilicata',
-    months: [7,8,9,10], peak: [8,9], text: 'Picked in summer and dried in strings for the rest of the year; crushed into \'nduja.', dishes: ['nduja','peperoni-cruschi'], src: ['https://www.giardinaggio.it/ortofrutta/orto/il-peperoncino-calabrese.asp', 'https://www.agrimag.it/peperoncino-calabrese-tutto-quello-che-devi-sapere-per-coltivarle-e-trattarle-in-regime-biologico/'] },
-  { id: 'pistachio', name: 'Bronte pistachio', it: 'Pistacchio verde di Bronte DOP', kind: 'fruit', glyph: 'nut', at: [14.833, 37.788], place: 'Lava slopes of Etna, Sicily',
-    months: [8,9,10], peak: [9], text: 'Picked by hand on the lava fields. Trees are traditionally harvested only every other year.', dishes: ['cannolo'], src: ['https://it.wikipedia.org/wiki/Pistacchio_verde_di_Bronte', 'https://www.agi.it/cronaca/news/2019-05-11/pistacchio_bronte_chef_rubio-5460398/'] },
-  { id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell\'Etna DOP', kind: 'fruit', glyph: 'pear', at: [14.95, 37.65], place: 'Etna and inland Sicily',
-    months: [8,9,10,11], peak: [10], text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.', dishes: [], src: ['https://it.wikipedia.org/wiki/Ficodindia_dell%27Etna'] },
-  { id: 'pumpkin', name: 'Pumpkin', it: 'Zucca', kind: 'veg', glyph: 'pumpkin', at: [11.0, 44.95], place: 'Mantua and Ferrara plains',
-    months: [9,10,11], peak: [10], text: 'Dense, sweet squash roasted for the filling of tortelli and cappellacci.', dishes: ['tortelli-di-zucca','cappellacci-di-zucca'], src: ['https://it.wikipedia.org/wiki/Zucca_mantovana', 'https://it.wikipedia.org/wiki/Cucurbita_maxima'] },
-  { id: 'blood-orange', name: 'Blood oranges', it: 'Arancia rossa di Sicilia IGP', kind: 'fruit', glyph: 'orange', at: [14.92, 37.52], place: 'Plain of Catania, around Etna',
-    months: [12,1,2,3,4], peak: [1,2], text: 'Cold nights near Etna turn the flesh red. Tarocco, Moro and Sanguinello ripen one after another.', dishes: [], src: ['https://it.wikipedia.org/wiki/Arancia_rossa_di_Sicilia'] },
-  { id: 'bergamot', name: 'Bergamot', it: 'Bergamotto di Reggio Calabria', kind: 'fruit', glyph: 'orange', at: [15.65, 38.11], place: 'Ionian coast near Reggio Calabria',
-    months: [10,11,12,1,2,3], peak: [12,1], text: 'Too sour to eat raw, grown for its fragrant peel: candied, in sweets and in Earl Grey tea.', dishes: ['bergamotto'], src: ['https://www.ilpost.it/2024/03/13/marchio-igp-dop-bergamotto/'] },
-];
+// ---------- produkty: typowy sezon (data/seasons/produce.json, schemat w src/seasons/schema.ts) ----------
+export const PRODUCE = produceFile as Produce[];
 
 // ---------- sagry: daty 2026 tylko tam, gdzie strona je podała ----------
 export const SAGRE: Sagra[] = [
