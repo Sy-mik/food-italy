@@ -29,6 +29,23 @@ const MAP = {
 // Bez pozycji w CREA: white-truffle, saffron, grape-harvest, cavolo-nero, puntarelle, swordfish, moeche, bergamot,
 // asparagus (CREA ma „szparagi uprawne”, bez rozróżnienia białe/zielone, a białe z Bassano mają inne witaminy).
 
+/** Sery i wędliny z mapy dań (klucz `dish:<id>`). Tylko pozycje, w których CREA podaje tę samą denominację.
+ *  Bez wartości: pecorino toscano i fiore sardo (CREA ma ogólne „pecorino”), trzy caciocavallo (ogólne „caciocavallo”),
+ *  lardo di Colonnata i di Arnad (191010 to smalec do smarowania, nie dojrzewający lardo) i reszta bez pozycji. */
+const DISH_MAP = {
+  fontina: ['162020', 'exact'],
+  gorgonzola: ['162400', 'exact'],
+  'mozzarella-di-bufala': ['164811', 'exact'], // Mozzarella di bufala campana DOP
+  'parmigiano-reggiano': ['166000', 'exact'],
+  'pecorino-romano': ['166060', 'exact'],
+  'bresaola-valtellina': ['110020', 'exact'],
+  'mortadella-bologna': ['110200', 'exact'],
+  'prosciutto-di-parma': ['110510', 'exact'],
+  'prosciutto-san-daniele': ['110520', 'exact'],
+  'speck-alto-adige': ['110800', 'exact'],
+  'soppressata-di-calabria': ['110740', 'exact'],
+};
+
 const FIELDS = { kcal: 'Energia (kcal)', protein_g: 'Proteine (g)', fat_g: 'Lipidi (g)', carbs_g: 'Carboidrati disponibili (g)', fibre_g: 'Fibra totale (g)' };
 const MICRO = {
   vitC_mg: 'Vitamina C (mg)', vitA_ug: 'Vitamina A retinolo equivalente (μg)', folate_ug: 'Folati (μg)', vitE_mg: 'Vitamina E (mg)',
@@ -53,7 +70,9 @@ function parse(page) {
 }
 
 const items = {};
-for (const [id, [code, match]] of Object.entries(MAP)) {
+const jobs = [...Object.entries(MAP).map(([id, v]) => [`produce:${id}`, ...v]), ...Object.entries(DISH_MAP).map(([id, v]) => [`dish:${id}`, ...v])];
+for (const [key, code, match] of jobs) {
+  const id = key;
   const url = `https://www.alimentinutrizione.it/tabelle-nutrizionali/${code}`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`${id}: ${url} → ${res.status}`);
@@ -66,17 +85,20 @@ for (const [id, [code, match]] of Object.entries(MAP)) {
   }
   const micro = Object.fromEntries(Object.entries(MICRO).filter(([, l]) => nut[l] !== undefined).map(([k, l]) => [k, nut[l]]));
   if (Object.keys(micro).length) o.micro = micro;
-  o.source = { db: 'CREA', code, url, name: info['English Name'].replace(/^"\|?|\|?"$/g, '').replace(/""/g, '"'), latin: info['Nome Scientifico'] };
+  // sód z CREA; w karcie jako sól = sód × 2,5 (rozporządzenie 1169/2011, załącznik I)
+  if (nut['Sodio (mg)'] !== undefined) o.sodium_mg = nut['Sodio (mg)'];
+  o.source = { db: 'CREA', code, url, name: info['English Name'].replace(/^"\|?|\|?"$/g, '').replace(/""/g, '"') };
+  if (info['Nome Scientifico']) o.source.latin = info['Nome Scientifico'];
   o.match = match;
-  items[`produce:${id}`] = o;
-  console.log(id.padEnd(14), code, o.kcal, 'kcal', Object.keys(micro).join(' '));
+  items[key] = o;
+  console.log(id.padEnd(32), code, o.kcal, 'kcal', Object.keys(micro).join(' '));
   await new Promise((r) => setTimeout(r, 1500));
 }
 
 const out = {
   source: 'Tabelle di composizione degli alimenti, Aggiornamento 2019. Website a cura di L. Marletta e E. Camilli. CREA Centro di ricerca Alimenti e Nutrizione',
   urls: ['https://www.crea.gov.it/alimenti-e-nutrizione', 'https://www.alimentinutrizione.it'],
-  read: '2026-12-06',
+  read: '2026-12-07',
   items,
 };
 const lines = Object.entries(out.items).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`);

@@ -495,8 +495,6 @@ a.dish-row { color: inherit; text-decoration: none; }
   .topbar { flex-wrap: nowrap; justify-content: space-between; padding: 8px 12px; gap: 10px; }
   .brand { flex: 1 1 auto; min-width: 0; }
   .brand h1 { font-size: 24px; overflow: hidden; text-overflow: ellipsis; }
-  /* przy trzech zakładkach na nazwę zostaje ~70–140 px: zamiast „Flav…” dwie linijki „Flavours / of Italy” */
-  .brand h1 { font-size: 18px; line-height: 1; white-space: normal; text-overflow: clip; }
   .brand p, .level-badge { display: none; }
   .domain-switch a { min-height: 40px; padding: 0 11px; }
   /* wyszukiwarka zwinięta do lupy; po dotknięciu zajmuje cały pasek */
@@ -643,4 +641,27 @@ a.dish-row { color: inherit; text-decoration: none; }
 @media (hover: none) {
   .tooltip { display: none !important; }
   #zoom-in, #zoom-out { display: none; }
+}
+
+/* ---------- wartości odżywcze na 100 g (src/seasons/nutrition-html.ts): karta produktu na /seasons/ i karta sera lub wędliny ---------- */
+.nut-badges { margin-bottom: 10px; }
+.nut-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.nut-table th, .nut-table td { padding: 5px 6px; border-bottom: var(--line); text-align: right; vertical-align: top; }
+.nut-table th:first-child { text-align: left; font-weight: 600; }
+.nut-table thead th { font: 600 12px var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+.nut-table td:last-child { color: var(--ink-muted); }
+.nut-table tfoot td { border-bottom: 0; text-align: left; }
+.nut-table abbr { text-decoration: none; cursor: help; }
+.nut-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.nut-badges { margin-bottom: 10px; }
+.nut-badge { display: inline-block; padding: 0 6px; border: 1px solid var(--ink); border-radius: 3px; font: 600 11px/17px var(--font-ui); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); background: var(--paper); }
+.nut-badge.hi { background: #2f6b58; border-color: #2f6b58; color: #fff; }
+.nut-src { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); }
+.nut-src a { color: var(--accent); }
+.nutrition { margin: 18px 0 6px; }
+.nutrition h3 small { font: 600 13px var(--font-ui); color: var(--ink-muted); }
+
+/* telefon: przy trzech zakładkach na nazwę zostaje ~70–140 px; zamiast „Flav…” dwie linijki „Flavours / of Italy” */
+@media (max-width: 520px) {
+  .brand h1 { font-size: 18px; line-height: 1; white-space: normal; text-overflow: clip; }
 }

@@ -13,9 +13,9 @@ import { GLYPH } from '../explainers/seasons/glyphs';
 import { isoDate, today, type SagraPick } from '../explainers/seasons/now';
 import { monthView, type ProduceRow } from './month';
 import type { CheeseSeason } from './schema';
-import nutritionFile from '../../data/nutrition.json';
-import { badges, pctNrv, MICRO_LABEL, MICRO_UNIT } from './claims';
+import { MICRO_LABEL, MICRO_UNIT } from './claims';
 import { MICRO_KEYS, type Nutrition } from './schema';
+import { nutritionOf, nutritionHtml, badgeRow, shownBadges, fmt, saltG, MACROS, CREA_CITE } from './nutrition-html';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MSHORT = MONTHS.map((m) => m.slice(0, 3));
@@ -192,31 +192,13 @@ function tasteCard(p: Produce, season = false) {
 }
 const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 
-// ---------- wartości odżywcze (krok S5): tabele CREA 2019, odznaki z claims.ts ----------
-const NUTRITION = nutritionFile.items as Record<string, Nutrition>;
-const nutOf = (p: Produce) => NUTRITION['produce:' + p.id];
-const fmt = (v: number) => (v >= 100 ? Math.round(v).toString() : v >= 10 ? (Math.round(v * 10) / 10).toString() : (Math.round(v * 100) / 100).toString());
-/** Odznaki „protein” liczy claims.ts zgodnie z 1924/2006 (12% / 20% energii), ale w karcie ich nie pokazujemy:
- *  przy 16 kcal radicchio czy pomidor przechodzą próg, a „High protein” przy warzywie wprowadza w błąd. Pominąć dozwoloną odznakę wolno zawsze. */
-const shownBadges = (n: Nutrition) => badges(n).filter((b) => b.key !== 'protein');
-const badgeRow = (n: Nutrition) => {
-  const bs = shownBadges(n);
-  return bs.length ? `<span class="sp-badges sp-nbadges">${bs.map((b) => `<span class="sp-badge ${b.level === 'high' ? 'pk' : ''}">${esc(b.label)}</span>`).join('')}</span>` : '';
-};
-const CREA_CITE = `Source: CREA, <i>Tabelle di composizione degli alimenti</i>, 2019 update (<a href="https://www.crea.gov.it/alimenti-e-nutrizione" target="_blank" rel="noopener">crea.gov.it</a>, <a href="https://www.alimentinutrizione.it" target="_blank" rel="noopener">alimentinutrizione.it</a>).`;
-const valuesFor = (p: Produce, n: Nutrition) => `Values for: <a href="${esc(n.source.url)}" target="_blank" rel="noopener">${esc(n.source.name)}</a> (<i>${esc(n.source.latin)}</i>, CREA ${esc(n.source.code)})`
-  + (n.match === 'generic' ? `. The tables have no separate entry for ${esc(p.it)}, so these are the values for the plain food.` : '.');
-const MACROS: [keyof Nutrition, string, string][] = [['kcal', 'Energy', 'kcal'], ['protein_g', 'Protein', 'g'], ['fat_g', 'Fat', 'g'], ['carbs_g', 'Carbohydrates', 'g'], ['fibre_g', 'Fibre', 'g']];
+// ---------- wartości odżywcze (krok S5): tabele CREA 2019, odznaki z claims.ts; tabela wspólna z mapą dań ----------
+const nutOf = (p: Produce) => nutritionOf('produce:' + p.id);
 
 function nutritionCard(p: Produce) {
   const n = nutOf(p);
   if (!n) return `<section class="sp-card"><h3>Nutrition</h3><p class="sp-empty">The CREA food tables have no entry for ${esc(p.it)}, so we show no values rather than borrow another food's.</p></section>`;
-  const rows = MACROS.filter(([k]) => n[k] !== undefined).map(([k, label, u]) => `<tr><th>${label}</th><td>${fmt(n[k] as number)} ${u}</td><td></td></tr>`).join('')
-    + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${MICRO_LABEL[k][0].toUpperCase() + MICRO_LABEL[k].slice(1)}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
-  return `<section class="sp-card sp-nut"><h3>Nutrition <small>per 100 g, edible part</small></h3>
-    ${badgeRow(n)}
-    <table class="sp-ntable"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="sp-src">${valuesFor(p, n)} Nutrients the tables do not list are left out. ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p></section>`;
+  return `<section class="sp-card sp-nut"><h3>Nutrition <small>per 100 g, edible part</small></h3>${nutritionHtml(n, p.it)}</section>`;
 }
 
 /** Tabela dwóch produktów obok siebie (#compare). Składnik bez wartości u jednego z nich: kreska. */
@@ -225,11 +207,12 @@ function nutritionCompare(a: Produce, b: Produce) {
   if (!na && !nb) return '';
   const cell = (n: Nutrition | undefined, v: number | undefined, u: string) => (n && v !== undefined ? `${fmt(v)} ${u}` : '–');
   const rows = MACROS.map(([k, label, u]) => [label, cell(na, na?.[k] as number | undefined, u), cell(nb, nb?.[k] as number | undefined, u)])
+    .concat([['Salt', cell(na, na && saltG(na), 'g'), cell(nb, nb && saltG(nb), 'g')]])
     .concat(MICRO_KEYS.map((k) => [MICRO_LABEL[k][0].toUpperCase() + MICRO_LABEL[k].slice(1), cell(na, na?.micro?.[k], MICRO_UNIT[k]), cell(nb, nb?.micro?.[k], MICRO_UNIT[k])]))
     .filter(([, x, y]) => x !== '–' || y !== '–');
   const miss = [a, b].filter((p) => !nutOf(p)).map((p) => esc(p.name));
   return `<section class="sp-card sp-nut"><h3>Nutrition <small>per 100 g, edible part</small></h3>
-    <table class="sp-ntable"><thead><tr><th></th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l, x, y]) => `<tr><th>${l}</th><td>${x}</td><td>${y}</td></tr>`).join('')}</tbody>
+    <table class="nut-table"><thead><tr><th></th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l, x, y]) => `<tr><th>${l}</th><td>${x}</td><td>${y}</td></tr>`).join('')}</tbody>
 </table>
     ${[[a, na], [b, nb]].filter(([, n]) => n && shownBadges(n as Nutrition).length).map(([p, n]) => `<p class="sp-nline"><b>${esc((p as Produce).name)}:</b> ${badgeRow(n as Nutrition)}</p>`).join('')}
     <p class="sp-src">${miss.length ? `No CREA entry for ${miss.join(' or ')}. ` : ''}${CREA_CITE} A dash means the tables give no value.</p></section>`;

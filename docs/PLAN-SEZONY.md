@@ -11,7 +11,7 @@
 | S2 | Strona `/seasons/`: widok miesiąca, kalendarz, karta produktu | zrobione |
 | S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
 | S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty); sery: daty zamiast wariantów (5 wpisów, 4 sery) |
-| S5 | Wartości odżywcze i odznaki UE | zrobione (produkty; bez serów i wędlin) |
+| S5 | Wartości odżywcze i odznaki UE | zrobione (18 produktów, 5 serów, 6 wędlin; sól z sodu) |
 | S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
 | S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
 | S8 | `seasonSlide()` i seria story na grudzień | zrobione (`npm run export december`) |
@@ -56,6 +56,15 @@ Produktów jest 27, nie 28, jak podaje plan.
 - 18 z 27 produktów ma wartości. 14 to dopasowania dokładne (m.in. Radicchio di Treviso IGP tardivo, Carciofo Romanesco IGP, San Marzano, Pistacchio di Bronte DOP, *Tuber melanosporum*), 4 ogólne: oliwa nowa → oliwa extra vergine, czereśnie z Vignoli → czereśnie, cebula z Tropei → cebula, opuncja z Etny → opuncja. Karta to podpisuje.
 - **Bez wartości i bez zamiennika**: trufla biała, szafran, winobranie, cavolo nero, puntarelle, miecznik, moeche, bergamotka oraz szparag biały (CREA ma „szparagi uprawne” bez rozróżnienia białe/zielone, a zielone mają inne witaminy). Nie podstawiamy podobnej żywności, np. kapusty włoskiej za cavolo nero.
 
+### Sery i wędliny w CREA (S5, 7 grudnia 2026)
+- Te same tabele i ten sam skrypt (`node scripts/fetch-crea.mjs`), klucz `dish:<id>` w `data/nutrition.json`; `npm run check` pilnuje, żeby wskazywał ser albo wędlinę z `data/regions`.
+- **Tylko dopasowania dokładne**, bo skład serów mocno zależy od dojrzewania: Fontina, Gorgonzola, Mozzarella di bufala campana DOP, Parmigiano Reggiano DOP, Pecorino romano; Bresaola della Valtellina IGP, Mortadella Bologna IGP, Prosciutto di Parma DOP, Prosciutto di San Daniele DOP, Speck Alto Adige IGP, Soppressata di Calabria.
+- **Bez wartości:** Pecorino Toscano i Fiore Sardo (CREA ma tylko ogólne „pecorino”), trzy caciocavallo (ogólne „caciocavallo”, bez rodzaju), lardo di Colonnata i di Arnad (pozycja 191010 to smalec do smarowania, a nie dojrzewający lardo) oraz sery i wędliny, których CREA nie ma wcale. Zasada jak przy szparagu białym.
+- **Sól:** sód z CREA × 2,5 (1169/2011, załącznik I), z % wartości referencyjnej 6 g. Bez odznak. Pokazujemy ją też przy produktach, żeby odznaka „High in calcium” przy serze nie stała bez soli obok.
+- **Tłuszcze nasycone pominięte:** CREA podaje je jako % kwasów tłuszczowych, nie w gramach, a przeliczenie wymagałoby współczynnika, którego tabela nie daje.
+- Tabela jest wspólna (`src/seasons/nutrition-html.ts`): karta produktu na `/seasons/` i karta sera lub wędliny na mapie dań, wczytywana osobnym kawałkiem przez `import()`. Ser bez pozycji w CREA nie ma sekcji wcale.
+- Odznaki białka dalej ukryte. Argument z niskich kalorii (radicchio) przy serach nie działa: Parmigiano ma 33% energii z białka, bresaola 87%. Decyzja należy do Szymona (sprawa otwarta).
+
 ### Odznaki (S5)
 - Liczy je `src/seasons/claims.ts` z progów rozporządzenia 1924/2006 i wartości referencyjnych z 1169/2011 (oba odczytane z EUR-Lex): „Source of” od 15% wartości referencyjnej w 100 g, „High in” od 30%.
 - **Błonnik: tylko 3 g / 6 g na 100 g.** Rozporządzenie dopuszcza też 1,5 g / 3 g na 100 kcal, ale wtedy prawie każde niskokaloryczne warzywo byłoby „High fibre”.
@@ -71,10 +80,10 @@ Produktów jest 27, nie 28, jak podaje plan.
 
 ## Sprawy otwarte
 
-- [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak)
+- [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak przy warzywach; przy serach i wędlinach można by je pokazać)
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
-- [ ] S5 dalej: sery i wędliny, notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
+- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
 - [ ] Sery dalej: Fontina Alpeggio w karcie sera na mapie dań (przycisk „In season”), disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
-- [ ] Na telefonie nazwa strony w nagłówku Food i Drinks skraca się do „Flav…”.
+- [x] Na telefonie nazwa strony w nagłówku skracała się do „Flav…”: teraz łamie się na dwie linijki (do 520 px).

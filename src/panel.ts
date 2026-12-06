@@ -265,6 +265,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
       ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
+      ${d.category === 'formaggio' || d.category === 'salume' ? `<section class="nutrition" data-nutrition="${esc(d.id)}" hidden></section>` : ''}
       ${whereToEatHtml(d)}
       ${deeperHtml(d)}
       <section class="drink-with" data-drink-with="${esc(d.id)}" hidden></section>
@@ -287,6 +288,13 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   // „Drink with it” (docs/PLAN-WINA.md krok 7): indeks par z napojami wczytujemy dopiero tutaj, osobnym kawałkiem
   const dw = el.querySelector<HTMLElement>('[data-drink-with]');
   if (dw) void import('./wine/pairs-index').then(({ drinkWithHtml }) => { const h = drinkWithHtml(dw.dataset.drinkWith!); if (h && dw.isConnected) { dw.innerHTML = h; dw.hidden = false; } });
+  // wartości odżywcze sera lub wędliny (moduł Seasons, krok S5): tabele CREA w osobnym kawałku; bez pozycji w CREA sekcja zostaje ukryta
+  const nu = el.querySelector<HTMLElement>('[data-nutrition]');
+  if (nu) void import('./seasons/nutrition-html').then(({ dishNutritionHtml }) => {
+    const d = dishes.find((x) => x.id === nu.dataset.nutrition)!;
+    const h = dishNutritionHtml(d.id, d.name.it);
+    if (h && nu.isConnected) { nu.innerHTML = h; nu.hidden = false; }
+  });
   el.querySelectorAll<HTMLButtonElement>('[data-list-back]').forEach((b) => (b.onclick = () => ctx.backToList?.()));
   el.querySelectorAll<HTMLButtonElement>('[data-back-to]').forEach((b) => (b.onclick = () => ctx.backTo?.go()));
   el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {

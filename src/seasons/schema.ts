@@ -65,9 +65,11 @@ export const NutritionSchema = z.object({
   per: z.literal('100g'),
   kcal: z.number(), protein_g: z.number(), fat_g: z.number(), carbs_g: z.number(),
   fibre_g: z.number().optional(),
+  /** Sód z CREA (mg); karta pokazuje sól = sód × 2,5 (1169/2011). Bez odznak. */
+  sodium_mg: z.number().optional(),
   micro: z.partialRecord(z.enum(MICRO_KEYS), z.number()).optional(),
   /** Pozycja CREA: kod, strona, angielska nazwa i nazwa naukowa (pokazywane w karcie jako „Values for”). */
-  source: z.object({ db: z.literal('CREA'), code: z.string(), url: z.string().url(), name: z.string(), latin: z.string() }),
+  source: z.object({ db: z.literal('CREA'), code: z.string(), url: z.string().url(), name: z.string(), latin: z.string().optional() }),
   /** exact: ta sama żywność; generic: produkt to odmiana/pochodzenie, a CREA podaje zwykły produkt. */
   match: z.enum(['exact', 'generic']),
   /** Notatka o zmianie wartości z porą roku: tylko z podlinkowanym badaniem. */
@@ -75,7 +77,8 @@ export const NutritionSchema = z.object({
 });
 export const NutritionFileSchema = z.object({
   source: z.string(), urls: z.array(z.string().url()).min(1), read: z.string(),
-  items: z.record(z.string().regex(/^produce:[a-z0-9-]+$/), NutritionSchema),
+  /** produce:<id> z produce.json albo dish:<id> (ser lub wędlina z data/regions). */
+  items: z.record(z.string().regex(/^(produce|dish):[a-z0-9-]+$/), NutritionSchema),
 });
 export type Nutrition = z.infer<typeof NutritionSchema>;
 export type MicroKey = (typeof MICRO_KEYS)[number];
