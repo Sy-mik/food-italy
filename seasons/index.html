@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seasons of Italy · Flavours of Italy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-17 -17 34 34'%3E%3Ccircle r='16' fill='%23cf3b22' stroke='%232a1c12' stroke-width='1.6'/%3E%3Ccircle r='11.4' fill='%23fbf4e4' stroke='%232a1c12' stroke-width='.8'/%3E%3Cpath d='M-6 6 L0 -8 L6 6 Z' fill='%233f8f3a' stroke='%232a1c12' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <!-- Moduł Seasons (docs/"Flavours of Italy — Seasons module plan.md", krok S2): widok miesiąca i pełny kalendarz. -->
+  <body class="seasons-page">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Flavours of Italy</h1>
+        <p>What is in season, month by month</p>
+      </div>
+      <nav class="domain-switch" aria-label="Section">
+        <a href="%BASE_URL%">Food</a>
+        <a href="%BASE_URL%drinks/">Drinks</a>
+        <a href="%BASE_URL%seasons/" aria-current="page">Seasons</a>
+      </nav>
+      <nav class="sp-views" aria-label="View">
+        <a href="#month" data-view="month">This month</a>
+        <a href="#calendar" data-view="calendar">Full-year calendar</a>
+      </nav>
+    </header>
+    <main class="sp-main" id="sp-main"></main>
+    <script type="module" src="/src/seasons/main.ts"></script>
+  </body>
+</html>

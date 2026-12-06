@@ -480,6 +480,8 @@ function syncHash() {
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
+  // kalendarz bez dania (np. pinezka warstwy „This month”) otwiera stronę Seasons; z karty dania zostaje nakładka do S7
+  if (id === 'seasons' && !dishId) { location.assign(`${import.meta.env.BASE_URL}seasons/#calendar`); return; }
   // karta dania obok otwartego miasta: przycisk tego miasta wraca do niego, inne objaśnienie zamyka miasto i otwiera się po nim
   if (explainerOpen && insetOpen && cityBack) {
     if (id === 'capitals' && cityOf(dishId) === openCity) { backToCity(); if (dishId) insetCtx?.focus?.(dishId); return; }
@@ -545,6 +547,9 @@ function route(hash = location.hash, boot = false) {
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
     if (d) openDish(d, extra === 'vs' ? vs : undefined);
+  } else if (kind === 'explainer' && id === 'seasons' && !extra) {
+    // pełny kalendarz mieszka na stronie Seasons (krok S2); otwarcie z karty dania (z id dania) zostaje tu do kroku S7
+    location.replace(`${import.meta.env.BASE_URL}seasons/#calendar`);
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem

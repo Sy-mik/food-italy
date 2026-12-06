@@ -75,7 +75,7 @@ const LAYOUT = `
     <div class="ss-rgrid"></div>
     <p class="ss-rnote">Seasons are typical ranges and shift with the weather and the altitude. They are not legal harvest windows.</p>
   </section>
-  <p class="ss-honesty"><b>How dates are marked.</b> <span class="ss-badge ok">confirmed</span> means a published programme gave the dates, linked in the card. <span class="ss-badge usual">usual timing</span> means we only know the customary pattern. Festival dates change every year and editions get cancelled, so check the link before you travel. Produce seasons are typical ranges, not yet checked item by item against a source.</p>
+  <p class="ss-honesty"><b>How dates are marked.</b> <span class="ss-badge ok">confirmed</span> means a published programme gave the dates, linked in the card. <span class="ss-badge usual">usual timing</span> means we only know the customary pattern. Festival dates change every year and editions get cancelled, so check the link before you travel. Produce seasons are typical ranges; each product card links the pages that give its months.</p>
   <div class="ss-tip" role="tooltip"></div>
 </div>`;
 
@@ -292,7 +292,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       h += `<p class="ss-text">${esc(o.text)}</p>` + dishChips(o.dishes);
       const fests = SAGRE.filter((s) => s.product === o.id);
       if (fests.length) h += `<h3>Festivals for it</h3><div class="ss-linked">${fests.map((s) => `<button type="button" data-go="sagra:${s.id}">${esc(s.name)} · ${span(s.months)}</button>`).join('')}</div>`;
-      h += `<p class="ss-src">Typical season, not yet checked against a source.</p>`;
+      h += srcList(o.sources);
     } else if (it.t === 'sagra') {
       const o = it.o, st = sagraStatus(o);
       h += `<h2>${esc(o.name)}</h2><p class="ss-where"><i>${esc(o.it)}</i> · ${esc(o.town)}, ${esc(o.region)}</p><dl class="ss-facts">`;

@@ -13,6 +13,7 @@ import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { ProduceFileSchema } from '../src/seasons/schema';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
+import { monthView } from '../src/seasons/month';
 import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 import { BORDER_OF } from '../src/explainers/borders/members';
@@ -35,6 +36,8 @@ for (const g of topo.objects.provinces.geometries)
   if (PROVINCE_NAMES[g.properties.prov_acr] !== g.properties.prov_name) errors.push(`src/province-names.ts: ${g.properties.prov_acr} powinno być "${g.properties.prov_name}"`);
 if (Object.keys(PROVINCE_NAMES).length !== provs.size) errors.push(`src/province-names.ts: ${Object.keys(PROVINCE_NAMES).length} prowincji, w TopoJSON ${provs.size}`);
 const ids = new Set<string>();
+const dishRegion = new Map<string, string>(); // id dania -> kod regionu
+const regionNames = new Map<string, string>(); // włoska nazwa regionu -> kod
 const regions = new Set<string>();
 const urls: string[] = [];
 let count = 0;
@@ -52,6 +55,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (!file.startsWith(r.region + '-')) errors.push(`${file}: nazwa pliku powinna zaczynać się od "${r.region}-"`);
   if (regions.has(r.region)) errors.push(`${file}: region ${r.region} zdefiniowany ponownie`);
   regions.add(r.region);
+  regionNames.set(r.name.it, r.region);
   const canon = r.dishes.filter((d) => d.canon);
   if (canon.length !== CANON_PER_REGION)
     errors.push(`${file}: kanon ma ${canon.length} dań, a powinien mieć ${CANON_PER_REGION}`);
@@ -63,6 +67,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     if (d.taste) tasteCount++;
     if (ids.has(d.id)) errors.push(`${file}: zduplikowane id "${d.id}"`);
     ids.add(d.id);
+    dishRegion.set(d.id, r.region);
     for (const p of d.provinces ?? []) {
       if (!provs.has(p)) errors.push(`${file}/${d.id}: nieznana prowincja "${p}"`);
       else if (provs.get(p) !== r.region) errors.push(`${file}/${d.id}: prowincja ${p} nie leży w regionie ${r.region}`);
@@ -141,6 +146,22 @@ for (const s of SAGRE) {
   if (status(at('2026-12-07'), 'alba') === 'on') errors.push('seasonNow: Alba po 6 grudnia nie może być „on now”');
   if (!at('2026-12-05').feasts.some((f) => f.id === 'santa-lucia')) errors.push('seasonNow: brak Santa Lucia w grudniu');
   if (at('2027-04-10').sagre.some((p) => p.status !== 'usual')) errors.push('seasonNow 2027-04-10: po edycjach 2026 tylko zwyczajowe terminy');
+}
+// widok miesiąca strony Seasons (src/seasons/month.ts): właściwy miesiąc, filtr regionu, dania z regionu
+{
+  for (const sg of SAGRE) if (!regionNames.has(sg.region)) errors.push(`seasons ${sg.id}: region "${sg.region}" nie pasuje do nazwy z data/regions`);
+  const opts = { dishRegion: (id: string) => dishRegion.get(id), regionOfName: (n: string) => regionNames.get(n) };
+  const dec = monthView(12, undefined, new Date(2026, 11, 6), opts);
+  if (!dec.produce.some((r) => r.p.id === 'blood-orange')) errors.push('monthView 12: brak pomarańczy z Sycylii');
+  if (dec.produce.some((r) => !r.p.months.includes(12))) errors.push('monthView 12: produkt poza sezonem');
+  const aug = monthView(8, undefined, new Date(2026, 11, 6), opts);
+  if (aug.sagre.some((x) => x.status === 'on')) errors.push('monthView 8 (z grudnia): sagra „on now” w innym miesiącu');
+  if (aug.produce.some((r) => !r.p.months.includes(8)) || !aug.produce.length) errors.push('monthView 8: zły wybór produktów');
+  const sic = monthView(12, '19', new Date(2026, 11, 6), opts);
+  if (sic.produce.some((r) => !r.p.regions.includes('19'))) errors.push('monthView 12/19: produkt spoza Sycylii');
+  if (sic.produce.length + sic.elsewhere.length !== dec.produce.length) errors.push('monthView 12/19: region + reszta ≠ całe Włochy');
+  if (sic.cook.some((c) => dishRegion.get(c.dish) !== '19')) errors.push('monthView 12/19: danie spoza Sycylii');
+  if (dec.cook.some((c) => c.via.some((p) => !p.months.includes(12)))) errors.push('monthView 12: danie z produktu poza sezonem');
 }
 for (const [id, pid] of Object.entries(AGING_OF)) {
   if (!ids.has(id)) errors.push(`aging members.ts: danie "${id}" nie istnieje w bazie`);
