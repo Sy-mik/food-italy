@@ -1,5 +1,5 @@
 /** Karta wysuwana od dołu (tylko telefon, szerokość do 800 px): panel leży na mapie w jednej z trzech pozycji.
- *  peek: sam uchwyt i tytuł, half: pół ekranu, full: do nagłówka. Przeciąga się ją za uchwyt albo za treść:
+ *  peek: sam uchwyt i tytuł, half: 40% ekranu (od 6 grudnia 2026, wcześniej 52%: mapa nad nim była za mała), full: do nagłówka. Przeciąga się ją za uchwyt albo za treść:
  *  w górę, dopóki nie jest pełna, i w dół, gdy treść jest przewinięta do początku. Na desktopie nic nie robi. */
 export type SheetState = 'peek' | 'half' | 'full';
 
@@ -17,7 +17,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
     // dolny pasek (krok 7) zabiera dół ekranu; karta stoi nad nim
     const vh = window.innerHeight - (document.getElementById('tabbar')?.offsetHeight ?? 0);
     const full = Math.round(vh - header.getBoundingClientRect().bottom - 8);
-    return { peek: PEEK_PX, half: Math.min(full, Math.round(vh * 0.52)), full };
+    return { peek: PEEK_PX, half: Math.min(full, Math.round(vh * 0.4)), full };
   };
 
   function apply(h: number, animate: boolean) {

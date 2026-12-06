@@ -124,6 +124,7 @@
 - Domyślny widok to mapa (`view:v3`). Telefon startuje z sheetem w pozycji `half`, a mapa dopasowuje się do miejsca nad nim.
 - Panel startowy: powitanie (2 zdania) → This month → postęp i paszport → Threads → (telefon: Explore) → regiony.
 - **Do decyzji:** na telefonie nad sheetem w pozycji `half` zostaje ok. 290 px wysokości na Włochy. Mapa jest mała, a nazwy stolic z herbami zachodzą na siebie (Genova, Bologna). Opcje: (a) zostawić, (b) niższy `half` na starcie (np. 40% ekranu), (c) dopasować mapę do `peek`, a sheet `half` niech zasłoni południe. Zrzut: `docs/ux-handoff/screens/after/m-start-step3.png`.
+  **Rozstrzygnięte (6 grudnia 2026): opcja (b).** `half` to 40% ekranu nad dolnym paskiem (wcześniej 52%). Na 390×844 mapa nad sheetem ma 414 px zamiast ok. 300. Zrzut: `docs/ux-handoff/screens/after/m-start-40.png`.
 
 ---
 
