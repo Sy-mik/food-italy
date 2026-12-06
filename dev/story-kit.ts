@@ -2,9 +2,22 @@
 // Zasada: każde story o daniu ma slajd z profilem smaku. renderStory() go dokleja, jeśli go brakuje,
 // a scripts/export-story.mjs przerywa eksport, gdy na stronie nie ma .slide-taste.
 import { dishes } from '../src/data';
-import { hexSvg, similarDishes } from '../src/taste';
+import { similarDishes } from '../src/taste';
+import { hexSvg, type HexAxis } from '../src/hex';
+import { KINDS, PRODUCE } from '../src/explainers/seasons/data';
+import { GLYPH } from '../src/explainers/seasons/glyphs';
 
 const LABEL = { sweet: 'Sweet', sour: 'Sour', bitter: 'Bitter', salty: 'Salty', umami: 'Umami', rich: 'Richness', heat: 'Heat' };
+type Axis = keyof typeof LABEL;
+const AXES = Object.keys(LABEL) as Axis[];
+const HEX: HexAxis[] = AXES.filter((k) => k !== 'heat').map((key) => ({ key, label: LABEL[key] }));
+const MORE: Record<Axis, string> = { sweet: 'sweeter', sour: 'more sour', bitter: 'more bitter', salty: 'saltier', umami: 'more savoury', rich: 'richer', heat: 'hotter' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const heatRow = (heat: number, cls = '', name = '') =>
+  `<div class="heat ${cls}"><span>${name ? `${esc(name)} · ` : ''}Heat · ${heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</span></div>`;
+const dots = (n: number, cls = '') => `<span class="dots ${cls}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 
 /** Slajd z profilem smaku dania (ten sam sześciokąt co w karcie dania) i z najbliższymi smakowo daniami z mapy. */
 export function tasteSlide(dishId: string): string {
@@ -16,15 +29,48 @@ export function tasteSlide(dishId: string): string {
   const label = `${d.name.it}: ` + (Object.keys(LABEL) as (keyof typeof LABEL)[]).map((k) => `${LABEL[k]} ${t[k]} of 5`).join(', ');
   return `<p class="kicker">Taste profile · estimated, 0 to 5</p>
     <h1 class="h-taste">How it <em>tastes</em></h1>
-    ${hexSvg(t, undefined, label)}
-    <div class="heat"><span>Heat · ${t.heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= t.heat ? 'on' : ''}"></i>`).join('')}</span></div>
+    ${hexSvg(t, HEX, undefined, label)}
+    ${heatRow(t.heat)}
     <div class="similar"><p>Closest in taste on the map</p><ul>${sim.map((x) => `<li>${x.name.it}</li>`).join('')}</ul></div>`;
 }
 
-/** Wstawia slajdy na stronę. Bez slajdu smaku dokleja go na koniec. */
-export function renderStory(dishId: string, slides: string[]) {
+/** Slajd produktu sezonowego (moduł Seasons, krok S8): pasek 12 miesięcy, odznaki i profil smaku z karty produktu.
+ *  Produkt z wariantem sezonowym dostaje dwa nałożone profile, zdanie `why` i źródła; reguła różnic jak na stronie (2+ punkty). */
+export function seasonSlide(productId: string, month: number): string {
+  const p = PRODUCE.find((x) => x.id === productId);
+  if (!p) throw new Error(`Nie ma produktu ${productId}`);
+  if (!p.taste) throw new Error(`Produkt ${productId} nie ma profilu smaku, a slajd go wymaga`);
+  const t = p.taste, v = p.variant, kind = KINDS[p.kind];
+  const span = (ms: number[]) => ms.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ');
+  const status = p.peak.includes(month) ? 'At its best' : p.months.includes(month) ? 'In season' : 'Out of season';
+  const a = { name: v ? v.baseLabel : `${p.name} at its peak`, taste: t };
+  const b = v ? { name: v.label, taste: v.taste } : undefined;
+  const describe = (s: { name: string; taste: typeof t }) => `${s.name}: ` + AXES.map((k) => `${LABEL[k]} ${s.taste[k]} of 5`).join(', ');
+  let diff = '';
+  if (b) {
+    const big = AXES.map((k) => ({ k, d: a.taste[k] - b.taste[k] })).filter((x) => Math.abs(x.d) >= 2);
+    const side = (n: string, sign: number) => { const ks = big.filter((x) => Math.sign(x.d) === sign).map((x) => MORE[x.k]); return ks.length ? `<b>${esc(n)}</b> is ${ks.join(', ')}.` : ''; };
+    diff = big.length ? [side(a.name, 1), side(b.name, -1)].filter(Boolean).join(' ') : 'Close profiles: the estimates differ by one point per axis, within the margin of the estimate.';
+  }
+  const year = MONTHS.map((n, i) => `<i class="${p.months.includes(i + 1) ? 'in' : ''}${p.peak.includes(i + 1) ? ' pk' : ''}${i + 1 === month ? ' cur' : ''}">${n[0]}</i>`).join('');
+  const srcs = [...new Set([...(v?.sources ?? []), ...p.sources].map(host))];
+  return `<p class="kicker">${status} · ${MONTHS[month - 1]}</p>
+    <div class="s-head"><svg class="s-disc" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${kind.hex}"/>${GLYPH[p.glyph] ?? ''}</svg>
+      <div><h1 class="h-season">${esc(p.name)}</h1><p class="s-it">${esc(p.it)} · ${esc(p.place)}</p></div></div>
+    <div class="s-year" style="--c:${kind.hex}">${year}</div>
+    <p class="s-badges">${(p.tags ?? []).map((x) => `<span class="badge badge-doc">${esc(x)}</span>`).join('')}<span class="s-when"><b>Best:</b> ${span(p.peak)}</span><span class="s-est">Taste estimated, 0 to 5</span></p>
+    ${b ? `<p class="s-legend"><span><i class="sw"></i>${esc(a.name)}</span><span><i class="sw sw-b"></i>${esc(b.name)}</span></p>` : ''}
+    ${hexSvg(t, HEX, b?.taste, 'Estimated taste profile. ' + describe(a) + (b ? `. Compared with ${describe(b)}` : ''))}
+    ${t.heat || b?.taste.heat ? `<div class="heat"><span>Heat</span>${dots(t.heat)}${b ? `<span>·</span>${dots(b.taste.heat, 'heat-b')}` : ''}</div>` : ''}
+    ${b ? `<p class="s-why">${esc(v!.why)}</p><p class="s-diff">${diff}</p>` : p.aroma ? `<p class="s-why"><b>Aroma.</b> ${esc(p.aroma)}</p>` : `<p class="s-why">${esc(p.text)}</p>`}
+    <p class="s-src">Sources: ${srcs.join(', ')}</p>`;
+}
+
+/** Wstawia slajdy na stronę. Bez slajdu smaku dokleja slajd dania `dishId` na koniec (story bez dania: null, wtedy slajd smaku musi już być). */
+export function renderStory(dishId: string | null, slides: string[]) {
   const isTaste = (s: string) => s.includes('class="taste-hex"');
-  const all = slides.some(isTaste) ? slides : [...slides, tasteSlide(dishId)];
+  if (!slides.some(isTaste) && !dishId) throw new Error('Story bez slajdu smaku i bez dania');
+  const all = slides.some(isTaste) ? slides : [...slides, tasteSlide(dishId!)];
   document.getElementById('slides')!.innerHTML = all
     .map((s, i) => `<section class="slide${isTaste(s) ? ' slide-taste' : ''}"><div class="frame">${s}</div><p class="count">${i + 1} / ${all.length}</p></section>`)
     .join('');
