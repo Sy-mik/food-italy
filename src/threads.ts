@@ -57,17 +57,6 @@ function listInner() {
 }
 export const threadListHtml = () => `<ul class="thread-list" data-thread-list>${listInner()}</ul>`;
 
-/** Mały znaczek pod sceną 8-bit: nitka i postęp, kliknięcie przewija do ramki w „Keep exploring”. */
-function chipInner(dishId: string) {
-  return threadsOf(dishId).map((t) => {
-    const got = seenCount(t);
-    return `<button type="button" class="thread-chip${got === t.dishes.length ? ' done' : ''}" data-goto-thread="${t.id}">
-      <span class="thread-chip-k">Thread</span> ${esc(t.title)} <b>${got}/${t.dishes.length}</b></button>`;
-  }).join('');
-}
-export const threadChipsHtml = (dishId: string) =>
-  threadsOf(dishId).length ? `<div class="thread-chips" data-thread-chips="${esc(dishId)}">${chipInner(dishId)}</div>` : '';
-
 /** Przerysowuje ramki na stronie (bez ruszania reszty karty, żeby scena 8-bit grała dalej). */
 export function refreshThreadBoxes(onDish: (id: string) => void) {
   document.querySelectorAll<HTMLElement>('[data-thread]').forEach((el) => {
@@ -77,12 +66,6 @@ export function refreshThreadBoxes(onDish: (id: string) => void) {
     wireThreadBox(el, onDish);
   });
   document.querySelectorAll<HTMLElement>('[data-thread-list]').forEach((el) => { el.innerHTML = listInner(); wireThreadBox(el, onDish); });
-  document.querySelectorAll<HTMLElement>('[data-thread-chips]').forEach((el) => { el.innerHTML = chipInner(el.dataset.threadChips!); wireChips(el); });
-}
-
-export function wireChips(root: HTMLElement) {
-  root.querySelectorAll<HTMLButtonElement>('[data-goto-thread]').forEach((b) => (b.onclick = () =>
-    document.querySelector(`[data-thread="${b.dataset.gotoThread}"]`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })));
 }
 
 function wireThreadBox(root: HTMLElement, onDish: (id: string) => void) {

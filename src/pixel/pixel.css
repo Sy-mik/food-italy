@@ -2,7 +2,7 @@
 
 /* Scena 8-bit na górze karty dania (src/pixel) */
 .pixel-stage { position: relative; margin: 10px 0 4px; border: 2px solid var(--ink); border-radius: var(--radius, 4px); overflow: hidden; background: #1b1410; box-shadow: 3px 3px 0 var(--ink); }
-.pixel-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+.pixel-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 75%; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
 .pixel-buttons { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 6px; }
 .pixel-act, .pixel-replay {
   font: 8px/1 'Press Start 2P', ui-monospace, monospace; color: #fff8e6;

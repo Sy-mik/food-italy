@@ -17,15 +17,6 @@
 .thread-next:hover { background: var(--ink); color: var(--paper-light); }
 .thread-done { margin: 0; font: 600 13px var(--font-ui); }
 
-/* znaczek nitki pod sceną 8-bit */
-.thread-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
-.thread-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1.5px dashed var(--ink); border-radius: 999px; background: var(--paper-light); font: 600 12px var(--font-ui); }
-.thread-chip b { font-weight: 700; color: var(--accent); }
-.thread-chip.done { border-style: solid; }
-.thread-chip:hover { background: var(--ink); color: var(--paper-light); }
-.thread-chip:hover b { color: var(--paper-light); }
-.thread-chip-k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
-
 /* lista nitek w panelu startowym (src/threads.ts) */
 .intro-threads { margin: 14px 0 6px; }
 .intro-threads h3 { margin: 0 0 2px; }

@@ -145,6 +145,12 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 
 **Gotowe, gdy:** karta Tagliatelle al ragù na desktopie mieści się w ok. 2,5 ekranu (dziś 5, `d05-*`); pierwszy ekran pokazuje nazwę, przyciski Tried/Want i opis.
 
+**Stan (6 grudnia 2026): zrobione.** Karta Tagliatelle al ragù ma 2,6 wysokości panelu (2170 / 825 px na desktopie 1440×900). Pierwszy ekran: nazwa, kategoria, Tried/Want, opis i początek sceny.
+- Linia pod przyciskami: „Emilia-Romagna · 0 of 10 tried”. Nazwa regionu prowadzi do jego strony w paszporcie (`a[data-route]`, obsługiwane w `wireLinks`). Osobny przycisk Passport zniknął z karty.
+- Scena 8-bit w proporcji 3:1 (`object-fit: cover`, kadr przesunięty w dół, `object-position: 50% 75%`). Stoi pod opisem. Plakietka nitki nad nazwą zniknęła razem z kodem (`threadChipsHtml`).
+- „Go deeper”: jedna funkcja `deeperHtml`, kafle 2×N z glifem i krótką nazwą, opis w `title`.
+- Na telefonie zniknęło przestawianie kolejności przez CSS (`order`), bo nazwa jest już pierwsza w kodzie.
+
 ---
 
 ## Krok 5. Wspólna rama objaśnień

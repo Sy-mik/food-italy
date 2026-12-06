@@ -416,6 +416,16 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .how-play { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; padding-left: 2px; border: 1.5px solid var(--ink); }
 .how-btn strong { display: block; font: 700 17px var(--font-display); }
 .how-btn small { display: block; color: var(--ink-muted); font-size: 12.5px; }
+/* „Go deeper”: wszystkie objaśnienia dania jako siatka małych kafli 2×N (opis w title) */
+.deeper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.deeper-tile {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left; cursor: pointer;
+  border: var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: 2px 2px 0 var(--ink);
+  font: 600 13.5px/1.25 var(--font-ui); color: var(--ink); transition: transform 0.12s, box-shadow 0.12s;
+}
+.deeper-tile:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.deeper-tile .how-play { width: 28px; height: 28px; font-size: 12px; }
+.mark-region { color: var(--accent); font-weight: 600; }
 
 /* Profil smaku (src/taste.ts) */
 .taste { margin: 18px 0 6px; }
@@ -543,11 +553,7 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .back { min-height: 40px; }
   .dish-row { min-height: 52px; }
   .region-list button { min-height: 40px; }
-  /* karta dania: nazwa przed sceną 8-bit, żeby było ją widać w zwiniętej karcie */
-  .panel[data-kind='dish'] { display: flex; flex-direction: column; }
-  .panel[data-kind='dish'] > * { order: 2; flex-shrink: 0; }
-  .panel[data-kind='dish'] > .back { order: 0; align-self: flex-start; }
-  .panel[data-kind='dish'] > .dish-head { order: 1; margin-top: 0; }
+  .panel[data-kind='dish'] > .dish-head { margin-top: 4px; }
 }
 
 /* dotyk: dymki z nazwą regionu nie mają sensu (nie ma najechania), a zoom robi się dwoma palcami */

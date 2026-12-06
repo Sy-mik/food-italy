@@ -10,7 +10,7 @@ import { BORDER_OF } from './explainers/borders/members';
 import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { similarDishes, tasteHtml, wireTaste } from './taste';
 import { isVisited, markVisited } from './visited';
-import { threadChipsHtml, threadListHtml, threadsHtml, wireChips } from './threads';
+import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { nowHtml } from './now-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
@@ -86,14 +86,13 @@ function progressHtml(list: DishEntry[], what: string, from?: string) {
     ${passportLink(from, from ? 'Stamps in your passport' : 'Open your passport')}
   </div>`;
 }
-const regionNote = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${regionName(d.region)}: ${t.tried} of ${t.total} tried`; };
+const regionTally = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${t.tried} of ${t.total} tried`; };
 function markRowHtml(d: DishEntry) {
   const m = markOf(d.id);
   return `<div class="mark-row" role="group" aria-label="Your list" data-dish="${esc(d.id)}">
     <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
     <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
-    <span class="mark-note">${esc(regionNote(d))}</span>
-    ${passportLink(d.id)}
+    <span class="mark-note"><a class="mark-region" data-route href="${passportHref(d.region)}" title="Open ${esc(regionName(d.region))} in your passport">${esc(regionName(d.region))}</a> · <span data-tally>${regionTally(d)}</span></span>
   </div>`;
 }
 /** Odświeża przyciski w otwartej karcie bez przerysowania panelu (scena 8-bit gra dalej). */
@@ -103,7 +102,7 @@ export function refreshMarks(el: HTMLElement) {
     if (!d) return;
     const m = markOf(d.id);
     row.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mark === m)));
-    row.querySelector('.mark-note')!.textContent = regionNote(d);
+    row.querySelector('[data-tally]')!.textContent = regionTally(d);
   });
 }
 
@@ -141,6 +140,24 @@ function nextHtml(d: DishEntry) {
   return `<section class="next"><h3>Keep exploring</h3>${threadsHtml(d.id)}<ul class="dish-list">${picks.map(({ why, dish }) =>
     `<li><button class="dish-row next-row" data-id="${esc(dish.id)}">${stamp(dish)}<span class="dish-text">
       <em>${esc(why)}</em><strong>${esc(dish.name.it)}</strong></span></button></li>`).join('')}</ul></section>`;
+}
+
+/* ---------- „Go deeper”: wszystkie objaśnienia dania jako siatka małych kafli (docs/PLAN-UX.md, krok 4) ---------- */
+function deeperHtml(d: DishEntry) {
+  const tiles: { id: ExplainerId; label: string }[] = [];
+  const add = (id: ExplainerId | null | undefined, label = id ? EXPLAINER_META[id].label : '') => { if (id) tiles.push({ id, label }); };
+  add(d.explainer);
+  if (FAMILY_OF[d.id] && d.explainer !== 'families') add('families');
+  if (SHAPE_OF[d.id]) add('pasta-shapes');
+  if (SEASON_OF[d.id]) add('seasons');
+  if (AGING_OF[d.id]) add('aging');
+  if (BORDER_OF[d.id]) add('borders');
+  if (CAPITAL_OF[d.id]) add('capitals', `${EXPLAINER_META.capitals.label}: ${CAPITAL_NAMES[CAPITAL_OF[d.id]]}`);
+  if (!tiles.length) return '';
+  return `<section class="deeper"><h3>Go deeper</h3><div class="deeper-grid">${tiles.map(({ id, label }) => {
+    const m = EXPLAINER_META[id];
+    return `<button type="button" class="deeper-tile" data-explainer="${id}" data-dish="${esc(d.id)}" title="${esc(m.sub)}"><span class="how-play" aria-hidden="true">${m.glyph}</span><span>${esc(label)}</span></button>`;
+  }).join('')}</div></section>`;
 }
 
 /* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
@@ -245,32 +262,21 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const d = dishes.find((x) => x.id === p.id)!;
     // otwarta karta liczy się do postępu nitek, zanim policzymy ramkę nitki i „Keep exploring”
     markVisited(d.id);
-    const xp = d.explainer ? EXPLAINER_META[d.explainer] : null;
-    const fam = FAMILY_OF[d.id] && d.explainer !== 'families' ? EXPLAINER_META.families : null;
-    const shape = SHAPE_OF[d.id] ? EXPLAINER_META['pasta-shapes'] : null;
-    const season = SEASON_OF[d.id] ? EXPLAINER_META.seasons : null;
-    const aging = AGING_OF[d.id] ? EXPLAINER_META.aging : null;
-    const border = BORDER_OF[d.id] ? EXPLAINER_META.borders : null;
-    const capital = CAPITAL_OF[d.id] ? EXPLAINER_META.capitals : null;
     // danie z ilustracją: talerz w dużej okrągłej pieczątce przy nazwie
     const plate = hasIllustration(d);
+    // kolejność z docs/PLAN-UX.md, krok 4: nazwa, oznaczenia i opis na pierwszym ekranie; scena, smak i miejsca niżej;
+    // wszystkie objaśnienia w jednej siatce „Go deeper”; fakty i źródła na końcu
     html = `${ctx.backTo ? `<button class="back" data-back-to>← ${esc(ctx.backTo.label)}</button>` : ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
-      ${pixelStageHtml(d)}${threadChipsHtml(d.id)}
       <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       ${markRowHtml(d)}
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
-      ${xp ? `<button class="how-btn" data-explainer="${d.explainer}" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${xp.glyph}</span><span><strong>${esc(xp.label)}</strong><small>${esc(xp.sub)}</small></span></button>` : ''}
-      ${fam ? `<button class="how-btn how-family" data-explainer="families" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${fam.glyph}</span><span><strong>${esc(fam.label)}</strong><small>${esc(fam.sub)}</small></span></button>` : ''}
-      ${shape ? `<button class="how-btn how-family" data-explainer="pasta-shapes" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${shape.glyph}</span><span><strong>${esc(shape.label)}</strong><small>${esc(shape.sub)}</small></span></button>` : ''}
-      ${season ? `<button class="how-btn how-family" data-explainer="seasons" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${season.glyph}</span><span><strong>${esc(season.label)}</strong><small>${esc(season.sub)}</small></span></button>` : ''}
-      ${aging ? `<button class="how-btn how-family" data-explainer="aging" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${aging.glyph}</span><span><strong>${esc(aging.label)}</strong><small>${esc(aging.sub)}</small></span></button>` : ''}
-      ${border ? `<button class="how-btn how-family" data-explainer="borders" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${border.glyph}</span><span><strong>${esc(border.label)}</strong><small>${esc(border.sub)}</small></span></button>` : ''}
-      ${capital ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${esc(d.id)}"><span class="how-play" aria-hidden="true">${capital.glyph}</span><span><strong>${esc(capital.label)}: ${esc(CAPITAL_NAMES[CAPITAL_OF[d.id]])}</strong><small>${esc(capital.sub)}</small></span></button>` : ''}
+      ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
-      <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       ${whereToEatHtml(d)}
+      ${deeperHtml(d)}
       ${nextHtml(d)}
+      <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
   }
 
@@ -280,7 +286,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   if (p.kind === 'dish') {
     const d = dishes.find((x) => x.id === p.id)!;
     mountPixelStage(el, d);
-    wireChips(el);
     wireTaste(el, d, (id) => { p.vs = id; ctx.onCompare?.(id); });
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
@@ -301,7 +306,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
 
 /** Linki #… obsługujemy bez przeładowania; z klawiszem (nowa karta) działają normalnie. */
 export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
-  root.querySelectorAll<HTMLAnchorElement>('a.ql, a.ql-item').forEach((a) => (a.onclick = (e) => {
+  root.querySelectorAll<HTMLAnchorElement>('a.ql, a.ql-item, a[data-route]').forEach((a) => (a.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     // zamykamy całe menu, także zagnieżdżone grupy (Explore ▾ › Dishes by 8-bit scene)
