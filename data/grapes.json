@@ -797,6 +797,30 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Colli_tortonesi_(vino)"
       ]
+    },
+    {
+      "id": "ansonica",
+      "name": "Ansonica",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ansonica_Costa_dell'Argentario"
+      ]
+    },
+    {
+      "id": "ciliegiolo",
+      "name": "Ciliegiolo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colline_Lucchesi"
+      ]
+    },
+    {
+      "id": "syrah",
+      "name": "Syrah",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cortona_(vino)"
+      ]
     }
   ]
 }

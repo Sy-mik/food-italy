@@ -561,6 +561,1499 @@
         "https://it.wikipedia.org/wiki/Val_di_Cornia_rosso",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "ansonica-costa-dell-argentario",
+      "name": {
+        "it": "Ansonica Costa dell'Argentario"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Monte Argentario",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "starters, first and main courses"
+        },
+        {
+          "group": "shellfish",
+          "note": "seafood salads"
+        },
+        {
+          "group": "soups",
+          "note": "vegetable soups"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Ansonica_Costa_dell'Argentario",
+      "description": {
+        "en": "A white wine from at least 85% Ansonica, made on the Argentario coast, the island of Giglio and around Manciano, Orbetello and Capalbio, in the province of Grosseto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ansonica_Costa_dell'Argentario",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barco-reale-di-carmignano",
+      "name": {
+        "it": "Barco Reale di Carmignano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%"
+        },
+        {
+          "grape": "canaiolo-nero",
+          "note": "max. 20%"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "with Cabernet Franc, 10–20%"
+        },
+        {
+          "grape": "cabernet-franc"
+        }
+      ],
+      "provinces": [
+        "PO"
+      ],
+      "place": "Carmignano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "first courses"
+        },
+        {
+          "group": "white-meat"
+        },
+        {
+          "group": "red-meat"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Barco_Reale_di_Carmignano",
+      "description": {
+        "en": "A red wine, also made as a rosé, from Carmignano and Poggio a Caiano in the province of Prato. It is named after the Barco Reale, a Medici hunting estate of the 1500s; in 1716 wine from this area became the first in the world to be governed by strict rules guaranteeing its purity."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barco_Reale_di_Carmignano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bianco-dell-empolese",
+      "name": {
+        "it": "Bianco dell'Empolese"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano"
+        }
+      ],
+      "provinces": [
+        "FI"
+      ],
+      "place": "Empoli",
+      "description": {
+        "en": "A dry, fresh white wine from Trebbiano toscano, also made as a Vin Santo, from the area around Empoli in the metropolitan city of Florence."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bianco_dell'Empolese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bianco-di-pitigliano",
+      "name": {
+        "it": "Bianco di Pitigliano"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "40–100%"
+        },
+        {
+          "grape": "greco"
+        },
+        {
+          "grape": "malvasia-bianca-lunga"
+        },
+        {
+          "grape": "grechetto"
+        },
+        {
+          "grape": "ansonica"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Pitigliano",
+      "description": {
+        "en": "A white wine led by Trebbiano toscano, also made as a Superiore, a spumante and a Vin Santo, from Pitigliano, Sorano and parts of Scansano and Manciano in the province of Grosseto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bianco_di_Pitigliano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bolgheri-sassicaia",
+      "name": {
+        "it": "Bolgheri Sassicaia"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 80%"
+        },
+        {
+          "grape": "cabernet-franc"
+        }
+      ],
+      "provinces": [
+        "LI"
+      ],
+      "place": "Castagneto Carducci",
+      "goesWith": [
+        {
+          "group": "game",
+          "note": "roast pigeon"
+        },
+        {
+          "group": "red-meat",
+          "note": "fillet bordelaise"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "strong cheeses"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "a few walnuts and mushrooms"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Bolgheri_Sassicaia",
+      "description": {
+        "en": "A red wine of at least 80% Cabernet Sauvignon from a small zone of Castagneto Carducci, made only by the Tenuta San Guido, which owns all its vineyards. Around the 1940s marchese Mario Incisa della Rocchetta planted Cabernet cuttings here; it is one of the wines known as Super Tuscans."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bolgheri_Sassicaia",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "candia-dei-colli-apuani",
+      "name": {
+        "it": "Candia dei Colli Apuani"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "vermentino",
+          "note": "70–80%"
+        },
+        {
+          "grape": "albarola",
+          "note": "10–20%"
+        }
+      ],
+      "provinces": [
+        "MS"
+      ],
+      "place": "Massa",
+      "goesWith": [
+        {
+          "group": "shellfish",
+          "note": "seafood starters and first courses, the dry"
+        },
+        {
+          "group": "vegetables",
+          "note": "vegetable tarts, the dry"
+        },
+        {
+          "group": "cured-meats",
+          "note": "Lardo di Colonnata, the dry"
+        },
+        {
+          "group": "white-meat",
+          "note": "the dry"
+        },
+        {
+          "group": "desserts",
+          "note": "rice cake, castagnaccio, buccellato, the off-dry"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Candia_dei_Colli_Apuani",
+      "description": {
+        "en": "A white wine from Vermentino and Albarola, made dry and off-dry on steep slopes reachable only on foot around Massa, Carrara and Montignoso. In 1941 the agricultural inspectorate reported the wine of Candia to the ministry as a fine production, its first official recognition."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Candia_dei_Colli_Apuani",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "capalbio",
+      "name": {
+        "it": "Capalbio"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "vermentino",
+          "note": "min. 85%, the Vermentino"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Capalbio",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "first courses, baked or roast fish, the Bianco and Vermentino"
+        },
+        {
+          "group": "desserts",
+          "note": "cantuccini and panforte, the Vin Santo"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "the Vin Santo"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Capalbio_(vino)",
+      "description": {
+        "en": "A denomination of the southern Maremma around Capalbio, Manciano, Magliano and Orbetello, in the province of Grosseto: a white, Vermentino, rosé, red, Sangiovese, Cabernet Sauvignon and Vin Santo. Pithoi found at Marsiliana show that wine was made here in Etruscan times."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Capalbio_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-dell-etruria-centrale",
+      "name": {
+        "it": "Colli dell'Etruria Centrale"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "with Cabernet Franc, Merlot, Pinot nero and Canaiolo nero, max. 50%"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "canaiolo-nero"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "AR",
+        "FI",
+        "PI",
+        "PT",
+        "PO",
+        "SI"
+      ],
+      "description": {
+        "en": "A denomination with exactly the same zone as Chianti, created in 1990 as a kind of younger brother with looser rules: red, rosé, white, novello and Vin Santo wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_dell'Etruria_Centrale",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colline-lucchesi",
+      "name": {
+        "it": "Colline Lucchesi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "45–80%, the Rosso"
+        },
+        {
+          "grape": "canaiolo-nero",
+          "note": "with Ciliegiolo, Merlot and Syrah, 10–50%"
+        },
+        {
+          "grape": "ciliegiolo"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "LU"
+      ],
+      "place": "Lucca",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with meat"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colline_Lucchesi",
+      "description": {
+        "en": "A denomination of the hills around Lucca, Capannori and Porcari: red, Sangiovese, Merlot, white, Vermentino, Sauvignon and Vin Santo. Sante Lancerio, cellarer of Pope Paul III, praised these wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colline_Lucchesi",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cortona",
+      "name": {
+        "it": "Cortona"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "syrah",
+          "note": "min. 85%, the Syrah"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        }
+      ],
+      "provinces": [
+        "AR"
+      ],
+      "place": "Cortona",
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts and grills, the Syrah"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "mushrooms"
+        },
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "aged-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Cortona_(vino)",
+      "description": {
+        "en": "A denomination of part of the comune of Cortona, province of Arezzo, made mostly as single-grape wines: Syrah, Sangiovese, Merlot, Cabernet Sauvignon, Chardonnay, Grechetto and Sauvignon, plus a red blend and Vin Santo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cortona_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "elba",
+      "name": {
+        "it": "Elba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 60%, the Rosso"
+        },
+        {
+          "grape": "ansonica"
+        },
+        {
+          "grape": "vermentino"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        }
+      ],
+      "provinces": [
+        "LI"
+      ],
+      "place": "Portoferraio",
+      "coords": [
+        10.26,
+        42.78
+      ],
+      "goesWith": [
+        {
+          "group": "white-meat",
+          "note": "the red"
+        },
+        {
+          "group": "fish",
+          "note": "baked or grilled, the Bianco"
+        },
+        {
+          "group": "aperitivo",
+          "note": "the Vermentino"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Elba_(vino)",
+      "description": {
+        "en": "The denomination of the island of Elba and its seven comuni, with reds, rosé, whites and passito wines from Sangiovese, Ansonica, Vermentino, Trebbiano (here Procanico) and Moscato. The Romans called Elba an \"island fertile in wine\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Elba_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "grance-senesi",
+      "name": {
+        "it": "Grance Senesi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "canaiolo-nero"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "malvasia-bianca-lunga"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "description": {
+        "en": "A denomination of the province of Siena created in 2010, with red, white, passito and late-harvest wines and single-grape Canaiolo, Sangiovese, Merlot, Cabernet Sauvignon and Malvasia bianca lunga."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grance_Senesi",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "maremma-toscana",
+      "name": {
+        "it": "Maremma toscana"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 40%, the Rosso"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Vermentino, min. 40%, the Bianco"
+        },
+        {
+          "grape": "vermentino"
+        },
+        {
+          "grape": "ciliegiolo"
+        },
+        {
+          "grape": "ansonica",
+          "note": "min. 85%, the Ansonica"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Grosseto",
+      "description": {
+        "en": "The broad denomination of the whole province of Grosseto, one of the largest in Italy, with many types: Sangiovese-led red and rosé, a white from Trebbiano and Vermentino, Vin Santo and single-grape wines such as Ansonica and Chardonnay. Until 2011 it was an IGT."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Maremma_toscana_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2181",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montecarlo",
+      "name": {
+        "it": "Montecarlo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "30–60%"
+        },
+        {
+          "grape": "pinot-grigio",
+          "note": "with Sémillon, Pinot bianco, Vermentino, Sauvignon and Roussanne, at least three of them, 40–70%"
+        },
+        {
+          "grape": "pinot-bianco"
+        },
+        {
+          "grape": "vermentino"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "50–75%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "LU"
+      ],
+      "place": "Montecarlo",
+      "description": {
+        "en": "A white blend of Trebbiano with French and other grapes, a red and single-grape wines, from Montecarlo, Altopascio, Capannori and Porcari in the province of Lucca."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montecarlo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montecucco",
+      "name": {
+        "it": "Montecucco"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 60%"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Cinigiano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with meat"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "game",
+          "note": "the riserva"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Montecucco",
+      "description": {
+        "en": "A Sangiovese-led red, with rosé, white, Vermentino and Vin Santo, from Cinigiano, Civitella Paganico and five other comuni in the province of Grosseto. Remains found at Seggiano show vines here in Etruscan times. Its Sangiovese is a DOCG of its own."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montecucco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "monteregio-di-massa-marittima",
+      "name": {
+        "it": "Monteregio di Massa Marittima"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "80–100%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "80–100%, the Rosso"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Massa Marittima",
+      "description": {
+        "en": "A denomination around Massa Marittima, province of Grosseto, named after the castle of Monteregio: white, rosé, red, novello, Vermentino and Vin Santo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Monteregio_di_Massa_Marittima",
+        "https://it.wikipedia.org/wiki/Monteregio_di_Massa_Marittima_bianco",
+        "https://it.wikipedia.org/wiki/Monteregio_di_Massa_Marittima_rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montescudaio",
+      "name": {
+        "it": "Montescudaio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "65–85%, the Rosso"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "70–85%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "PI"
+      ],
+      "place": "Montescudaio",
+      "description": {
+        "en": "A red, a white and a Vin Santo from the hills around Montescudaio, in the province of Pisa."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montescudaio_(vino)",
+        "https://it.wikipedia.org/wiki/Montescudaio_rosso",
+        "https://it.wikipedia.org/wiki/Montescudaio_bianco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "moscadello-di-montalcino",
+      "name": {
+        "it": "Moscadello di Montalcino"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Montalcino",
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "fruit, desserts, even ice cream"
+        },
+        {
+          "group": "aperitivo"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "the late harvest"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Moscadello_di_Montalcino",
+      "description": {
+        "en": "A sweet wine from at least 85% Moscato bianco, still, lightly sparkling or late harvest, made in the comune of Montalcino. Sante Lancerio, cellarer of Pope Paul III, already praised a golden, sweet Moscadello from here."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscadello_di_Montalcino",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "orcia",
+      "name": {
+        "it": "Orcia"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Pienza",
+      "description": {
+        "en": "A denomination of the Val d'Orcia in the province of Siena: red, rosé, white, Sangiovese and Vin Santo, from Pienza, San Quirico d'Orcia, Castiglione d'Orcia and nearby comuni."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Orcia_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "parrina",
+      "name": {
+        "it": "Parrina"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "70–100%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Orbetello",
+      "description": {
+        "en": "A denomination of part of the comune of Orbetello, in the province of Grosseto, with red, rosé, white and single-grape wines; recognised in 1971."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Parrina",
+        "https://it.wikipedia.org/wiki/Parrina_rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "pomino",
+      "name": {
+        "it": "Pomino"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "pinot-bianco",
+          "note": "with Pinot grigio and Chardonnay, min. 70%, the Bianco"
+        },
+        {
+          "grape": "pinot-grigio"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso"
+        },
+        {
+          "grape": "pinot-nero",
+          "note": "with Merlot, max. 50%"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "FI"
+      ],
+      "description": {
+        "en": "A denomination of the metropolitan city of Florence, with white and red blends, Pinot nero, Merlot, Chardonnay, Sauvignon, spumante and Vin Santo; recognised in 1983."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pomino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-di-montalcino",
+      "name": {
+        "it": "Rosso di Montalcino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Montalcino",
+      "description": {
+        "en": "A red wine made, like Brunello, only from Sangiovese in the comune of Montalcino, with skins left in contact with the must to give their aromas."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_di_Montalcino",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-di-montepulciano",
+      "name": {
+        "it": "Rosso di Montepulciano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "canaiolo-nero"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Montepulciano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with ragù"
+        },
+        {
+          "group": "red-meat",
+          "note": "bistecca alla fiorentina, polpettone"
+        },
+        {
+          "group": "white-meat",
+          "note": "chicken, fegatelli"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Rosso_di_Montepulciano",
+      "description": {
+        "en": "A Sangiovese-led red, with Canaiolo nero, from Montepulciano in the province of Siena, suited to a whole meal."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_di_Montepulciano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-gimignano",
+      "name": {
+        "it": "San Gimignano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "50–100%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "San Gimignano",
+      "description": {
+        "en": "The denomination for the reds of San Gimignano, in the province of Siena, home of the white Vernaccia DOCG: red, rosé, novello and Vin Santo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Gimignano_(vino)",
+        "https://it.wikipedia.org/wiki/San_Gimignano_rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-torpe",
+      "name": {
+        "it": "San Torpè"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "vermentino"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "sauvignon"
+        }
+      ],
+      "provinces": [
+        "PI",
+        "LI"
+      ],
+      "description": {
+        "en": "A denomination of the provinces of Pisa and Livorno, with a white, a rosé, a Vin Santo and Chardonnay, Sauvignon, Trebbiano and Vermentino wines; recognised in 1980."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Torpè_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sant-antimo",
+      "name": {
+        "it": "Sant'Antimo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "sauvignon"
+        },
+        {
+          "grape": "pinot-grigio"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "pinot-nero"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Montalcino",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "baked or grilled, starters and first courses, the Bianco"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Sant'Antimo_(vino)",
+      "description": {
+        "en": "A denomination of part of the comune of Montalcino: white, red, Vin Santo and single-grape Chardonnay, Sauvignon, Pinot grigio, Pinot nero, Cabernet Sauvignon and Merlot."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sant'Antimo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sovana",
+      "name": {
+        "it": "Sovana"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%"
+        },
+        {
+          "grape": "aleatico"
+        },
+        {
+          "grape": "ciliegiolo"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Sorano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with meat"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "game",
+          "note": "the riserva"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Sovana_(vino)",
+      "description": {
+        "en": "A red wine with rosé, Aleatico (also passito) and single-grape Cabernet Sauvignon, Ciliegiolo, Merlot and Sangiovese, from Pitigliano, Sorano and part of Manciano in the province of Grosseto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sovana_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terratico-di-bibbona",
+      "name": {
+        "it": "Terratico di Bibbona"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "vermentino",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 35%, the Rosso"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 35%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "LI"
+      ],
+      "place": "Bibbona",
+      "description": {
+        "en": "A denomination of Rosignano Marittimo, Cecina, Bibbona and Collesalvetti in the province of Livorno, created in 2006. A Roman villa near Casale Marittimo had a wine press and wine cellar."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terratico_di_Bibbona",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-di-casole",
+      "name": {
+        "it": "Terre di Casole"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "description": {
+        "en": "A denomination of the province of Siena created in 2007, with white, red, Sangiovese and passito wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_di_Casole",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-di-pisa",
+      "name": {
+        "it": "Terre di Pisa"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "with Cabernet Sauvignon, Merlot and Syrah, min. 70%"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "syrah"
+        }
+      ],
+      "provinces": [
+        "PI"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with meat"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Terre_di_Pisa",
+      "description": {
+        "en": "A red blend and a Sangiovese (at least 95%) from the hills of the province of Pisa, created in 2011."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_di_Pisa",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "val-d-arbia",
+      "name": {
+        "it": "Val d'Arbia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "grechetto"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "goesWith": [
+        {
+          "group": "shellfish",
+          "note": "seafood salads"
+        },
+        {
+          "group": "pasta-light",
+          "note": "light sauces"
+        },
+        {
+          "group": "fish",
+          "note": "cieche alla pisana"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Val_d'Arbia",
+      "description": {
+        "en": "A pale, fresh white, with rosé, Vin Santo and single-grape wines, from the valley of the Arbia in the province of Siena."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Val_d'Arbia",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "val-d-arno-di-sopra",
+      "name": {
+        "it": "Val d'Arno di Sopra"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "chardonnay",
+          "note": "40–80%, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca-lunga",
+          "note": "max. 30%"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "max. 20%"
+        },
+        {
+          "grape": "merlot",
+          "note": "40–80%, the Rosso"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "syrah"
+        }
+      ],
+      "provinces": [
+        "AR"
+      ],
+      "description": {
+        "en": "A denomination of the upper Arno valley in the province of Arezzo, with two sub-zones, Pietraviva and Pratomagno, and many types: white, rosé, red, spumante and single-grape wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Val_d'Arno_di_Sopra",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "val-di-cornia",
+      "name": {
+        "it": "Val di Cornia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "vermentino",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "ansonica"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 40%, the Rosato"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "LI",
+        "PI"
+      ],
+      "place": "Suvereto",
+      "description": {
+        "en": "A denomination of Suvereto, Sassetta, Monteverdi Marittimo and parts of Piombino and nearby comuni, with white, rosé, Ansonica, Vermentino, Ciliegiolo and passito wines. Pliny the Elder wrote of a vine at Populonia so large that a statue of Jupiter was carved from it. Its red became a DOCG of its own."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Val_di_Cornia_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valdichiana-toscana",
+      "name": {
+        "it": "Valdichiana toscana"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 20%, the Bianco vergine"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "with Pinot bianco, Grechetto and Pinot grigio, max. 80%"
+        },
+        {
+          "grape": "grechetto"
+        },
+        {
+          "grape": "sangiovese"
+        }
+      ],
+      "provinces": [
+        "AR",
+        "SI"
+      ],
+      "description": {
+        "en": "A denomination of the Val di Chiana in the provinces of Arezzo and Siena, with a Bianco vergine, Chardonnay, Grechetto, red, rosé, Sangiovese and Vin Santo; recognised in 1972."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valdichiana_toscana",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valdinievole",
+      "name": {
+        "it": "Valdinievole"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 70%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 35%, the Rosso"
+        },
+        {
+          "grape": "canaiolo-nero",
+          "note": "min. 20%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "PT"
+      ],
+      "place": "Montecatini Terme",
+      "description": {
+        "en": "A white, a red, a Sangiovese and a Vin Santo from the Valdinievole around Montecatini Terme, Pescia and Monsummano, in the province of Pistoia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valdinievole_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vin-santo-del-chianti",
+      "name": {
+        "it": "Vin Santo del Chianti"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca",
+          "note": "with Trebbiano toscano, min. 70%"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Occhio di Pernice"
+        }
+      ],
+      "provinces": [
+        "AR",
+        "FI",
+        "PI",
+        "PT",
+        "PO",
+        "SI"
+      ],
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "dry biscuits"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Vin_Santo_del_Chianti",
+      "description": {
+        "en": "A Vin Santo from dried grapes made in the Chianti zone, created in 1997 for a wine always made there; the Occhio di Pernice is made mainly from Sangiovese. Traditional vin santi often went above the strength the law allowed."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vin_Santo_del_Chianti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vin-santo-di-carmignano",
+      "name": {
+        "it": "Vin Santo di Carmignano"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-lunga",
+          "note": "with Trebbiano toscano, min. 75%"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        }
+      ],
+      "provinces": [
+        "PO",
+        "FI"
+      ],
+      "place": "Carmignano",
+      "description": {
+        "en": "A Vin Santo from dried Malvasia bianca lunga and Trebbiano toscano grapes, made around Carmignano, with at least 16% alcohol."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vin_Santo_di_Carmignano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vin-santo-di-montepulciano",
+      "name": {
+        "it": "Vin Santo di Montepulciano"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca",
+          "note": "with Grechetto and Trebbiano toscano, min. 70%"
+        },
+        {
+          "grape": "grechetto"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Occhio di Pernice"
+        }
+      ],
+      "provinces": [
+        "SI"
+      ],
+      "place": "Montepulciano",
+      "description": {
+        "en": "A Vin Santo from dried grapes made in the comune of Montepulciano, with at least 17% alcohol; the Occhio di Pernice, mainly from Sangiovese, at least 21%."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vin_Santo_di_Montepulciano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
