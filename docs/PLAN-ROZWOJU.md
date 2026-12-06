@@ -778,7 +778,14 @@ Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) p
 - kompas planszy zachodzi na lewy róg działki (jak w Rzymie), ale nie zasłania lady
 - nowe materiały: `arenaS`, `arenaS2`, `arenaF`, `pdoro`, `pdoroI`
 
+**Działka Asiago (0, 2), zbudowana 6 grudnia 2026.** Płaskowyż Asiago leży na północny zachód od Wenecji. Tag `asiago` obejmuje całą działkę.
+- z tyłu (małe x i y) jest wzgórze ze świerkami, przed nim kamienny murek i hala z krowami (brązowe i łaciate) przy pozzy, czyli stawie
+- z przodu po prawej stoi długa kamienna stajnia pod gontem
+- z przodu po lewej jest casara, otwarta od zachodu (y = 37): miedziany kocioł nad ogniem, serowar, prasa z kręgami pod kamieniem (pressato) i regały z dojrzewającymi kręgami (d’allevo); przed nią stół z kręgami
+- Wikipedie (it i en) podają różne czasy dojrzewania mezzano, vecchio i stravecchio, więc karta podaje tylko 20–40 dni dla pressato
+- `plot-geo.ts` dostało wpisy dla Wenecji: radicchio (Treviso), pandoro (Werona), asiago
+- nowe materiały: `cowB`, `cowW`, `cowK`, `spr1`, `spr2`, `shing`, `shing2`, `asR`, `asI`
+
 **Następne kroki (działki):**
-- Asiago: ser
 - Vicenza: baccalà alla vicentina
 - wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw

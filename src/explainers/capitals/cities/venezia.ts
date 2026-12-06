@@ -8,7 +8,7 @@
 // targ Rialto (Pescheria i stragany Erberii), bàcaro, a z przodu Dorsoduro z Salute, Doganą i trattorią na Zattere.
 // Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
 // Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
-// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona).
+// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona). Działka (0, 2): malga na płaskowyżu Asiago (buildAsiago).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -737,6 +737,81 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Asiago: malga na płaskowyżu (działka (0, 2), na północny zachód) ----------
+     Lokalnie: x na południe, y na zachód. Działka jest lewym rogiem planszy: widać ściany od +x i +y. Z tyłu (małe x
+     i małe y) wzgórze ze świerkami, przed nim kamienny murek, hala z krowami i pozza, czyli staw, z którego piją.
+     Z przodu po prawej długa stajnia, z przodu po lewej casara, otwarta od zachodu (y = 37): kocioł z miedzi nad ogniem,
+     serowar, prasa z obciążonymi kręgami (asiago pressato) i regały, na których dojrzewają kręgi (asiago d’allevo). */
+  function buildAsiago() {
+    const { plot, B } = w;
+    const hill = (x: number, y: number) => Math.max(0, Math.round(5 * (1 - Math.hypot(x - 1, y - 1) / 15)));
+    const pond = (x: number, y: number) => Math.hypot(x - 11, (y - 27) * 1.2) <= 3.6;
+    plot(0, 2, T.asiago, (x, y) => (pond(x, y) ? (h3(x, y, 2) < 0.6 ? 'water' : 'water2') : x >= 20 && y >= 14 && y <= 22 ? ((x + y) % 3 ? 'aia' : 'pebl') : grass(x, y)), () => {
+      // wzgórze ze świerkami
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const h = hill(x, y); if (!h) continue;
+        for (let z = 1; z <= h; z++) set(x, y, z, z === h ? grass(x, y) : h3(x, y, z) < 0.5 ? 'soil2' : 'rock');
+      }
+      const spruce = (x: number, y: number, s: number) => {
+        const g = hill(x, y); set(x, y, g + 1, 'trunk');
+        for (let k = 0; k < s; k++) { const r = Math.max(0, Math.floor((s - k) / 2)); B(x - r, x + r, y - r, y + r, g + 2 + k, g + 2 + k, (a, b) => (Math.abs(a - x) + Math.abs(b - y) > r + (r > 1 ? 1 : 0) ? 0 : (a + b + k) % 3 ? 'spr1' : 'spr2')); }
+        set(x, y, g + 2 + s, 'spr2');
+      };
+      for (const [x, y, s] of [[2, 3, 7], [6, 1, 6], [3, 9, 6], [9, 5, 5], [1, 14, 5], [12, 1, 5], [7, 10, 4], [14, 8, 4]]) spruce(x, y, s);
+      // murek z kamieni na skraju hali
+      for (let x = 0; x <= 19; x++) if (h3(x, 15, 1) < 0.9) { set(x, 16, 1, 'pebl'); if (x % 3) set(x, 16, 2, 'pebl2'); }
+      for (let y = 16; y <= 39; y++) if (y < 30 || y > 32) { set(19, y, 1, 'pebl'); if (y % 2) set(19, y, 2, 'pebl2'); }
+      // krowa: 4 × 2, łaciata albo brązowa; dir 0 = głowa w stronę +x, 1 = w stronę +y
+      const cow = (x: number, y: number, dir: number, coat: Mat, graze: boolean) => {
+        const p = (i: number, j: number): [number, number] => (dir ? [x + j, y + i] : [x + i, y + j]);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+          const [cx, cy] = p(i, j), spot = coat === 'cowW' && h3(cx, cy, 5) < 0.4;
+          if (i === 0 || i === 3) set(cx, cy, 1, 'cowK');
+          set(cx, cy, 2, spot ? 'cowK' : coat); set(cx, cy, 3, spot && h3(cx, cy, 6) < 0.5 ? 'cowK' : coat);
+        }
+        const hz = graze ? 1 : 3, [hx, hy] = p(4, 0), [sx, sy] = p(4, 1);
+        set(hx, hy, hz, coat); set(sx, sy, hz, coat); set(hx, hy, hz + 1, 'cowW');
+        if (!graze) set(hx, hy, 2, 'cowK');
+      };
+      cow(4, 20, 0, 'cowB', true); cow(12, 33, 1, 'cowW', false); cow(3, 30, 0, 'cowW', true); cow(14, 19, 1, 'cowB', true); cow(7, 36, 0, 'cowB', false);
+      cow(15, 24, 0, 'cowW', true);
+      seed(611); w.person(10, 22, 1, 'cGreen'); set(10, 23, 1, 'wood'); set(10, 23, 2, 'wood'); set(10, 23, 3, 'wood');
+      // stajnia: długi kamienny budynek pod gontem
+      B(22, 37, 3, 11, 1, 4, (x, y, z) => ((y === 11 && (x - 22) % 5 === 2 && z <= 3) ? 'door' : (x === 37 && z === 3 && y % 3 === 1) ? 'winD' : h3(x, y, z) < 0.5 ? 'stoneG' : 'pebl'));
+      for (let k = 0; k <= 4; k++) B(22, 37, 3 + k, 11 - k, 5 + k, 5 + k, (x, y) => (y === 3 + k || y === 11 - k ? ((x + k) % 2 ? 'shing' : 'shing2') : 0));
+      B(22, 37, 7, 7, 9, 9, 'shing2');
+      // casara z otwartą ścianą od zachodu
+      tag(T.asiago);
+      const C = [22, 35, 25, 37];
+      for (let y = C[2]; y <= C[3]; y++) for (let x = C[0]; x <= C[1]; x++) {
+        const ex = x === C[0] || x === C[1], ey = y === C[2] || y === C[3];
+        if (ex || ey) for (let z = 1; z <= 6; z++) {
+          if (y === C[3] && !ex && z <= 5) continue;
+          set(x, y, z, x === C[1] && z === 4 && (y - C[2]) % 4 === 2 ? 'winD' : x === C[1] && y === 29 && z <= 3 ? 'door' : z === 6 ? 'wood2' : h3(x, y, z) < 0.5 ? 'stoneG' : 'pebl');
+        }
+        set(x, y, 0, (x + y) & 1 ? 'stoneS' : 'pebl');
+        const k = Math.min(x - C[0], C[1] - x);
+        for (let r = 0; r <= Math.min(k, 4); r++) if (r === Math.min(k, 4) || r === k) set(x, y, 7 + r, (x + y + r) % 2 ? 'shing' : 'shing2');
+      }
+      for (let x = C[0]; x <= C[1]; x++) for (let r = 0; r < Math.min(x - C[0], C[1] - x, 4); r++) for (const y of [C[2], C[3]]) set(x, y, 7 + r, 'stoneG');
+      // ogień i miedziany kocioł
+      B(24, 26, 33, 35, 1, 1, (x, y) => (x === 25 && y === 35 ? 'fire' : 'stoneG'));
+      B(24, 26, 33, 35, 2, 3, (x, y, z) => (z === 3 && x === 25 && y === 34 ? 'whey' : 'copper'));
+      set(23, 34, 7, 'chim'); chimney(23, 34, 12, true); for (let z = 8; z <= 11; z++) set(23, 34, z, 'stoneG');
+      light({ x: 25, y: 36, z: 2, r: 10, c: [1, 0.6, 0.3], p: 1 });
+      w.person(27, 34, 1, 'cWhite'); set(27, 35, 3, 'asI');
+      // prasa: kręgi pod deską i kamieniem
+      B(29, 31, 34, 36, 1, 1, 'wood'); B(29, 30, 35, 36, 2, 2, 'asI'); B(29, 30, 35, 36, 3, 3, 'wood'); set(29, 36, 4, 'stoneG'); set(30, 35, 4, 'pebl2');
+      // regały z dojrzewającymi kręgami
+      for (const z of [2, 4]) B(33, 34, 26, 33, z, z, 'wood2');
+      for (const y of [26, 28, 30, 32]) for (const z of [1, 3, 5]) { set(33, y, z, 'asR'); set(34, y + 1, z, 'asR'); }
+      // przed casarą stół z kręgami na sprzedaż
+      B(25, 30, 38, 38, 1, 1, 'wood'); set(25, 38, 2, 'asR'); set(26, 38, 2, 'asR'); set(28, 38, 2, 'asI'); set(29, 38, 2, 'asR');
+      seed(613); w.person(31, 39, 1, 'cRed'); w.person(23, 39, 1, 'cBlue');
+      tag(0);
+    });
+  }
+
   // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso
   function plotActors(t: number, o: number[]) {
     const bx = SLOT[0], by = SLOT[1], u = (t * 2) % 72, fwd = u < 36, x = Math.round(fwd ? 2 + u : 74 - u);
@@ -745,15 +820,15 @@ function build(w: World): CityActors {
 
   buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
   buildFood(); buildHouses(); buildProps();
-  buildTreviso(); buildVerona();
+  buildTreviso(); buildVerona(); buildAsiago();
   return { actors, plotActors };
 }
 
 export const VENEZIA: City = {
   id: 'venezia', name: 'Venezia', label: 'VENEZIA',
-  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Two plots are built: Treviso to the north, with its radicchio and tiramisù, and Verona to the west, with the Roman Arena and a pandoro bakery.',
-  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb.',
-  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro'],
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Three plots are built: Treviso to the north, with its radicchio and tiramisù, Verona to the west, with the Roman Arena and a pandoro bakery, and a summer dairy on the Asiago plateau to the north-west.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb. On a third plot, a mountain pasture with dark spruces on a hill, a dry-stone wall, brown and spotted cows around a small pond, a long stone barn with a shingle roof, and a stone dairy open on one side, with a copper cauldron over a fire, a cheesemaker, a press with wheels under a stone, and shelves of ageing cheese wheels.',
+  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro', 'asiago'],
   sparkle: [81, 61, G + 55],
   // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
   tags: [
@@ -785,6 +860,12 @@ export const VENEZIA: City = {
       ['A snowy peak', 'Icing sugar is shaken over it when it is served, to look like a mountain top under snow.'],
       ['Older breads', 'Verona’s older Christmas breads are named as its forerunners: the nadalin, said to date from the 1200s, and the levà that country women made on Christmas Eve.']],
       src: [['Wikipedia (it): Pandoro', 'https://it.wikipedia.org/wiki/Pandoro'], ['Wikipedia: Pandoro', 'https://en.wikipedia.org/wiki/Pandoro']] },
+    { id: 'asiago', name: 'Asiago · malga', text: 'A malga on the Asiago plateau, north-west of Venice. In summer the cows graze up here, and the cheese is made on the spot: the milk is heated in a copper cauldron, the curd is pressed into wheels, and some wheels are left on the shelves to age.', dishes: ['asiago'], more: [
+      ['Two cheeses', 'Asiago pressato is made from whole milk and is ready in 20 to 40 days. Asiago d’allevo is made from partly skimmed milk and is aged for months, as mezzano, vecchio or stravecchio.'],
+      ['The malghe', 'There are more than 100 malghe on the plateau of the Sette Comuni. They make cheese only in summer, while the wild grass grows, and most of them are owned in common.'],
+      ['Mountain cheese', 'Asiago made and aged in dairies above 600 metres, from milk of farms that are also above 600 metres, may carry the extra label “Product of the Mountains”. The PDO area covers the provinces of Vicenza and Trento and parts of Padua and Treviso.'],
+      ['From sheep to cows', 'For centuries the plateau mostly kept sheep, and its cheese was made from sheep’s milk. Cows gradually took their place.']],
+      src: [['Wikipedia (it): Asiago (formaggio)', 'https://it.wikipedia.org/wiki/Asiago_(formaggio)'], ['Wikipedia: Asiago cheese', 'https://en.wikipedia.org/wiki/Asiago_cheese']] },
   ],
   build,
 };
