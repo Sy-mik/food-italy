@@ -50,5 +50,6 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     radicchio: [12.24, 45.67], // Treviso
     pandoro: [10.99, 45.44], // Werona
     asiago: [11.51, 45.87],
+    baccala: [11.55, 45.55], // Vicenza
   },
 };

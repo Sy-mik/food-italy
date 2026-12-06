@@ -82,6 +82,7 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'tiramisu': 'venezia',
   'pandoro': 'venezia',
   'asiago': 'venezia',
+  'baccala-alla-vicentina': 'venezia',
 };
 /** kod regionu (ISTAT) → stolica */
 export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia' };

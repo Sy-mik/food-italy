@@ -8,7 +8,7 @@
 // targ Rialto (Pescheria i stragany Erberii), bàcaro, a z przodu Dorsoduro z Salute, Doganą i trattorią na Zattere.
 // Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
 // Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
-// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona). Działka (0, 2): malga na płaskowyżu Asiago (buildAsiago).
+// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso). Działka (1, 2): Werona z Areną i piekarnią pandoro (buildVerona). Działka (0, 2): malga na płaskowyżu Asiago (buildAsiago). Działka (2, 2): Vicenza z Bazyliką Palladiana, sztokfiszem i trattorią z baccalà (buildVicenza).
 import { COATS, M, h3 } from '../materials';
 import { N, SAT, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -812,6 +812,107 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Vicenza: baccalà alla vicentina (działka (2, 2), przedni róg) ----------
+     Vicenza leży na zachód od Wenecji, ale miejsca od zachodu zajęły Werona i Asiago; kierunki są orientacyjne.
+     Lokalnie: x na południe, y na zachód. Przedni róg planszy: widać ściany od +x i +y. Tylny róg działki (małe x + y)
+     dotyka przedniego rogu kafla głównego, więc tam zostaje tylko niski bruk Piazza dei Signori. Na placu Bazylika
+     Palladiana z dwiema kondygnacjami arkad i zielonym miedzianym dachem jak odwrócony kadłub, za nią Torre Bissara
+     (scenografia). Z prawej (+x) sklep ze sztokfiszem; przed nim stojaki z rybami i kamień, na którym sprzedawca je
+     tłucze. Z lewej (+y) trattoria: kuchnia otwarta od y = 37 (gliniane tegami na ogniu, deska z polentą), a z przodu
+     taras pod pergolą ze stolikami. Wnętrza w tym rzucie są ciemne, więc to, co ważne, stoi na zewnątrz. */
+  function buildVicenza() {
+    const { plot, B } = w;
+    plot(2, 2, T.baccala, (x, y) => ((x + y) % 6 === 0 ? 'kerb' : h3(x, y, 4) < 0.5 ? 'paveL' : 'side1'), () => {
+      tag(0);
+      // Bazylika Palladiana: serliany na dwóch kondygnacjach, balustrada z posągami, dach z zielonej miedzi
+      const X0 = 6, X1 = 19, Y0 = 20, Y1 = 33;
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+        const ex = x === X0 || x === X1, ey = y === Y0 || y === Y1, edge = ex || ey, al = ex ? y - Y0 : x - X0;
+        for (let z = 1; z <= 10; z++) {
+          let m: Mat = 'genC';
+          if (edge) {
+            const pier = al % 3 === 0 || (ex && ey);
+            if (z === 5 || z === 10) m = 'trimW';
+            else if (pier) m = 'genWh';
+            else m = z === 4 || z === 9 ? 'genWh' : 'arcade';
+          }
+          set(x, y, z, m);
+        }
+        if (edge && al % 3 === 0) set(x, y, 11, 'statW');
+        if (!edge) { const top = 10 + Math.round(5 * Math.sin((Math.PI * (y - Y0)) / (Y1 - Y0))); for (let z = 11; z <= top; z++) set(x, y, z, x % 2 ? 'verdR' : 'verdR2'); }
+      }
+      light({ x: X1 + 2, y: 27, z: 3, r: 14, c: WARM, p: 0.7 });
+      // Torre Bissara: smukła ceglana wieża z dzwonnicą
+      B(2, 4, 34, 36, 1, 24, (x, y, z) => (z >= 20 && z <= 22 ? (x === 3 || y === 35 ? 'arcade' : 'trimW') : z === 23 || z === 19 ? 'trimW' : (x + y + z) % 2 ? 'bolB' : 'bolB2'));
+      B(2, 4, 34, 36, 25, 25, 'verdR'); set(3, 35, 26, 'verdR2'); set(3, 35, 27, 'gold');
+      // plac: kolumny z lwem i Odkupicielem przy tylnym rogu, ludzie
+      for (const [x, y, top] of [[4, 6, 'bronzeR'], [8, 3, 'statW']] as [number, number, Mat][]) { B(x, x, y, y, 1, 5, 'genWh'); set(x, y, 6, top); }
+      seed(1432);
+      for (const [x, y] of [[3, 12], [10, 9], [14, 4], [12, 15], [21, 16], [22, 26], [17, 36], [6, 38]]) w.person(x, y, 1);
+
+      tag(T.baccala);
+      // sklep ze sztokfiszem, przed nim drewniane stojaki z rybami twardymi jak drewno i kamień, na którym się je tłucze
+      const shop = (x0: number, x1: number, y0: number, y1: number, wall: Mat, doorY: number) => {
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const ex = x === x0 || x === x1, ey = y === y0 || y === y1, edge = ex || ey;
+          for (let z = 1; z <= 7; z++) {
+            let m: Mat = wall;
+            if (z === 7 || (edge && z === 4)) m = 'trimW';
+            else if (x === x1 && !ey && z <= 3 && (y - y0) % 3 === 1) m = y === doorY ? 'door' : 'shop';
+            else if (edge && z >= 5 && (ex ? y - y0 : x - x0) % 3 === 1) m = h3(x, y, z) < 0.5 ? 'winL' : 'winD';
+            set(x, y, z, m);
+          }
+          const d = Math.min(x - x0, x1 - x, y - y0, y1 - y) + 1;
+          for (let k = 1; k <= Math.min(d - 1, 2); k++) set(x, y, 7 + k, (x + y + k) & 1 ? 'terra' : 'terra2');
+        }
+      };
+      shop(23, 30, 3, 13, 'stO', 7);
+      for (let y = 3; y <= 13; y++) set(31, y, 4, y % 2 ? 'awnG' : 'awnW');
+      for (const x of [33, 36]) {
+        for (const y of [3, 13]) B(x, x, y, y, 1, 5, 'wood2');
+        B(x, x, 3, 13, 5, 5, 'wood');
+        for (let y = 4; y <= 12; y++) if (y !== 8) B(x, x, y, y, 2, 4, (_a, b, z) => (z === 4 ? 'stock2' : (b + z) % 2 ? 'stock' : 'stock2'));
+      }
+      set(35, 16, 1, 'stoneG'); set(35, 16, 2, 'stock'); set(34, 16, 2, 'stock2');
+      seed(1433); w.person(35, 17, 1, 'cGrey'); set(36, 16, 3, 'wood'); set(36, 16, 4, 'wood2');
+      w.person(38, 9, 1, 'cRed');
+      light({ x: 35, y: 9, z: 4, r: 11, c: WARM, p: 0.9 });
+
+      // trattoria: kuchnia pod dachem, otwarta od y = 37 (gliniane tegami na ogniu), z przodu taras pod pergolą ze stolikami
+      for (let y = 21; y <= 37; y++) for (let x = 23; x <= 30; x++) {
+        const ex = x === 23 || x === 30, ey = y === 21 || y === 37, edge = ex || ey;
+        for (let z = 1; z <= 7; z++) {
+          let m: Mat | 0 = 'stY';
+          if (y === 37 && !ex && z <= 4) m = 0;
+          else if (!edge) m = z === 5 ? 'trimW' : z < 5 ? 0 : 'stY';
+          else if (z === 7 || z === 5) m = 'trimW';
+          else if (x === 30 && z <= 3 && (y - 21) % 3 === 1) m = y === 28 ? 'door' : 'shop';
+          else if (z === 6 && (ex ? y - 21 : x - 23) % 3 === 1) m = h3(x, y, z) < 0.5 ? 'winL' : 'winD';
+          set(x, y, z, m);
+        }
+        set(x, y, 0, (x + y) & 1 ? 'tile' : 'tile2');
+        const d = Math.min(x - 23, 30 - x, y - 21, 37 - y) + 1;
+        for (let k = 1; k <= Math.min(d - 1, 2); k++) set(x, y, 7 + k, (x + y + k) & 1 ? 'terra' : 'terra2');
+      }
+      // palenisko tuż przy otwartej ścianie i trzy tegami na wolnym ogniu
+      B(24, 26, 32, 36, 1, 1, (x, y) => (x === 26 && y % 2 ? 'fire' : 'stoneG'));
+      for (const y of [32, 34]) { B(24, 25, y, y + 1, 2, 2, 'cocc'); set(25, y + 1, 2, 'bacc'); }
+      set(26, 36, 2, 'cocc'); set(24, 34, 9, 'chim'); set(24, 34, 10, 'chimT'); chimney(24, 34, 11, true);
+      light({ x: 27, y: 36, z: 2, r: 9, c: [1, 0.6, 0.3], p: 1 });
+      seed(1434); w.person(28, 35, 1, 'cWhite');
+      B(28, 29, 32, 33, 1, 1, 'wood'); B(28, 29, 32, 33, 2, 2, (x, y) => ((x + y) % 2 ? 'polY' : 'wood2'));
+      // taras: słupy, rzadkie belki pergoli z winoroślą (gęstsze zasłaniałyby stoliki), stoliki z baccalà i polentą
+      for (const x of [32, 38]) for (const y of [21, 27, 33, 38]) B(x, x, y, y, 1, 4, 'wood2');
+      for (let y = 21; y <= 38; y++) for (let x = 32; x <= 38; x++) if (y % 6 === 3 || y === 21 || y === 38) set(x, y, 5, h3(x, y, 5) < 0.6 ? 'tree3' : 'wood');
+      for (const [x, y] of [[34, 23], [34, 29], [34, 35]]) {
+        B(x, x + 1, y, y + 1, 1, 1, 'wood'); set(x, y, 2, 'bacc'); set(x + 1, y + 1, 2, 'polY'); set(x + 1, y, 2, 'cWhite'); set(x, y + 1, 2, 'wineR');
+        w.person(x + 2, y, 1); w.person(x - 1, y + 1, 1);
+      }
+      light({ x: 35, y: 30, z: 4, r: 12, c: WARM, p: 0.9 });
+      tag(0);
+    });
+  }
+
   // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso
   function plotActors(t: number, o: number[]) {
     const bx = SLOT[0], by = SLOT[1], u = (t * 2) % 72, fwd = u < 36, x = Math.round(fwd ? 2 + u : 74 - u);
@@ -820,15 +921,15 @@ function build(w: World): CityActors {
 
   buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
   buildFood(); buildHouses(); buildProps();
-  buildTreviso(); buildVerona(); buildAsiago();
+  buildTreviso(); buildVerona(); buildAsiago(); buildVicenza();
   return { actors, plotActors };
 }
 
 export const VENEZIA: City = {
   id: 'venezia', name: 'Venezia', label: 'VENEZIA',
-  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Three plots are built: Treviso to the north, with its radicchio and tiramisù, Verona to the west, with the Roman Arena and a pandoro bakery, and a summer dairy on the Asiago plateau to the north-west.',
-  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb. On a third plot, a mountain pasture with dark spruces on a hill, a dry-stone wall, brown and spotted cows around a small pond, a long stone barn with a shingle roof, and a stone dairy open on one side, with a copper cauldron over a fire, a cheesemaker, a press with wheels under a stone, and shelves of ageing cheese wheels.',
-  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro', 'asiago'],
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. Four plots are built: Treviso to the north, with its radicchio and tiramisù; Verona to the west, with the Roman Arena and a pandoro bakery; a summer dairy on the Asiago plateau; and Vicenza, with Palladio’s Basilica, a stockfish shop and a trattoria serving baccalà.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù. On another plot, a pink stone Roman amphitheatre with tiers of seats around a sandy floor and four tall arches left of its outer ring, café tables under red and white awnings, and a yellow bakery open on one side, with a glowing oven, racks of silver star-shaped moulds with rising dough, bakers in white, and a counter of golden star-shaped cakes dusted with white sugar, one of them cut to show its yellow crumb. On a third plot, a mountain pasture with dark spruces on a hill, a dry-stone wall, brown and spotted cows around a small pond, a long stone barn with a shingle roof, and a stone dairy open on one side, with a copper cauldron over a fire, a cheesemaker, a press with wheels under a stone, and shelves of ageing cheese wheels. On a fourth plot, a white building with two storeys of arches, statues along its balustrade and a green copper roof shaped like an upturned hull, a slim brick tower, a shop with wooden racks of dried fish outside and a man beating one on a stone, and a yellow trattoria with an open kitchen, clay pans on a fire and a board of sliced polenta, and people eating at tables on a terrace under a pergola.',
+  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu', 'pandoro', 'asiago', 'baccala-alla-vicentina'],
   sparkle: [81, 61, G + 55],
   // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
   tags: [
@@ -866,6 +967,12 @@ export const VENEZIA: City = {
       ['Mountain cheese', 'Asiago made and aged in dairies above 600 metres, from milk of farms that are also above 600 metres, may carry the extra label “Product of the Mountains”. The PDO area covers the provinces of Vicenza and Trento and parts of Padua and Treviso.'],
       ['From sheep to cows', 'For centuries the plateau mostly kept sheep, and its cheese was made from sheep’s milk. Cows gradually took their place.']],
       src: [['Wikipedia (it): Asiago (formaggio)', 'https://it.wikipedia.org/wiki/Asiago_(formaggio)'], ['Wikipedia: Asiago cheese', 'https://en.wikipedia.org/wiki/Asiago_cheese']] },
+    { id: 'baccala', name: 'Vicenza · baccalà', text: 'Vicenza, under the green copper roof of Palladio’s Basilica. In the shop the stockfish hangs dry and hard as wood. In the trattoria it cooks for hours over a very low fire, in clay pans with oil and milk, and comes to the table with polenta.', dishes: ['baccala-alla-vicentina'], more: [
+      ['Bacalà means stockfish', 'In the Veneto, bacalà is the name for stockfish: cod dried without salt. In the rest of Italy, baccalà means salted cod.'],
+      ['The recipe', 'The fish is beaten and soaked for three days in water that is changed again and again, then boned and floured. It goes into a clay pan with olive oil, onion stewed with a few salted sardines, parsley and garlic, is covered with oil and whole milk, and cooks for a few hours. It is served with white or yellow polenta, in slices.'],
+      ['Pietro Querini', 'In 1432 the Venetian merchant Pietro Querini, shipwrecked in the far north, was rescued by fishermen of Røst in the Lofoten islands. He brought stockfish home to Venice and told the Senate that it dries in the wind and sun without salt.'],
+      ['The brotherhood', 'Since 1987 the Confraternita del Bacalà, founded in Sandrigo near Vicenza, has looked after the recipe and holds a festival every year that lasts two weeks.']],
+      src: [['Wikipedia (it): Baccalà alla vicentina', 'https://it.wikipedia.org/wiki/Baccal%C3%A0_alla_vicentina'], ['Wikipedia (it): Pietro Querini', 'https://it.wikipedia.org/wiki/Pietro_Querini']] },
   ],
   build,
 };

@@ -786,8 +786,15 @@ Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) p
 - `plot-geo.ts` dostało wpisy dla Wenecji: radicchio (Treviso), pandoro (Werona), asiago
 - nowe materiały: `cowB`, `cowW`, `cowK`, `spr1`, `spr2`, `shing`, `shing2`, `asR`, `asI`
 
+**Działka Vicenza (2, 2), zbudowana 6 grudnia 2026.** Vicenza leży na zachód, ale zachodnie miejsca zajęły Werona i Asiago, więc stoi w przednim rogu (kierunki są orientacyjne). Tag `baccala` obejmuje sklep i trattorię.
+- tylny róg działki (małe x + y) dotyka przedniego rogu kafla głównego, więc tam jest tylko niski bruk placu z dwiema kolumnami
+- Bazylika Palladiana (scenografia): dwie kondygnacje serlian, posągi na balustradzie, dach z zielonej miedzi jak odwrócony kadłub; obok Torre Bissara
+- sklep ze sztokfiszem ma przed sobą (od +x) dwa drewniane stojaki z rybami i kamień, na którym sprzedawca je tłucze
+- trattoria: kuchnia otwarta od y = 37 (tegami z gliny na ogniu, deska z polentą), z przodu taras pod pergolą ze stolikami
+- pierwsza wersja miała ryby i stoliki w środku budynków; w rzucie były ciemne i prawie niewidoczne, więc wyszły na zewnątrz, a belki pergoli są rzadkie, żeby nie zasłaniały stolików
+- nowe materiały: `verdR`, `verdR2`, `stock`, `stock2`, `cocc`, `polY`, `bacc`
+
 **Następne kroki (działki):**
-- Vicenza: baccalà alla vicentina
 - wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw
 
 ## 21. Plansze stolic: regiony bez dużych miast (plan, 6 grudnia 2026)
