@@ -729,3 +729,48 @@ Adresy źródeł w opisach sprawdzone 5 grudnia 2026: 12 odpowiada, Britannica i
 - Frascati albo Marino z winnicą na (1, 0)
 
 Sagra w Amatrice: koniec sierpnia, od połowy lat 60. (ARSIAL); rok 1966 podaje tylko jedno źródło, więc w opisie go nie ma.
+
+## 20. Plansze stolic: Wenecja (6 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/venezia.ts`. Wenecja Euganejska (`'05'`) prowadzi teraz do Wenecji, a 5 weneckich dań ma przycisk „Food capital”. Na razie jest tylko kafel główny, bez działek.
+
+**Kafel główny.** Bez odbicia lustrzanego: Bacino di San Marco leży naprawdę na południu (z przodu po prawej).
+- lustro wody jest na z = −1, a bruk na z = 1 (`G`), więc nabrzeża mają dwa voxele wysokości
+- Canal Grande to łamana z szerokością (`CG`): wpływa od północy, pod mostem Rialto biegnie prosto, potem idzie wzdłuż osi widzenia (dlatego widać go w całości), zawraca i uchodzi do basenu między San Marco a Punta della Dogana
+- małe kanały (`RII`) i mostki nad nimi (`BRIDGES`) to listy prostokątów
+- domy stawia wypełniacz `fill`: bierze każde wolne pole i wstawia kamienicę, między domami zostają wąskie calli; domy przy Canal Grande dostają białą loggię
+- woda ma własne kolory (`lag1`, `lag2`, `lag3`, `lagS`)
+- na przekroju krawędzi planszy widać pale wbite w muł
+
+**Miejsca z opisami:**
+
+| Miejsce | Dania |
+|---|---|
+| targ Rialto: Pescheria i stragany Erberii | moeche, sarde in saor |
+| bàcaro przy targu | sarde in saor |
+| trattoria na Zattere | bigoli in salsa, risi e bisi, fegato alla veneziana |
+
+**Scenografia:** most Rialto, bazylika św. Marka, dzwonnica, Pałac Dożów, Libreria, wieża zegarowa, Salute i Dogana, San Giorgio Maggiore, kościół Frari, gondole i vaporetto.
+
+**Odstępstwa od planu miasta, żeby było widać najważniejsze:**
+- nie ma Prokuracji południowych, bo zasłaniały cały plac; plac otwiera się na ogrody
+- dzwonnica stoi dalej na zachód niż naprawdę, żeby nie zasłaniać fasady bazyliki i wieży zegarowej
+- domy przy moście Rialto i przed bàcaro są niższe
+- dzwonnica Frari stoi za kościołem
+
+**Herb.** Złoty lew św. Marka na czerwieni (barwy sztandaru). Herb miasta ma pole błękitne, ale na mapie zlewałby się z Turynem.
+
+**Działka Treviso (0, 1), zbudowana 6 grudnia 2026.** Treviso leży na północ od Wenecji. Tag `radicchio` obejmuje pole, szopę i podwórze, a tag `tiramisu` osterię.
+- od wschodu (małe y) jest pole radicchio tardivo po przymrozkach, za nim rów z ogłowionymi wierzbami i droga, po której jeździ rowerzysta (`plotActors`)
+- szopa do bielenia jest otwarta od zachodu (y = 37); w środku są trzy betonowe wanny z wodą, w nich pęki z korzeniami (czerwone pędy z białym nerwem)
+- na podwórzu z przodu stoi stół do obierania (toelettatura), leżą palety skrzynek i stoi trójkołowiec
+- w tylnym rogu jest dom z malowaną fasadą (Treviso, „urbs picta”); pod portykiem osteria z tacą tiramisù
+- zabudowa Cannaregio prawie nie zasłania tej działki, w przeciwieństwie do Galerii w Mediolanie
+- opis tiramisù: Le Beccherie (Linguanotto, Alba Campeol, w karcie od 1972) i spór z Friuli (Pieris, Tolmezzo, lista PAT z 2017), bez rozstrzygania
+- nowe materiały: `radG`, `radG2`, `radR`, `radR2`, `radW`, `sav`, `cacao`, `fresco`
+
+**Następne kroki (działki):**
+- Werona: pandoro
+- Asiago: ser
+- Vicenza: baccalà alla vicentina
+- wyspy laguny (Burano, Sant’Erasmo) dla moeche i warzyw

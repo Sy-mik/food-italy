@@ -8,9 +8,9 @@
 // targ Rialto (Pescheria i stragany Erberii), bàcaro, a z przodu Dorsoduro z Salute, Doganą i trattorią na Zattere.
 // Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
 // Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
-// Opisy mają tylko miejsca związane z jedzeniem. Działek jeszcze nie ma.
+// Opisy mają tylko miejsca związane z jedzeniem. Działka (0, 1): Treviso z radicchio tardivo i osterią z tiramisù (buildTreviso).
 import { COATS, M, h3 } from '../materials';
-import { N, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
+import { N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
 /** poziom bruku */
 const G = 1;
@@ -546,16 +546,123 @@ function build(w: World): CityActors {
     return o;
   }
 
+  /* ---------- Treviso: radicchio tardivo i tiramisù (działka (0, 1), na północ) ----------
+     Lokalnie: x na południe (ku kaflowi głównemu), y na zachód. Pas od x ≈ 26 zasłania w podstawowym widoku zabudowa
+     Cannaregio, więc to, co ważne, stoi z tyłu (małe x). Od wschodu (małe y): pole radicchio po przymrozkach, rów
+     z wodą i droga. Na zachodzie szopa do bielenia, otwarta od zachodu (y = 37): w betonowych wannach stoją pęki
+     radicchio z korzeniami w wodzie. Przed nią stół, przy którym obiera się pędy. W tylnym rogu dom z malowaną fasadą
+     i portykiem, jak w mieście: osteria z tacą tiramisù. */
+  function buildTreviso() {
+    const { plot, B } = w;
+    const field = (x: number, y: number) => x >= 2 && x <= 36 && y >= 2 && y <= 13;
+    const ditch = (y: number) => y === 15 || y === 16;
+    const road = (y: number) => y >= 17 && y <= 19;
+    plot(0, 1, T.radicchio, (x, y) => {
+      if (ditch(y)) return h3(x, y, 2) < 0.6 ? 'water' : 'water2';
+      if (road(y)) return (x + y) % 3 ? 'aia' : 'levee';
+      if (field(x, y)) return h3(x, y, 8) < 0.3 ? 'snow2' : y % 2 ? 'soil2' : 'soil';
+      if (y >= 20 && x <= 38) return (x + y) % 2 ? 'aia' : 'paveL';
+      return h3(x, y, 5) < 0.3 ? 'snow2' : grass(x, y);
+    }, () => {
+      // pole: rozety tardivo w rzędach, część już wyrwana
+      for (let y = 3; y <= 13; y += 2) for (let x = 3; x <= 35; x += 2) {
+        if (h3(x, y, 1) < (x < 14 ? 0.55 : 0.12)) continue;
+        const n = h3(x, y, 4);
+        set(x, y, 1, n < 0.5 ? 'radG' : 'radG2');
+        if (n > 0.3) set(x, y, 2, n < 0.7 ? 'radG2' : 'radR');
+      }
+      // skrzynka z wyrwanymi główkami i zbieracz
+      B(12, 13, 4, 4, 1, 1, 'wood2'); set(12, 4, 2, 'radG2'); set(13, 4, 2, 'radG');
+      seed(905); w.person(11, 6, 1, 'cGreen');
+      // ogłowione wierzby nad rowem, kładka
+      for (const x of [4, 14, 24, 34]) { B(x, x, 14, 14, 1, 3, 'trunk'); B(x - 1, x + 1, 13, 14, 4, 4, (a, b) => (h3(a, b, 4) < 0.5 ? 'olive1' : 'olive2')); set(x, 14, 5, 'olive2'); }
+      B(8, 9, 15, 16, 1, 1, 'wood');
+
+      // szopa do bielenia: ceglane ściany od wschodu i północy, dach na słupach, otwarta od zachodu
+      const S = [15, 26, 22, 37];
+      for (let y = S[2]; y <= S[3]; y++) for (let x = S[0]; x <= S[1]; x++) {
+        if (x === S[0] || y === S[2]) B(x, x, y, y, 1, 5, (a, b, z) => (z === 3 && (a + b) % 4 === 0 ? 'winD' : (a + b + z) % 2 ? 'bolB' : 'bolB2'));
+        else if ((x === S[1] || y === S[3]) && (x - S[0]) % 5 === 0 && (y - S[2]) % 5 === 0) B(x, x, y, y, 1, 5, 'wood2');
+        set(x, y, 6, (x + y) % 2 ? 'terra' : 'terra2');
+        if (x > S[0] + 2 && x < S[1] - 2) set(x, y, 7, (x + y) % 2 ? 'terra2' : 'terra');
+      }
+      for (const x of [S[1]]) for (const y of [S[2], S[3]]) B(x, x, y, y, 1, 5, 'wood2');
+      B(S[0], S[0], S[3], S[3], 1, 5, 'wood2');
+      // wanny: betonowy brzeg, woda, w wodzie pęki z korzeniami; po wyjęciu czerwone pędy z białym nerwem
+      for (const [y0, y1] of [[24, 27], [29, 32], [33, 36]]) {
+        for (let y = y0; y <= y1; y++) for (let x = 17; x <= 24; x++) {
+          const rim = x === 17 || x === 24 || y === y0 || y === y1;
+          if (rim) { set(x, y, 1, 'stoneS'); continue; }
+          set(x, y, 0, 'water2');
+          if ((x + y) % 2 === 0 || h3(x, y, 6) < 0.3) { set(x, y, 1, 'radW'); set(x, y, 2, h3(x, y, 7) < 0.5 ? 'radR' : 'radR2'); if (h3(x, y, 8) < 0.4) set(x, y, 3, 'radR'); }
+          else set(x, y, 1, 'water');
+        }
+      }
+      light({ x: 21, y: 34, z: 5, r: 10, c: WARM, p: 0.8 });
+      // na podwórzu przed szopą: stół do obierania (ludzie stoją za nim, twarzą do widza), kupka obranych liści,
+      // palety ze skrzynkami gotowych pędów i trójkołowiec, który je zawiezie na targ
+      B(30, 35, 30, 30, 1, 1, 'wood');
+      for (let x = 30; x <= 35; x++) set(x, 30, 2, x % 3 === 0 ? 'radG2' : x % 2 ? 'radR' : 'radW');
+      seed(907); w.person(31, 29, 1, 'cWhite'); w.person(34, 29, 1, 'cBlue');
+      for (const [x, y] of [[37, 29], [37, 30], [38, 30], [37, 31]]) { set(x, y, 1, 'radG2'); if (x === 37 && y === 30) set(x, y, 2, 'radG'); }
+      for (let x = 29; x <= 31; x++) for (let y = 34; y <= 37; y++) { set(x, y, 1, 'wood2'); set(x, y, 2, (x + y) % 2 ? 'radR' : 'radR2'); if (x === 29 && y < 36) { set(x, y, 3, 'wood2'); set(x, y, 4, 'radR'); } }
+      B(34, 36, 35, 37, 1, 1, 'iron'); B(34, 36, 35, 37, 2, 2, (x, y) => (y === 36 && x !== 35 ? 'radR' : 'wood2'));
+      B(37, 37, 35, 37, 1, 3, (_x, y, z) => (z === 2 && y !== 36 ? 'tramWin' : 'cBlue')); set(37, 36, 4, 'cBlue');
+
+      // osteria: malowana fasada i portyk od zachodu; piętro wisi nad portykiem
+      tag(T.tiramisu);
+      const O = [2, 12, 25, 37], H = 10;
+      for (let y = O[2]; y <= O[3]; y++) for (let x = O[0]; x <= O[1]; x++) {
+        const ex = x === O[0] || x === O[1], ey = y === O[2] || y === O[3], edge = ex || ey;
+        for (let z = 1; z <= H; z++) {
+          let m: Mat | 0 = 'genC';
+          if (y >= 34 && z <= 3) {
+            if (y === O[3]) m = (x - O[0]) % 3 === 0 ? 'stoneS' : 0;
+            else if (y === 34) m = x === 7 ? 'door' : (x - O[0]) % 3 === 1 && z <= 2 ? 'shop' : 'fresco';
+            else m = ex ? 'stoneS' : 0;
+          } else if (z === 4 || z === H) m = edge ? 'trimW' : 'genC';
+          else if (edge) {
+            const a = ey ? x - O[0] : y - O[2];
+            if (z === 5) m = a % 2 ? 'marP' : 'fresco';
+            else if (a % 3 === 1 && z >= 6 && z <= 8) m = h3(a, z, x + y) < 0.5 ? 'winL' : 'winD';
+            else m = (a + z) % 5 === 0 ? 'fresco' : (a + z) % 7 === 0 ? 'marG' : 'genO';
+          }
+          set(x, y, z, m);
+        }
+        const d = Math.min(x - O[0], O[1] - x, y - O[2], O[3] - y) + 1;
+        for (let k = 1; k <= Math.min(d - 1, 2); k++) set(x, y, H + k, (x + y + k) & 1 ? 'terra' : 'terra2');
+      }
+      set(4, 28, H + 1, 'chim'); set(4, 28, H + 2, 'chim'); set(4, 28, H + 3, 'trimW'); chimney(4, 28, H + 4);
+      // pod portykiem: stolik z tacą tiramisù (biszkopty, krem, kakao), goście; szyld nad łukami
+      B(9, 10, 36, 36, 1, 1, 'wood'); set(9, 36, 2, 'sav'); set(10, 36, 2, 'mozz'); set(9, 36, 3, 'cacao'); set(10, 36, 3, 'cacao');
+      B(4, 4, 36, 36, 1, 1, 'wood'); set(4, 36, 2, 'cacao');
+      seed(1972); w.person(5, 35, 1, 'cRed'); w.person(8, 35, 1, 'cPurple'); w.person(11, 35, 1, 'cWhite');
+      // stoliki przed portykiem
+      for (const x of [4, 9]) { set(x, 39, 1, 'iron'); set(x, 39, 2, 'cWhite'); }
+      set(5, 39, 1, 'jeans'); set(5, 39, 2, 'cTeal'); set(5, 39, 3, 'skin');
+      for (let x = O[0]; x <= O[1]; x++) set(x, 38, 4, x % 2 ? 'gold' : 'wineR');
+      light({ x: 8, y: 36, z: 3, r: 11, c: WARM, p: 1 });
+      tag(T.radicchio);
+    });
+  }
+
+  // ruch na działkach (współrzędne świata): rowerzysta na drodze w Treviso
+  function plotActors(t: number, o: number[]) {
+    const bx = SLOT[0], by = SLOT[1], u = (t * 2) % 72, fwd = u < 36, x = Math.round(fwd ? 2 + u : 74 - u);
+    o.push(bx + x, by + 18, 1, M.iron, bx + x + 1, by + 18, 1, M.iron, bx + x, by + 18, 2, M.jeans, bx + x, by + 18, 3, M.cYel, bx + x, by + 18, 4, M.skin);
+  }
+
   buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
   buildFood(); buildHouses(); buildProps();
-  return { actors };
+  buildTreviso();
+  return { actors, plotActors };
 }
 
 export const VENEZIA: City = {
   id: 'venezia', name: 'Venezia', label: 'VENEZIA',
-  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay.',
-  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city.',
-  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana'],
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay. On a plot to the north is Treviso, with its radicchio and its tiramisù.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city. Next to it, a plot with a frosty field of radicchio rosettes, pollarded willows over a ditch, a brick shed open on one side with concrete tanks of water full of red and white radicchio bunches, a yard with a table where two people trim them, pallets of crates and a small blue three-wheeled truck, and a house with a painted facade and a portico, where people sit at a table with a tray of tiramisù.',
+  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana', 'radicchio-di-treviso', 'tiramisu'],
   sparkle: [81, 61, G + 55],
   // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
   tags: [
@@ -572,6 +679,15 @@ export const VENEZIA: City = {
       ['Risi e bisi', 'Rice and peas, halfway between a risotto and a soup. The pods are boiled to make the broth. It was offered to the Doge in the Doge’s Palace on 25 April, the feast of Saint Mark.'],
       ['Fegato alla veneziana', 'Calf’s liver cooked with onions, usually served with white or yellow polenta.']],
       src: [['Wikipedia (it): Bigoli', 'https://it.wikipedia.org/wiki/Bigoli'], ['Wikipedia (it): Risi e bisi', 'https://it.wikipedia.org/wiki/Risi_e_bisi'], ['Wikipedia (it): Fegato alla veneziana', 'https://it.wikipedia.org/wiki/Fegato_alla_veneziana']] },
+    { id: 'radicchio', name: 'Treviso · radicchio tardivo', text: 'North of Venice, around Treviso, the late radicchio is pulled up with its root after the frosts. In a shed the bunches stand in tanks of water, out of the light, until the new leaves grow red-violet with a white rib. Then the outer leaves are stripped off and the root is trimmed.', dishes: ['radicchio-di-treviso'], more: [
+      ['Two frosts', 'Radicchio Rosso di Treviso has been a PGI since 1996. The tardivo may be harvested only after two frosts. Tied in bunches, it stands with its root in tanks of groundwater at 12–15 °C for 15 to 20 days.'],
+      ['Why in the dark', 'Without light the new leaves make no chlorophyll. That gives the red colour and takes away some of the bitterness.'],
+      ['Precoce and tardivo', 'The precoce, the early type, has broader leaves and is more bitter. The tardivo, with long, narrow leaves, is the prized one. The PGI area covers 24 municipalities in the provinces of Treviso, Venice and Padua.']],
+      src: [['Wikipedia (it): Radicchio rosso di Treviso', 'https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso'], ['Wikipedia: Radicchio', 'https://en.wikipedia.org/wiki/Radicchio']] },
+    { id: 'tiramisu', name: 'Treviso · tiramisù', text: 'An osteria under the porticoes of Treviso, with a tray of tiramisù on the table: savoiardi soaked in coffee, a cream of mascarpone, egg yolks and sugar, and cocoa on top.', dishes: ['tiramisu'], more: [
+      ['Le Beccherie', 'Treviso’s best-known claim: the dessert was made at the restaurant Le Beccherie by the pastry cook Roberto Linguanotto with Alba Campeol, and it was on the menu by 1972.'],
+      ['Friuli disagrees', 'Pieris and Tolmezzo in Friuli tell older stories of a similar dessert. In 2017 tiramisù was put on Friuli-Venezia Giulia’s list of traditional food products, but the list does not settle where it was invented.']],
+      src: [['Wikipedia: Tiramisu', 'https://en.wikipedia.org/wiki/Tiramisu'], ['Wikipedia (it): Tiramisù', 'https://it.wikipedia.org/wiki/Tiramis%C3%B9']] },
   ],
   build,
 };
