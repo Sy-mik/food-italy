@@ -357,3 +357,12 @@ Dwie nowe sekcje na karcie każdego napoju (wina i, gdzie da się to uczciwie op
 - Zmiany w części z jedzeniem poza przełącznikiem w nagłówku i sekcją „Wine with it”.
 - Oceny, punkty z przewodników, ceny, sklepy i linki afiliacyjne.
 - Nowe mechaniki gry.
+
+## Uzupełnianie DOCG (po kroku 11)
+
+Cel: wszystkie 80 DOCG z listy MASAF na mapie (było 34). Paczki po regionach, jeden commit na paczkę. Każde wino: wpis MASAF i artykuł it.wikipedia jako źródła, szczepy z udziałami z *disciplinare*, prowincje, szacowany sześciokąt według `docs/STYL.md`, „Goes well with” tylko z akapitu „Abbinamenti” bez `{{cn}}`. Kanon (5 na region) się nie zmienia.
+
+1. **Piemont (6 grudnia 2026, zrobione):** 14 DOCG, 15 wpisów (Roero osobno czerwone i Arneis): Alta Langa, Barbera del Monferrato Superiore, Brachetto d'Acqui, Canelli, Dogliani, Dolcetto di Diano d'Alba, Dolcetto di Ovada Superiore, Erbaluce di Caluso, Gattinara, Ghemme, Nizza, Roero, Roero Arneis, Ruchè di Castagnole Monferrato, Terre Alfieri. 7 nowych szczepów (Dolcetto, Brachetto, Erbaluce, Arneis, Ruchè, Vespolina, Uva Rara). „Goes well with” dla 7 win; Ghemme i Ruchè mają w źródle tylko akapit z `{{cn}}`, więc bez tabeli.
+2. Wenecja Euganejska i Friuli (14).
+3. Toskania, Lombardia, Marche (12).
+4. Abruzzo, Kampania, Apulia (6).

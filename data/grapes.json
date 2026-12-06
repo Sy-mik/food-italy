@@ -555,6 +555,62 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Carignano_del_Sulcis"
       ]
+    },
+    {
+      "id": "dolcetto",
+      "name": "Dolcetto",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dogliani_(vino)"
+      ]
+    },
+    {
+      "id": "brachetto",
+      "name": "Brachetto",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brachetto_d'Acqui"
+      ]
+    },
+    {
+      "id": "erbaluce",
+      "name": "Erbaluce",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Erbaluce_di_Caluso"
+      ]
+    },
+    {
+      "id": "arneis",
+      "name": "Arneis",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Roero_(vino)"
+      ]
+    },
+    {
+      "id": "ruche",
+      "name": "Ruchè",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ruché_di_Castagnole_Monferrato"
+      ]
+    },
+    {
+      "id": "vespolina",
+      "name": "Vespolina",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ghemme_(vino)"
+      ]
+    },
+    {
+      "id": "uva-rara",
+      "name": "Uva Rara",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ghemme_(vino)"
+      ]
     }
   ]
 }

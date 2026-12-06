@@ -211,6 +211,643 @@
         "https://it.wikipedia.org/wiki/Gavi_(vino)",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "alta-langa",
+      "name": {
+        "it": "Alta Langa"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "pinot-nero",
+          "note": "with Chardonnay, 90–100%"
+        },
+        {
+          "grape": "chardonnay"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT",
+        "CN"
+      ],
+      "pairs": [
+        "tartufo-bianco-alba"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "truffles-mushrooms",
+          "note": "Piedmontese dishes with white truffle of Alba"
+        },
+        {
+          "group": "red-meat",
+          "note": "braised and stewed, the rosato"
+        },
+        {
+          "group": "cured-meats",
+          "note": "cotechino, the rosato"
+        },
+        {
+          "group": "desserts",
+          "note": "baked and leavened cakes, the rosato"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Alta_Langa_(vino)",
+      "description": {
+        "en": "A bottle-fermented sparkling wine (metodo classico) from Pinot nero and Chardonnay grown on hills above 250 metres in the provinces of Alessandria, Asti and Cuneo. It rests at least 30 months on its lees, 36 for a riserva; there is also a rosato."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Alta_Langa_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barbera-del-monferrato-superiore",
+      "name": {
+        "it": "Barbera del Monferrato Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 5,
+        "tannin": 2,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 85% Barbera, made in the Monferrato hills of the provinces of Alessandria and Asti. It ages at least 14 months, 6 of them in wooden casks. Barbera was already called native here in an 1873 study of the grapes of the province."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbera_del_Monferrato_superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "brachetto-d-acqui",
+      "name": {
+        "it": "Brachetto d'Acqui"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "brachetto",
+          "note": "min. 97%"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT"
+      ],
+      "place": "Acqui Terme",
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 1,
+        "aroma": 5
+      },
+      "description": {
+        "en": "A sweet red wine from at least 97% Brachetto, made around Acqui Terme and Nizza Monferrato. It comes still with a light natural fizz, as a spumante and as a passito. In 1817 the naturalist Gallesio called it a celebrated dessert wine and compared it to Port."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brachetto_d'Acqui",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "canelli",
+      "name": {
+        "it": "Canelli"
+      },
+      "denomination": "DOCG",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "CN"
+      ],
+      "place": "Canelli",
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 1,
+        "aroma": 5
+      },
+      "description": {
+        "en": "A sweet, gently sparkling Moscato from part of the Asti area around Canelli, with only 4.5 to 6.5% alcohol. The grapes must be picked by hand. It became a denomination of its own in 2023; Moscato growing here is recorded in the town statutes of 1344."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Canelli_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dogliani",
+      "name": {
+        "it": "Dogliani"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "place": "Dogliani",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "raw chopped beef, also with white truffle"
+        },
+        {
+          "group": "cured-meats",
+          "note": "cotechino"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "pasta with meat sauces, risotto"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Dogliani_(vino)",
+      "description": {
+        "en": "A red wine made only from Dolcetto in 21 comuni around Dogliani, in the province of Cuneo. A Superiore version ages 12 months. In 1593 the town forbade picking grapes before 21 September, so they would ripen properly."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dogliani_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-di-diano-d-alba",
+      "name": {
+        "it": "Dolcetto di Diano d'Alba"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "place": "Diano d'Alba",
+      "pairs": [
+        "agnolotti-del-plin",
+        "bagna-cauda"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "ravioli del plin and other filled pasta"
+        },
+        {
+          "group": "vegetables",
+          "note": "bagna càuda"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Dolcetto_di_Diano_d'Alba",
+      "description": {
+        "en": "A red wine made only from Dolcetto in the comune of Diano d'Alba. Its 76 best vineyard sites, called sorì (Piedmontese for a sunny spot), were mapped in 1988 and can be named on the label."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_di_Diano_d'Alba",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-di-ovada-superiore",
+      "name": {
+        "it": "Dolcetto di Ovada Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Ovada",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine made only from Dolcetto in 22 comuni around Ovada, in the province of Alessandria. It ages at least 12 months, 24 for a riserva. It was a type of the Dolcetto di Ovada DOC and became a DOCG of its own in 2008."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_di_Ovada_superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "erbaluce-di-caluso",
+      "name": {
+        "it": "Erbaluce di Caluso"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "erbaluce",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "TO",
+        "BI",
+        "VC"
+      ],
+      "place": "Caluso",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 5,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "aperitivo"
+        },
+        {
+          "group": "pasta-light",
+          "note": "risotto with Erbaluce"
+        },
+        {
+          "group": "fish",
+          "note": "whitefish (coregone) from Lake Viverone"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Erbaluce_di_Caluso",
+      "description": {
+        "en": "A white wine made only from Erbaluce, mostly in the hills around Caluso in Canavese. The same grape also makes a metodo classico spumante and a passito from grapes dried for about five months. The grape is first recorded in 1606."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Erbaluce_di_Caluso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gattinara",
+      "name": {
+        "it": "Gattinara"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "90–100%"
+        },
+        {
+          "grape": "uva-rara",
+          "note": "max. 10%"
+        },
+        {
+          "grape": "vespolina",
+          "note": "max. 4%"
+        }
+      ],
+      "provinces": [
+        "VC"
+      ],
+      "place": "Gattinara",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "description": {
+        "en": "A red wine from Nebbiolo (called Spanna here), made only in the comune of Gattinara in the hills of Vercelli, at the foot of Monte Rosa. It ages at least 35 months, 24 of them in wood. In 1525 Mercurino di Gattinara sent casks of it to the courts of Europe."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gattinara_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "ghemme",
+      "name": {
+        "it": "Ghemme"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "vespolina"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "NO"
+      ],
+      "place": "Ghemme",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "description": {
+        "en": "A red wine from at least 85% Nebbiolo (Spanna), with Vespolina and Uva Rara, from parts of Ghemme and Romagnano Sesia in the province of Novara. It ages at least 34 months, 18 of them in casks. A Roman inscription found nearby shows wine was made here in the first century."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ghemme_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "nizza",
+      "name": {
+        "it": "Nizza"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Nizza Monferrato",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 2,
+        "body": 5,
+        "alcohol": 4,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "long-cooked dishes such as guanciale or brasato"
+        },
+        {
+          "group": "game",
+          "note": "furred game"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Nizza_(vino)",
+      "description": {
+        "en": "A red wine made only from Barbera in 18 comuni around Nizza Monferrato, in the province of Asti. It ages at least 18 months, 6 of them in wood. It was a sub-zone of Barbera d'Asti and became a DOCG of its own in 2019."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nizza_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "roero",
+      "name": {
+        "it": "Roero"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "pairs": [
+        "agnolotti-del-plin"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "white-meat",
+          "note": "full-flavoured"
+        },
+        {
+          "group": "red-meat",
+          "note": "without gamey notes"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "ravioli del plin, gnocchi with Castelmagno, risotto with Roero"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Roero_(vino)",
+      "description": {
+        "en": "A red wine from at least 95% Nebbiolo, made in the Roero hills on the left bank of the Tanaro, in the province of Cuneo. It ages at least 20 months, 6 of them in wood."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Roero_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "roero-arneis",
+      "name": {
+        "it": "Roero Arneis"
+      },
+      "denomination": "DOCG",
+      "dop": "Roero",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "arneis",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "also with starters"
+        },
+        {
+          "group": "fish",
+          "note": "delicate fish"
+        },
+        {
+          "group": "soups",
+          "note": "pasta and vegetable soups"
+        },
+        {
+          "group": "pasta-light",
+          "note": "pasta with delicate fillings"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Roero_(vino)",
+      "description": {
+        "en": "A white wine from at least 95% Arneis, made under the Roero DOCG in the province of Cuneo; there is also a spumante. The grape’s name may come from bric Renesio, a hill near Canale."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Roero_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "ruche-di-castagnole-monferrato",
+      "name": {
+        "it": "Ruchè di Castagnole Monferrato"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "ruche",
+          "note": "min. 90%"
+        },
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "brachetto"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Castagnole Monferrato",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "description": {
+        "en": "A red wine from at least 90% Ruchè, made in seven comuni north-east of Asti. It is usually made from Ruchè alone. In the late 1970s the parish priest of Castagnole Monferrato and the mayor worked to revive it, and it became a DOC in 1987."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ruché_di_Castagnole_Monferrato",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-alfieri",
+      "name": {
+        "it": "Terre Alfieri"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "arneis",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "CN"
+      ],
+      "place": "San Martino Alfieri",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A white wine from at least 85% Arneis, made on the sandy, steep hills between Asti and Cuneo around San Martino Alfieri. The same denomination has a red from Nebbiolo. It started as a DOC in 2009 and became a DOCG in 2020."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_Alfieri",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
