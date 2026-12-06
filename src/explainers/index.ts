@@ -29,6 +29,21 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   capitals: () => import('./capitals'),
 };
 
+// Komunikaty przeglądarek, gdy dynamiczny import nie znajdzie pliku (Chrome, Safari, Firefox).
+const STALE = /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch/i;
+const RELOAD_KEY = 'flavours-of-italy:xp-reload';
+/** Przeładowuje stronę najwyżej raz na sesję karty (bez pętli, gdy plik naprawdę jest zepsuty). */
+function reloadOnce() {
+  try {
+    if (sessionStorage.getItem(RELOAD_KEY)) return false;
+    sessionStorage.setItem(RELOAD_KEY, '1');
+  } catch { return false; }
+  location.reload();
+  return true;
+}
+// Vite zgłasza to samo przy wstępnym pobieraniu zależności modułu
+window.addEventListener('vite:preloadError', (e) => { if (reloadOnce()) e.preventDefault(); });
+
 let active: { close: () => void } | null = null;
 /** Zamyka otwarte objaśnienie (np. gdy w panelu obok wybrano inny region). */
 export const closeExplainer = () => active?.close();
@@ -96,11 +111,19 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
       if (closed) return;
       root.replaceChildren();
       dispose = mod.mount(root, close, ctx);
+      try { sessionStorage.removeItem(RELOAD_KEY); } catch { /* bez sessionStorage */ }
     } catch (err) {
       console.error(err);
       if (closed) return;
-      root.innerHTML = `<div class="xp-loading" role="alert">This explainer could not load. <button type="button" class="xp-close">Close</button></div>`;
-      root.querySelector('button')!.addEventListener('click', close);
+      // Strona otwarta przed wdrożeniem szuka pliku planszy pod starą nazwą (hash w nazwie), którego już nie ma.
+      // Wtedy raz przeładowujemy: adres (#explainer/…) zostaje, więc plansza otworzy się z nowej wersji.
+      if (STALE.test(String(err)) && reloadOnce()) return;
+      const msg = String((err as Error)?.message ?? err).slice(0, 160);
+      root.innerHTML = `<div class="xp-loading" role="alert"><p>This explainer could not load.</p><small class="xp-err"></small>
+        <p><button type="button" class="xp-close" data-reload>Reload</button> <button type="button" class="xp-close" data-close>Close</button></p></div>`;
+      root.querySelector('.xp-err')!.textContent = msg;
+      root.querySelector('[data-reload]')!.addEventListener('click', () => location.reload());
+      root.querySelector('[data-close]')!.addEventListener('click', close);
     }
   };
 
