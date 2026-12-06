@@ -1,5 +1,7 @@
 # Plan: zakładka „Wine” (do realizacji w Claude Code)
 
+> **Zakres rozszerzony 6 grudnia 2026:** zakładka obejmuje teraz wino i inne napoje i nazywa się „Drinks” (`/drinks/`). Kroki N1–N4 i zmiany w krokach 5–10 opisuje `PLAN-NAPOJE.md`.
+
 *6 grudnia 2026. Osobna zakładka z winami włoskimi, zbudowana tak jak część z jedzeniem: mapa regionów → prowincji → miejscowości, karta wina, lista, wyszukiwarka, „Tried / Want”, warstwy mapy i plansze objaśnień. Ten plik jest listą zadań. Odhaczaj kroki i dopisuj „Stan” pod sekcją, tak jak w `PLAN-UX.md`.*
 
 ## Decyzje, na których stoi plan

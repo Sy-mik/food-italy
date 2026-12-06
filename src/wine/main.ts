@@ -1,4 +1,4 @@
-// Strona win (docs/PLAN-WINA.md, krok 1): szkielet. Rysuje mapę regionów ze wspólnych modułów (src/map/geo.ts)
+// Strona napojów (docs/PLAN-WINA.md, krok 1; docs/PLAN-NAPOJE.md, krok N1): szkielet. Rysuje mapę regionów ze wspólnych modułów (src/map/geo.ts)
 // i panel startowy. Mapa win, karta wina, lista i wyszukiwarka dochodzą w krokach 5–6.
 // Ta strona nie importuje niczego, co wczytuje dania (src/data.ts).
 import '../tokens.css';
@@ -19,8 +19,8 @@ const panelEl = document.getElementById('panel')!;
 const sheet = createSheet(document.getElementById('sheet')!, document.getElementById('sheet-handle')!, panelEl, document.querySelector('.topbar')!);
 if (isPhone()) sheet.set('half');
 
-panelEl.innerHTML = `<h2>Wine is coming</h2>
-  <p class="lede">This tab will map Italian wines the way the Food tab maps dishes: region by region, with their grapes, their styles and the dishes each one goes with.</p>
+panelEl.innerHTML = `<h2>Drinks are coming</h2>
+  <p class="lede">This tab will map Italian wines and other drinks (grappa, vermouth, liqueurs and classic aperitivi) the way the Food tab maps dishes: region by region, with what they are made from and the dishes each one goes with.</p>
   <p><a class="wine-link" href="${import.meta.env.BASE_URL}">Back to the food map</a></p>
   <section class="wine-styles"><h3>Wine styles</h3>
     <ul>${(Object.keys(WINE_STYLES) as WineStyle[]).map((st) => `<li>${wineStamp(st, 44)}<span class="ws-chip" style="${wineVars(st)}">${styleName(st)}</span></li>`).join('')}</ul>

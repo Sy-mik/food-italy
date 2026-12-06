@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drinks of Italy · Flavours of Italy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-17 -17 34 34'%3E%3Ccircle r='16' fill='%23cf3b22' stroke='%232a1c12' stroke-width='1.6'/%3E%3Ccircle r='11.4' fill='%23fbf4e4' stroke='%232a1c12' stroke-width='.8'/%3E%3Cpath d='M-6 6 L0 -8 L6 6 Z' fill='%233f8f3a' stroke='%232a1c12' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <!-- Strona napojów (docs/PLAN-WINA.md, docs/PLAN-NAPOJE.md). Układ jak index.html; wyszukiwarka, filtry i dolny pasek dochodzą w kolejnych krokach. -->
+  <body class="wine">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Flavours of Italy</h1>
+        <p id="brand-sub">Regional wines and drinks on the map</p>
+      </div>
+      <nav class="domain-switch" aria-label="Section">
+        <a href="%BASE_URL%">Food</a>
+        <a href="%BASE_URL%drinks/" aria-current="page">Drinks</a>
+      </nav>
+    </header>
+    <main class="layout">
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" role="img" aria-label="Map of Italy's wine and drink regions"></svg>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+      <aside class="sheet" id="sheet">
+        <button class="sheet-handle" id="sheet-handle" aria-controls="panel"><span></span></button>
+        <div class="panel" id="panel" aria-live="polite"></div>
+      </aside>
+    </main>
+    <script type="module" src="/src/wine/main.ts"></script>
+  </body>
+</html>

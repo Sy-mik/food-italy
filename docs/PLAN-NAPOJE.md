@@ -1,0 +1,92 @@
+# Plan: z „Wine” na „Drinks” (wino i inne napoje)
+
+*6 grudnia 2026. Rozszerzenie `PLAN-WINA.md`: zakładka obejmuje nie tylko wino, ale też napoje spirytusowe z oznaczeniem geograficznym (grappa, vermouth, likiery) i klasyczne włoskie marki (np. Campari, Aperol). Kroki 0–4 z `PLAN-WINA.md` są zrobione i zostają. Ten plik dokłada kroki N1–N4 przed krokiem 5 i opisuje, co zmienia się w krokach 5–10. Odhaczaj kroki i dopisuj „Stan”, tak jak w innych planach.*
+
+## Decyzje
+
+**Zatwierdzone przez Szymona 6 grudnia 2026, w wariantach rekomendowanych.**
+
+1. **Zakres.** Wino (bez zmian), napoje spirytusowe z oznaczeniem geograficznym (IG) oraz aperitivi i amari marek z historią regionalną. Koktajle (Spritz, Negroni, Bellini) i piwo są w „Później”, bo wymagają innego modelu danych (przepisy, brak oznaczeń).
+2. **Nazwa i adres.** Zakładka nazywa się „Drinks”, adres to `/drinks/`. Stary `/wine/` zostaje jako strona przekierowania (z zachowaniem `#…`), bo krok 1 był już na produkcji. Klucze localStorage: `flavours-of-italy:drinks-marks:v1` i `flavours-of-italy:drinks-visited:v1` (wcześniejsze klucze `wine-*` nigdy nie były używane, więc nie ma czego przenosić).
+3. **Model danych.** Wina zostają w `data/wines/` z obecnym schematem. Pozostałe napoje dostają osobne pliki `data/spirits/NN-region.json` i własny schemat, bo nie mają szczepów ani DOP. Wspólne pole `kind` (np. `wine`, `grappa`, `liqueur`, `vermouth`, `bitter`, `amaro`) łączy je w jeden typ wpisu dla mapy, karty, listy i wyszukiwarki.
+4. **Źródła i status.** Trzy rodzaje wpisów:
+   - wino DOP: lista MASAF (jak dotąd);
+   - napój IG: oficjalna lista oznaczeń napojów spirytusowych (eAmbrosia albo MASAF), przepisana do repo tak jak lista win i sprawdzana przez walidator;
+   - marka: `status: "brand"`, co najmniej jedno źródło (it.wikipedia, strona producenta). Miejsce na mapie to miasto, w którym napój powstał według źródła. **Bez logo, etykiet i wyglądu marki**: tylko ogólne ikony rodzaju (np. butelka bittera).
+5. **Kanon.** 5 pozycji na region łącznie ze wszystkich rodzajów. Na liście i mapie jest filtr rodzaju.
+
+Decyzje 2–4 i 6 z `PLAN-WINA.md` (alsoIn, osobny postęp, osobna wyszukiwarka, „Enjoy responsibly”) obowiązują dalej dla wszystkich napojów.
+
+## Zasady pracy
+
+Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kroku, stage'ujemy tylko swoje pliki, UI po angielsku, dokumentacja po polsku, **niczego nie zmyślamy**.
+
+---
+
+## Krok N1. „Wine” → „Drinks”
+
+- `drinks/index.html` zamiast `wine/index.html`; wejście `drinks` w `vite.config.ts`.
+- `wine/index.html` zostaje jako mała strona przekierowania na `../drinks/` z zachowanym `#…`.
+- Przełącznik w nagłówku obu stron: „Food | Drinks”. Tytuł strony i podtytuł mówią o napojach.
+- Panel startowy: zapowiedź napojów, legenda stylów win bez zmian (legenda rodzajów dochodzi w N2).
+- Kod zostaje w `src/wine/` (później może dostać nazwę `src/drinks/`, gdy dojdą napoje spirytusowe; nie mieszamy przenosin z treścią).
+
+**Gotowe, gdy:** `/drinks/` działa, `/wine/` i `/wine/#coś` przenoszą na `/drinks/` (i `#coś`), zrzuty strony dań różnią się tylko napisem w przełączniku.
+
+**Stan (6 grudnia 2026): zrobione.**
+
+- `drinks/index.html` (przeniesiony `wine/index.html`), wejścia `main`, `drinks` i `wine` w `vite.config.ts`. Przełącznik „Food | Drinks” na obu stronach, panel startowy „Drinks are coming”.
+- `wine/index.html` przenosi przez `location.replace` z zachowaniem `#…`, a bez JS przez `meta refresh`. `<link rel="canonical">` wypadł, bo Vite próbował wczytać katalog `drinks/` jako plik.
+- Sprawdzone na serwerze deweloperskim (desktop i telefon): `/wine/#wine/barolo` → `/drinks/#wine/barolo`, Food → Drinks → Food bez błędów. Zrzuty dań: różnica tylko w przełączniku (szerszy napis przesuwa pole wyszukiwania o kilka pikseli) i znany szum dolnej karty na telefonie.
+- Zrzuty: `docs/ux-handoff/screens/drinks/n1-{d,m}-start.png`.
+
+---
+
+## Krok N2. Model innych napojów, rodzaje, kolory i ikony
+
+- `src/wine/schema.ts`: `SpiritSchema` (id, name, `kind`, `status: "IG" | "brand"`, `ig?` (nazwa z oficjalnej listy, gdy inna niż `name.it`), `base` (z czego powstaje, ze źródła), `botanicals?`, `producer?` i `founded?` dla marek, provinces/coords/place/alsoIn, featured, canon, pairs, description, sources, icon).
+- `src/wine/styles.ts`: rodzaje napojów z nazwami w UI; kolory w `src/tokens.css` i ikony w `src/wine/icons/`, ze sprawdzeniem kontrastu i daltonizmu jak w kroku 3.
+- `src/wine/data.ts`: wspólny typ wpisu (`DrinkEntry`), wina i napoje spirytusowe w jednej liście.
+- `scripts/check-wines.ts`: czyta też `data/spirits/`, wspólna unikalność id, kanon liczony łącznie, marka bez źródła to błąd.
+
+**Gotowe, gdy:** walidator przechodzi z jednym przykładowym napojem IG i jedną marką; legenda rodzajów na stronie startowej.
+
+**Stan:**
+
+---
+
+## Krok N3. Oficjalna lista oznaczeń napojów spirytusowych
+
+- Znaleźć oficjalne źródło listy włoskich IG napojów spirytusowych (eAmbrosia, rozporządzenie UE 2019/787 i jego załączniki, strona MASAF) i przepisać je do `data/spirit-ig.json` z adresem źródła i datą pobrania, tak jak `data/wine-dop-masaf.json`.
+- Walidator sprawdza dla `status: "IG"`: nazwa jest na liście, regiony się zgadzają.
+
+**Gotowe, gdy:** lista w repo ze źródłem; próba wpisania nazwy spoza listy kończy się błędem.
+
+**Stan:**
+
+---
+
+## Krok N4. Treść startowa napojów
+
+- Napoje IG z listy z N3, po kilka tam, gdzie się da, z opisem i miejscem ze źródeł.
+- Marki: Campari i Aperol na start, potem inne klasyczne aperitivi i amari, gdy źródła podają miejsce i rok powstania.
+- `pairs` tylko wtedy, gdy źródło wymienia danie z bazy.
+
+**Gotowe, gdy:** `npm run check:wines -- --links` przechodzi, każdy wpis ma źródło, marki mają miasto i rok ze źródła.
+
+**Stan:**
+
+---
+
+## Zmiany w krokach 5–10 z `PLAN-WINA.md`
+
+- **Krok 5 (mapa i karta):** pieczątki i filtry obejmują rodzaj napoju. Karta napoju spirytusowego zamiast szczepów pokazuje „Made from” (`base`, `botanicals`), a dla marki także producenta i rok. Adres `#drink/<id>` (stary `#wine/<id>` też działa).
+- **Krok 6 (lista i wyszukiwarka):** grupowanie także po rodzaju; indeks obejmuje napoje spirytusowe.
+- **Krok 7 (most z daniami):** sekcja w karcie dania nazywa się „Drink with it” i obejmuje wszystkie napoje z `pairs`.
+- **Krok 8 (Cellar book):** liczy wszystkie napoje z kanonu.
+- **Krok 10 (plansze):** dochodzą kandydaci „Grappa: od wytłoczyn do destylatu” i „Aperitivo: bitter, vermouth i godzina aperitivo”.
+
+## Później
+
+- Koktajle (Spritz, Negroni, Bellini, Americano): przepisy z napojów z bazy, miejsce powstania ze źródeł.
+- Piwo rzemieślnicze i inne napoje bez oznaczeń.
