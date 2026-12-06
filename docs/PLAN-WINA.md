@@ -368,3 +368,16 @@ Cel: wszystkie 79 DOCG z listy MASAF na mapie (było 34; wcześniejsze „80” 
 4. **Abruzzo, Kampania, Apulia (6 grudnia 2026, zrobione):** Terre di Casauria (DOCG od listopada 2025; szczep i dojrzewanie z artykułu „Montepulciano d'Abruzzo”, gdzie opisana jest dawna podstrefa), Terre Tollesi (wpis dla czerwonego), Aglianico del Taburno, Castel del Monte Bombino Nero, Castel del Monte Nero di Troia Riserva, Castel del Monte Rosso Riserva. 2 nowe szczepy (Bombino nero, Nero di Troia). Żadne z sześciu nie ma w źródle akapitu „Abbinamenti” bez `{{cn}}`, więc bez tabel.
 
 **Wynik:** 79 z 79 DOCG na mapie, 122 wina, 83 szczepy. Kanon nie jest przeliczany od nowa, żeby nie zmieniać postępu w Cellar book: gdy region ma mniej niż 5 pozycji, dochodzą pierwsze nowe DOCG w kolejności pliku, a nikt nie wypada (Friuli: Rosazzo; Marche: Castelli di Jesi Verdicchio Riserva; Apulia: Castel del Monte Bombino Nero i Nero di Troia Riserva). Kanon ma 90 pozycji.
+
+## Uzupełnianie DOC (po DOCG)
+
+Na liście MASAF brakuje 294 DOC (Piemont 41, Toskania 38, Apulia 26, Lacjum 25, Lombardia i Wenecja Euganejska po 20). Żeby mapa się nie zapchała, napoje mają dwa plany (`isKeyDrink` w `src/wine/data.ts`): na pierwszym inne napoje, DOCG, kanon i wyróżnione, na drugim pozostałe DOC/IGT.
+
+**D0. Interfejs (6 grudnia 2026, zrobione):**
+- Mapa: pieczątki tylko dla pierwszego planu; DOC z drugiego planu jako plakietka „+N DOC” w środku każdej swojej prowincji (wino bez prowincji: plakietka regionu), pod siatką pieczątek. Kliknięcie otwiera stronę prowincji z pełną listą.
+- Przycisk „All DOC wines” w pasku filtrów: pieczątki dla wszystkich DOC zamiast plakietek; zapamiętany w `flavours-of-italy:drinks-view:v1`. Zamiast trzech przycisków DOCG/DOC/IGT jeden, bo IGT prawie nie mamy.
+- Strona regionu i lista pogrupowana po regionie: pierwszy plan na górze, reszta w zwiniętej sekcji „N more DOC wines”.
+- Nowe grupowanie listy „Level”: DOCG, DOC, IGT, napoje spirytusowe z IG, marki.
+- 10 dotychczasowych DOC spoza kanonu (np. Lugana, Soave, Bardolino, Bolgheri) przeszło na drugi plan według tej samej reguły.
+
+**D1. Piemont (41 DOC):** pilotaż danych. Karty DOC skromniejsze: źródła, szczepy, prowincje, opis; sześciokąt i „Goes well with” tylko, gdy źródło na to pozwala. Wielkie DOC regionalne (np. „Piemonte”) jako jeden wpis bez rozbijania na typy. Kanon bez zmian.

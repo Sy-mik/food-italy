@@ -112,3 +112,26 @@ body.wine .quicklinks .pp-link { gap: 6px; }
 .route-n { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-light); font: 700 12px var(--font-ui); }
 .route-n.seen { background: var(--c); color: var(--on); }
 .drink-bar > .layer-toggle { pointer-events: auto; flex: none; }
+
+/* uzupełnianie DOC: plakietki „+N DOC” na mapie, przycisk „All DOC wines”, zwinięte DOC na liście */
+.doc-badge { cursor: pointer; }
+.doc-badge rect { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.doc-badge text { text-anchor: middle; font: 700 11px var(--font-ui); fill: var(--ink); }
+.doc-badge:hover rect, .doc-badge:focus-visible rect { stroke-width: 2.5; stroke-dasharray: none; }
+.kind-chip.doc-toggle { --c: var(--paper-light); --on: var(--ink); border-style: dashed; }
+.kind-chip.doc-toggle[aria-pressed="true"] { --c: var(--ink); --on: var(--paper-light); border-style: solid; }
+.more-doc { margin: 12px 0 4px; }
+.more-doc > summary { cursor: pointer; padding: 8px 10px; border: 1.5px dashed var(--ink); border-radius: var(--radius); font: 700 14px var(--font-ui); color: var(--ink); list-style: none; }
+.more-doc > summary::-webkit-details-marker { display: none; }
+.more-doc > summary::before { content: '+ '; }
+.more-doc[open] > summary::before { content: '− '; }
+.more-doc[open] > summary { margin-bottom: 6px; }
+
+/* Explore (panel startowy) i „Go deeper” (karta napoju): linki do plansz, src/wine/explainers (PLAN-WINA krok 10) */
+.deeper-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.deeper-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1.5px solid var(--line, #eadfcd); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--paper-light, #fffdf8); }
+.deeper-row:hover, .deeper-row:focus-visible { border-color: var(--ink); background: var(--chip, #f6eedd); }
+.deeper-row strong { display: block; font: 600 14px var(--font-ui, system-ui, sans-serif); }
+.deeper-row small { display: block; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #8a7560); }
+.deeper-row .xm-glyph { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent, #c0392b); color: #fff; font-size: 13px; }

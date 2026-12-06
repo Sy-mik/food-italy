@@ -1,14 +1,14 @@
 // Widok listy strony napojów (docs/PLAN-WINA.md krok 6, PLAN-NAPOJE.md): wszystkie napoje z filtrem rodzajów,
 // pogrupowane po regionie, rodzaju (wina według stylu), szczepie albo postępie („Your list”, krok 8).
 import { regionName } from '../strings';
-import { drinks, drinkKind, drinkLook, grapes, type DrinkEntry } from './data';
+import { drinks, drinkKind, drinkLook, grapes, isKeyDrink, type DrinkEntry } from './data';
 import { SPIRIT_KINDS, WINE_STYLES, type DrinkKind, type DrinkLook } from './styles';
 import { lookName } from './stamp';
-import { drinkRowsHtml } from './panel';
+import { drinkRowsHtml, moreDocHtml } from './panel';
 import { canonAll, markOf, tally } from './progress';
 
-export type GroupBy = 'region' | 'kind' | 'grape' | 'mine';
-const GROUP_LABEL: Record<GroupBy, string> = { region: 'Region', kind: 'Kind', grape: 'Grape', mine: 'Your list' };
+export type GroupBy = 'region' | 'level' | 'kind' | 'grape' | 'mine';
+const GROUP_LABEL: Record<GroupBy, string> = { region: 'Region', level: 'Level', kind: 'Kind', grape: 'Grape', mine: 'Your list' };
 export const isGroupBy = (v: unknown): v is GroupBy => typeof v === 'string' && v in GROUP_LABEL;
 
 interface Group { key: string; title: string; items: DrinkEntry[] }
@@ -19,6 +19,16 @@ function groups(items: DrinkEntry[], by: GroupBy): Group[] {
     // napój z alsoIn stoi w każdym swoim regionie, jak na mapie
     const codes = [...new Set(drinks.flatMap((d) => [d.region, ...(d.alsoIn ?? [])]))].sort();
     return codes.map((c) => ({ key: c, title: regionName(c), items: items.filter((d) => d.region === c || d.alsoIn?.includes(c)) }));
+  }
+  if (by === 'level') {
+    // poziom ochrony: wina według oznaczenia, inne napoje według statusu
+    return [
+      { key: 'docg', title: 'DOCG', items: items.filter((d) => d.type === 'wine' && d.denomination === 'DOCG') },
+      { key: 'doc', title: 'DOC', items: items.filter((d) => d.type === 'wine' && d.denomination === 'DOC') },
+      { key: 'igt', title: 'IGT', items: items.filter((d) => d.type === 'wine' && d.denomination === 'IGT') },
+      { key: 'ig', title: 'Spirit drinks with a geographical indication', items: items.filter((d) => d.type === 'spirit' && d.status === 'IG') },
+      { key: 'brand', title: 'Brands', items: items.filter((d) => d.type === 'spirit' && d.status !== 'IG') },
+    ];
   }
   if (by === 'mine') {
     return [
@@ -67,7 +77,7 @@ export function renderList(el: HTMLElement, o: ListOpts) {
     </div>
     ${gs.length ? gs.map((g) => `<section class="lv-section" id="lv-${esc(g.key)}" aria-labelledby="lvh-${esc(g.key)}">
       <h2 id="lvh-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}</small></h2>
-      ${drinkRowsHtml(g.items)}
+      ${o.groupBy === 'region' ? drinkRowsHtml(g.items.filter(isKeyDrink)) + moreDocHtml(g.items.filter((d) => !isKeyDrink(d))) : drinkRowsHtml(g.items)}
     </section>`).join('') : `<p class="muted lv-empty">No drinks in the selected kinds.</p>`}`;
   el.scrollTop = top;
   const head = el.querySelector<HTMLElement>('.lv-head')!;

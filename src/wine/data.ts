@@ -32,5 +32,7 @@ export const drinks: DrinkEntry[] = [
 export const drinkKind = (d: DrinkEntry): DrinkKind => (d.type === 'wine' ? 'wine' : d.kind);
 /** Wygląd pieczątki: styl wina albo rodzaj napoju. */
 export const drinkLook = (d: DrinkEntry): DrinkLook => (d.type === 'wine' ? d.style : d.kind);
-/** Napoje regionu, także te, które mają go w `alsoIn`. */
+/** Napój „na pierwszym planie”: inne napoje, DOCG, kanon i wyróżnione. Pozostałe DOC/IGT na mapie chowają się
+ *  za plakietką „+N DOC” prowincji, a na liście regionu w zwiniętej sekcji (docs/PLAN-WINA.md, uzupełnianie DOC). */
+export const isKeyDrink = (d: DrinkEntry) => d.type === 'spirit' || d.denomination === 'DOCG' || !!d.canon || !!d.featured;
 export const drinksByRegion = (code: string) => drinks.filter((d) => d.region === code || d.alsoIn?.includes(code));
