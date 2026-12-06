@@ -1,5 +1,5 @@
 {
-  "batch": "Produkty sezonowe (moduł Seasons, krok S3) — SZKIC do przeglądu, jeszcze nie wpisany do data/seasons/produce.json",
+  "batch": "Produkty sezonowe (moduł Seasons, krok S3) — wpisane do data/seasons/produce.json 2026-12-06 (poprawka: zmień tu i npm run taste:apply data/taste-drafts/produce.json)",
   "order": ["sweet", "sour", "bitter", "salty", "umami", "rich", "heat"],
   "note": "Produkt jedzony sam, w szczycie sezonu: owoce i sałaty na surowo, reszta prosto ugotowana (bez sosu i soli z przepisu). Skala jak w daniach. Gdy produkt ma już rekord dania z profilem (pole `sameAs`), wartości są przepisane 1:1, żeby karta produktu i karta dania się nie różniły. Produkty, w których liczy się zapach (trufle, szafran), dostają `aroma` zamiast profilu. Uzasadnienia w `axes` tylko dla osi powyżej 0.",
   "produce": {
