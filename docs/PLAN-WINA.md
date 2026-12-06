@@ -297,7 +297,16 @@ Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku rycin
 
 **Gotowe, gdy:** każda plansza ma źródła, otwiera się z menu Explore i z „Go deeper” w karcie wina.
 
-**Stan:**
+**Stan (7 grudnia 2026): zrobione, 5 plansz.**
+
+- **Rejestr** `src/wine/explainers/`: `menu.ts` (lista plansz; plansza pokazuje się, gdy istnieje jej `<id>/index.ts`, wykrywane przez `import.meta.glob`; „Go deeper” z `<id>/members.ts` z `MEMBERS: string[]` albo z `forAll`), `index.ts` (`openBoard`, uproszczona kopia `openExplainer` z tą samą ramą `.xp-*` i jednorazowym przeładowaniem przy nieaktualnych plikach), `types.ts` (`MountBoard`, `BoardCtx` z `drinkId` i `openDrink`). Rejestru plansz dań nie importujemy, bo jego ładowarki sięgają po dane dań.
+- Adres `#explainer/<id>` albo `#explainer/<id>/<napój>` (karta napoju zostaje pod planszą; zamknięcie przywraca adres panelu). Sekcja **Explore** w panelu startowym i **Go deeper** w karcie napoju.
+- **10.1 `classification`, „DOCG, DOC, IGT”:** piramida (podstrefy, DOCG 79, DOC 332, IGT 111, vino) z klamrami DOP/IGP; karta stopnia: co gwarantuje (it.wikipedia DOCG/DOC/IGT), liczba z datą, wina z mapy na tym stopniu, DOCG i DOC według regionów z listy MASAF. Liczba IGT z rejestru eAmbrosia: `data/wine-igp-eambrosia.json` (111 zarejestrowanych, bez 8 unieważnionych; ten sam rejestr ma 411 DOP, tyle co lista MASAF). Go deeper przy każdym winie.
+- **10.2 `grape-atlas`:** lista szczepów z filtrem koloru i wyszukiwaniem po synonimach, mapa regionów, w których szczep jest główny (bez „max.”), karta z innymi nazwami i winami. Tylko dane z repo. Go deeper przy każdym winie.
+- **10.3 `bubbles`** (inna sesja): 6 wspólnych kroków, przekrój butelki (metoda klasyczna) obok autoklawu (Martinotti), skale ciśnienia i słodyczy; MEMBERS: Franciacorta, Trento, Alta Langa, Oltrepò Pavese Metodo Classico, Prosecco, Asti (tylko wina, których metodę podaje artykuł it.wikipedia, stan 6 grudnia 2026); ciśnienia w autoklawie źródła nie podają, więc go nie ma.
+- **10.4 `appassimento`, „Drying the grapes”:** grono na suwaku dni suszenia z pinezkami tylko tam, gdzie źródło podaje czas (Elba Aleatico 10 dni, Moscato di Scanzo 21, Amarone 100 z „Vino passito”, Erbaluce passito ok. 5 miesięcy), trzy sposoby suszenia z it.wikipedia „Vino passito” z winami, których opis je wymienia, Amarone i Recioto (to samo grono, 4–6 g/l i ponad 50 g/l cukru), lista: 13 win z suszonych winogron, 3 z częściowo suszonych, 12 z wersją passito. Go deeper przy 16 winach.
+- **Dodatkowa `cantina`, „Inside a cantina”** (ogólna winiarnia bez nazw producentów, zamiast plansz pojedynczych winiarni): przekrój z sześcioma stanowiskami w kolejności ścieżki czerwonej, białej lub rosé, suwak dni maceracji (poniżej doby rosé, 3–5 dni wino młode, 7–21 dni do długiego dojrzewania, do 40 dni), naczynia (terakota, drewno, beton, stal), wykres minimalnego dojrzewania 14 win (razem i w drewnie, z opisów win). Źródła: it.wikipedia „Vinificazione” i „Vino” (rosé). Go deeper przy 14 winach z wykresu.
+- Pominięte celowo: fermentacja malolaktyczna (brak w źródle). Kandydaci z `PLAN-NAPOJE.md` (grappa, aperitivo) czekają.
 
 ---
 
