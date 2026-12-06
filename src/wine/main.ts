@@ -17,6 +17,8 @@ import { DRINK_KINDS, type DrinkKind } from './styles';
 import { ICONS, iconName, lookName, wineVars } from './stamp';
 import { placeDrinks, type Spot } from './place';
 import { renderPanel, type PanelState } from './panel';
+import { isGroupBy, renderList, type GroupBy } from './listview';
+import { initSearch } from './search';
 
 /** Powyżej tej skali widać prowincje i pieczątki napojów (jak PROVINCE_K na stronie dań). */
 const PROVINCE_K = 2.2;
@@ -63,12 +65,16 @@ const gSelected = viewport.append('path').attr('class', 'region-outline');
 const gLabels = viewport.append('g').attr('class', 'labels');
 const gStamps = viewport.append('g').attr('class', 'drink-stamps');
 
-// filtr rodzajów nad mapą
+// pasek nad mapą: Map | List i filtr rodzajów (w widoku listy filtr przenosi się do jej nagłówka)
+const viewBar = document.createElement('div');
+viewBar.className = 'drink-bar';
+viewBar.innerHTML = `<div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">List</button></div>`;
+wrap.append(viewBar);
 const filterBar = document.createElement('div');
 filterBar.className = 'drink-filters';
 filterBar.setAttribute('role', 'group');
 filterBar.setAttribute('aria-label', 'Show kinds of drink');
-wrap.append(filterBar);
+viewBar.append(filterBar);
 // powrót do całych Włoch
 const controls = document.createElement('div');
 controls.className = 'controls';
@@ -219,8 +225,11 @@ function inView(f: Feature) {
 
 /** Wybrany region (i regiony z alsoIn otwartego napoju) w kolorze, reszta przygaszona; prowincje otwartego napoju zaznaczone. */
 function highlight() {
-  const d = state.panel.kind === 'drink' ? drinks.find((x) => x.id === (state.panel as { id: string }).id) : undefined;
-  const lit = new Set(d ? [d.region, ...(d.alsoIn ?? [])] : state.selectedRegion ? [state.selectedRegion] : []);
+  const p = state.panel;
+  const d = p.kind === 'drink' ? drinks.find((x) => x.id === p.id) : undefined;
+  // strona szczepu: w kolorze regiony jego win
+  const grapeRegs = p.kind === 'grape' ? drinks.filter((x) => x.type === 'wine' && x.grapes.some((g) => g.grape === p.id)).flatMap((x) => [x.region, ...(x.alsoIn ?? [])]) : [];
+  const lit = new Set(d ? [d.region, ...(d.alsoIn ?? [])] : grapeRegs.length ? grapeRegs : state.selectedRegion ? [state.selectedRegion] : []);
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (r) => lit.has(r.properties.reg_istat_code));
   svg.classed('focus', lit.size > 0);
   gSelected.attr('d', lit.size ? path({ type: 'FeatureCollection', features: regions.filter((r) => lit.has(r.properties.reg_istat_code)) } as any) : null);
@@ -232,9 +241,11 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView });
+  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, listPage: listPage() });
   highlight();
   syncHash();
+  syncPage();
+  renderListView();
 }
 
 function selectRegion(code: string, zoomIn: boolean) {
@@ -261,6 +272,14 @@ function openDrink(d: DrinkEntry) {
   setPanel({ kind: 'drink', id: d.id });
 }
 
+function openGrape(id: string) {
+  state.selectedRegion = null;
+  state.selectedProvince = null;
+  sheet.raise('half');
+  if (state.k > 1.01) svg.transition().duration(750).call(zoom.transform, zoomIdentity);
+  setPanel({ kind: 'grape', id });
+}
+
 function resetView() {
   state.selectedRegion = null;
   state.selectedProvince = null;
@@ -281,7 +300,6 @@ function renderFilters() {
     else state.activeKinds.add(k);
     renderFilters();
     drawStamps();
-    highlight();
     setPanel(state.panel);
   }));
 }
@@ -290,15 +308,63 @@ function renderFilters() {
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
 function syncHash() {
   const p = state.panel;
-  setHash(p.kind === 'drink' ? `#drink/${p.id}` : p.kind === 'region' || p.kind === 'province' ? `#region/${p.code}` : '');
+  setHash(p.kind === 'drink' ? `#drink/${p.id}` : p.kind === 'grape' ? `#grape/${p.id}` : p.kind === 'region' || p.kind === 'province' ? `#region/${p.code}` : '');
 }
 function route(hash = location.hash) {
   const [kind, arg] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
   const d = (kind === 'drink' || kind === 'wine') && drinks.find((x) => x.id === arg);
   if (d) return openDrink(d);
+  if (kind === 'grape' && drinks.some((x) => x.type === 'wine' && x.grapes.some((g) => g.grape === arg))) return openGrape(arg);
   if (kind === 'region' && regions.some((r) => r.properties.reg_istat_code === arg)) return selectRegion(arg, true);
   setPanel({ kind: 'intro' });
 }
+
+// ---------- widok listy (osobne ustawienia od strony dań) ----------
+const VIEW_KEY = 'flavours-of-italy:drinks-view:v1';
+const listEl = document.getElementById('list-view')!;
+const viewPrefs = (() => {
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: isGroupBy(v.groupBy) ? v.groupBy : 'region' } as { view: 'map' | 'list'; groupBy: GroupBy }; }
+  catch { return { view: 'map' as const, groupBy: 'region' as GroupBy }; }
+})();
+const saveViewPrefs = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewPrefs)); } catch { /* bez zapisu */ } };
+function renderListView() {
+  if (viewPrefs.view !== 'list') return;
+  renderList(listEl, {
+    activeKinds: state.activeKinds,
+    selectedId: state.panel.kind === 'drink' ? state.panel.id : null,
+    groupBy: viewPrefs.groupBy,
+    onGroupBy: (g) => { viewPrefs.groupBy = g; saveViewPrefs(); listEl.scrollTop = 0; renderListView(); },
+    onDrink: openDrink,
+  });
+  listEl.querySelector('.lv-controls')?.after(filterBar);
+}
+function setView(v: 'map' | 'list', save = true) {
+  viewPrefs.view = v;
+  if (save) saveViewPrefs();
+  wrap.classList.toggle('listing', v === 'list');
+  listEl.hidden = v !== 'list';
+  if (v === 'map') viewBar.append(filterBar);
+  // telefon: strona szczepu otwarta z mapy zasłoniłaby listę, więc przy przejściu do listy wracamy do startu
+  if (v === 'list' && isPhone() && state.panel.kind === 'grape') state.panel = { kind: 'intro' };
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  setPanel(state.panel);
+}
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-view]');
+  if (b) setView(b.dataset.view as 'map' | 'list');
+});
+/** Telefon w widoku listy: otwarta karta to osobna strona na cały ekran (jak u dań). */
+function listPage() { return viewPrefs.view === 'list' && isPhone(); }
+function syncPage() {
+  const page = listPage() && (state.panel.kind === 'drink' || state.panel.kind === 'grape');
+  document.body.classList.toggle('view-list', viewPrefs.view === 'list');
+  document.body.classList.toggle('dish-page', page);
+  sheet.lock(page);
+}
+matchMedia('(max-width: 800px)').addEventListener('change', () => setPanel(state.panel));
+
+// region z wyszukiwarki pokazujemy na mapie, także gdy otwarta jest lista
+initSearch({ onDrink: openDrink, onGrape: openGrape, onRegion: (c) => { if (viewPrefs.view === 'list') setView('map', false); selectRegion(c, true); } });
 
 homeBtn.onclick = resetView;
 svg.on('click', () => { if (state.panel.kind !== 'intro') resetView(); });
@@ -308,6 +374,9 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
 
 renderFilters();
 render();
+wrap.classList.toggle('listing', viewPrefs.view === 'list');
+listEl.hidden = viewPrefs.view !== 'list';
+document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === viewPrefs.view)));
 route();
 // pieczątki stoją w środkach prowincji, a granice prowincji dochodzą później niż mapa: po wczytaniu rysujemy je jeszcze raz
 provincesReady.then(() => { drawProvinces(); drawStamps(); highlight(); });

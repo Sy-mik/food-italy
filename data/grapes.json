@@ -4,6 +4,12 @@
       "id": "nebbiolo",
       "name": "Nebbiolo",
       "colour": "red",
+      "synonyms": [
+        "Spanna",
+        "Chiavennasca",
+        "Prunent",
+        "Picotendro"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Nebbiolo"
       ]
@@ -12,6 +18,9 @@
       "id": "sangiovese",
       "name": "Sangiovese",
       "colour": "red",
+      "synonyms": [
+        "Sangioveto"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Sangiovese"
       ]
@@ -20,6 +29,9 @@
       "id": "glera",
       "name": "Glera",
       "colour": "white",
+      "synonyms": [
+        "Serprino"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Glera"
       ]
@@ -76,6 +88,9 @@
       "id": "pinot-nero",
       "name": "Pinot nero",
       "colour": "red",
+      "synonyms": [
+        "Pinot Noir"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Pinot_nero"
       ]
@@ -100,6 +115,9 @@
       "id": "turbiana",
       "name": "Turbiana (Trebbiano di Soave)",
       "colour": "white",
+      "synonyms": [
+        "Trebbiano di Lugana"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Trebbiano_di_Soave"
       ]
@@ -108,6 +126,9 @@
       "id": "teroldego",
       "name": "Teroldego",
       "colour": "red",
+      "synonyms": [
+        "Teroldigo"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Teroldego"
       ]
@@ -124,6 +145,9 @@
       "id": "corvina",
       "name": "Corvina",
       "colour": "red",
+      "synonyms": [
+        "Cruina"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Corvina_(vitigno)"
       ]
@@ -140,6 +164,10 @@
       "id": "garganega",
       "name": "Garganega",
       "colour": "white",
+      "synonyms": [
+        "Grecanico dorato",
+        "Garganego"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Garganega"
       ]
@@ -180,6 +208,11 @@
       "id": "vermentino",
       "name": "Vermentino",
       "colour": "white",
+      "synonyms": [
+        "Pigato bianco",
+        "Favorita",
+        "Furmentin"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Vermentino"
       ]
@@ -236,6 +269,10 @@
       "id": "croatina",
       "name": "Croatina",
       "colour": "red",
+      "synonyms": [
+        "Bonarda di Rovescala",
+        "Croattina"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Croatina"
       ]
@@ -372,6 +409,9 @@
       "id": "fiano",
       "name": "Fiano",
       "colour": "white",
+      "synonyms": [
+        "Apiano"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Fiano_(vitigno)"
       ]
@@ -396,6 +436,9 @@
       "id": "primitivo",
       "name": "Primitivo",
       "colour": "red",
+      "synonyms": [
+        "Zinfandel"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Primitivo_(vitigno)"
       ]
@@ -412,6 +455,9 @@
       "id": "gaglioppo",
       "name": "Gaglioppo",
       "colour": "red",
+      "synonyms": [
+        "Maglioppo"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Gaglioppo"
       ]
@@ -428,6 +474,9 @@
       "id": "nerello-cappuccio",
       "name": "Nerello cappuccio",
       "colour": "red",
+      "synonyms": [
+        "Nerello mantellato"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Nerello_cappuccio"
       ]
@@ -436,6 +485,9 @@
       "id": "nero-d-avola",
       "name": "Nero d'Avola",
       "colour": "red",
+      "synonyms": [
+        "Calabrese"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Nero_d'Avola_(vitigno)"
       ]
@@ -452,6 +504,9 @@
       "id": "zibibbo",
       "name": "Zibibbo",
       "colour": "white",
+      "synonyms": [
+        "Moscato d'Alessandria"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Zibibbo"
       ]
@@ -484,6 +539,11 @@
       "id": "cannonau",
       "name": "Cannonau",
       "colour": "red",
+      "synonyms": [
+        "Granaccia",
+        "Grenache",
+        "Garnacha Tinta"
+      ],
       "sources": [
         "https://it.wikipedia.org/wiki/Cannonau"
       ]

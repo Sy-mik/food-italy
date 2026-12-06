@@ -210,7 +210,15 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** wpisanie synonimu szczepu ze `grapes.json` zwraca szczep i jego wina; lista na telefonie otwiera kartę jako osobną stronę, tak jak u dań.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione, z jednym odstępstwem.**
+
+- `data/grapes.json`: 17 szczepów ma `synonyms`, wyłącznie z pola „sinonimi” w infoboksie artykułu it.wikipedia, który już był ich źródłem. Wziąłem nazwy używane we Włoszech albo powszechnie znane (np. Spanna i Chiavennasca → Nebbiolo, Zinfandel → Primitivo, Granaccia → Cannonau, Calabrese → Nero d'Avola), a pominąłem długie listy rzadkich nazw.
+- `src/wine/search.ts` na `search-core.ts`: napoje (nazwy, miejsce, regiony, styl lub rodzaj, oznaczenie, producent, składniki, szczepy, opis), szczepy z synonimami i regiony. „spanna” i „chiavennasca” zwracają Nebbiolo (z dopiskiem „also: …”), a pod nim jego wina; „novara” zwraca Campari, „rhubarb” Aperol.
+- Nowy widok w panelu: **strona szczepu** (`#grape/<id>`): kolor, inne nazwy, wszystkie wina z tym szczepem i źródło; na mapie podświetlone regiony tych win. Szczepy na karcie wina są przyciskami do tej strony.
+- `src/wine/listview.ts`: lista z grupowaniem po regionie (napój z `alsoIn` w każdym swoim regionie), rodzaju (w kolejności legendy) i szczepie (napoje spoza winogron na końcu), skok do sekcji, filtr rodzajów w nagłówku listy. Ustawienia widoku: `flavours-of-italy:drinks-view:v1`, osobno od strony dań.
+- Telefon: karta otwarta z listy jest osobną stroną (te same klasy `view-list` / `dish-page` co u dań), przycisk „← List” wraca do listy. Przełącznik Map | List jest widoczny na telefonie, bo dolnego paska jeszcze nie ma.
+- Odstępstwo: brak grupowania „Mine”; dojdzie razem z postępem w kroku 8. Miejscowości w indeksie to pola `place`; osobnej bazy miejscowości nie ma.
+- Zrzuty: `docs/ux-handoff/screens/drinks/s6-*.png`.
 
 ---
 

@@ -1,0 +1,81 @@
+// Widok listy strony napojów (docs/PLAN-WINA.md krok 6, PLAN-NAPOJE.md): wszystkie napoje z filtrem rodzajów,
+// pogrupowane po regionie, rodzaju (wina według stylu) albo szczepie. „Mine” dojdzie z postępem w kroku 8.
+import { regionName } from '../strings';
+import { drinks, drinkKind, drinkLook, grapes, type DrinkEntry } from './data';
+import { SPIRIT_KINDS, WINE_STYLES, type DrinkKind, type DrinkLook } from './styles';
+import { lookName } from './stamp';
+import { drinkRowsHtml } from './panel';
+
+export type GroupBy = 'region' | 'kind' | 'grape';
+const GROUP_LABEL: Record<GroupBy, string> = { region: 'Region', kind: 'Kind', grape: 'Grape' };
+export const isGroupBy = (v: unknown): v is GroupBy => typeof v === 'string' && v in GROUP_LABEL;
+
+interface Group { key: string; title: string; items: DrinkEntry[] }
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+function groups(items: DrinkEntry[], by: GroupBy): Group[] {
+  if (by === 'region') {
+    // napój z alsoIn stoi w każdym swoim regionie, jak na mapie
+    const codes = [...new Set(drinks.flatMap((d) => [d.region, ...(d.alsoIn ?? [])]))].sort();
+    return codes.map((c) => ({ key: c, title: regionName(c), items: items.filter((d) => d.region === c || d.alsoIn?.includes(c)) }));
+  }
+  if (by === 'kind') {
+    // kolejność jak w legendzie: style win, potem pozostałe rodzaje
+    const looks: DrinkLook[] = [...(Object.keys(WINE_STYLES) as DrinkLook[]), ...(Object.keys(SPIRIT_KINDS) as DrinkLook[])];
+    return looks.map((l) => ({ key: l, title: lookName(l), items: items.filter((d) => drinkLook(d) === l) }));
+  }
+  // po szczepie: wino w każdym swoim szczepie; inne napoje na końcu
+  const gs = [...grapes.values()].sort((a, b) => a.name.localeCompare(b.name)).map((g) => ({
+    key: g.id, title: g.name, items: items.filter((d) => d.type === 'wine' && d.grapes.some((x) => x.grape === g.id)),
+  }));
+  return [...gs, { key: 'not-grapes', title: 'Not made from grapes', items: items.filter((d) => d.type === 'spirit') }];
+}
+
+export interface ListOpts {
+  activeKinds: Set<DrinkKind>;
+  selectedId: string | null;
+  groupBy: GroupBy;
+  onGroupBy: (g: GroupBy) => void;
+  onDrink: (d: DrinkEntry) => void;
+}
+
+let headObserver: ResizeObserver | null = null;
+
+export function renderList(el: HTMLElement, o: ListOpts) {
+  const items = drinks.filter((d) => o.activeKinds.has(drinkKind(d)));
+  const gs = groups(items, o.groupBy).filter((g) => g.items.length);
+  const top = el.scrollTop;
+  el.innerHTML = `<div class="lv-head">
+      <div class="lv-controls">
+        <div class="view-toggle view-toggle-inline" role="group" aria-label="View">
+          <button type="button" data-view="map" aria-pressed="false">Map</button><button type="button" data-view="list" aria-pressed="true">List</button>
+        </div>
+        <label class="lv-select"><span>Group</span><select data-groupby aria-label="Group by">${(Object.keys(GROUP_LABEL) as GroupBy[])
+          .map((g) => `<option value="${g}"${g === o.groupBy ? ' selected' : ''}>${GROUP_LABEL[g]}</option>`).join('')}</select></label>
+        ${gs.length > 1 ? `<label class="lv-select lv-jump"><select data-jump aria-label="Jump to section"><option value="">Jump to…</option>${gs
+          .map((g) => `<option value="${esc(g.key)}">${esc(g.title)} (${g.items.length})</option>`).join('')}</select></label>` : ''}
+      </div>
+      <p class="lv-count"><b>${items.length}</b> ${items.length === 1 ? 'drink' : 'drinks'}${items.length < drinks.length ? ' (filtered)' : ''}</p>
+    </div>
+    ${gs.length ? gs.map((g) => `<section class="lv-section" id="lv-${esc(g.key)}" aria-labelledby="lvh-${esc(g.key)}">
+      <h2 id="lvh-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}</small></h2>
+      ${drinkRowsHtml(g.items)}
+    </section>`).join('') : `<p class="muted lv-empty">No drinks in the selected kinds.</p>`}`;
+  el.scrollTop = top;
+  const head = el.querySelector<HTMLElement>('.lv-head')!;
+  const setH = () => el.style.setProperty('--lv-head-h', `${head.offsetHeight}px`);
+  setH();
+  headObserver?.disconnect();
+  headObserver = new ResizeObserver(setH);
+  headObserver.observe(head);
+  const sel = o.selectedId ? el.querySelector<HTMLElement>(`[data-drink="${CSS.escape(o.selectedId)}"]`) : null;
+  if (sel) {
+    sel.classList.add('is-selected');
+    const r = sel.getBoundingClientRect(), box = el.getBoundingClientRect();
+    if (box.height && (r.top < box.top + head.offsetHeight + 40 || r.bottom > box.bottom)) sel.scrollIntoView({ block: 'center' });
+  }
+  el.querySelector<HTMLSelectElement>('[data-groupby]')!.onchange = (e) => o.onGroupBy((e.target as HTMLSelectElement).value as GroupBy);
+  const jump = el.querySelector<HTMLSelectElement>('[data-jump]');
+  if (jump) jump.onchange = () => { el.querySelector(`#lv-${CSS.escape(jump.value)}`)?.scrollIntoView({ block: 'start' }); jump.value = ''; };
+  el.querySelectorAll<HTMLButtonElement>('[data-drink]').forEach((b) => (b.onclick = () => o.onDrink(drinks.find((d) => d.id === b.dataset.drink)!)));
+}

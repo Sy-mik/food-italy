@@ -58,7 +58,7 @@ export const GrapeSchema = z.object({
   id: Id,
   name: z.string(),
   colour: z.enum(['red', 'white']),
-  /** Inne nazwy tego samego szczepu (np. lokalne), każda potwierdzona w źródłach. */
+  /** Inne nazwy tego samego szczepu (np. lokalne), każda potwierdzona w źródłach (pole „sinonimi” artykułu z `sources`). */
   synonyms: z.array(z.string()).optional(),
   sources: z.array(z.string().url()).min(1),
 });

@@ -1,4 +1,4 @@
-// Panel strony napojów (docs/PLAN-WINA.md krok 5, docs/PLAN-NAPOJE.md): start → region → prowincja → karta napoju.
+// Panel strony napojów (docs/PLAN-WINA.md kroki 5–6, docs/PLAN-NAPOJE.md): start → region → prowincja → karta napoju; strona szczepu.
 // Karta w kolejności karty dania, ale tylko z tym, co mają dane: bez profilu smaku (żaden wpis nie ma `taste`),
 // bez „Tried / Want” (kanon i postęp to krok 8) i bez „Go deeper” (krok 10).
 // Dania do „Pairs with” wczytujemy dopiero przy karcie z parami (import()), żeby strona napojów nie ładowała danych dań.
@@ -12,6 +12,7 @@ export type PanelState =
   | { kind: 'intro' }
   | { kind: 'region'; code: string }
   | { kind: 'province'; code: string; acr: string; name: string }
+  | { kind: 'grape'; id: string }
   | { kind: 'drink'; id: string };
 
 export interface Ctx {
@@ -19,6 +20,9 @@ export interface Ctx {
   onDrink: (d: DrinkEntry) => void;
   onRegion: (code: string) => void;
   onReset: () => void;
+  onGrape: (id: string) => void;
+  /** Telefon w widoku listy: karta jest osobną stroną, „wstecz” wraca do listy. */
+  listPage?: boolean;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -87,16 +91,28 @@ function nextPicks(d: DrinkEntry) {
   return out;
 }
 
-function cardHtml(d: DrinkEntry) {
+/** Strona szczepu: kolor, inne nazwy ze źródła i wszystkie wina z tym szczepem. */
+function grapeHtml(id: string, vis: (d: DrinkEntry) => boolean) {
+  const g = grapes.get(id)!;
+  const ws = drinks.filter((d) => d.type === 'wine' && d.grapes.some((x) => x.grape === id));
+  const shown = ws.filter(vis);
+  return `<button class="back" data-reset>← All of Italy</button>
+    <h2>${esc(g.name)}</h2><p class="subtitle">${g.colour === 'white' ? 'White' : 'Red'} grape · ${ws.length} ${ws.length === 1 ? 'wine' : 'wines'}</p>
+    ${g.synonyms?.length ? `<p><span class="muted">Also called</span> ${g.synonyms.map(esc).join(', ')}</p>` : ''}
+    <h3>Wines with ${esc(g.name)}</h3>${shown.length ? drinkRowsHtml(shown) : `<p class="muted">Wine is switched off in the filter above the map.</p>`}
+    <h3>Sources</h3><ul class="sources">${g.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
+}
+
+function cardHtml(d: DrinkEntry, listPage = false) {
   const regs = [d.region, ...(d.alsoIn ?? [])];
   const made = d.type === 'wine'
     ? `<section class="drink-made"><h3>Grapes</h3><ul class="grape-chips">${d.grapes.map((g) => {
         const gr = grapes.get(g.grape);
-        return `<li><span class="grape-chip grape-${gr?.colour ?? 'red'}">${esc(gr?.name ?? g.grape)}</span>${g.note ? ` <small>${esc(g.note)}</small>` : ''}</li>`;
+        return `<li><button type="button" class="grape-chip grape-${gr?.colour ?? 'red'}" data-grape="${esc(g.grape)}">${esc(gr?.name ?? g.grape)}</button>${g.note ? ` <small>${esc(g.note)}</small>` : ''}</li>`;
       }).join('')}</ul></section>`
     : `<section class="drink-made"><h3>Made from</h3><p>${esc(d.base)}</p>${d.botanicals?.length ? `<p class="muted">With ${d.botanicals.map(esc).join(', ')}</p>` : ''}</section>`;
   const picks = nextPicks(d);
-  return `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
+  return `${listPage ? `<button class="back" data-reset>← List</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
     <div class="dish-head">${stampOf(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${d.name.en ? `<p class="subtitle">${esc(d.name.en)}</p>` : ''}</div></div>
     <p class="meta"><span class="cat" style="${wineVars(drinkLook(d))}">${esc(lookName(drinkLook(d)))}</span><span class="tag drink-badge" title="${esc(badgeTitle(d))}">${badge(d)}</span></p>
     <p class="desc">${esc(d.description.en)}</p>
@@ -155,8 +171,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
       <h3>From this province</h3>${here.length ? drinkRowsHtml(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
       ${regional.length ? `<h3>Made across the region</h3>${drinkRowsHtml(regional)}` : ''}`;
+  } else if (p.kind === 'grape') {
+    html = grapeHtml(p.id, vis);
   } else {
-    html = cardHtml(drinks.find((x) => x.id === p.id)!);
+    html = cardHtml(drinks.find((x) => x.id === p.id)!, ctx.listPage);
   }
   el.innerHTML = html;
   el.dataset.kind = p.kind;
@@ -164,5 +182,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-drink]').forEach((b) => (b.onclick = () => ctx.onDrink(drinks.find((d) => d.id === b.dataset.drink)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('[data-grape]').forEach((b) => (b.onclick = () => ctx.onGrape(b.dataset.grape!)));
   if (p.kind === 'drink') void fillPairs(el);
 }
