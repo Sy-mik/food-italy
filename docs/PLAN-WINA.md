@@ -236,7 +236,7 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 - `src/wine/pairs-index.ts`: indeks odwrotny danie → napoje (wina i inne napoje, `PLAN-NAPOJE.md`) z pól `pairs`. Sekcja nazywa się **„Drink with it”**, stoi przed „Keep exploring”, pieczątki w kolorze stylu lub rodzaju, link do `drinks/#drink/<id>`.
 - Odstępstwo: zamiast importu statycznego `src/panel.ts` wczytuje indeks przez `import()` dopiero przy otwarciu karty dania (osobny kawałek ok. 2,6 kB plus dane napojów). Główny pakiet dań urósł o kilkadziesiąt bajtów, a nie o cały indeks. Sekcja pojawia się chwilę po karcie; bez par zostaje ukryta, więc karta bez pary wygląda jak wcześniej.
 - `a.dish-row` w `src/style.css`: wiersz-link wygląda jak wiersz-przycisk (wspólna reguła dla obu stron).
-- Sprawdzone lokalnie: Brasato al Barolo → Barolo, Bigoli in salsa → Soave (klik otwiera kartę Barolo na stronie napojów), Carbonara bez sekcji. Par jest na razie 14 (tylko wina); więcej przybędzie razem z danymi.
+- Sprawdzone lokalnie: Brasato al Barolo → Barolo, Bigoli in salsa → Soave, Carbonara bez sekcji. **Na produkcji** (6 grudnia 2026) link z karty Brasato al Barolo otwiera kartę Barolo na stronie napojów. Porównanie zrzutów strony dań przed krokami 7–8 i po nich: zmienia się tylko karta z parą (nowa sekcja przesuwa treść niżej); reszta różnic to szum, taki sam jak przy porównaniu tej samej wersji ze sobą. Par jest na razie 14 (tylko wina); więcej przybędzie razem z danymi.
 - Wyszukiwarka dań bez „Also in Drinks” (punkt opcjonalny, pominięty).
 - Zrzuty: `docs/ux-handoff/screens/drinks/s7-*.png`.
 
