@@ -1,0 +1,55 @@
+{
+  "region": "06",
+  "wines": [
+    {
+      "id": "ramandolo",
+      "name": {
+        "it": "Ramandolo"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "verduzzo-friulano",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "UD"
+      ],
+      "place": "Ramandolo",
+      "featured": true,
+      "description": {
+        "en": "A white wine made only from Verduzzo friulano around Nimis and its hamlet Ramandolo, in the province of Udine. The grapes may be left to dry on the vine or in drying rooms; the first records of the wine date from 1893."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ramandolo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-orientali-del-friuli-picolit",
+      "name": {
+        "it": "Colli Orientali del Friuli Picolit"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "picolit",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "UD"
+      ],
+      "description": {
+        "en": "A white wine from at least 85% Picolit in the hills east of Udine; the grapes may be dried on the vine or on racks. Count Asquini sold it as a “vino di lusso”, and its bouquet is said to recall honeycomb."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Orientali_del_Friuli_Picolit",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

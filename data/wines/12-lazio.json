@@ -1,0 +1,109 @@
+{
+  "region": "12",
+  "wines": [
+    {
+      "id": "frascati-superiore",
+      "name": {
+        "it": "Frascati Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio, min. 70%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Frascati",
+      "featured": true,
+      "description": {
+        "en": "A white wine from Malvasia grown on the northern slopes of the Alban Hills, in Frascati, Grottaferrata, Monte Porzio Catone and parts of Rome and Monte Compatri."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frascati_superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cannellino-di-frascati",
+      "name": {
+        "it": "Cannellino di Frascati"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio, min. 70%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Frascati",
+      "description": {
+        "en": "A sweet white wine from late-harvested Malvasia in the Frascati area; the grapes may be partly dried. Suggested with fish dishes and starters."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cannellino_di_Frascati",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cesanese-del-piglio",
+      "name": {
+        "it": "Cesanese del Piglio"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cesanese-d-affile",
+          "note": "with Cesanese comune, min. 90%"
+        }
+      ],
+      "provinces": [
+        "FR"
+      ],
+      "place": "Piglio",
+      "description": {
+        "en": "A red wine from at least 90% Cesanese around Piglio, Serrone, Acuto, Anagni and Paliano in the province of Frosinone. It is kept until 1 February of the year after the harvest."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cesanese_del_Piglio",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "est-est-est-di-montefiascone",
+      "name": {
+        "it": "Est! Est!! Est!!! di Montefiascone"
+      },
+      "denomination": "DOC",
+      "dop": "Est! Est!! Est!! di Montefiascone",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "malvasia-bianca"
+        }
+      ],
+      "provinces": [
+        "VT"
+      ],
+      "place": "Montefiascone",
+      "description": {
+        "en": "A white wine from the shores of Lake Bolsena around Montefiascone, province of Viterbo, dry or off-dry. Its name comes from a legend in which “Est” stood for “est bonum” (it is good)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Est!_Est!!_Est!!!_di_Montefiascone",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

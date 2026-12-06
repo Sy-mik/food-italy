@@ -145,7 +145,16 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** każdy region ma 3–6 win; `npm run check -- --links` przechodzi; co najmniej połowa win ma `pairs`.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione, z dwoma odstępstwami.**
+
+- 76 win w 20 plikach (`data/wines/NN-region.json`) i 62 szczepy w `data/grapes.json`. W każdym regionie, który według listy MASAF ma DOCG, jest co najmniej jedno DOCG.
+- Źródła: przy każdym winie lista MASAF (poziom i regiony sprawdza walidator, część 1 kroku, `data/wine-dop-masaf.json`) i artykuł it.wikipedia (szczepy z procentami z *disciplinare*, prowincje, wersje, potrawy). Kolor szczepu („bacca bianca / nera”) jest wzięty z artykułu o szczepie. Gdy szczep nie ma własnego artykułu (Cortese, Petit Rouge, Carignano), źródłem jest artykuł o winie, które go wymienia.
+- Valle d'Aosta ma jedno DOC, więc cztery wina to jego podstrefy (Donnas, Torrette, Enfer d'Arvier, Blanc de Morgex et de La Salle) z polem `dop: "Valle d'Aosta"`. Tak samo Cinque Terre Sciacchetrà.
+- `alsoIn` tam, gdzie lista MASAF podaje kilka regionów: Lugana (03, 05), Colli di Luni (07, 09), Orvieto (10, 12), Prosecco (05, 06).
+- `pairs` tylko wtedy, gdy artykuł wymienia potrawę lub jej rodzaj, który pasuje do dania z bazy (np. Soave i bigoli, Lambrusco di Sorbara i tortellini, Vin Santo i cantuccini, Moscato di Pantelleria i cannolo).
+- Odstępstwo 1: `pairs` ma 14 z 76 win, a nie połowa. Większość artykułów podaje tylko ogólniki („carni rosse, formaggi stagionati”) albo ma puste sekcje, a dopisywanie par bez źródła łamie regułę „nic zmyślonego”. Pary dojdą z kolejnymi źródłami (np. strony konsorcjów).
+- Odstępstwo 2: Molise ma 2 wina, a Friuli-Venezia Giulia 2 własne i Prosecco z `alsoIn`. Artykuły o Molise DOC, Collio i Friuli Isonzo nie podają szczepów z udziałem, więc ich nie dodaliśmy.
+- `npm run check:wines -- --links`: 23 linki do Wikipedii skończyły się błędem sieci w `fetch` (prawdopodobnie ograniczenie liczby zapytań). Wszystkie 23 sprawdzone ponownie przez curl zwracają 200.
 
 ---
 

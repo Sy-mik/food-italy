@@ -1,0 +1,83 @@
+{
+  "region": "16",
+  "wines": [
+    {
+      "id": "primitivo-di-manduria",
+      "name": {
+        "it": "Primitivo di Manduria"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "primitivo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "TA",
+        "BR"
+      ],
+      "place": "Manduria",
+      "featured": true,
+      "description": {
+        "en": "A red wine made only from Primitivo around Manduria, in the provinces of Taranto and Brindisi."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Primitivo_di_Manduria",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "primitivo-di-manduria-dolce-naturale",
+      "name": {
+        "it": "Primitivo di Manduria Dolce Naturale"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "primitivo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "TA",
+        "BR"
+      ],
+      "place": "Manduria",
+      "description": {
+        "en": "A naturally sweet red from Primitivo in the Manduria area, with at least 16% alcohol. It became a separate DOCG in 2011."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Primitivo_di_Manduria_dolce_naturale",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "salice-salentino",
+      "name": {
+        "it": "Salice Salentino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 75%"
+        }
+      ],
+      "provinces": [
+        "BR",
+        "LE"
+      ],
+      "description": {
+        "en": "Red and rosé wines from at least 75% Negroamaro, in the provinces of Brindisi and Lecce; the denomination also covers whites and an Aleatico. Suggested with roasts, strong cheeses and game."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Salice_Salentino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

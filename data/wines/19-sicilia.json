@@ -1,0 +1,142 @@
+{
+  "region": "19",
+  "wines": [
+    {
+      "id": "marsala",
+      "name": {
+        "it": "Marsala"
+      },
+      "denomination": "DOC",
+      "style": "fortified",
+      "grapes": [
+        {
+          "grape": "grillo"
+        },
+        {
+          "grape": "catarratto"
+        }
+      ],
+      "provinces": [
+        "TP"
+      ],
+      "place": "Marsala",
+      "featured": true,
+      "description": {
+        "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Marsala_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "etna",
+      "name": {
+        "it": "Etna"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nerello-mascalese"
+        },
+        {
+          "grape": "nerello-cappuccio"
+        }
+      ],
+      "provinces": [
+        "CT"
+      ],
+      "description": {
+        "en": "Red, white, rosé and sparkling wines from the slopes of Mount Etna in the province of Catania; the reds are made from Nerello mascalese and Nerello cappuccio."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Etna_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cerasuolo-di-vittoria",
+      "name": {
+        "it": "Cerasuolo di Vittoria"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "50–70%"
+        },
+        {
+          "grape": "frappato",
+          "note": "30–50%"
+        }
+      ],
+      "provinces": [
+        "RG",
+        "CT",
+        "CL"
+      ],
+      "place": "Vittoria",
+      "description": {
+        "en": "A red from Nero d'Avola and Frappato around Vittoria, in the provinces of Ragusa, Catania and Caltanissetta. It is the only Sicilian DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cerasuolo_di_Vittoria",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "pantelleria",
+      "name": {
+        "it": "Pantelleria"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "zibibbo"
+        }
+      ],
+      "provinces": [
+        "TP"
+      ],
+      "place": "Pantelleria",
+      "pairs": [
+        "cannolo",
+        "cassata"
+      ],
+      "description": {
+        "en": "Sweet Moscato and Passito wines from Zibibbo grown only on the island of Pantelleria, province of Trapani. In 2014 UNESCO listed the island's bush-vine (alberello) growing as intangible heritage. Moscato di Pantelleria suits cannoli and cassata."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pantelleria_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "malvasia-delle-lipari",
+      "name": {
+        "it": "Malvasia delle Lipari"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-di-lipari",
+          "note": "92–95%"
+        }
+      ],
+      "provinces": [
+        "ME"
+      ],
+      "description": {
+        "en": "A sweet white from Malvasia di Lipari with a little Corinto nero, made in the Aeolian Islands, also as passito and liquoroso. It has been called “sugar and sun in a bottle”."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_delle_Lipari",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

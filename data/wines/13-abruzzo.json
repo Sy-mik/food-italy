@@ -1,0 +1,121 @@
+{
+  "region": "13",
+  "wines": [
+    {
+      "id": "montepulciano-d-abruzzo",
+      "name": {
+        "it": "Montepulciano d'Abruzzo"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AQ",
+        "CH",
+        "PE",
+        "TE"
+      ],
+      "featured": true,
+      "pairs": [
+        "arrosticini"
+      ],
+      "description": {
+        "en": "A red wine from at least 85% Montepulciano made in all four provinces of Abruzzo. In 2007 it was Italy's largest DOC by production. Young, it suits grilled pork and mutton."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montepulciano_d'Abruzzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colline-teramane-montepulciano-d-abruzzo",
+      "name": {
+        "it": "Colline Teramane Montepulciano d'Abruzzo"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 90%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "max. 10%"
+        }
+      ],
+      "provinces": [
+        "TE"
+      ],
+      "description": {
+        "en": "The DOCG version of Montepulciano d'Abruzzo, from at least 90% Montepulciano in about thirty comuni of the province of Teramo. Suggested with grilled red meat, game and meat sauces."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montepulciano_d'Abruzzo_Colline_Teramane",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "trebbiano-d-abruzzo",
+      "name": {
+        "it": "Trebbiano d'Abruzzo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano Abruzzese and Bombino bianco, min. 85%"
+        },
+        {
+          "grape": "bombino-bianco"
+        }
+      ],
+      "provinces": [
+        "AQ",
+        "CH",
+        "PE",
+        "TE"
+      ],
+      "description": {
+        "en": "A white wine from Trebbiano and Bombino bianco made in all four provinces of Abruzzo. Suggested with fish starters and baked or grilled fish."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Trebbiano_d'Abruzzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cerasuolo-d-abruzzo",
+      "name": {
+        "it": "Cerasuolo d'Abruzzo"
+      },
+      "denomination": "DOC",
+      "style": "rosato",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AQ",
+        "CH",
+        "PE",
+        "TE"
+      ],
+      "description": {
+        "en": "A rosé from at least 85% Montepulciano made across Abruzzo. Apart from Lambrusco, Montepulciano is described as the only grape that gives a rosé without removing the skins."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cerasuolo_d'Abruzzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

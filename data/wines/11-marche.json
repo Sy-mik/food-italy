@@ -1,0 +1,84 @@
+{
+  "region": "11",
+  "wines": [
+    {
+      "id": "verdicchio-dei-castelli-di-jesi",
+      "name": {
+        "it": "Verdicchio dei Castelli di Jesi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdicchio",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AN",
+        "MC"
+      ],
+      "featured": true,
+      "description": {
+        "en": "A white wine from at least 85% Verdicchio in the provinces of Ancona and Macerata, also made sparkling and passito. Suggested with seafood cooking."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verdicchio_dei_Castelli_di_Jesi",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "conero",
+      "name": {
+        "it": "Cònero"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "max. 15%"
+        }
+      ],
+      "provinces": [
+        "AN"
+      ],
+      "description": {
+        "en": "A red wine from at least 85% Montepulciano on Monte Conero, south of Ancona. It ages at least two years; until 2004 it was the Riserva of the Rosso Conero DOC."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Conero_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vernaccia-di-serrapetrona",
+      "name": {
+        "it": "Vernaccia di Serrapetrona"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "vernaccia-nera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "MC"
+      ],
+      "place": "Serrapetrona",
+      "description": {
+        "en": "A red sparkling wine from Vernaccia nera around Serrapetrona, province of Macerata, made dry or sweet. In 1893 the vine was so rare that it was thought extinct."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vernaccia_di_Serrapetrona",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

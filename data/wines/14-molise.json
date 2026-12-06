@@ -1,0 +1,59 @@
+{
+  "region": "14",
+  "wines": [
+    {
+      "id": "tintilia-del-molise",
+      "name": {
+        "it": "Tintilia del Molise"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "tintilia",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "CB",
+        "IS"
+      ],
+      "featured": true,
+      "description": {
+        "en": "A red wine from at least 95% Tintilia in the provinces of Campobasso and Isernia, also made as a rosé. The grape was saved by a recent recovery campaign."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tintilia_del_Molise",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "biferno",
+      "name": {
+        "it": "Biferno"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "70–80%"
+        },
+        {
+          "grape": "aglianico",
+          "note": "10–20%"
+        }
+      ],
+      "provinces": [
+        "CB"
+      ],
+      "description": {
+        "en": "Red, rosé and white wines from the province of Campobasso; the red blends Montepulciano with Aglianico. Suggested with cured meats and roast or grilled meat."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Biferno_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

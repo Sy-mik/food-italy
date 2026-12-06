@@ -1,0 +1,87 @@
+{
+  "region": "10",
+  "wines": [
+    {
+      "id": "montefalco-sagrantino",
+      "name": {
+        "it": "Montefalco Sagrantino"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sagrantino",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Montefalco",
+      "featured": true,
+      "description": {
+        "en": "A red wine made only from Sagrantino around Montefalco in the province of Perugia, dry or passito. Both age at least 33 months, 12 of them in oak; the dry version appears only in 1925."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montefalco_Sagrantino",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "orvieto",
+      "name": {
+        "it": "Orvieto"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "grechetto"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        }
+      ],
+      "provinces": [
+        "TR",
+        "VT"
+      ],
+      "place": "Orvieto",
+      "alsoIn": [
+        "12"
+      ],
+      "description": {
+        "en": "A white wine from the hills around Orvieto, in the provinces of Terni (Umbria) and Viterbo (Lazio), also made as late-harvest and noble-rot wines. Orvieto is among the oldest wine areas in Italy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Orvieto_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "torgiano-rosso-riserva",
+      "name": {
+        "it": "Torgiano Rosso Riserva"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 70%"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Torgiano",
+      "description": {
+        "en": "A red Riserva from at least 70% Sangiovese in the comune of Torgiano, province of Perugia, split from the Torgiano DOC in 1990."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torgiano_rosso_riserva",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

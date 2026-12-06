@@ -1,0 +1,121 @@
+{
+  "region": "08",
+  "wines": [
+    {
+      "id": "lambrusco-di-sorbara",
+      "name": {
+        "it": "Lambrusco di Sorbara"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-di-sorbara",
+          "note": "min. 60%"
+        },
+        {
+          "grape": "lambrusco-salamino",
+          "note": "max. 40%"
+        }
+      ],
+      "provinces": [
+        "MO"
+      ],
+      "featured": true,
+      "pairs": [
+        "tortellini",
+        "tagliatelle-al-ragu",
+        "lasagne-alla-bolognese"
+      ],
+      "description": {
+        "en": "A lightly sparkling red from Lambrusco di Sorbara grapes in the province of Modena, known as “the Lambrusco of the violet”. Suggested with zampone, tortellini, tagliatelle and lasagne alla bolognese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_di_Sorbara",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "romagna-albana",
+      "name": {
+        "it": "Romagna Albana"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "albana",
+          "note": "95%"
+        }
+      ],
+      "provinces": [
+        "FC",
+        "RA",
+        "BO"
+      ],
+      "pairs": [
+        "brodetto"
+      ],
+      "description": {
+        "en": "A white wine from Albana in the provinces of Forlì-Cesena and Ravenna and the metropolitan city of Bologna, made dry, off-dry, sweet and passito. The first certain record dates from 1300; suggested with fish soups and brodetti."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Romagna_Albana",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-bolognesi-pignoletto",
+      "name": {
+        "it": "Colli Bolognesi Pignoletto"
+      },
+      "denomination": "DOCG",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "grechetto-gentile",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "BO",
+        "MO"
+      ],
+      "description": {
+        "en": "A white wine from Grechetto gentile (Pignoletto) in the hills south-west of Bologna and in a corner of the province of Modena, made lightly sparkling, sparkling and still."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Bolognesi_Classico_Pignoletto",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gutturnio",
+      "name": {
+        "it": "Gutturnio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "55–70%"
+        },
+        {
+          "grape": "croatina",
+          "note": "30–45%"
+        }
+      ],
+      "provinces": [
+        "PC"
+      ],
+      "description": {
+        "en": "A red wine from Barbera and Croatina in the hills of the province of Piacenza. In 1967 it was the seventh Italian wine to get a DOC."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gutturnio",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

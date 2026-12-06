@@ -1,0 +1,126 @@
+{
+  "region": "07",
+  "wines": [
+    {
+      "id": "cinque-terre",
+      "name": {
+        "it": "Cinque Terre"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "bosco",
+          "note": "min. 40%"
+        },
+        {
+          "grape": "albarola",
+          "note": "with Vermentino, max. 40%"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "SP"
+      ],
+      "featured": true,
+      "description": {
+        "en": "A white wine from Bosco, Albarola and Vermentino grown in Riomaggiore, Vernazza, Monterosso al Mare and parts of La Spezia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cinque_Terre_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cinque-terre-sciacchetra",
+      "name": {
+        "it": "Cinque Terre Sciacchetrà"
+      },
+      "denomination": "DOC",
+      "dop": "Cinque Terre",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "bosco",
+          "note": "min. 40%"
+        },
+        {
+          "grape": "albarola",
+          "note": "with Vermentino, max. 40%"
+        },
+        {
+          "grape": "vermentino"
+        }
+      ],
+      "provinces": [
+        "SP"
+      ],
+      "description": {
+        "en": "The sweet version of Cinque Terre, made from dried grapes; Bosco is preferred because its skins hold up during drying. It is released from 1 November of the year after the harvest and is a Slow Food presidium."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cinque_Terre_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rossese-di-dolceacqua",
+      "name": {
+        "it": "Rossese di Dolceacqua"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "rossese",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "IM"
+      ],
+      "place": "Dolceacqua",
+      "description": {
+        "en": "A red wine from at least 95% Rossese around Dolceacqua in the province of Imperia. Its rules were the first approved in Liguria, in 1972."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rossese_di_Dolceacqua",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-di-luni",
+      "name": {
+        "it": "Colli di Luni"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "vermentino",
+          "note": "min. 35%"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "25–40%"
+        }
+      ],
+      "provinces": [
+        "SP",
+        "MS"
+      ],
+      "alsoIn": [
+        "09"
+      ],
+      "description": {
+        "en": "White and red wines from the hills on the border of Liguria and Tuscany, in the provinces of La Spezia and Massa-Carrara; the Vermentino version uses at least 90% Vermentino. Pliny wrote that the wine of Luni was the best of Etruria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Luni",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

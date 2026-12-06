@@ -1,0 +1,88 @@
+{
+  "region": "04",
+  "wines": [
+    {
+      "id": "teroldego-rotaliano",
+      "name": {
+        "it": "Teroldego Rotaliano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "teroldego",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "TN"
+      ],
+      "place": "Mezzolombardo",
+      "featured": true,
+      "description": {
+        "en": "A red wine made only from Teroldego on the Campo Rotaliano plain, around Mezzolombardo and Mezzocorona in the province of Trento. It is also made as a rosé (Kretzer)."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Teroldego_Rotaliano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "trento",
+      "name": {
+        "it": "Trento"
+      },
+      "denomination": "DOC",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "pinot-nero"
+        },
+        {
+          "grape": "pinot-bianco"
+        },
+        {
+          "grape": "pinot-meunier"
+        }
+      ],
+      "provinces": [
+        "TN"
+      ],
+      "description": {
+        "en": "A bottle-fermented sparkling wine (metodo classico) from the province of Trento, kept at least 15 months on its lees, 36 for a Riserva. Giulio Ferrari was key to developing it in the early 20th century."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Trento_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lago-di-caldaro",
+      "name": {
+        "it": "Lago di Caldaro",
+        "en": "Kalterersee"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "schiava"
+        }
+      ],
+      "provinces": [
+        "BZ",
+        "TN"
+      ],
+      "description": {
+        "en": "A light red wine from Schiava grapes grown around Lake Caldaro, in the provinces of Bolzano and Trento. Vineyards around the lake are documented as early as the 6th century BC."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lago_di_Caldaro_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

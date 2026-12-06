@@ -40,6 +40,117 @@
         "https://it.wikipedia.org/wiki/Prosecco",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "amarone-della-valpolicella",
+      "name": {
+        "it": "Amarone della Valpolicella"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "corvina",
+          "note": "45–95%"
+        },
+        {
+          "grape": "rondinella",
+          "note": "5–30%"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "description": {
+        "en": "A dry red wine made from dried Corvina and Rondinella grapes in the province of Verona, with at least 14% alcohol. Legend has it that the name was born in 1936: “this is not an amaro, it is an amarone”."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amarone_della_Valpolicella",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "soave",
+      "name": {
+        "it": "Soave"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "garganega",
+          "note": "min. 70%"
+        },
+        {
+          "grape": "turbiana",
+          "note": "max. 30%"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "place": "Soave",
+      "pairs": [
+        "bigoli-in-salsa"
+      ],
+      "description": {
+        "en": "A white wine from at least 70% Garganega in the hills east of Verona. In 1931 it was the first Italian wine recognised as “tipico e pregiato”, and it is drunk with bigoli."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Soave_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "conegliano-valdobbiadene-prosecco",
+      "name": {
+        "it": "Conegliano Valdobbiadene - Prosecco"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "glera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "TV"
+      ],
+      "description": {
+        "en": "The DOCG Prosecco from the hills between Conegliano and Valdobbiadene in the province of Treviso, made sparkling, lightly sparkling and still. The hills were added to the UNESCO World Heritage list in 2019."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Conegliano_Valdobbiadene_-_Prosecco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bardolino",
+      "name": {
+        "it": "Bardolino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "corvina"
+        },
+        {
+          "grape": "rondinella"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "place": "Bardolino",
+      "description": {
+        "en": "A red wine from the eastern shore of Lake Garda in the province of Verona; the same denomination covers the rosé Chiaretto. Suggested with soups, pasta, fried dishes and poultry."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bardolino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

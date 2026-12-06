@@ -34,6 +34,110 @@
         "https://it.wikipedia.org/wiki/Barolo",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "barbaresco",
+      "name": {
+        "it": "Barbaresco"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "place": "Barbaresco",
+      "description": {
+        "en": "A red wine made only from Nebbiolo in Barbaresco, Neive and Treiso, in the province of Cuneo. It ages at least 26 months, 9 of them in wooden casks; it was among the first Italian denominations, recognised in 1966 together with Barolo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbaresco_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barbera-d-asti",
+      "name": {
+        "it": "Barbera d'Asti"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "AL"
+      ],
+      "description": {
+        "en": "A red wine from at least 90% Barbera, made across the provinces of Asti and Alessandria. A Superiore version ages at least 14 months, 6 of them in casks."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbera_d'Asti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "asti",
+      "name": {
+        "it": "Asti"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "min. 97%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "AL",
+        "CN"
+      ],
+      "pairs": [
+        "panettone"
+      ],
+      "description": {
+        "en": "A sweet, aromatic sparkling wine from at least 97% Moscato bianco, made in the provinces of Asti, Alessandria and Cuneo. The same denomination covers the gently sparkling Moscato d'Asti, which is traditionally served with dry pastries and panettone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Asti_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gavi",
+      "name": {
+        "it": "Gavi"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "cortese",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Gavi",
+      "description": {
+        "en": "A white wine made only from Cortese in eleven comuni around Gavi, in the province of Alessandria. It is made still, lightly sparkling and sparkling, and the first document about it is dated 3 June 972."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gavi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

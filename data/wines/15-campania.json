@@ -1,0 +1,107 @@
+{
+  "region": "15",
+  "wines": [
+    {
+      "id": "taurasi",
+      "name": {
+        "it": "Taurasi"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "aglianico",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AV"
+      ],
+      "place": "Taurasi",
+      "featured": true,
+      "description": {
+        "en": "A red wine from at least 85% Aglianico around Taurasi in the province of Avellino. It ages at least 3 years, one in casks; the vine probably reached southern Italy with Greek settlers."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Taurasi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "fiano-di-avellino",
+      "name": {
+        "it": "Fiano di Avellino"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "fiano",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AV"
+      ],
+      "description": {
+        "en": "A white wine from at least 85% Fiano in about 25 comuni of the province of Avellino. The first vines were planted at Lapio, a place said to take its name from the grape."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fiano_di_Avellino",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "greco-di-tufo",
+      "name": {
+        "it": "Greco di Tufo"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "greco",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AV"
+      ],
+      "place": "Tufo",
+      "pairs": [
+        "spaghetti-alle-vongole"
+      ],
+      "description": {
+        "en": "A white wine from at least 85% Greco around the village of Tufo in the province of Avellino, also made sparkling. Suggested with any fish or seafood dish."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Greco_di_Tufo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "falanghina-del-sannio",
+      "name": {
+        "it": "Falanghina del Sannio"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "falanghina",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "BN"
+      ],
+      "description": {
+        "en": "A white wine from at least 85% Falanghina in the province of Benevento, also sparkling, late-harvest and passito. In the 1970s a local producer rediscovered the grape."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Falanghina_del_Sannio",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

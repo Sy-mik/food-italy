@@ -1,0 +1,110 @@
+{
+  "region": "18",
+  "wines": [
+    {
+      "id": "ciro",
+      "name": {
+        "it": "Cirò"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "gaglioppo",
+          "note": "min. 80%"
+        }
+      ],
+      "provinces": [
+        "KR"
+      ],
+      "place": "Cirò",
+      "featured": true,
+      "description": {
+        "en": "Red, rosé and white wines from Cirò, Cirò Marina and parts of Melissa and Crucoli, in the province of Crotone; the red uses at least 80% Gaglioppo. In 1969 it was the first Calabrian wine with a protected designation."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cirò_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "ciro-classico",
+      "name": {
+        "it": "Cirò Classico"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "gaglioppo",
+          "note": "90%"
+        }
+      ],
+      "provinces": [
+        "KR"
+      ],
+      "place": "Cirò",
+      "description": {
+        "en": "A red from Gaglioppo in the vineyards of Cirò and Cirò Marina, aged 36 months, 6 of them in casks. Split from the Cirò DOC as a DOCG in 2023."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cirò_classico",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "greco-di-bianco",
+      "name": {
+        "it": "Greco di Bianco"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "greco",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "RC"
+      ],
+      "place": "Bianco",
+      "description": {
+        "en": "A passito from at least 95% Greco in Bianco and part of Casignana, province of Reggio Calabria; the grapes dry on reed racks until they lose at least 35% of their weight. Suggested with almond pastries and aged pecorino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Greco_di_Bianco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "savuto",
+      "name": {
+        "it": "Savuto"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "gaglioppo",
+          "note": "max. 45%"
+        },
+        {
+          "grape": "aglianico",
+          "note": "max. 45%"
+        }
+      ],
+      "provinces": [
+        "CS",
+        "CZ"
+      ],
+      "description": {
+        "en": "Red, rosé and white wines from vines on the slopes above the Savuto river, in the provinces of Cosenza and Catanzaro."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Savuto_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

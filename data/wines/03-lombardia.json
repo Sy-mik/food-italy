@@ -1,0 +1,113 @@
+{
+  "region": "03",
+  "wines": [
+    {
+      "id": "franciacorta",
+      "name": {
+        "it": "Franciacorta"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "chardonnay",
+          "note": "with Pinot nero, min. 50%"
+        },
+        {
+          "grape": "pinot-nero"
+        },
+        {
+          "grape": "pinot-bianco",
+          "note": "max. 50%"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "featured": true,
+      "description": {
+        "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Franciacorta_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sforzato-di-valtellina",
+      "name": {
+        "it": "Sforzato di Valtellina"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "SO"
+      ],
+      "description": {
+        "en": "A dry red wine made from Nebbiolo grapes (called Chiavennasca locally) that are dried before pressing, in the province of Sondrio. The vines grow on terraces that add up to at least 2,500 km of walls."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sforzato_di_Valtellina",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valtellina-superiore",
+      "name": {
+        "it": "Valtellina Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "SO"
+      ],
+      "description": {
+        "en": "A red wine from at least 90% Nebbiolo (Chiavennasca) in the province of Sondrio, with the historic sub-zones Maroggia, Sassella, Grumello, Inferno and Valgella. It ages at least 24 months, 12 of them in wooden casks."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valtellina_Superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lugana",
+      "name": {
+        "it": "Lugana"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "turbiana",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "BS",
+        "VR"
+      ],
+      "alsoIn": [
+        "05"
+      ],
+      "description": {
+        "en": "A white wine from Turbiana grown south of Lake Garda, in the provinces of Brescia and Verona. It takes its name from the locality of Lugana near Sirmione and is suggested with lake fish."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lugana",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    }
+  ]
+}

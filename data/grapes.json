@@ -1,7 +1,500 @@
 {
   "grapes": [
-    { "id": "nebbiolo", "name": "Nebbiolo", "colour": "red", "sources": ["https://it.wikipedia.org/wiki/Nebbiolo"] },
-    { "id": "sangiovese", "name": "Sangiovese", "colour": "red", "sources": ["https://it.wikipedia.org/wiki/Sangiovese"] },
-    { "id": "glera", "name": "Glera", "colour": "white", "sources": ["https://it.wikipedia.org/wiki/Glera"] }
+    {
+      "id": "nebbiolo",
+      "name": "Nebbiolo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nebbiolo"
+      ]
+    },
+    {
+      "id": "sangiovese",
+      "name": "Sangiovese",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sangiovese"
+      ]
+    },
+    {
+      "id": "glera",
+      "name": "Glera",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Glera"
+      ]
+    },
+    {
+      "id": "barbera",
+      "name": "Barbera",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbera_(vitigno)"
+      ]
+    },
+    {
+      "id": "moscato-bianco",
+      "name": "Moscato bianco",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato"
+      ]
+    },
+    {
+      "id": "cortese",
+      "name": "Cortese",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gavi_(vino)"
+      ]
+    },
+    {
+      "id": "petit-rouge",
+      "name": "Petit Rouge",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valle_d'Aosta_(vino)"
+      ]
+    },
+    {
+      "id": "prie-blanc",
+      "name": "Prié blanc",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prié_blanc"
+      ]
+    },
+    {
+      "id": "chardonnay",
+      "name": "Chardonnay",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Chardonnay"
+      ]
+    },
+    {
+      "id": "pinot-nero",
+      "name": "Pinot nero",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pinot_nero"
+      ]
+    },
+    {
+      "id": "pinot-bianco",
+      "name": "Pinot bianco",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pinot_bianco"
+      ]
+    },
+    {
+      "id": "pinot-meunier",
+      "name": "Pinot meunier",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pinot_meunier"
+      ]
+    },
+    {
+      "id": "turbiana",
+      "name": "Turbiana (Trebbiano di Soave)",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Trebbiano_di_Soave"
+      ]
+    },
+    {
+      "id": "teroldego",
+      "name": "Teroldego",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Teroldego"
+      ]
+    },
+    {
+      "id": "schiava",
+      "name": "Schiava",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Schiava_(vitigno)"
+      ]
+    },
+    {
+      "id": "corvina",
+      "name": "Corvina",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Corvina_(vitigno)"
+      ]
+    },
+    {
+      "id": "rondinella",
+      "name": "Rondinella",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rondinella_(vitigno)"
+      ]
+    },
+    {
+      "id": "garganega",
+      "name": "Garganega",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Garganega"
+      ]
+    },
+    {
+      "id": "verduzzo-friulano",
+      "name": "Verduzzo friulano",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verduzzo_friulano"
+      ]
+    },
+    {
+      "id": "picolit",
+      "name": "Picolit",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Picolit"
+      ]
+    },
+    {
+      "id": "bosco",
+      "name": "Bosco",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bosco_(vitigno)"
+      ]
+    },
+    {
+      "id": "albarola",
+      "name": "Albarola",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Albarola"
+      ]
+    },
+    {
+      "id": "vermentino",
+      "name": "Vermentino",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vermentino"
+      ]
+    },
+    {
+      "id": "rossese",
+      "name": "Rossese",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rossese"
+      ]
+    },
+    {
+      "id": "trebbiano-toscano",
+      "name": "Trebbiano Toscano",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Trebbiano"
+      ]
+    },
+    {
+      "id": "lambrusco-di-sorbara",
+      "name": "Lambrusco di Sorbara",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_di_Sorbara"
+      ]
+    },
+    {
+      "id": "lambrusco-salamino",
+      "name": "Lambrusco Salamino",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_Salamino"
+      ]
+    },
+    {
+      "id": "albana",
+      "name": "Albana",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Albana"
+      ]
+    },
+    {
+      "id": "grechetto-gentile",
+      "name": "Grechetto gentile (Pignoletto)",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pignoletto"
+      ]
+    },
+    {
+      "id": "croatina",
+      "name": "Croatina",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Croatina"
+      ]
+    },
+    {
+      "id": "cabernet-sauvignon",
+      "name": "Cabernet Sauvignon",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cabernet_sauvignon"
+      ]
+    },
+    {
+      "id": "merlot",
+      "name": "Merlot",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Merlot"
+      ]
+    },
+    {
+      "id": "cabernet-franc",
+      "name": "Cabernet Franc",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cabernet_franc"
+      ]
+    },
+    {
+      "id": "vernaccia-di-san-gimignano",
+      "name": "Vernaccia di San Gimignano",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vernaccia_di_San_Gimignano_(vitigno)"
+      ]
+    },
+    {
+      "id": "malvasia-bianca-lunga",
+      "name": "Malvasia bianca lunga",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_bianca_lunga"
+      ]
+    },
+    {
+      "id": "sagrantino",
+      "name": "Sagrantino",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sagrantino"
+      ]
+    },
+    {
+      "id": "grechetto",
+      "name": "Grechetto",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grechetto"
+      ]
+    },
+    {
+      "id": "verdicchio",
+      "name": "Verdicchio",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verdicchio"
+      ]
+    },
+    {
+      "id": "montepulciano",
+      "name": "Montepulciano",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montepulciano_(vitigno)"
+      ]
+    },
+    {
+      "id": "vernaccia-nera",
+      "name": "Vernaccia nera",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vernaccia_Nera"
+      ]
+    },
+    {
+      "id": "malvasia-bianca-di-candia",
+      "name": "Malvasia bianca di Candia",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_Bianca_di_Candia"
+      ]
+    },
+    {
+      "id": "cesanese-d-affile",
+      "name": "Cesanese d'Affile",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cesanese_di_Affile"
+      ]
+    },
+    {
+      "id": "malvasia-bianca",
+      "name": "Malvasia bianca",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_bianca"
+      ]
+    },
+    {
+      "id": "bombino-bianco",
+      "name": "Bombino bianco",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bombino_bianco"
+      ]
+    },
+    {
+      "id": "tintilia",
+      "name": "Tintilia",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tintilia"
+      ]
+    },
+    {
+      "id": "aglianico",
+      "name": "Aglianico",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aglianico"
+      ]
+    },
+    {
+      "id": "fiano",
+      "name": "Fiano",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fiano_(vitigno)"
+      ]
+    },
+    {
+      "id": "greco",
+      "name": "Greco",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Greco_(vitigno)"
+      ]
+    },
+    {
+      "id": "falanghina",
+      "name": "Falanghina",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Falanghina"
+      ]
+    },
+    {
+      "id": "primitivo",
+      "name": "Primitivo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Primitivo_(vitigno)"
+      ]
+    },
+    {
+      "id": "negroamaro",
+      "name": "Negroamaro",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Negroamaro"
+      ]
+    },
+    {
+      "id": "gaglioppo",
+      "name": "Gaglioppo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gaglioppo"
+      ]
+    },
+    {
+      "id": "nerello-mascalese",
+      "name": "Nerello mascalese",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nerello_mascalese"
+      ]
+    },
+    {
+      "id": "nerello-cappuccio",
+      "name": "Nerello cappuccio",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nerello_cappuccio"
+      ]
+    },
+    {
+      "id": "nero-d-avola",
+      "name": "Nero d'Avola",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nero_d'Avola_(vitigno)"
+      ]
+    },
+    {
+      "id": "frappato",
+      "name": "Frappato",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frappato"
+      ]
+    },
+    {
+      "id": "zibibbo",
+      "name": "Zibibbo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Zibibbo"
+      ]
+    },
+    {
+      "id": "malvasia-di-lipari",
+      "name": "Malvasia di Lipari",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Lipari"
+      ]
+    },
+    {
+      "id": "grillo",
+      "name": "Grillo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grillo_(vitigno)"
+      ]
+    },
+    {
+      "id": "catarratto",
+      "name": "Catarratto",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Catarratto"
+      ]
+    },
+    {
+      "id": "cannonau",
+      "name": "Cannonau",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cannonau"
+      ]
+    },
+    {
+      "id": "carignano",
+      "name": "Carignano",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carignano_del_Sulcis"
+      ]
+    }
   ]
 }
