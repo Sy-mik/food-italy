@@ -203,7 +203,9 @@ if (stale.length) console.warn(`Uwaga: miejsca sprawdzone ponad rok temu, do pon
 
 if (process.argv.includes('--links')) {
   for (const u of urls) {
-    const res = await fetch(u, { method: 'HEAD', redirect: 'follow' }).catch(() => null);
+    let res = await fetch(u, { method: 'HEAD', redirect: 'follow' }).catch(() => null);
+    // część serwerów nie obsługuje HEAD (405): wtedy jeszcze raz GET-em
+    if (res?.status === 405) res = await fetch(u, { redirect: 'follow' }).catch(() => null);
     if (!res || !res.ok) errors.push(`Niedziałający link (${res?.status ?? 'błąd'}): ${u}`);
   }
 }
