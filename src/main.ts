@@ -21,6 +21,7 @@ import { onVisitedChange } from './visited';
 import { refreshThreadBoxes } from './threads';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
+import { SEASON_OF } from './explainers/seasons/members';
 import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
 import { createMapPlots } from './map-plots';
@@ -480,8 +481,8 @@ function syncHash() {
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
-  // kalendarz bez dania (np. pinezka warstwy „This month”) otwiera stronę Seasons; z karty dania zostaje nakładka do S7
-  if (id === 'seasons' && !dishId) { location.assign(`${import.meta.env.BASE_URL}seasons/#calendar`); return; }
+  // kalendarz sezonów mieszka na stronie Seasons (krok S7): z karty dania karta produktu albo kalendarz z tą pozycją
+  if (id === 'seasons') { location.assign(seasonsHref(dishId)); return; }
   // karta dania obok otwartego miasta: przycisk tego miasta wraca do niego, inne objaśnienie zamyka miasto i otwiera się po nim
   if (explainerOpen && insetOpen && cityBack) {
     if (id === 'capitals' && cityOf(dishId) === openCity) { backToCity(); if (dishId) insetCtx?.focus?.(dishId); return; }
@@ -528,6 +529,13 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   void openExplainer(id, trigger, ctx);
 }
 
+/** Adres na stronie Seasons: danie z produktem sezonowym → karta produktu, inne (sagra, święto) → kalendarz z tą pozycją. */
+function seasonsHref(dishId?: string) {
+  const base = `${import.meta.env.BASE_URL}seasons/`;
+  const key = dishId ? SEASON_OF[dishId] : undefined;
+  if (!dishId || !key) return `${base}#calendar`;
+  return key.startsWith('produce:') ? `${base}#product/${encodeURIComponent(key.slice(8))}/${encodeURIComponent(dishId)}` : `${base}#calendar/${encodeURIComponent(dishId)}`;
+}
 /** Miasto z planszą dla klucza z adresu: id miasta, danie miasta (capitals/members.ts) albo danie z regionu miasta. */
 function cityOf(key?: string): CapitalId | undefined {
   if (CAPITAL_IDS.includes(key as CapitalId)) return key as CapitalId;
@@ -547,9 +555,9 @@ function route(hash = location.hash, boot = false) {
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
     if (d) openDish(d, extra === 'vs' ? vs : undefined);
-  } else if (kind === 'explainer' && id === 'seasons' && !extra) {
-    // pełny kalendarz mieszka na stronie Seasons (krok S2); otwarcie z karty dania (z id dania) zostaje tu do kroku S7
-    location.replace(`${import.meta.env.BASE_URL}seasons/#calendar`);
+  } else if (kind === 'explainer' && id === 'seasons') {
+    // stary adres kalendarza (#explainer/seasons[/<danie>]) przenosi na stronę Seasons bez wpisu w historii
+    location.replace(seasonsHref(extra));
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem

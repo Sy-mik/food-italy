@@ -221,14 +221,15 @@ function renderProduct(p: Produce, dish?: string, season = false) {
 
 // ---------- pełny kalendarz: objaśnienie „seasons” zamontowane w stronie (ładowane dopiero tu) ----------
 let disposeCalendar: (() => void) | null = null;
-async function renderCalendar() {
+async function renderCalendar(dishId?: string) {
   main.innerHTML = `<div class="sp-cal"><div class="xp-loading" role="status">Loading the calendar…</div></div>`;
   const host = main.firstElementChild as HTMLElement;
   const { mount } = await import('../explainers/seasons');
   if (!location.hash.startsWith('#calendar')) return;
   host.replaceChildren();
-  // przycisk zamknięcia jest ukryty; pusty close, żeby klik w danie nie dopisywał #month do historii
-  disposeCalendar = mount(host, () => {}, {});
+  // przycisk zamknięcia jest ukryty; close wraca do dania, z którego przyszedł użytkownik (#calendar/<danie>),
+  // a bez dania nic nie robi, żeby klik w danie nie dopisywał #month do historii
+  disposeCalendar = mount(host, () => { if (dishId) location.assign(dishHref(dishId)); }, { dishId });
   document.title = 'Full-year calendar · Seasons · Flavours of Italy';
 }
 
@@ -250,7 +251,7 @@ function route() {
     if (pa && pb && pa !== pb) { renderCompare(pa, pb); main.scrollTop = 0; return; }
   }
   if (kind === 'dish' && a) { location.replace(dishHref(a)); return; }
-  if (kind === 'calendar') { void renderCalendar(); return; }
+  if (kind === 'calendar') { void renderCalendar(a && byDish.has(a) ? a : undefined); return; }
   const m = +a;
   if (kind !== 'month' || !(m >= 1 && m <= 12)) {
     history.replaceState(null, '', `#month/${today().getMonth() + 1}`);

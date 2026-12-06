@@ -1,5 +1,5 @@
 // „This month in Italy”: sekcja w panelu startowym, pozycja w menu „Explore ▾” i pasek nad listą na telefonie.
-// Dane wybiera seasonNow (explainers/seasons/now.ts); pełny kalendarz to objaśnienie „seasons”.
+// Dane wybiera seasonNow (explainers/seasons/now.ts); cały miesiąc i kalendarz są na stronie /seasons/.
 import './now.css';
 import { dishes } from './data';
 import { KINDS } from './explainers/seasons/data';
@@ -46,7 +46,7 @@ export function nowHtml(variant: 'panel' | 'explore' | 'list' = 'panel', open = 
     ${produce ? `<h4>In season now</h4><ul class="now-list">${produce}</ul>` : ''}
     ${feasts ? `<h4>Feast days</h4><ul class="now-list">${feasts}</ul>` : ''}
     ${sagre ? `<h4>${esc(sagreHead)}</h4><ul class="now-list">${sagre}</ul>` : ''}
-    <a class="ql-item now-all" href="#explainer/seasons">See the whole calendar →</a>`;
+    <a class="now-all" href="${import.meta.env.BASE_URL}seasons/#month/${n.month}">See all of ${month} in Seasons →</a>`;
   if (variant === 'list')
     return `<details class="lv-now"${open ? ' open' : ''}><summary>◷ This month in Italy <small>${month}</small></summary><div class="lv-now-body">${body}</div></details>`;
   if (variant === 'explore')
