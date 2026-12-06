@@ -52,9 +52,9 @@ const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.include
 
 const LAYOUT = `
 <div class="cp">
-  <header class="cp-head">
-    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker">FOOD CAPITALS</p><h1></h1></div></div><p class="cp-lede"></p><button type="button" class="cp-more" aria-expanded="false">More</button></div>
-    <button type="button" class="cp-close" data-close>✕<span> Back to the map</span></button>
+  <header class="cp-head xp-bar">
+    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker xp-kicker">Food capitals</p><h1 class="xp-h1"></h1></div></div><p class="cp-lede"></p><button type="button" class="cp-more" aria-expanded="false">More</button></div>
+    <button type="button" class="cp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
   </header>
   <nav class="cp-tabs" aria-label="Cities"></nav>
   <div class="cp-wrap">
@@ -82,7 +82,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const go = (hash: string) => { close(); location.hash = hash; };
   const stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
-  $<HTMLElement>('.cp-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
   $<HTMLButtonElement>('[data-close]').onclick = close;
   // na telefonie opis miasta jest zwinięty do dwóch linii (capitals.css), żeby plansza była od razu widoczna
   const more = $<HTMLButtonElement>('.cp-more');
@@ -97,7 +96,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const sideBox = document.createElement('div'), dishList = document.createElement('div');
   if (side) {
     $<HTMLElement>('.cp').classList.add('cp-full');
-    $<HTMLElement>('.cp-close span').textContent = ' Back to the map';
+    // w miejscu mapy jedyną drogą powrotu są okruszki w panelu obok i Esc (docs/PLAN-UX.md, krok 5)
+    $<HTMLElement>('.cp-close').remove();
     sideBox.className = 'cp-side';
     sideBox.innerHTML = `<button type="button" class="back" data-cp-back>← All of Italy</button><p class="cp-k"></p><div class="cp-side-name"><span class="cp-side-shield"></span><h2></h2></div><p class="cp-side-lede"></p>`;
     // Jedna lista: miejsca z planszy, pod każdym jego dania; dania bez działki na końcu (placesHtml).
@@ -371,7 +371,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     $<HTMLElement>('.cp-lede').textContent = city.lede;
     if (side) {
       const code = regionOf(id);
-      sideBox.querySelector('.cp-k')!.textContent = `FOOD CAPITAL${code ? ` · ${regionName(code).toUpperCase()}` : ''}`;
+      sideBox.querySelector('.cp-k')!.textContent = `Food capital${code ? ` · ${regionName(code)}` : ''}`;
       sideBox.querySelector('h2')!.textContent = city.name;
       dishList.innerHTML = placesHtml(id, code); opened = -1;
       // danie w grupie miejsca podświetla to miejsce, danie z reszty: swoją działkę, jeśli jakąś ma

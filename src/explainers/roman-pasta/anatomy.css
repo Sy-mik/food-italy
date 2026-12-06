@@ -33,8 +33,6 @@
 .rp-head { max-width: 1400px; margin: 0 auto; padding: 18px 24px 8px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
 .rp-kicker { margin: 0; font-size: var(--size-ui); color: var(--ink-muted); }
 .rp-head h1 { margin: 2px 0 12px; font: italic 600 var(--size-dish)/1.1 var(--font-display); }
-.rp-close { border: var(--line-strong); background: var(--ink); color: var(--paper-light); border-radius: var(--radius); padding: 6px 14px;
-  font-size: var(--size-ui); font-weight: 600; box-shadow: 3px 3px 0 var(--accent); white-space: nowrap; }
 
 /* drzewo rodziny = przełącznik dań */
 .rp-family { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, auto); align-items: center; justify-content: start; gap: 6px 4px; }
@@ -177,8 +175,6 @@
 @media (max-width: 700px) {
   .rp-head, .rp-main, .rp-compare { padding-left: 16px; padding-right: 16px; }
   .rp-head h1 { font-size: 26px; }
-  .rp-close { width: 38px; height: 38px; padding: 0; position: sticky; top: 10px; }
-  .rp-close span { display: none; }
   .rp-family { grid-template-columns: 1fr 1fr; gap: 10px; }
   .rp-family .rp-node { grid-column: auto; grid-row: auto; }
   .rp-edge { display: none; }

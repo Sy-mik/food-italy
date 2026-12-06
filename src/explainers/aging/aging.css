@@ -17,7 +17,6 @@
 .ag-kicker { margin: 0; font-size: 14px; color: var(--ag-muted); }
 .ag-head h1 { margin: 2px 0 2px; font: italic 600 32px/1.1 var(--ag-serif); }
 .ag-lead { margin: 0; max-width: 780px; font-size: 15px; color: var(--ag-muted); }
-.ag-close { border: 1.5px solid var(--ag-ink); background: var(--ag-ink); color: var(--ag-light) !important; border-radius: 4px; padding: 7px 14px; font-size: 14px !important; box-shadow: 3px 3px 0 #2a1c1255; }
 
 .ag-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .ag-products { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -133,7 +132,6 @@
 @media (max-width: 560px) {
   .ag { padding: 14px 16px 28px; }
   .ag-head h1 { font-size: 26px; }
-  .ag-close span { display: none; }
   .ag-stagehead { flex-direction: column; gap: 0; }
   .ag-where { text-align: left; }
   .ag-band { font-size: 0; }

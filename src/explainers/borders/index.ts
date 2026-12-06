@@ -31,10 +31,10 @@ const STOPS: [string, number, number][] = [['Aosta', 7.32, 45.74], ['Torino', 7.
 
 const LAYOUT = `
 <div class="tb">
-  <header class="tb-head">
-    <div><p class="tb-kicker">Taste borders</p><h1>Where the flavour changes</h1>
+  <header class="tb-head xp-bar">
+    <div><p class="tb-kicker xp-kicker">Taste borders</p><h1 class="xp-h1">Where the flavour changes</h1>
       <p class="tb-lead">Italy's food changes as you travel, but it rarely changes at a line. These maps show zones that fade into each other: blurred on purpose, striped where two traditions share the ground, hatched where we don't know. Every claim is labelled by how sure we are.</p></div>
-    <button type="button" class="tb-close">✕<span> Back to the map</span></button>
+    <button type="button" class="tb-close xp-x" aria-label="Close">✕<span> Close</span></button>
   </header>
   <div class="tb-tabs" role="tablist" aria-label="Question"></div>
   <div class="tb-main">
@@ -74,8 +74,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
   const home = ctx.dishId ? dishes.find((d) => d.id === ctx.dishId) : undefined;
-  $<HTMLElement>('.tb-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
-  $<HTMLElement>('.tb-close').setAttribute('aria-label', home ? 'Back to the dish' : 'Back to the map');
   $<HTMLButtonElement>('.tb-close').onclick = close;
   if (home) $<HTMLElement>('.tb-kicker').textContent = `Taste borders · ${home.name.it}`;
 

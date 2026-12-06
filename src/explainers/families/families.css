@@ -11,7 +11,6 @@
 .fm-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; max-width: 1480px; margin: 0 auto 16px; }
 .fm-kicker { margin: 0; font-size: 14px; color: var(--fm-muted); }
 .fm-head h1 { margin: 2px 0 0; font: italic 600 32px/1.1 var(--font-display, Georgia, serif); }
-.fm-close { border: 1.5px solid var(--fm-ink); background: var(--fm-ink); color: var(--fm-light) !important; border-radius: 4px; padding: 7px 14px; font-size: 14px !important; box-shadow: 3px 3px 0 #2a1c1255; }
 .fm-tabs { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .fm-tab { background: var(--fm-light); border: 1.5px solid var(--fm-ink); border-radius: 4px; padding: 7px 14px 6px; text-align: left; box-shadow: 3px 3px 0 var(--fm-ink); }
 .fm-tab b { display: block; font: 700 17px/1.2 var(--font-display, Georgia, serif); }
@@ -103,7 +102,6 @@
 @media (max-width: 1000px) {
   .fm { padding: 14px 16px 28px; }
   .fm-head h1 { font-size: 26px; }
-  .fm-close span { display: none; }
   .fm-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 8px; }
   .fm-tab { flex: none; }
   .fm-main { grid-template-columns: 1fr; }

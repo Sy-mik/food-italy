@@ -8,11 +8,11 @@ import { CHEF, TOURIST, drawPizza, sprite } from './draw';
 
 const LAYOUT = `
 <div class="sp">
-  <header class="sp-head">
-    <div><p class="sp-kicker">BONUS BOARD</p>
-      <h1>The Strange Pizza Menu <em>(strange to you, normal to Italy)</em></h1>
+  <header class="sp-head xp-bar">
+    <div><p class="sp-kicker xp-kicker">Strange pizzas · bonus board</p>
+      <h1 class="xp-h1">The Strange Pizza Menu <em>(strange to you, normal to Italy)</em></h1>
       <p class="sp-lede">Eleven pizzas that make visitors stop and stare, and that Italians order without a second thought. No pineapple. The joke is on the tourist's expectations, never on the pizza: every one of these is on real menus, and each claim below says whether it has a source.</p></div>
-    <button type="button" class="sp-close" data-close>✕<span> Back to the map</span></button>
+    <button type="button" class="sp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
   </header>
   <div class="sp-wrap">
     <nav class="sp-menu" aria-label="Pizza menu"><div class="sp-menu-inner">

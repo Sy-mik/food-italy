@@ -99,7 +99,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     } catch (err) {
       console.error(err);
       if (closed) return;
-      root.innerHTML = `<div class="xp-loading" role="alert">This explainer could not load. <button type="button" class="xp-close">Back to the map</button></div>`;
+      root.innerHTML = `<div class="xp-loading" role="alert">This explainer could not load. <button type="button" class="xp-close">Close</button></div>`;
       root.querySelector('button')!.addEventListener('click', close);
     }
   };

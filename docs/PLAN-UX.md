@@ -166,6 +166,14 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 
 **Gotowe, gdy:** zrzuty `d20-*` mają identyczny pasek i przycisk zamknięcia w tym samym miejscu; w planszy stolic jest jedna droga powrotu.
 
+**Stan (6 grudnia 2026): zrobione.** Rama to wspólne klasy na istniejących nagłówkach plansz (`.xp-bar`, `.xp-kicker`, `.xp-h1`, przycisk `.xp-x`) i jeden blok w `explainer.css`. Tam są tokeny `--xp-title-font` i `--xp-kicker-font` oraz pozycja przycisku. Klasy w selektorach są podwójne, bo CSS plansz ładuje się później.
+- „✕ Close” na wszystkich 10 planszach: `position: fixed`, 12 px od góry i 14 px od prawej (telefon: 8/8). Pomiar: ten sam prostokąt na każdej planszy (desktop 1340,12 · 86×38). Esc zamyka, fokus wraca na element, który otworzył planszę. Napisy „Back to the map” i „Back to the dish” zniknęły razem z kodem, który je podmieniał.
+- Kicker zawsze ma postać „Explore / <nazwa>” (przedrostek dokłada CSS). Bez kapitalików: „BONUS BOARD” to teraz „Strange pizzas · bonus board”, „FOOD CAPITAL · LOMBARDY” to „Food capital · Lombardy”. Tytuł to Bodoni kursywą w jednym rozmiarze (desktop 28 px, telefon ok. 21 px).
+- Własne style przycisków zamknięcia w CSS plansz zostały usunięte (24 reguły).
+- Paszport: ta sama rama na ciemnym tle (jasny przycisk, `--muted` w kolorze złota).
+- Stolice w miejscu mapy (desktop): bez przycisku. Powrót przez „← All of Italy” w panelu albo Esc. **Na telefonie** stolice zajmują cały ekran i nie mają panelu z okruszkami, więc „✕ Close” zostaje. Plakietki „About” i nagłówek panelu stolic są fontem UI; pikselowe etykiety działek na planszy zostają.
+- Nie ruszałem maksymalnej szerokości treści (układy plansz bardzo się różnią). Pierścień fokusu `#e0a21a` jest wspólny dla przycisków w nakładce, tak jak wcześniej.
+
 ---
 
 ## Krok 6. Mapa z warstwami (soczewkami)

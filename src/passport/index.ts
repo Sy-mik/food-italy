@@ -25,10 +25,10 @@ const MACRO_EN = { north: 'North', centre: 'Centre', south: 'South', islands: 'I
 type Page = { kind: 'holder' } | { kind: 'badges' } | { kind: 'trails' } | { kind: 'trail'; id: string } | { kind: 'region'; code: string };
 
 const LAYOUT = `<div class="pp">
-  <header class="pp-top">
-    <div class="pp-title"><p>Flavours of Italy</p><h1>Food passport</h1></div>
+  <header class="pp-top xp-bar">
+    <div class="pp-title"><p class="xp-kicker">Passport</p><h1 class="xp-h1">Food passport</h1></div>
     <p class="pp-hint">Try a dish to get the region's stamp. ← → turn the pages.</p>
-    <button type="button" class="pp-close">← <span>Back to the map</span></button>
+    <button type="button" class="pp-close xp-x" aria-label="Close">✕<span> Close</span></button>
   </header>
   <div class="pp-stage">
     <button type="button" class="pp-nav pp-prev" aria-label="Previous page">◀</button>
@@ -324,7 +324,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const book = $<HTMLElement>('.pp-book'), pagesEl = $<HTMLElement>('.pp-pages'), pop = $<HTMLElement>('.pp-pop');
   const fromDish = ctx.dishId ? dishes.find((d) => d.id === ctx.dishId) : undefined;
   const startRegion = fromDish?.region ?? (ctx.dishId && regionsMeta.has(ctx.dishId) ? ctx.dishId : undefined);
-  $<HTMLElement>('.pp-close span').textContent = fromDish ? 'Back to the dish' : 'Back to the map';
   $<HTMLButtonElement>('.pp-close').onclick = close;
 
   const pages: Page[] = [{ kind: 'holder' }, { kind: 'badges' }, { kind: 'trails' }, ...TRAILS.map((t) => ({ kind: 'trail' as const, id: t.id })),

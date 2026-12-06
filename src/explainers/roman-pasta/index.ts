@@ -11,9 +11,9 @@ const node = (d: DishKey) =>
 
 const LAYOUT = `
 <div class="rp">
-  <header class="rp-head">
-    <div class="rp-title"><p class="rp-kicker">What's in it · Lazio</p><h1>Anatomy of the Roman pastas</h1></div>
-    <button type="button" class="rp-close" data-close aria-label="Back to the map">✕<span> Back to the map</span></button>
+  <header class="rp-head xp-bar">
+    <div class="rp-title"><p class="rp-kicker xp-kicker">What's in it · Lazio</p><h1 class="xp-h1">Anatomy of the Roman pastas</h1></div>
+    <button type="button" class="rp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
     <nav class="rp-family" aria-label="Choose a pasta">
       ${node('cacio')}
       <div class="rp-edge rp-e1" aria-hidden="true"><span>→</span>+ guanciale</div>

@@ -55,10 +55,10 @@ function sagraStatus(s: Sagra) {
 
 const LAYOUT = `
 <div class="ss">
-  <header class="ss-head">
-    <div><p class="ss-kicker"></p><h1>What's good in Italy this month</h1>
+  <header class="ss-head xp-bar">
+    <div><p class="ss-kicker xp-kicker"></p><h1 class="xp-h1">What's good in Italy this month</h1>
       <p class="ss-lead">Pick a month. The map shows what is in season and where, the food festivals (sagre) that usually fall in that month, and the feast days with their own dishes. Click any pin or row for details.</p></div>
-    <button type="button" class="ss-close">✕<span> Back to the map</span></button>
+    <button type="button" class="ss-close xp-x" aria-label="Close">✕<span> Close</span></button>
   </header>
   <nav class="ss-months" aria-label="Month"></nav>
   <div class="ss-main">
@@ -91,8 +91,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   if (homeItem) { state.m = bestMonth(homeItem); state.sel = homeItem; }
 
   $<HTMLElement>('.ss-kicker').textContent = home ? `In season · ${home.name.it}` : 'Seasons and sagre';
-  $<HTMLElement>('.ss-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
-  $<HTMLElement>('.ss-close').setAttribute('aria-label', home ? 'Back to the dish' : 'Back to the map');
   $<HTMLButtonElement>('.ss-close').onclick = close;
 
   let playing: number | null = null;

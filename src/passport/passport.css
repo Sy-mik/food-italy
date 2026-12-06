@@ -25,9 +25,6 @@
 .pp-title p { margin: 0; font: 600 0.7rem/1.2 var(--font-ui, sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: #cdb48f; }
 .pp-title h1 { margin: 2px 0 0; font: 700 1.55rem/1.1 var(--font-display, Georgia, serif); }
 .pp-hint { margin: 0 0 0 auto; font-size: 0.8rem; color: #cdb48f; }
-.pp-close { border: 1.5px solid #f6ead2; background: #f6ead2; color: var(--pp-ink) !important; border-radius: 999px; padding: 6px 14px;
-  font-weight: 600 !important; font-size: 0.86rem !important; box-shadow: 3px 3px 0 #0006; }
-.pp-close:hover { background: #fff; }
 
 /* ---------- scena i książeczka ---------- */
 .pp-stage { position: relative; flex: 1; min-height: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 12px 10px; }
@@ -209,7 +206,6 @@
   .pp-top { padding: 10px 12px 4px; }
   .pp-hint { display: none; }
   .pp-title h1 { font-size: 1.2rem; }
-  .pp-close { margin-left: auto; }
   .pp-stage { gap: 0; padding: 4px 4px 8px; }
   .pp-nav { position: absolute; bottom: 10px; z-index: 6; width: 36px; height: 36px; opacity: 0.92; }
   .pp-prev { left: 8px; } .pp-next { right: 8px; }

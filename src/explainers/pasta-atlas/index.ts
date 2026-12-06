@@ -22,10 +22,10 @@ const short = (s: Shape) => s.region.replace(/^Not documented\. /, '').split(','
 const LAYOUT = `
 <div class="pa">
   <svg width="0" height="0" class="pa-defs" aria-hidden="true"><defs></defs></svg>
-  <header class="pa-head">
-    <div><p class="pa-kicker"></p><h1>Why this shape, with this sauce?</h1>
+  <header class="pa-head xp-bar">
+    <div><p class="pa-kicker xp-kicker"></p><h1 class="xp-h1">Why this shape, with this sauce?</h1>
       <p class="pa-lead">Twenty shapes from twenty kitchens. Hover a shape to see where it comes from; click it for the sauce it belongs with, why, and what is documented versus told.</p></div>
-    <button type="button" class="pa-close" data-close>✕<span> Back</span></button>
+    <button type="button" class="pa-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
   </header>
   <div class="pa-controls">
     <div class="pa-sauces" role="group" aria-label="Filter by sauce"><span>Pick a sauce:</span></div>
@@ -63,8 +63,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
 
   $<SVGDefsElement>('.pa-defs defs').innerHTML = atlasDefs(SHAPE_IDS);
   $<HTMLElement>('.pa-kicker').textContent = home ? `Pasta shape · ${home.name.it}` : 'Pasta shapes';
-  $<HTMLElement>('.pa-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
-  $<HTMLElement>('.pa-close').setAttribute('aria-label', home ? 'Back to the dish' : 'Back to the map');
   $<HTMLButtonElement>('.pa-close').onclick = close;
 
   // ---------- plansza okazów ----------

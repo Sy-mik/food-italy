@@ -47,10 +47,10 @@ const notTastedAt = (p: Product, m: number) => m < p.min && p.draw !== 'balsamic
 
 const LAYOUT = `
 <div class="ag">
-  <header class="ag-head">
-    <div><p class="ag-kicker">Aging timeline</p><h1>Time in the cellar</h1>
+  <header class="ag-head xp-bar">
+    <div><p class="ag-kicker xp-kicker">Aging timeline</p><h1 class="xp-h1">Time in the cellar</h1>
       <p class="ag-lead">Drag the pin along the timeline to age the product. The drawing, the class name and the taste profile change with it. Green stamps are rules from the official DOP specification. Orange notes are our own estimates.</p></div>
-    <button type="button" class="ag-close">✕<span> Back to the map</span></button>
+    <button type="button" class="ag-close xp-x" aria-label="Close">✕<span> Close</span></button>
   </header>
   <div class="ag-bar">
     <div class="ag-products" role="group" aria-label="Product"></div>
@@ -134,8 +134,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const slider = $<HTMLInputElement>('.ag-slider');
   const ag = $<HTMLElement>('.ag');
 
-  $<HTMLElement>('.ag-close span').textContent = fromDish ? ' Back to the dish' : ' Back to the map';
-  $<HTMLElement>('.ag-close').setAttribute('aria-label', fromDish ? 'Back to the dish' : 'Back to the map');
   $<HTMLButtonElement>('.ag-close').onclick = close;
 
   const stop = () => {

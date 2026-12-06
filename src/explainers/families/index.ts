@@ -40,9 +40,9 @@ const subOf = (n: FamilyNode) => n.sub ?? (n.kind === 'dish' ? regionName(byDish
 
 const LAYOUT = `
 <div class="fm">
-  <header class="fm-head">
-    <div><p class="fm-kicker"></p><h1>Who begat whom</h1></div>
-    <button type="button" class="fm-close" data-close>✕<span> Back</span></button>
+  <header class="fm-head xp-bar">
+    <div><p class="fm-kicker xp-kicker"></p><h1 class="xp-h1">Who begat whom</h1></div>
+    <button type="button" class="fm-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
     <div class="fm-tabs" role="tablist" aria-label="Dish families"></div>
   </header>
   <div class="fm-main">
@@ -76,8 +76,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const home = ctx.dishId ? byDish.get(ctx.dishId) : undefined;
 
   $<HTMLElement>('.fm-kicker').textContent = home ? `Family · ${home.name.it}` : 'Dish families';
-  $<HTMLElement>('.fm-close span').textContent = home ? ' Back to the dish' : ' Back to the map';
-  $<HTMLElement>('.fm-close').setAttribute('aria-label', home ? 'Back to the dish' : 'Back to the map');
   $<HTMLElement>('.fm-close').addEventListener('click', close);
 
   let current: FamilyKey = (ctx.dishId && FAMILY_OF[ctx.dishId]) || 'ragu';

@@ -11,8 +11,8 @@ const LAYOUT = `
   <div class="xp-view">
     <div class="xp-3d" role="img" aria-label="3D model of a Parmigiano Reggiano farm and dairy. Use the numbered markers or the step list to explore."></div>
     <div class="xp-labels"></div>
-    <div class="xp-title"><p>How it's made · interactive model</p><h1>Parmigiano Reggiano</h1></div>
-    <button type="button" class="xp-close" data-close aria-label="Back to the map">✕<span> Back to the map</span></button>
+    <div class="xp-title xp-bar"><p class="xp-kicker">How it's made · interactive model</p><h1 class="xp-h1">Parmigiano Reggiano</h1></div>
+    <button type="button" class="xp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
     <div class="xp-hint">Drag to rotate · scroll or pinch to zoom · click anything</div>
     <div class="xp-toolbar">
       <button type="button" data-tour aria-pressed="false">▶ Take the tour</button>
