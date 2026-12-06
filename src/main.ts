@@ -25,6 +25,7 @@ import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './ex
 import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
 import { createMapPlots } from './map-plots';
+import { createMapLayers, isLayer, type Layer } from './map-layers';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -116,6 +117,12 @@ const path = geoPath(projection);
 const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key));
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
+// warstwy mapy (docs/PLAN-UX.md, krok 6): znaczniki nad wioskami, pod stolicami
+const layers = createMapLayers(svg, viewport.insert('g', '.capitals').attr('class', 'map-layer'), {
+  projection: (p) => projection(p), path, regions: () => regions,
+  onSeasons: (t) => showExplainer('seasons', t),
+  onPassport: (code, t) => showExplainer('passport', t, code),
+});
 let width = 0;
 let height = 0;
 
@@ -263,14 +270,20 @@ function render() {
     .attr('data-region', (d) => d.properties.reg_istat_code)
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
-    .on('mousemove', (e, d) => showTip(e, regionName(d.properties.reg_istat_code)))
+    .on('mousemove', (e, d) => showTip(e, layers.tip(d.properties.reg_istat_code)))
     .on('mouseenter.demo', (_, d) => mapPlots.hover(d.properties.reg_istat_code))
     .on('mouseleave', () => { hideTip(); mapPlots.hover(null); })
-    .on('click', (e, d) => { e.stopPropagation(); goRegion(d.properties.reg_istat_code, false); });
+    .on('click', (e, d) => {
+      e.stopPropagation();
+      // warstwa paszportu: region otwiera swoją stronę w paszporcie zamiast karty regionu
+      if (layers.layer === 'passport') showExplainer('passport', null, d.properties.reg_istat_code);
+      else goRegion(d.properties.reg_istat_code, false);
+    });
 
   gRegBorders.attr('d', path(mesh(regionsTopo, regionsTopo.objects.regions, (a: any, b: any) => a !== b)));
   drawProvinces();
   drawFocus();
+  layers.draw();
 
   gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text')
     .data(regions, (d) => d.properties.reg_istat_code)
@@ -308,6 +321,7 @@ function rescale() {
   // po zmianie zoomu sprawdź, które nazwy się mieszczą (miejsca stolic się nie zmieniają)
   if (Math.abs(Math.log(k / placedAtK)) > 0.03) { placeCapitals(k); drawCapitals(); }
   mapPlots.rescale(k, k >= PROVINCE_K);
+  layers.rescale(k);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);
@@ -534,7 +548,11 @@ function cityOf(key?: string): CapitalId | undefined {
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
 function route(hash = location.hash, boot = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
-  if (kind === 'dish') {
+  if (kind === 'map') {
+    // #map/this-month, #map/passport: warstwa w adresie, żeby dało się nią dzielić; mapa zamiast listy
+    setLayer(isLayer(id) ? id : 'capitals', false);
+    if (viewPrefs.view === 'list') setView('map', false);
+  } else if (kind === 'dish') {
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
     if (d) openDish(d, extra === 'vs' ? vs : undefined);
@@ -558,6 +576,7 @@ onVisitedChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => 
 // ---------- postęp: przerysowanie stolic i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {
   drawCapitals();
+  if (layers.layer === 'passport') layers.draw();
   if (state.panel.kind === 'dish') { refreshMarks(panelEl); renderListView(); }
   else { const top = panelEl.scrollTop; setPanel(state.panel); panelEl.scrollTop = top; }
 });
@@ -597,6 +616,20 @@ function setView(v: View, save = true) {
   // panel ma inny przycisk „wstecz” na stronie dania w widoku listy
   if (state.panel.kind === 'dish') setPanel(state.panel); else syncPage();
 }
+// ---------- przełącznik warstw mapy ----------
+const layerToggle = document.getElementById('layer-toggle')!;
+function setLayer(l: Layer, writeHash = true) {
+  layers.set(l);
+  layerToggle.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === l)));
+  // adres zmieniamy tylko, gdy nie wskazuje dania ani planszy (wtedy link do nich jest ważniejszy)
+  if (writeHash && (!location.hash || location.hash.startsWith('#map')))
+    history.replaceState(null, '', l === 'capitals' ? location.pathname + location.search : `#map/${l}`);
+}
+layerToggle.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-layer]');
+  if (b && isLayer(b.dataset.layer)) setLayer(b.dataset.layer);
+});
+
 // przełącznik jest i nad mapą, i w nagłówku listy (przerysowywanym), więc nasłuch na całym dokumencie
 document.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-view]');

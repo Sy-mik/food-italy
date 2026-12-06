@@ -514,7 +514,10 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   body { overscroll-behavior: none; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .controls { top: 10px; left: auto; right: 10px; }
-  .view-bar { top: 10px; left: 10px; }
+  .view-bar { top: 10px; left: 10px; right: 62px; flex-wrap: wrap; }
+  .layer-toggle button { padding: 0 10px; }
+  .lt-long { display: none; }
+  .lt-short { display: inline; }
   .view-toggle button { min-height: 42px; }
   .list-view { padding: 0 14px 32px; }
   .lv-select select { min-height: 42px; }
@@ -547,6 +550,23 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .panel[data-kind='dish'] > .dish-head { margin-top: 4px; }
 }
 
+/* ---------- warstwy mapy: This month · Your passport (src/map-layers.ts, docs/PLAN-UX.md krok 6) ---------- */
+.layer-toggle button { padding: 0 12px; }
+.lt-short { display: none; }
+#map.layer-this-month .capitals, #map.layer-passport .capitals { opacity: 0.35; pointer-events: none; }
+#map.layer-this-month .map-route, #map.layer-passport .map-route { display: none; }
+.map-layer .layer-pin { cursor: pointer; filter: drop-shadow(1px 1px 0 var(--ink)); }
+.map-layer .layer-pin:hover circle, .map-layer .layer-pin:focus-visible circle { stroke-width: 3; }
+.map-layer g:focus { outline: none; }
+/* paszport: im więcej spróbowanych dań w regionie, tym mocniejszy akcent (--pp od 0 do 1 ustawia map-layers.ts) */
+#map.layer-passport .region { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
+.map-layer .layer-chip { cursor: pointer; }
+.map-layer .layer-chip rect { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; }
+.map-layer .layer-chip text { text-anchor: middle; font: 700 11px var(--font-ui); fill: var(--ink); }
+.map-layer .layer-chip.stamped rect { fill: var(--accent); }
+.map-layer .layer-chip.stamped text { fill: #fff; }
+.map-layer .layer-chip:hover rect, .map-layer .layer-chip:focus-visible rect { stroke-width: 3; }
+
 /* ---------- dolny pasek na telefonie: Map · List · Explore · Passport (docs/PLAN-UX.md, krok 7) ---------- */
 .tabbar { display: none; }
 @media (max-width: 800px) {
@@ -566,7 +586,7 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
   .tab b { font-weight: 600; font-size: 10.5px; }
   .tab[aria-pressed='true'], .tab[aria-expanded='true'] { color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
   /* Map | List przejmuje pasek, więc przełączniki nad mapą i w nagłówku listy znikają */
-  .view-toggle { display: none !important; }
+  .view-toggle:not(.layer-toggle) { display: none !important; }
   /* menu Explore z nagłówka otwiera się nad paskiem, na całą szerokość */
   .quicklinks { display: contents !important; }
   .quicklinks > .pp-link, .xm-menu > summary { display: none; }

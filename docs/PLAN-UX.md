@@ -187,6 +187,13 @@ Przełącznik warstw na mapie, obok Map | List: **Capitals** (domyślna) · **Th
 
 **Gotowe, gdy:** obie warstwy działają na desktopie i telefonie, a mapa kraju bez warstwy wygląda jak dziś.
 
+**Stan (6 grudnia 2026): zrobione (bez warstwy Thread, zgodnie z planem „później”).** Moduł `src/map-layers.ts` ma własną grupę SVG `.map-layer` (nad wioskami, pod stolicami) i klasę `layer-…` na `#map`. Przełącznik `#layer-toggle` stoi obok Map | List; na telefonie, gdzie Map | List jest w dolnym pasku, to pierwszy element na mapie.
+- **Capitals:** mapa bez zmian.
+- **This month:** wszystkie produkty w sezonie, święta i sagry z `seasonNow` (bez limitów panelu) w punktach `at`, krążki z glifami jak w panelu. Kliknięcie albo Enter otwiera kalendarz (`#explainer/seasons`, bieżący miesiąc). Stolice są przygaszone i nieklikalne. Linie do wiosek są schowane.
+- **Your passport:** wypełnienie regionu akcentem proporcjonalnie do spróbowanych dań z kanonu (`--pp` od 0 do 1, `color-mix`). Regiony z pieczątką dostają etykietę „✦ 2/10”. Pozostałe regiony nie mają etykiety, bo 20 etykiet zasłaniało mapę na telefonie; ich liczbę pokazuje dymek po najechaniu. Kliknięcie regionu albo etykiety otwiera jego stronę w paszporcie.
+- Adres: `#map/this-month`, `#map/passport` (przełącznik nadpisuje adres przez `replaceState`, tylko gdy nie wskazuje on dania ani planszy). Link do warstwy przełącza też z listy na mapę.
+- Otwarte: na telefonie krążki „This month” na północy trochę na siebie zachodzą. Mapa jest tam mała, bo sheet na starcie zajmuje połowę ekranu (pytanie z kroku 3).
+
 ---
 
 ## Krok 7. Telefon: dolny pasek
