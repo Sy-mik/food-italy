@@ -325,7 +325,7 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, onRoute: (id) => setLayer('route', id), listPage: listPage() });
+  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, onRoute: (id) => setLayer('route', id), listPage: listPage(), allDoc: state.allDoc });
   highlight();
   syncHash();
   syncPage();
@@ -414,6 +414,17 @@ function resetView() {
   setPanel({ kind: 'intro' });
 }
 
+/** Krótka podpowiedź nad mapą (znika sama). */
+let hintTimer = 0;
+function flashHint(text: string) {
+  let el = wrap.querySelector<HTMLElement>('.map-hint');
+  if (!el) { el = document.createElement('p'); el.className = 'map-hint'; el.setAttribute('role', 'status'); wrap.append(el); }
+  el.textContent = text;
+  el.classList.add('on');
+  clearTimeout(hintTimer);
+  hintTimer = window.setTimeout(() => el!.classList.remove('on'), 3500);
+}
+
 // ---------- filtr rodzajów ----------
 function renderFilters() {
   const all = Object.keys(DRINK_KINDS) as DrinkKind[];
@@ -424,6 +435,12 @@ function renderFilters() {
     viewPrefs.allDoc = state.allDoc; saveViewPrefs();
     renderFilters();
     drawStamps();
+    // panel regionu i lista rozwijają (albo zwijają) sekcje DOC
+    const top = panelEl.scrollTop;
+    setPanel(state.panel);
+    panelEl.scrollTop = top;
+    // w widoku całych Włoch pieczątek nie widać: krótka podpowiedź, żeby kliknięcie nie wyglądało na puste
+    if (state.allDoc && viewPrefs.view === 'map' && state.k < PROVINCE_K) flashHint('Every DOC wine now has a stamp. Pick a region to see them.');
   };
   filterBar.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) => (b.onclick = () => {
     const k = b.dataset.kind as DrinkKind;
@@ -479,6 +496,7 @@ function renderListView() {
     groupBy: viewPrefs.groupBy,
     onGroupBy: (g) => { viewPrefs.groupBy = g; saveViewPrefs(); listEl.scrollTop = 0; renderListView(); },
     onDrink: openDrink,
+    allDoc: state.allDoc,
   });
   listEl.querySelector('.lv-controls')?.after(filterBar);
 }

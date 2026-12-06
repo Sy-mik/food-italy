@@ -33,6 +33,8 @@ export interface Ctx {
   onRoute: (id: string) => void;
   /** Telefon w widoku listy: karta jest osobną stroną, „wstecz” wraca do listy. */
   listPage?: boolean;
+  /** „All DOC wines”: sekcja DOC regionu od razu rozwinięta */
+  allDoc?: boolean;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -77,9 +79,9 @@ export function drinkRowsHtml(items: DrinkEntry[]) {
 
 /** Lista z podziałem na wina i inne napoje. */
 /** Pozostałe DOC/IGT regionu w zwiniętej sekcji (na mapie: plakietki „+N DOC”). */
-export function moreDocHtml(more: DrinkEntry[]) {
+export function moreDocHtml(more: DrinkEntry[], open = false) {
   if (!more.length) return '';
-  return `<details class="more-doc"><summary>${more.length} more DOC ${more.length === 1 ? 'wine' : 'wines'}</summary>${drinkRowsHtml(more)}</details>`;
+  return `<details class="more-doc"${open ? ' open' : ''}><summary>${more.length} more DOC ${more.length === 1 ? 'wine' : 'wines'}</summary>${drinkRowsHtml(more)}</details>`;
 }
 
 function groupedHtml(items: DrinkEntry[]) {
@@ -251,7 +253,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const key = items.filter(isKeyDrink), more = items.filter((d) => !isKeyDrink(d));
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${items.length} drinks</p>
-      ${groupedHtml(key)}${moreDocHtml(more)}`;
+      ${groupedHtml(key)}${moreDocHtml(more, ctx.allDoc)}`;
   } else if (p.kind === 'province') {
     const all = drinksByRegion(p.code).filter(vis);
     const here = all.filter((d) => d.provinces?.includes(p.acr));

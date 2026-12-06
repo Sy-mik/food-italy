@@ -136,3 +136,6 @@ body.wine .quicklinks .pp-link { gap: 6px; }
 .deeper-row strong { display: block; font: 600 14px var(--font-ui, system-ui, sans-serif); }
 .deeper-row small { display: block; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #8a7560); }
 .deeper-row .xm-glyph { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent, #c0392b); color: #fff; font-size: 13px; }
+.map-hint { position: absolute; left: 50%; bottom: 24px; z-index: 6; margin: 0; padding: 8px 14px; transform: translate(-50%, 8px); border: var(--line-strong); border-radius: var(--radius); background: var(--paper-light); color: var(--ink); font: 600 14px var(--font-ui); box-shadow: 2px 2px 0 var(--ink); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.map-hint.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 800px) { .map-hint { bottom: auto; top: 64px; width: max-content; max-width: calc(100% - 32px); } }

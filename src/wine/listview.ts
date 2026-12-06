@@ -55,6 +55,8 @@ export interface ListOpts {
   groupBy: GroupBy;
   onGroupBy: (g: GroupBy) => void;
   onDrink: (d: DrinkEntry) => void;
+  /** „All DOC wines”: sekcje DOC od razu rozwinięte */
+  allDoc?: boolean;
 }
 
 let headObserver: ResizeObserver | null = null;
@@ -77,7 +79,7 @@ export function renderList(el: HTMLElement, o: ListOpts) {
     </div>
     ${gs.length ? gs.map((g) => `<section class="lv-section" id="lv-${esc(g.key)}" aria-labelledby="lvh-${esc(g.key)}">
       <h2 id="lvh-${esc(g.key)}">${esc(g.title)} <small>${g.items.length}</small></h2>
-      ${o.groupBy === 'region' ? drinkRowsHtml(g.items.filter(isKeyDrink)) + moreDocHtml(g.items.filter((d) => !isKeyDrink(d))) : drinkRowsHtml(g.items)}
+      ${o.groupBy === 'region' ? drinkRowsHtml(g.items.filter(isKeyDrink)) + moreDocHtml(g.items.filter((d) => !isKeyDrink(d)), o.allDoc) : drinkRowsHtml(g.items)}
     </section>`).join('') : `<p class="muted lv-empty">No drinks in the selected kinds.</p>`}`;
   el.scrollTop = top;
   const head = el.querySelector<HTMLElement>('.lv-head')!;
