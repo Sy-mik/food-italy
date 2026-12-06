@@ -6,7 +6,7 @@
 // kolumnada stałaby tyłem do widza. Opisy mają tylko miejsca związane z jedzeniem (pizzeria, Caffè Gambrinus,
 // zatoka, Wezuwiusz z polami pomidorów); reszta to scenografia bez tagów.
 // Działka (2, 2): tarasy z pomidorami na dolnym zboczu wulkanu. Działka (0, 2): bawoły i caseificio pod Castel Volturno. Działka (2, 1): cytryny w Sorrento.
-// Działka (2, 0): makaron w Gragnano. Mural z Maradoną (easter egg) jest na tylnej
+// Działka (2, 0): makaron w Gragnano. Działka (1, 2): port, targ rybny, małże i Macellum w Pozzuoli. Mural z Maradoną (easter egg) jest na tylnej
 // ścianie kamienicy przy północnej krawędzi kafla (buildMural). Poprzednie plansze leżą w
 // /mnt/project-files/food-italy/app-capitals-archive/.
 import { M, h3 } from '../materials';
@@ -648,6 +648,85 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Pozzuoli: port z targiem rybnym, hodowla małży, Macellum, Rione Terra, Solfatara (działka (1, 2), na zachód) ----------
+     Lokalnie: x na południe, y na zachód. Ląd leży na z = 1, morze (zatoka Pozzuoli) od x = 27 na południe.
+     Na morzu rzędy boi z linami małży i molo z latarnią. Przy nabrzeżu zadaszony targ rybny ze skrzynkami ryb i małży.
+     Z przodu (duże y) Macellum: rzymski targ spożywczy z zatopionym dziedzińcem, kikutami kolumn, okrągłym tholosem
+     i trzema stojącymi kolumnami z cipollino, na których ciemny pas dziur po małżach pokazuje, że targ był pod morzem.
+     Z tyłu cypel Rione Terra z katedrą i biała, dymiąca Solfatara. Działka stoi przed lewą ścianą kafla głównego:
+     przy małym y wysokość nie może przekraczać z ≈ 13 + y, bo zasłoniłaby zatokę na kaflu. */
+  const POZ_SEA = 27;
+  function buildPozzuoli() {
+    const mole = (x: number, y: number) => x >= POZ_SEA && x <= 37 && y >= 30 && y <= 32;
+    const terra = (x: number, y: number) => x >= 13 && x <= 26 && y <= 12;
+    const terraH = (x: number, y: number) => (terra(x, y) ? Math.min(6, 2 + Math.min(x - 13, 26 - x, 12 - y)) : 0);
+    const crater = (x: number, y: number) => Math.hypot(x - 5.5, y - 6.5) <= 6;
+    const court = (x: number, y: number) => x >= 6 && x <= 15 && y >= 26 && y <= 35;
+    plot(1, 2, T.pozzuoli, (x, y) => (x >= POZ_SEA && !mole(x, y) ? (h3(x, y, 3) < 0.6 ? 'sea1' : 'sea3') : 'tuff1'), () => {
+      // ląd na z = 1: nabrzeże, bruk, cypel z tufu, krater
+      for (let y = 0; y < 40; y++) for (let x = 0; x < POZ_SEA; x++) {
+        const th = terraH(x, y), n = h3(x, y, 5);
+        if (th) { for (let z = 1; z <= th; z++) set(x, y, z, z < th ? (n < 0.5 ? 'tuff1' : 'tuff2') : (x + y) & 1 ? 'bas1' : 'bas2'); continue; }
+        const top: Mat = crater(x, y) ? (Math.hypot(x - 5.5, y - 6.5) > 4.6 ? 'solfW' : n < 0.25 ? 'sulf' : n < 0.4 ? 'mud2' : 'solfW')
+          : x >= 23 ? (x === 26 ? 'kerb' : 'stoneL') : (x + y) & 1 ? 'paveL' : 'side1';
+        set(x, y, 1, top);
+      }
+      for (let x = POZ_SEA; x <= 37; x++) for (let y = 30; y <= 32; y++) set(x, y, 1, y === 31 ? 'stoneL' : 'gran1');
+      B(37, 37, 31, 31, 2, 4, 'cGreen'); set(37, 31, 5, 'globe'); light({ x: 37, y: 31, z: 6, r: 9, c: [0.5, 1, 0.6], p: 0.9 });
+      // Solfatara: wał krateru, fumarole dymią cały czas
+      for (let y = 0; y <= 13; y++) for (let x = 0; x <= 11; x++) { const d = Math.hypot(x - 5.5, y - 6.5); if (d > 4.6 && d <= 6) { set(x, y, 2, h3(x, y, 7) < 0.6 ? 'solfW' : 'sulf'); if (d > 5.3) set(x, y, 3, 'scrub2'); } }
+      for (const [x, y] of [[4, 5], [7, 8], [5, 9]]) { set(x, y, 2, 'sulf'); chimney(x, y, 3, true); }
+      // Rione Terra: domy na cyplu i katedra (dawna świątynia Augusta)
+      const th = 6;
+      B(16, 22, 3, 9, th + 1, th + 5, (x, y, z) => (z === th + 3 && (x === 22 || y === 9) && (x + y) % 2 ? 'winD' : y === 9 && x === 19 && z <= th + 2 ? 'door' : 'napW'));
+      B(16, 22, 3, 9, th + 6, th + 6, (x, y) => ((x + y) % 2 ? 'terra' : 'terra2'));
+      B(16, 17, 8, 9, th + 7, th + 10, 'napW'); B(16, 17, 8, 9, th + 11, th + 11, 'terra');
+      for (const [x0, y0, hh, m] of [[23, 2, 3, 'napO'], [23, 7, 4, 'napP'], [14, 10, 3, 'stY'], [19, 11, 2, 'napR']] as [number, number, number, Mat][]) {
+        const z0 = terraH(x0 + 1, y0 + 1);
+        B(x0, x0 + 2, y0, y0 + 1, z0 + 1, z0 + hh, (x, y, z) => (z === z0 + hh - 1 && (x === x0 + 2 || y === y0 + 1) && (x + y) % 2 ? 'winD' : m));
+        B(x0, x0 + 2, y0, y0 + 1, z0 + hh + 1, z0 + hh + 1, 'terrF');
+      }
+      light({ x: 20, y: 10, z: th + 3, r: 10, c: WARM, p: 0.7 });
+      // kilka kamienic między kraterem a Macellum
+      for (const [x0, y0, hh, m] of [[1, 15, 5, 'napO'], [7, 15, 4, 'stY']] as [number, number, number, Mat][]) {
+        B(x0, x0 + 4, y0, y0 + 4, 2, hh + 1, (x, y, z) => (z === 2 && y === y0 + 4 && (x - x0) % 2 ? 'shop' : z % 2 && z > 2 && (x === x0 + 4 || y === y0 + 4) && (x + y) % 2 ? 'winD' : m));
+        B(x0, x0 + 4, y0, y0 + 4, hh + 2, hh + 2, (x, y) => ((x + y) % 2 ? 'terrF' : 'terrF2'));
+      }
+      // targ rybny na nabrzeżu: daszek na słupach, stoły ze skrzynkami ryb i małży
+      for (const x of [14, 22]) for (const y of [13, 17, 21]) B(x, x, y, y, 2, 5, 'iron');
+      B(14, 22, 13, 21, 6, 6, (x, y) => ((x + y) % 2 ? 'roofM' : 'roofM2'));
+      for (const [x, y0, y1] of [[17, 14, 20], [19, 14, 20]] as number[][]) for (let y = y0; y <= y1; y++) {
+        set(x, y, 2, 'wood'); const k = (y + x) % 4; set(x, y, 3, k === 0 ? 'cozza' : k === 1 ? 'fishR' : k === 2 ? 'fishS' : 'brine');
+      }
+      seed(511); person(18, 17, 2, 'cWhite'); person(16, 15, 2, 'cBlue'); person(21, 19, 2, 'cYel');
+      for (const [x, y] of [[24, 15], [24, 16], [25, 15]]) { set(x, y, 2, 'wood2'); set(x, y, 3, h3(x, y, 9) < 0.5 ? 'fishS' : 'cozza'); }
+      light({ x: 18, y: 21, z: 5, r: 11, c: WHITE, p: 0.8 });
+      // Macellum: obniżony dziedziniec (z = 0, częściowo pod wodą), kikuty kolumn, ruiny sklepów po obwodzie
+      for (let y = 23; y <= 38; y++) for (let x = 3; x <= 18; x++) {
+        if (court(x, y)) { set(x, y, 1, 0); set(x, y, 0, h3(x, y, 11) < 0.45 ? 'water' : (x + y) & 1 ? 'mar1' : 'mar3'); continue; }
+        const edge = x === 3 || x === 18 || y === 23 || y === 38, cell = (x + y) % 4 === 0;
+        set(x, y, 1, (x + y) & 1 ? 'mar3' : 'paveL');
+        if (edge || (cell && (x <= 4 || x >= 17 || y <= 24 || y >= 37))) for (let z = 2; z <= (h3(x, y, 13) < 0.5 ? 2 : 3); z++) set(x, y, z, h3(x, y, z) < 0.6 ? 'cBrick' : 'cBrick2');
+      }
+      for (let x = 6; x <= 15; x += 3) for (const y of [26, 35]) set(x, y, 1, 'gran2');
+      for (let y = 29; y <= 32; y += 3) for (const x of [6, 15]) set(x, y, 1, 'gran2');
+      // tholos: okrągłe podium z kikutami kolumn
+      disc(10.5, 30.5, 2.6, 0, 1, (x, y, z) => (z === 1 && Math.hypot(x - 10.5, y - 30.5) < 1.8 ? 0 : 'mar1'));
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; set(Math.round(10.5 + Math.cos(a) * 2.2), Math.round(30.5 + Math.sin(a) * 2.2), 2, 'cipol'); }
+      // trzy stojące kolumny z pasem dziur po małżach (Lithophaga)
+      for (const y of [27, 30, 33]) { for (let z = 1; z <= 10; z++) set(5, y, z, z >= 5 && z <= 7 ? 'lithoB' : 'cipol'); set(5, y, 11, 'mar1'); }
+      // na morzu: rzędy boi z linami małży i łódź hodowcy
+      for (const x of [31, 34, 37]) for (let y = 2; y <= 24; y++) {
+        if (y % 2 === 0) set(x, y, 1, (y / 2) % 3 ? 'cWhite' : 'cOrange');
+        if (y % 8 === 2) B(x, x, y, y, 1, 2, 'wood2');
+      }
+      B(32, 33, 10, 13, 1, 1, 'boatB'); set(32, 11, 2, 'cozza'); set(33, 12, 2, 'cozza'); seed(513); person(33, 11, 2, 'cOrange');
+      // łodzie rybackie przy nabrzeżu
+      for (const [x, y, m] of [[28, 15, 'boatB'], [28, 19, 'boatW'], [28, 24, 'boatG'], [28, 35, 'boatR']] as [number, number, Mat][]) { B(x, x, y, y + 2, 1, 1, m); set(x, y + 1, 2, 'cYel'); }
+      light({ x: 25, y: 30, z: 4, r: 12, c: WARM, p: 0.7 });
+    });
+  }
+
   /* ---------- easter egg: Largo Maradona w Quartieri Spagnoli. Kamienica przy północnej krawędzi kafla ma mural na ścianie
      zwróconej do tyłu planszy (x = 3), więc widać go dopiero po obrocie (ROTATE dwa albo trzy razy). Własny rysunek:
      piłkarz z dziesiątką od tyłu, z rękami w górze, na tle promieni. Wiersz 0 to góra muralu, kolumna 0 to y = MY
@@ -747,6 +826,10 @@ function build(w: World): CityActors {
     // Castel Volturno: cysterna z mlekiem jedzie drogą do caseificio
     const bx = SLOT[0], by = SLOT[2], mu = (t * 2.2) % 70, mf = mu < 35, mx = Math.round(mf ? -2 + mu : 68 - mu), mcab = mf ? mx + 3 : mx;
     for (let i = 0; i < 4; i++) { const x = mx + i; if (x < 0 || x > 39) continue; for (const y of [21, 22]) o.push(bx + x, by + y, 1, M.iron, bx + x, by + y, 2, x === mcab ? M.cBlue : M.silo); }
+    // Pozzuoli: kuter wraca do mola i wypływa z powrotem
+    const zx = SLOT[1], zy = SLOT[2], ku = (t * 1.6) % 40, kx = Math.round(ku < 20 ? 38 - ku * 0.45 : 29 + (ku - 20) * 0.45), ky = Math.round(ku < 20 ? 37 - ku * 0.2 : 33 + (ku - 20) * 0.2);
+    for (let i = 0; i < 3; i++) if (ky + i <= 39) o.push(zx + kx, zy + ky + i, 1, i === 1 ? M.boatW : M.boatB);
+    if (ky + 1 <= 39) o.push(zx + kx, zy + ky + 1, 2, M.boatW);
     // Gragnano: koło młyna się obraca, Ape z workami semoliny jedzie via Roma
     const qx = SLOT[2], qy = SLOT[0], [wx, wy, wz] = WHEEL, wa = t * 1.2;
     for (let k = 0; k < 4; k++) for (const r of [1, 2]) { const a = wa + (k * Math.PI) / 2; o.push(qx + wx, qy + wy + Math.round(Math.cos(a) * r), wz + Math.round(Math.sin(a) * r), M.wood); }
@@ -755,15 +838,15 @@ function build(w: World): CityActors {
   }
 
   buildGround(); buildWaterfront(); buildPiazza(); buildHills(); buildFood(); buildCity();
-  buildFields(); buildBufala(); buildLimoni(); buildPasta();
+  buildFields(); buildBufala(); buildLimoni(); buildPasta(); buildPozzuoli();
   buildMural();
   return { actors, plotActors };
 }
 
 export const NAPOLI: City = {
   id: 'napoli', name: 'Napoli', label: 'NAPOLI',
-  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. Four plots are built: tomato terraces on the volcano’s lower slope, a buffalo farm with a dairy on the plain to the north-west, lemon groves on the cliffs of Sorrento across the gulf, and the pasta town of Gragnano in the hills to the south-east.',
-  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope; and a farm on the plain with dark water buffalo in a mud pond and in a pasture, white egrets, a shed with hay, and a white dairy open on one side, with a whey cauldron, a cheesemaker stretching curd in a wooden tub and a brine tank full of mozzarella balls; and yellow tuff cliffs above the sea with terraces of lemon trees under wooden pergolas, some covered with straw mats, a picker on a ladder, boats on a small beach and an ochre house with a counter of limoncello bottles and lemons growing over its roof; and a small hill town with long pasta hanging to dry on wooden frames along its main street, a white pasta factory open on one side with a press, a bronze die, sacks of semolina and racks of drying pasta, and the ruins of old mills with a turning water wheel on a stream below a wooded slope.',
+  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. Five plots are built: tomato terraces on the volcano’s lower slope, a buffalo farm with a dairy on the plain to the north-west, lemon groves on the cliffs of Sorrento across the gulf, the pasta town of Gragnano in the hills to the south-east, and the port of Pozzuoli to the west, with its fish market, mussel lines and the Roman food market.',
+  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope; and a farm on the plain with dark water buffalo in a mud pond and in a pasture, white egrets, a shed with hay, and a white dairy open on one side, with a whey cauldron, a cheesemaker stretching curd in a wooden tub and a brine tank full of mozzarella balls; and yellow tuff cliffs above the sea with terraces of lemon trees under wooden pergolas, some covered with straw mats, a picker on a ladder, boats on a small beach and an ochre house with a counter of limoncello bottles and lemons growing over its roof; and a small hill town with long pasta hanging to dry on wooden frames along its main street, a white pasta factory open on one side with a press, a bronze die, sacks of semolina and racks of drying pasta, and the ruins of old mills with a turning water wheel on a stream below a wooded slope; and a small port with a covered fish market selling crates of fish and black mussels, rows of buoys holding mussel lines in the sea, fishing boats, a Roman market ruin with a sunken courtyard and three tall marble columns marked with a dark band, a promontory with a white cathedral, and a pale volcanic crater with steaming fumaroles.',
   dishes: ['pizza-napoletana', 'pizza-fritta', 'ragu-napoletano', 'spaghetti-alle-vongole', 'sfogliatella', 'baba', 'pastiera', 'mozzarella-di-bufala', 'limone-di-sorrento', 'pasta-di-gragnano'],
   // Tylko miejsca związane z jedzeniem. Zamki, port, plac z kopułą i domy są scenografią: bez tagów, bez opisów.
   tags: [
@@ -791,6 +874,12 @@ export const NAPOLI: City = {
       ['Wind', 'Drying depended on the air, and the town plan of 1843 redrew the streets so that the air currents could flow through them.'],
       ['Valle dei Mulini', 'Above the town, a walking route along the Valley of the Mills passes the remains of the old mills and tools.']],
       src: [['Wikipedia (it): Pasta di Gragnano', 'https://it.wikipedia.org/wiki/Pasta_di_Gragnano'], ['EUR-Lex: Regulation (EU) No 969/2013', 'https://eur-lex.europa.eu/eli/reg_impl/2013/969/oj'], ['Qualigeo: Pasta di Gragnano PGI', 'https://www.qualigeo.eu/prodotto-qualigeo/pasta-di-gragnano-igp/']] },
+    { id: 'pozzuoli', name: 'Pozzuoli · fish and mussels', text: 'A port town west of Naples, in the Campi Flegrei. Fishing boats come into the harbour, the town has a large wholesale fish market, and mussels grow on lines hung from buoys in the gulf.', dishes: ['spaghetti-alle-vongole'], more: [
+      ['Macellum', 'The ruin long called the Temple of Serapis was in fact the food market of Roman Puteoli, built in the late 1st or early 2nd century AD. Three marble columns still stand.'],
+      ['Mollusc holes', 'A band of holes bored by marine molluscs runs round the three columns: the market sank below the sea and later rose again. The ground here still moves up and down, which is called bradyseism.'],
+      ['Mussels', 'The Phlegraean coast is one of the oldest mussel-farming areas in Italy. In Naples, mussels cooked in their shells with only black pepper are called impepata di cozze.'],
+      ['Oysters', 'Sergius Orata, around 95 BC, is credited with inventing oyster farming. He kept his oyster beds at the Lucrine Lake, near Baiae, a few kilometres west.']],
+      src: [['Wikipedia: Macellum of Pozzuoli', 'https://en.wikipedia.org/wiki/Macellum_of_Pozzuoli'], ['Wikipedia (it): Pozzuoli', 'https://it.wikipedia.org/wiki/Pozzuoli'], ['Wikipedia (it): Mytilus galloprovincialis', 'https://it.wikipedia.org/wiki/Mytilus_galloprovincialis'], ['Wikipedia: Sergius Orata', 'https://en.wikipedia.org/wiki/Sergius_Orata']] },
     // easter egg: bez przycisku na liście (chip: false), widać go po obrocie planszy
     { id: 'maradona', name: 'Largo Maradona', chip: false, text: 'Diego Maradona played for Napoli from 1984 to 1991 and brought the club its first league titles, in 1987 and 1990. A mural of him in the Quartieri Spagnoli turned a small square into a place of pilgrimage, with scarves and candles under the wall. The board hides a small mural of its own on the back of a building: rotate the city to find it.' },
   ],

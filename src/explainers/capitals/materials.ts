@@ -127,6 +127,9 @@ mat('mud', '#6b5236', { noise: 0.08 }); mat('mud2', '#584329', { noise: 0.08 });
 mat('lemL', '#2f6e34', { noise: 0.08 }); mat('lemL2', '#3f8640', { noise: 0.08 }); mat('lemY', '#f4d83a', { noise: 0.04 }); mat('pagl', '#c8a65a', { noise: 0.1 }); mat('limc', '#f1e76a', { noise: 0.02 });
 // Napoli, Gragnano: makaron schnący na trzcinach, worki z semoliną, złota brązowa trafila
 mat('pastaY', '#eed58e', { noise: 0.05 }); mat('pastaY2', '#dcbd6c', { noise: 0.05 }); mat('semola', '#efe7cf', { noise: 0.04 }); mat('trafila', '#b07a3a', { noise: 0.06 });
+// Napoli, Pozzuoli: ryby na targu, czarne małże, marmur cipollino kolumn Macellum z pasem dziur po małżach, siarka Solfatary
+mat('fishS', '#b9c6cf', { noise: 0.06 }); mat('fishR', '#d4705c', { noise: 0.06 }); mat('cozza', '#23262f', { noise: 0.05 }); mat('cipol', '#d6dccd', { noise: 0.05 }); mat('lithoB', '#8d9184', { noise: 0.14 });
+mat('sulf', '#e3cf5c', { noise: 0.08 }); mat('solfW', '#dcd8c8', { noise: 0.06 });
 // Rzym, Ladispoli: srebrzyste liście karczocha i fioletowo-zielone główki romanesco
 mat('carcL', '#8fa08a', { noise: 0.1 }); mat('carcL2', '#76896f', { noise: 0.1 }); mat('carcV', '#6f5a7e', { noise: 0.08 });
 // Wenecja: jadeitowa woda laguny (lagS: jaśniejsza przy nabrzeżu)
@@ -136,6 +139,10 @@ mat('radG', '#5f7a45', { noise: 0.1 }); mat('radG2', '#7a5048', { noise: 0.1 });
 mat('radW', '#f2ede2', { noise: 0.02 });
 // Wenecja, Werona: różowawy kamień Areny, piasek areny, skórka i miąższ pandoro
 mat('arenaS', '#d9b39a', { noise: 0.08 }); mat('arenaS2', '#c79d84', { noise: 0.08 }); mat('arenaF', '#d8c39a', { noise: 0.06 });
-mat('pdoro', '#d99a3e', { noise: 0.05 }); mat('pdoroI', '#f3d27a', { noise: 0.03 }); mat('sav', '#d9a35a', { noise: 0.05 }); mat('cacao', '#6a3f26', { noise: 0.05 }); mat('fresco', '#c98f6e', { noise: 0.05 });
+mat('pdoro', '#d99a3e', { noise: 0.05 }); mat('pdoroI', '#f3d27a', { noise: 0.03 });
+// Wenecja, Asiago: krowy na hali, świerki, gont na dachu malgi, skórka i miąższ sera
+mat('cowB', '#7a4e2e', { noise: 0.06 }); mat('cowW', '#ece4d4', { noise: 0.04 }); mat('cowK', '#2a2420', { noise: 0.04 });
+mat('spr1', '#1f4a32', { noise: 0.1 }); mat('spr2', '#2b5c3c', { noise: 0.1 }); mat('shing', '#7a6a58', { noise: 0.08 }); mat('shing2', '#665848', { noise: 0.08 });
+mat('asR', '#d6b56a', { noise: 0.05 }); mat('asI', '#f1e2a8', { noise: 0.03 }); mat('sav', '#d9a35a', { noise: 0.05 }); mat('cacao', '#6a3f26', { noise: 0.05 }); mat('fresco', '#c98f6e', { noise: 0.05 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

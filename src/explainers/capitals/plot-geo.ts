@@ -15,6 +15,7 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     bufala: [13.95, 41.03], // Castel Volturno
     limoni: [14.37, 40.63], // Sorrento
     gragnano: [14.52, 40.69],
+    pozzuoli: [14.12, 40.82],
   },
   firenze: {
     chianina: [11.86, 43.25], // Valdichiana, Foiano/Cortona
