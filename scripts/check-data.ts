@@ -92,6 +92,12 @@ for (const [id, shape] of Object.entries(SHAPE_OF)) {
 // kalendarz sezonów: dania istnieją, pozycje z members.ts istnieją, sagra „confirmed” ma daty i źródło
 const seasonKeys = new Set([...PRODUCE.map((p) => 'produce:' + p.id), ...SAGRE.map((s) => 'sagra:' + s.id), ...FEASTS.map((f) => 'feast:' + f.id)]);
 for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.push(`seasons ${p.id}: danie "${id}" nie istnieje w bazie`);
+for (const p of PRODUCE) {
+  if (!p.src?.length) errors.push(`seasons ${p.id}: produkt bez źródła`);
+  if (!p.src?.every((u) => /^https:\/\//.test(u))) errors.push(`seasons ${p.id}: źródło nie jest adresem https`);
+  for (const m of p.peak) if (!p.months.includes(m)) errors.push(`seasons ${p.id}: szczyt ${m} poza miesiącami sezonu`);
+  urls.push(...(p.src ?? []));
+}
 for (const f of FEASTS) for (const id of f.dishes) if (!ids.has(id)) errors.push(`seasons ${f.id}: danie "${id}" nie istnieje w bazie`);
 for (const s of SAGRE) {
   if (s.dish && !ids.has(s.dish)) errors.push(`seasons ${s.id}: danie "${s.dish}" nie istnieje w bazie`);
