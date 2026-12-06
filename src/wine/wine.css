@@ -1,13 +1,37 @@
-/* Strona win (docs/PLAN-WINA.md). Bazą jest style.css części z jedzeniem; tu tylko różnice. Wartości z src/tokens.css. */
+/* Strona napojów (docs/PLAN-WINA.md, docs/PLAN-NAPOJE.md). Bazą jest style.css części z jedzeniem; tu tylko różnice. Wartości z src/tokens.css. */
 
 /* Na razie bez dolnego paska: karta panelu na telefonie sięga do dołu ekranu (pasek dojdzie w kroku 8). */
 @media (max-width: 800px) {
   body.wine { --tabbar-h: 0px; padding-bottom: 0; }
 }
 
-/* Mapa bez zoomu i bez kliknięć w regiony (krok 1): kursor zwykły. */
-body.wine #map { cursor: default; }
-body.wine .region { cursor: default; }
+/* filtr rodzajów nad mapą (krok 5): włączony rodzaj w swoim kolorze, wyłączony na papierze */
+.drink-filters { position: absolute; z-index: 6; top: 14px; left: 62px; right: 14px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.kind-chip {
+  pointer-events: auto; min-height: 30px; padding: 0 10px; border: var(--line-strong); border-radius: var(--radius);
+  background: var(--paper-light); color: var(--ink); font: 600 13px var(--font-ui); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+}
+.kind-chip[aria-pressed='true'] { background: var(--c); color: var(--on); }
+.kind-chip:focus-visible { outline: 3px solid #e0a21a; outline-offset: 1px; }
+@media (max-width: 800px) {
+  .drink-filters { left: 12px; top: 10px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .kind-chip { flex: none; min-height: 36px; }
+  body.wine .controls { top: auto; bottom: calc(var(--sheet-peek, 120px) + 12px); display: none; }
+}
+
+/* pieczątki napojów: tylko po przybliżeniu (widok kraju bez pinezek) */
+.drink-stamps { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#map.detail .drink-stamps { opacity: 1; pointer-events: auto; }
+
+/* karta napoju: szczepy, plakietka oznaczenia, linia o odpowiedzialnym piciu */
+.grape-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; padding: 0; list-style: none; }
+.grape-chip { display: inline-block; padding: 1px 8px; border: 1.5px solid var(--ink); border-radius: 999px; font: 600 13px var(--font-ui); }
+.grape-red { background: var(--wine-red); color: var(--wine-red-on); }
+.grape-white { background: var(--wine-white); color: var(--wine-white-on); }
+.drink-badge { font-weight: 700; letter-spacing: 0.04em; }
+.drink-made p { margin: 4px 0; }
+a.dish-row { color: inherit; text-decoration: none; }
+.enjoy-responsibly { margin-top: 18px; font: italic 600 14px var(--font-ui); color: var(--ink-soft, var(--ink)); }
 
 /* link w treści panelu: akcent jak linki „This month” na stronie dań */
 .wine-link { font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }

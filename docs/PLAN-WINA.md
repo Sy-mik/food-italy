@@ -185,7 +185,21 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** zrzuty strony win (start, region, karta wina) na desktopie i telefonie; widok kraju bez pinezek; link „Pairs with” otwiera właściwe danie na stronie dań.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione dla win i innych napojów (`PLAN-NAPOJE.md`), z odstępstwami.**
+
+- `src/wine/main.ts`: mapa z przybliżaniem (d3-zoom, jak strona dań), prowincje po przybliżeniu, kliknięcie regionu przybliża go i otwiera listę, przycisk ⌂ wraca do Włoch. Kod mapy jest skopiowany i uproszczony w `src/wine/`, bez zmian we wspólnych plikach, więc strona dań się nie zmieniła.
+- **Widok kraju bez pinezek**: tylko regiony i nazwy. Pieczątki napojów (wspólna klasa `.marker`) pojawiają się dopiero po przybliżeniu.
+- `src/wine/place.ts`: miejsce pieczątki bez wymyślonych współrzędnych: `coords` (na razie nikt ich nie ma), potem środek prowincji z `provinces` w danym regionie (średnia, gdy jest ich kilka), a na końcu punkt wewnątrz regionu. Napój z `alsoIn` ma pieczątkę w każdym regionie. Punkty bliżej niż 14 jednostek mapy łączą się w jedną siatkę (np. Valle d'Aosta: sześć napojów w jednym miejscu).
+- `src/wine/panel.ts`: start (liczby, regiony, legenda rodzajów, „Enjoy responsibly”, źródła granic) → region (wina i inne napoje osobno) → prowincja → karta. Karta: pieczątka, nazwa, styl lub rodzaj, plakietka (DOCG/DOC, IG albo Brand), opis, szczepy lub „Made from”, „Pairs with”, „Keep exploring” (ten sam szczep albo rodzaj, następny w regionie), fakty (regiony, skąd, producent i rok marki, oznaczenie) i źródła z czytelnymi podpisami (MASAF, eAmbrosia, Wikipedia).
+- **„Pairs with”** wczytuje dania dopiero przy otwarciu karty z parami (`import('../data')`); w buildzie strona napojów nie ładuje paczki dań na starcie. Link prowadzi do `…/#dish/<id>` na stronie dań (sprawdzone: Soave → Bigoli in salsa).
+- Adresy: `#drink/<id>`, stary `#wine/<id>` (np. `/wine/#wine/barolo` po przekierowaniu otwiera Barolo) i `#region/<kod>`.
+- Filtr nad mapą: rodzaje napojów (Wine, Grappa, Liqueur, Vermouth, Aperitivo bitter, Amaro). Pierwsze kliknięcie pokazuje tylko wybrany rodzaj, kolejne przełączają.
+- Odstępstwa:
+  - brak `src/wine/areas.ts` (nazwane obszary na widoku kraju): w repo nie ma źródłowych współrzędnych miejscowości; widok kraju ma same regiony, co spełnia warunek „bez pinezek”;
+  - filtr tylko według rodzaju, bez denominacji;
+  - na karcie nie ma profilu smaku (żaden wpis nie ma `taste`), „Tried / Want” z licznikiem (krok 8) ani „Go deeper” (krok 10);
+  - siatka nie usuwa wszystkich nakładań przy bardzo dużym i bardzo małym zoomie; wystarcza w widoku regionu.
+- Zrzuty: `docs/ux-handoff/screens/drinks/s5-*.png` (start, region, karta Barolo, Campari, pary Soave, Valle d'Aosta; desktop i telefon).
 
 ---
 

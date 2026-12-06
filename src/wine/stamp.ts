@@ -3,7 +3,8 @@
 import { DRINK_KINDS, SPIRIT_KINDS, WINE_STYLES, type DrinkLook, type WineStyle } from './styles';
 
 const files = import.meta.glob<string>('./icons/*.svg', { eager: true, query: '?raw', import: 'default' });
-const ICONS = new Map<string, string>();
+/** Wnętrza ikon (bez <svg>) według nazwy pliku: do pieczątek HTML i do <symbol> na mapie. */
+export const ICONS = new Map<string, string>();
 for (const [path, raw] of Object.entries(files)) ICONS.set(path.split('/').pop()!.replace('.svg', ''), raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''));
 
 const token = (l: DrinkLook) => (l in SPIRIT_KINDS ? `--drink-${l}` : `--wine-${l}`);
@@ -16,6 +17,9 @@ export function wineStamp(style: DrinkLook, size?: number, icon?: string, cls = 
   const dims = size ? `;width:${size}px;height:${size}px` : '';
   return `<span class="dish-icon wine-icon${cls ? ` ${cls}` : ''}" style="${wineVars(style)}${dims}"><span><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(name) ?? ''}</svg></span></span>`;
 }
+
+/** Nazwa ikony pieczątki: własna ikona napoju albo ikona stylu/rodzaju. */
+export const iconName = (look: DrinkLook, icon?: string) => (icon && ICONS.has(icon) ? icon : look);
 
 export const styleName = (s: WineStyle) => WINE_STYLES[s];
 /** Nazwa stylu wina albo rodzaju napoju. */

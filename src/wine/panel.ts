@@ -1,0 +1,168 @@
+// Panel strony napojów (docs/PLAN-WINA.md krok 5, docs/PLAN-NAPOJE.md): start → region → prowincja → karta napoju.
+// Karta w kolejności karty dania, ale tylko z tym, co mają dane: bez profilu smaku (żaden wpis nie ma `taste`),
+// bez „Tried / Want” (kanon i postęp to krok 8) i bez „Go deeper” (krok 10).
+// Dania do „Pairs with” wczytujemy dopiero przy karcie z parami (import()), żeby strona napojów nie ładowała danych dań.
+import { regionName } from '../strings';
+import { PROVINCE_NAMES } from '../province-names';
+import { drinks, drinksByRegion, drinkKind, drinkLook, grapes, type DrinkEntry } from './data';
+import { DRINK_KINDS, type DrinkKind } from './styles';
+import { lookName, wineStamp, wineVars } from './stamp';
+
+export type PanelState =
+  | { kind: 'intro' }
+  | { kind: 'region'; code: string }
+  | { kind: 'province'; code: string; acr: string; name: string }
+  | { kind: 'drink'; id: string };
+
+export interface Ctx {
+  activeKinds: Set<DrinkKind>;
+  onDrink: (d: DrinkEntry) => void;
+  onRegion: (code: string) => void;
+  onReset: () => void;
+}
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const BASE = import.meta.env.BASE_URL;
+
+export const stampOf = (d: DrinkEntry, size = 40, cls = '') => wineStamp(drinkLook(d), size, d.icon, cls);
+
+/** Plakietka oznaczenia: DOCG/DOC/IGT przy winie, IG albo Brand przy innym napoju. */
+const badge = (d: DrinkEntry) => (d.type === 'wine' ? d.denomination : d.status === 'IG' ? 'IG' : 'Brand');
+const badgeTitle = (d: DrinkEntry) =>
+  d.type === 'wine' ? 'Protected designation of origin (official MASAF list)'
+    : d.status === 'IG' ? 'Protected geographical indication (EU register eAmbrosia)' : 'A brand, described from the sources below';
+
+/** Skąd napój: miejsce, prowincje (pełne nazwy) albo cały region. */
+function where(d: DrinkEntry) {
+  if (d.place) return d.place;
+  if (d.provinces?.length) return d.provinces.map((a) => PROVINCE_NAMES[a] ?? a).join(', ');
+  return 'Across the region';
+}
+
+/** Krótki podpis źródła. */
+function sourceLabel(url: string) {
+  try {
+    const u = new URL(url);
+    const wiki = u.hostname.match(/^(\w+)\.wikipedia\.org$/);
+    if (wiki) return `Wikipedia (${wiki[1].toUpperCase()}) · ${decodeURIComponent(u.pathname.split('/').pop() ?? '').replace(/_/g, ' ')}`;
+    if (u.hostname.endsWith('masaf.gov.it')) return 'MASAF · official list of Italian DOP wines';
+    if (u.hostname === 'webgate.ec.europa.eu') return `eAmbrosia · EU register of geographical indications (${u.pathname.split('/').pop()})`;
+    return u.hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+/** Druga linia pod nazwą: styl wina albo rodzaj napoju i miejsce. */
+const subline = (d: DrinkEntry) => `${lookName(drinkLook(d))} · ${badge(d)} · ${where(d)}`;
+
+export function drinkRowsHtml(items: DrinkEntry[]) {
+  return `<ul class="dish-list">${items.map((d) => `<li><button class="dish-row" data-drink="${esc(d.id)}">${stampOf(d)}<span class="dish-text">
+    <strong>${esc(d.name.it)}</strong>${d.name.en ? `<small>${esc(d.name.en)}</small>` : ''}<em>${esc(subline(d))}</em></span></button></li>`).join('')}</ul>`;
+}
+
+/** Lista z podziałem na wina i inne napoje. */
+function groupedHtml(items: DrinkEntry[]) {
+  if (!items.length) return `<p class="muted">Nothing here in the selected kinds.</p>`;
+  const w = items.filter((d) => d.type === 'wine'), s = items.filter((d) => d.type === 'spirit');
+  return `${w.length ? `<h3>Wines <small class="muted">${w.length}</small></h3>${drinkRowsHtml(w)}` : ''}${s.length ? `<h3>Other drinks <small class="muted">${s.length}</small></h3>${drinkRowsHtml(s)}` : ''}`;
+}
+
+const responsibly = `<p class="enjoy-responsibly">Enjoy responsibly. This page describes drinks; it does not sell or recommend alcohol.</p>`;
+const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
+  <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
+  Designations from the official MASAF list and the EU register eAmbrosia; notes are our own summaries of the sources on each card.</p>`;
+
+/** Kolejne napoje do odkrycia: ten sam szczep, ten sam rodzaj, następny w regionie. Bez powtórzeń. */
+function nextPicks(d: DrinkEntry) {
+  const used = new Set([d.id]);
+  const out: { why: string; d: DrinkEntry }[] = [];
+  const add = (why: string, cands: DrinkEntry[]) => { const x = cands.find((c) => !used.has(c.id)); if (x) { used.add(x.id); out.push({ why, d: x }); } };
+  if (d.type === 'wine') {
+    const g = d.grapes[0].grape;
+    add(`Also from ${grapes.get(g)?.name ?? g}`, drinks.filter((x) => x.type === 'wine' && x.grapes.some((y) => y.grape === g)));
+  } else add(`Another ${lookName(d.kind).toLowerCase()}`, drinks.filter((x) => x.type === 'spirit' && x.kind === d.kind));
+  const reg = drinksByRegion(d.region), i = reg.findIndex((x) => x.id === d.id);
+  add(`Next in ${regionName(d.region)}`, [...reg.slice(i + 1), ...reg.slice(0, i)]);
+  return out;
+}
+
+function cardHtml(d: DrinkEntry) {
+  const regs = [d.region, ...(d.alsoIn ?? [])];
+  const made = d.type === 'wine'
+    ? `<section class="drink-made"><h3>Grapes</h3><ul class="grape-chips">${d.grapes.map((g) => {
+        const gr = grapes.get(g.grape);
+        return `<li><span class="grape-chip grape-${gr?.colour ?? 'red'}">${esc(gr?.name ?? g.grape)}</span>${g.note ? ` <small>${esc(g.note)}</small>` : ''}</li>`;
+      }).join('')}</ul></section>`
+    : `<section class="drink-made"><h3>Made from</h3><p>${esc(d.base)}</p>${d.botanicals?.length ? `<p class="muted">With ${d.botanicals.map(esc).join(', ')}</p>` : ''}</section>`;
+  const picks = nextPicks(d);
+  return `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>
+    <div class="dish-head">${stampOf(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${d.name.en ? `<p class="subtitle">${esc(d.name.en)}</p>` : ''}</div></div>
+    <p class="meta"><span class="cat" style="${wineVars(drinkLook(d))}">${esc(lookName(drinkLook(d)))}</span><span class="tag drink-badge" title="${esc(badgeTitle(d))}">${badge(d)}</span></p>
+    <p class="desc">${esc(d.description.en)}</p>
+    ${made}
+    ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
+    ${picks.length ? `<section class="next"><h3>Keep exploring</h3><ul class="dish-list">${picks.map(({ why, d: x }) =>
+      `<li><button class="dish-row next-row" data-drink="${esc(x.id)}">${stampOf(x)}<span class="dish-text"><em>${esc(why)}</em><strong>${esc(x.name.it)}</strong></span></button></li>`).join('')}</ul></section>` : ''}
+    <dl class="facts">
+      <dt>${regs.length > 1 ? 'Regions' : 'Region'}</dt><dd>${regs.map((c) => esc(regionName(c))).join(', ')}</dd>
+      <dt>From</dt><dd>${esc(where(d))}</dd>
+      ${d.type === 'spirit' && d.producer ? `<dt>Producer</dt><dd>${esc(d.producer)}</dd>` : ''}
+      ${d.type === 'spirit' && d.founded ? `<dt>Since</dt><dd>${d.founded}</dd>` : ''}
+      <dt>Designation</dt><dd>${esc(badgeTitle(d))}</dd>
+    </dl>
+    <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
+}
+
+/** Dania z `pairs`: nazwa, pieczątka i link do karty dania na stronie dań. Moduły dań wczytujemy na żądanie. */
+async function fillPairs(el: HTMLElement) {
+  const box = el.querySelector<HTMLElement>('[data-pairs]');
+  if (!box) return;
+  const ids = box.dataset.pairs!.split(' ');
+  const [{ dishes }, { dishStamp }] = await Promise.all([import('../data'), import('../stamp')]);
+  if (!box.isConnected) return;
+  const rows = ids.map((id) => dishes.find((x) => x.id === id)).filter((x) => !!x);
+  box.innerHTML = `<h3>Pairs with</h3><ul class="dish-list">${rows.map((x) =>
+    `<li><a class="dish-row" href="${BASE}#dish/${encodeURIComponent(x.id)}">${dishStamp(x, 40)}<span class="dish-text"><strong>${esc(x.name.it)}</strong>${x.name.en ? `<small>${esc(x.name.en)}</small>` : ''}<em>${esc(regionName(x.region))} · on the food map</em></span></a></li>`).join('')}</ul>`;
+}
+
+export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
+  const vis = (d: DrinkEntry) => ctx.activeKinds.has(drinkKind(d));
+  let html = '';
+  if (p.kind === 'intro') {
+    const codes = [...new Set(drinks.flatMap((d) => [d.region, ...(d.alsoIn ?? [])]))].sort();
+    const nW = drinks.filter((d) => d.type === 'wine').length, nS = drinks.length - nW;
+    html = `<h2>Drinks of Italy</h2>
+      <p class="lede">${nW} wines and ${nS} other drinks (grappa, liqueurs, vermouth, aperitivi and amari) across ${codes.length} regions. Pick a region on the map, then a stamp.</p>
+      <p><a class="wine-link" href="${BASE}">Back to the food map</a></p>
+      <ul class="region-list">${codes.map((c) => ({ c, n: drinksByRegion(c).filter(vis).length })).filter(({ n }) => n).map(({ c, n }) => `<li><button data-region="${c}"><span>${esc(regionName(c))}</span><b>${n}</b></button></li>`).join('')}</ul>
+      <section class="wine-styles"><h3>What the stamps mean</h3>
+        <ul>${(Object.keys(DRINK_KINDS) as DrinkKind[]).filter((k) => k !== 'wine').map((k) => `<li>${wineStamp(k, 36)}<span class="ws-chip" style="${wineVars(k)}">${lookName(k)}</span></li>`).join('')}</ul>
+        <p class="muted">Wines are coloured by style: red, white, rosé, sparkling, lightly sparkling, sweet and fortified.</p>
+      </section>
+      ${responsibly}
+      ${credits}`;
+  } else if (p.kind === 'region') {
+    const items = drinksByRegion(p.code).filter(vis);
+    html = `<button class="back" data-reset>← All of Italy</button>
+      <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${items.length} drinks</p>
+      ${groupedHtml(items)}`;
+  } else if (p.kind === 'province') {
+    const all = drinksByRegion(p.code).filter(vis);
+    const here = all.filter((d) => d.provinces?.includes(p.acr));
+    const regional = all.filter((d) => !d.provinces?.length);
+    html = `<button class="back" data-region="${p.code}">← ${esc(regionName(p.code))}</button>
+      <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
+      <h3>From this province</h3>${here.length ? drinkRowsHtml(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
+      ${regional.length ? `<h3>Made across the region</h3>${drinkRowsHtml(regional)}` : ''}`;
+  } else {
+    html = cardHtml(drinks.find((x) => x.id === p.id)!);
+  }
+  el.innerHTML = html;
+  el.dataset.kind = p.kind;
+  el.scrollTop = 0;
+  el.querySelectorAll<HTMLButtonElement>('[data-drink]').forEach((b) => (b.onclick = () => ctx.onDrink(drinks.find((d) => d.id === b.dataset.drink)!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  if (p.kind === 'drink') void fillPairs(el);
+}
