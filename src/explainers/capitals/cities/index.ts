@@ -7,6 +7,7 @@ import { TORINO } from './torino';
 import { BOLOGNA } from './bologna';
 import { GENOVA } from './genova';
 import { ROMA } from './roma';
+import { VENEZIA } from './venezia';
 
 /** Wszystkie zbudowane stolice. Nowe miasto: plik obok, wpis tutaj i w ../members.ts. */
-export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA };
+export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA };

@@ -1,0 +1,577 @@
+// Wenecja od strony Bacino di San Marco. Osie jak w innych miastach: x rośnie na południe, y na zachód; widz stoi
+// na południowym zachodzie. Nic nie jest odbite: basen leży naprawdę na południu (z przodu po prawej), fasada bazyliki
+// patrzy na zachód (na plac i na widza), a Pałac Dożów na południe, na Molo.
+// Woda ma lustro na z = -1, bruk leży na z = G (1), więc nabrzeża mają dwa voxele wysokości. Canal Grande (CG) to łamana
+// z szerokością: wpływa od północy, pod mostem Rialto biegnie prosto, potem skręca na południowy zachód (wzdłuż osi
+// widzenia, więc widać go w całości), zawraca przy „volcie” i uchodzi do basenu między San Marco a Punta della Dogana.
+// Brzeg „de citra” (wschód): San Marco z placem, bazyliką, dzwonnicą i Pałacem Dożów. Brzeg „de ultra” (zachód):
+// targ Rialto (Pescheria i stragany Erberii), bàcaro, a z przodu Dorsoduro z Salute, Doganą i trattorią na Zattere.
+// Na wyspie z przodu po prawej San Giorgio Maggiore. Domy stawia wypełniacz (fill) wszędzie tam, gdzie zostało wolne pole.
+// Na przekroju krawędzi planszy widać, na czym stoi miasto: kamień z Istrii, pomost z drewna i pale wbite w muł.
+// Opisy mają tylko miejsca związane z jedzeniem. Działek jeszcze nie ma.
+import { COATS, M, h3 } from '../materials';
+import { N, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
+
+/** poziom bruku */
+const G = 1;
+/** Canal Grande: [x, y, połowa szerokości] */
+const CG = [[-6, 56, 5.5], [38, 56, 6], [52, 72, 6.5], [64, 88, 6.5], [78, 95, 6.5], [90, 83, 6.5], [103, 66, 7.5]];
+/** odległość od brzegu Canal Grande: ujemna = woda */
+function canalD(x: number, y: number) {
+  let best = 99;
+  for (let i = 0; i < CG.length - 1; i++) {
+    const a = CG[i], b = CG[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - (a[2] + (b[2] - a[2]) * t));
+  }
+  return best;
+}
+const inR = (x: number, y: number, r: number[]) => x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3];
+// małe kanały (rii): [x0, x1, y0, y1]
+const RII = [[44, 96, 7, 9], [52, 54, 7, 68], [0, 52, 28, 30], [14, 16, 30, 52], [0, 68, 94, 96], [46, 48, 68, 94], [68, 105, 108, 110], [68, 70, 94, 110]];
+// mostki nad rii: [x0, x1, y0, y1] (pole mostka razem z przyczółkami), kierunek marszu wynika z kształtu
+const BRIDGES = [[93, 96, 6, 10], [60, 62, 6, 10], [51, 55, 18, 20], [51, 55, 44, 46], [24, 26, 27, 31], [13, 17, 40, 42], [30, 32, 93, 97], [56, 58, 93, 97], [45, 49, 80, 82], [100, 102, 107, 111], [84, 86, 107, 111], [67, 71, 100, 102]];
+/** ostatnie pole lądu od strony basenu */
+const shore = (y: number) => (y < 70 ? 96 : Math.min(104, 97 + Math.round((y - 70) * 0.14)));
+const ISLE = [106, 117, 8, 38];
+const isle = (x: number, y: number) => inR(x, y, ISLE) && !((x === 106 || x === 117) && (y === 8 || y === 38));
+const land = (x: number, y: number) => isle(x, y) || (x <= shore(y) && canalD(x, y) > 0 && !RII.some((r) => inR(x, y, r)));
+const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N;
+const water = (x: number, y: number) => inside(x, y) && !land(x, y);
+// tynki Wenecji: czerwień, ochra, róż, żółć, krem
+const WALLS: Mat[] = ['genR', 'genO', 'genP', 'genY', 'genC', 'stP', 'bolO', 'napP', 'bolR', 'stC', 'genR', 'genO'];
+
+function build(w: World): CityActors {
+  const { T, tag, set, get, light, chimney, seed, rnd, grass } = w;
+  const WARM = [1, 0.8, 0.45], WHITE = [1, 0.96, 0.88];
+  /** voxel liczony od bruku: z = 1 to pierwszy voxel nad ziemią */
+  const put = (x: number, y: number, z: number, m: Mat | 0) => set(x, y, z + G, m);
+  const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: Mat | ((x: number, y: number, z: number) => Mat | 0)) => {
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, z, typeof m === 'function' ? m(x, y, z) : m);
+  };
+  const person = (x: number, y: number, coat?: string) => w.person(x, y, G + 1, coat);
+  const disc = (cx: number, cy: number, r: number, z0: number, z1: number, m: Mat | ((x: number, y: number, z: number) => Mat | 0)) => {
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) if (Math.hypot(x - cx, y - cy) <= r) for (let z = z0; z <= z1; z++) { const k = typeof m === 'function' ? m(x, y, z) : m; if (k) put(x, y, z, k); }
+  };
+  /** kopuła kryta ołowiem: bęben, czasza, latarnia ze złotym krzyżem */
+  const dome = (cx: number, cy: number, r: number, z0: number, drum: number, wall: Mat = 'genWh') => {
+    disc(cx, cy, r, z0, z0 + drum - 1, (x, y, z) => (z > z0 && (x + y) % 2 === 0 && Math.hypot(x - cx, y - cy) > r - 1 ? 'winD' : wall));
+    const hh = Math.ceil(r * 1.15);
+    for (let k = 0; k <= hh; k++) disc(cx, cy, Math.max(0.5, r * Math.sqrt(1 - (k / (hh + 0.6)) ** 2)), z0 + drum + k, z0 + drum + k, (x, y) => ((x + y + k) % 3 ? 'domeL' : 'domeL2'));
+    const cz = Math.round(cx), cyy = Math.round(cy), top = z0 + drum + hh;
+    put(cz, cyy, top + 1, wall); put(cz, cyy, top + 2, 'gold');
+  };
+  const tree = (x: number, y: number, big = false) => {
+    put(x, y, 1, 'trunk'); if (big) put(x, y, 2, 'trunk');
+    const c = big ? 3 : 2;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + dx, y + dy, c, h3(x + dx, y + dy, c) < 0.5 ? 'tree1' : 'tree3');
+    put(x, y, c + 1, 'tree2');
+  };
+  const lamp = (x: number, y: number) => { box(x, x, y, y, 1, 3, 'iron'); put(x, y, 4, 'globe'); light({ x: x + 0.5, y: y + 0.5, z: G + 4, r: 13, c: WARM, p: 0.9 }); };
+
+  /* ---------- pola zajęte: woda, place, zabytki; reszta pójdzie pod domy ---------- */
+  const occ = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!land(x, y)) occ[y * N + x] = 1;
+  const block = (x0: number, x1: number, y0: number, y1: number) => { for (let y = Math.max(0, y0); y <= Math.min(N - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(N - 1, x1); x++) occ[y * N + x] = 1; };
+  const freeRect = (x0: number, x1: number, y0: number, y1: number) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!inside(x, y) || occ[y * N + x]) return false; return true; };
+
+  /** kamienica: piętra co 3, okna co 3 pola, biała obwódka pod dachem, dach z dachówki. `noble`: pałac nad Canal Grande
+   *  z białą loggią na piano nobile. */
+  function casa(x0: number, x1: number, y0: number, y1: number, h: number, wall: Mat, o: { shops?: boolean; noble?: boolean; shut?: Mat | null; chim?: number; roof?: Mat[] } = {}) {
+    const roof = o.roof ?? ['terra', 'terra2'], shut = o.shut === undefined ? 'shutG' : o.shut;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const ex = x === x0 || x === x1, ey = y === y0 || y === y1, edge = ex || ey, corner = ex && ey;
+      const al = ex ? y - y0 : x - x0, a = al % 3, id = Math.floor(al / 3);
+      for (let z = 1; z <= h; z++) {
+        let m: Mat = wall;
+        if (z === h) m = 'trimW';
+        else if (edge && !corner) {
+          const fl = Math.floor((z - 1) / 3), zz = (z - 1) % 3;
+          if (fl === 0) m = a === 1 && zz <= 1 ? (o.shops ? 'shop' : h3(id, x, y) < 0.45 ? 'door' : wall) : zz === 2 && o.noble ? 'trimW' : wall;
+          else if (a === 1 && zz >= 1) m = h3(id, fl, x + y) < 0.5 ? 'winL' : 'winD';
+          else if (a === 1 && zz === 0) m = 'trimW';
+          else if (o.noble && fl === 1) m = 'trimW';
+          else if (zz >= 1 && shut && h3(id + a, fl, x * 3 + y) < 0.35) m = shut;
+        }
+        put(x, y, z, m);
+      }
+      const d = Math.min(x - x0, x1 - x, y - y0, y1 - y) + 1;
+      for (let k = 1; k <= Math.min(d - 1, 2); k++) put(x, y, h + k, roof[(x + y + k) & 1]);
+    }
+    // weneckie kominy: trzon i szeroki kielich
+    for (let i = 0; i < (o.chim ?? 1); i++) {
+      const x = x0 + 1 + ((rnd() * (x1 - x0 - 1)) | 0), y = y0 + 1 + ((rnd() * (y1 - y0 - 1)) | 0);
+      const z = w.topZ(x, y); set(x, y, z + 1, 'chim'); set(x, y, z + 2, 'chim'); set(x, y, z + 3, 'trimW'); chimney(x, y, z + 4);
+    }
+    block(x0, x1, y0, y1);
+  }
+  /** wypełnia wolne pola prostokąta domami; między domami zostają wąskie calli */
+  function fill(x0: number, x1: number, y0: number, y1: number, hs: number[]) {
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      if (occ[y * N + x]) continue;
+      let wx = 5 + ((rnd() * 4) | 0), wy = 5 + ((rnd() * 5) | 0);
+      wx = Math.min(wx, x1 - x + 1); wy = Math.min(wy, y1 - y + 1);
+      while (wx >= 4 && wy >= 4 && !freeRect(x, x + wx - 1, y, y + wy - 1)) { if (wx >= wy) wx--; else wy--; }
+      if (wx < 4 || wy < 4) continue;
+      const noble = canalD(x + wx / 2, y + wy / 2) < 7;
+      // przy moście Rialto domy są niższe, żeby go nie zasłaniały
+      const h = Math.hypot(x - 46, y - 62) < 14 ? 7 : noble ? 10 : hs[(rnd() * hs.length) | 0];
+      casa(x, x + wx - 1, y, y + wy - 1, h, WALLS[(rnd() * WALLS.length) | 0], { noble, shops: !noble && rnd() < 0.35, shut: rnd() < 0.7 ? 'shutG' : 'shutB', chim: rnd() < 0.3 ? 1 : 0 });
+      block(x, x + wx, y, y + wy);
+    }
+  }
+
+  /* ---------- laguna, nabrzeża, bruk; pod lądem pale w mule ---------- */
+  function buildGround() {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!land(x, y)) {
+        const near = land(x + 1, y) || land(x - 1, y) || land(x, y + 1) || land(x, y - 1);
+        for (let z = -1; z >= ZMIN; z--) {
+          const k = h3(x, y, z);
+          set(x, y, z, z === -1 ? (near ? 'lagS' : k < 0.22 ? 'lag3' : k < 0.62 ? 'lag1' : 'lag2') : z >= -4 ? 'lag2' : z >= -8 ? (k < 0.5 ? 'mud' : 'mud2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
+        }
+        continue;
+      }
+      const quay = water(x + 1, y) || water(x - 1, y) || water(x, y + 1) || water(x, y - 1), n = h3(x, y, 7);
+      set(x, y, G, quay ? 'stoneL' : n < 0.5 ? 'side1' : 'side2');
+      set(x, y, 0, quay || x === N - 1 || y === N - 1 ? 'stoneL' : 'bolB');
+      for (let z = -1; z >= ZMIN; z--) {
+        const k = h3(x, y, z);
+        set(x, y, z, z === -1 ? 'wood' : z >= -7 ? ((x + y) % 2 ? 'wood2' : k < 0.5 ? 'mud' : 'mud2') : z >= -9 ? (k < 0.5 ? 'mud' : 'mud2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
+      }
+    }
+    // Piazza San Marco i Piazzetta: ciemny trachit z białymi pasami
+    for (let y = 31; y <= 75; y++) for (let x = 62; x <= 78; x++) set(x, y, G, x === 65 || x === 75 || (y - 31) % 8 === 0 ? 'kerb' : (x + y) & 1 ? 'gran1' : 'gran2');
+    for (let y = 33; y <= 46; y++) for (let x = 79; x <= 95; x++) set(x, y, G, y === 36 || y === 43 ? 'kerb' : (x + y) & 1 ? 'gran1' : 'gran2');
+    block(62, 78, 31, 75); block(79, 96, 33, 46);
+    // Molo i Riva degli Schiavoni, Zattere, nabrzeża przy Rialto
+    block(93, 96, 0, 60);
+    for (let y = 70; y < N; y++) block(shore(y) - 3, shore(y), y, y);
+    // mostki nad rii: łuk o jeden stopień wyższy w środku
+    for (const [x0, x1, y0, y1] of BRIDGES) {
+      const alongY = y1 - y0 > x1 - x0, len = alongY ? y1 - y0 : x1 - x0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const u = alongY ? y - y0 : x - x0, end = u === 0 || u === len, side = alongY ? x === x0 || x === x1 : y === y0 || y === y1;
+        if (end) { if (land(x, y)) put(x, y, 1, 'stoneL'); continue; }
+        put(x, y, 2, side ? 'bolB' : 'stoneL'); if (side) put(x, y, 3, 'trimW');
+      }
+      block(x0 - 1, x1 + 1, y0 - 1, y1 + 1);
+    }
+  }
+
+  /* ---------- most Rialto: jeden łuk, dwa rzędy sklepów pod ołowianym dachem, portyk na szczycie ---------- */
+  function buildRialto() {
+    const X0 = 29, X1 = 35, Y0 = 46, Y1 = 67, mid = 56.5;
+    const deck = (y: number) => 1 + Math.round(7 * (1 - Math.abs(y - mid) / 10.5));
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+      const d = deck(y), wet = !land(x, y), arch = wet ? Math.round(5.4 * Math.sqrt(Math.max(0, 1 - ((y - 56) / 6) ** 2))) : 0;
+      for (let z = 1; z <= d; z++) if (z > arch) put(x, y, z, z === d ? ((x + y) & 1 ? 'stoneL' : 'kerb') : (x === X0 || x === X1) && z === arch + 1 && wet ? 'stoneG' : 'trimW');
+      if (x === X0 || x === X1) put(x, y, d + 1, 'trimW');
+      else if (x === X0 + 1 || x === X1 - 1) {
+        if (y < Y0 + 2 || y > Y1 - 2) continue;
+        const portico = y >= 55 && y <= 58, hh = portico ? 5 : 3;
+        for (let z = 1; z <= hh; z++) put(x, y, d + z, portico ? (y === 55 || y === 58 ? 'trimW' : z <= 3 ? 0 : 'trimW') : z === 3 || y % 2 === 0 ? 'trimW' : 'arcade');
+        put(x, y, d + hh + 1, (y & 1) ? 'domeL' : 'domeL2');
+      }
+    }
+    block(X0 - 1, X1 + 1, Y0 - 2, Y1 + 2);
+    light({ x: 36, y: 56, z: G + 6, r: 16, c: WARM, p: 0.7 });
+    light({ x: 32, y: 56, z: G + 11, r: 10, c: WARM, p: 0.8 });
+  }
+
+  /* ---------- bazylika św. Marka: pięć portali ze złotymi mozaikami, pięć kopuł ---------- */
+  function buildBasilica() {
+    const X0 = 62, X1 = 78, Y0 = 11, YF = 30, H = 9;
+    // fasada od placu: filary (P) i pięć portali (D), środkowy szerszy
+    const FAC = 'PDDPDDPDDDPDDPDDP';
+    for (let y = Y0; y <= YF; y++) for (let x = X0; x <= X1; x++) {
+      const ex = x === X0 || x === X1;
+      for (let z = 1; z <= H; z++) {
+        let m: Mat = 'genWh';
+        if (y === YF) {
+          const P = FAC[x - X0] === 'P', mid = x >= X0 + 7 && x <= X0 + 9;
+          if (z <= 3) m = P ? (z % 2 ? 'marP' : 'marG') : 'door';
+          else if (z === 4) m = P ? 'trimW' : 'gold';
+          else if (z === 5) m = 'trimW';
+          else if (z <= 7) m = P ? 'genWh' : mid ? 'sg1' : 'gold';
+          else if (z === 8) m = P ? 'genWh' : mid ? 'gold' : 'trimW';
+          else m = 'trimW';
+        } else if (ex) {
+          const b = (y - Y0) % 4;
+          m = z <= 3 ? (b === 0 ? 'trimW' : b === 2 ? 'marG' : 'marP') : z === 4 ? 'trimW' : b === 2 && z >= 6 && z <= 7 ? 'sg1' : z === H ? 'trimW' : 'genWh';
+        } else if (z === H) m = 'trimW';
+        put(x, y, z, m);
+      }
+    }
+    // szczyty nad portalami, sterczyny nad filarami, konie nad środkowym portalem
+    [...FAC].forEach((c, i) => {
+      const x = X0 + i;
+      if (c === 'P') { put(x, YF, H + 1, 'trimW'); put(x, YF, H + 2, 'gold'); }
+      else if (i >= 7 && i <= 9) { put(x, YF, H + 1, 'gold'); if (i === 8) { put(x, YF, H + 2, 'trimW'); put(x, YF, H + 3, 'gold'); } }
+      else if (FAC[i + 1] === 'D') put(x, YF, H + 1, 'trimW');
+    });
+    for (const x of [X0 + 7, X0 + 9]) put(x, YF, 5, 'bronzeR');
+    dome(70, 26, 3.2, H + 1, 2); dome(70, 20, 4, H + 1, 3); dome(70, 14, 3.2, H + 1, 2); dome(65, 20, 2.8, H + 1, 2); dome(75, 20, 2.8, H + 1, 2);
+    block(X0, X1, Y0 - 1, YF);
+    // trzy maszty przed fasadą
+    for (const x of [65, 70, 75]) { put(x, 35, 1, 'bronzeR'); box(x, x, 35, 35, 2, 7, 'stake'); put(x, 36, 7, 'cRed'); put(x, 36, 6, 'gold'); }
+    for (const x of [65, 70, 75]) light({ x, y: 33, z: G + 5, r: 16, c: [1, 0.86, 0.5], p: 0.7 });
+  }
+
+  /* ---------- dzwonnica: ceglany trzon, biała loggia dzwonów, zielony hełm, złoty anioł ---------- */
+  function buildCampanile() {
+    const X0 = 79, Y0 = 59;
+    for (let y = Y0; y <= Y0 + 4; y++) for (let x = X0; x <= X0 + 4; x++) {
+      const e = x === X0 || x === X0 + 4 || y === Y0 || y === Y0 + 4, c = (x === X0 || x === X0 + 4) && (y === Y0 || y === Y0 + 4), midc = x === X0 + 2 || y === Y0 + 2;
+      for (let z = 1; z <= 34; z++) put(x, y, z, e && midc && z % 7 === 4 ? 'slit' : (x + y) % 2 ? 'bolB' : 'bolB2');
+      for (let z = 35; z <= 39; z++) put(x, y, z, z === 35 || z === 39 || c ? 'genWh' : e ? (midc ? 'genWh' : 'arcade') : 'bronze');
+      for (let z = 40; z <= 44; z++) put(x, y, z, z === 44 ? 'genWh' : e && midc && z === 42 ? 'gold' : 'bolB');
+    }
+    for (let k = 0; k < 9; k++) { const r = k < 2 ? 2 : k < 6 ? 1 : 0; box(X0 + 2 - r, X0 + 2 + r, Y0 + 2 - r, Y0 + 2 + r, 45 + k, 45 + k, 'majG'); }
+    put(X0 + 2, Y0 + 2, 54, 'gold'); put(X0 + 2, Y0 + 2, 55, 'gold');
+    block(X0 - 1, X0 + 5, Y0 - 1, Y0 + 5);
+    light({ x: X0 + 2, y: Y0 + 2, z: G + 37, r: 9, c: WARM, p: 1 });
+    light({ x: X0 + 6, y: Y0 + 6, z: G + 3, r: 14, c: WHITE, p: 0.5 });
+  }
+
+  /* ---------- Pałac Dożów, kolumny na Piazzetcie, Most Westchnień, Libreria ---------- */
+  function buildDucale() {
+    const X0 = 80, X1 = 92, Y0 = 11, Y1 = 32, H = 13, court = [84, 88, 15, 28];
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+      if (inR(x, y, court)) { set(x, y, G, (x + y) & 1 ? 'gran1' : 'kerb'); continue; }
+      const ex = x === X0 || x === X1, ey = y === Y0 || y === Y1, edge = ex || ey, al = ex ? y - Y0 : x - X0;
+      for (let z = 1; z <= H; z++) {
+        let m: Mat = 'genC';
+        if (edge) {
+          if (z <= 3) m = al % 2 ? 'arcade' : 'trimW';
+          else if (z === 4 || z === 7) m = 'trimW';
+          else if (z <= 6) m = al % 2 ? 'trimW' : 'arcade';
+          else if (z === H) m = 'trimW';
+          else m = al % 5 === 2 && z >= 9 && z <= 11 ? 'winD' : (al + z) % 2 ? 'marP' : 'genWh';
+        } else if (z === H) m = 'cup2';
+        put(x, y, z, m);
+      }
+      if (edge && al % 2 === 0) put(x, y, H + 1, 'trimW');
+    }
+    block(X0, X1, Y0, Y1);
+    for (const y of [16, 22, 28]) light({ x: 94, y, z: G + 3, r: 12, c: WARM, p: 0.7 });
+    light({ x: 87, y: 34, z: G + 3, r: 12, c: WARM, p: 0.7 });
+    // kolumny św. Marka (lew) i św. Teodora
+    for (const [y, topM] of [[35, 'bronzeR'], [44, 'statW']] as [number, Mat][]) { box(94, 94, y, y, 1, 7, 'granR'); put(94, y, 8, 'trimW'); put(94, y, 9, topM); }
+    // więzienia za rio i Most Westchnień
+    casa(80, 91, 0, 5, 10, 'genWh', { shut: null, chim: 0, roof: ['domeL', 'domeL2'] });
+    box(85, 86, 6, 10, 5, 7, (_x, y, z) => (z === 7 ? 'trimW' : y === 8 && z === 6 ? 'winD' : 'genWh'));
+    // Libreria Marciana: dwa piętra białych arkad, posągi na balustradzie
+    for (let y = 47; y <= 52; y++) for (let x = 84; x <= 92; x++) {
+      const ex = x === 84 || x === 92, ey = y === 47 || y === 52, al = ex ? y : x;
+      for (let z = 1; z <= 8; z++) put(x, y, z, !(ex || ey) ? 'genWh' : z === 4 || z === 8 ? 'trimW' : al % 2 ? (z <= 3 ? 'arcade' : 'winD') : 'trimW');
+      if ((ex || ey) && al % 2 === 0) put(x, y, 9, 'statW');
+    }
+    block(84, 92, 47, 52);
+  }
+
+  /* ---------- Prokuracje, wieża zegarowa, skrzydło napoleońskie, ogrody, kawiarnia na placu ---------- */
+  function buildPiazza() {
+    const proc = (x0: number, x1: number, y0: number, y1: number, h: number, wall: Mat) => {
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const ex = x === x0 || x === x1, ey = y === y0 || y === y1, al = ex ? y : x;
+        for (let z = 1; z <= h; z++) {
+          const zz = (z - 1) % 3;
+          put(x, y, z, !(ex || ey) ? wall : z === h || zz === 2 ? 'trimW' : al % 2 ? (z <= 3 ? 'arcade' : 'winL') : z <= 3 ? 'trimW' : wall);
+        }
+        if (!(ex || ey)) put(x, y, h + 1, (x + y) & 1 ? 'terra' : 'terra2');
+      }
+      block(x0, x1, y0, y1);
+    };
+    proc(57, 61, 36, 75, 10, 'genWh');
+    // tylko Prokuracje północne: południowe zasłaniałyby plac, więc plac otwiera się na ogrody
+    proc(57, 78, 76, 79, 7, 'genWh');
+    // Torre dell’Orologio: przejście, błękitna tarcza zegara, lew na błękitnym polu, dzwon z Maurami
+    box(57, 61, 31, 35, 1, 15, (x, y, z) => {
+      if (x !== 61) return y === 35 && z % 3 === 2 ? 'winD' : 'genWh';
+      if (z <= 4) return y >= 32 && y <= 34 ? (z === 4 ? 'trimW' : 'arcade') : 'genWh';
+      if (z >= 6 && z <= 8) return y >= 32 && y <= 34 ? (y === 33 && z === 7 ? 'gold' : 'sg1') : 'genWh';
+      if (z === 10) return y === 33 ? 'gold' : 'genWh';
+      if (z >= 12 && z <= 14) return y >= 32 && y <= 34 ? (y === 33 && z === 13 ? 'gold' : 'sg1') : 'genWh';
+      return 'trimW';
+    });
+    put(59, 33, 16, 'bronze'); put(59, 33, 17, 'bronze'); put(59, 32, 16, 'bronzeR'); put(59, 34, 16, 'bronzeR');
+    block(57, 61, 31, 35);
+    light({ x: 63, y: 33, z: G + 7, r: 9, c: [0.7, 0.8, 1], p: 0.7 });
+    // Giardini Reali
+    for (let y = 55; y <= 80; y++) for (let x = 79; x <= 92; x++) if (land(x, y) && !occ[y * N + x] && canalD(x, y) > 1.5) set(x, y, G, grass(x, y));
+    seed(1807);
+    for (let i = 0; i < 26; i++) { const x = 81 + ((rnd() * 11) | 0), y = 56 + ((rnd() * 22) | 0); if (land(x, y) && !occ[y * N + x] && canalD(x, y) > 2.5 && !get(x, y, G + 1)) tree(x, y, rnd() < 0.5); }
+    block(78, 92, 53, 82);
+    // stoliki kawiarni pod arkadami i gołębie
+    for (let y = 40; y <= 70; y += 5) { put(63, y, 1, 'cWhite'); person(63, y + 1); if (y % 2) person(63, y - 1); }
+    for (let i = 0; i < 26; i++) { const x = 64 + ((rnd() * 12) | 0), y = 36 + ((rnd() * 38) | 0); if (!get(x, y, G + 1) && !onWalk(x, y)) put(x, y, 1, i % 4 ? 'pig1' : 'pig2'); }
+    for (const [x, y] of [[62, 44], [62, 60], [78, 50], [78, 72], [80, 36], [80, 45], [95, 20], [95, 52], [95, 6]]) lamp(x, y);
+  }
+
+  /* ---------- Santa Maria della Salute i Punta della Dogana ---------- */
+  function buildSalute() {
+    const cx = 92, cy = 100;
+    disc(cx, cy, 5.6, 1, 8, (x, y, z) => {
+      const r = Math.hypot(x - cx, y - cy);
+      if (r < 4.6) return 'genWh';
+      if (z === 8 || z === 4) return 'trimW';
+      return (x === cx || y === cy) && z <= 3 ? 'door' : (x + y) % 3 === 0 && z >= 5 ? 'winD' : 'genWh';
+    });
+    // woluty wokół bębna
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4 + Math.PI / 8, x = Math.round(cx + Math.cos(a) * 5), y = Math.round(cy + Math.sin(a) * 5); put(x, y, 9, 'trimW'); put(x, y, 10, 'statW'); }
+    dome(cx, cy, 4.2, 9, 3);
+    dome(cx, cy + 5.8, 2, 7, 1);
+    box(cx - 1, cx + 1, cy + 5, cy + 7, 1, 6, 'genWh');
+    for (const x of [cx - 3, cx + 3]) { box(x, x, cy + 7, cy + 7, 1, 11, 'genWh'); put(x, cy + 7, 12, 'domeL'); }
+    // schody ku kanałowi
+    for (let k = 0; k < 2; k++) for (let y = cy - 3; y <= cy + 3; y++) if (land(cx - 7 - k, y)) put(cx - 7 - k, y, 1, k ? 0 : 'trimW');
+    block(cx - 8, cx + 6, cy - 6, cy + 7);
+    light({ x: cx - 7, y: cy, z: G + 4, r: 16, c: WHITE, p: 0.6 });
+    // Dogana da Mar: niski magazyn i wieżyczka ze złotą kulą na cyplu
+    for (let y = 84; y <= 93; y++) for (let x = 86; x <= 97; x++) {
+      if (!land(x, y) || !land(x + 1, y) || !land(x - 1, y) || !land(x, y - 1) || !land(x, y + 1) || occ[y * N + x]) continue;
+      for (let z = 1; z <= 3; z++) put(x, y, z, z === 3 ? 'trimW' : (x + y) % 2 ? 'arcade' : 'genWh');
+      put(x, y, 4, (x + y) & 1 ? 'terra' : 'terra2');
+    }
+    let tx = 0, ty = 99;
+    for (let y = 84; y <= 93; y++) for (let x = 86; x <= 97; x++) if (get(x, y, G + 4) && y - x < ty - tx) { tx = x; ty = y; }
+    if (tx) { box(tx, tx, ty, ty, 4, 6, 'genWh'); put(tx, ty, 7, 'gold'); put(tx, ty, 8, 'bronze'); }
+    block(84, 99, 82, 94);
+  }
+
+  /* ---------- San Giorgio Maggiore: biała fasada od zachodu, kopuła, ceglana dzwonnica ---------- */
+  function buildSanGiorgio() {
+    for (let y = 8; y <= 38; y++) for (let x = 106; x <= 117; x++) if (isle(x, y) && y >= 32) set(x, y, G, (x + y) & 1 ? 'kerb' : 'side1');
+    for (let y = 14; y <= 30; y++) for (let x = 108; x <= 115; x++) {
+      const nave = x >= 110 && x <= 113, top = nave ? 9 : 6;
+      for (let z = 1; z <= top; z++) {
+        let m: Mat = 'genP';
+        if (y === 30) m = z <= 3 && (x === 111 || x === 112) ? 'door' : (x - 108) % 2 === 0 && z < top ? 'colS' : z === top ? 'trimW' : 'genWh';
+        else if ((x === 115 || x === 108) && z >= 3 && z <= 4 && (y - 14) % 4 === 2) m = 'winD';
+        put(x, y, z, m);
+      }
+      put(x, y, top + 1, y === 30 ? 'trimW' : (x + y) & 1 ? 'terra' : 'terra2');
+    }
+    put(111, 30, 11, 'trimW'); put(112, 30, 11, 'trimW'); put(111, 30, 12, 'statW');
+    dome(111.5, 20, 2.8, 11, 1);
+    // klasztor i dzwonnica
+    box(108, 115, 9, 13, 1, 5, (x, y, z) => (z === 5 ? 'terra' : (x === 115 || y === 13) && z >= 2 && z <= 3 && (x + y) % 3 === 0 ? 'winD' : 'genR'));
+    box(108, 110, 10, 12, 1, 22, (x, y, z) => (z >= 19 ? (z === 19 || z === 22 || (x + y) % 2 === 0 ? 'genWh' : 'arcade') : (x + y) % 2 ? 'bolB' : 'bolB2'));
+    for (let k = 0; k < 4; k++) { const r = k < 2 ? 1 : 0; box(109 - r, 109 + r, 11 - r, 11 + r, 23 + k, 23 + k, 'majG'); }
+    put(109, 11, 27, 'gold');
+    tree(116, 34); tree(107, 36); tree(116, 11);
+    light({ x: 112, y: 33, z: G + 4, r: 14, c: WHITE, p: 0.6 });
+  }
+
+  /* ---------- jedzenie: targ Rialto, bàcaro, trattoria na Zattere ---------- */
+  function buildFood() {
+    // Campo targu: stragany Erberii
+    tag(T.rialto);
+    for (let y = 62; y <= 93; y++) for (let x = 16; x <= 45; x++) if (land(x, y) && !occ[y * N + x]) set(x, y, G, water(x + 1, y) || water(x, y - 1) || water(x, y + 1) ? 'stoneL' : (x + y) % 5 === 0 ? 'kerb' : h3(x, y, 2) < 0.5 ? 'gran1' : 'gran2');
+    const VEG: Mat[] = ['tomR', 'basil2', 'lemY', 'carc', 'cOrange', 'verza1', 'tomR', 'carcV'];
+    let k = 0;
+    for (const sx of [22, 26, 30]) for (let sy = 70; sy <= 85; sy += 5) {
+      for (let y = sy; y <= sy + 2; y++) for (let x = sx; x <= sx + 1; x++) { put(x, y, 1, 'wood'); put(x, y, 2, VEG[(k + x + y) % VEG.length]); put(x, y, 4, (y + k) % 2 ? 'awnG' : 'awnW'); }
+      put(sx, sy, 3, 'stake'); put(sx, sy + 2, 3, 'stake');
+      seed(40 + k); person(sx + 2, sy + 1, k % 2 ? 'cWhite' : undefined); k++;
+    }
+    // Pescheria: otwarta loggia z ostrymi łukami, czerwone zasłony, lady z lodem i rybami; piętro z cegły
+    const P = [5, 15, 62, 75];
+    for (let y = P[2]; y <= P[3]; y++) for (let x = P[0]; x <= P[1]; x++) {
+      if (!land(x, y)) continue;
+      const ex = x === P[0] || x === P[1], ey = y === P[2] || y === P[3], edge = ex || ey, al = ex ? y - P[2] : x - P[0];
+      set(x, y, G, (x + y) & 1 ? 'kerb' : 'side1');
+      for (let z = 1; z <= 9; z++) {
+        let m: Mat | 0 = 0;
+        if (z <= 4) { if (edge) m = al % 3 === 0 || (ex && ey) ? 'trimW' : z === 4 ? (al % 3 === 1 ? 'awnR' : 'trimW') : 0; }
+        else if (z === 5 || z === 9) m = 'trimW';
+        else m = edge && al % 3 === 1 && z >= 6 && z <= 7 ? 'winD' : edge ? ((x + y + z) % 2 ? 'bolB' : 'bolB2') : 'bolB';
+        if (m) put(x, y, z, m);
+      }
+      const d = Math.min(x - P[0], P[1] - x, y - P[2], P[3] - y);
+      if (d >= 1) put(x, y, 10, (x + y) & 1 ? 'terra' : 'terra2');
+      if (d >= 2) put(x, y, 11, (x + y) & 1 ? 'terra2' : 'terra');
+    }
+    const FISH: Mat[] = ['pig2', 'cOrange', 'pig2', 'carcF', 'pig1', 'napR'];
+    for (const x of [8, 12]) for (let y = 64; y <= 73; y++) { if (y === 68 || y === 69) continue; put(x, y, 1, 'brine'); put(x, y, 2, FISH[(x + y) % FISH.length]); }
+    // lada wystawiona przed loggię i skrzynki
+    for (let y = 64; y <= 72; y++) { if (y === 68) continue; put(17, y, 1, 'brine'); put(17, y, 2, FISH[y % FISH.length]); }
+    seed(7); person(16, 66, 'cWhite'); person(16, 71, 'cWhite'); person(19, 65); person(19, 70, 'cBlue'); person(20, 73);
+    light({ x: 12, y: 69, z: G + 3, r: 12, c: WARM, p: 0.95 }); light({ x: 17, y: 68, z: G + 3, r: 10, c: WARM, p: 0.9 }); light({ x: 21, y: 84, z: G + 4, r: 14, c: WARM, p: 0.8 });
+    // barka z dostawą przy nabrzeżu
+    for (let x = 18; x <= 23; x++) for (const y of [60, 61]) if (!land(x, y)) { set(x, y, -1, 'wood2'); set(x, y, 0, x === 18 || x === 23 ? 'wood2' : (x + y) % 2 ? 'tomR' : 'basil2'); }
+    // studnia na campo
+    put(38, 80, 1, 'trimW'); put(38, 80, 2, 'iron'); lamp(40, 70); lamp(40, 90);
+    block(4, 45, 61, 93);
+
+    // bàcaro: długa lada z cicchetti w witrynie, beczki zamiast stolików, ludzie jedzą na stojąco
+    tag(T.bacaro);
+    seed(1462);
+    const B0 = 79, B1 = 92;
+    for (let y = B0; y <= B1; y++) for (let x = 5; x <= 15; x++) occ[y * N + x] = 0;
+    casa(5, 15, B0, B1, 10, 'genO', { shut: 'shutB', chim: 2 });
+    for (let y = B0 + 1; y <= B1 - 1; y++) for (let z = 1; z <= 3; z++) put(15, y, z, z === 3 ? 'wineR' : y === 85 ? 'door' : 'shop');
+    for (let y = B0; y <= B1; y++) put(16, y, 4, y % 2 ? 'wineR' : 'awnW');
+    const CIC: Mat[] = ['recc', 'pig2', 'sfog', 'mozz', 'wineR', 'recc', 'carcF'];
+    for (let y = B0 + 1; y <= B1 - 1; y++) { if (y === 85) continue; put(16, y, 1, 'wood2'); put(16, y, 2, CIC[y % CIC.length]); }
+    for (const y of [81, 86, 90]) { put(19, y, 1, 'barr1'); put(19, y, 2, 'barr2'); put(19, y, 3, y === 86 ? 'wineR' : 'recc'); person(20, y); person(19, y + 1, y === 86 ? 'cRed' : undefined); }
+    person(17, 83, 'cWhite');
+    light({ x: 17, y: 85, z: G + 3, r: 11, c: WARM, p: 1 });
+    block(4, 16, 76, 93);
+
+    // trattoria na Zattere: stoliki nad wodą pod pasiastą markizą
+    tag(T.trattoria);
+    seed(2025);
+    for (let y = 111; y <= 119; y++) for (let x = 90; x <= 99; x++) occ[y * N + x] = 0;
+    casa(90, 99, 111, 118, 7, 'genY', { shut: 'shutG', chim: 2 });
+    for (let y = 112; y <= 117; y++) for (let z = 1; z <= 3; z++) put(99, y, z, z === 3 ? 'wineR' : y === 115 ? 'door' : 'hutIn');
+    for (let y = 111; y <= 118; y++) for (const x of [100, 101]) put(x, y, 4, y % 2 ? 'awnR' : 'awnW');
+    const PLATES: Mat[] = ['sfog', 'basil2', 'bolB2'];
+    [112, 114, 117].forEach((y, i) => { put(101, y, 1, 'wood'); put(101, y, 2, PLATES[i]); person(102, y); if (i !== 1) person(100, y, i ? 'cTeal' : 'cPink'); });
+    person(100, 115, 'cWhite');
+    light({ x: 101, y: 115, z: G + 3, r: 12, c: WARM, p: 1 });
+    block(89, 104, 110, 119);
+    tag(0);
+  }
+
+  /* ---------- domy: sestieri po obu stronach kanału, kościół z dzwonnicą w San Polo ---------- */
+  function buildHouses() {
+    // Frari: ceglany gotycki kościół i wysoka dzwonnica
+    for (let y = 100; y <= 116; y++) for (let x = 8; x <= 20; x++) {
+      const nave = x >= 11 && x <= 17, top = nave ? 13 : 8;
+      for (let z = 1; z <= top; z++) put(x, y, z, y === 116 && nave && x === 14 && z <= 3 ? 'door' : y === 116 && x === 14 && z >= 8 && z <= 10 ? 'sg3' : (x === 20 || x === 8) && (y - 100) % 4 === 2 && z >= 3 && z <= 6 ? 'sg1' : z === top ? 'trimW' : (x + y + z) % 2 ? 'bolB' : 'bolB2');
+      const kk = nave ? Math.min(x - 11, 17 - x) : 0;
+      for (let z = 1; z <= 1 + kk; z++) put(x, y, top + z, (x + y) & 1 ? 'terra' : 'terra2');
+    }
+    box(3, 6, 111, 114, 1, 26, (x, y, z) => (z >= 22 ? (z === 22 || z === 26 || (x + y) % 2 === 0 ? 'genWh' : 'arcade') : (x + y + z) % 2 ? 'bolB' : 'bolB2'));
+    for (let k = 0; k < 3; k++) box(3 + (k > 0 ? 1 : 0), 6 - (k > 0 ? 1 : 0), 111 + (k > 0 ? 1 : 0), 114 - (k > 0 ? 1 : 0), 27 + k, 27 + k, 'terra');
+    // dzwonnica stoi z tyłu, a domy przed bàcaro są niskie, żeby nie zasłaniały jego lady
+    block(2, 21, 98, 119);
+    // campi ze studniami
+    for (const [x0, x1, y0, y1] of [[34, 42, 104, 112], [20, 28, 8, 16], [40, 48, 36, 44]]) {
+      block(x0, x1, y0, y1);
+      const cx = (x0 + x1) >> 1, cy = (y0 + y1) >> 1;
+      put(cx, cy, 1, 'trimW'); put(cx, cy, 2, 'iron'); tree(x0 + 1, y0 + 1, true); lamp(x1, y0);
+    }
+    seed(421);
+    fill(0, 51, 0, 27, [7, 10, 10, 13]);     // Cannaregio i Castello
+    fill(0, 51, 31, 50, [10, 10, 13]);       // przy Rialto, brzeg wschodni
+    fill(55, 96, 0, 6, [7, 10]);             // Riva degli Schiavoni
+    fill(55, 61, 10, 30, [10]);
+    fill(40, 61, 57, 93, [7, 10, 10]);       // San Marco między kanałem a placem
+    fill(62, 83, 80, 92, [7, 10]);
+    fill(0, 45, 62, 93, [7, 10]);            // San Polo za targiem
+    fill(0, 67, 97, 119, [7, 10]);            // San Polo i Santa Croce
+    fill(49, 67, 74, 93, [7, 10]);
+    fill(71, 104, 94, 107, [7, 7, 10]);      // Dorsoduro
+    fill(71, 104, 111, 119, [7]);
+  }
+
+  /* ---------- pale cumownicze, gondole przy Molo, ludzie ---------- */
+  const WALK = [
+    [67, 36, 67, 74, 2.6], [71, 72, 71, 34, 3], [76, 40, 76, 70, 2.2], [95, 4, 95, 58, 3.2], [94, 56, 94, 10, 2.8], [86, 38, 86, 45, 1.6],
+    [34, 68, 34, 90, 2.4], [36, 88, 36, 72, 2.8], [32, 47, 32, 66, 2],
+  ];
+  const onWalk = (x: number, y: number) => WALK.some((p) => x >= Math.min(p[0], p[2]) - 1 && x <= Math.max(p[0], p[2]) + 1 && y >= Math.min(p[1], p[3]) - 1 && y <= Math.max(p[1], p[3]) + 1);
+  function buildProps() {
+    // gondole przy Molo: czarne kadłuby między palami
+    for (const y of [36, 39, 42, 48, 51]) {
+      for (let x = 97; x <= 100; x++) set(x, y, 0, x === 100 ? 'pig2' : 'pInk');
+      set(100, y, 1, 'pig2'); set(101, y + 1, 0, 'wood2'); set(101, y + 1, 1, 'wood2'); set(101, y + 1, 2, 'wood2');
+    }
+    // pale w pasy przed pałacami nad Canal Grande
+    seed(88);
+    for (let i = 0; i < 40; i++) {
+      const x = 40 + ((rnd() * 55) | 0), y = 55 + ((rnd() * 45) | 0), d = canalD(x, y);
+      if (d > -1.2 || d < -2.6 || !water(x, y)) continue;
+      const c: Mat = i % 3 ? 'boatR' : 'boatB'; set(x, y, 0, c); set(x, y, 1, 'boatW'); set(x, y, 2, c); set(x, y, 3, 'gold');
+    }
+    // briccole w basenie
+    for (const [x, y] of [[101, 60], [103, 78], [108, 96], [110, 112], [103, 2], [101, 20]]) if (water(x, y) && water(x + 1, y)) { set(x, y, 0, 'wood2'); set(x, y, 1, 'wood2'); set(x + 1, y, 0, 'wood2'); set(x + 1, y, 1, 'wood'); set(x, y, 2, 'wood'); }
+    seed(1797);
+    const spots: [number, number, number, number][] = [[62, 76, 32, 75], [77, 95, 33, 46], [93, 96, 0, 58], [16, 44, 62, 92], [100, 104, 96, 110], [107, 116, 32, 37]];
+    for (const [x0, x1, y0, y1] of spots) for (let i = 0; i < ((x1 - x0) * (y1 - y0)) / 26; i++) {
+      const x = x0 + ((rnd() * (x1 - x0 + 1)) | 0), y = y0 + ((rnd() * (y1 - y0 + 1)) | 0), z = G + 1;
+      if (!land(x, y) || onWalk(x, y) || get(x, y, G) === 0) continue;
+      if (!get(x, y, z) && !get(x, y, z + 1) && !get(x, y, z + 3) && !get(x + 1, y, z) && !get(x, y + 1, z) && !get(x - 1, y, z) && !get(x, y - 1, z)) w.person(x, y, z);
+    }
+  }
+
+  /* ---------- ruch (współrzędne kafla głównego) ---------- */
+  const LEN: number[] = []; let TOTAL = 0;
+  for (let i = 0; i < CG.length - 1; i++) { LEN.push(Math.hypot(CG[i + 1][0] - CG[i][0], CG[i + 1][1] - CG[i][1])); TOTAL += LEN[i]; }
+  /** punkt na osi Canal Grande w odległości s od początku i kierunek odcinka */
+  function along(s: number): [number, number, number, number] {
+    let i = 0; while (i < LEN.length - 1 && s > LEN[i]) { s -= LEN[i]; i++; }
+    const a = CG[i], b = CG[i + 1], t = Math.min(1, s / LEN[i]), dx = (b[0] - a[0]) / LEN[i], dy = (b[1] - a[1]) / LEN[i];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, dx, dy];
+  }
+  function actors(t: number) {
+    const o: number[] = [];
+    WALK.forEach((p, i) => {
+      const len = Math.abs(p[2] - p[0]) + Math.abs(p[3] - p[1]), s = (t * p[4] + i * 13.7) % (len * 2), u = (s < len ? s : len * 2 - s) / len;
+      const x = Math.round(p[0] + (p[2] - p[0]) * u), y = Math.round(p[1] + (p[3] - p[1]) * u);
+      // przechodzień na moście Rialto idzie po stopniach
+      const z = G + 1 + (i === 8 ? 1 + Math.round(7 * (1 - Math.abs(y - 56.5) / 10.5)) : 0);
+      o.push(x, y, z, i % 3 ? M.pInk : M.jeans, x, y, z + 1, M[COATS[(i * 3) % COATS.length]], x, y, z + 2, i % 4 === 3 ? M.skin2 : M.skin);
+    });
+    // gondole na Canal Grande: tam i z powrotem, każda swoją stroną kanału
+    for (let i = 0; i < 5; i++) {
+      const s = (t * (1.5 + (i % 3) * 0.3) + i * 47) % (TOTAL * 2), back = s > TOTAL, [cx, cy, dx, dy] = along(back ? TOTAL * 2 - s : s);
+      const sg = back ? -1 : 1, px = cx - dy * 2.4 * sg, py = cy + dx * 2.4 * sg, ax = Math.abs(dx) >= Math.abs(dy);
+      const fx = ax ? Math.sign(dx) * sg : 0, fy = ax ? 0 : Math.sign(dy) * sg;
+      for (let k = -2; k <= 2; k++) {
+        const x = Math.round(px) + fx * k, y = Math.round(py) + fy * k;
+        if (!water(x, y)) continue;
+        o.push(x, y, 0, k === 0 ? M.wineR : M.pInk);
+        if (k === 2) o.push(x, y, 1, M.pig2);
+        if (k === -2) o.push(x, y, 1, M.pInk, x, y, 2, i % 2 ? M.boatW : M.cRed, x, y, 3, M.skin, x, y, 4, M.stake);
+        if (k === 0 && i % 2 === 0) o.push(x, y, 1, M[COATS[i + 2]]);
+      }
+    }
+    // vaporetto przez basen
+    const vu = (t * 3) % 170, vy = Math.round(vu) - 25;
+    for (let j = 0; j < 9; j++) for (const x of [102, 103]) {
+      const y = vy + j; if (!water(x, y)) continue;
+      o.push(x, y, 0, M.boatW, x, y, 1, j === 0 || j === 8 ? M.boatW : M.tramWin);
+      if (j >= 1 && j <= 7) o.push(x, y, 2, j === 6 ? M.cYel : M.boatW);
+    }
+    // gołębie nad placem, mewy nad basenem
+    for (let i = 0; i < 10; i++) {
+      const a = t * (0.5 + i * 0.07) + i * 1.9, rr = 4 + (i % 4) * 3, cx = i < 6 ? 69 : 104, cy = i < 6 ? 52 : 50 + i * 6;
+      const x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy + Math.sin(a) * rr * (i < 6 ? 2 : 1));
+      if (inside(x, y)) o.push(x, y, (i < 6 ? 5 : 10) + (i % 3) * 3 + Math.round(Math.sin(t * 1.6 + i) * 2), i < 6 ? M.pig1 : M.boatW);
+    }
+    return o;
+  }
+
+  buildGround(); buildRialto(); buildBasilica(); buildCampanile(); buildDucale(); buildPiazza(); buildSalute(); buildSanGiorgio();
+  buildFood(); buildHouses(); buildProps();
+  return { actors };
+}
+
+export const VENEZIA: City = {
+  id: 'venezia', name: 'Venezia', label: 'VENEZIA',
+  lede: 'Venice stands in its lagoon, and the Grand Canal winds through the middle. By the Rialto Bridge is the market, with the fish hall of the Pescheria and the vegetable stalls, and next to it a bàcaro with cicchetti on the counter. On the basin is Piazza San Marco with the basilica, the bell tower and the Doge’s Palace. Across the water stands San Giorgio Maggiore. At the mouth of the canal are the domes of the Salute, and a trattoria with tables on the quay.',
+  alt: 'Isometric pixel-art model of Venice in jade-green water. A wide canal winds between rows of red, ochre and pink houses with white window frames, crossed by a white stone bridge with one arch and a row of small arcades on top; black gondolas and striped mooring poles on the water. By the bridge, a brick market hall with open arches and red curtains, stalls of fish and vegetables, and a wine bar with barrels outside. In front, a large paved square with a white basilica with gold mosaics and five grey domes, a tall brick bell tower with a green spire and a gold angel, and a pink and white palace with two rows of arcades on the waterfront, where gondolas are moored. A white church with a big dome stands at the mouth of the canal, a trattoria has tables under a striped awning on the quay, and on a small island there is a white church with a brick bell tower. The cut edge of the board shows wooden piles in the mud under the city.',
+  dishes: ['sarde-in-saor', 'moeche', 'bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana'],
+  sparkle: [81, 61, G + 55],
+  // Tylko miejsca związane z jedzeniem. San Marco, Pałac Dożów, most Rialto, Salute i San Giorgio są scenografią bez tagów.
+  tags: [
+    { id: 'rialto', name: 'Rialto market · Pescheria', text: 'The market by the Rialto Bridge, on the Grand Canal: the fish market under the arches of the Pescheria, and the fruit and vegetable stalls of the Erberia.', dishes: ['moeche', 'sarde-in-saor'], more: [
+      ['Since 1097', 'Venice’s market moved to the Rialto in 1097, and the district became the commercial heart of the city. The Erberia and the fish market still work here every day.'],
+      ['Moeche', 'Green crabs of the lagoon, caught while they moult, in April and May and again in October and November. For a few hours they are soft, and they are fried whole.']],
+      src: [['Wikipedia: Rialto', 'https://en.wikipedia.org/wiki/Rialto'], ['Wikipedia (it): Moeche e masanete', 'https://it.wikipedia.org/wiki/Moeche_e_masanete']] },
+    { id: 'bacaro', name: 'Bàcaro · cicchetti', text: 'A bàcaro: a small Venetian wine bar with few seats and a long glass counter. People eat cicchetti, small snacks, standing up, with a glass of wine.', dishes: ['sarde-in-saor'], more: [
+      ['Ombra', 'A small glass of wine is called an ombra, a shadow. The story goes that wine sellers at the foot of the bell tower of San Marco moved with its shadow to keep the wine out of the sun.'],
+      ['Sarde in saor', 'Fried sardines layered with onions cooked in vinegar and oil. It began as a way for fishermen to keep fish on board; raisins and pine nuts came later. It is best eaten at least a day after it is made.']],
+      src: [['Wikipedia (it): Bacaro', 'https://it.wikipedia.org/wiki/Bacaro'], ['Wikipedia: Cicchetti', 'https://en.wikipedia.org/wiki/Cicchetti'], ['Wikipedia (it): Sarde in saor', 'https://it.wikipedia.org/wiki/Sarde_in_saor']] },
+    { id: 'trattoria', name: 'Trattoria · Zattere', text: 'A trattoria on the Zattere, the long quay of Dorsoduro, with tables by the water. On the plates: bigoli in salsa, risi e bisi and fegato alla veneziana.', dishes: ['bigoli-in-salsa', 'risi-e-bisi', 'fegato-alla-veneziana'], more: [
+      ['Bigoli in salsa', 'Bigoli are a long, thick, rough pasta. “In salsa” means dressed with onion and salted sardines.'],
+      ['Risi e bisi', 'Rice and peas, halfway between a risotto and a soup. The pods are boiled to make the broth. It was offered to the Doge in the Doge’s Palace on 25 April, the feast of Saint Mark.'],
+      ['Fegato alla veneziana', 'Calf’s liver cooked with onions, usually served with white or yellow polenta.']],
+      src: [['Wikipedia (it): Bigoli', 'https://it.wikipedia.org/wiki/Bigoli'], ['Wikipedia (it): Risi e bisi', 'https://it.wikipedia.org/wiki/Risi_e_bisi'], ['Wikipedia (it): Fegato alla veneziana', 'https://it.wikipedia.org/wiki/Fegato_alla_veneziana']] },
+  ],
+  build,
+};

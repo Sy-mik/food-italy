@@ -127,5 +127,7 @@ mat('mud', '#6b5236', { noise: 0.08 }); mat('mud2', '#584329', { noise: 0.08 });
 mat('lemL', '#2f6e34', { noise: 0.08 }); mat('lemL2', '#3f8640', { noise: 0.08 }); mat('lemY', '#f4d83a', { noise: 0.04 }); mat('pagl', '#c8a65a', { noise: 0.1 }); mat('limc', '#f1e76a', { noise: 0.02 });
 // Rzym, Ladispoli: srebrzyste liście karczocha i fioletowo-zielone główki romanesco
 mat('carcL', '#8fa08a', { noise: 0.1 }); mat('carcL2', '#76896f', { noise: 0.1 }); mat('carcV', '#6f5a7e', { noise: 0.08 });
+// Wenecja: jadeitowa woda laguny (lagS: jaśniejsza przy nabrzeżu)
+mat('lag1', '#4a9d96', { noise: 0.04 }); mat('lag2', '#3f8d88', { noise: 0.04 }); mat('lag3', '#5aaba2', { noise: 0.04 }); mat('lagS', '#72bcae', { noise: 0.03 });
 
 export const COATS = ['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

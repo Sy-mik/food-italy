@@ -52,6 +52,21 @@ const TORO = [
   '.YY..YY...',
 ];
 
+/** Lew św. Marka ze skrzydłem i księgą, uproszczony do 10×11 pikseli. */
+const LEONE = [
+  '..........',
+  '...YY.....',
+  '..YYY..YY.',
+  '.YYYY.YYYY',
+  '.YYYYYYYY.',
+  'YYYYYYYY..',
+  '.YYYYYYY..',
+  '.Y.YY.YY..',
+  '.Y.Y..Y.Y.',
+  'YY.Y..YYYY',
+  '..........',
+];
+
 /** Bolonia: tarcza czwarta. Pola 1 i 4 srebrne z czerwonym krzyżem, pola 2 i 3 błękitne ze złotym LIBERTAS
  *  (tu ukośna złota kreska, bo napis biegnie w skos), u góry błękitna głowica ze złotymi liliami i czerwonym lambrekinem. */
 function bologna(x: number, y: number) {
@@ -78,6 +93,8 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   // srebrne pole, czerwony krzyż św. Jerzego; złota korona w głowicy odróżnia herb od Mediolanu
   genova: { alt: 'Coat of arms of Genova: a red cross on white under a gold crown', field: (x, y) => (y === 1 ? (x === 2 || x === 5 || x === 6 || x === 9 ? '#e0a21a' : '#f4efe4') : y === 2 ? (x >= 2 && x <= 9 ? '#e0a21a' : '#f4efe4') : x === 5 || x === 6 || y === 6 || y === 7 ? '#c0392b' : '#f4efe4') },
   // purpurowe pole, złoty krzyż grecki i ukośny rząd złotych znaków (S.P.Q.R.)
+  // czerwone pole, złoty lew św. Marka (barwy sztandaru; czerwień odróżnia tarczę od błękitnego Turynu)
+  venezia: { alt: 'Emblem of Venezia: the gold lion of Saint Mark on red', field: (x, y) => (LEONE[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#a3282a') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };
 
