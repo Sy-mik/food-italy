@@ -294,6 +294,38 @@ Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku rycin
 
 ---
 
+## Krok 11. Karta napoju: „Goes well with” i profil smaku
+
+*Dopisane 6 grudnia 2026 na prośbę użytkownika. Kolejność względem kroków 9–10 do ustalenia; ten krok nie zależy od warstw ani plansz.*
+
+Dwie nowe sekcje na karcie każdego napoju (wina i, gdzie da się to uczciwie opisać, innych napojów z `PLAN-NAPOJE.md`).
+
+### a) „Goes well with”: z czym pasuje ogólnie
+
+- Różni się od `pairs`: `pairs` wskazuje konkretne dania z mapy, a ta tabela mówi ogólnie, do jakiego jedzenia napój pasuje (np. Barolo: pieczone i duszone czerwone mięso, dziczyzna, potrawy z truflami, dojrzałe twarde sery; „vino da meditazione”).
+- Nowe pole `goesWith: { group, note? }[]` ze stałego słownika grup, żeby tabela była spójna między napojami i dało się po niej filtrować. Propozycja słownika (nazwy po angielsku w interfejsie):
+  - `red-meat` (arrosti, brasati, carne rossa), `game` (selvaggina, cacciagione), `white-meat` (carni bianche, pollame), `cured-meats` (salumi),
+  - `fish` (pesce), `shellfish` (crostacei, frutti di mare), `pasta-rich` (primi con ragù, sughi di carne), `pasta-light` (primi leggeri, risotti), `soups`, `vegetables`,
+  - `truffles-mushrooms`, `aged-cheese` (formaggi stagionati, a pasta dura), `fresh-cheese`, `blue-cheese` (erborinati),
+  - `desserts` (dolci, pasticceria secca), `aperitivo` (antipasti, stuzzichini), `meditation` (vino da meditazione, digestivo, „on its own”).
+- **Źródła, bez wymyślania:** sekcje „Abbinamenti consigliati / gastronomici” w artykułach it.wikipedia (są np. przy Barolo i Soave), strony konsorcjów, a dla marek strona producenta lub jej opis w źródle. Każda grupa musi mieć pokrycie w źródle wpisu; walidator sprawdza tylko słownik, więc przy dopisywaniu danych notujemy źródło tak jak przy opisach. Napój bez takiego źródła nie dostaje sekcji.
+- Widok: tabela (albo lista na telefonie) z ikoną grupy, nazwą i krótką notką; pod spodem „From: …” ze źródłem.
+- Most do dań (opcjonalnie): przy grupie link do dań z mapy w pasującej kategorii (`formaggio`, `salume`, `dolce`, `secondo`…) tylko tam, gdzie przypisanie jest jednoznaczne, np. `aged-cheese` → sery, `desserts` → desery. Reszta grup bez linków.
+
+### b) Profil smaku: sześciokąt jak u dań
+
+- Wspólny wykres `src/hex.ts` z kroku 0 (ten sam, co sześciokąt dań), z podpisem „Estimated”, jak u dań.
+- **Wina:** pole `taste` z kroku 2, 0–5 na osiach `sweetness`, `acidity`, `tannin`, `body`, `alcohol`, `aroma`. Tam, gdzie się da, punkt zaczepienia w danych urzędowych lub w źródle: minimalny `titolo alcolometrico` i `acidità totale minima` z *disciplinare* (często w infoboksie it.wikipedia), rodzaj (secco / amabile / dolce) i opis smaku w źródle. Pozostałe osie to szacunek, opisany w `STYL.md` jak skala dań.
+- **Inne napoje:** własne osie, bo taniny i kwasowość nie mają sensu przy amaro: propozycja `sweetness`, `bitterness`, `herbal`, `citrus-fruit`, `alcohol`, `body`. Pole `taste` w `SpiritSchema` z osobnym typem.
+- „Closest in taste” w „Keep exploring”: najbliższy profil w obrębie tego samego typu (wino do wina, napój do napoju), jak `similarDishes` u dań.
+- Porównanie dwóch profili (jak „vs” u dań) dopiero później, jeśli będzie potrzebne.
+
+**Gotowe, gdy:** każde wino z kanonu (krok 8) ma `goesWith` ze źródłem i `taste`; karta pokazuje tabelę i sześciokąt na desktopie i telefonie; walidator pilnuje słownika grup i zakresu 0–5 na każdej osi; napój bez danych wygląda jak dziś (bez pustych sekcji).
+
+**Stan:**
+
+---
+
 ## Później (poza krokami 0–10)
 
 - **Strefy produkcji jako kształty.** Granice regionów i prowincji nie pokrywają się ze strefami win, które *disciplinari* definiują listą gmin. To osobne zadanie z danymi:
