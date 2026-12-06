@@ -267,6 +267,300 @@
         "https://it.wikipedia.org/wiki/Vin_Santo_del_Chianti_Classico",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "carmignano",
+      "name": {
+        "it": "Carmignano"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%"
+        },
+        {
+          "grape": "canaiolo-nero",
+          "note": "max. 20%"
+        },
+        {
+          "grape": "cabernet-franc",
+          "note": "with Cabernet Sauvignon, 10–20%"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        }
+      ],
+      "provinces": [
+        "PO"
+      ],
+      "place": "Carmignano",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "game"
+        },
+        {
+          "group": "red-meat",
+          "note": "roasts and grilled meat"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "aged, full-flavoured"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Carmignano_(vino)",
+      "description": {
+        "en": "A red wine from Sangiovese with Canaiolo and Cabernet, made around Carmignano in the province of Prato. A 1396 letter orders \"Charmignano\" at four times the price of other Tuscan wines, and in 1716 Cosimo III de' Medici fixed its borders with those of Chianti, Pomino and Val d'Arno di Sopra."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carmignano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "chianti",
+      "name": {
+        "it": "Chianti"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "70–100%"
+        },
+        {
+          "grape": "cabernet-franc",
+          "note": "with Cabernet Sauvignon, max. 15%"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        }
+      ],
+      "provinces": [
+        "FI",
+        "SI",
+        "AR",
+        "PI",
+        "PT",
+        "PO"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 70% Sangiovese, made across central Tuscany around the Chianti Classico zone, with sub-zones such as Rufina and Colli Senesi. It can use the governo all'uso toscano, a slow second fermentation with slightly dried grapes, which Bettino Ricasoli promoted in the 1800s."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Chianti_DOCG",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "elba-aleatico-passito",
+      "name": {
+        "it": "Elba Aleatico Passito"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "aleatico",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "LI"
+      ],
+      "place": "Elba",
+      "coords": [
+        10.26,
+        42.78
+      ],
+      "taste": {
+        "sweetness": 5,
+        "acidity": 3,
+        "tannin": 2,
+        "body": 5,
+        "alcohol": 3,
+        "aroma": 5
+      },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "schiaccia briaca, fruit tarts, custard and berries, sliced peaches in summer"
+        },
+        {
+          "group": "blue-cheese"
+        },
+        {
+          "group": "meditation",
+          "note": "the drier versions"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Elba_Aleatico_Passito",
+      "description": {
+        "en": "A sweet red passito made only from Aleatico grapes dried at least 10 days, on the island of Elba. It must be bottled on the island, since shipping it by sea in bulk can spoil it. In 1870 vineyards covered a fifth of Elba."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Elba_Aleatico_Passito",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montecucco-sangiovese",
+      "name": {
+        "it": "Montecucco Sangiovese"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 90% Sangiovese, made on the slopes of Monte Amiata in the province of Grosseto. It ages 12 months in wood and 4 in bottle. Etruscan fermentation jars have been found near Seggiano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montecucco_Sangiovese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "morellino-di-scansano",
+      "name": {
+        "it": "Morellino di Scansano"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "GR"
+      ],
+      "place": "Scansano",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 85% Sangiovese, called Morellino here, made around Scansano in the Maremma, province of Grosseto. Scansano reported 5,540 hectolitres of wine in 1813 and has held a Festa dell'Uva since 1969."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Morellino_di_Scansano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "suvereto",
+      "name": {
+        "it": "Suvereto"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "with Merlot, min. 85%"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "LI"
+      ],
+      "place": "Suvereto",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from Cabernet Sauvignon and Merlot made around Suvereto in the Val di Cornia, province of Livorno; versions from Sangiovese, Merlot or Cabernet alone carry the grape on the label. It can be sold from 1 June of the second year after harvest."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Suvereto_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "val-di-cornia-rosso",
+      "name": {
+        "it": "Val di Cornia Rosso"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 40%"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "with Merlot, max. 60%"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "LI",
+        "PI"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red blend of Sangiovese with Cabernet Sauvignon and Merlot, made in the Val di Cornia on the coast of the provinces of Livorno and Pisa. Pliny the Elder wrote of a giant vine at nearby Populonia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Val_di_Cornia_rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

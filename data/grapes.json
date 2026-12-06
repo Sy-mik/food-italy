@@ -674,6 +674,46 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Colli_di_Conegliano"
       ]
+    },
+    {
+      "id": "canaiolo-nero",
+      "name": "Canaiolo nero",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carmignano_(vino)"
+      ]
+    },
+    {
+      "id": "aleatico",
+      "name": "Aleatico",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Elba_Aleatico_Passito"
+      ]
+    },
+    {
+      "id": "moscato-di-scanzo",
+      "name": "Moscato di Scanzo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato_di_Scanzo"
+      ]
+    },
+    {
+      "id": "pecorino",
+      "name": "Pecorino",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Offida_(vino)"
+      ]
+    },
+    {
+      "id": "pinot-grigio",
+      "name": "Pinot grigio",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Oltrepò_Pavese_metodo_classico"
+      ]
     }
   ]
 }

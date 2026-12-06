@@ -167,6 +167,110 @@
         "https://it.wikipedia.org/wiki/Vernaccia_di_Serrapetrona",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "castelli-di-jesi-verdicchio-riserva",
+      "name": {
+        "it": "Castelli di Jesi Verdicchio Riserva"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdicchio",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AN",
+        "MC"
+      ],
+      "place": "Jesi",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A white wine from at least 85% Verdicchio, aged at least 18 months, 6 of them in bottle, from the hills around Jesi. In the early 1500s the Spaniard Herrera wrote that wine from this grape was better than any other white and kept a long time."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castelli_di_Jesi_Verdicchio_Riserva",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "offida-pecorino",
+      "name": {
+        "it": "Offida Pecorino"
+      },
+      "denomination": "DOCG",
+      "dop": "Offida",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "pecorino",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AP",
+        "FM"
+      ],
+      "place": "Offida",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A white wine from at least 85% Pecorino, made in the provinces of Ascoli Piceno and Fermo. The Offida DOCG also covers a white from Passerina and a red from Montepulciano aged 24 months."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Offida_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "verdicchio-di-matelica-riserva",
+      "name": {
+        "it": "Verdicchio di Matelica Riserva"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdicchio",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "MC",
+        "AN"
+      ],
+      "place": "Matelica",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A white wine from at least 85% Verdicchio, aged at least 18 months, from the valley around Matelica in the province of Macerata. A notary contract of 12 January 1579 names \"Verdicchio\", and a Picene tomb in the town held 200 grape seeds."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verdicchio_di_Matelica_riserva",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

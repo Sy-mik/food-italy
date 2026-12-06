@@ -162,6 +162,104 @@
         "https://it.wikipedia.org/wiki/Lugana",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "moscato-di-scanzo",
+      "name": {
+        "it": "Moscato di Scanzo"
+      },
+      "denomination": "DOCG",
+      "dop": "Scanzo",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-di-scanzo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "BG"
+      ],
+      "place": "Scanzorosciate",
+      "pairs": [
+        "panettone",
+        "pandoro"
+      ],
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 2,
+        "body": 4,
+        "alcohol": 5,
+        "aroma": 5
+      },
+      "goesWith": [
+        {
+          "group": "aged-cheese",
+          "note": "cheeses"
+        },
+        {
+          "group": "desserts",
+          "note": "dark chocolate up to 70%, panettone and pandoro, panna cotta with berries"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Moscato_di_Scanzo",
+      "description": {
+        "en": "A sweet red passito made only from Moscato di Scanzo grapes dried at least 21 days, in the comune of Scanzorosciate near Bergamo. It ages two years. In the late 1700s the architect Giacomo Quarenghi brought bottles to Catherine II of Russia, whose court took it for a new kind of sherry."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato_di_Scanzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "oltrepo-pavese-metodo-classico",
+      "name": {
+        "it": "Oltrepò Pavese Metodo Classico"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "pinot-nero",
+          "note": "min. 70%"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "with Pinot grigio and Pinot bianco, max. 30%"
+        },
+        {
+          "grape": "pinot-grigio"
+        },
+        {
+          "grape": "pinot-bianco"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "and with every course"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Oltrepò_Pavese_metodo_classico",
+      "description": {
+        "en": "A bottle-fermented sparkling wine, white or rosé, led by Pinot nero, from the hills of the Oltrepò in the province of Pavia. In 1865 Count Carlo Giorgi di Vistarino and Carlo Gancia began making an \"Italian Champagne\" here."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Oltrepò_Pavese_metodo_classico",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
