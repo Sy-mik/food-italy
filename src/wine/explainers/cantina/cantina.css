@@ -1,0 +1,71 @@
+/* Plansza „Inside a cantina” (src/wine/explainers/cantina): przekrój winiarni, karta kroku, naczynia i wykres dojrzewania. */
+.ct { height: 100%; overflow-y: auto; }
+.ct-head { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+.ct-lead { margin: 6px 0 0; max-width: 64ch; font-size: 0.98rem; line-height: 1.45; }
+.ct-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; border-bottom: 1px solid var(--line); }
+.ct-stage { padding: 14px 20px; background: var(--stage); }
+.ct-paths { display: flex; gap: 6px; }
+.ct-paths button { border: 2px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 5px 16px; font: 600 14px var(--font-ui, system-ui, sans-serif); color: var(--ink); cursor: pointer; }
+.ct-paths button[aria-pressed='true'] { color: #fff; }
+.ct-paths .ct-p-red[aria-pressed='true'] { background: var(--wine-red, #7a1f2b); }
+.ct-paths .ct-p-white[aria-pressed='true'] { background: #8a6d12; }
+.ct-paths .ct-p-rose[aria-pressed='true'] { background: var(--wine-rosato, #b5476b); }
+.ct-plead { margin: 8px 0 0; font-size: 0.98rem; }
+.ct-svg { width: 100%; max-height: 52vh; display: block; }
+.ct-floor { stroke: var(--ink); stroke-width: 3; }
+.ct-vault { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.ct-st { cursor: pointer; outline: none; }
+.ct-hit { fill: transparent; stroke: transparent; rx: 10; }
+.ct-st:hover .ct-hit { fill: #3b2a1e0a; }
+.ct-st.is-on .ct-hit { fill: #fffdf8; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+.ct-st:focus-visible .ct-hit { stroke: #e0a21a; stroke-width: 3; }
+.ct-wood { fill: #b98a55; stroke: var(--ink); stroke-width: 2; }
+.ct-metal { fill: #dfe3e2; stroke: var(--ink); stroke-width: 2; }
+.ct-glass { fill: #cfe0d4; stroke: var(--ink); stroke-width: 2; }
+.ct-line { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ct-thick { stroke-width: 4; }
+.ct-grape { fill: #4a1838; stroke: var(--ink); stroke-width: 1.5; }
+.ct-liquid { stroke: none; transition: fill 0.2s; }
+.ct-cap rect { fill: #3d0f22; stroke: var(--ink); stroke-width: 1.5; }
+.ct-st.no-cap .ct-cap { display: none; }
+.ct-bubble { fill: #ffffffaa; }
+.ct-lbl { font: 600 13px var(--font-ui, system-ui, sans-serif); fill: var(--ink); }
+.ct-arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.ct-headm { fill: var(--accent); }
+.ct-mac { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; max-width: 640px; font: 14px var(--font-ui, system-ui, sans-serif); }
+.ct-mac[hidden] { display: none; }
+.ct-mac input { accent-color: var(--wine-red, #7a1f2b); }
+.ct-mnote { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
+.ct-card { border-left: 1px solid var(--line); padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+.ct-card p { margin: 0; }
+.ct-kick { font: 600 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ct-title { margin: 2px 0 6px; font: italic 700 1.7rem/1.1 var(--font-display, Georgia, serif); }
+.ct-muted { color: var(--muted); }
+.ct-nav { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
+.ct-nav button { border: 1.5px solid var(--ink); background: #fff; border-radius: 999px; padding: 6px 14px; font: 600 13px var(--font-ui, system-ui, sans-serif); color: var(--ink); cursor: pointer; }
+.ct-nav button:disabled { opacity: 0.35; cursor: default; }
+.ct-more { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px 32px; padding: 16px 20px 28px; }
+.ct-h2 { margin: 0 0 10px; font: italic 700 1.3rem var(--font-display, Georgia, serif); }
+.ct-vessels { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; line-height: 1.45; }
+.ct-vessels b { display: block; font: 600 13px var(--font-ui, system-ui, sans-serif); }
+.ct-age { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ct-age li { display: grid; grid-template-columns: 210px 1fr 130px; align-items: center; gap: 10px; font: 13px var(--font-ui, system-ui, sans-serif); }
+.ct-age button { border: 0; background: none; padding: 2px 0; text-align: left; font: 600 13px var(--font-ui, system-ui, sans-serif); color: var(--ink); cursor: pointer; }
+.ct-age button:hover { text-decoration: underline; }
+.ct-age small { margin-left: 6px; font-weight: 400; color: var(--muted); }
+.ct-age li.is-focus button { color: var(--accent); }
+.ct-bar { display: block; width: var(--t); height: 14px; background: #d9cbb3; border: 1px solid var(--ink); border-radius: 2px; overflow: hidden; }
+.ct-bar i { display: block; width: var(--w); height: 100%; background: #9a6a3a; border-right: 1px solid var(--ink); }
+.ct-age em { font-style: normal; color: var(--muted); font-size: 12px; }
+.ct-note, .ct-src { margin: 8px 0 0; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.ct-src { grid-column: 1 / -1; }
+.ct-key { display: inline-block; width: 12px; height: 10px; border: 1px solid var(--ink); vertical-align: middle; margin-left: 4px; }
+.ct-key.wood { background: #9a6a3a; } .ct-key.rest { background: #d9cbb3; }
+@media (max-width: 800px) {
+  .ct-main { display: block; }
+  .ct-stage { padding: 10px 12px; }
+  .ct-card { border-left: 0; border-top: 1px solid var(--line); }
+  .ct-more { display: block; padding: 14px 16px 28px; }
+  .ct-more > div + div { margin-top: 20px; }
+  .ct-age li { grid-template-columns: 1fr; gap: 2px; padding: 4px 0; }
+}
