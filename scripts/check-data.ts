@@ -37,6 +37,7 @@ for (const g of topo.objects.provinces.geometries)
 if (Object.keys(PROVINCE_NAMES).length !== provs.size) errors.push(`src/province-names.ts: ${Object.keys(PROVINCE_NAMES).length} prowincji, w TopoJSON ${provs.size}`);
 const ids = new Set<string>();
 const dishRegion = new Map<string, string>(); // id dania -> kod regionu
+const dishTaste = new Map<string, Record<string, number>>(); // id dania -> profil smaku
 const regionNames = new Map<string, string>(); // włoska nazwa regionu -> kod
 const regions = new Set<string>();
 const urls: string[] = [];
@@ -68,6 +69,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     if (ids.has(d.id)) errors.push(`${file}: zduplikowane id "${d.id}"`);
     ids.add(d.id);
     dishRegion.set(d.id, r.region);
+    if (d.taste) dishTaste.set(d.id, d.taste as Record<string, number>);
     for (const p of d.provinces ?? []) {
       if (!provs.has(p)) errors.push(`${file}/${d.id}: nieznana prowincja "${p}"`);
       else if (provs.get(p) !== r.region) errors.push(`${file}/${d.id}: prowincja ${p} nie leży w regionie ${r.region}`);
@@ -111,6 +113,24 @@ for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.pus
     for (const r of p.regions ?? []) if (!regions.has(r)) errors.push(`seasons ${p.id}: region ${r} nie istnieje w data/regions`);
     for (const m of p.peak) if (!p.months.includes(m)) errors.push(`seasons ${p.id}: szczyt ${m} poza miesiącami sezonu`);
     urls.push(...(p.sources ?? []));
+  }
+}
+// szkic profili produktów (krok S3): każdy produkt jest w szkicu, wartości 0–5, `sameAs` zgodne z rekordem dania
+{
+  const f = join(root, 'data/taste-drafts/produce.json');
+  if (existsSync(f)) {
+    const d = JSON.parse(readFileSync(f, 'utf8')) as { order: string[]; produce: Record<string, { v?: number[]; aroma?: string; skip?: boolean; sameAs?: string; why: string }> };
+    for (const p of PRODUCE) if (!d.produce[p.id]) errors.push(`taste-drafts/produce.json: brak produktu "${p.id}"`);
+    for (const [id, x] of Object.entries(d.produce)) {
+      if (!PRODUCE.some((p) => p.id === id)) errors.push(`taste-drafts/produce.json: nieznany produkt "${id}"`);
+      if (!x.skip && !x.v && !x.aroma) errors.push(`taste-drafts/produce.json ${id}: ani profilu (v), ani aromatu`);
+      if (x.v && (x.v.length !== d.order.length || x.v.some((n) => !Number.isInteger(n) || n < 0 || n > 5))) errors.push(`taste-drafts/produce.json ${id}: v to ${d.order.length} liczb 0–5`);
+      if (x.sameAs) {
+        const t = dishTaste.get(x.sameAs);
+        if (!t) errors.push(`taste-drafts/produce.json ${id}: sameAs "${x.sameAs}" nie ma profilu w bazie`);
+        else if (x.v && d.order.some((k, i) => t[k] !== x.v![i])) errors.push(`taste-drafts/produce.json ${id}: wartości różnią się od profilu dania ${x.sameAs}`);
+      }
+    }
   }
 }
 for (const f of FEASTS) for (const id of f.dishes) if (!ids.has(id)) errors.push(`seasons ${f.id}: danie "${id}" nie istnieje w bazie`);

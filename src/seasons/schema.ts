@@ -2,6 +2,7 @@
 // Produkty sezonowe leżą w data/seasons/produce.json; npm run check waliduje je tym schematem.
 import { z } from 'zod';
 import { TAGS } from '../categories';
+import { TasteSchema } from '../schema';
 
 export const KIND_KEYS = ['veg', 'fruit', 'forest', 'sea', 'harvest'] as const;
 export const Month = z.number().int().min(1).max(12);
@@ -29,6 +30,10 @@ export const ProduceSchema = z.object({
   /** Id dań z data/regions. */
   dishes: z.array(z.string()),
   tags: z.array(z.enum(TAGS)).optional(),
+  /** Profil smaku produktu w szczycie (0–5, jak w daniach, w karcie „Estimated”). Szkic: data/taste-drafts/produce.json. */
+  taste: TasteSchema.optional(),
+  /** Produkty, w których liczy się zapach (trufle, szafran): zdanie o aromacie zamiast albo obok profilu. */
+  aroma: z.string().min(20).optional(),
   /** Strony, które podają miesiące wprost (it.wikipedia, disciplinare, konsorcjum, Slow Food). */
   sources: z.array(z.string().url()).min(1),
 });

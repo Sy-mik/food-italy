@@ -8,6 +8,7 @@ import './seasons-page.css';
 import { dishes, regionsMeta } from '../data';
 import { KINDS, PRODUCE, SAGRE, type Produce } from '../explainers/seasons/data';
 import { regionName } from '../strings';
+import { hexSvg } from '../hex';
 import { GLYPH } from '../explainers/seasons/glyphs';
 import { isoDate, today, type SagraPick } from '../explainers/seasons/now';
 import { monthView, type ProduceRow } from './month';
@@ -114,7 +115,16 @@ function renderMonth(m: number, region?: string) {
   document.title = `${MONTHS[m - 1]} in ${where} · Seasons · Flavours of Italy`;
 }
 
-// ---------- karta produktu (podstawowa; profil smaku i porównanie dochodzą w krokach S3–S4) ----------
+// ---------- karta produktu (profil smaku z kroku S3; porównanie sezonów w S4) ----------
+const TASTE_AXES = (['sweet', 'sour', 'bitter', 'salty', 'umami', 'rich'] as const).map((key) => ({ key, label: key === 'rich' ? 'Richness' : key[0].toUpperCase() + key.slice(1) }));
+function tasteCard(p: Produce) {
+  if (!p.taste && !p.aroma) return '';
+  const t = p.taste;
+  const label = t ? `Estimated taste profile of ${p.name}: ` + Object.entries(t).map(([k, v]) => `${k} ${v} of 5`).join(', ') : '';
+  return `<section class="sp-card sp-taste taste"><h3>Taste <small>${t ? 'Estimated · 0 to 5 · at its peak' : 'Aroma'}</small></h3>
+    ${t ? hexSvg(t, TASTE_AXES, undefined, label) + `<div class="taste-heat" aria-hidden="true"><span>Heat · ${t.heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= t.heat ? 'on' : ''}"></i>`).join('')}</span></div>` : ''}
+    ${p.aroma ? `<p class="sp-ptext"><b>Aroma.</b> ${esc(p.aroma)}</p>` : ''}</section>`;
+}
 function renderProduct(p: Produce, dish?: string) {
   const now = today(), cur = now.getMonth() + 1;
   const back = lastMonth || `#month/${cur}`;
@@ -134,9 +144,10 @@ function renderProduct(p: Produce, dish?: string) {
         <h3>When</h3>${yearbar(p, cur)}
         <p class="sp-facts"><b>Season:</b> ${span(p.months)}<br><b>Best:</b> ${span(p.peak)}</p>
         <p class="sp-ptext">${esc(p.text)}</p>
-        <p class="sp-src">Source${p.sources.length > 1 ? 's' : ''}: ${p.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', ')}</p>
+        <p class="sp-src">Season source${p.sources.length > 1 ? 's' : ''}: ${p.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', ')}</p>
       </section>
       <div class="sp-col">
+        ${tasteCard(p)}
         <section class="sp-card"><h3>Dishes on the map <small>${dishIds.length}</small></h3>
           ${dishIds.length ? `<ul class="sp-cook">${dishIds.map((id) => `<li${id === dish ? ' class="on"' : ''}><a href="${dishHref(id)}">${esc(dishName(id))} ↗</a>
             <small>${esc(regionName(byDish.get(id)!.region))}${id === dish ? ' · you came from this dish' : ''}</small></li>`).join('')}</ul>`
