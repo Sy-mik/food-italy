@@ -267,6 +267,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${tasteHtml(d, p.vs)}
       ${whereToEatHtml(d)}
       ${deeperHtml(d)}
+      <section class="drink-with" data-drink-with="${esc(d.id)}" hidden></section>
       ${nextHtml(d)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>
       <h3>Sources</h3><ul class="sources">${d.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
@@ -283,6 +284,9 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  // „Drink with it” (docs/PLAN-WINA.md krok 7): indeks par z napojami wczytujemy dopiero tutaj, osobnym kawałkiem
+  const dw = el.querySelector<HTMLElement>('[data-drink-with]');
+  if (dw) void import('./wine/pairs-index').then(({ drinkWithHtml }) => { const h = drinkWithHtml(dw.dataset.drinkWith!); if (h && dw.isConnected) { dw.innerHTML = h; dw.hidden = false; } });
   el.querySelectorAll<HTMLButtonElement>('[data-list-back]').forEach((b) => (b.onclick = () => ctx.backToList?.()));
   el.querySelectorAll<HTMLButtonElement>('[data-back-to]').forEach((b) => (b.onclick = () => ctx.backTo?.go()));
   el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {

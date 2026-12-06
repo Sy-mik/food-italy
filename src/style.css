@@ -288,6 +288,8 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .lv-section h2 small { margin-left: 6px; font: 400 13px var(--font-ui); font-style: normal; color: var(--ink-muted); }
 .lv-section .dish-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 28px; }
 .lv-section .dish-row { margin: 0; width: 100%; }
+/* wiersz-link (karta dania → strona napojów, docs/PLAN-WINA.md krok 7): wygląda jak wiersz-przycisk */
+a.dish-row { color: inherit; text-decoration: none; }
 .dish-row.is-selected { background: var(--paper-light); box-shadow: inset 0 0 0 2px var(--ink); }
 .lv-empty { max-width: 1100px; margin: 24px auto; }
 .controls button {

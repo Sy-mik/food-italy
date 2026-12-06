@@ -40,7 +40,6 @@ button.grape-chip:hover { box-shadow: 2px 2px 0 var(--ink); }
 .grape-white { background: var(--wine-white); color: var(--wine-white-on); }
 .drink-badge { font-weight: 700; letter-spacing: 0.04em; }
 .drink-made p { margin: 4px 0; }
-a.dish-row { color: inherit; text-decoration: none; }
 .enjoy-responsibly { margin-top: 18px; font: italic 600 14px var(--font-ui); color: var(--ink-soft, var(--ink)); }
 
 /* link w treści panelu: akcent jak linki „This month” na stronie dań */
