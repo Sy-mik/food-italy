@@ -99,7 +99,7 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **`GrapeSchema`:** `id`, `name`, `colour` (`red` | `white`), `synonyms` (np. lokalne nazwy tego samego szczepu, ze źródłem), `sources`.
 
-**Walidator** `scripts/check-wines.ts`, dopięty do `npm run check`:
+**Walidator** `scripts/check-wines.ts`, dopięty do `npm run build` (w realizacji `npm run check:wines`, patrz „Stan”):
 - schemat i unikalność `id`, także względem dań,
 - prowincje leżą w regionie głównym albo w jednym z `alsoIn`,
 - szczepy istnieją,
@@ -109,7 +109,13 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** walidator przechodzi na 2–3 próbnych winach i odrzuca celowo zepsuty plik (zła prowincja, nieznany szczep, nieznane danie w `pairs`).
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione.**
+- Pliki: `src/wine/styles.ts` (style, poziomy oznaczeń, domeny źródeł urzędowych), `src/wine/schema.ts` (`WineSchema`, `WineFileSchema`, `GrapeSchema`), `src/wine/data.ts` (`wines`, `grapes`, `winesByRegion` z uwzględnieniem `alsoIn`), `data/grapes.json`, `data/wines/NN-region.json`.
+- Walidator to osobny skrypt `npm run check:wines` (z `--links`), dopięty do `npm run build` zaraz po `npm run check`. Nie jest częścią `npm run check`, bo `npm run check -- --links` przekazałby flagę tylko ostatniemu skryptowi.
+- Trzy próbne wina, fakty z it.wikipedia (sprawdzone 6 grudnia 2026): Barolo (DOCG, Nebbiolo 100%, CN), Chianti Classico (DOCG, Sangiovese min. 80%, FI i SI), Prosecco (DOC, Glera min. 85%, 9 prowincji Veneto i Friuli-Wenecji Julijskiej, `alsoIn: ["06"]`). `pairs` tylko do dań, które pasują do potraw wymienionych w źródle (np. brasato al Barolo, sarde in saor i moeche do Prosecco jako ryby i skorupiaki).
+- Kontrola na zepsutym pliku: walidator zgłosił nieznany styl, region główny powtórzony w `alsoIn`, prowincję spoza regionów wina, nieznaną prowincję, `alsoIn` bez prowincji w tym regionie, nieznany szczep, nieznane i powtórzone danie w `pairs`, id zajęte przez danie i zduplikowane id.
+- Odstępstwo: brak źródła urzędowego (eAmbrosia albo MASAF) to na razie **ostrzeżenie**, a nie błąd. Strony eAmbrosii to aplikacja, której adresy trzeba znaleźć ręcznie; uzupełniamy je przy treści w kroku 4 i wtedy zmieniamy ostrzeżenie na błąd.
+- Profil smaku (`taste`) w próbnych winach pominięty: pole jest opcjonalne, a szacunki dochodzą razem z treścią.
 
 ---
 

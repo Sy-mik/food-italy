@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check && npm run check:icons && tsc && vite build",
+    "build": "npm run check && npm run check:wines && npm run check:icons && tsc && vite build",
     "preview": "vite preview",
     "geo": "node scripts/build-geo.mjs",
     "check": "tsx scripts/check-data.ts",
     "check:icons": "tsx scripts/check-icons.ts",
+    "check:wines": "tsx scripts/check-wines.ts",
     "taste:apply": "node scripts/apply-taste.mjs",
     "export": "node scripts/export-story.mjs"
   },

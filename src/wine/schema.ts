@@ -1,0 +1,64 @@
+// Model danych win i szczepów (docs/PLAN-WINA.md, krok 2). Wzorem jest DishSchema w src/schema.ts.
+// Czysty plik: bez importów z przeglądarki, bo czyta go też scripts/check-wines.ts.
+import { z } from 'zod';
+import { DENOMINATIONS, WINE_STYLES, type WineStyle } from './styles';
+
+const Level = z.number().int().min(0).max(5);
+/** Profil wina 0–5 (szacunek, w karcie podpisany „Estimated”), 6 osi na sześciokąt z src/hex.ts. */
+export const WineTasteSchema = z.object({
+  sweetness: Level, acidity: Level, tannin: Level, body: Level, alcohol: Level,
+  /** Intensywność aromatu. */
+  aroma: Level,
+});
+
+const LonLat = z.tuple([z.number().min(6).max(19), z.number().min(35).max(48)]);
+const Id = z.string().regex(/^[a-z0-9-]+$/);
+const Region = z.string().regex(/^\d{2}$/);
+
+export const WineSchema = z.object({
+  /** Unikalny identyfikator (kebab-case), unikalny także względem id dań (linki między zakładkami). */
+  id: Id,
+  /** Nazwa oznaczenia po włosku i opcjonalnie opis po angielsku. */
+  name: z.object({ it: z.string(), en: z.string().optional() }),
+  denomination: z.enum(DENOMINATIONS),
+  /** Główny styl wina; inne wersje z tego samego oznaczenia (np. frizzante obok spumante) opisuje description. */
+  style: z.enum(Object.keys(WINE_STYLES) as [WineStyle, ...WineStyle[]]),
+  /** Szczepy z data/grapes.json; `note` tylko wtedy, gdy podaje ją disciplinare (np. „min. 85%”). */
+  grapes: z.array(z.object({ grape: Id, note: z.string().optional() })).min(1),
+  /** Sigle prowincji strefy produkcji, także z regionów z `alsoIn`. Brak = cały region. */
+  provinces: z.array(z.string().regex(/^[A-Z]{2}$/)).optional(),
+  /** Miejscowość, od której wino ma nazwę albo która jest sercem strefy [lon, lat]; ma pierwszeństwo przed prowincją. */
+  coords: LonLat.optional(),
+  place: z.string().optional(),
+  /** Dodatkowe regiony strefy (region główny wynika z pliku). Tylko gdy źródło urzędowe to potwierdza. */
+  alsoIn: z.array(Region).optional(),
+  featured: z.boolean().optional(),
+  /** Kanon: najwyżej 5 win na region (docs/PLAN-WINA.md, decyzja 5). */
+  canon: z.boolean().optional(),
+  taste: WineTasteSchema.optional(),
+  /** Dania z data/regions, które wino uzupełnia. Tylko pary, które podaje jedno ze źródeł. */
+  pairs: z.array(Id).optional(),
+  description: z.object({ en: z.string().min(10) }),
+  sources: z.array(z.string().url()).min(1),
+  icon: z.string().optional(),
+});
+export type Wine = z.infer<typeof WineSchema>;
+
+export const WineFileSchema = z.object({
+  /** Kod ISTAT regionu głównego, np. "01". */
+  region: Region,
+  wines: z.array(WineSchema),
+});
+export type WineFile = z.infer<typeof WineFileSchema>;
+
+export const GrapeSchema = z.object({
+  id: Id,
+  name: z.string(),
+  colour: z.enum(['red', 'white']),
+  /** Inne nazwy tego samego szczepu (np. lokalne), każda potwierdzona w źródłach. */
+  synonyms: z.array(z.string()).optional(),
+  sources: z.array(z.string().url()).min(1),
+});
+export type Grape = z.infer<typeof GrapeSchema>;
+
+export const GrapesFileSchema = z.object({ grapes: z.array(GrapeSchema) });

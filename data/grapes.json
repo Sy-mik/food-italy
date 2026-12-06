@@ -1,0 +1,7 @@
+{
+  "grapes": [
+    { "id": "nebbiolo", "name": "Nebbiolo", "colour": "red", "sources": ["https://it.wikipedia.org/wiki/Nebbiolo"] },
+    { "id": "sangiovese", "name": "Sangiovese", "colour": "red", "sources": ["https://it.wikipedia.org/wiki/Sangiovese"] },
+    { "id": "glera", "name": "Glera", "colour": "white", "sources": ["https://it.wikipedia.org/wiki/Glera"] }
+  ]
+}
