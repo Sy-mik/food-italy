@@ -1,0 +1,114 @@
+/* Prototyp: plansza z równych klocków + karty dań na telefonie (dev/city-phone.ts). Kolory i fonty z src/tokens.css. */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #d8c9a8; color: var(--ink); font: 400 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); display: grid; place-items: center; }
+h1, h2, h3 { font-family: var(--font-display, 'Bodoni Moda', Georgia, serif); margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* na desktopie: rama telefonu 390 × 844; na prawdziwym telefonie cały ekran */
+.ph-device { position: relative; width: 390px; height: 844px; border: 10px solid #1d140d; border-radius: 44px; overflow: hidden; box-shadow: 0 30px 60px #2a1c1255; background: var(--paper); margin: 24px 0; }
+.ph-screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); scrollbar-width: none; }
+@media (max-width: 500px) {
+  body { display: block; }
+  .ph-device { width: 100%; height: 100dvh; border: 0; border-radius: 0; margin: 0; box-shadow: none; }
+}
+
+.ph-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 14px 14px 10px; background: var(--paper); }
+.ph-kicker { font: 400 8px/1 'Press Start 2P', monospace; color: var(--accent); margin: 0 0 6px; }
+.ph-head h1 { font-size: 26px; line-height: 1; }
+.ph-shield svg { display: block; }
+.ph-x { width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper-light); }
+
+/* plansza przyklejona u góry: przy przewijaniu kart cały czas widać, gdzie leży miejsce */
+.ph-board { position: sticky; top: 0; z-index: 2; background: linear-gradient(#cfe3e8, #f3ead4 70%); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.ph-board { transition: height .25s ease; overflow: hidden; }
+.ph-stage { position: relative; line-height: 0; transform-origin: 50% 0; transition: transform .25s ease; }
+.ph-board.small .ph-north { opacity: 0; }
+.ph-north { transition: opacity .2s; }
+.ph-stage canvas { width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.ph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ph-building { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; font: 400 8px/1.6 'Press Start 2P', monospace; color: var(--ink-muted); }
+.ph-building[hidden] { display: none; }
+.ph-north { position: absolute; left: 10px; top: 8px; font: 400 8px/1 'Press Start 2P', monospace; color: var(--ink); background: #fbf4e4cc; padding: 4px 5px; border: 1.5px solid var(--ink); }
+
+/* nakładka: numery działek i obrys wskazanej */
+.ov-hit { fill: transparent; cursor: pointer; pointer-events: all; }
+.ov-ring { fill: none; stroke: transparent; stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ov-cell.on .ov-ring { stroke: #fff8e6; filter: drop-shadow(0 0 2px #2a1c12); }
+.ov-num circle { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ov-num text { font: 700 11px/1 var(--font-ui, sans-serif); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.ov-cell.on .ov-num circle { fill: var(--accent); }
+.ov-cell.on .ov-num text { fill: #fff; }
+.ov-cell { pointer-events: none; }
+.ov-cell .ov-hit { pointer-events: all; }
+
+/* karty */
+.ph-cards { padding: 12px 12px 40px; }
+.ph-group { font: 400 8px/1 'Press Start 2P', monospace; color: var(--ink-muted); margin: 14px 2px 10px; }
+.ph-group:first-child { margin-top: 4px; }
+.card { width: 100%; text-align: left; display: grid; grid-template-columns: 60px 1fr; gap: 2px 10px; padding: 10px; margin: 0 0 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper-light); scroll-margin-top: var(--board-h, 240px); transition: box-shadow .15s, transform .15s; }
+.card.on { box-shadow: 4px 4px 0 var(--accent); border-color: var(--accent); transform: translate(-1px, -1px); }
+.card .pic { grid-row: span 2; width: 60px; height: 52px; display: grid; place-items: center; position: relative; }
+.card .pic img { max-width: 60px; max-height: 52px; image-rendering: pixelated; }
+.card .num { position: absolute; left: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper-light); border: 1.5px solid var(--ink); font: 700 11px/17px var(--font-ui, sans-serif); text-align: center; }
+.card.on .num { background: var(--accent); color: #fff; }
+.card b { font-family: var(--font-display, serif); font-size: 18px; line-height: 1.1; align-self: end; }
+.card .dir { font-size: 12.5px; color: var(--ink-muted); display: flex; gap: 6px; align-items: center; }
+.card .txt { grid-column: 1 / -1; font-size: 13.5px; margin: 6px 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card.open .txt { -webkit-line-clamp: unset; }
+.card .dishes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.arrow { width: 17px; height: 17px; flex: none; }
+.arrow circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
+.arrow path { fill: var(--accent); }
+.dish { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 1.5px solid var(--ink); border-radius: 99px; background: var(--paper); font-size: 13px; font-weight: 600; min-height: 32px; }
+.dish svg { width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: var(--on); padding: 2px; }
+.ph-also { padding: 10px; border: 1.5px dashed var(--ink-muted); border-radius: 4px; }
+.ph-also b { display: block; font-family: var(--font-display, serif); font-size: 16px; margin-bottom: 8px; }
+.ph-also .dishes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-hit:focus { outline: none; }
+.ov-hit:focus-visible + .ov-ring { stroke: var(--accent); }
+
+/* wejście do miasta z bliska */
+.ph-group-row { display: flex; align-items: center; justify-content: space-between; }
+.ph-see { font: 600 12.5px/1 var(--font-ui, sans-serif); padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper-light); box-shadow: 2px 2px 0 var(--ink); }
+
+/* miasto z bliska: cały ekran telefonu */
+.cz { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-rows: auto 1fr; background: #0b1030; color: #fff8e6; }
+/* tło w kolorze nieba planszy (dzień: jasne, noc: granat), żeby nie było widać brzegów płótna */
+.cz-view { background: linear-gradient(#dfe6e4, #efeadd); }
+.cz.night .cz-view { background: #0b1030; }
+.cz[hidden] { display: none; }
+.cz-head { display: flex; gap: 10px; align-items: center; padding: 12px; background: var(--paper); color: var(--ink); border-bottom: 2px solid var(--ink); }
+.cz-head h2 { font-size: 21px; }
+.cz-back { font: 600 13px/1 var(--font-ui, sans-serif); padding: 9px 11px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper-light); box-shadow: 2px 2px 0 var(--ink); }
+.cz-view { position: relative; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: none; display: grid; }
+.cz-inner { position: relative; overflow: hidden; }
+.cz-inner.fits { align-self: center; }
+.cz-inner canvas { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+.cz-pins { position: absolute; inset: 0; pointer-events: none; }
+.cz-pin { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; font: 600 12px/1 var(--font-ui, sans-serif); padding: 6px 8px; min-height: 30px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper-light); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+.cz-pin::after { content: ''; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.cz-pin.on { background: var(--accent); color: #fff; }
+.cz-building { position: absolute; inset: 60px 0 0; margin: 0; display: grid; place-content: center; font: 400 9px/1.6 'Press Start 2P', monospace; pointer-events: none; }
+.cz-building[hidden] { display: none; }
+.cz-tools { position: absolute; right: 10px; bottom: 14px; display: flex; gap: 6px; align-items: center; }
+.cz-px { font: 400 9px/1 'Press Start 2P', monospace; color: #fff8e6; background: #2a1c12cc; border: 2px solid #fff8e6; min-width: 40px; height: 40px; padding: 0 10px; border-radius: 0; }
+.cz-px:first-child, #cz-in { font-size: 16px; }
+.cz-px[aria-pressed="true"] { background: var(--accent); }
+.cz-zoom { font: 400 9px/1 "Press Start 2P", monospace; min-width: 40px; height: 40px; display: grid; place-items: center; background: #2a1c12cc; color: #fff8e6; }
+.cz-sheet { position: absolute; left: 10px; right: 10px; bottom: 66px; max-height: 50%; overflow: auto; color: var(--ink); }
+.cz-sheet[hidden] { display: none; }
+.cz-sheet .card { margin: 0; box-shadow: 4px 4px 0 var(--ink); }
+.cz-sheet-x { position: absolute; right: 8px; top: 8px; z-index: 1; width: 32px; height: 32px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); }
+
+/* ?view=postcard: przyklejone okno na scenę (miasto 1:1 + obrazki działek wokół); scena przesuwa się i przybliża do miejsca z karty */
+.ph-board.post { position: sticky; top: 0; cursor: pointer; }
+.ph-board.post .ph-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform .55s cubic-bezier(.3, .1, .2, 1); will-change: transform; }
+.ph-board.post .ph-stage canvas { position: relative; z-index: 1; }
+.ph-board.post .ph-stage svg, .ph-board.post .ph-north { display: none; }
+.post-plot { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; }
+.post-plot.on { z-index: 3 !important; }
+.ph-peek { position: absolute; right: 10px; bottom: 10px; z-index: 4; }
+.ph-cap { position: absolute; left: 10px; bottom: 10px; z-index: 4; font: 600 13px/1 var(--font-ui, sans-serif); padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--accent); color: #fff; box-shadow: 2px 2px 0 var(--ink); }
+.ph-cap[hidden] { display: none; }

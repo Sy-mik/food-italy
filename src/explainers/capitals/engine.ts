@@ -108,7 +108,7 @@ function rot(x: number, y: number, r: number): [number, number] {
 }
 
 /* ---------- świat w bazowej orientacji ---------- */
-function createWorld(tags: (TagInfo | null)[]) {
+export function createWorld(tags: (TagInfo | null)[]) {
   const vox = new Uint16Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
   const lights: Light[] = [], chimneys: number[][] = [], bulbs: number[][] = [];
   const known: Record<string, number> = {};
@@ -207,12 +207,12 @@ function createWorld(tags: (TagInfo | null)[]) {
 }
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
-interface List {
+export interface List {
   n: number; key: Int32Array; X: Int16Array; Y: Int16Array; z: Int8Array; sum: Int16Array; tag: Uint8Array;
   col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
 }
 const SUN = [-0.256, 0.427, 0.626];
-function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
+export function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
   const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ);
   for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
     const i = I(x, y, z), m = vox[i]; if (!m) continue;

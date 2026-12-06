@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>City board on a phone: blocks + cards</title>
+    <link rel="stylesheet" href="../src/tokens.css" />
+    <link rel="stylesheet" href="./city-phone.css" />
+  </head>
+  <body>
+    <div class="ph-device">
+      <div class="ph-screen" id="screen">
+        <header class="ph-head">
+          <span class="ph-shield" id="shield"></span>
+          <div><p class="ph-kicker">Food capitals</p><h1 id="title"></h1></div>
+          <button type="button" class="ph-x" aria-label="Close">✕</button>
+        </header>
+        <section class="ph-board" id="board" aria-label="Board">
+          <div class="ph-stage"><canvas id="cv" role="img"></canvas><svg id="overlay" aria-hidden="true"></svg></div>
+          <p class="ph-building" id="building">Building the city…</p>
+          <span class="ph-north" aria-hidden="true">N ↖</span>
+        </section>
+        <main class="ph-cards" id="cards"></main>
+      </div>
+      <section class="cz" id="cz" hidden aria-label="City up close">
+        <header class="cz-head"><button type="button" class="cz-back" id="cz-back">← Places</button><h2 id="cz-title"></h2></header>
+        <div class="cz-view" id="cz-view">
+          <div class="cz-inner" id="cz-inner"><canvas id="cz-cv" width="912" height="512" role="img"></canvas><div class="cz-pins" id="cz-pins"></div></div>
+        </div>
+        <p class="cz-building" id="cz-building">Building the city…</p>
+        <div class="cz-tools">
+          <button type="button" class="cz-px" id="cz-out" aria-label="Zoom out">−</button><span class="cz-zoom" id="cz-zoom">1×</span><button type="button" class="cz-px" id="cz-in" aria-label="Zoom in">+</button>
+          <button type="button" class="cz-px" id="cz-rot">ROTATE</button><button type="button" class="cz-px" id="cz-night" aria-pressed="false">NIGHT</button>
+        </div>
+        <div class="cz-sheet" id="cz-sheet" hidden></div>
+      </section>
+    </div>
+    <script type="module" src="./city-phone.ts"></script>
+  </body>
+</html>
