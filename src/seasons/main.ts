@@ -12,13 +12,14 @@ import { hexSvg } from '../hex';
 import { GLYPH } from '../explainers/seasons/glyphs';
 import { isoDate, today, type SagraPick } from '../explainers/seasons/now';
 import { monthView, type ProduceRow } from './month';
+import type { CheeseSeason } from './schema';
 import nutritionFile from '../../data/nutrition.json';
 import { badges, pctNrv, MICRO_LABEL, MICRO_UNIT } from './claims';
 import { MICRO_KEYS, type Nutrition } from './schema';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MSHORT = MONTHS.map((m) => m.slice(0, 3));
-const SAGRA_RED = '#b8321f', FEAST_RED = '#6e2a22';
+const SAGRA_RED = '#b8321f', FEAST_RED = '#6e2a22', CHEESE_GOLD = '#a8742a';
 const BASE = import.meta.env.BASE_URL;
 
 const main = document.getElementById('sp-main')!;
@@ -62,6 +63,27 @@ function sagraWhen({ s, status }: SagraPick) {
 const sagraRow = (x: SagraPick) => `<li class="sp-row">${disc('flag', SAGRA_RED)}<span class="sp-text"><b>${esc(x.s.name)}</b>
   <small>${esc(x.s.town)}, ${esc(regionName(codeOfName.get(x.s.region) ?? x.s.region))} · ${sagraWhen(x)}</small>${dishLinks(x.s.dish ? [x.s.dish] : [], 1)}</span></li>`;
 
+// sery (data/seasons/cheese.json): kiedy się je robi albo otwiera; to nie są miesiące jedzenia, bo ser najpierw dojrzewa
+const CHEESE_EVENT_BADGE: Record<CheeseSeason['event'], string> = { made: 'being made', filled: 'into the pits', opened: 'opened' };
+const cheeseBar = (c: CheeseSeason, m: number) =>
+  `<span class="sp-year" style="--c:${CHEESE_GOLD}" aria-label="${esc(CHEESE_EVENT_BADGE[c.event])}: ${c.months.map((x) => MSHORT[x - 1]).join(', ')}">${MSHORT.map((n, i) =>
+    `<i class="${c.months.includes(i + 1) ? 'in' : ''}${i + 1 === m ? ' cur' : ''}">${n[0]}</i>`).join('')}</span>`;
+/** Najwcześniejszy miesiąc sprzedaży: 1. dzień pierwszego miesiąca produkcji + minimalne dojrzewanie z disciplinare. */
+const readyFrom = (c: CheeseSeason) => {
+  const d = new Date(2026, c.months[0] - 1, 1 + c.minAgeDays!);
+  return MONTHS[d.getMonth()];
+};
+function cheeseRow(c: CheeseSeason, m: number) {
+  const badges = [`<span class="sp-badge pk">${esc(CHEESE_EVENT_BADGE[c.event])}</span>`, c.traditional ? '<span class="sp-badge">traditionally</span>' : ''].join('');
+  const contrast = c.contrast ? `<details class="sp-contrast"><summary>Compare: ${esc(c.contrast[0].label.split(' (')[0])} and ${esc(c.contrast[1].label.toLowerCase())}</summary>
+    <dl>${c.contrast.map((x) => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl></details>` : '';
+  return `<li class="sp-row">${disc('cheese', CHEESE_GOLD)}<span class="sp-text">
+    <b><a class="sp-plink" href="${dishHref(c.dish)}">${esc(dishName(c.dish))}</a></b><span class="sp-badges">${badges}</span>
+    <small>${esc(c.label)} · ${esc(regionName(byDish.get(c.dish)!.region))}</small>${cheeseBar(c, m)}
+    <span class="sp-ctext">${esc(c.text)}${c.minAgeDays ? ` Aged at least ${c.minAgeDays} days, so the first of these wheels can be sold from ${readyFrom(c)}.` : ''}</span>
+    ${contrast}<small class="sp-src">Source: ${c.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(hostOf(u))}</a>`).join(', ')}</small></span></li>`;
+}
+
 function renderMonth(m: number, region?: string) {
   const now = today();
   const v = monthView(m, region, now, opts);
@@ -85,6 +107,8 @@ function renderMonth(m: number, region?: string) {
     <small>${esc(regionName(byDish.get(c.dish)!.region))} · with ${c.via.map((p) => `<a class="sp-plink" href="${productHref(p.id, c.dish)}">${esc(p.name)}</a>`).join(', ')}
     · <a class="sp-map" href="${dishHref(c.dish)}">on the map ↗</a></small></li>`).join('')}</ul>`
     : `<p class="sp-empty">No dishes on the map linked to ${esc(where === 'Italy' ? 'this month' : where + ' this month')} yet.</p>`;
+  const cheese = v.cheese.length ? `<ul class="sp-list">${v.cheese.map((c) => cheeseRow(c, m)).join('')}</ul>`
+    : `<p class="sp-empty">No cheese on our list is made or opened in ${esc(where)} this month.</p>`;
   const feasts = v.feasts.length ? `<ul class="sp-list">${v.feasts.map((f) => `<li class="sp-row">${disc('star', FEAST_RED)}<span class="sp-text"><b>${esc(f.name)}</b>
     <small>${esc(f.when)}</small>${dishLinks(f.dishes, 4)}</span></li>`).join('')}</ul>` : `<p class="sp-empty">No feast days with their own dish this month.</p>`;
   const sagreHead = v.sagreMonth === m ? 'Sagre' : `Sagre: none this month. In ${MONTHS[v.sagreMonth - 1]}`;
@@ -104,6 +128,8 @@ function renderMonth(m: number, region?: string) {
       <section class="sp-card sp-produce"><h3>In season <small>${v.produce.length}</small></h3>${produceList}${elsewhere}</section>
       <div class="sp-col">
         <section class="sp-card"><h3>Cook this month <small>${v.cook.length}</small></h3>${cook}</section>
+        <section class="sp-card sp-cheese"><h3>Cheese <small>${v.cheese.length}</small></h3>${cheese}
+          <p class="sp-src">When a cheese is made or opened, not when to eat it: most cheeses age for months first.</p></section>
         <section class="sp-card"><h3>${esc(sagreHead)}</h3>${sagre}</section>
         <section class="sp-card"><h3>Feast days</h3>${feasts}</section>
       </div>

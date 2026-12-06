@@ -1,0 +1,97 @@
+[
+  {
+    "id": "fontina-alpeggio",
+    "dish": "fontina",
+    "event": "made",
+    "months": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "label": "Alpeggio wheels, on the summer pastures",
+    "text": "Fontina is made all year, but wheels made only from milk of cows up on the summer alpine pastures may carry the word Alpeggio and a green casein plate. The consortium describes that milk as fatty and aromatic, from short, flowery mountain grass.",
+    "minAgeDays": 80,
+    "contrast": [
+      {
+        "label": "Alpeggio (June to September)",
+        "text": "Dark brown rind and an intense straw-yellow paste, which the consortium puts down to what the cows eat on the pasture. Soft and melting; the milk is made into cheese on the spot, right after milking."
+      },
+      {
+        "label": "Made all year",
+        "text": "Light brown rind and a pale straw-yellow paste, with a sweet taste and milky notes."
+      }
+    ],
+    "sources": [
+      "https://www.fontina-dop.it/disciplinare-di-produzione-della-dop-fontina-febbraio-2026/",
+      "https://www.fontina-dop.it/fontina-dop-si-fa-in-tre-fontina-dop-fontina-dop-alpeggio-e-fontina-dop-lunga-stagionatura/",
+      "https://www.fontina-dop.it/alpeggio/"
+    ]
+  },
+  {
+    "id": "castelmagno-alpeggio",
+    "dish": "castelmagno",
+    "event": "made",
+    "months": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "label": "The d'alpeggio version, in the mountain huts",
+    "text": "The alpine version, a Slow Food presidium, is made by the herders in their huts above 1,500 metres from June to September, from only two milkings and without added starter cultures, while the cows graze the high meadows.",
+    "sources": [
+      "https://it.wikipedia.org/wiki/Castelmagno_(formaggio)"
+    ]
+  },
+  {
+    "id": "fossa-filled",
+    "dish": "formaggio-di-fossa",
+    "event": "filled",
+    "months": [
+      8
+    ],
+    "label": "Into the tuff pits for three months",
+    "text": "The traditional time to fill the tuff pits is August. Sealed with a wooden lid for about three months, the cheese stays soft and takes on its sharp flavour.",
+    "traditional": true,
+    "sources": [
+      "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
+    ]
+  },
+  {
+    "id": "fossa-opened",
+    "dish": "formaggio-di-fossa",
+    "event": "opened",
+    "months": [
+      11
+    ],
+    "label": "Out of the pits after three months",
+    "text": "The pits were opened in November, traditionally on St Catherine's day, 25 November. Sogliano holds its fair on the last two Sundays of November and the first of December.",
+    "traditional": true,
+    "sources": [
+      "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
+    ]
+  },
+  {
+    "id": "pecorino-romano-made",
+    "dish": "pecorino-romano",
+    "event": "made",
+    "months": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "label": "Made from October to July",
+    "text": "Its production rules say it is made from October to July, following traditional practice tied to local conditions. Table cheese ages at least five months, grating cheese at least eight.",
+    "sources": [
+      "https://www.masaf.gov.it/flex/files/e/9/a/D.5b13efd8a408e3661c36/Disciplinare_di_produzione_Pecorino_Romano.pdf"
+    ]
+  }
+]

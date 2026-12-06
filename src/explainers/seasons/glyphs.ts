@@ -22,5 +22,6 @@ export const GLYPH: Record<string, string> = {
   pumpkin: '<ellipse cy="1.4" rx="6" ry="4.6" fill="#f6e7c4"/><path d="M-2,1.4C-2,-2,-2,4,-2,5.6M2,-2.6C2.6,0,2.6,4,2,5.8" stroke="#2a1c12" stroke-width=".8" fill="none"/><path d="M0,-3.2V-5.6" stroke="#5b7a1e" stroke-width="1.8"/>',
   orange: '<circle cy=".8" r="5" fill="#f6e7c4"/><path d="M0,-4.2C1.6,-6.6,4.4,-6.4,5,-5.6C3.6,-4.2,1.6,-4,0,-4.2Z" fill="#5b7a1e"/>',
   flag: '<path d="M-3.6,6V-5.6" stroke="#fbf4e4" stroke-width="1.6"/><path d="M-3.6,-5.6L5.4,-3L-3.6,-.4Z" fill="#fbf4e4"/>',
+  cheese: '<path d="M-6,4.6V-.6L5.6,-4.4V4.6Z" fill="#f6e7c4"/><path d="M-6,-.6L5.6,-4.4" stroke="#fbf4e4" stroke-width=".8"/><circle cx="-1.6" cy="2" r="1" fill="#a8742a"/><circle cx="2.6" cy="1" r=".8" fill="#a8742a"/>',
   star: '<path d="M0,-6L1.7,-1.9L6,-1.9L2.6,.9L3.8,5.4L0,2.7L-3.8,5.4L-2.6,.9L-6,-1.9L-1.7,-1.9Z" fill="#f6e7c4"/>',
 };

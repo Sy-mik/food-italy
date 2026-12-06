@@ -4,6 +4,11 @@
 import { seasonNow, type SagraPick } from '../explainers/seasons/now';
 import { SEASON_OF } from '../explainers/seasons/members';
 import type { Feast, Produce } from '../explainers/seasons/data';
+import cheeseFile from '../../data/seasons/cheese.json';
+import type { CheeseSeason } from './schema';
+
+/** Sery z data/seasons/cheese.json (walidacja w npm run check). */
+export const CHEESE_SEASONS = cheeseFile as CheeseSeason[];
 
 export interface ProduceRow { p: Produce; peak: boolean; starts: boolean; ends: boolean }
 export interface CookRow { dish: string; via: Produce[] }
@@ -17,6 +22,8 @@ export interface MonthView {
   /** Dania z bazy powiązane z produktami w sezonie (Produce.dishes i SEASON_OF). */
   cook: CookRow[];
   feasts: Feast[];
+  /** Sery, które w tym miesiącu się robi, zakłada do dołów albo otwiera (przy filtrze: tylko z regionu). */
+  cheese: CheeseSeason[];
   /** Sagry w tym miesiącu i potwierdzone edycje w najbliższych ~2 miesiącach. */
   sagre: SagraPick[];
   coming: SagraPick[];
@@ -65,6 +72,7 @@ export function monthView(m: number, region: string | undefined, now: Date, opts
     }
   }
   const cook = [...cookMap].map(([dish, via]) => ({ dish, via }));
+  const cheese = CHEESE_SEASONS.filter((c) => c.months.includes(m) && !!opts.dishRegion(c.dish) && (!region || opts.dishRegion(c.dish) === region));
 
   // sagry: poza bieżącym miesiącem nic nie „trwa teraz”, więc `on` pokazujemy jako potwierdzoną datę
   const picks = n.sagre
@@ -73,5 +81,5 @@ export function monthView(m: number, region: string | undefined, now: Date, opts
   const sagre = picks.filter((x) => x.s.months.includes(n.sagreMonth));
   const coming = picks.filter((x) => !x.s.months.includes(n.sagreMonth));
 
-  return { month: m, region, produce, elsewhere, cook, feasts: n.feasts, sagre, coming, sagreMonth: n.sagreMonth };
+  return { month: m, region, produce, elsewhere, cook, cheese, feasts: n.feasts, sagre, coming, sagreMonth: n.sagreMonth };
 }

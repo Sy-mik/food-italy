@@ -10,7 +10,7 @@
 | S1 | Produkty w `data/seasons/produce.json` ze schematem | zrobione |
 | S2 | Strona `/seasons/`: widok miesiąca, kalendarz, karta produktu | zrobione |
 | S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
-| S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty) |
+| S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty); sery: daty zamiast wariantów (5 wpisów, 4 sery) |
 | S5 | Wartości odżywcze i odznaki UE | zrobione (produkty; bez serów i wędlin) |
 | S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
 | S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
@@ -32,6 +32,18 @@ Produktów jest 27, nie 28, jak podaje plan.
 - Cztery warianty ze źródłem: Moro w grudniu vs Tarocco w szczycie (progi cukier/kwas z dyscyplinarza IGP), radicchio precoce vs tardivo (bielenie w wodzie łagodzi goryczkę), cavolo nero przed i po przymrozku, świeża oliwa vs ta sama wiosną (polifenole spadają).
 - Wszystkie różnią się o 1 punkt na osi, więc strona pisze „Close profiles”. To zgodne z regułą planu (liczą się różnice od 2 punktów) i nie zawyżam szacunków, żeby różnica „wyszła”.
 - Pominięte: San Marzano (nie znalazłem pomiaru pomidora zimowego ze szklarni vs letniego, tylko ogólne twierdzenia) i sery z mleka letniego vs zimowego (potrzebne osobne źródła).
+
+### Sery (S4, druga część, 7 grudnia 2026)
+- **Żaden ser nie dostał drugiego profilu smaku.** Źródła opisują różnicę lata i zimy kolorem, konsystencją i aromatem, a tych osi sześciokąt nie ma. Fontina ma już `rich` 5. Wymyślanie zmian na osiach łamie regułę „nic zmyślonego”.
+- Zamiast tego `data/seasons/cheese.json` (schemat `CheeseSeasonSchema`): kiedy ser się **robi**, **zakłada do dołów** albo **otwiera**. To nie są miesiące jedzenia, bo ser najpierw dojrzewa; strona pisze to pod sekcją „Cheese” w widoku miesiąca.
+- Odstępstwo od planu: dane leżą w osobnym pliku zamiast pola `season` w `Dish`, żeby nie ruszać `data/regions`, które edytują inne sesje.
+- Wpisy:
+  - **Fontina Alpeggio**, czerwiec–wrzesień. Disciplinare (luty 2026): wzmianka „Alpeggio” tylko dla mleka z letnich pastwisk, zielona placka kazeinowa, dojrzewanie min. 80 dni (strona liczy z tego „od sierpnia”, jako wyliczenie). Konsorcjum opisuje różnicę: ciemniejsza skórka, intensywnie żółte ciasto, miękkie i topliwe, wobec jasnej, słodkiej Fontiny z całego roku. To jedyny ser z opisaną różnicą, pokazaną tekstem („Compare”).
+  - **Castelmagno d'alpeggio**, czerwiec–wrzesień, prezydium Slow Food (it.wikipedia; strona konsorcjum nie odpowiadała).
+  - **Formaggio di fossa**: doły zakładane w sierpniu i otwierane 25 listopada. Wikipedia pisze czasem przeszłym, więc karta mówi „traditionally”. Disciplinare z regione.marche.it ma błędny certyfikat SSL, nie przeczytany.
+  - **Pecorino Romano**: robiony od października do lipca (disciplinare, MASAF).
+- **Bez wpisu, bo źródło nic nie mówi o porach roku** albo mówi tylko historycznie: Parmigiano Reggiano (badania z PubMed nieprzeczytane, strony za cookie wall), Gorgonzola, Asiago (malga latem tylko w artykule bez przypisów; „Prodotto della Montagna” to wysokość, nie pora roku), Montasio, Puzzone di Moena (konsorcjum sprzedaje wersję „di malga”, ale bez opisu), Fromadzo (letnie pastwisko i zimowe siano, bez miesięcy i bez różnicy w serze), Pecorino Toscano (dawne „marzolino”), Canestrato di Moliterno (dawna transhumancja), Fiore Sardo, Casciotta, oba caciocavallo, mozzarella i burrata.
+- Pecorino Romano z bobem 1 maja zostaje przy produkcie „fave”, bez osobnego wpisu.
 
 ### Wartości odżywcze: CREA zamiast BDA (S5)
 - **BDA (IEO)** pozwala na użycie niekomercyjne z cytatem, ale **każde użycie komercyjne wymaga pisemnej zgody**, a plik Excel jest za darowiznę tylko do celów osobistych i badawczych. Plan przewiduje posty z partnerami i sponsorami, więc to ryzyko. ([warunki](https://bda.ieo.it/?page_id=146), [prawa](https://bda.ieo.it/?page_id=148))
@@ -62,6 +74,7 @@ Produktów jest 27, nie 28, jak podaje plan.
 - [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak)
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
 - [ ] S5 dalej: sery i wędliny, notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
+- [ ] Sery dalej: Fontina Alpeggio w karcie sera na mapie dań (przycisk „In season”), disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
 - [ ] Na telefonie nazwa strony w nagłówku Food i Drinks skraca się do „Flav…”.

@@ -147,3 +147,12 @@
 .sp-nline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 14px; }
 .sp-nline .sp-nbadges { margin: 0; }
 .sp-ntable abbr { text-decoration: none; cursor: help; }
+
+/* sery: kiedy się je robi albo otwiera (data/seasons/cheese.json) */
+.sp-ctext { display: block; font-size: 13.5px; line-height: 1.45; margin-top: 4px; }
+.sp-cheese .sp-text > .sp-src { display: block; margin-top: 4px; }
+.sp-contrast { margin-top: 6px; font-size: 13.5px; }
+.sp-contrast summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.sp-contrast dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.sp-contrast dt { font-weight: 700; }
+.sp-contrast dd { margin: 0 0 4px; line-height: 1.45; }

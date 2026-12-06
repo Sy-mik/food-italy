@@ -10,7 +10,7 @@ import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
 import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
-import { ProduceFileSchema, NutritionFileSchema } from '../src/seasons/schema';
+import { ProduceFileSchema, NutritionFileSchema, CheeseFileSchema } from '../src/seasons/schema';
 import { badges } from '../src/seasons/claims';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
@@ -38,6 +38,7 @@ for (const g of topo.objects.provinces.geometries)
 if (Object.keys(PROVINCE_NAMES).length !== provs.size) errors.push(`src/province-names.ts: ${Object.keys(PROVINCE_NAMES).length} prowincji, w TopoJSON ${provs.size}`);
 const ids = new Set<string>();
 const dishRegion = new Map<string, string>(); // id dania -> kod regionu
+const dishCategory = new Map<string, string>(); // id dania -> kategoria
 const dishTaste = new Map<string, Record<string, number>>(); // id dania -> profil smaku
 const regionNames = new Map<string, string>(); // włoska nazwa regionu -> kod
 const regions = new Set<string>();
@@ -70,6 +71,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     if (ids.has(d.id)) errors.push(`${file}: zduplikowane id "${d.id}"`);
     ids.add(d.id);
     dishRegion.set(d.id, r.region);
+    dishCategory.set(d.id, d.category);
     if (d.taste) dishTaste.set(d.id, d.taste as Record<string, number>);
     for (const p of d.provinces ?? []) {
       if (!provs.has(p)) errors.push(`${file}/${d.id}: nieznana prowincja "${p}"`);
@@ -185,6 +187,27 @@ for (const s of SAGRE) {
   if (sic.produce.length + sic.elsewhere.length !== dec.produce.length) errors.push('monthView 12/19: region + reszta ≠ całe Włochy');
   if (sic.cook.some((c) => dishRegion.get(c.dish) !== '19')) errors.push('monthView 12/19: danie spoza Sycylii');
   if (dec.cook.some((c) => c.via.some((p) => !p.months.includes(12)))) errors.push('monthView 12: danie z produktu poza sezonem');
+}
+{
+  // sery (data/seasons/cheese.json): schemat, ser istnieje i jest formaggio, unikalne id, widok miesiąca je pokazuje
+  const parsed = CheeseFileSchema.safeParse(JSON.parse(readFileSync(join(root, 'data/seasons/cheese.json'), 'utf8')));
+  if (!parsed.success) for (const i of parsed.error.issues) errors.push(`seasons/cheese.json: ${i.path.join('.')} — ${i.message}`);
+  else {
+    const seen = new Set<string>();
+    for (const c of parsed.data) {
+      if (seen.has(c.id)) errors.push(`seasons/cheese.json: id "${c.id}" się powtarza`);
+      seen.add(c.id);
+      if (!ids.has(c.dish)) errors.push(`seasons/cheese.json ${c.id}: ser "${c.dish}" nie istnieje w bazie`);
+      else if (dishCategory.get(c.dish) !== 'formaggio') errors.push(`seasons/cheese.json ${c.id}: "${c.dish}" nie jest serem (formaggio)`);
+      if (new Set(c.months).size !== c.months.length) errors.push(`seasons/cheese.json ${c.id}: miesiące się powtarzają`);
+      urls.push(...c.sources);
+    }
+    const opts = { dishRegion: (id: string) => dishRegion.get(id), regionOfName: (n: string) => regionNames.get(n) };
+    const nov = monthView(11, undefined, new Date(2026, 11, 6), opts);
+    if (!nov.cheese.some((c) => c.id === 'fossa-opened')) errors.push('monthView 11: brak otwarcia dołów formaggio di fossa');
+    if (nov.cheese.some((c) => !c.months.includes(11))) errors.push('monthView 11: ser spoza miesiąca');
+    if (monthView(7, '02', new Date(2026, 11, 6), opts).cheese.some((c) => dishRegion.get(c.dish) !== '02')) errors.push('monthView 7/02: ser spoza Valle d\'Aosta');
+  }
 }
 {
   // wartości odżywcze (krok S5): schemat, klucze wskazują istniejące produkty, energia zgodna z makro, odznaki jak w ręcznym przeliczeniu

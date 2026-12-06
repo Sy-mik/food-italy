@@ -79,3 +79,30 @@ export const NutritionFileSchema = z.object({
 });
 export type Nutrition = z.infer<typeof NutritionSchema>;
 export type MicroKey = (typeof MICRO_KEYS)[number];
+
+// ---------- sery: kiedy się je robi albo otwiera (data/seasons/cheese.json) ----------
+// Plan przewidywał pole `season` w Dish; dane leżą osobno, żeby nie ruszać data/regions (edytują je inne sesje).
+// Bez drugiego profilu smaku: źródła opisują kolor, konsystencję i aromat, a tych osi sześciokąt nie ma.
+/** made: miesiące produkcji podane w źródle (nie miesiące jedzenia: ser najpierw dojrzewa);
+ *  opened: dzień lub miesiąc, w którym ser wychodzi z dojrzewania (formaggio di fossa). */
+export const CHEESE_EVENTS = ['made', 'filled', 'opened'] as const;
+export const CheeseSeasonSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** Id sera z data/regions (kategoria formaggio). */
+  dish: z.string(),
+  event: z.enum(CHEESE_EVENTS),
+  months: z.array(Month).min(1),
+  /** Krótki podpis w widoku miesiąca, np. „Alpeggio wheels made on the summer pastures”. */
+  label: z.string(),
+  /** Jedno-dwa zdania ze źródła, własnymi słowami. */
+  text: z.string().min(20),
+  /** Zwyczaj opisany w źródle czasem przeszłym: podpis „traditionally”. */
+  traditional: z.boolean().optional(),
+  /** Minimalne dojrzewanie z disciplinare: kiedy ser zrobiony w tych miesiącach może trafić do sprzedaży. */
+  minAgeDays: z.number().int().positive().optional(),
+  /** Różnica ze źródła (kolor, konsystencja, aromat), np. Fontina Alpeggio i ta z całego roku. */
+  contrast: z.array(z.object({ label: z.string(), text: z.string() })).length(2).optional(),
+  sources: z.array(z.string().url()).min(1),
+});
+export const CheeseFileSchema = z.array(CheeseSeasonSchema);
+export type CheeseSeason = z.infer<typeof CheeseSeasonSchema>;
