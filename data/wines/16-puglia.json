@@ -119,6 +119,110 @@
         "https://it.wikipedia.org/wiki/Salice_Salentino_(vino)",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "castel-del-monte-bombino-nero",
+      "name": {
+        "it": "Castel del Monte Bombino Nero"
+      },
+      "denomination": "DOCG",
+      "style": "rosato",
+      "grapes": [
+        {
+          "grape": "bombino-nero",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "BT",
+        "BA"
+      ],
+      "place": "Andria",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A rosé from at least 90% Bombino nero, made in the Murgia around Castel del Monte, in the provinces of Barletta-Andria-Trani and Bari. All winemaking and bottling must happen inside the DOCG zone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_Bombino_Nero",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "castel-del-monte-nero-di-troia-riserva",
+      "name": {
+        "it": "Castel del Monte Nero di Troia Riserva"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "BT",
+        "BA"
+      ],
+      "place": "Andria",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 90% Nero di Troia (Uva di Troia), made around Castel del Monte in the provinces of Barletta-Andria-Trani and Bari. It ages at least two years, one of them in wood."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_Nero_di_Troia_riserva",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "castel-del-monte-rosso-riserva",
+      "name": {
+        "it": "Castel del Monte Rosso Riserva"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "min. 65%"
+        }
+      ],
+      "provinces": [
+        "BT",
+        "BA"
+      ],
+      "place": "Andria",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red blend with at least 65% Nero di Troia and other local dark grapes of the central Murgia, made around Castel del Monte. It ages at least two years, one of them in wood."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_rosso_riserva",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

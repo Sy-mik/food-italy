@@ -714,6 +714,25 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Oltrepò_Pavese_metodo_classico"
       ]
+    },
+    {
+      "id": "bombino-nero",
+      "name": "Bombino nero",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_Bombino_Nero"
+      ]
+    },
+    {
+      "id": "nero-di-troia",
+      "name": "Nero di Troia",
+      "colour": "red",
+      "synonyms": [
+        "Uva di Troia"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_Nero_di_Troia_riserva"
+      ]
     }
   ]
 }

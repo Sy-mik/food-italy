@@ -181,6 +181,38 @@
         "https://it.wikipedia.org/wiki/Falanghina_del_Sannio",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "aglianico-del-taburno",
+      "name": {
+        "it": "Aglianico del Taburno"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "aglianico",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "BN"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 85% Aglianico grown around Monte Taburno in the province of Benevento; there is also a riserva and a rosato. Around the year 1000 Bishop Landulf of Benevento ordered a vineyard planted at every convent."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aglianico_del_Taburno",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

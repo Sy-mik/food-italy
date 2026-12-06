@@ -212,6 +212,74 @@
         "https://it.wikipedia.org/wiki/Cerasuolo_d'Abruzzo",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "terre-di-casauria",
+      "name": {
+        "it": "Terre di Casauria"
+      },
+      "denomination": "DOCG",
+      "dop": "Casauria",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "PE"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine made only from Montepulciano in 18 comuni of the Val Pescara, in the province of Pescara, named after the abbey of San Clemente a Casauria. It was a sub-zone of Montepulciano d'Abruzzo and became a DOCG of its own in November 2025. The riserva ages at least 24 months, 9 of them in wood."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_di_Casauria",
+        "https://it.wikipedia.org/wiki/Montepulciano_d'Abruzzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-tollesi",
+      "name": {
+        "it": "Terre Tollesi"
+      },
+      "denomination": "DOCG",
+      "dop": "Terre Tollesi",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "CH"
+      ],
+      "place": "Tollo",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 90% Montepulciano, made in a small area around Tollo in the province of Chieti; the denomination also covers whites, passiti and a spumante. In 1776 a friar's poem called Tollo famous for its ruby red wine. The town was destroyed in the Second World War and rebuilt around winemaking."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_Tollesi",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
