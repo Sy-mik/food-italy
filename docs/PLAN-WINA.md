@@ -62,7 +62,12 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** na produkcji działają `/food-italy/` i `/food-italy/wine/`, a przełącznik prowadzi w obie strony na desktopie i telefonie; zrzuty dań różnią się tylko przełącznikiem w nagłówku.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione lokalnie, produkcja do sprawdzenia po wdrożeniu.**
+- `wine/index.html` (klasa `wine` na `<body>`), `src/wine/main.ts`, `src/wine/wine.css`. Strona rysuje mapę regionów (morze, cień, odcienie lądu, granice, nazwy regionów, dymek z nazwą) z `src/map/geo.ts` i pokazuje panel „Wine is coming”. Na razie bez zoomu, wyszukiwarki, filtrów i dolnego paska (na telefonie `--tabbar-h: 0`, więc karta sięga do dołu ekranu).
+- Pakiet strony win ma 2,4 kB JS i nie wczytuje danych dań. Style bazowe (`tokens.css`, `style.css`) Vite wydziela do wspólnego pliku obu stron.
+- Przełącznik `.domain-switch` stoi za logo na obu stronach. Linki to `%BASE_URL%` i `%BASE_URL%wine/` (Vite podstawia ścieżkę w HTML). Na telefonie stoi między logo a lupą i „Flavours of Italy” dalej mieści się w całości na 390 px.
+- Sprawdzone na buildzie z `BASE_PATH=/food-italy/` (`vite preview`): przejście Food → Wine → Food na desktopie i telefonie, bez błędów w konsoli. Zrzuty: `docs/ux-handoff/screens/wine/step1-*.png`.
+- Przeładowanie przy nieaktualnych nazwach plików (`vite:preloadError` w `src/explainers/index.ts`) na stronie win na razie nie jest potrzebne, bo nie ma ona plików wczytywanych później. Gdy dojdą plansze win (krok 10), trzeba je podpiąć także tutaj.
 
 ---
 
