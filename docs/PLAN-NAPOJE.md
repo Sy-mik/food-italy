@@ -69,7 +69,14 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 
 **Gotowe, gdy:** lista w repo ze źródłem; próba wpisania nazwy spoza listy kończy się błędem.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione.**
+
+- Źródło: publiczne API rejestru UE eAmbrosia (`https://webgate.ec.europa.eu/eambrosia-api/api/geographical-indications`, cały rejestr w JSON). To lepsze niż PDF: każde oznaczenie ma stały adres `…/api/v2/geographical-indications/<id>`, który działa jako źródło urzędowe wpisu i odpowiada na HEAD z `--links`.
+- `data/spirit-ig-eambrosia.json`: 36 włoskich oznaczeń napojów spirytusowych ze statusem `registered` oraz Vermut di Torino (wino aromatyzowane; API zalicza je do `FOOD`). Pominięty Kirsch Veneto (wniosek wycofany).
+- Rejestr nie podaje regionów. `regions` pochodzi z samej chronionej nazwy (np. „Grappa trentina” → 04, „Liquore di limone di Sorrento” → 15, „Ratafia Ciociara” → 12). Grappa, Brandy italiano i Génépi des Alpes (Francja i Włochy) mają `regions: null`, więc walidator nie sprawdza ich regionu.
+- Walidator dla `status: "IG"`: nazwa (`ig` albo `name.it`) na liście, region główny i `alsoIn` zgodne z regionem z nazwy, źródło urzędowe obowiązkowe. Testy negatywne: nazwa spoza listy, zły region, brak źródła urzędowego dają błędy; poprawne wpisy (Grappa piemontese, Grappa) przechodzą.
+- `webgate.ec.europa.eu` dopisane do `OFFICIAL_SOURCE_HOSTS`.
+- Na wino warto później przejść z PDF MASAF na to samo API (wina też w nim są); zapisane tutaj, bez zmian w kroku N3.
 
 ---
 

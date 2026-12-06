@@ -1,0 +1,547 @@
+{
+ "source": "https://webgate.ec.europa.eu/eambrosia-api/api/geographical-indications",
+ "retrieved": "2026-12-06",
+ "note": "Włoskie oznaczenia geograficzne napojów spirytusowych z rejestru UE eAmbrosia (status registered), plus Vermut di Torino (wino aromatyzowane, w API pod productType FOOD). Rejestr nie podaje regionów: `regions` wzięte z samej chronionej nazwy (np. „trentina” → 04, „di Sorrento” → 15); null = nazwa obejmuje całe Włochy albo kilka krajów (Grappa, Brandy italiano, Génépi des Alpes). Źródło jednego oznaczenia: source + '/' + id albo pole url.",
+ "ig": [
+  {
+   "id": "EUGI00000015391",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015391",
+   "file": "PGI-IT-01904",
+   "names": [
+    "Aprikot trentino",
+    "Aprikot del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015372",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015372",
+   "file": "PGI-IT-01843",
+   "names": [
+    "Brandy italiano"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": null
+  },
+  {
+   "id": "EUGI00000015388",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015388",
+   "file": "PGI-IT-01901",
+   "names": [
+    "Distillato di mele trentino",
+    "Distillato di mele del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015374",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015374",
+   "file": "PGI-IT-01849",
+   "names": [
+    "Genepì del Piemonte"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "id": "EUGI00000015394",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015394",
+   "file": "PGI-IT-01910",
+   "names": [
+    "Genepì della Valle d'Aosta"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "02"
+   ]
+  },
+  {
+   "id": "EUGI00000015393",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015393",
+   "file": "PGI-IT-01906",
+   "names": [
+    "Genziana trentina",
+    "Genziana del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015373",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015373",
+   "file": "PGI-IT-01844",
+   "names": [
+    "Grappa"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": null
+  },
+  {
+   "id": "EUGI00000016283",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000016283",
+   "file": "PGI-IT-02479",
+   "names": [
+    "Grappa della Valle d'Aosta",
+    "Grappa de la Vallée d'Aoste"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "02"
+   ]
+  },
+  {
+   "id": "EUGI00000014187",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014187",
+   "file": "PGI-IT-01970",
+   "names": [
+    "Grappa di Barolo"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "id": "EUGI00000014170",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014170",
+   "file": "PGI-IT-01948",
+   "names": [
+    "Grappa friulana",
+    "Grappa del Friuli"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "id": "EUGI00000014179",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014179",
+   "file": "PGI-IT-01951",
+   "names": [
+    "Grappa lombarda",
+    "Grappa della Lombardia"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "id": "EUGI00000014184",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014184",
+   "file": "PGI-IT-01956",
+   "names": [
+    "Grappa piemontese",
+    "Grappa del Piemonte"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "id": "EUGI00000014185",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014185",
+   "file": "PGI-IT-01955",
+   "names": [
+    "Grappa siciliana",
+    "Grappa di Sicilia"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "id": "EUGI00000014181",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014181",
+   "file": "PGI-IT-01952",
+   "names": [
+    "Grappa trentina",
+    "Grappa del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000014172",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014172",
+   "file": "PGI-IT-01950",
+   "names": [
+    "Grappa veneta",
+    "Grappa del Veneto"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "id": "EUGI00000015655",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015655",
+   "file": "PGI-FR+IT-01909",
+   "names": [
+    "Génépi des Alpes",
+    "Genepì delle Alpi"
+   ],
+   "countries": [
+    "FR",
+    "IT"
+   ],
+   "regions": null
+  },
+  {
+   "id": "EUGI00000015385",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015385",
+   "file": "PGI-IT-01888",
+   "names": [
+    "Kirsch Friulano",
+    "Kirschwasser Friulano"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "id": "EUGI00000015392",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015392",
+   "file": "PGI-IT-01905",
+   "names": [
+    "Kirsch Trentino",
+    "Kirschwasser Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015828",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015828",
+   "file": "PGI-IT-01907",
+   "names": [
+    "Liquore di limone della Costa d'Amalfi"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "id": "EUGI00000015375",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015375",
+   "file": "PGI-IT-01852",
+   "names": [
+    "Liquore di limone di Sorrento"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "id": "EUGI00000015376",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015376",
+   "file": "PGI-IT-01853",
+   "names": [
+    "Mirto di Sardegna"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "id": "EUGI00000015413",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015413",
+   "file": "PGI-IT-01879",
+   "names": [
+    "Nocino di Modena"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "id": "EUGI00000017570",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000017570",
+   "file": "PGI-IT-02903",
+   "names": [
+    "Ratafia Ciociara",
+    "Rattafia Ciociara"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "id": "EUGI00000015386",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015386",
+   "file": "PGI-IT-01889",
+   "names": [
+    "Sliwovitz del Friuli-Venezia Giulia"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "id": "EUGI00000015390",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015390",
+   "file": "PGI-IT-01903",
+   "names": [
+    "Sliwovitz trentino",
+    "Sliwovitz del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015387",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015387",
+   "file": "PGI-IT-01890",
+   "names": [
+    "Südtiroler Enzian",
+    "Genziana dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015383",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015383",
+   "file": "PGI-IT-01886",
+   "names": [
+    "Südtiroler Golden Delicious",
+    "Golden Delicious dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000014171",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000014171",
+   "file": "PGI-IT-01949",
+   "names": [
+    "Südtiroler Grappa",
+    "Grappa dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015382",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015382",
+   "file": "PGI-IT-01885",
+   "names": [
+    "Südtiroler Gravensteiner",
+    "Gravensteiner dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015379",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015379",
+   "file": "PGI-IT-01882",
+   "names": [
+    "Südtiroler Kirsch",
+    "Kirsch dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015378",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015378",
+   "file": "PGI-IT-01881",
+   "names": [
+    "Südtiroler Marille",
+    "Marille dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015381",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015381",
+   "file": "PGI-IT-01884",
+   "names": [
+    "Südtiroler Obstler",
+    "Obstler dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015377",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015377",
+   "file": "PGI-IT-01880",
+   "names": [
+    "Südtiroler Williams",
+    "Williams dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000015380",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015380",
+   "file": "PGI-IT-01883",
+   "names": [
+    "Südtiroler Zwetschgeler",
+    "Zwetschgeler dell'Alto Adige"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "id": "EUGI00000017290",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000017290",
+   "file": "PGI-IT-02305",
+   "names": [
+    "Vermut di Torino",
+    "Vermouth di Torino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "id": "EUGI00000015384",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015384",
+   "file": "PGI-IT-01887",
+   "names": [
+    "Williams friulano",
+    "Williams del Friuli"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "id": "EUGI00000015389",
+   "url": "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000015389",
+   "file": "PGI-IT-01902",
+   "names": [
+    "Williams trentino",
+    "Williams del Trentino"
+   ],
+   "countries": [
+    "IT"
+   ],
+   "regions": [
+    "04"
+   ]
+  }
+ ]
+}

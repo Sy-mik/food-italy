@@ -37,5 +37,5 @@ export const SPIRIT_STATUS = ['IG', 'brand'] as const;
 export const DENOMINATIONS = ['DOCG', 'DOC', 'IGT'] as const;
 export type Denomination = (typeof DENOMINATIONS)[number];
 
-/** Domeny źródeł urzędowych dla oznaczenia (rejestr UE eAmbrosia, ministerstwo rolnictwa MASAF). */
-export const OFFICIAL_SOURCE_HOSTS = ['ec.europa.eu', 'masaf.gov.it', 'www.masaf.gov.it', 'politicheagricole.it', 'www.politicheagricole.it'];
+/** Domeny źródeł urzędowych dla oznaczenia (rejestr UE eAmbrosia i jego API, ministerstwo rolnictwa MASAF). */
+export const OFFICIAL_SOURCE_HOSTS = ['ec.europa.eu', 'webgate.ec.europa.eu', 'masaf.gov.it', 'www.masaf.gov.it', 'politicheagricole.it', 'www.politicheagricole.it'];

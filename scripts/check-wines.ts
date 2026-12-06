@@ -110,7 +110,13 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   }
 }
 
-// inne napoje (docs/PLAN-NAPOJE.md, krok N2): IG sprawdzane z listą urzędową od kroku N3, marka musi mieć producenta, rok i miejsce
+// oficjalna lista IG napojów spirytusowych (eAmbrosia, docs/PLAN-NAPOJE.md, krok N3)
+interface Ig { id: string; url: string; names: string[]; regions: string[] | null }
+const igList = JSON.parse(readFileSync(join(root, 'data/spirit-ig-eambrosia.json'), 'utf8')) as { ig: Ig[] };
+const igByName = new Map<string, Ig>();
+for (const g of igList.ig) for (const n of g.names) igByName.set(key(n), g);
+
+// inne napoje (docs/PLAN-NAPOJE.md, krok N2): IG sprawdzane z listą urzędową (krok N3), marka musi mieć producenta, rok i miejsce
 const spiritDir = join(root, 'data/spirits');
 const spiritRegions = new Set<string>();
 let spiritCount = 0;
@@ -133,7 +139,17 @@ for (const file of existsSync(spiritDir) ? readdirSync(spiritDir).filter((f) => 
     if (x.status === 'brand') {
       if (!x.producer || !x.founded || !x.place) errors.push(`${at}: marka musi mieć producer, founded i place (ze źródła)`);
       if (x.ig) errors.push(`${at}: marka nie ma oznaczenia IG, usuń pole ig`);
-    } else warnings.push(`${at}: IG — lista urzędowa napojów spirytusowych jeszcze nie w repo (krok N3), nazwa niesprawdzona`);
+    } else {
+      // IG: nazwa na liście z eAmbrosii, źródło urzędowe, regiony zgodne z regionem z nazwy (gdy lista go podaje)
+      const ig = igByName.get(key(x.ig ?? x.name.it));
+      if (!ig) errors.push(`${at}: "${x.ig ?? x.name.it}" nie ma na liście IG napojów spirytusowych (data/spirit-ig-eambrosia.json); sprawdź nazwę albo podaj pole ig`);
+      else if (ig.regions) {
+        const regs = new Set([r.region, ...(x.alsoIn ?? [])]);
+        for (const c of regs) if (!ig.regions.includes(c)) errors.push(`${at}: oznaczenie „${ig.names[0]}” wskazuje region ${ig.regions.join(', ')}, a nie ${c}`);
+        for (const c of ig.regions) if (!regs.has(c)) errors.push(`${at}: oznaczenie „${ig.names[0]}” wskazuje też region ${c}: dopisz go do alsoIn`);
+      }
+      if (!x.sources.some((u) => OFFICIAL_SOURCE_HOSTS.includes(new URL(u).hostname))) errors.push(`${at}: IG bez źródła urzędowego (adres z pola url w data/spirit-ig-eambrosia.json)`);
+    }
     urls.push(...x.sources);
   }
 }
