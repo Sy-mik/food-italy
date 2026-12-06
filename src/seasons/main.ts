@@ -117,22 +117,81 @@ function renderMonth(m: number, region?: string) {
 
 // ---------- karta produktu (profil smaku z kroku S3; porównanie sezonów w S4) ----------
 const TASTE_AXES = (['sweet', 'sour', 'bitter', 'salty', 'umami', 'rich'] as const).map((key) => ({ key, label: key === 'rich' ? 'Richness' : key[0].toUpperCase() + key.slice(1) }));
-function tasteCard(p: Produce) {
-  if (!p.taste && !p.aroma) return '';
-  const t = p.taste;
-  const label = t ? `Estimated taste profile of ${p.name}: ` + Object.entries(t).map(([k, v]) => `${k} ${v} of 5`).join(', ') : '';
-  return `<section class="sp-card sp-taste taste"><h3>Taste <small>${t ? 'Estimated · 0 to 5 · at its peak' : 'Aroma'}</small></h3>
-    ${t ? hexSvg(t, TASTE_AXES, undefined, label) + `<div class="taste-heat" aria-hidden="true"><span>Heat · ${t.heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= t.heat ? 'on' : ''}"></i>`).join('')}</span></div>` : ''}
-    ${p.aroma ? `<p class="sp-ptext"><b>Aroma.</b> ${esc(p.aroma)}</p>` : ''}</section>`;
+type Taste = NonNullable<Produce['taste']>;
+type Side = { name: string; taste: Taste };
+const AXIS_KEYS = ['sweet', 'sour', 'bitter', 'salty', 'umami', 'rich', 'heat'] as const;
+const MORE: Record<string, string> = { sweet: 'sweeter', sour: 'more sour', bitter: 'more bitter', salty: 'saltier', umami: 'more savoury', rich: 'richer', heat: 'hotter' };
+const heatRow = (heat: number, cls = '', name = '') =>
+  `<div class="taste-heat ${cls}" aria-hidden="true"><span>${name ? `${esc(name)} · ` : ''}Heat · ${heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</span></div>`;
+/** Jak diffText w src/taste.ts: różnica o 1 punkt to szum szacunku, liczą się 2 i więcej. */
+function diffText(a: Side, b: Side) {
+  const big = AXIS_KEYS.map((k) => ({ k, d: a.taste[k] - b.taste[k] })).filter((x) => Math.abs(x.d) >= 2).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  if (!big.length) return 'Close profiles: differences of one point are within the estimate.';
+  const side = (s: Side, sign: number) => {
+    const ks = big.filter((x) => Math.sign(x.d) === sign).slice(0, 3).map((x) => MORE[x.k]);
+    return ks.length ? `<b>${esc(s.name)}</b> is ${ks.join(', ')}.` : '';
+  };
+  return [side(a, 1), side(b, -1)].filter(Boolean).join(' ');
 }
-function renderProduct(p: Produce, dish?: string) {
+const describe = (s: Side) => `${s.name}: ` + AXIS_KEYS.map((k) => `${k} ${s.taste[k]} of 5`).join(', ');
+
+/** Sześciokąt jednego profilu albo dwóch nałożonych (`b`: wariant sezonowy albo inny produkt). */
+function tasteBlock(a: Side, b?: Side) {
+  const label = 'Estimated taste profile. ' + describe(a) + (b ? `. Compared with ${describe(b)}` : '');
+  return `<div class="taste${b ? ' comparing' : ''}">
+    ${b ? `<p class="taste-legend"><span class="lg"><span class="sw sw-a"></span><span class="lg-n">${esc(a.name)}</span></span><span class="lg"><span class="sw sw-b"></span><span class="lg-n">${esc(b.name)}</span></span></p>` : ''}
+    ${hexSvg(a.taste, TASTE_AXES, b?.taste, label)}
+    ${heatRow(a.taste.heat, '', b ? a.name : '')}${b ? heatRow(b.taste.heat, 'heat-b', b.name) : ''}
+    ${b ? `<p class="taste-diff">${diffText(a, b)}</p>` : ''}</div>`;
+}
+
+/** `season`: profil odniesienia i wariant sezonowy na jednym wykresie (#product/<id>/vs/season). */
+function tasteCard(p: Produce, season = false) {
+  if (!p.taste && !p.aroma) return '';
+  const t = p.taste, v = p.variant;
+  const showV = season && t && v;
+  const others = PRODUCE.filter((x) => x.id !== p.id && x.taste);
+  return `<section class="sp-card sp-taste"><h3>Taste <small>${t ? 'Estimated · 0 to 5' : 'Aroma'}</small></h3>
+    ${t ? tasteBlock({ name: showV ? v!.baseLabel : `${p.name} at its peak`, taste: t }, showV ? { name: v!.label, taste: v!.taste } : undefined) : ''}
+    ${showV ? `<p class="sp-ptext">${esc(v!.why)}</p><p class="sp-src">Estimate based on: ${v!.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(hostOf(u))}</a>`).join(', ')}</p>` : ''}
+    ${p.aroma ? `<p class="sp-ptext"><b>Aroma.</b> ${esc(p.aroma)}</p>` : ''}
+    ${t ? `<div class="sp-compare">
+      ${v ? (showV ? `<a class="sp-chip" href="${productHref(p.id)}" aria-pressed="true">✕ ${esc(v.label)}</a>`
+        : `<a class="sp-chip" href="#product/${encodeURIComponent(p.id)}/vs/season">Out of season: ${esc(v.label)}</a>`) : ''}
+      <label class="sp-pick"><span>Compare with</span><select data-compare="${esc(p.id)}"><option value="">another product…</option>${others.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>
+    </div>` : ''}</section>`;
+}
+const hostOf = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+
+// ---------- porównanie dwóch produktów (#compare/<a>/<b>) ----------
+function renderCompare(a: Produce, b: Produce) {
+  const cur = today().getMonth() + 1;
+  const back = lastMonth || `#month/${cur}`;
+  const col = (p: Produce) => `<section class="sp-card"><h3><a class="sp-plink" href="${productHref(p.id)}">${esc(p.name)}</a></h3>
+    <p class="sp-it">${esc(p.it)} · ${esc(p.place)}</p>${yearbar(p, cur)}
+    <p class="sp-facts"><b>Season:</b> ${p.months.map((x) => MSHORT[x - 1]).join(', ')}<br><b>Best:</b> ${p.peak.map((x) => MSHORT[x - 1]).join(', ')}</p>
+    ${p.aroma ? `<p class="sp-ptext"><b>Aroma.</b> ${esc(p.aroma)}</p>` : ''}</section>`;
+  const both = a.taste && b.taste;
+  main.innerHTML = `<div class="sp-month sp-product">
+    <p><a class="sp-back" href="${back}">← ${MONTHS[(+(back.split('/')[1] ?? cur) || cur) - 1]}</a></p>
+    <header class="sp-headtext sp-cmphead"><p class="sp-kicker">Compare</p><h2 class="sp-title">${esc(a.name)} <i>vs</i> ${esc(b.name)}</h2></header>
+    <div class="sp-grid">
+      <section class="sp-card sp-taste"><h3>Taste <small>Estimated · 0 to 5 · at their peak</small></h3>
+        ${both ? tasteBlock({ name: a.name, taste: a.taste! }, { name: b.name, taste: b.taste! }) : '<p class="sp-empty">One of the two has no taste profile, only an aroma note.</p>'}
+        <p class="sp-src"><a href="#compare/${encodeURIComponent(b.id)}/${encodeURIComponent(a.id)}">Swap ⇄</a></p></section>
+      <div class="sp-col">${col(a)}${col(b)}</div>
+    </div></div>`;
+  document.title = `${a.name} vs ${b.name} · Seasons · Flavours of Italy`;
+}
+
+function renderProduct(p: Produce, dish?: string, season = false) {
   const now = today(), cur = now.getMonth() + 1;
   const back = lastMonth || `#month/${cur}`;
   const backM = +(back.split('/')[1] ?? cur) || cur;
   const span = (ms: number[]) => ms.map((x) => MONTHS[x - 1]).join(', ');
   const dishIds = [...new Set(p.dishes.concat(dish ? [dish] : []))].filter((id) => byDish.has(id));
   const fests = SAGRE.filter((s) => s.product === p.id);
-  const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+  const host = hostOf;
   main.innerHTML = `<div class="sp-month sp-product">
     <p><a class="sp-back" href="${back}">← ${MONTHS[backM - 1]}</a></p>
     <header class="sp-phead">${disc(p.glyph, KINDS[p.kind].hex)}<div>
@@ -147,7 +206,7 @@ function renderProduct(p: Produce, dish?: string) {
         <p class="sp-src">Season source${p.sources.length > 1 ? 's' : ''}: ${p.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', ')}</p>
       </section>
       <div class="sp-col">
-        ${tasteCard(p)}
+        ${tasteCard(p, season)}
         <section class="sp-card"><h3>Dishes on the map <small>${dishIds.length}</small></h3>
           ${dishIds.length ? `<ul class="sp-cook">${dishIds.map((id) => `<li${id === dish ? ' class="on"' : ''}><a href="${dishHref(id)}">${esc(dishName(id))} ↗</a>
             <small>${esc(regionName(byDish.get(id)!.region))}${id === dish ? ' · you came from this dish' : ''}</small></li>`).join('')}</ul>`
@@ -176,14 +235,19 @@ async function renderCalendar() {
 function route() {
   disposeCalendar?.();
   disposeCalendar = null;
-  const [kind, a, b] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
-  const view = kind === 'calendar' ? 'calendar' : kind === 'product' ? '' : 'month';
+  const [kind, a, b, c] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const view = kind === 'calendar' ? 'calendar' : kind === 'product' || kind === 'compare' ? '' : 'month';
   document.querySelectorAll<HTMLAnchorElement>('.sp-views a').forEach((x) => {
     if (x.dataset.view === view) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
   });
   if (kind === 'product') {
     const p = PRODUCE.find((x) => x.id === a);
-    if (p) { renderProduct(p, b && byDish.has(b) ? b : undefined); main.scrollTop = 0; return; }
+    // #product/<id>/vs/season: profil odniesienia i wariant sezonowy na jednym wykresie
+    if (p) { renderProduct(p, b && byDish.has(b) ? b : undefined, b === 'vs' && c === 'season'); main.scrollTop = 0; return; }
+  }
+  if (kind === 'compare') {
+    const pa = PRODUCE.find((x) => x.id === a), pb = PRODUCE.find((x) => x.id === b);
+    if (pa && pb && pa !== pb) { renderCompare(pa, pb); main.scrollTop = 0; return; }
   }
   if (kind === 'dish' && a) { location.replace(dishHref(a)); return; }
   if (kind === 'calendar') { void renderCalendar(); return; }
@@ -198,5 +262,10 @@ function route() {
   renderMonth(m, region);
   main.scrollTop = 0;
 }
+// „Compare with…” na karcie produktu
+main.addEventListener('change', (e) => {
+  const sel = (e.target as Element).closest<HTMLSelectElement>('select[data-compare]');
+  if (sel?.value) location.hash = `#compare/${encodeURIComponent(sel.dataset.compare!)}/${encodeURIComponent(sel.value)}`;
+});
 window.addEventListener('hashchange', route);
 route();

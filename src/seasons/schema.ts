@@ -10,6 +10,19 @@ export const Month = z.number().int().min(1).max(12);
 const RegionCode = z.string().regex(/^(0[1-9]|1[0-9]|20)$/);
 const LonLat = z.tuple([z.number().min(6).max(19), z.number().min(35).max(48)]);
 
+/** Drugi profil smaku tego samego produktu w innej porze (krok S4). `taste` produktu to profil odniesienia.
+ *  Szacunek jak w szkicach smaku: `why` mówi, co się zmienia i dlaczego, `sources` to strony, które tę zmianę opisują. */
+export const SeasonVariantSchema = z.object({
+  /** Podpis drugiego profilu, np. „Early Moro (December)”. */
+  label: z.string(),
+  /** Podpis profilu odniesienia, np. „Tarocco at its peak (January–February)”. */
+  baseLabel: z.string(),
+  months: z.array(Month).optional(),
+  taste: TasteSchema,
+  why: z.string().min(20),
+  sources: z.array(z.string().url()).min(1),
+});
+
 export const ProduceSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   /** Nazwa angielska (UI) i włoska. */
@@ -34,6 +47,8 @@ export const ProduceSchema = z.object({
   taste: TasteSchema.optional(),
   /** Produkty, w których liczy się zapach (trufle, szafran): zdanie o aromacie zamiast albo obok profilu. */
   aroma: z.string().min(20).optional(),
+  /** Ten sam produkt w innej porze; wymaga `taste` (sprawdza npm run check). */
+  variant: SeasonVariantSchema.optional(),
   /** Strony, które podają miesiące wprost (it.wikipedia, disciplinare, konsorcjum, Slow Food). */
   sources: z.array(z.string().url()).min(1),
 });
@@ -41,3 +56,4 @@ export const ProduceSchema = z.object({
 export const ProduceFileSchema = z.array(ProduceSchema);
 export type Produce = z.infer<typeof ProduceSchema>;
 export type KindKey = (typeof KIND_KEYS)[number];
+export type SeasonVariant = z.infer<typeof SeasonVariantSchema>;

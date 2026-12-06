@@ -112,6 +112,8 @@ for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.pus
     if (!GLYPH[p.glyph]) errors.push(`seasons ${p.id}: brak piktogramu "${p.glyph}" w glyphs.ts`);
     for (const r of p.regions ?? []) if (!regions.has(r)) errors.push(`seasons ${p.id}: region ${r} nie istnieje w data/regions`);
     for (const m of p.peak) if (!p.months.includes(m)) errors.push(`seasons ${p.id}: szczyt ${m} poza miesiącami sezonu`);
+    if (p.variant && !p.taste) errors.push(`seasons ${p.id}: wariant sezonowy bez profilu odniesienia (taste)`);
+    if (p.variant) urls.push(...p.variant.sources);
     urls.push(...(p.sources ?? []));
   }
 }
