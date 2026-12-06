@@ -1,6 +1,7 @@
 import type { Dish } from './schema';
 import { dishes, type DishEntry } from './data';
 import { search } from './search';
+import { hexSvg, type HexAxis } from './hex';
 
 type Taste = NonNullable<Dish['taste']>;
 type Axis = keyof Taste;
@@ -15,6 +16,9 @@ const LABEL: Record<Axis, string> = {
 const MORE: Record<Axis, string> = {
   sweet: 'sweeter', sour: 'more sour', bitter: 'more bitter', salty: 'saltier', umami: 'more savoury', rich: 'richer', heat: 'hotter',
 };
+
+/** Osie sześciokąta w formie dla src/hex.ts. */
+const HEX: HexAxis[] = AXES.map((key) => ({ key, label: LABEL[key] }));
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const byId = (id?: string | null) => (id ? dishes.find((d) => d.id === id && d.taste) : undefined);
@@ -43,29 +47,6 @@ function diffText(a: Dish, b: Dish): string {
   return [side(a, 1), side(b, -1)].filter(Boolean).join(' ');
 }
 
-export function hexSvg(t: Taste, vs?: Taste, label = ''): string {
-  const size = 300, c = size / 2, R = 92, ex = 46;
-  const pt = (i: number, v: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / AXES.length;
-    return [c + (Math.cos(a) * R * v) / 5, c + (Math.sin(a) * R * v) / 5];
-  };
-  const poly = (vals: number[]) => vals.map((v, i) => pt(i, v).map((x) => x.toFixed(1)).join(',')).join(' ');
-  const shape = (x: Taste, cls: string) => `<polygon class="${cls}" points="${poly(AXES.map((a) => Math.max(x[a], 0.25)))}"/>`
-    + AXES.map((a, i) => { const [px, py] = pt(i, Math.max(x[a], 0.25)); return `<circle cx="${px}" cy="${py}" r="3.5" class="dot ${cls}-dot"/>`; }).join('');
-
-  let svg = `<svg class="taste-hex" viewBox="${-ex} 0 ${size + 2 * ex} ${size}" role="img" aria-label="${esc(label)}">`;
-  for (let k = 5; k >= 1; k--) svg += `<polygon points="${poly(AXES.map(() => k))}" class="${k === 5 ? 'grid outer' : 'grid'}"/>`;
-  AXES.forEach((_, i) => { const [x, y] = pt(i, 5); svg += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" class="grid"/>`; });
-  svg += shape(t, 'val');
-  if (vs) svg += shape(vs, 'val2');
-  AXES.forEach((a, i) => {
-    const [x, y] = pt(i, 6.2);
-    const anchor = Math.abs(x - c) < 2 ? 'middle' : x > c ? 'start' : 'end';
-    svg += `<text x="${x}" y="${y + 5}" text-anchor="${anchor}">${LABEL[a]}<tspan class="num"> ${t[a]}</tspan>${vs ? `<tspan class="num2">·${vs[a]}</tspan>` : ''}</text>`;
-  });
-  return svg + '</svg>';
-}
-
 const heatRow = (heat: number, cls = '', name = '') =>
   `<div class="taste-heat ${cls}" aria-hidden="true"><span>${name ? `${esc(name)} · ` : ''}Heat · ${heat}</span><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</span></div>`;
 
@@ -83,7 +64,7 @@ export function tasteHtml(d: Dish, vsId?: string | null): string {
     <h3>Taste profile <small>Estimated · 0 to 5</small></h3>
     ${vs ? `<p class="taste-legend"><span class="lg"><span class="sw sw-a"></span><span class="lg-n">${esc(d.name.it)}</span></span><span class="lg"><span class="sw sw-b"></span><span class="lg-n">${esc(vs.name.it)}</span></span>
       <button type="button" class="taste-clear" data-vs="" aria-label="Stop comparing">✕</button></p>` : ''}
-    ${hexSvg(t, vs?.taste, label)}
+    ${hexSvg(t, HEX, vs?.taste, label)}
     ${heatRow(t.heat, '', vs ? d.name.it : '')}
     ${vs ? heatRow(vs.taste!.heat, 'heat-b', vs.name.it) : ''}
     ${vs ? `<p class="taste-diff">${diffText(d, vs)}</p>` : ''}

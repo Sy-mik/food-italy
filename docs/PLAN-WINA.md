@@ -36,14 +36,19 @@
 
 Do wydzielenia są tylko rzeczy niezależne od dań:
 - `src/map/geo.ts`: projekcja (`geoConicConformal`, parametry z `main.ts`), `loadTopo`, `mainland`, `interior` (polylabel z cache), typy `RegionProps` i `ProvProps`.
-- `src/taste.ts`: `hexSvg` przyjmuje listę osi (klucz, etykieta). Dania dalej przekazują swoje osie, a wino dostaje własne w kroku 2.
+- `src/taste.ts`: `hexSvg` przyjmuje listę osi (klucz, etykieta). Dania dalej przekazują swoje osie, a wino dostaje własne w kroku 2. (W realizacji: osobny `src/hex.ts`, patrz „Stan”.)
 - `src/progress.ts` i `src/visited.ts`: fabryka `createMarks(key)` i `createVisited(key)`. Dotychczasowe eksporty zostają jako instancje dla dań, z tymi samymi kluczami.
 - `src/search.ts`: część z punktacją (`tokenScore`, normalizacja, podświetlanie) do `src/search-core.ts`. Indeks dań zostaje w `search.ts`.
 - `src/bottom-sheet.ts` i `tokens.css` są już niezależne od dań, więc nic w nich nie robimy.
 
 **Gotowe, gdy:** build przechodzi; zrzuty dań (start, region, karta tagliatelle, lista, paszport) na desktopie i telefonie wyglądają jak przed zmianą; zawartość localStorage starego profilu dalej działa.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione.**
+- `src/map/geo.ts`: `createProjection`, `loadTopo`, `loadRegions` (regiony, siatka granic, odcienie lądu), `loadProvinces`, `mainland`, `createInterior` (z `clear()` po zmianie projekcji). `main.ts` już ich nie definiuje.
+- Wykres profilu trafił do osobnego `src/hex.ts` (`hexSvg(wartości, osie, vs?, etykieta)`), a nie do `taste.ts` jak w planie. Powód: `taste.ts` importuje dania i wyszukiwarkę dań, więc strona win wciągnęłaby całą bazę dań.
+- `src/store/marks.ts` (`createMarks(klucz)`) i `src/store/visited.ts` (`createVisited(klucz, znane id, dawny zapis?)`). `progress.ts` i `visited.ts` to instancje dla dań z tymi samymi kluczami i tymi samymi eksportami, więc reszta kodu się nie zmieniła.
+- `src/search-core.ts`: `norm`, `words`, `esc`, `nameScore`, `aliasScore`, `highlight` i `initCombobox` (strzałki, Enter, Esc, mysz, skrót „/”). W `search.ts` zostały indeks dań, punktacja pól dań i wygląd wyników.
+- Sprawdzenie: zrzuty przed i po (26 ekranów, desktop i telefon, z zapisanym postępem w localStorage) porównane piksel po pikselu. Desktop bez różnic poza animacją sceny 8-bit. Na telefonie różnice to przesunięcie sheetu o ok. 1 px, takie samo jak między dwoma zrzutami wersji sprzed zmian. Test klikania („Tried it” zapisuje znacznik i odwiedziny, licznik paszportu `1/20`, „/” i Enter w wyszukiwarce) daje ten sam wynik przed zmianą i po niej.
 
 ---
 

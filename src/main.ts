@@ -1,12 +1,11 @@
 import './tokens.css';
 import './style.css';
-import { geoConicConformal, geoPath, geoArea, geoContains } from 'd3-geo';
+import { geoPath, geoContains } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
-import { feature, mesh, neighbors } from 'topojson-client';
-import polylabel from 'polylabel';
-import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import type { Feature } from 'geojson';
+import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from './map/geo';
 import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
@@ -30,9 +29,6 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
 const MAX_K = 40;
-type RegionProps = { reg_istat_code: string; reg_name: string };
-type ProvProps = RegionProps & { prov_istat_code: string; prov_acr: string; prov_name: string };
-type Geo<P> = Feature<Polygon | MultiPolygon, P>;
 
 const svg = select<SVGSVGElement, unknown>('#map');
 const wrap = document.getElementById('map-wrap')!;
@@ -52,45 +48,13 @@ const state = {
   selectedProvince: null as string | null,
 };
 
-// ---------- dane geograficzne ----------
-const loadTopo = (name: string) => fetch(`${import.meta.env.BASE_URL}data/${name}.topo.json`).then((r) => r.json());
-const regionsTopo = await loadTopo('regions');
-const regions = (feature(regionsTopo, regionsTopo.objects.regions) as unknown as FeatureCollection<Polygon | MultiPolygon, RegionProps>).features;
-/** Cztery odcienie lądu (--land-1…4), dobrane tak, żeby sąsiednie regiony się różniły. */
-const landTint: number[] = [];
-neighbors(regionsTopo.objects.regions.geometries).forEach((ns: number[], i: number) => {
-  const used = new Set(ns.filter((j) => j < i).map((j) => landTint[j]));
-  landTint[i] = [1, 2, 3, 4].find((c) => !used.has(c)) ?? 1;
-});
+// ---------- dane geograficzne (src/map/geo.ts) ----------
+const { regions, borders: regionBorders, landTint } = await loadRegions();
 let provinces: Geo<ProvProps>[] = [];
 let provincesMesh: any = null;
-const provincesReady = loadTopo('provinces').then((t) => {
-  provinces = (feature(t, t.objects.provinces) as unknown as FeatureCollection<Polygon | MultiPolygon, ProvProps>).features;
-  provincesMesh = mesh(t, t.objects.provinces, (a: any, b: any) => a !== b && a.properties.reg_istat_code === b.properties.reg_istat_code);
-});
-
-/** Największy wielokąt danego obszaru — by centroid nie „uciekał” w stronę wysp. */
-function mainland<P>(f: Geo<P>): Feature<Polygon, P> {
-  if (f.geometry.type === 'Polygon') return f as Feature<Polygon, P>;
-  let best = f.geometry.coordinates[0];
-  let bestA = -1;
-  for (const c of f.geometry.coordinates) {
-    const a = geoArea({ type: 'Polygon', coordinates: c });
-    if (a > bestA) { bestA = a; best = c; }
-  }
-  return { ...f, geometry: { type: 'Polygon', coordinates: best } };
-}
-
-/** Punkt najgłębiej wewnątrz obszaru (w pikselach) — centroid regionów w kształcie łuku (np. Liguria) wypada w morzu. */
-const interiorCache = new Map<string, [number, number]>();
-function interior<P>(key: string, f: Geo<P>): [number, number] {
-  if (!interiorCache.has(key)) {
-    const rings = mainland(f).geometry.coordinates.map((ring) => ring.map((c) => projection(c as [number, number])!));
-    const p = polylabel(rings, 0.5);
-    interiorCache.set(key, [p[0], p[1]]);
-  }
-  return interiorCache.get(key)!;
-}
+const provincesReady = loadProvinces().then((p) => ({ provinces, provincesMesh } = p));
+const projection = createProjection();
+const interior = createInterior(projection);
 
 // ---------- warstwy SVG ----------
 const defs = svg.append('defs');
@@ -111,7 +75,6 @@ const gSelected = viewport.append('path').attr('class', 'region-outline');
 const gLabels = viewport.append('g').attr('class', 'labels');
 const gCapitals = viewport.append('g').attr('class', 'capitals');
 
-const projection = geoConicConformal().parallels([38, 44]).rotate([-12.5, 0]);
 const path = geoPath(projection);
 // wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do regionu, plus dema szlaków (src/map-plots.ts)
 const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key));
@@ -254,7 +217,7 @@ function render() {
   height = wrap.clientHeight;
   svg.attr('viewBox', `0 0 ${width} ${height}`);
   const pad = Math.min(width, height) * 0.05;
-  interiorCache.clear();
+  interior.clear();
   // na telefonie dół mapy zasłania karta panelu (na start do połowy), więc Włochy mieszczą się nad nią
   // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
   const phone = matchMedia('(max-width: 800px)').matches;
@@ -284,7 +247,7 @@ function render() {
       else goRegion(d.properties.reg_istat_code, false);
     });
 
-  gRegBorders.attr('d', path(mesh(regionsTopo, regionsTopo.objects.regions, (a: any, b: any) => a !== b)));
+  gRegBorders.attr('d', path(regionBorders));
   drawProvinces();
   drawFocus();
   layers.draw();
