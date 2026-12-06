@@ -21,6 +21,9 @@ export const WineSchema = z.object({
   /** Nazwa oznaczenia po włosku i opcjonalnie opis po angielsku. */
   name: z.object({ it: z.string(), en: z.string().optional() }),
   denomination: z.enum(DENOMINATIONS),
+  /** Nazwa oznaczenia z oficjalnej listy MASAF (data/wine-dop-masaf.json), gdy `name.it` jest inna,
+   *  np. podstrefa albo wersja wina („Valle d'Aosta Donnas” → „Valle d'Aosta”). Domyślnie `name.it`. */
+  dop: z.string().optional(),
   /** Główny styl wina; inne wersje z tego samego oznaczenia (np. frizzante obok spumante) opisuje description. */
   style: z.enum(Object.keys(WINE_STYLES) as [WineStyle, ...WineStyle[]]),
   /** Szczepy z data/grapes.json; `note` tylko wtedy, gdy podaje ją disciplinare (np. „min. 85%”). */

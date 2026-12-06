@@ -3,18 +3,43 @@
   "wines": [
     {
       "id": "prosecco",
-      "name": { "it": "Prosecco" },
+      "name": {
+        "it": "Prosecco"
+      },
       "denomination": "DOC",
       "style": "sparkling",
-      "grapes": [{ "grape": "glera", "note": "min. 85%" }],
-      "provinces": ["TV", "VE", "VI", "PD", "BL", "UD", "GO", "TS", "PN"],
-      "alsoIn": ["06"],
+      "grapes": [
+        {
+          "grape": "glera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "TV",
+        "VE",
+        "VI",
+        "PD",
+        "BL",
+        "UD",
+        "GO",
+        "TS",
+        "PN"
+      ],
+      "alsoIn": [
+        "06"
+      ],
       "featured": true,
-      "pairs": ["sarde-in-saor", "moeche"],
+      "pairs": [
+        "sarde-in-saor",
+        "moeche"
+      ],
       "description": {
         "en": "A white wine made mostly from Glera (at least 85%) across nine provinces of Veneto and Friuli-Venezia Giulia. Best known as a sparkling wine (spumante), it is also made lightly sparkling (frizzante) and still."
       },
-      "sources": ["https://it.wikipedia.org/wiki/Prosecco"]
+      "sources": [
+        "https://it.wikipedia.org/wiki/Prosecco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

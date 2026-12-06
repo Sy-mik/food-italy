@@ -3,19 +3,37 @@
   "wines": [
     {
       "id": "barolo",
-      "name": { "it": "Barolo" },
+      "name": {
+        "it": "Barolo"
+      },
       "denomination": "DOCG",
       "style": "red",
-      "grapes": [{ "grape": "nebbiolo", "note": "100%" }],
-      "provinces": ["CN"],
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
       "place": "Barolo",
-      "coords": [7.9431, 44.6106],
+      "coords": [
+        7.9431,
+        44.6106
+      ],
       "featured": true,
-      "pairs": ["brasato-al-barolo", "tartufo-bianco-alba"],
+      "pairs": [
+        "brasato-al-barolo",
+        "tartufo-bianco-alba"
+      ],
       "description": {
         "en": "A red wine made only from Nebbiolo grapes in Barolo and ten neighbouring comuni of the province of Cuneo. It must age at least 38 months, 18 of them in wooden casks, before it is sold."
       },
-      "sources": ["https://it.wikipedia.org/wiki/Barolo"]
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barolo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

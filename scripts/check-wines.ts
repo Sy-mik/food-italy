@@ -1,5 +1,6 @@
 // Waliduje data/wines/*.json i data/grapes.json (docs/PLAN-WINA.md, krok 2): schemat, unikalność id (także względem dań),
-// prowincje w regionie głównym albo w `alsoIn`, istniejące szczepy i dania w `pairs`, kanon do 5 win na region.
+// prowincje w regionie głównym albo w `alsoIn`, istniejące szczepy i dania w `pairs`, kanon do 5 win na region,
+// poziom i regiony zgodne z oficjalną listą DOP MASAF (data/wine-dop-masaf.json) i źródło urzędowe przy każdym winie.
 // Użycie: npm run check:wines  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,6 +32,13 @@ else for (const g of grapesParsed.data.grapes) {
   grapeIds.add(g.id);
   urls.push(...g.sources);
 }
+
+// oficjalna lista wina DOP (MASAF), przepisana z PDF do data/wine-dop-masaf.json
+interface Dop { n: number; names: string[]; level: 'DOCG' | 'DOC'; dossier: string; regions: string[] }
+const masaf = JSON.parse(readFileSync(join(root, 'data/wine-dop-masaf.json'), 'utf8')) as { source: string; dop: Dop[] };
+const key = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").trim();
+const dopByName = new Map<string, Dop>();
+for (const d of masaf.dop) for (const n of d.names) dopByName.set(key(n), d);
 
 // wina
 const iconDir = join(root, 'src/wine/icons');
@@ -80,12 +88,22 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     if (w.pairs && new Set(w.pairs).size !== w.pairs.length) errors.push(`${at}: pairs — danie się powtarza`);
     if (w.icon && !icons.has(w.icon)) errors.push(`${at}: brak ikony src/wine/icons/${w.icon}.svg`);
     if (!w.sources.some((u) => OFFICIAL_SOURCE_HOSTS.includes(new URL(u).hostname))) noOfficial.push(w.id);
+    // zgodność z listą MASAF: poziom, region główny i regiony z alsoIn (IGT nie ma na liście DOP)
+    if (w.denomination !== 'IGT') {
+      const dop = dopByName.get(key(w.dop ?? w.name.it));
+      if (!dop) errors.push(`${at}: "${w.dop ?? w.name.it}" nie ma na liście DOP MASAF (sprawdź nazwę albo podaj pole dop)`);
+      else {
+        if (dop.level !== w.denomination) errors.push(`${at}: lista MASAF podaje ${dop.level}, a w pliku jest ${w.denomination}`);
+        for (const c of regs) if (!dop.regions.includes(c)) errors.push(`${at}: lista MASAF nie podaje regionu ${c} (podaje ${dop.regions.join(', ')})`);
+        for (const c of dop.regions) if (!regs.has(c)) errors.push(`${at}: lista MASAF podaje też region ${c}: dopisz go do alsoIn`);
+      }
+    } else warnings.push(`${at}: IGT — brak listy IGP w repo, poziom niesprawdzony`);
     urls.push(...w.sources);
   }
 }
 for (const g of grapeIds) if (!usedGrapes.has(g)) warnings.push(`szczep "${g}" nie jest używany przez żadne wino`);
-// Źródło urzędowe dla oznaczenia (eAmbrosia, MASAF) uzupełniamy przy treści z kroku 4; do tego czasu tylko ostrzeżenie.
-if (noOfficial.length) warnings.push(`wina bez źródła urzędowego (eAmbrosia albo MASAF): ${noOfficial.join(', ')}`);
+// Każde wino potrzebuje źródła urzędowego dla oznaczenia: lista MASAF (masaf.source) albo eAmbrosia.
+if (noOfficial.length) errors.push(`wina bez źródła urzędowego (lista MASAF: ${masaf.source}): ${noOfficial.join(', ')}`);
 
 if (process.argv.includes('--links')) {
   for (const u of urls) {

@@ -3,17 +3,32 @@
   "wines": [
     {
       "id": "chianti-classico",
-      "name": { "it": "Chianti Classico" },
+      "name": {
+        "it": "Chianti Classico"
+      },
       "denomination": "DOCG",
       "style": "red",
-      "grapes": [{ "grape": "sangiovese", "note": "min. 80%" }],
-      "provinces": ["FI", "SI"],
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 80%"
+        }
+      ],
+      "provinces": [
+        "FI",
+        "SI"
+      ],
       "featured": true,
-      "pairs": ["pecorino-toscano"],
+      "pairs": [
+        "pecorino-toscano"
+      ],
       "description": {
         "en": "A red wine from the area between Florence and Siena, made from at least 80% Sangiovese. It has been a denomination of its own, separate from the wider Chianti, since 1996."
       },
-      "sources": ["https://it.wikipedia.org/wiki/Chianti_Classico_(vino)"]
+      "sources": [
+        "https://it.wikipedia.org/wiki/Chianti_Classico_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

@@ -1,0 +1,4607 @@
+{
+ "source": "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+ "page": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625",
+ "retrieved": "2026-12-06",
+ "note": "Elenco alfabetico dei vini DOP italiani (MASAF). Regiony jako kody ISTAT; Bolzano i Trento to region 04.",
+ "dop": [
+  {
+   "n": 1,
+   "names": [
+    "Abruzzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0880",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 2,
+   "names": [
+    "Aglianico del Taburno"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0277",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 3,
+   "names": [
+    "Aglianico del Vulture"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0222",
+   "regions": [
+    "17"
+   ]
+  },
+  {
+   "n": 4,
+   "names": [
+    "Aglianico del Vulture Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0527",
+   "regions": [
+    "17"
+   ]
+  },
+  {
+   "n": 5,
+   "names": [
+    "Alba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1063",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 6,
+   "names": [
+    "Albugnano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1066",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 7,
+   "names": [
+    "Alcamo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0774",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 8,
+   "names": [
+    "Aleatico di Gradoli"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0689",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 9,
+   "names": [
+    "Aleatico di Puglia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0540",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 10,
+   "names": [
+    "Alezio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0541",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 11,
+   "names": [
+    "Alghero"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0904",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 12,
+   "names": [
+    "Alta Langa"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1252",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 13,
+   "names": [
+    "Alto Adige",
+    "dell'Alto Adige",
+    "Südtirol",
+    "Südtiroler"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0293",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 14,
+   "names": [
+    "Amarone della Valpolicella"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0435",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 15,
+   "names": [
+    "Amelia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0835",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 16,
+   "names": [
+    "Ansonica Costa dell'Argentario"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1312",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 17,
+   "names": [
+    "Aprilia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0691",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 18,
+   "names": [
+    "Arborea"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0906",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 19,
+   "names": [
+    "Arcole"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0438",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 20,
+   "names": [
+    "Asolo Montello",
+    "Montello Asolo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0460",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 21,
+   "names": [
+    "Asolo Prosecco",
+    "Asolo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0514",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 22,
+   "names": [
+    "Assisi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0837",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 23,
+   "names": [
+    "Asti"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1396",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 24,
+   "names": [
+    "Atina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0692",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 25,
+   "names": [
+    "Aversa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0238",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 26,
+   "names": [
+    "Bagnoli di Sopra",
+    "Bagnoli"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0466",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 27,
+   "names": [
+    "Bagnoli Friularo",
+    "Friularo di Bagnoli"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0467",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 28,
+   "names": [
+    "Barbaresco"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1399",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 29,
+   "names": [
+    "Barbera d'Alba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1068",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 30,
+   "names": [
+    "Barbera d'Asti"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1398",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 31,
+   "names": [
+    "Barbera del Monferrato"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1071",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 32,
+   "names": [
+    "Barbera del Monferrato Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1397",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 33,
+   "names": [
+    "Barco Reale di Carmignano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1325",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 34,
+   "names": [
+    "Bardolino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0436",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 35,
+   "names": [
+    "Bardolino Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0437",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 36,
+   "names": [
+    "Barletta"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0542",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 37,
+   "names": [
+    "Barolo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1389",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 38,
+   "names": [
+    "Bianchello del Metauro"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0444",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 39,
+   "names": [
+    "Bianco Capena"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0694",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 40,
+   "names": [
+    "Bianco dell'Empolese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1337",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 41,
+   "names": [
+    "Bianco di Pitigliano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1339",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 42,
+   "names": [
+    "Biferno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0674",
+   "regions": [
+    "14"
+   ]
+  },
+  {
+   "n": 43,
+   "names": [
+    "Bivongi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0605",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 44,
+   "names": [
+    "Boca"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1074",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 45,
+   "names": [
+    "Bolgheri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1348",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 46,
+   "names": [
+    "Bolgheri Sassicaia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1671",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 47,
+   "names": [
+    "Bonarda dell'Oltrepò Pavese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0973",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 48,
+   "names": [
+    "Bosco Eliceo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0287",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 49,
+   "names": [
+    "Botticino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1104",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 50,
+   "names": [
+    "Brachetto d'Acqui",
+    "Acqui"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1382",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 51,
+   "names": [
+    "Bramaterra"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1075",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 52,
+   "names": [
+    "Breganze"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0439",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 53,
+   "names": [
+    "Brindisi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0543",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 54,
+   "names": [
+    "Brunello di Montalcino"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1199",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 55,
+   "names": [
+    "Buttafuoco dell'Oltrepò Pavese",
+    "Buttafuoco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0978",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 56,
+   "names": [
+    "Cacc'e mmitte di Lucera"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0544",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 57,
+   "names": [
+    "Cagliari"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1313",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 58,
+   "names": [
+    "Calosso"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1118",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 59,
+   "names": [
+    "Campi Flegrei"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0239",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 60,
+   "names": [
+    "Campidano di Terralba",
+    "Terralba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1167",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 61,
+   "names": [
+    "Canavese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1083",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 62,
+   "names": [
+    "Candia dei Colli Apuani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1377",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 63,
+   "names": [
+    "Canelli"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-02810",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 64,
+   "names": [
+    "Cannellino di Frascati"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0678",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 65,
+   "names": [
+    "Cannonau di Sardegna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1099",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 66,
+   "names": [
+    "Capalbio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1379",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 67,
+   "names": [
+    "Capri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0240",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 68,
+   "names": [
+    "Capriano del Colle"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1124",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 69,
+   "names": [
+    "Carema"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1084",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 70,
+   "names": [
+    "Carignano del Sulcis"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1172",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 71,
+   "names": [
+    "Carmignano"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1220",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 72,
+   "names": [
+    "Carso",
+    "Carso - Kras"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0910",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 73,
+   "names": [
+    "Casauria"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-02972",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 74,
+   "names": [
+    "Casavecchia di Pontelatone"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0241",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 75,
+   "names": [
+    "Casteggio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0974",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 76,
+   "names": [
+    "Castel del Monte"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0545",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 77,
+   "names": [
+    "Castel del Monte Bombino Nero"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0537",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 78,
+   "names": [
+    "Castel del Monte Nero di Troia Riserva"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0538",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 79,
+   "names": [
+    "Castel del Monte Rosso Riserva"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0539",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 80,
+   "names": [
+    "Castel San Lorenzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0242",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 81,
+   "names": [
+    "Casteller"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0748",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 82,
+   "names": [
+    "Castelli di Jesi Verdicchio Riserva"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0483",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 83,
+   "names": [
+    "Castelli Romani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0695",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 84,
+   "names": [
+    "Cellatica"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1108",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 85,
+   "names": [
+    "Cerasuolo d'Abruzzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0743",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 86,
+   "names": [
+    "Cerasuolo di Vittoria"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0773",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 87,
+   "names": [
+    "Cerveteri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0696",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 88,
+   "names": [
+    "Cesanese del Piglio",
+    "Piglio"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0680",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 89,
+   "names": [
+    "Cesanese di Affile",
+    "Affile"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0698",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 90,
+   "names": [
+    "Cesanese di Olevano Romano",
+    "Olevano Romano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0699",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 91,
+   "names": [
+    "Chianti"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1228",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 92,
+   "names": [
+    "Chianti Classico"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1235",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 93,
+   "names": [
+    "Cilento"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0243",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 94,
+   "names": [
+    "Cinque Terre",
+    "Cinque Terre Sciacchetrà"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0352",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 95,
+   "names": [
+    "Circeo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0700",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 96,
+   "names": [
+    "Cirò"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0610",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 97,
+   "names": [
+    "Cirò Classico"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-03209",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 98,
+   "names": [
+    "Cisterna d'Asti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1092",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 99,
+   "names": [
+    "Colli Albani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0701",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 100,
+   "names": [
+    "Colli Altotiberini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0838",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 101,
+   "names": [
+    "Colli Berici"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0450",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 102,
+   "names": [
+    "Colli Bolognesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0289",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 103,
+   "names": [
+    "Colli Bolognesi Pignoletto"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0284",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 104,
+   "names": [
+    "Colli del Trasimeno",
+    "Trasimeno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0839",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 105,
+   "names": [
+    "Colli della Sabina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0702",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 106,
+   "names": [
+    "Colli dell'Etruria Centrale"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1384",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 107,
+   "names": [
+    "Colli di Conegliano"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0453",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 108,
+   "names": [
+    "Colli di Faenza"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0291",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 109,
+   "names": [
+    "Colli di Luni"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0353",
+   "regions": [
+    "07",
+    "09"
+   ]
+  },
+  {
+   "n": 110,
+   "names": [
+    "Colli di Parma"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0292",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 111,
+   "names": [
+    "Colli di Scandiano e di Canossa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0305",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 112,
+   "names": [
+    "Colli d'Imola"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0290",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 113,
+   "names": [
+    "Colli Etruschi Viterbesi",
+    "Tuscia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0703",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 114,
+   "names": [
+    "Colli Euganei"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0454",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 115,
+   "names": [
+    "Colli Euganei Fior d'Arancio",
+    "Fior d'Arancio Colli Euganei"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0455",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 116,
+   "names": [
+    "Colli Lanuvini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0704",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 117,
+   "names": [
+    "Colli Maceratesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0443",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 118,
+   "names": [
+    "Colli Martani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0842",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 119,
+   "names": [
+    "Colli Orientali del Friuli Picolit"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0938",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 120,
+   "names": [
+    "Colli Perugini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0843",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 121,
+   "names": [
+    "Colli Pesaresi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0458",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 122,
+   "names": [
+    "Colli Piacentini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0312",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 123,
+   "names": [
+    "Colli Romagna centrale"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0318",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 124,
+   "names": [
+    "Colli Tortonesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1097",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 125,
+   "names": [
+    "Collina Torinese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1098",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 126,
+   "names": [
+    "Colline di Levanto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0354",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 127,
+   "names": [
+    "Colline Joniche Tarantine"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0546",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 128,
+   "names": [
+    "Colline Lucchesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1387",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 129,
+   "names": [
+    "Colline Novaresi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1100",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 130,
+   "names": [
+    "Colline Saluzzesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1106",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 131,
+   "names": [
+    "Collio Goriziano",
+    "Collio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0908",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 132,
+   "names": [
+    "Conegliano Valdobbiadene - Prosecco",
+    "Conegliano - Prosecco",
+    "Valdobbiadene - Prosecco"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0515",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 133,
+   "names": [
+    "Cònero"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0449",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 134,
+   "names": [
+    "Contea di Sclafani",
+    "Valledolmo-Contea di Sclafani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0775",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 135,
+   "names": [
+    "Contessa Entellina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0776",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 136,
+   "names": [
+    "Controguerra"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0879",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 137,
+   "names": [
+    "Copertino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0547",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 138,
+   "names": [
+    "Cori"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0706",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 139,
+   "names": [
+    "Cortese dell'Alto Monferrato"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1111",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 140,
+   "names": [
+    "Corti Benedettine del Padovano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0456",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 141,
+   "names": [
+    "Cortona"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1518",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 142,
+   "names": [
+    "Costa d'Amalfi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0278",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 143,
+   "names": [
+    "Coste della Sesia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1138",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 144,
+   "names": [
+    "Curtefranca"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1042",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 145,
+   "names": [
+    "Custoza"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0468",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 146,
+   "names": [
+    "Delia Nivolelli"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0777",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 147,
+   "names": [
+    "delle Venezie",
+    "Beneških okolišev"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-02360",
+   "regions": [
+    "04",
+    "05",
+    "06"
+   ]
+  },
+  {
+   "n": 148,
+   "names": [
+    "Dogliani"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1330",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 149,
+   "names": [
+    "Dolcetto d'Acqui"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1139",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 150,
+   "names": [
+    "Dolcetto d'Alba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1142",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 151,
+   "names": [
+    "Dolcetto d'Asti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1174",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 152,
+   "names": [
+    "Dolcetto di Diano d'Alba",
+    "Diano d'Alba"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1324",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 153,
+   "names": [
+    "Dolcetto di Ovada"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1176",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 154,
+   "names": [
+    "Dolcetto di Ovada Superiore",
+    "Ovada"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1319",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 155,
+   "names": [
+    "Elba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1519",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 156,
+   "names": [
+    "Elba Aleatico Passito",
+    "Aleatico Passito dell'Elba"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1237",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 157,
+   "names": [
+    "Eloro"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0778",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 158,
+   "names": [
+    "Emilia-Romagna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-02770",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 159,
+   "names": [
+    "Erbaluce di Caluso",
+    "Caluso"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1315",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 160,
+   "names": [
+    "Erice"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0779",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 161,
+   "names": [
+    "Esino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0434",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 162,
+   "names": [
+    "Est! Est!! Est!! di Montefiascone"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0705",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 163,
+   "names": [
+    "Etna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0780",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 164,
+   "names": [
+    "Falanghina del Sannio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0248",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 165,
+   "names": [
+    "Falerio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0433",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 166,
+   "names": [
+    "Falerno del Massico"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0249",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 167,
+   "names": [
+    "Fara"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1178",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 168,
+   "names": [
+    "Faro"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0781",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 169,
+   "names": [
+    "Fiano di Avellino"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0232",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 170,
+   "names": [
+    "Franciacorta"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1034",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 171,
+   "names": [
+    "Frascati"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0750",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 172,
+   "names": [
+    "Frascati Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0682",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 173,
+   "names": [
+    "Freisa d'Asti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1180",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 174,
+   "names": [
+    "Freisa di Chieri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1181",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 175,
+   "names": [
+    "Friuli",
+    "Friuli Venezia Giulia",
+    "Furlanija",
+    "Furlanija Julijska krajina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-02176",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 176,
+   "names": [
+    "Friuli Annia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0905",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 177,
+   "names": [
+    "Friuli Aquileia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0950",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 178,
+   "names": [
+    "Friuli Colli Orientali"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0953",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 179,
+   "names": [
+    "Friuli Grave"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0954",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 180,
+   "names": [
+    "Friuli Isonzo",
+    "Isonzo del Friuli"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0959",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 181,
+   "names": [
+    "Friuli Latisana"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0976",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 182,
+   "names": [
+    "Gabiano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1183",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 183,
+   "names": [
+    "Galatina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0548",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 184,
+   "names": [
+    "Galluccio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0250",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 185,
+   "names": [
+    "Gambellara"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0469",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 186,
+   "names": [
+    "Garda"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1320",
+   "regions": [
+    "03",
+    "05"
+   ]
+  },
+  {
+   "n": 187,
+   "names": [
+    "Garda Colli Mantovani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1070",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 188,
+   "names": [
+    "Gattinara"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1311",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 189,
+   "names": [
+    "Gavi",
+    "Cortese di Gavi"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1310",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 190,
+   "names": [
+    "Genazzano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0751",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 191,
+   "names": [
+    "Ghemme"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1263",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 192,
+   "names": [
+    "Gioia del Colle"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0549",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 193,
+   "names": [
+    "Girò di Cagliari"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1122",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 194,
+   "names": [
+    "Golfo del Tigullio - Portofino",
+    "Portofino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0355",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 195,
+   "names": [
+    "Grance Senesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1400",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 196,
+   "names": [
+    "Gravina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0550",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 197,
+   "names": [
+    "Greco di Bianco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0617",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 198,
+   "names": [
+    "Greco di Tufo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0236",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 199,
+   "names": [
+    "Grignolino d'Asti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1186",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 200,
+   "names": [
+    "Grignolino del Monferrato Casalese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1187",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 201,
+   "names": [
+    "Grottino di Roccanova"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0528",
+   "regions": [
+    "17"
+   ]
+  },
+  {
+   "n": 202,
+   "names": [
+    "Gutturnio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0327",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 203,
+   "names": [
+    "I Terreni di Sanseverino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0432",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 204,
+   "names": [
+    "Irpinia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0279",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 205,
+   "names": [
+    "Ischia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0251",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 206,
+   "names": [
+    "Lacrima di Morro",
+    "Lacrima di Morro d'Alba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0431",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 207,
+   "names": [
+    "Lago di Caldaro",
+    "Caldaro",
+    "Kalterersee",
+    "Kalterer"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0294",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 208,
+   "names": [
+    "Lago di Corbara"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0844",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 209,
+   "names": [
+    "Lambrusco di Sorbara"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0332",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 210,
+   "names": [
+    "Lambrusco Grasparossa di Castelvetro"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0337",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 211,
+   "names": [
+    "Lambrusco Mantovano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1073",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 212,
+   "names": [
+    "Lambrusco Salamino di Santa Croce"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0342",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 213,
+   "names": [
+    "Lamezia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0618",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 214,
+   "names": [
+    "Langhe"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1189",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 215,
+   "names": [
+    "Lessini Durello",
+    "Durello Lessini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0447",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 216,
+   "names": [
+    "Lessona"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1191",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 217,
+   "names": [
+    "Leverano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0563",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 218,
+   "names": [
+    "Lison"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0457",
+   "regions": [
+    "05",
+    "06"
+   ]
+  },
+  {
+   "n": 219,
+   "names": [
+    "Lison-Pramaggiore"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0459",
+   "regions": [
+    "05",
+    "06"
+   ]
+  },
+  {
+   "n": 220,
+   "names": [
+    "Lizzano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0551",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 221,
+   "names": [
+    "Loazzolo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1192",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 222,
+   "names": [
+    "Locorotondo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0552",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 223,
+   "names": [
+    "Lugana"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1322",
+   "regions": [
+    "03",
+    "05"
+   ]
+  },
+  {
+   "n": 224,
+   "names": [
+    "Malvasia delle Lipari"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0782",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 225,
+   "names": [
+    "Malvasia di Bosa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0907",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 226,
+   "names": [
+    "Casorzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1194",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 227,
+   "names": [
+    "Malvasia di Castelnuovo Don Bosco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1201",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 228,
+   "names": [
+    "Mamertino di Milazzo",
+    "Mamertino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0783",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 229,
+   "names": [
+    "Mandrolisai"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1171",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 230,
+   "names": [
+    "Maremma toscana"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1413",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 231,
+   "names": [
+    "Marino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0753",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 232,
+   "names": [
+    "Marsala"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0785",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 233,
+   "names": [
+    "Martina",
+    "Martina Franca"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0553",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 234,
+   "names": [
+    "Matera"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0533",
+   "regions": [
+    "17"
+   ]
+  },
+  {
+   "n": 235,
+   "names": [
+    "Matino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0554",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 236,
+   "names": [
+    "Melissa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0619",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 237,
+   "names": [
+    "Menfi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0786",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 238,
+   "names": [
+    "Merlara"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0440",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 239,
+   "names": [
+    "Modena",
+    "di Modena"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0347",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 240,
+   "names": [
+    "Molise",
+    "del Molise"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0575",
+   "regions": [
+    "14"
+   ]
+  },
+  {
+   "n": 241,
+   "names": [
+    "Monferrato"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1210",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 242,
+   "names": [
+    "Monica di Sardegna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1158",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 243,
+   "names": [
+    "Monreale"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0787",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 244,
+   "names": [
+    "Montecarlo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1421",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 245,
+   "names": [
+    "Montecompatri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0757",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 246,
+   "names": [
+    "Montecucco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1433",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 247,
+   "names": [
+    "Montecucco Sangiovese"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1246",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 248,
+   "names": [
+    "Montefalco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0845",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 249,
+   "names": [
+    "Montefalco Sagrantino"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0833",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 250,
+   "names": [
+    "Montello rosso",
+    "Montello"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0461",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 251,
+   "names": [
+    "Montepulciano d'Abruzzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0723",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 252,
+   "names": [
+    "Colline Teramane Montepulciano d'Abruzzo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0876",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 253,
+   "names": [
+    "Monteregio di Massa Marittima"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1435",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 254,
+   "names": [
+    "Montescudaio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1437",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 255,
+   "names": [
+    "Monti Lessini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0462",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 256,
+   "names": [
+    "Morellino di Scansano"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1260",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 257,
+   "names": [
+    "Moscadello di Montalcino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1440",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 258,
+   "names": [
+    "Moscato di Sardegna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1147",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 259,
+   "names": [
+    "Moscato di Sorso"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0909",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 260,
+   "names": [
+    "Moscato di Trani"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0555",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 261,
+   "names": [
+    "Nardò"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0556",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 262,
+   "names": [
+    "Nasco di Cagliari"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1133",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 263,
+   "names": [
+    "Nebbiolo d'Alba"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1213",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 264,
+   "names": [
+    "Negroamaro di Terra d'Otranto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0557",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 265,
+   "names": [
+    "Nettuno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0758",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 266,
+   "names": [
+    "Nizza"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1896",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 267,
+   "names": [
+    "Noto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0790",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 268,
+   "names": [
+    "Nuragus di Cagliari"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1164",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 269,
+   "names": [
+    "Offida"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0477",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 270,
+   "names": [
+    "Oltrepò Pavese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0971",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 271,
+   "names": [
+    "Oltrepò Pavese metodo classico"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0958",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 272,
+   "names": [
+    "Oltrepò Pavese Pinot grigio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1010",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 273,
+   "names": [
+    "Orcia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1442",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 274,
+   "names": [
+    "Orta Nova"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0558",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 275,
+   "names": [
+    "Ortona"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1184",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 276,
+   "names": [
+    "Ortrugo dei Colli Piacentini",
+    "Ortrugo - Colli Piacentini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0350",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 277,
+   "names": [
+    "Orvieto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0846",
+   "regions": [
+    "10",
+    "12"
+   ]
+  },
+  {
+   "n": 278,
+   "names": [
+    "Ostuni"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0561",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 279,
+   "names": [
+    "Pantelleria"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0792",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 280,
+   "names": [
+    "Parrina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1451",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 281,
+   "names": [
+    "Penisola Sorrentina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0280",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 282,
+   "names": [
+    "Pentro di Isernia",
+    "Pentro"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0684",
+   "regions": [
+    "14"
+   ]
+  },
+  {
+   "n": 283,
+   "names": [
+    "Pergola"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0429",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 284,
+   "names": [
+    "Piave"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0464",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 285,
+   "names": [
+    "Piave Malanotte",
+    "Malanotte del Piave"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0463",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 286,
+   "names": [
+    "Piemonte"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1224",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 287,
+   "names": [
+    "Pinerolese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1232",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 288,
+   "names": [
+    "Pinot nero dell'Oltrepò Pavese"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1001",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 289,
+   "names": [
+    "Pomino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1453",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 290,
+   "names": [
+    "Pornassio",
+    "Ormeasco di Pornassio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0356",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 291,
+   "names": [
+    "Primitivo di Manduria"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0565",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 292,
+   "names": [
+    "Primitivo di Manduria Dolce Naturale"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0535",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 293,
+   "names": [
+    "Prosecco"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0516",
+   "regions": [
+    "05",
+    "06"
+   ]
+  },
+  {
+   "n": 294,
+   "names": [
+    "Ramandolo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0939",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 295,
+   "names": [
+    "Recioto della Valpolicella"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0441",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 296,
+   "names": [
+    "Recioto di Gambellara"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0470",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 297,
+   "names": [
+    "Recioto di Soave"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0465",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 298,
+   "names": [
+    "Reggiano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0351",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 299,
+   "names": [
+    "Reno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0506",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 300,
+   "names": [
+    "Riesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0793",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 301,
+   "names": [
+    "Rimini"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0297",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 302,
+   "names": [
+    "Riviera del Brenta"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0471",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 303,
+   "names": [
+    "Riviera del Garda Classico"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1137",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 304,
+   "names": [
+    "Riviera Ligure di Ponente"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0357",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 305,
+   "names": [
+    "Roero"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1261",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 306,
+   "names": [
+    "Roma"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0759",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 307,
+   "names": [
+    "Romagna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0507",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 308,
+   "names": [
+    "Romagna Albana"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0285",
+   "regions": [
+    "08"
+   ]
+  },
+  {
+   "n": 309,
+   "names": [
+    "Rosazzo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0367",
+   "regions": [
+    "06"
+   ]
+  },
+  {
+   "n": 310,
+   "names": [
+    "Rossese di Dolceacqua",
+    "Dolceaqua"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0358",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 311,
+   "names": [
+    "Rosso Cònero"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0428",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 312,
+   "names": [
+    "Rosso di Cerignola"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0566",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 313,
+   "names": [
+    "Rosso di Montalcino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1456",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 314,
+   "names": [
+    "Rosso di Montepulciano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1458",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 315,
+   "names": [
+    "Rosso Orvietano",
+    "Orvietano Rosso"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0847",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 316,
+   "names": [
+    "Rosso Piceno",
+    "Piceno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0427",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 317,
+   "names": [
+    "Rubino di Cantavenna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1234",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 318,
+   "names": [
+    "Ruchè di Castagnole Monferrato"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1258",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 319,
+   "names": [
+    "S. Anna di Isola Capo Rizzuto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0629",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 320,
+   "names": [
+    "Salaparuta"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0795",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 321,
+   "names": [
+    "Salice Salentino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0567",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 322,
+   "names": [
+    "Sambuca di Sicilia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0797",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 323,
+   "names": [
+    "San Colombano al Lambro",
+    "San Colombano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1054",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 324,
+   "names": [
+    "San Gimignano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1464",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 325,
+   "names": [
+    "San Ginesio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0426",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 326,
+   "names": [
+    "San Martino della Battaglia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1318",
+   "regions": [
+    "03",
+    "05"
+   ]
+  },
+  {
+   "n": 327,
+   "names": [
+    "San Severo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0568",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 328,
+   "names": [
+    "San Torpè"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1488",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 329,
+   "names": [
+    "Sangue di Giuda dell'Oltrepò Pavese",
+    "Sangue di Giuda"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0979",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 330,
+   "names": [
+    "Sannio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0281",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 331,
+   "names": [
+    "Santa Margherita di Belice"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0798",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 332,
+   "names": [
+    "Sant'Antimo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1486",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 333,
+   "names": [
+    "Sardegna Semidano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1046",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 334,
+   "names": [
+    "Savuto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0620",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 335,
+   "names": [
+    "Scanzo",
+    "Moscato di Scanzo"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0949",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 336,
+   "names": [
+    "Scavigna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0621",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 337,
+   "names": [
+    "Sciacca"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0800",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 338,
+   "names": [
+    "Serrapetrona"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0451",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 339,
+   "names": [
+    "Sforzato di Valtellina",
+    "Sfursat di Valtellina"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1035",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 340,
+   "names": [
+    "Sicilia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0801",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 341,
+   "names": [
+    "Siracusa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0802",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 342,
+   "names": [
+    "Sizzano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1236",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 343,
+   "names": [
+    "Soave"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0472",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 344,
+   "names": [
+    "Soave Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0473",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 345,
+   "names": [
+    "Sovana"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1490",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 346,
+   "names": [
+    "Spoleto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0848",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 347,
+   "names": [
+    "Squinzano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0569",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 348,
+   "names": [
+    "Strevi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1238",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 349,
+   "names": [
+    "Suvereto"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1266",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 350,
+   "names": [
+    "Tarquinia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0760",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 351,
+   "names": [
+    "Taurasi"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0237",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 352,
+   "names": [
+    "Tavoliere delle Puglie",
+    "Tavoliere"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0570",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 353,
+   "names": [
+    "Teroldego Rotaliano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0749",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 354,
+   "names": [
+    "Terra d'Otranto"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0572",
+   "regions": [
+    "16"
+   ]
+  },
+  {
+   "n": 355,
+   "names": [
+    "Terracina",
+    "Moscato di Terracina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0761",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 356,
+   "names": [
+    "Terratico di Bibbona"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1491",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 357,
+   "names": [
+    "Terre Alfieri"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1241",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 358,
+   "names": [
+    "Terre del Colleoni",
+    "Colleoni"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1358",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 359,
+   "names": [
+    "Terre dell'Alta Val d'Agri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0530",
+   "regions": [
+    "17"
+   ]
+  },
+  {
+   "n": 360,
+   "names": [
+    "Terre di Casole"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1493",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 361,
+   "names": [
+    "Terre di Cosenza"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0627",
+   "regions": [
+    "18"
+   ]
+  },
+  {
+   "n": 362,
+   "names": [
+    "Terre di Offida"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0479",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 363,
+   "names": [
+    "Terre di Pisa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1495",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 364,
+   "names": [
+    "Terre Tollesi",
+    "Tullum"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0742",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 365,
+   "names": [
+    "Tintilia del Molise"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0677",
+   "regions": [
+    "14"
+   ]
+  },
+  {
+   "n": 366,
+   "names": [
+    "Todi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0849",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 367,
+   "names": [
+    "Torgiano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0851",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 368,
+   "names": [
+    "Torgiano Rosso Riserva"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0834",
+   "regions": [
+    "10"
+   ]
+  },
+  {
+   "n": 369,
+   "names": [
+    "Trebbiano d'Abruzzo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0728",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 370,
+   "names": [
+    "Trentino"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0754",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 371,
+   "names": [
+    "Trento"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0752",
+   "regions": [
+    "04"
+   ]
+  },
+  {
+   "n": 372,
+   "names": [
+    "Val d'Arbia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1496",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 373,
+   "names": [
+    "Val d'Arno di Sopra",
+    "Valdarno di Sopra"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1497",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 374,
+   "names": [
+    "Val di Cornia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1498",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 375,
+   "names": [
+    "Val di Cornia Rosso",
+    "Rosso della Val di Cornia"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1262",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 376,
+   "names": [
+    "Val Polcèvera"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0359",
+   "regions": [
+    "07"
+   ]
+  },
+  {
+   "n": 377,
+   "names": [
+    "Valcalepio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1366",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 378,
+   "names": [
+    "Valdadige",
+    "Etschtaler"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0474",
+   "regions": [
+    "04",
+    "05"
+   ]
+  },
+  {
+   "n": 379,
+   "names": [
+    "Valdadige Terradeiforti",
+    "Terradeiforti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0475",
+   "regions": [
+    "04",
+    "05"
+   ]
+  },
+  {
+   "n": 380,
+   "names": [
+    "Valdichiana toscana"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1510",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 381,
+   "names": [
+    "Valdinievole"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1512",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 382,
+   "names": [
+    "Valle d'Aosta",
+    "Vallée d'Aoste"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0296",
+   "regions": [
+    "02"
+   ]
+  },
+  {
+   "n": 383,
+   "names": [
+    "Valli Ossolane"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1242",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 384,
+   "names": [
+    "Valpolicella"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0442",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 385,
+   "names": [
+    "Valpolicella Ripasso"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0446",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 386,
+   "names": [
+    "Valsusa"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1243",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 387,
+   "names": [
+    "Valtellina rosso",
+    "Rosso di Valtellina"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1323",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 388,
+   "names": [
+    "Valtellina Superiore"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1036",
+   "regions": [
+    "03"
+   ]
+  },
+  {
+   "n": 389,
+   "names": [
+    "Velletri"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0762",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 390,
+   "names": [
+    "Venezia"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0517",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 391,
+   "names": [
+    "Verdicchio dei Castelli di Jesi"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0482",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 392,
+   "names": [
+    "Verdicchio di Matelica"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0481",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 393,
+   "names": [
+    "Verdicchio di Matelica Riserva"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0480",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 394,
+   "names": [
+    "Verduno Pelaverga",
+    "Verduno"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1244",
+   "regions": [
+    "01"
+   ]
+  },
+  {
+   "n": 395,
+   "names": [
+    "Vermentino di Gallura"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0903",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 396,
+   "names": [
+    "Vermentino di Sardegna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1169",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 397,
+   "names": [
+    "Vernaccia di Oristano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1170",
+   "regions": [
+    "20"
+   ]
+  },
+  {
+   "n": 398,
+   "names": [
+    "Vernaccia di San Gimignano"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1292",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 399,
+   "names": [
+    "Vernaccia di Serrapetrona"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A0445",
+   "regions": [
+    "11"
+   ]
+  },
+  {
+   "n": 400,
+   "names": [
+    "Vesuvio"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0252",
+   "regions": [
+    "15"
+   ]
+  },
+  {
+   "n": 401,
+   "names": [
+    "Vicenza"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0476",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 402,
+   "names": [
+    "Vignanello"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0763",
+   "regions": [
+    "12"
+   ]
+  },
+  {
+   "n": 403,
+   "names": [
+    "Vigneti della Serenissima",
+    "Serenissima"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0478",
+   "regions": [
+    "05"
+   ]
+  },
+  {
+   "n": 404,
+   "names": [
+    "Villamagna"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0883",
+   "regions": [
+    "13"
+   ]
+  },
+  {
+   "n": 405,
+   "names": [
+    "Vin Santo del Chianti"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1513",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 406,
+   "names": [
+    "Vin Santo del Chianti Classico"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1514",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 407,
+   "names": [
+    "Vin Santo di Carmignano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1669",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 408,
+   "names": [
+    "Vin Santo di Montepulciano"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A1515",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 409,
+   "names": [
+    "Vino Nobile di Montepulciano"
+   ],
+   "level": "DOCG",
+   "dossier": "PDO-IT-A1308",
+   "regions": [
+    "09"
+   ]
+  },
+  {
+   "n": 410,
+   "names": [
+    "Vittoria"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0803",
+   "regions": [
+    "19"
+   ]
+  },
+  {
+   "n": 411,
+   "names": [
+    "Zagarolo"
+   ],
+   "level": "DOC",
+   "dossier": "PDO-IT-A0764",
+   "regions": [
+    "12"
+   ]
+  }
+ ]
+}
