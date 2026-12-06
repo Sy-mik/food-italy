@@ -68,6 +68,51 @@
         "https://it.wikipedia.org/wiki/Colli_Orientali_del_Friuli_Picolit",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "rosazzo",
+      "name": {
+        "it": "Rosazzo"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "friulano",
+          "note": "min. 50%"
+        },
+        {
+          "grape": "sauvignon",
+          "note": "20–30%"
+        },
+        {
+          "grape": "pinot-bianco",
+          "note": "with Chardonnay, 20–30%"
+        },
+        {
+          "grape": "chardonnay"
+        }
+      ],
+      "provinces": [
+        "UD"
+      ],
+      "place": "Corno di Rosazzo",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A white blend led by Friulano, with Sauvignon, Pinot bianco and Chardonnay, made around the Abbey of Rosazzo, built in 1068–1070, in the province of Udine. In 1483 Marin Sanudo wrote that the wines here were among the best in Italy."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosazzo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

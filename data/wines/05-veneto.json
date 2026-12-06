@@ -207,6 +207,542 @@
         "https://it.wikipedia.org/wiki/Bardolino_(vino)",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "asolo-prosecco",
+      "name": {
+        "it": "Asolo Prosecco"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "glera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "TV"
+      ],
+      "place": "Asolo",
+      "taste": {
+        "sweetness": 1,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A Prosecco from at least 85% Glera grown in the hills around Asolo, in the province of Treviso, made as a spumante superiore from brut to demi-sec and as a frizzante. Benedictine monks were already making wine here around the year 1000, and under Venice the wines of Asolo were taxed a third more than wines from Greece."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Asolani_-_Prosecco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bagnoli-friularo",
+      "name": {
+        "it": "Bagnoli Friularo"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "raboso-piave",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "PD"
+      ],
+      "place": "Bagnoli di Sopra",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 5,
+        "tannin": 4,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from at least 90% Raboso Piave, called Friularo here, made around Bagnoli in the province of Padua. It ages at least 12 months; there are also late-harvest and passito versions. A 1774 price list names Friularo as the most expensive and sought-after wine of the area."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bagnoli_Friularo",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bardolino-superiore",
+      "name": {
+        "it": "Bardolino Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "corvina",
+          "note": "35–80%"
+        },
+        {
+          "grape": "rondinella",
+          "note": "10–40%"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 2,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "risotto al tastasal, with seasoned pork"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Bardolino_Superiore",
+      "description": {
+        "en": "A red wine from Corvina and Rondinella grown in the hills between Lake Garda and the Adige, in the province of Verona. It ages at least 12 months. Writers began setting apart the best, longer-lived Bardolino as \"superiore\" in 1897."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bardolino_Superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-di-conegliano",
+      "name": {
+        "it": "Colli di Conegliano"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "merlot",
+          "note": "10–40%"
+        },
+        {
+          "grape": "cabernet-franc",
+          "note": "min. 10%"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 10%"
+        },
+        {
+          "grape": "marzemino",
+          "note": "min. 10%"
+        }
+      ],
+      "provinces": [
+        "TV"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine blended from Merlot, both Cabernets and Marzemino in the low hills of Conegliano, in the province of Treviso. It ages at least 24 months, 6 of them in casks. The same denomination covers a white, the Marzemino-based Refrontolo and the Torchiato di Fregona, a passito from grapes dried at least 150 days."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Conegliano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-euganei-fior-d-arancio",
+      "name": {
+        "it": "Colli Euganei Fior d'Arancio"
+      },
+      "denomination": "DOCG",
+      "style": "sparkling",
+      "grapes": [
+        {
+          "grape": "moscato-giallo",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "PD"
+      ],
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 1,
+        "aroma": 5
+      },
+      "goesWith": [
+        {
+          "group": "shellfish",
+          "note": "the dry version"
+        },
+        {
+          "group": "fish",
+          "note": "fish dishes, the dry version; fish starters, the spumante"
+        },
+        {
+          "group": "vegetables",
+          "note": "vegetable starters, the spumante"
+        },
+        {
+          "group": "desserts",
+          "note": "small pastries, the passito"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colli_Euganei_Fior_d'Arancio",
+      "description": {
+        "en": "A wine from at least 95% Moscato giallo, made in the Euganean Hills of the province of Padua as a sweet spumante, and also dry, sweet and as a passito. The name means orange blossom, after its scent; the spumante keeps at least 50 g/l of sugar and about 6% alcohol."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Euganei_Fior_d'Arancio",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lison",
+      "name": {
+        "it": "Lison"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "friulano",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "VE",
+        "TV",
+        "PN"
+      ],
+      "alsoIn": [
+        "06"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A dry white wine from at least 85% Tocai friulano (called Tai in Veneto), made on the plain between the Tagliamento and the Livenza near the sea. It is the only Italian DOCG made in two regions, Veneto and Friuli-Venezia Giulia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lison_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "malanotte-del-piave",
+      "name": {
+        "it": "Malanotte del Piave"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "raboso-piave",
+          "note": "70%"
+        },
+        {
+          "grape": "raboso-veronese",
+          "note": "25–30%"
+        }
+      ],
+      "provinces": [
+        "TV",
+        "VE"
+      ],
+      "place": "Vazzola",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 5,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "pasta with meat sauces"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Malanotte_del_Piave",
+      "description": {
+        "en": "A red wine from Raboso Piave and Raboso Veronese, with 15 to 30% of the grapes dried before pressing, made in the provinces of Treviso and Venice. It ages at least 36 months, 12 of them in casks. It is named after Borgo Malanotte, a medieval hamlet of Vazzola at the heart of Raboso growing."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malanotte_del_Piave",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montello-rosso",
+      "name": {
+        "it": "Montello Rosso"
+      },
+      "denomination": "DOCG",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "40–70%"
+        },
+        {
+          "grape": "merlot",
+          "note": "with Cabernet Franc and Carmenère, 30–60%"
+        },
+        {
+          "grape": "cabernet-franc"
+        }
+      ],
+      "provinces": [
+        "TV"
+      ],
+      "place": "Montello",
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "description": {
+        "en": "A red wine from Cabernet Sauvignon with Merlot, Cabernet Franc and Carmenère, made on two hills at the foot of the Dolomites in the province of Treviso. It ages at least 18 months, 9 of them in casks. In the 1600s Giovanni Salamon wrote that the reds of Montello sold for much more than other wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montello_rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "recioto-della-valpolicella",
+      "name": {
+        "it": "Recioto della Valpolicella"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "corvina",
+          "note": "with Corvinone, 45–95%"
+        },
+        {
+          "grape": "corvinone"
+        },
+        {
+          "grape": "rondinella",
+          "note": "5–30%"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "place": "Negrar",
+      "taste": {
+        "sweetness": 5,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 5,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "dark chocolate"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Recioto_della_Valpolicella",
+      "description": {
+        "en": "A sweet red passito from the same grapes as Amarone, made in Valpolicella from the ripest bunches dried before pressing. The name comes from recia, Venetian for ear, the upper \"wings\" of the bunch. On Easter Monday Negrar holds the Palio del Recioto, a contest between local producers."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Recioto_della_Valpolicella",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "recioto-di-gambellara",
+      "name": {
+        "it": "Recioto di Gambellara"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "garganega",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "VI"
+      ],
+      "place": "Gambellara",
+      "taste": {
+        "sweetness": 5,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 2,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "cakes (not chocolate), ice cream, zabaione, biscuits, above all the local ring cake brasadelo"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Recioto_di_Gambellara",
+      "description": {
+        "en": "A sweet wine made only from dried Garganega grapes from the hills around Gambellara, in the province of Vicenza, still or as a spumante. The village has held a Festa dell'Uva every last Sunday of September since 1927."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Recioto_di_Gambellara",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "recioto-di-soave",
+      "name": {
+        "it": "Recioto di Soave"
+      },
+      "denomination": "DOCG",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "garganega",
+          "note": "min. 70%"
+        },
+        {
+          "grape": "turbiana",
+          "note": "max. 30%"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "place": "Soave",
+      "taste": {
+        "sweetness": 5,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "all kinds"
+        },
+        {
+          "group": "blue-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Recioto_di_Soave",
+      "description": {
+        "en": "A sweet white passito from Garganega grapes hung up to dry, made around Soave in the province of Verona; it keeps at least 70 g/l of sugar. In the 1700s Scipione Maffei described keeping the grapes until December and pressing them gently in the cold."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Recioto_di_Soave",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "soave-superiore",
+      "name": {
+        "it": "Soave Superiore"
+      },
+      "denomination": "DOCG",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "garganega",
+          "note": "min. 70%"
+        },
+        {
+          "grape": "turbiana",
+          "note": "with Chardonnay, max. 30%"
+        },
+        {
+          "grape": "chardonnay"
+        }
+      ],
+      "provinces": [
+        "VR"
+      ],
+      "place": "Soave",
+      "pairs": [
+        "vitello-tonnato",
+        "baccala-alla-vicentina"
+      ],
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "fresh salmon, baccalà in rich sauces"
+        },
+        {
+          "group": "shellfish"
+        },
+        {
+          "group": "white-meat",
+          "note": "with vegetables, vitello tonnato"
+        },
+        {
+          "group": "cured-meats",
+          "note": "crisp lardo rolls"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "meat and vegetable sauces"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Soave_superiore",
+      "description": {
+        "en": "A white wine from at least 70% Garganega, grown on the Soave hills between 35 and 380 metres in the province of Verona. It is fuller than Soave, with a typical slightly bitter note; a riserva has at least 12.5% alcohol."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Soave_superiore",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

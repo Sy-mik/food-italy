@@ -611,6 +611,69 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Ghemme_(vino)"
       ]
+    },
+    {
+      "id": "raboso-piave",
+      "name": "Raboso Piave",
+      "colour": "red",
+      "synonyms": [
+        "Friularo"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bagnoli_Friularo"
+      ]
+    },
+    {
+      "id": "raboso-veronese",
+      "name": "Raboso Veronese",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malanotte_del_Piave"
+      ]
+    },
+    {
+      "id": "corvinone",
+      "name": "Corvinone",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Recioto_della_Valpolicella"
+      ]
+    },
+    {
+      "id": "moscato-giallo",
+      "name": "Moscato giallo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Euganei_Fior_d'Arancio"
+      ]
+    },
+    {
+      "id": "friulano",
+      "name": "Friulano",
+      "colour": "white",
+      "synonyms": [
+        "Tocai friulano",
+        "Tai"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lison_(vino)"
+      ]
+    },
+    {
+      "id": "sauvignon",
+      "name": "Sauvignon",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosazzo"
+      ]
+    },
+    {
+      "id": "marzemino",
+      "name": "Marzemino",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Conegliano"
+      ]
     }
   ]
 }
