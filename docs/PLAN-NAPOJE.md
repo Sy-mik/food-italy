@@ -51,7 +51,14 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 
 **Gotowe, gdy:** walidator przechodzi z jednym przykładowym napojem IG i jedną marką; legenda rodzajów na stronie startowej.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione, z jednym odstępstwem.**
+
+- Rodzaje: grappa, liqueur, vermouth, aperitivo („Aperitivo bitter”), amaro (`SPIRIT_KINDS`, `DRINK_KINDS` w `src/wine/styles.ts`). Rodzaj `bitter` z planu nazywa się `aperitivo`, bo tak opisują Campari i Aperol ich artykuły.
+- `SpiritSchema` i `SpiritFileSchema` w `src/wine/schema.ts`; `drinks`, `drinkKind`, `drinkLook`, `drinksByRegion` w `src/wine/data.ts`; `wineStamp` i `wineVars` przyjmują styl wina albo rodzaj napoju.
+- Kolory `--drink-*` i ikony rodzajów: tabela w `docs/STYL.md`. Zrzut legendy: `docs/ux-handoff/screens/drinks/n2-kinds.png`.
+- Walidator: wspólne sprawdzenia dla win i innych napojów (unikalne id, alsoIn, prowincje, pary, ikona), kanon liczony łącznie na region, marka bez `producer`, `founded` albo `place` to błąd. Testy negatywne (kolizja id z winem, brak roku marki, prowincja spoza regionu, kanon 6) dają błędy.
+- Pierwsze marki, tylko z faktów z it.wikipedia: Campari (Novara 1860, Gaspare Campari; `data/spirits/01-piemonte.json`) i Aperol (Padwa 1919, bracia Barbieri; `data/spirits/05-veneto.json`).
+- Odstępstwo: przykładowego napoju IG jeszcze nie ma, bo jego nazwę trzeba najpierw sprawdzić z listą urzędową z kroku N3. Ścieżkę IG sprawdziłem tymczasowym wpisem testowym (daje ostrzeżenie „lista jeszcze nie w repo”).
 
 ---
 

@@ -52,6 +52,12 @@
   --wine-frizzante: #9cc6d8;  --wine-frizzante-on: #2a1c12;
   --wine-sweet: #c47a1e;      --wine-sweet-on: #2a1c12;
   --wine-fortified: #8a4b2a;  --wine-fortified-on: #fff;
+  /* rodzaje innych napojów (docs/PLAN-NAPOJE.md, krok N2, docs/STYL.md) */
+  --drink-grappa: #c8c9c0;    --drink-grappa-on: #2a1c12;
+  --drink-liqueur: #7fb069;   --drink-liqueur-on: #2a1c12;
+  --drink-vermouth: #5b3f78;  --drink-vermouth-on: #fff;
+  --drink-aperitivo: #d23a52; --drink-aperitivo-on: #fff;
+  --drink-amaro: #232c3a;     --drink-amaro-on: #fff;
 
   /* typografia */
   --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;

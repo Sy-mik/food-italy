@@ -1,0 +1,19 @@
+{
+  "region": "05",
+  "spirits": [
+    {
+      "id": "aperol",
+      "name": { "it": "Aperol" },
+      "kind": "aperitivo",
+      "status": "brand",
+      "base": "Extracts of citrus peel, gentian root, rhubarb and aromatic herbs",
+      "botanicals": ["citrus peel", "gentian", "rhubarb"],
+      "producer": "Fratelli Barbieri",
+      "founded": 1919,
+      "provinces": ["PD"],
+      "place": "Padova",
+      "description": { "en": "An orange-red, bittersweet aperitivo created by the brothers Luigi and Silvio Barbieri at their distillery in Padua, and presented at the city's first trade fair on 21 July 1919. It has 11% alcohol and is often mixed into a spritz." },
+      "sources": ["https://it.wikipedia.org/wiki/Aperol"]
+    }
+  ]
+}

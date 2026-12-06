@@ -1,5 +1,6 @@
-/** Style win i ich nazwy w interfejsie (po angielsku), odpowiednik kategorii dań (src/categories.ts).
- *  Kolory i ikony stylów dochodzą w kroku 3 (docs/PLAN-WINA.md). Czysty plik danych: czyta go też walidator. */
+/** Style win i rodzaje innych napojów z nazwami w interfejsie (po angielsku), odpowiednik kategorii dań (src/categories.ts).
+ *  Kolory: tokeny --wine-<styl> i --drink-<rodzaj> w src/tokens.css; ikony w src/wine/icons/<styl|rodzaj>.svg.
+ *  Czysty plik danych: czyta go też walidator. */
 export const WINE_STYLES = {
   red: 'Red',
   white: 'White',
@@ -10,6 +11,27 @@ export const WINE_STYLES = {
   fortified: 'Fortified',
 } as const;
 export type WineStyle = keyof typeof WINE_STYLES;
+
+/** Rodzaje napojów innych niż wino (docs/PLAN-NAPOJE.md, krok N2). Vermouth to formalnie wino aromatyzowane,
+ *  ale w danych stoi obok napojów spirytusowych, bo nie ma szczepów ani DOP. */
+export const SPIRIT_KINDS = {
+  grappa: 'Grappa',
+  liqueur: 'Liqueur',
+  vermouth: 'Vermouth',
+  aperitivo: 'Aperitivo bitter',
+  amaro: 'Amaro',
+} as const;
+export type SpiritKind = keyof typeof SPIRIT_KINDS;
+
+/** Rodzaj napoju do filtrów i list: wino i rodzaje z SPIRIT_KINDS. */
+export const DRINK_KINDS = { wine: 'Wine', ...SPIRIT_KINDS } as const;
+export type DrinkKind = keyof typeof DRINK_KINDS;
+
+/** Wygląd pieczątki: styl wina albo rodzaj innego napoju. */
+export type DrinkLook = WineStyle | SpiritKind;
+
+/** Status napoju spoza wina: oznaczenie geograficzne (IG, lista urzędowa, krok N3) albo marka (źródła opisowe). */
+export const SPIRIT_STATUS = ['IG', 'brand'] as const;
 
 /** Poziomy oznaczenia pochodzenia, od najwęższego. */
 export const DENOMINATIONS = ['DOCG', 'DOC', 'IGT'] as const;

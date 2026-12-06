@@ -1,10 +1,11 @@
-// Waliduje data/wines/*.json i data/grapes.json (docs/PLAN-WINA.md, krok 2): schemat, unikalność id (także względem dań),
+// Waliduje data/wines/*.json, data/grapes.json (docs/PLAN-WINA.md, krok 2) i data/spirits/*.json (docs/PLAN-NAPOJE.md, krok N2):
+// schemat, unikalność id (także względem dań),
 // prowincje w regionie głównym albo w `alsoIn`, istniejące szczepy i dania w `pairs`, kanon do 5 win na region,
 // poziom i regiony zgodne z oficjalną listą DOP MASAF (data/wine-dop-masaf.json) i źródło urzędowe przy każdym winie.
 // Użycie: npm run check:wines  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { GrapesFileSchema, WineFileSchema } from '../src/wine/schema';
+import { GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
 
 const root = join(import.meta.dirname, '..');
@@ -40,12 +41,36 @@ const key = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 const dopByName = new Map<string, Dop>();
 for (const d of masaf.dop) for (const n of d.names) dopByName.set(key(n), d);
 
-// wina
 const iconDir = join(root, 'src/wine/icons');
 const icons = new Set(existsSync(iconDir) ? readdirSync(iconDir).map((f) => f.replace(/\.svg$/, '')) : []);
-const wineIds = new Set<string>();
+// wspólne dla win i innych napojów: unikalne id, regiony z alsoIn, prowincje, pary z daniami, ikona
+const allIds = new Set<string>();
+interface Placed { id: string; alsoIn?: string[]; provinces?: string[]; pairs?: string[]; icon?: string }
+function checkCommon(at: string, region: string, w: Placed) {
+  if (allIds.has(w.id)) errors.push(`${at}: zduplikowane id`);
+  if (dishIds.has(w.id)) errors.push(`${at}: id zajęte przez danie w data/regions`);
+  allIds.add(w.id);
+  const regs = new Set([region, ...(w.alsoIn ?? [])]);
+  for (const a of w.alsoIn ?? []) {
+    if (a === region) errors.push(`${at}: alsoIn powtarza region główny ${a}`);
+    else if (!regionCodes.has(a)) errors.push(`${at}: alsoIn — nieznany region ${a}`);
+  }
+  for (const p of w.provinces ?? []) {
+    if (!provs.has(p)) errors.push(`${at}: nieznana prowincja "${p}"`);
+    else if (!regs.has(provs.get(p)!)) errors.push(`${at}: prowincja ${p} leży w regionie ${provs.get(p)}, którego nie ma w pliku ani w alsoIn`);
+  }
+  for (const a of w.alsoIn ?? [])
+    if (w.provinces && !w.provinces.some((p) => provs.get(p) === a)) errors.push(`${at}: alsoIn ${a}, ale żadna z prowincji nie leży w tym regionie`);
+  for (const d of w.pairs ?? []) if (!dishIds.has(d)) errors.push(`${at}: pairs — danie "${d}" nie istnieje w data/regions`);
+  if (w.pairs && new Set(w.pairs).size !== w.pairs.length) errors.push(`${at}: pairs — danie się powtarza`);
+  if (w.icon && !icons.has(w.icon)) errors.push(`${at}: brak ikony src/wine/icons/${w.icon}.svg`);
+  return regs;
+}
+
+// wina
 const usedGrapes = new Set<string>();
 const fileRegions = new Set<string>();
+const canonByRegion = new Map<string, number>(); // kanon liczony łącznie z win i innych napojów (PLAN-NAPOJE, decyzja 5)
 const noOfficial: string[] = [];
 let count = 0;
 const dir = join(root, 'data/wines');
@@ -60,33 +85,16 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (!regionCodes.has(r.region)) errors.push(`wines/${file}: nieznany region ${r.region}`);
   if (fileRegions.has(r.region)) errors.push(`wines/${file}: region ${r.region} zdefiniowany ponownie`);
   fileRegions.add(r.region);
-  const canon = r.wines.filter((w) => w.canon).length;
-  if (canon > CANON_PER_REGION) errors.push(`wines/${file}: kanon ma ${canon} win, najwyżej ${CANON_PER_REGION}`);
+  canonByRegion.set(r.region, (canonByRegion.get(r.region) ?? 0) + r.wines.filter((w) => w.canon).length);
 
   for (const w of r.wines) {
     count++;
     const at = `wines/${file}/${w.id}`;
-    if (wineIds.has(w.id)) errors.push(`${at}: zduplikowane id`);
-    if (dishIds.has(w.id)) errors.push(`${at}: id zajęte przez danie w data/regions`);
-    wineIds.add(w.id);
-    const regs = new Set([r.region, ...(w.alsoIn ?? [])]);
-    for (const a of w.alsoIn ?? []) {
-      if (a === r.region) errors.push(`${at}: alsoIn powtarza region główny ${a}`);
-      else if (!regionCodes.has(a)) errors.push(`${at}: alsoIn — nieznany region ${a}`);
-    }
-    for (const p of w.provinces ?? []) {
-      if (!provs.has(p)) errors.push(`${at}: nieznana prowincja "${p}"`);
-      else if (!regs.has(provs.get(p)!)) errors.push(`${at}: prowincja ${p} leży w regionie ${provs.get(p)}, którego nie ma w pliku ani w alsoIn`);
-    }
-    for (const a of w.alsoIn ?? [])
-      if (w.provinces && !w.provinces.some((p) => provs.get(p) === a)) errors.push(`${at}: alsoIn ${a}, ale żadna z prowincji nie leży w tym regionie`);
+    const regs = checkCommon(at, r.region, w);
     for (const g of w.grapes) {
       if (!grapeIds.has(g.grape)) errors.push(`${at}: nieznany szczep "${g.grape}" (dopisz do data/grapes.json)`);
       usedGrapes.add(g.grape);
     }
-    for (const d of w.pairs ?? []) if (!dishIds.has(d)) errors.push(`${at}: pairs — danie "${d}" nie istnieje w data/regions`);
-    if (w.pairs && new Set(w.pairs).size !== w.pairs.length) errors.push(`${at}: pairs — danie się powtarza`);
-    if (w.icon && !icons.has(w.icon)) errors.push(`${at}: brak ikony src/wine/icons/${w.icon}.svg`);
     if (!w.sources.some((u) => OFFICIAL_SOURCE_HOSTS.includes(new URL(u).hostname))) noOfficial.push(w.id);
     // zgodność z listą MASAF: poziom, region główny i regiony z alsoIn (IGT nie ma na liście DOP)
     if (w.denomination !== 'IGT') {
@@ -101,6 +109,36 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     urls.push(...w.sources);
   }
 }
+
+// inne napoje (docs/PLAN-NAPOJE.md, krok N2): IG sprawdzane z listą urzędową od kroku N3, marka musi mieć producenta, rok i miejsce
+const spiritDir = join(root, 'data/spirits');
+const spiritRegions = new Set<string>();
+let spiritCount = 0;
+for (const file of existsSync(spiritDir) ? readdirSync(spiritDir).filter((f) => f.endsWith('.json')).sort() : []) {
+  const parsed = SpiritFileSchema.safeParse(JSON.parse(readFileSync(join(spiritDir, file), 'utf8')));
+  if (!parsed.success) {
+    for (const i of parsed.error.issues) errors.push(`spirits/${file}: ${i.path.join('.')} — ${i.message}`);
+    continue;
+  }
+  const r = parsed.data;
+  if (!file.startsWith(r.region + '-')) errors.push(`spirits/${file}: nazwa pliku powinna zaczynać się od "${r.region}-"`);
+  if (!regionCodes.has(r.region)) errors.push(`spirits/${file}: nieznany region ${r.region}`);
+  if (spiritRegions.has(r.region)) errors.push(`spirits/${file}: region ${r.region} zdefiniowany ponownie`);
+  spiritRegions.add(r.region);
+  canonByRegion.set(r.region, (canonByRegion.get(r.region) ?? 0) + r.spirits.filter((x) => x.canon).length);
+  for (const x of r.spirits) {
+    spiritCount++;
+    const at = `spirits/${file}/${x.id}`;
+    checkCommon(at, r.region, x);
+    if (x.status === 'brand') {
+      if (!x.producer || !x.founded || !x.place) errors.push(`${at}: marka musi mieć producer, founded i place (ze źródła)`);
+      if (x.ig) errors.push(`${at}: marka nie ma oznaczenia IG, usuń pole ig`);
+    } else warnings.push(`${at}: IG — lista urzędowa napojów spirytusowych jeszcze nie w repo (krok N3), nazwa niesprawdzona`);
+    urls.push(...x.sources);
+  }
+}
+for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`region ${reg}: kanon ma ${n} pozycji (wina i inne napoje razem), najwyżej ${CANON_PER_REGION}`);
+
 for (const g of grapeIds) if (!usedGrapes.has(g)) warnings.push(`szczep "${g}" nie jest używany przez żadne wino`);
 // Każde wino potrzebuje źródła urzędowego dla oznaczenia: lista MASAF (masaf.source) albo eAmbrosia.
 if (noOfficial.length) errors.push(`wina bez źródła urzędowego (lista MASAF: ${masaf.source}): ${noOfficial.join(', ')}`);
@@ -117,4 +155,4 @@ if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));
   process.exit(1);
 }
-console.log(`✓ Wina: ${count} w ${fileRegions.size} plikach regionów, ${grapeIds.size} szczepów — dane poprawne.`);
+console.log(`✓ Napoje: ${count} win w ${fileRegions.size} plikach regionów, ${grapeIds.size} szczepów, ${spiritCount} innych napojów w ${spiritRegions.size} plikach — dane poprawne.`);

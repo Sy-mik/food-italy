@@ -1,0 +1,19 @@
+{
+  "region": "01",
+  "spirits": [
+    {
+      "id": "campari",
+      "name": { "it": "Campari" },
+      "kind": "aperitivo",
+      "status": "brand",
+      "base": "An infusion of bitter herbs, aromatic plants and fruit in alcohol and water",
+      "botanicals": ["chinotto", "cascarilla"],
+      "producer": "Davide Campari-Milano",
+      "founded": 1860,
+      "provinces": ["NO"],
+      "place": "Novara",
+      "description": { "en": "A carmine-red bitter that Gaspare Campari began making and selling in Novara in 1860. It is served at aperitivo time, chilled with a splash of soda, and goes into cocktails such as the Americano, the Negroni and the Spritz." },
+      "sources": ["https://it.wikipedia.org/wiki/Campari"]
+    }
+  ]
+}

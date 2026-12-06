@@ -1,7 +1,7 @@
-// Model danych win i szczepów (docs/PLAN-WINA.md, krok 2). Wzorem jest DishSchema w src/schema.ts.
+// Model danych win, szczepów (docs/PLAN-WINA.md, krok 2) i innych napojów (docs/PLAN-NAPOJE.md, krok N2). Wzorem jest DishSchema w src/schema.ts.
 // Czysty plik: bez importów z przeglądarki, bo czyta go też scripts/check-wines.ts.
 import { z } from 'zod';
-import { DENOMINATIONS, WINE_STYLES, type WineStyle } from './styles';
+import { DENOMINATIONS, SPIRIT_KINDS, SPIRIT_STATUS, WINE_STYLES, type SpiritKind, type WineStyle } from './styles';
 
 const Level = z.number().int().min(0).max(5);
 /** Profil wina 0–5 (szacunek, w karcie podpisany „Estimated”), 6 osi na sześciokąt z src/hex.ts. */
@@ -65,3 +65,40 @@ export const GrapeSchema = z.object({
 export type Grape = z.infer<typeof GrapeSchema>;
 
 export const GrapesFileSchema = z.object({ grapes: z.array(GrapeSchema) });
+
+/** Napój inny niż wino: grappa, likier, vermouth, aperitivo, amaro (docs/PLAN-NAPOJE.md, krok N2). */
+export const SpiritSchema = z.object({
+  /** Unikalny identyfikator, unikalny także względem win i dań. */
+  id: Id,
+  name: z.object({ it: z.string(), en: z.string().optional() }),
+  kind: z.enum(Object.keys(SPIRIT_KINDS) as [SpiritKind, ...SpiritKind[]]),
+  /** IG: oznaczenie geograficzne z listy urzędowej (krok N3); brand: marka, opisana ze źródeł. */
+  status: z.enum(SPIRIT_STATUS),
+  /** Nazwa z listy urzędowej IG, gdy `name.it` jest inna. Domyślnie `name.it`. */
+  ig: z.string().optional(),
+  /** Z czego powstaje (alkohol bazowy, wytłoki, wino), tak jak podaje źródło, po angielsku. */
+  base: z.string().min(3),
+  /** Zioła, owoce i inne składniki aromatyczne podane w źródle. */
+  botanicals: z.array(z.string()).optional(),
+  /** Marka: producent i rok powstania, tylko ze źródła. */
+  producer: z.string().optional(),
+  founded: z.number().int().min(1000).max(2100).optional(),
+  provinces: z.array(z.string().regex(/^[A-Z]{2}$/)).optional(),
+  coords: LonLat.optional(),
+  /** Marka: miasto, w którym napój powstał według źródła. */
+  place: z.string().optional(),
+  alsoIn: z.array(Region).optional(),
+  featured: z.boolean().optional(),
+  canon: z.boolean().optional(),
+  pairs: z.array(Id).optional(),
+  description: z.object({ en: z.string().min(10) }),
+  sources: z.array(z.string().url()).min(1),
+  icon: z.string().optional(),
+});
+export type Spirit = z.infer<typeof SpiritSchema>;
+
+export const SpiritFileSchema = z.object({
+  region: Region,
+  spirits: z.array(SpiritSchema),
+});
+export type SpiritFile = z.infer<typeof SpiritFileSchema>;

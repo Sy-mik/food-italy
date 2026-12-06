@@ -52,6 +52,18 @@ Kontrasty tekstu: atrament na papierze 13,8:1, tekst drugorzędny na jasnym papi
 
 Najbliższe pary: protanopia rosato/frizzante ΔE 17, deuteranopia red/fortified 17, tritanopia rosato/sweet 14. Ikony win (`src/wine/icons`) używają palety dań poszerzonej o kolory wina i szkła (`WINE_ICON_PALETTE` w `src/icon-palette.ts`), a `npm run check:icons` sprawdza oba katalogi.
 
+**Kolory innych napojów** (`docs/PLAN-NAPOJE.md`, krok N2). Tokeny `--drink-*` i `--drink-*-on`, sprawdzane razem z kolorami win (12 kolorów).
+
+| Rodzaj | Kolor | Tekst na nim | Kontrast tekstu |
+| --- | --- | --- | --- |
+| Grappa | `#c8c9c0` | ink | 9,87 |
+| Liqueur | `#7fb069` | ink | 6,53 |
+| Vermouth | `#5b3f78` | `#fff` | 8,65 |
+| Aperitivo bitter | `#d23a52` | `#fff` | 4,70 |
+| Amaro | `#232c3a` | `#fff` | 14,07 |
+
+Przy 12 kolorach najbliższa para ma ΔE 11 (deuteranopia: rosato/grappa), a w protanopii i tritanopii co najmniej 14. To mniej niż 14 w samych winach, dlatego każdy rodzaj ma inny kształt ikony (karafka z winogronami, butelka likieru, szklanka z lodem, kieliszek z plasterkiem pomarańczy, ciemna butelka amaro). Ikony używają też koloru `amaro-dark` (`#3b2418`) z `WINE_ICON_PALETTE`.
+
 ## Typografia
 
 - **Bodoni Moda** (700, kursywa 500): nazwa strony (kursywa), nazwy dań, nagłówki panelu, etykiety regionów na mapie (kursywa 600).

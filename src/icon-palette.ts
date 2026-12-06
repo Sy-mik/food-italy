@@ -22,7 +22,7 @@ export const ICON_COLORS = new Set<string>(Object.values(ICON_PALETTE));
 /** Limity jakości ikon. */
 export const ICON_RULES = { viewBox: '0 0 64 64', maxBytes: 2048 } as const;
 
-/** Paleta ikon win (src/wine/icons, docs/PLAN-WINA.md, krok 3): paleta dań i kolory wina oraz szkła. */
+/** Paleta ikon win i innych napojów (src/wine/icons, docs/PLAN-WINA.md krok 3, docs/PLAN-NAPOJE.md krok N2): paleta dań i kolory napojów oraz szkła. */
 export const WINE_ICON_PALETTE = {
   ...ICON_PALETTE,
   glass: '#e4eef0', // szkło kieliszka i butelki
@@ -32,6 +32,7 @@ export const WINE_ICON_PALETTE = {
   amber: '#d08a2a', // wino słodkie (passito)
   tawny: '#9a4f22', // wino wzmacniane
   'bottle-green': '#3d5a3a', // szkło butelki
+  'amaro-dark': '#3b2418', // amaro: ciemna butelka i napój (docs/PLAN-NAPOJE.md, krok N2)
 } as const;
 
 export const WINE_ICON_COLORS = new Set<string>(Object.values(WINE_ICON_PALETTE));
