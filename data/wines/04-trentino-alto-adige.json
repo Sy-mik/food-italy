@@ -20,6 +20,24 @@
       "place": "Mezzolombardo",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "boiled meats, roasts, grills"
+        },
+        {
+          "group": "aged-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Teroldego_Rotaliano",
       "description": {
         "en": "A red wine made only from Teroldego on the Campo Rotaliano plain, around Mezzolombardo and Mezzocorona in the province of Trento. It is also made as a rosé (Kretzer)."
       },
@@ -53,6 +71,14 @@
         "TN"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from the province of Trento, kept at least 15 months on its lees, 36 for a Riserva. Giulio Ferrari was key to developing it in the early 20th century."
       },
@@ -79,6 +105,14 @@
         "TN"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 2,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 1,
+        "aroma": 3
+      },
       "description": {
         "en": "A light red wine from Schiava grapes grown around Lake Caldaro, in the provinces of Bolzano and Trento. Vineyards around the lake are documented as early as the 6th century BC."
       },

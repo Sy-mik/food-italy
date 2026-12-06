@@ -23,6 +23,37 @@
         "pecorino-toscano"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "savoury first courses"
+        },
+        {
+          "group": "red-meat",
+          "note": "roasts"
+        },
+        {
+          "group": "white-meat",
+          "note": "poultry"
+        },
+        {
+          "group": "game",
+          "note": "hare"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "aged but not sharp"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Chianti_Classico_(vino)",
       "description": {
         "en": "A red wine from the area between Florence and Siena, made from at least 80% Sangiovese. It has been a denomination of its own, separate from the wider Chianti, since 1996."
       },
@@ -48,6 +79,35 @@
       ],
       "place": "Montalcino",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 5,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat"
+        },
+        {
+          "group": "game",
+          "note": "feathered and furred game"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "with mushrooms and truffles"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "aged tome"
+        },
+        {
+          "group": "meditation"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Brunello_di_Montalcino",
       "description": {
         "en": "A red wine made from Sangiovese, called Brunello locally, entirely within the comune of Montalcino. It ages at least five years, two of them in oak; in 1879 Brunello was identified as a clone of Sangiovese."
       },
@@ -77,6 +137,33 @@
         "pici"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "game",
+          "note": "wild boar"
+        },
+        {
+          "group": "red-meat",
+          "note": "braises, stews, roast veal and pork"
+        },
+        {
+          "group": "white-meat",
+          "note": "guinea fowl, duck"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "pici al ragù, pappardelle"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Vino_Nobile_di_Montepulciano",
       "description": {
         "en": "A red wine from at least 70% Sangiovese around Montepulciano, in the province of Siena; the name “Vino Nobile” first appears in a document of 1787. Suggested with pici al ragù."
       },
@@ -103,6 +190,14 @@
       ],
       "place": "San Gimignano",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 2
+      },
       "description": {
         "en": "A white wine from at least 85% Vernaccia grown in the comune of San Gimignano. In 1966 it was the first Italian wine to receive a DOC."
       },

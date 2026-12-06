@@ -34,6 +34,27 @@
         "moeche"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 2,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 1,
+        "alcohol": 1,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "fish"
+        },
+        {
+          "group": "shellfish"
+        },
+        {
+          "group": "aperitivo",
+          "note": "antipasti, e.g. anchovies"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Prosecco",
       "description": {
         "en": "A white wine made mostly from Glera (at least 85%) across nine provinces of Veneto and Friuli-Venezia Giulia. Best known as a sparkling wine (spumante), it is also made lightly sparkling (frizzante) and still."
       },
@@ -63,6 +84,30 @@
         "VR"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 5,
+        "alcohol": 5,
+        "aroma": 5
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "meat mains"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese"
+        },
+        {
+          "group": "meditation"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Amarone_della_Valpolicella",
       "description": {
         "en": "A dry red wine made from dried Corvina and Rondinella grapes in the province of Verona, with at least 14% alcohol. Legend has it that the name was born in 1936: “this is not an amaro, it is an amarone”."
       },
@@ -120,6 +165,14 @@
         "TV"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 2,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 1,
+        "alcohol": 1,
+        "aroma": 4
+      },
       "description": {
         "en": "The DOCG Prosecco from the hills between Conegliano and Valdobbiadene in the province of Treviso, made sparkling, lightly sparkling and still. The hills were added to the UNESCO World Heritage list in 2019."
       },

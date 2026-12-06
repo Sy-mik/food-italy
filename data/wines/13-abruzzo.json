@@ -25,6 +25,33 @@
         "arrosticini"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "grilled pork and lamb, roasts"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "pecorino, older with older wine"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "pasta with meat sauce"
+        },
+        {
+          "group": "white-meat",
+          "note": "stews"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Montepulciano_d'Abruzzo",
       "description": {
         "en": "A red wine from at least 85% Montepulciano made in all four provinces of Abruzzo. In 2007 it was Italy's largest DOC by production. Young, it suits grilled pork and mutton."
       },
@@ -54,6 +81,31 @@
         "TE"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 4,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "grilled red meat"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "meat sauces"
+        },
+        {
+          "group": "aged-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Montepulciano_d'Abruzzo_Colline_Teramane",
       "description": {
         "en": "The DOCG version of Montepulciano d'Abruzzo, from at least 90% Montepulciano in about thirty comuni of the province of Teramo. Suggested with grilled red meat, game and meat sauces."
       },
@@ -85,6 +137,21 @@
         "TE"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 2
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "fish antipasti, first courses, baked or grilled fish"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Trebbiano_d'Abruzzo",
       "description": {
         "en": "A white wine from Trebbiano and Bombino bianco made in all four provinces of Abruzzo. Suggested with fish starters and baked or grilled fish."
       },
@@ -113,6 +180,31 @@
         "TE"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "fish soups (brodetti)"
+        },
+        {
+          "group": "white-meat"
+        },
+        {
+          "group": "aperitivo"
+        },
+        {
+          "group": "red-meat",
+          "note": "meat mains"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Cerasuolo_d'Abruzzo",
       "description": {
         "en": "A rosé from at least 85% Montepulciano made across Abruzzo. Apart from Lambrusco, Montepulciano is described as the only grape that gives a rosé without removing the skins."
       },

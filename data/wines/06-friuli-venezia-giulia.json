@@ -20,6 +20,14 @@
       "place": "Ramandolo",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 1,
+        "body": 4,
+        "alcohol": 5,
+        "aroma": 4
+      },
       "description": {
         "en": "A white wine made only from Verduzzo friulano around Nimis and its hamlet Ramandolo, in the province of Udine. The grapes may be left to dry on the vine or in drying rooms; the first records of the wine date from 1893."
       },
@@ -45,6 +53,14 @@
         "UD"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 5,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 4
+      },
       "description": {
         "en": "A white wine from at least 85% Picolit in the hills east of Udine; the grapes may be dried on the vine or on racks. Count Asquini sold it as a “vino di lusso”, and its bouquet is said to recall honeycomb."
       },

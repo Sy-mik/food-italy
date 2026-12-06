@@ -28,6 +28,32 @@
         "lasagne-alla-bolognese"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 5,
+        "tannin": 1,
+        "body": 1,
+        "alcohol": 1,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "tortellini, tagliatelle, lasagne"
+        },
+        {
+          "group": "cured-meats",
+          "note": "zampone, salumi, gnocco fritto"
+        },
+        {
+          "group": "red-meat",
+          "note": "boiled meats"
+        },
+        {
+          "group": "vegetables"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Lambrusco_di_Sorbara",
       "description": {
         "en": "A lightly sparkling red from Lambrusco di Sorbara grapes in the province of Modena, known as “the Lambrusco of the violet”. Suggested with zampone, tortellini, tagliatelle and lasagne alla bolognese."
       },
@@ -58,6 +84,24 @@
         "brodetto"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "fish"
+        },
+        {
+          "group": "soups",
+          "note": "fish soups and brodetti"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Romagna_Albana",
       "description": {
         "en": "A white wine from Albana in the provinces of Forlì-Cesena and Ravenna and the metropolitan city of Bologna, made dry, off-dry, sweet and passito. The first certain record dates from 1300; suggested with fish soups and brodetti."
       },
@@ -84,6 +128,14 @@
         "MO"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 1,
+        "alcohol": 2,
+        "aroma": 2
+      },
       "description": {
         "en": "A white wine from Grechetto gentile (Pignoletto) in the hills south-west of Bologna and in a corner of the province of Modena, made lightly sparkling, sparkling and still."
       },

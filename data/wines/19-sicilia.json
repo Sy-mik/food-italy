@@ -22,6 +22,14 @@
       "place": "Marsala",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 2,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 5,
+        "aroma": 4
+      },
       "description": {
         "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."
       },
@@ -49,6 +57,28 @@
         "CT"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "grilled and roasted"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Etna_(vino)",
       "description": {
         "en": "Red, white, rosé and sparkling wines from the slopes of Mount Etna in the province of Catania; the reds are made from Nerello mascalese and Nerello cappuccio."
       },
@@ -81,6 +111,14 @@
       ],
       "place": "Vittoria",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 2,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 4
+      },
       "description": {
         "en": "A red from Nero d'Avola and Frappato around Vittoria, in the provinces of Ragusa, Catania and Caltanissetta. It is the only Sicilian DOCG."
       },

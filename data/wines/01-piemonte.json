@@ -28,6 +28,35 @@
         "tartufo-bianco-alba"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 5,
+        "alcohol": 4,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts and braises"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "dishes with truffle"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "hard, aged cheeses"
+        },
+        {
+          "group": "meditation"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Barolo",
       "description": {
         "en": "A red wine made only from Nebbiolo grapes in Barolo and ten neighbouring comuni of the province of Cuneo. It must age at least 38 months, 18 of them in wooden casks, before it is sold."
       },
@@ -54,6 +83,39 @@
       ],
       "place": "Barbaresco",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "truffles-mushrooms",
+          "note": "mushroom dishes, white truffle of Alba"
+        },
+        {
+          "group": "red-meat",
+          "note": "roasts"
+        },
+        {
+          "group": "white-meat",
+          "note": "poultry"
+        },
+        {
+          "group": "aged-cheese"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "with honey and hazelnuts"
+        },
+        {
+          "group": "meditation"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Barbaresco_(vino)",
       "description": {
         "en": "A red wine made only from Nebbiolo in Barbaresco, Neive and Treiso, in the province of Cuneo. It ages at least 26 months, 9 of them in wooden casks; it was among the first Italian denominations, recognised in 1966 together with Barolo."
       },
@@ -80,6 +142,14 @@
         "AL"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 5,
+        "tannin": 2,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
       "description": {
         "en": "A red wine from at least 90% Barbera, made across the provinces of Asti and Alessandria. A Superiore version ages at least 14 months, 6 of them in casks."
       },

@@ -20,6 +20,14 @@
       "place": "Frascati",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
       "description": {
         "en": "A white wine from Malvasia grown on the northern slopes of the Alban Hills, in Frascati, Grottaferrata, Monte Porzio Catone and parts of Rome and Monte Compatri."
       },
@@ -46,6 +54,14 @@
       ],
       "place": "Frascati",
       "canon": true,
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 4
+      },
       "description": {
         "en": "A sweet white wine from late-harvested Malvasia in the Frascati area; the grapes may be partly dried. Suggested with fish dishes and starters."
       },
@@ -72,6 +88,14 @@
       ],
       "place": "Piglio",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
       "description": {
         "en": "A red wine from at least 90% Cesanese around Piglio, Serrone, Acuto, Anagni and Paliano in the province of Frosinone. It is kept until 1 February of the year after the harvest."
       },
@@ -101,6 +125,14 @@
       ],
       "place": "Montefiascone",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 2
+      },
       "description": {
         "en": "A white wine from the shores of Lake Bolsena around Montefiascone, province of Viterbo, dry or off-dry. Its name comes from a legend in which “Est” stood for “est bonum” (it is good)."
       },

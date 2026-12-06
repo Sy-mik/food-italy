@@ -26,6 +26,14 @@
       ],
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."
       },
@@ -51,6 +59,28 @@
         "SO"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 5,
+        "alcohol": 5,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "rich meat dishes and braises"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "hard cheeses"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Sforzato_di_Valtellina",
       "description": {
         "en": "A dry red wine made from Nebbiolo grapes (called Chiavennasca locally) that are dried before pressing, in the province of Sondrio. The vines grow on terraces that add up to at least 2,500 km of walls."
       },
@@ -76,6 +106,27 @@
         "SO"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 4,
+        "body": 3,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "lamb"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Valtellina_Superiore",
       "description": {
         "en": "A red wine from at least 90% Nebbiolo (Chiavennasca) in the province of Sondrio, with the historic sub-zones Maroggia, Sassella, Grumello, Inferno and Valgella. It ages at least 24 months, 12 of them in wooden casks."
       },

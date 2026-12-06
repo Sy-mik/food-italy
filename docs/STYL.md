@@ -131,3 +131,14 @@ Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terra
 2. **Kształt znacznika w jednej funkcji.** Rysowanie znacznika (pieczątka teraz, heks później) jest w jednym miejscu kodu i przyjmuje kategorię oraz stan.
 3. **Mgła jako osobna warstwa.** Mapa ma osobną grupę SVG na nakładki regionów. W fazie gry trafi tam mgła nad nieodkrytymi regionami. W stylu vintage będzie to sepiowe kreskowanie, w 4X szare.
 4. **Kolory makroregionów** (północ, centrum, południe, wyspy) są zdefiniowane jako tokeny, chociaż styl vintage ich nie używa.
+
+
+## Profil smaku wina (sześciokąt, docs/PLAN-WINA.md krok 11)
+
+Skala 0–5 na osiach Sweet, Acidity, Tannin, Body, Alcohol, Aroma. To szacunek, na karcie podpisany „Estimated · 0 to 5”, tak jak profil dań. Zasady, żeby wina dało się porównywać ze sobą:
+
+- **Alcohol**: punkt zaczepienia to minimalny `titolo alcolometrico` z *disciplinare* (infoboks artykułu it.wikipedia ze źródeł wina): do 10,5% → 1, 11–11,5% → 2, 12–12,5% → 3, 13–13,5% → 4, od 14% → 5; wina wzmacniane → 5. Gdy w źródle jest kilka wersji, bierzemy tę, którą opisuje wpis; gdy nie ma liczby, szacunek według stylu.
+- **Sweet**: wina wytrawne 0, z lekką słodyczą lub Extra Dry 1–2, wina słodkie (passito, vendemmia tardiva) 4–5.
+- **Tannin**: białe i musujące białe 0, różowe 1, lekkie czerwone 1–2, Nebbiolo, Aglianico, Sagrantino 5.
+- **Acidity, Body, Aroma**: szacunek według szczepu, stylu i opisu w źródle; różnica o 1 punkt to szum szacunku.
+- Inne napoje dostaną własne osie (sweetness, bitterness, herbal, citrus-fruit, alcohol, body), opisane tutaj, gdy dojdą dane.

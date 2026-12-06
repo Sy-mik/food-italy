@@ -105,7 +105,7 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 - **Krok 6 (lista i wyszukiwarka):** grupowanie także po rodzaju; indeks obejmuje napoje spirytusowe. *Zrobione 6 grudnia 2026 (stan w `PLAN-WINA.md`).*
 - **Krok 7 (most z daniami):** sekcja w karcie dania nazywa się „Drink with it” i obejmuje wszystkie napoje z `pairs`. *Zrobione 6 grudnia 2026.*
 - **Krok 8 (Cellar book):** liczy wszystkie napoje z kanonu. *Zrobione 6 grudnia 2026.*
-- **Krok 11 (karta: „Goes well with” i profil smaku, dopisany 6 grudnia 2026):** inne napoje mają własne osie sześciokąta (`sweetness`, `bitterness`, `herbal`, `citrus-fruit`, `alcohol`, `body`); „Goes well with” tylko tam, gdzie źródło mówi, do czego się je pije (np. aperitivo, digestivo, do deserów).
+- **Krok 11 (karta: „Goes well with” i profil smaku, dopisany 6 grudnia 2026; dla win zrobiony tego samego dnia, inne napoje czekają):** inne napoje mają własne osie sześciokąta (`sweetness`, `bitterness`, `herbal`, `citrus-fruit`, `alcohol`, `body`); „Goes well with” tylko tam, gdzie źródło mówi, do czego się je pije (np. aperitivo, digestivo, do deserów).
 - **Krok 10 (plansze):** dochodzą kandydaci „Grappa: od wytłoczyn do destylatu” i „Aperitivo: bitter, vermouth i godzina aperitivo”.
 
 ## Później

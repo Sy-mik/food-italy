@@ -322,7 +322,14 @@ Dwie nowe sekcje na karcie każdego napoju (wina i, gdzie da się to uczciwie op
 
 **Gotowe, gdy:** każde wino z kanonu (krok 8) ma `goesWith` ze źródłem i `taste`; karta pokazuje tabelę i sześciokąt na desktopie i telefonie; walidator pilnuje słownika grup i zakresu 0–5 na każdej osi; napój bez danych wygląda jak dziś (bez pustych sekcji).
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione dla win; „Goes well with” nie dla wszystkich, bo nie dla wszystkich jest źródło.**
+
+- **Profil smaku: 64 z 64 win z kanonu.** Szacunek według zasad w `STYL.md` (alkohol zaczepiony w minimalnym `titolo alcolometrico` z *disciplinare*, tam gdzie źródło go podaje). Walidator: wino z kanonu bez `taste` to błąd.
+- **„Goes well with”: 37 z 64 win z kanonu.** Pole `goesWith` (grupa ze słownika `FOOD_GROUPS` w `src/wine/styles.ts`, krótka notka) i `goesWithSource`: akapit „Abbinamenti consigliati / gastronomici” artykułu it.wikipedia, który już był źródłem wina; przy artykułach o kilku winach (Valle d'Aosta, Biferno, Matera, Aglianico…) tylko podrozdział danego wina. Walidator: `goesWith` bez źródła, źródło spoza `sources` albo powtórzona grupa to błąd.
+- Pominięte celowo: fragmenty oznaczone w Wikipedii `{{cn}}` (citazione necessaria): Conegliano Valdobbiadene, Ramandolo, Colli di Luni, Cirò, Cerasuolo di Vittoria, Vernaccia di San Gimignano, Vermentino di Gallura, Primitivo dolce naturale, Franciacorta; akapity zbyt ogólne (Primitivo di Manduria: „kuchnia lokalna”) albo nie o tym winie (Cannellino: cytat o Frascati ogólnie). Bez akapitu w artykule: Barbera d'Asti, Trento, Lago di Caldaro, Picolit, Cinque Terre (oba), Pignoletto, Montefalco Sagrantino, Torgiano, Frascati Superiore, Cesanese, Est! Est!! Est!!!, Cirò Classico, Marsala, Cannonau, Carignano. **Brakujące 27 to praca na później:** strony konsorcjów i *disciplinari*.
+- Karta: „Taste profile” (wspólny `src/hex.ts`, klasy `.taste` z kart dań) i tabela „Goes well with” z linkiem do źródła, między szczepami a „Pairs with”. W „Keep exploring” pierwsza pozycja to „Closest in taste” (najbliższy profil wśród win).
+- Odstępstwa: inne napoje bez profilu i tabeli (osie w schemacie i `STYL.md` czekają na dane); linki z grup do kategorii dań pominięte, bo strona dań nie ma adresu dla samej kategorii.
+- Zrzuty: `docs/ux-handoff/screens/drinks/s11-*.png`.
 
 ---
 

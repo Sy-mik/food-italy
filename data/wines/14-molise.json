@@ -20,6 +20,28 @@
       ],
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Tintilia_del_Molise",
       "description": {
         "en": "A red wine from at least 95% Tintilia in the provinces of Campobasso and Isernia, also made as a rosé. The grape was saved by a recent recovery campaign."
       },
@@ -49,6 +71,28 @@
         "CB"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Biferno_(vino)",
       "description": {
         "en": "Red, rosé and white wines from the province of Campobasso; the red blends Montepulciano with Aglianico. Suggested with cured meats and roast or grilled meat."
       },

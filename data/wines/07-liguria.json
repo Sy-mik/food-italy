@@ -26,6 +26,14 @@
       ],
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
       "description": {
         "en": "A white wine from Bosco, Albarola and Vermentino grown in Riomaggiore, Vernazza, Monterosso al Mare and parts of La Spezia."
       },
@@ -59,6 +67,14 @@
         "SP"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 5,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 4,
+        "alcohol": 4,
+        "aroma": 5
+      },
       "description": {
         "en": "The sweet version of Cinque Terre, made from dried grapes; Bosco is preferred because its skins hold up during drying. It is released from 1 November of the year after the harvest and is a Slow Food presidium."
       },
@@ -85,6 +101,44 @@
       ],
       "place": "Dolceacqua",
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 3,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "oily fish, when young"
+        },
+        {
+          "group": "red-meat",
+          "note": "kid or lamb from the oven"
+        },
+        {
+          "group": "white-meat",
+          "note": "rabbit, guinea fowl"
+        },
+        {
+          "group": "game",
+          "note": "pheasant, thrushes"
+        },
+        {
+          "group": "vegetables",
+          "note": "even artichokes"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "mushrooms"
+        },
+        {
+          "group": "cured-meats"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Rossese_di_Dolceacqua",
       "description": {
         "en": "A red wine from at least 95% Rossese around Dolceacqua in the province of Imperia. Its rules were the first approved in Liguria, in 1972."
       },
@@ -118,6 +172,14 @@
         "09"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
       "description": {
         "en": "White and red wines from the hills on the border of Liguria and Tuscany, in the provinces of La Spezia and Massa-Carrara; the Vermentino version uses at least 90% Vermentino. Pliny wrote that the wine of Luni was the best of Etruria."
       },

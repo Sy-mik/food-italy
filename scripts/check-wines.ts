@@ -45,11 +45,16 @@ const iconDir = join(root, 'src/wine/icons');
 const icons = new Set(existsSync(iconDir) ? readdirSync(iconDir).map((f) => f.replace(/\.svg$/, '')) : []);
 // wspólne dla win i innych napojów: unikalne id, regiony z alsoIn, prowincje, pary z daniami, ikona
 const allIds = new Set<string>();
-interface Placed { id: string; alsoIn?: string[]; provinces?: string[]; pairs?: string[]; icon?: string }
+interface Placed { id: string; alsoIn?: string[]; provinces?: string[]; pairs?: string[]; icon?: string; sources: string[]; goesWith?: { group: string }[]; goesWithSource?: string }
 function checkCommon(at: string, region: string, w: Placed) {
   if (allIds.has(w.id)) errors.push(`${at}: zduplikowane id`);
   if (dishIds.has(w.id)) errors.push(`${at}: id zajęte przez danie w data/regions`);
   allIds.add(w.id);
+  // „Goes well with” (krok 11): tabela tylko ze źródłem, które jest jednym ze źródeł wpisu; grupy bez powtórzeń
+  if (w.goesWith && !w.goesWithSource) errors.push(`${at}: goesWith bez goesWithSource`);
+  if (w.goesWithSource && !w.sources.includes(w.goesWithSource)) errors.push(`${at}: goesWithSource nie jest na liście sources`);
+  if (w.goesWithSource && !w.goesWith) errors.push(`${at}: goesWithSource bez goesWith`);
+  if (w.goesWith && new Set(w.goesWith.map((g) => g.group)).size !== w.goesWith.length) errors.push(`${at}: goesWith powtarza grupę`);
   const regs = new Set([region, ...(w.alsoIn ?? [])]);
   for (const a of w.alsoIn ?? []) {
     if (a === region) errors.push(`${at}: alsoIn powtarza region główny ${a}`);
@@ -86,6 +91,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (!regionCodes.has(r.region)) errors.push(`wines/${file}: nieznany region ${r.region}`);
   if (fileRegions.has(r.region)) errors.push(`wines/${file}: region ${r.region} zdefiniowany ponownie`);
   fileRegions.add(r.region);
+  // krok 11: każde wino z kanonu ma profil smaku (sześciokąt na karcie)
+  for (const w of r.wines) if (w.canon && !w.taste) errors.push(`wines/${file}/${w.id}: wino z kanonu bez taste`);
   canonByRegion.set(r.region, (canonByRegion.get(r.region) ?? 0) + r.wines.filter((w) => w.canon).length);
   drinksByRegion.set(r.region, (drinksByRegion.get(r.region) ?? 0) + r.wines.length);
 

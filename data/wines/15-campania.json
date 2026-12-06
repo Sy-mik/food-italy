@@ -20,6 +20,32 @@
       "place": "Taurasi",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 5,
+        "body": 5,
+        "alcohol": 4,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts, braises"
+        },
+        {
+          "group": "white-meat",
+          "note": "poultry"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "hard, aged cheeses"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Taurasi_(vino)",
       "description": {
         "en": "A red wine from at least 85% Aglianico around Taurasi in the province of Avellino. It ages at least 3 years, one in casks; the vine probably reached southern Italy with Greek settlers."
       },
@@ -45,6 +71,31 @@
         "AV"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "fish first courses, octopus, baked fish"
+        },
+        {
+          "group": "shellfish",
+          "note": "prawns, scampi"
+        },
+        {
+          "group": "fresh-cheese"
+        },
+        {
+          "group": "white-meat"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Fiano_di_Avellino",
       "description": {
         "en": "A white wine from at least 85% Fiano in about 25 comuni of the province of Avellino. The first vines were planted at Lapio, a place said to take its name from the grape."
       },
@@ -74,6 +125,31 @@
         "spaghetti-alle-vongole"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 3,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "fish"
+        },
+        {
+          "group": "shellfish"
+        },
+        {
+          "group": "fresh-cheese",
+          "note": "fresh and soft cheeses"
+        },
+        {
+          "group": "pasta-light",
+          "note": "risotto"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Greco_di_Tufo",
       "description": {
         "en": "A white wine from at least 85% Greco around the village of Tufo in the province of Avellino, also made sparkling. Suggested with any fish or seafood dish."
       },

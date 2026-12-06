@@ -21,6 +21,14 @@
       "place": "Manduria",
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 1,
+        "acidity": 2,
+        "tannin": 3,
+        "body": 5,
+        "alcohol": 4,
+        "aroma": 4
+      },
       "description": {
         "en": "A red wine made only from Primitivo around Manduria, in the provinces of Taranto and Brindisi."
       },
@@ -48,6 +56,14 @@
       ],
       "place": "Manduria",
       "canon": true,
+      "taste": {
+        "sweetness": 5,
+        "acidity": 2,
+        "tannin": 3,
+        "body": 5,
+        "alcohol": 5,
+        "aroma": 4
+      },
       "description": {
         "en": "A naturally sweet red from Primitivo in the Manduria area, with at least 16% alcohol. It became a separate DOCG in 2011."
       },
@@ -74,6 +90,28 @@
         "LE"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "strong cheeses"
+        },
+        {
+          "group": "game"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Salice_Salentino_(vino)",
       "description": {
         "en": "Red and rosé wines from at least 75% Negroamaro, in the provinces of Brindisi and Lecce; the denomination also covers whites and an Aleatico. Suggested with roasts, strong cheeses and game."
       },

@@ -39,3 +39,25 @@ export type Denomination = (typeof DENOMINATIONS)[number];
 
 /** Domeny źródeł urzędowych dla oznaczenia (rejestr UE eAmbrosia i jego API, ministerstwo rolnictwa MASAF). */
 export const OFFICIAL_SOURCE_HOSTS = ['ec.europa.eu', 'webgate.ec.europa.eu', 'masaf.gov.it', 'www.masaf.gov.it', 'politicheagricole.it', 'www.politicheagricole.it'];
+
+/** Grupy jedzenia do tabeli „Goes well with” (docs/PLAN-WINA.md krok 11). `cat`: kategoria dań z mapy, gdy przypisanie jest jednoznaczne. */
+export const FOOD_GROUPS = {
+  'red-meat': { label: 'Red meat' },
+  game: { label: 'Game' },
+  'white-meat': { label: 'White meat & poultry' },
+  'cured-meats': { label: 'Cured meats', cat: 'salume' },
+  fish: { label: 'Fish' },
+  shellfish: { label: 'Shellfish' },
+  'pasta-rich': { label: 'Pasta with meat sauces' },
+  'pasta-light': { label: 'Light pasta & risotto' },
+  soups: { label: 'Soups' },
+  vegetables: { label: 'Vegetables' },
+  'truffles-mushrooms': { label: 'Truffles & mushrooms' },
+  'aged-cheese': { label: 'Aged cheese', cat: 'formaggio' },
+  'fresh-cheese': { label: 'Fresh cheese', cat: 'formaggio' },
+  'blue-cheese': { label: 'Blue cheese', cat: 'formaggio' },
+  desserts: { label: 'Desserts', cat: 'dolce' },
+  aperitivo: { label: 'Aperitivo & antipasti' },
+  meditation: { label: 'On its own, after dinner' },
+} as const;
+export type FoodGroup = keyof typeof FOOD_GROUPS;

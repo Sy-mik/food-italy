@@ -5,7 +5,8 @@
 import { regionName } from '../strings';
 import { PROVINCE_NAMES } from '../province-names';
 import { drinks, drinksByRegion, drinkKind, drinkLook, grapes, type DrinkEntry } from './data';
-import { DRINK_KINDS, type DrinkKind } from './styles';
+import { DRINK_KINDS, FOOD_GROUPS, type DrinkKind } from './styles';
+import { hexSvg, type HexAxis } from '../hex';
 import { lookName, wineStamp, wineVars } from './stamp';
 import { canonOf, markOf, tally, toggleMark } from './progress';
 
@@ -80,11 +81,40 @@ const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
   Designations from the official MASAF list and the EU register eAmbrosia; notes are our own summaries of the sources on each card.</p>`;
 
+/** Osie sześciokąta wina (krok 11), zgodnie z ruchem wskazówek zegara od góry. */
+const WINE_HEX: HexAxis[] = [
+  { key: 'sweetness', label: 'Sweet' }, { key: 'acidity', label: 'Acidity' }, { key: 'tannin', label: 'Tannin' },
+  { key: 'body', label: 'Body' }, { key: 'alcohol', label: 'Alcohol' }, { key: 'aroma', label: 'Aroma' },
+];
+const tasteOf = (d: DrinkEntry) => (d.type === 'wine' ? d.taste : undefined);
+/** Wino o najbliższym profilu (odległość na 6 osiach), tylko wśród win. */
+function closestInTaste(d: DrinkEntry) {
+  const t = tasteOf(d);
+  if (!t) return [];
+  return drinks.filter((x) => x.id !== d.id && tasteOf(x))
+    .map((x) => ({ x, dist: Math.hypot(...WINE_HEX.map((a) => (tasteOf(x) as Record<string, number>)[a.key] - (t as Record<string, number>)[a.key])) }))
+    .sort((a, b) => a.dist - b.dist).map((r) => r.x);
+}
+function tasteSection(d: DrinkEntry) {
+  const t = tasteOf(d);
+  if (!t) return '';
+  const label = `Estimated taste profile of ${d.name.it}: ` + WINE_HEX.map((a) => `${a.label.toLowerCase()} ${(t as Record<string, number>)[a.key]}`).join(', ');
+  return `<section class="taste drink-taste"><h3>Taste profile <small>Estimated · 0 to 5</small></h3>${hexSvg(t as Record<string, number>, WINE_HEX, undefined, label)}</section>`;
+}
+/** „Goes well with” (krok 11): tabela grup jedzenia ze źródła wpisu. */
+function goesWithSection(d: DrinkEntry) {
+  if (!d.goesWith?.length) return '';
+  return `<section class="goes-with"><h3>Goes well with</h3>
+    <table><tbody>${d.goesWith.map((g) => `<tr><th scope="row">${esc(FOOD_GROUPS[g.group].label)}</th><td>${g.note ? esc(g.note) : ''}</td></tr>`).join('')}</tbody></table>
+    ${d.goesWithSource ? `<p class="muted gw-src">From <a href="${esc(d.goesWithSource)}" target="_blank" rel="noopener">${esc(sourceLabel(d.goesWithSource))}</a></p>` : ''}</section>`;
+}
+
 /** Kolejne napoje do odkrycia: ten sam szczep, ten sam rodzaj, następny w regionie. Bez powtórzeń. */
 function nextPicks(d: DrinkEntry) {
   const used = new Set([d.id]);
   const out: { why: string; d: DrinkEntry }[] = [];
   const add = (why: string, cands: DrinkEntry[]) => { const x = cands.find((c) => !used.has(c.id)); if (x) { used.add(x.id); out.push({ why, d: x }); } };
+  add('Closest in taste', closestInTaste(d));
   if (d.type === 'wine') {
     const g = d.grapes[0].grape;
     add(`Also from ${grapes.get(g)?.name ?? g}`, drinks.filter((x) => x.type === 'wine' && x.grapes.some((y) => y.grape === g)));
@@ -142,6 +172,8 @@ function cardHtml(d: DrinkEntry, listPage = false) {
     ${markRowHtml(d)}
     <p class="desc">${esc(d.description.en)}</p>
     ${made}
+    ${tasteSection(d)}
+    ${goesWithSection(d)}
     ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
     ${picks.length ? `<section class="next"><h3>Keep exploring</h3><ul class="dish-list">${picks.map(({ why, d: x }) =>
       `<li><button class="dish-row next-row" data-drink="${esc(x.id)}">${stampOf(x)}<span class="dish-text"><em>${esc(why)}</em><strong>${esc(x.name.it)}</strong></span></button></li>`).join('')}</ul></section>` : ''}

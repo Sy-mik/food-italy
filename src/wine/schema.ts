@@ -1,7 +1,7 @@
 // Model danych win, szczepów (docs/PLAN-WINA.md, krok 2) i innych napojów (docs/PLAN-NAPOJE.md, krok N2). Wzorem jest DishSchema w src/schema.ts.
 // Czysty plik: bez importów z przeglądarki, bo czyta go też scripts/check-wines.ts.
 import { z } from 'zod';
-import { DENOMINATIONS, SPIRIT_KINDS, SPIRIT_STATUS, WINE_STYLES, type SpiritKind, type WineStyle } from './styles';
+import { DENOMINATIONS, FOOD_GROUPS, SPIRIT_KINDS, SPIRIT_STATUS, WINE_STYLES, type FoodGroup, type SpiritKind, type WineStyle } from './styles';
 
 const Level = z.number().int().min(0).max(5);
 /** Profil wina 0–5 (szacunek, w karcie podpisany „Estimated”), 6 osi na sześciokąt z src/hex.ts. */
@@ -10,6 +10,12 @@ export const WineTasteSchema = z.object({
   /** Intensywność aromatu. */
   aroma: Level,
 });
+
+/** „Goes well with” (krok 11): grupa ze słownika FOOD_GROUPS i krótka notka ze źródła. */
+const GoesWith = z.array(z.object({
+  group: z.enum(Object.keys(FOOD_GROUPS) as [FoodGroup, ...FoodGroup[]]),
+  note: z.string().optional(),
+})).min(1);
 
 const LonLat = z.tuple([z.number().min(6).max(19), z.number().min(35).max(48)]);
 const Id = z.string().regex(/^[a-z0-9-]+$/);
@@ -39,6 +45,9 @@ export const WineSchema = z.object({
   /** Kanon: najwyżej 5 win na region (docs/PLAN-WINA.md, decyzja 5). */
   canon: z.boolean().optional(),
   taste: WineTasteSchema.optional(),
+  goesWith: GoesWith.optional(),
+  /** Źródło tabeli „Goes well with” (jedno z `sources`), np. akapit „Abbinamenti consigliati” artykułu it.wikipedia. */
+  goesWithSource: z.string().url().optional(),
   /** Dania z data/regions, które wino uzupełnia. Tylko pary, które podaje jedno ze źródeł. */
   pairs: z.array(Id).optional(),
   description: z.object({ en: z.string().min(10) }),
@@ -90,6 +99,8 @@ export const SpiritSchema = z.object({
   alsoIn: z.array(Region).optional(),
   featured: z.boolean().optional(),
   canon: z.boolean().optional(),
+  goesWith: GoesWith.optional(),
+  goesWithSource: z.string().url().optional(),
   pairs: z.array(Id).optional(),
   description: z.object({ en: z.string().min(10) }),
   sources: z.array(z.string().url()).min(1),

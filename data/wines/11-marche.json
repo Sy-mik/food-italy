@@ -20,6 +20,29 @@
       ],
       "featured": true,
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 4,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "raw and grilled fish, fish pasta and risotto"
+        },
+        {
+          "group": "soups",
+          "note": "fish soups"
+        },
+        {
+          "group": "white-meat",
+          "note": "rabbit"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Verdicchio_dei_Castelli_di_Jesi",
       "description": {
         "en": "A white wine from at least 85% Verdicchio in the provinces of Ancona and Macerata, also made sparkling and passito. Suggested with seafood cooking."
       },
@@ -49,6 +72,37 @@
         "AN"
       ],
       "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 3,
+        "body": 4,
+        "alcohol": 3,
+        "aroma": 3
+      },
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roast lamb, braised beef"
+        },
+        {
+          "group": "game",
+          "note": "wild boar, feathered game"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "vincisgrassi, lasagnette with hare"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "formaggio di fossa, casciotta"
+        },
+        {
+          "group": "cured-meats",
+          "note": "prosciutto di Carpegna"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Conero_(vino)",
       "description": {
         "en": "A red wine from at least 85% Montepulciano on Monte Conero, south of Ancona. It ages at least two years; until 2004 it was the Riserva of the Rosso Conero DOC."
       },
@@ -75,6 +129,37 @@
       ],
       "place": "Serrapetrona",
       "canon": true,
+      "taste": {
+        "sweetness": 3,
+        "acidity": 3,
+        "tannin": 1,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 4
+      },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "sweet version: dry biscuits, rustic sweet breads"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "dry version: sharp, semi-hard cheeses"
+        },
+        {
+          "group": "cured-meats",
+          "note": "dry version"
+        },
+        {
+          "group": "red-meat",
+          "note": "dry version: boiled meats with mostarda"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "dry version: mushrooms"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Vernaccia_di_Serrapetrona",
       "description": {
         "en": "A red sparkling wine from Vernaccia nera around Serrapetrona, province of Macerata, made dry or sweet. In 1893 the vine was so rare that it was thought extinct."
       },

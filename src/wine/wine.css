@@ -86,3 +86,18 @@ button.mark-region { padding: 0; border: 0; background: none; font: inherit; col
   .cb-slots { grid-template-columns: repeat(2, 1fr); }
   .cb-top { padding-right: 110px; }
 }
+
+/* krok 11: „Goes well with” jako tabela, sześciokąt smaku jak na karcie dania */
+.goes-with table { width: 100%; border-collapse: collapse; font: 14px var(--font-ui); }
+.goes-with th, .goes-with td { padding: 7px 0; border-bottom: 1px dashed var(--line, #d9c9ad); text-align: left; vertical-align: top; }
+.goes-with th { width: 45%; padding-right: 12px; font-weight: 600; color: var(--ink); }
+.goes-with td { color: var(--ink-muted); }
+.gw-src { margin: 6px 0 0; font-size: 12px; }
+@media (max-width: 420px) {
+  .goes-with tr { display: block; padding: 6px 0; border-bottom: 1px dashed var(--line, #d9c9ad); }
+  .goes-with th, .goes-with td { display: block; width: auto; padding: 0; border: 0; }
+}
+/* link Cellar book w nagłówku: odstępy między gwiazdką, nazwą i licznikiem */
+body.wine .quicklinks .pp-link { gap: 6px; }
+.gw-src a { color: var(--accent); }
+.goes-with th, .goes-with td { border-bottom-color: color-mix(in srgb, var(--ink) 18%, transparent); }
