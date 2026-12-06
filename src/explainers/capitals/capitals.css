@@ -58,17 +58,15 @@
   .cp-card { max-width: 916px; }
   .cp-info { position: static; min-height: 180px; max-width: 916px; }
 }
-.cp-more { display: none; }
-/* Telefon: nazwa i dwie linie opisu, od razu plansza; przyciski pod planszą (nie zasłaniają działek),
-   zaraz pod nimi opis wskazanego miejsca, a legenda na końcu. Zamknięcie stoi w rogu także po przewinięciu. */
+.cp-info-lede { display: none; }
+/* Telefon: sama nazwa, od razu plansza; przyciski pod planszą (nie zasłaniają działek), zaraz pod nimi karta
+   (opis miasta albo wskazanego miejsca), a legenda na końcu. Zamknięcie stoi w rogu także po przewinięciu. */
 @container xp (max-width: 700px) {
   .cp:not(.cp-full) { padding: 12px 12px 40px; }
   .cp:not(.cp-full) .cp-head { grid-template-columns: 1fr; margin-bottom: 12px; }
   .cp:not(.cp-full) .cp-kicker { margin-bottom: 8px; }
-  .cp:not(.cp-full) .cp-lede { font-size: 15px; margin-top: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .cp-lede-open:not(.cp-full) .cp-lede { display: block; }
-  .cp:not(.cp-full) .cp-more { display: inline-block; border: 0; background: none; padding: 6px 0; min-height: 32px; color: var(--cp-accent) !important;
-    font: 600 14px/1 var(--font-ui, sans-serif) !important; text-decoration: underline; }
+  .cp:not(.cp-full) .cp-lede { display: none; }
+  .cp:not(.cp-full) .cp-info-lede { display: block; color: var(--cp-muted); padding-top: 12px; margin: 12px 0 0; border-top: 1.5px solid var(--cp-ink); }
   .cp:not(.cp-full) .cp-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 12px; padding: 0 12px 4px; scrollbar-width: none;
     /* zanikanie przy prawej krawędzi: miast jest więcej, pasek się przewija */
     mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }

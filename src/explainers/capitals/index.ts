@@ -53,7 +53,7 @@ const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.include
 const LAYOUT = `
 <div class="cp">
   <header class="cp-head xp-bar">
-    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker xp-kicker">Food capitals</p><h1 class="xp-h1"></h1></div></div><p class="cp-lede"></p><button type="button" class="cp-more" aria-expanded="false">More</button></div>
+    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker xp-kicker">Food capitals</p><h1 class="xp-h1"></h1></div></div><p class="cp-lede"></p></div>
     <button type="button" class="cp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
   </header>
   <nav class="cp-tabs" aria-label="Cities"></nav>
@@ -83,9 +83,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
   $<HTMLButtonElement>('[data-close]').onclick = close;
-  // na telefonie opis miasta jest zwinięty do dwóch linii (capitals.css), żeby plansza była od razu widoczna
-  const more = $<HTMLButtonElement>('.cp-more');
-  more.onclick = () => { const on = $<HTMLElement>('.cp').classList.toggle('cp-lede-open'); more.textContent = on ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(on)); };
   const touch = matchMedia('(hover: none)').matches;
   const pointHint = touch ? 'Tap anything on the board to see what it is.' : 'Hover or tap anything on the board to see what it is.';
 
@@ -140,10 +137,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
       // w panelu obok dania są niżej na liście, tu tylko podpowiedź
       info.innerHTML = `<p class="cp-hint">${pointHint} Hover a dish below to find its plot.</p>`;
     } else {
+      // na telefonie opis miasta stoi na końcu tej karty, pod planszą, a nie w nagłówku (capitals.css)
       info.innerHTML = `<p class="cp-k">${esc(city.name)} on the plate</p><h2>What ${esc(city.name)} eats</h2>
         <p>Dishes on the map that belong to this city. Open one to read its card.</p>
         <div class="cp-dishes">${dishBtns(city.dishes)}</div>
-        <p class="cp-hint">${pointHint}${touch ? ' A tapped plot fills the view; tap it again to step back.' : ''} Plots around the city are added one at a time.</p>`;
+        <p class="cp-hint">${pointHint}${touch ? ' A tapped plot fills the view; tap it again to step back.' : ''} Plots around the city are added one at a time.</p>
+        <p class="cp-info-lede">${esc(city.lede)}</p>`;
     }
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
   }
