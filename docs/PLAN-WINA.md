@@ -1,0 +1,243 @@
+# Plan: zakładka „Wine” (do realizacji w Claude Code)
+
+*6 grudnia 2026. Osobna zakładka z winami włoskimi, zbudowana tak jak część z jedzeniem: mapa regionów → prowincji → miejscowości, karta wina, lista, wyszukiwarka, „Tried / Want”, warstwy mapy i plansze objaśnień. Ten plik jest listą zadań. Odhaczaj kroki i dopisuj „Stan” pod sekcją, tak jak w `PLAN-UX.md`.*
+
+## Decyzje, na których stoi plan
+
+**Wszystkie sześć zatwierdzone przez Szymona 6 grudnia 2026, w wariantach rekomendowanych.**
+
+1. **Architektura: druga strona Vite, a nie tryb w tej samej aplikacji.**
+   - Decyzja: `wine/index.html` + `src/wine/main.ts`, czyli adres `/food-italy/wine/`. Przełącznik „Food | Wine” w nagłówku to zwykłe linki, a zmiana zakładki przeładowuje stronę.
+   - Dlaczego: 29 modułów importuje dania wprost z `src/data.ts` (`main.ts`, `panel.ts`, `search.ts`, `listview.ts`, `map-layers.ts`, `map-plots.ts`, `progress.ts`, `visited.ts`, paszport, objaśnienia…). Tryb w jednej aplikacji wymagałby przepisania ich wszystkich na typ ogólny („wpis”) i ryzykowałby regresje w działającej części z jedzeniem.
+   - Druga strona korzysta tylko z modułów, które nie wiedzą nic o daniach: tokeny i style, geodane i projekcja, bottom sheet, punktacja wyszukiwarki, rama objaśnień, magazyn „Tried / Want”. Te moduły najpierw wydzielamy (krok 0).
+   - Alternatywa: tryb w tej samej aplikacji, gdzie mapa zostaje na miejscu, a zmienia się tylko treść. To płynniejsze przejście, ale wymaga refaktoru o skali całego `PLAN-UX`. Można do tego wrócić, gdy wino się sprawdzi.
+2. **Wino może należeć do kilku regionów.** Dania mają jeden region (ograniczenie z `ZALOZENIA.md` §6), ale strefy win często przekraczają granice regionów. Plik jest jeden na region główny, a pole `alsoIn: string[]` dopisuje kolejne regiony. Wino pokazuje się w każdym z nich. Model dań się nie zmienia.
+3. **Postęp osobno od dań.** Używamy osobnych kluczy w localStorage (`flavours-of-italy:wine-marks:v1`, `flavours-of-italy:wine-visited:v1`), więc licznik paszportu dań `0/20` się nie zmienia. Wino ma własną „Cellar book” w tej samej konwencji (krok 8). **Bez nowych mechanik gry**: tylko „Tried / Want” i pieczątki, zgodnie z regułą z `PLAN-UX.md`.
+4. **Wyszukiwarka osobno na każdej stronie.** Na stronie win szukamy win, szczepów (z synonimami), miejscowości i regionów. Na stronie dań przybywa najwyżej podpowiedź „Also in Wine: …” (krok 7).
+5. **Wielkość kanonu.** Propozycja: 5 win na region, razem 100, a na start 3–6 win na region, podobnie jak 71 dań na początku części z jedzeniem.
+6. **Alkohol.** Strona ma charakter informacyjny, więc nie dajemy bramki wieku, tylko jedno zdanie „Enjoy responsibly” w stopce panelu startowego.
+
+## Zasady pracy
+
+- Jeden krok to jeden commit, kroki w kolejności. Inne sesje edytują repo równolegle: stage'ujemy tylko wskazane pliki.
+- Po każdym kroku `npm run build`, które obejmuje też walidator win od kroku 2.
+- Sprawdzenie wzrokowe tak jak w `PLAN-UX.md`: `node docs/ux-handoff/shoot.mjs`, desktop 1440×900 i telefon 390×844. Zrzuty strony win zapisujemy w `docs/ux-handoff/screens/wine/`.
+- **Część z jedzeniem nie może się zmienić**, poza nagłówkiem (krok 1) i mostem do wina (krok 7). Przy krokach 0, 1 i 7 porównujemy zrzuty dań przed zmianą i po niej.
+- UI i treści po angielsku, komentarze i dokumentacja po polsku.
+- **Niczego nie zmyślamy.** Każde wino ma co najmniej jedno źródło. Liczb (ile DOCG, które strefy przekraczają granice) nie wpisujemy z pamięci, tylko sprawdzamy w źródłach:
+  - rejestr UE eAmbrosia (oficjalne nazwy i status DOP/IGP),
+  - lista denominacji i *disciplinari* na stronie MASAF (ministerstwo rolnictwa),
+  - strony konsorcjów,
+  - it.wikipedia jako źródło uzupełniające.
+
+---
+
+## Krok 0. Wydzielenie wspólnych modułów (bez zmian w zachowaniu)
+
+Do wydzielenia są tylko rzeczy niezależne od dań:
+- `src/map/geo.ts`: projekcja (`geoConicConformal`, parametry z `main.ts`), `loadTopo`, `mainland`, `interior` (polylabel z cache), typy `RegionProps` i `ProvProps`.
+- `src/taste.ts`: `hexSvg` przyjmuje listę osi (klucz, etykieta). Dania dalej przekazują swoje osie, a wino dostaje własne w kroku 2.
+- `src/progress.ts` i `src/visited.ts`: fabryka `createMarks(key)` i `createVisited(key)`. Dotychczasowe eksporty zostają jako instancje dla dań, z tymi samymi kluczami.
+- `src/search.ts`: część z punktacją (`tokenScore`, normalizacja, podświetlanie) do `src/search-core.ts`. Indeks dań zostaje w `search.ts`.
+- `src/bottom-sheet.ts` i `tokens.css` są już niezależne od dań, więc nic w nich nie robimy.
+
+**Gotowe, gdy:** build przechodzi; zrzuty dań (start, region, karta tagliatelle, lista, paszport) na desktopie i telefonie wyglądają jak przed zmianą; zawartość localStorage starego profilu dalej działa.
+
+**Stan:**
+
+---
+
+## Krok 1. Szkielet strony win i przełącznik Food | Wine
+
+- `wine/index.html` z tym samym układem co `index.html`: nagłówek, mapa, pasek nad mapą, sheet, dolny pasek na telefonie. Do tego `src/wine/main.ts`.
+- `vite.config.ts`: `build.rollupOptions.input` = `{ main: 'index.html', wine: 'wine/index.html' }`.
+- Przełącznik **Food | Wine** w nagłówku obu stron, obok logo, jako segmentowany przycisk (`aria-current` na bieżącej zakładce). Linki budujemy z `import.meta.env.BASE_URL`, żeby działały lokalnie i pod `/food-italy/`. Na telefonie przełącznik stoi w nagłówku obok lupy, a dolny pasek zostaje bez zmian.
+- Strona win na razie rysuje samą mapę regionów (z modułów z kroku 0) i panel startowy „Wine is coming”.
+- Sprawdzić, czy przeładowanie po wdrożeniu przy nieaktualnych nazwach plików (commit `d62f875`) obejmuje też drugą stronę.
+
+**Gotowe, gdy:** na produkcji działają `/food-italy/` i `/food-italy/wine/`, a przełącznik prowadzi w obie strony na desktopie i telefonie; zrzuty dań różnią się tylko przełącznikiem w nagłówku.
+
+**Stan:**
+
+---
+
+## Krok 2. Model danych i walidator
+
+**Pliki:**
+- `data/wines/NN-region.json`, jeden plik na region główny, z tymi samymi kodami ISTAT co `data/regions`.
+- `data/grapes.json` ze szczepami.
+- `src/wine/schema.ts` ze schematami zod.
+- `src/wine/data.ts`: wczytywanie przez `import.meta.glob`, tak jak w `src/data.ts`.
+
+**`WineSchema`:**
+
+| Pole | Opis |
+|---|---|
+| `id` | kebab-case, unikalne także względem `id` dań, bo linki między zakładkami są po `id` |
+| `name` | `{ it, en? }` |
+| `denomination` | `DOCG` · `DOC` · `IGT` |
+| `style` | `red` · `white` · `rosato` · `sparkling` · `frizzante` · `sweet` (passito, vendemmia tardiva) · `fortified`. Pełni rolę kategorii dania: ma kolor i ikonę |
+| `grapes` | `{ grape: id z grapes.json, note? }[]`, np. „min. 85%” tylko wtedy, gdy podaje to *disciplinare* |
+| `provinces` / `coords` / `place` | ta sama kolejność pierwszeństwa co u dań (`ZALOZENIA.md` §4) |
+| `alsoIn` | dodatkowe regiony (decyzja 2) |
+| `featured`, `canon` | jak u dań |
+| `taste` | profil 0–5 na 6 osiach: `sweetness`, `acidity`, `tannin`, `body`, `alcohol`, `aroma`; w karcie z podpisem „Estimated”, jak u dań |
+| `pairs` | `id` dań z `data/regions` (most do części z jedzeniem) |
+| `description.en` | zwięźle i bez ocen |
+| `sources` | co najmniej jedno, a przy `denomination` jedno źródło urzędowe (eAmbrosia albo MASAF) |
+| `icon`, `explainer`, `scene` | opcjonalne, jak u dań |
+
+**`GrapeSchema`:** `id`, `name`, `colour` (`red` | `white`), `synonyms` (np. lokalne nazwy tego samego szczepu, ze źródłem), `sources`.
+
+**Walidator** `scripts/check-wines.ts`, dopięty do `npm run check`:
+- schemat i unikalność `id`, także względem dań,
+- prowincje leżą w regionie głównym albo w jednym z `alsoIn`,
+- szczepy istnieją,
+- `pairs` wskazują istniejące dania,
+- kanon ma najwyżej 5 win na region,
+- `--links` sprawdza źródła.
+
+**Gotowe, gdy:** walidator przechodzi na 2–3 próbnych winach i odrzuca celowo zepsuty plik (zła prowincja, nieznany szczep, nieznane danie w `pairs`).
+
+**Stan:**
+
+---
+
+## Krok 3. Style win: tokeny i ikony
+
+- `src/wine/styles.ts`: nazwy stylów w UI (po angielsku), tak jak `src/categories.ts`.
+- Tokeny `--wine-<styl>` i `--wine-<styl>-on` w `src/tokens.css` oraz tabela w `docs/STYL.md`. Kolory muszą się różnić odcieniem i jasnością, także przy daltonizmie. Tekst na nich ma mieć kontrast co najmniej 4,5:1. Czerwone, różowe i słodkie wina łatwo zlewają się w jeden bordo, więc przed wpisaniem do tokenów trzeba je rozsunąć i sprawdzić w symulacji daltonizmu.
+- Ikony `src/wine/icons/*.svg` w systemie ikon dań: viewBox 64×64, kontur `#3b2a1e`. Po jednej na styl (sylwetki butelek i kieliszków), a pieczątka wina to krążek w kolorze stylu, tak jak pieczątka dania. `check:icons` obejmuje nowy katalog.
+- Język graficzny: plakat/ricettario (reguła trzech języków z `PLAN-UX.md`), bez fontu pikselowego.
+
+**Gotowe, gdy:** strona próbna (albo panel startowy win) pokazuje wszystkie style obok siebie; kontrasty są wpisane w `STYL.md`; `check:icons` przechodzi.
+
+**Stan:**
+
+---
+
+## Krok 4. Treść startowa
+
+- 3–6 win na region, w każdym regionie co najmniej jedno DOCG, jeśli region je ma. Kanon (`canon`) wybieramy dopiero przy kroku 8, gdy treści jest więcej.
+- Kolejność pracy: najpierw lista denominacji regionu z eAmbrosii albo MASAF, potem wybór, potem opis i szczepy z *disciplinare*, a na końcu `pairs` tylko do dań, które już są w bazie.
+- Opisy po angielsku, krótkie, bez not degustacyjnych z przewodników (prawa autorskie i oceny).
+- Wina z kilku regionów: `alsoIn` wpisujemy tylko wtedy, gdy źródło urzędowe to potwierdza.
+
+**Gotowe, gdy:** każdy region ma 3–6 win; `npm run check -- --links` przechodzi; co najmniej połowa win ma `pairs`.
+
+**Stan:**
+
+---
+
+## Krok 5. Mapa i karta wina
+
+**Mapa**, według zasady „Capitals, not pins”:
+- Na widoku kraju są **obszary winiarskie**, nie pinezki: krótka lista nazwanych miejsc w `src/wine/areas.ts` (np. jedna znana miejscowość lub obszar na region, wybór z treści z kroku 4), rysowana tak jak stolice. Kliknięcie przybliża region.
+- Po przybliżeniu regionu pojawiają się pieczątki win w miejscu `coords`, potem w prowincji, a na końcu w regionie. Grupowanie blisko leżących pieczątek działa tak jak u dań.
+- Otwarte wino wyróżnia swój region (i regiony z `alsoIn`) oraz prowincje, w tych samych tokenach co w kroku 2 `PLAN-UX` (`--map-selected-stroke`, `--map-dim`).
+- Filtry na pasku nad mapą: styl i denominacja.
+
+**Panel** (`src/wine/panel.ts`): start → region → prowincja → karta wina. Karta w kolejności karty dania (krok 4 `PLAN-UX`):
+1. ← powrót
+2. pieczątka, nazwa, druga nazwa
+3. styl i plakietka DOCG/DOC/IGT
+4. ✓ Tried it / ☆ Want to try i linia „Piedmont · 0 of 5 tried”
+5. opis
+6. szczepy (chipy, kliknięcie pokazuje inne wina z tego szczepu)
+7. profil smaku (sześciokąt z kroku 0, osie wina)
+8. **Pairs with**: pieczątki dań, link do `../#dish/<id>`
+9. Go deeper (od kroku 10)
+10. Keep exploring: to samo DOCG, ten sam szczep, sąsiedni region
+11. Region / From i Sources
+
+**Adresy:** `#wine/<id>`, `#region/<kod>`, `#map/<warstwa>`. Na osobnej stronie nie kolidują z `#dish/…`.
+
+**Gotowe, gdy:** zrzuty strony win (start, region, karta wina) na desktopie i telefonie; widok kraju bez pinezek; link „Pairs with” otwiera właściwe danie na stronie dań.
+
+**Stan:**
+
+---
+
+## Krok 6. Lista i wyszukiwarka
+
+- Lista win (`src/wine/listview.ts`): grupowanie po regionie, stylu, szczepie i „Mine”.
+- Wyszukiwarka na `search-core.ts` z kroku 0. Indeks obejmuje wina, szczepy z synonimami (wpisanie nazwy lokalnej znajduje szczep i jego wina), miejscowości i regiony.
+
+**Gotowe, gdy:** wpisanie synonimu szczepu ze `grapes.json` zwraca szczep i jego wina; lista na telefonie otwiera kartę jako osobną stronę, tak jak u dań.
+
+**Stan:**
+
+---
+
+## Krok 7. Most Food ↔ Wine
+
+- Lekki moduł `src/wine/pairs-index.ts` czyta tylko `data/wines/*.json` i buduje indeks odwrotny: danie → wina, które je wskazują w `pairs`. Strona dań importuje tylko ten moduł, bez reszty kodu win.
+- W karcie dania przybywa sekcja **„Wine with it”** (pieczątki win, link do `wine/#wine/<id>`), przed „Keep exploring”. Bez par sekcja się nie pokazuje.
+- Opcjonalnie: wyszukiwarka dań pokazuje na końcu „Also in Wine: …” dla trafień w nazwy win.
+- To spełnia punkt „wino do dania” z `ZALOZENIA.md` §7.
+
+**Gotowe, gdy:** karta dania z parą ma sekcję i link działa na produkcji; karta dania bez pary wygląda jak przed zmianą; rozmiar głównego pakietu dań urósł tylko o indeks par.
+
+**Stan:**
+
+---
+
+## Krok 8. Tried / Want i „Cellar book”
+
+- „Tried / Want” na `createMarks('flavours-of-italy:wine-marks:v1')` z kroku 0. Postęp regionu liczony z kanonu win.
+- Wybór kanonu: 5 win na region (decyzja 5), wpisany do danych, pilnowany przez walidator.
+- **Cellar book**: wariant paszportu w ramie objaśnień (krok 5 `PLAN-UX`), ze stroną na region, pieczątkami i licznikiem w dolnym pasku i nagłówku strony win. Paszport dań jest związany z daniami (`passport/rules.ts`), więc najpierw sprawdzić, czy da się sparametryzować reguły listą wpisów i magazynem znaczników. Jeśli to za dużo, Cellar book dostaje własne, krótsze reguły w `src/wine/cellar/`.
+- Bez odznak i rang na start. Bez nowych mechanik.
+
+**Gotowe, gdy:** oznaczenie wina nie zmienia licznika paszportu dań i odwrotnie; Cellar book otwiera się jednym dotknięciem z dolnego paska na telefonie.
+
+**Stan:**
+
+---
+
+## Krok 9. Warstwy mapy win
+
+Według wzoru `src/map-layers.ts`, ale we własnym module `src/wine/layers.ts`, bo `map-layers.ts` importuje dania:
+- **Areas** (domyślna): mapa z kroku 5.
+- **Harvest**: kalendarz winobrania i święta wina na bieżący miesiąc, w strukturze `src/explainers/seasons/` (data + `now`). Daty tylko ze źródeł (konsorcja, gminy, organizatorzy).
+- **Cellar**: wypełnienie regionu według postępu, jak warstwa „Your passport”.
+- **Route**: nitki win (np. jeden szczep przez kilka regionów, metody wina musującego), w kształcie `src/threads-data.ts`, z numerkami i linią.
+- Adres `#map/harvest` itd.
+
+**Gotowe, gdy:** każda warstwa działa na desktopie i telefonie, a mapa bez warstwy wygląda jak w kroku 5.
+
+**Stan:**
+
+---
+
+## Krok 10. Plansze objaśnień win
+
+Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku ryciny/infografiki. Na każdą planszę jeden commit, a ich lista trafia do menu Explore strony win. Kandydaci, od najprostszego:
+1. **Piramida klasyfikacji**: DOCG / DOC / IGT / vino, co gwarantuje każdy poziom, z liczbami z eAmbrosii albo MASAF z datą stanu.
+2. **Atlas szczepów**: szczep → regiony i lokalne nazwy (dane z `grapes.json`), na wzór atlasu makaronów.
+3. **Jak powstają bąbelki**: metoda klasyczna i metoda Martinotti, z przykładami win z bazy.
+4. **Suszenie winogron (appassimento)**: wina z suszonych winogron z bazy.
+
+**Gotowe, gdy:** każda plansza ma źródła, otwiera się z menu Explore i z „Go deeper” w karcie wina.
+
+**Stan:**
+
+---
+
+## Później (poza krokami 0–10)
+
+- **Strefy produkcji jako kształty.** Granice regionów i prowincji nie pokrywają się ze strefami win, które *disciplinari* definiują listą gmin. To osobne zadanie z danymi:
+  - granice gmin ISTAT w `npm run geo`,
+  - lista gmin dla każdej denominacji (z *disciplinare*),
+  - złączenie kształtów (mapshaper `-dissolve`) w TopoJSON wczytywany po przybliżeniu.
+
+  To też trzeci poziom mapy (gminy) z celu projektu.
+- **Gdzie spróbować**: `PlaceSchema` z nowymi typami `cantina` i `enoteca`, zasady jak w „Where to eat” (źródło, `verifiedAt`, `status`).
+- **Plansze miast winiarskich** (voxel, jak plansze stolic) i **sceny 8-bit** (winobranie, tłoczenie, beczki), dopiero gdy treść i mapa są gotowe.
+- Ewentualne połączenie obu zakładek w jedną aplikację (decyzja 1, wariant alternatywny).
+
+## Poza zakresem
+
+- Zmiany w części z jedzeniem poza przełącznikiem w nagłówku i sekcją „Wine with it”.
+- Oceny, punkty z przewodników, ceny, sklepy i linki afiliacyjne.
+- Nowe mechaniki gry.
