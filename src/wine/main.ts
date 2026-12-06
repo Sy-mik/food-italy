@@ -225,10 +225,18 @@ function drawDocBadges() {
     }
   }
   docBadges = [...by.values()];
-  // plakietka pod siatką pieczątek stojących w tym samym miejscu
+  // plakietka pod najbliższą siatką pieczątek (siatka stoi w średnim punkcie grupy, nie w środku prowincji);
+  // kilka plakietek pod jedną siatką układa się jedna pod drugą
+  const grids = new Map<string, { x: number; y: number; bottom: number }>();
+  for (const s of spots) {
+    const k = `${s.x.toFixed(2)},${s.y.toFixed(2)}`;
+    const g = grids.get(k);
+    if (g) g.bottom = Math.max(g.bottom, s.dy); else grids.set(k, { x: s.x, y: s.y, bottom: s.dy });
+  }
   for (const b of docBadges) {
-    const near = spots.filter((s) => Math.hypot(s.x - b.x, s.y - b.y) < 14);
-    b.dy = near.length ? Math.max(...near.map((s) => s.dy)) + STAMP_GAP * 0.85 : 0;
+    let best: { x: number; y: number; bottom: number } | null = null, bd = 30;
+    for (const g of grids.values()) { const dd = Math.hypot(g.x - b.x, g.y - b.y); if (dd < bd) { bd = dd; best = g; } }
+    if (best) { b.x = best.x; b.y = best.y; best.bottom += STAMP_GAP * 0.85; b.dy = best.bottom; best.bottom -= STAMP_GAP * 0.85 - 22; }
   }
   const g = gDocs.selectAll<SVGGElement, DocBadge>('g.doc-badge')
     .data(docBadges, (b) => b.key)
@@ -248,6 +256,23 @@ function drawDocBadges() {
     .on('keydown', (e: KeyboardEvent, b) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(b); } });
 }
 
+/** Przy małym przybliżeniu siatki sąsiednich prowincji się stykają: plakietka, która zasłoniłaby pieczątkę
+ *  albo inną plakietkę, chowa się (największe liczby mają pierwszeństwo) i wraca po przybliżeniu. */
+function hideCollidingBadges(k: number) {
+  const W = (b: DocBadge) => 16 + 7 * `+${b.n} DOC`.length;
+  const stamps = spots.map((s) => ({ x: s.x * k + s.dx, y: s.y * k + s.dy }));
+  const shown: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const hidden = new Set<string>();
+  for (const b of [...docBadges].sort((a, c) => c.n - a.n)) {
+    const cx = b.x * k, cy = b.y * k + b.dy, w = W(b) / 2;
+    const box = { x0: cx - w, x1: cx + w, y0: cy - 9, y1: cy + 9 };
+    const hitsStamp = stamps.some((s) => s.x > box.x0 - STAMP_R && s.x < box.x1 + STAMP_R && s.y > box.y0 - STAMP_R && s.y < box.y1 + STAMP_R);
+    const hitsBadge = shown.some((o) => o.x0 < box.x1 + 2 && o.x1 > box.x0 - 2 && o.y0 < box.y1 + 2 && o.y1 > box.y0 - 2);
+    if (hitsStamp || hitsBadge) hidden.add(b.key); else shown.push(box);
+  }
+  gDocs.selectAll<SVGGElement, DocBadge>('g.doc-badge').classed('doc-hidden', (b) => hidden.has(b.key));
+}
+
 /** Stały rozmiar pieczątek, etykiet i fal na ekranie niezależnie od zoomu. */
 function rescale() {
   const k = state.k;
@@ -260,6 +285,7 @@ function rescale() {
   });
   gStamps.selectAll<SVGGElement, Spot>('g.marker').attr('transform', (s) => `translate(${s.x},${s.y}) scale(${1 / k}) translate(${s.dx},${s.dy})`);
   gDocs.selectAll<SVGGElement, DocBadge>('g.doc-badge').attr('transform', (b) => `translate(${b.x},${b.y}) scale(${1 / k}) translate(0,${b.dy})`);
+  hideCollidingBadges(k);
 }
 
 function updateLevel() {

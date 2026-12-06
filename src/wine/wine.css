@@ -114,7 +114,8 @@ body.wine .quicklinks .pp-link { gap: 6px; }
 .drink-bar > .layer-toggle { pointer-events: auto; flex: none; }
 
 /* uzupełnianie DOC: plakietki „+N DOC” na mapie, przycisk „All DOC wines”, zwinięte DOC na liście */
-.doc-badge { cursor: pointer; }
+.doc-badge { cursor: pointer; transition: opacity 0.2s; }
+.doc-badge.doc-hidden { opacity: 0; pointer-events: none; }
 .doc-badge rect { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .doc-badge text { text-anchor: middle; font: 700 11px var(--font-ui); fill: var(--ink); }
 .doc-badge:hover rect, .doc-badge:focus-visible rect { stroke-width: 2.5; stroke-dasharray: none; }

@@ -848,6 +848,1254 @@
         "https://it.wikipedia.org/wiki/Terre_Alfieri",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "alba",
+      "name": {
+        "it": "Alba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "70–85%"
+        },
+        {
+          "grape": "barbera",
+          "note": "15–30%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "description": {
+        "en": "A red blend of Nebbiolo and Barbera from the Langhe and Roero hills around Alba, in the province of Cuneo; there is also a riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Alba_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "albugnano",
+      "name": {
+        "it": "Albugnano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Albugnano",
+      "description": {
+        "en": "A Nebbiolo-based red, also made as a rosé, from a small area around Albugnano in the province of Asti. In the 1300s Pietro de' Crescenzi wrote that the \"Nubiola\" grape was much praised in Asti."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Albugnano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barbera-d-alba",
+      "name": {
+        "it": "Barbera d'Alba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "nebbiolo",
+          "note": "max. 15%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "description": {
+        "en": "A red wine from at least 85% Barbera, which may include up to 15% Nebbiolo, made around Alba in the province of Cuneo; there is also a Superiore."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbera_d'Alba",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barbera-del-monferrato",
+      "name": {
+        "it": "Barbera del Monferrato"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "freisa",
+          "note": "with Grignolino and Dolcetto, max. 15%"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT"
+      ],
+      "description": {
+        "en": "A red wine from at least 85% Barbera, made in the Monferrato hills of the provinces of Alessandria and Asti. Its former Superiore type became a DOCG of its own in 2008."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barbera_del_Monferrato",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "boca",
+      "name": {
+        "it": "Boca"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "70–90%"
+        },
+        {
+          "grape": "vespolina",
+          "note": "with Uva Rara, 10–30%"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "NO"
+      ],
+      "place": "Boca",
+      "description": {
+        "en": "A red wine from Nebbiolo with Vespolina and Uva Rara, from vineyards between 300 and 550 metres around Boca in the province of Novara."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Boca_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bramaterra",
+      "name": {
+        "it": "Bramaterra"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "50–80%"
+        },
+        {
+          "grape": "croatina",
+          "note": "max. 30%"
+        },
+        {
+          "grape": "uva-rara",
+          "note": "with Vespolina, max. 20%"
+        },
+        {
+          "grape": "vespolina"
+        }
+      ],
+      "provinces": [
+        "BI",
+        "VC"
+      ],
+      "place": "Masserano",
+      "description": {
+        "en": "A red wine led by Nebbiolo, with Croatina, Uva Rara and Vespolina, from Masserano, Roasio and five nearby comuni. The name appears in a parchment of 1447; before the DOC the wine was also called \"vino di Masserano\"."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bramaterra_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "calosso",
+      "name": {
+        "it": "Calosso"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "gamba-rossa",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Calosso",
+      "description": {
+        "en": "A red wine from at least 90% Gamba Rossa, made around Calosso in the province of Asti; the Passarà type is made from dried grapes."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Calosso_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "canavese",
+      "name": {
+        "it": "Canavese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "with Barbera, Bonarda, Uva Rara, Freisa and Neretto di Bairo, min. 60%"
+        },
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "freisa"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "TO",
+        "BI",
+        "VC"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "egg pasta and first courses, the red"
+        },
+        {
+          "group": "game",
+          "note": "the red"
+        },
+        {
+          "group": "cured-meats",
+          "note": "the red"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "the red"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Canavese_(vino)",
+      "description": {
+        "en": "A denomination of the Canavese hills between Turin, Biella and Vercelli, covering a red blend, a rosé, a white from Erbaluce, and Barbera and Nebbiolo wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Canavese_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "carema",
+      "name": {
+        "it": "Carema"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "TO"
+      ],
+      "place": "Carema",
+      "description": {
+        "en": "A red wine from at least 85% Nebbiolo made only in the comune of Carema, on the border with Valle d'Aosta. Olivetti, based nearby, often gave bottles of it to clients and suppliers, which spread its name."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Carema_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "malvasia-di-casorzo",
+      "name": {
+        "it": "Malvasia di Casorzo d'Asti"
+      },
+      "denomination": "DOC",
+      "dop": "Casorzo",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-di-casorzo",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "AL"
+      ],
+      "place": "Casorzo",
+      "description": {
+        "en": "A sweet red wine from at least 90% Malvasia di Casorzo, made still, as a spumante and as a passito, around Casorzo between the provinces of Asti and Alessandria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Casorzo_d'Asti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cisterna-d-asti",
+      "name": {
+        "it": "Cisterna d'Asti"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "croatina",
+          "note": "min. 80%"
+        }
+      ],
+      "provinces": [
+        "AT",
+        "CN"
+      ],
+      "place": "Cisterna d'Asti",
+      "description": {
+        "en": "A red wine from at least 80% Croatina, known locally for centuries as \"Bonarda di Cisterna\", made around Cisterna d'Asti between the provinces of Asti and Cuneo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cisterna_d'Asti_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-tortonesi",
+      "name": {
+        "it": "Colli Tortonesi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "timorasso"
+        },
+        {
+          "grape": "cortese"
+        },
+        {
+          "grape": "barbera"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "stews, boiled and roast meat, lamb or duck, the Barbera"
+        },
+        {
+          "group": "cured-meats",
+          "note": "fatty cured meats, young Barbera"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colli_tortonesi_(vino)",
+      "description": {
+        "en": "A denomination of the hills around Tortona, in the province of Alessandria, with many types: whites from Timorasso and Cortese, reds from Barbera, Dolcetto, Croatina and Freisa, and the sub-zones Monleale and Terre di Libarna."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_tortonesi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "collina-torinese",
+      "name": {
+        "it": "Collina Torinese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 60%"
+        },
+        {
+          "grape": "freisa",
+          "note": "min. 25%"
+        }
+      ],
+      "provinces": [
+        "TO"
+      ],
+      "description": {
+        "en": "A denomination of the hills east of Turin: a red from Barbera and Freisa, and Barbera, Bonarda, Malvasia and Pelaverga (Cari) wines. Giovanni Battista Croce praised the Cari as a delicate, sweet wine in 1606."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Collina_Torinese_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colline-novaresi",
+      "name": {
+        "it": "Colline Novaresi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 50%"
+        }
+      ],
+      "provinces": [
+        "NO"
+      ],
+      "description": {
+        "en": "A denomination of the hills of the province of Novara covering a Nebbiolo-led red, a white from Erbaluce, a rosé, and Barbera, Croatina, Nebbiolo (Spanna), Uva Rara and Vespolina wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colline_Novaresi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colline-saluzzesi",
+      "name": {
+        "it": "Colline Saluzzesi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "with Chatus, Nebbiolo and Pelaverga, min. 60%"
+        },
+        {
+          "grape": "nebbiolo"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "description": {
+        "en": "A denomination of the hills around Saluzzo, in the province of Cuneo, rich in local grapes: Chatus, Pelaverga and the sweet, sparkling Quagliano, besides a red blend and Barbera."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colline_Saluzzesi",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cortese-dell-alto-monferrato",
+      "name": {
+        "it": "Cortese dell'Alto Monferrato"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "cortese",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT"
+      ],
+      "description": {
+        "en": "A white wine from at least 85% Cortese, made still, lightly sparkling and sparkling in the upper Monferrato, provinces of Alessandria and Asti."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cortese_dell'Alto_Monferrato",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "coste-della-sesia",
+      "name": {
+        "it": "Coste della Sesia"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 50%"
+        }
+      ],
+      "provinces": [
+        "BI",
+        "VC"
+      ],
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "stewed or braised"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "toma, grana"
+        },
+        {
+          "group": "cured-meats",
+          "note": "salam d'la duja"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "risotto with red wine or game, paniscia"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Coste_della_Sesia",
+      "description": {
+        "en": "A denomination of the Sesia basin in the provinces of Biella and Vercelli: a Nebbiolo-led red, a rosé, a white from Erbaluce, and Nebbiolo (Spanna), Croatina and Vespolina wines. Pliny the Elder already described vines here."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Coste_della_Sesia",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-d-acqui",
+      "name": {
+        "it": "Dolcetto d'Acqui"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Acqui Terme",
+      "description": {
+        "en": "A red wine made only from Dolcetto in the hills around Acqui Terme, in the province of Alessandria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_d'Acqui",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-d-alba",
+      "name": {
+        "it": "Dolcetto d'Alba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "goesWith": [
+        {
+          "group": "vegetables",
+          "note": "vegetable starters"
+        },
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "soups",
+          "note": "bean and legume soups"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "risotto, ravioli with porcini, lasagne"
+        },
+        {
+          "group": "red-meat",
+          "note": "grilled and boiled"
+        },
+        {
+          "group": "fresh-cheese",
+          "note": "young and medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Dolcetto_d'Alba",
+      "description": {
+        "en": "A red wine made only from Dolcetto around Alba, in the province of Cuneo; there is also a Superiore. The name may come from the sweetness of the ripe grape, or from the Piedmontese \"dosset\", a low hill."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_d'Alba",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-d-asti",
+      "name": {
+        "it": "Dolcetto d'Asti"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "description": {
+        "en": "A red wine made only from Dolcetto in the province of Asti. A comedy of the early 1500s mentions the \"Dosset de Mongardin\", the first record of the grape."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_d'Asti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "dolcetto-di-ovada",
+      "name": {
+        "it": "Dolcetto di Ovada"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "dolcetto",
+          "note": "min. 97%"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Ovada",
+      "description": {
+        "en": "A red wine from at least 97% Dolcetto made around Ovada, in the province of Alessandria. Its Superiore became the DOCG Ovada in 2008."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Dolcetto_di_Ovada",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "fara",
+      "name": {
+        "it": "Fara"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "50–70%"
+        },
+        {
+          "grape": "vespolina",
+          "note": "with Uva Rara, 30–50%"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "NO"
+      ],
+      "place": "Fara Novarese",
+      "description": {
+        "en": "A red wine from Nebbiolo with Vespolina and Uva Rara, from Fara Novarese and Briona in the province of Novara. A Roman sarcophagus of the 2nd century names its owner as a wine merchant."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fara_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "freisa-d-asti",
+      "name": {
+        "it": "Freisa d'Asti"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "freisa",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "description": {
+        "en": "A red wine made only from Freisa in the province of Asti. Early 1500s toll records at Pancalieri value \"freise\" at twice the price of ordinary wine."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Freisa_d'Asti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "freisa-di-chieri",
+      "name": {
+        "it": "Freisa di Chieri"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "freisa",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "TO"
+      ],
+      "place": "Chieri",
+      "description": {
+        "en": "A red wine from at least 90% Freisa, also made sweet and sparkling, around Chieri east of Turin, where historical sources place the birth of the grape."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Freisa_di_Chieri",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gabiano",
+      "name": {
+        "it": "Gabiano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "90–95%"
+        },
+        {
+          "grape": "freisa",
+          "note": "with Grignolino, 5–10%"
+        },
+        {
+          "grape": "grignolino"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Gabiano",
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Gabiano_(vino)",
+      "description": {
+        "en": "A red wine from Barbera with a little Freisa and Grignolino, made around Gabiano in the province of Alessandria. Wide day-night temperature swings make the wines here lighter and fresher."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gabiano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "grignolino-d-asti",
+      "name": {
+        "it": "Grignolino d'Asti"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "grignolino",
+          "note": "min. 90%"
+        },
+        {
+          "grape": "freisa",
+          "note": "max. 10%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "description": {
+        "en": "A light red from at least 90% Grignolino, made in the province of Asti. The name probably comes from \"grignòle\", the Piedmontese word for the many seeds in its berries."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grignolino_d'Asti",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "grignolino-del-monferrato-casalese",
+      "name": {
+        "it": "Grignolino del Monferrato Casalese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "grignolino",
+          "note": "min. 90%"
+        },
+        {
+          "grape": "freisa",
+          "note": "max. 10%"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "description": {
+        "en": "A light red from at least 90% Grignolino, made in the Monferrato around Casale, in the province of Alessandria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grignolino_del_Monferrato_Casalese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "langhe",
+      "name": {
+        "it": "Langhe"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo"
+        },
+        {
+          "grape": "dolcetto"
+        },
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "arneis"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "description": {
+        "en": "The broad denomination of the Langhe hills in the province of Cuneo, with more than twenty types: Nebbiolo, Dolcetto, Barbera, Freisa, Arneis, Favorita, Nascetta, Chardonnay and others. Julius Caesar is said to have stocked up on wine at Alba Pompeia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Langhe_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lessona",
+      "name": {
+        "it": "Lessona"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "vespolina",
+          "note": "with Uva Rara, max. 15%"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "BI"
+      ],
+      "place": "Lessona",
+      "description": {
+        "en": "A red wine from at least 85% Nebbiolo made only in the comune of Lessona, in the province of Biella. Finance minister Quintino Sella chose it instead of champagne to toast the unity of Italy after the capture of Rome in 1870."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lessona_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "loazzolo",
+      "name": {
+        "it": "Loazzolo"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Loazzolo",
+      "description": {
+        "en": "A sweet passito from Moscato bianco made around Loazzolo in the Valle Bormida, province of Asti, where passito wines are traditional."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Loazzolo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "malvasia-di-castelnuovo-don-bosco",
+      "name": {
+        "it": "Malvasia di Castelnuovo Don Bosco"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "malvasia-di-schierano",
+          "note": "with Malvasia nera lunga, min. 85%"
+        },
+        {
+          "grape": "freisa",
+          "note": "max. 15%"
+        }
+      ],
+      "provinces": [
+        "AT"
+      ],
+      "place": "Castelnuovo Don Bosco",
+      "description": {
+        "en": "A sweet, aromatic red Malvasia, also made as a spumante, from the Monferrato hills east of Chieri around Castelnuovo Don Bosco, in the province of Asti."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Castelnuovo_Don_Bosco",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "monferrato",
+      "name": {
+        "it": "Monferrato"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "dolcetto"
+        },
+        {
+          "grape": "freisa"
+        },
+        {
+          "grape": "nebbiolo"
+        }
+      ],
+      "provinces": [
+        "AL",
+        "AT"
+      ],
+      "description": {
+        "en": "The broad denomination of the Monferrato hills in the provinces of Alessandria and Asti: white, red and chiaretto blends, Dolcetto, Freisa and Nebbiolo wines, and the Monferrato Casalese Cortese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Monferrato_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "nebbiolo-d-alba",
+      "name": {
+        "it": "Nebbiolo d'Alba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "100%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "description": {
+        "en": "A red wine made only from Nebbiolo around Alba, in the province of Cuneo, outside the Barolo and Barbaresco zones; there is also a spumante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nebbiolo_d'Alba",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "piemonte",
+      "name": {
+        "it": "Piemonte"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "dolcetto"
+        },
+        {
+          "grape": "cortese"
+        },
+        {
+          "grape": "moscato-bianco"
+        }
+      ],
+      "description": {
+        "en": "The regional denomination that covers the whole of Piedmont, with almost thirty types: white, red and rosé blends and wines from single grapes such as Barbera, Dolcetto, Cortese, Moscato, Brachetto and Pinot spumante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Piemonte_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "pinerolese",
+      "name": {
+        "it": "Pinerolese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "with Bonarda, Nebbiolo and Chatus, min. 50%"
+        },
+        {
+          "grape": "nebbiolo"
+        }
+      ],
+      "provinces": [
+        "TO",
+        "CN"
+      ],
+      "description": {
+        "en": "A denomination of the valleys around Pinerolo, south-west of Turin, with local grapes such as Doux d'Henry and the Ramìe. In the 1200s the area was already rich in vineyards."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pinerolese_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rubino-di-cantavenna",
+      "name": {
+        "it": "Rubino di Cantavenna"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "75–90%"
+        },
+        {
+          "grape": "grignolino",
+          "note": "with Freisa, max. 25%"
+        },
+        {
+          "grape": "freisa"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Gabiano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "first courses"
+        },
+        {
+          "group": "white-meat",
+          "note": "poultry"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Rubino_di_Cantavenna",
+      "description": {
+        "en": "A red wine from Barbera with Grignolino and Freisa, made around Cantavenna, a hamlet of Gabiano between the castles of Gabiano and Camino, in the province of Alessandria."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rubino_di_Cantavenna",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sizzano",
+      "name": {
+        "it": "Sizzano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "50–70%"
+        },
+        {
+          "grape": "vespolina",
+          "note": "with Uva Rara, 30–50%"
+        },
+        {
+          "grape": "uva-rara"
+        }
+      ],
+      "provinces": [
+        "NO"
+      ],
+      "place": "Sizzano",
+      "description": {
+        "en": "A red wine from Nebbiolo with Vespolina and Uva Rara, made around Sizzano in the province of Novara."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sizzano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "strevi",
+      "name": {
+        "it": "Strevi"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco"
+        }
+      ],
+      "provinces": [
+        "AL"
+      ],
+      "place": "Strevi",
+      "description": {
+        "en": "A sweet passito from Moscato bianco made around Strevi, in the province of Alessandria, with at least 12.5% alcohol."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Strevi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valli-ossolane",
+      "name": {
+        "it": "Valli Ossolane"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "min. 85%, the Nebbiolo"
+        }
+      ],
+      "provinces": [
+        "VB"
+      ],
+      "place": "Domodossola",
+      "description": {
+        "en": "A denomination of the Ossola valleys in the far north of Piedmont: a white from Chardonnay, a red blend and a Nebbiolo, here called Prunent. A will of 1309 left nine measures of Prunent a year to the friars of Domodossola."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valli_Ossolane",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valsusa",
+      "name": {
+        "it": "Valsusa"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "avana",
+          "note": "min. 85%, the Avanà"
+        }
+      ],
+      "provinces": [
+        "TO"
+      ],
+      "place": "Chiomonte",
+      "description": {
+        "en": "A denomination of the Susa valley west of Turin, with a red blend and wines from the local Avanà, Baratuciat and Becuet. Avanà vineyards are recorded at Chiomonte around the year 1000."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valsusa_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "verduno-pelaverga",
+      "name": {
+        "it": "Verduno Pelaverga"
+      },
+      "denomination": "DOC",
+      "dop": "Verduno Pelaverga",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "pelaverga-piccolo",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "CN"
+      ],
+      "place": "Verduno",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with meat sauces"
+        },
+        {
+          "group": "white-meat",
+          "note": "grilled veal chops"
+        },
+        {
+          "group": "vegetables",
+          "note": "vegetable flans with fonduta"
+        },
+        {
+          "group": "game"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Verduno_Pelaverga",
+      "description": {
+        "en": "A red wine from at least 85% Pelaverga piccolo, made around Verduno in the province of Cuneo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verduno_Pelaverga",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

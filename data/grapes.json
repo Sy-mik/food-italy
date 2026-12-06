@@ -733,6 +733,70 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Castel_del_Monte_Nero_di_Troia_riserva"
       ]
+    },
+    {
+      "id": "freisa",
+      "name": "Freisa",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Freisa_d'Asti"
+      ]
+    },
+    {
+      "id": "grignolino",
+      "name": "Grignolino",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grignolino_d'Asti"
+      ]
+    },
+    {
+      "id": "gamba-rossa",
+      "name": "Gamba Rossa",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Calosso_(vino)"
+      ]
+    },
+    {
+      "id": "malvasia-di-casorzo",
+      "name": "Malvasia di Casorzo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Casorzo_d'Asti"
+      ]
+    },
+    {
+      "id": "malvasia-di-schierano",
+      "name": "Malvasia di Schierano",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Castelnuovo_Don_Bosco"
+      ]
+    },
+    {
+      "id": "pelaverga-piccolo",
+      "name": "Pelaverga piccolo",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verduno_Pelaverga"
+      ]
+    },
+    {
+      "id": "avana",
+      "name": "Avanà",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valsusa_(vino)"
+      ]
+    },
+    {
+      "id": "timorasso",
+      "name": "Timorasso",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_tortonesi_(vino)"
+      ]
     }
   ]
 }
