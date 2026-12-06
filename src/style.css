@@ -570,6 +570,24 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .map-layer .layer-chip.stamped rect { fill: var(--accent); }
 .map-layer .layer-chip.stamped text { fill: #fff; }
 .map-layer .layer-chip:hover rect, .map-layer .layer-chip:focus-visible rect { stroke-width: 3; }
+/* nitka: przerywana linia w kolejności, numerki w kolorze kategorii (wypełnione = danie już otwarte) */
+#map.layer-thread .region:not(.thread-on) { fill: var(--map-dim); }
+#map.layer-thread .capitals { opacity: 0.35; pointer-events: none; }
+#map.layer-thread .map-route { display: none; }
+.map-layer .layer-thread-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
+.map-layer .layer-step { cursor: pointer; }
+.map-layer .layer-step circle { fill: var(--paper-light); stroke: var(--ink); stroke-width: 2; }
+.map-layer .layer-step.seen circle { fill: var(--c, var(--accent)); }
+.map-layer .layer-step text { text-anchor: middle; font: 700 13px var(--font-ui); fill: var(--ink); }
+.map-layer .layer-step.seen text { fill: #fff; paint-order: stroke; stroke: var(--ink); stroke-width: 2px; }
+.map-layer .layer-step:hover circle, .map-layer .layer-step:focus-visible circle { stroke-width: 3.5; }
+.layer-thread-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; max-width: 100%;
+  border: var(--line-strong); border-radius: var(--radius); background: var(--accent); color: #fff;
+  font: 600 13.5px var(--font-ui); box-shadow: 3px 3px 0 var(--ink); cursor: pointer;
+}
+.layer-thread-chip[hidden] { display: none; }
+.layer-thread-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- dolny pasek na telefonie: Map · List · Explore · Passport (docs/PLAN-UX.md, krok 7) ---------- */
 .tabbar { display: none; }

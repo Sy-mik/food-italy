@@ -25,7 +25,7 @@ import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './ex
 import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
 import { createMapPlots } from './map-plots';
-import { createMapLayers, isLayer, type Layer } from './map-layers';
+import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -122,7 +122,11 @@ const layers = createMapLayers(svg, viewport.insert('g', '.capitals').attr('clas
   projection: (p) => projection(p), path, regions: () => regions,
   onSeasons: (t) => showExplainer('seasons', t),
   onPassport: (code, t) => showExplainer('passport', t, code),
+  provinceCentroid: (acr) => { const p = provinces.find((x) => x.properties.prov_acr === acr); return p ? (path.centroid(p) as [number, number]) : null; },
+  onDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
 });
+// numerki nitki stoją w środkach prowincji, które dochodzą później niż mapa
+provincesReady.then(() => { if (layers.layer === 'thread') layers.draw(); });
 let width = 0;
 let height = 0;
 
@@ -380,7 +384,8 @@ function highlight() {
  *  tylko dla otwartego dania (src/map-plots.ts). */
 function drawFocus() {
   const sel = regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
-  svg.classed('focus', !!sel);
+  // w warstwie nitki przygaszenie robi sama nitka (regiony jej dań zostają w kolorze); obrys regionu zostaje
+  svg.classed('focus', !!sel && layers.layer !== 'thread');
   gSelected.attr('d', sel ? path(sel) : null);
   const d = state.panel.kind === 'dish' ? dishes.find((x) => x.id === (state.panel as { id: string }).id) : undefined;
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('origin', (p) => !!d && !d.coords && !!d.provinces?.includes(p.properties.prov_acr));
@@ -391,6 +396,8 @@ function drawFocus() {
   e.append('circle').attr('cy', -17).attr('r', 3.5);
   e.merge(pins).attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / state.k})`);
   mapPlots.focusDish(d?.id ?? null);
+  // otwarte danie liczy się jako odwiedzone: kropka nitki na mapie się wypełnia
+  if (layers.layer === 'thread') layers.draw();
 }
 
 function setPanel(p: PanelState) {
@@ -550,7 +557,8 @@ function route(hash = location.hash, boot = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'map') {
     // #map/this-month, #map/passport: warstwa w adresie, żeby dało się nią dzielić; mapa zamiast listy
-    setLayer(isLayer(id) ? id : 'capitals', false);
+    if (id === 'thread') { if (isThread(extra)) setLayer('thread', false, extra); }
+    else setLayer(isLayer(id) ? id : 'capitals', false);
     if (viewPrefs.view === 'list') setView('map', false);
   } else if (kind === 'dish') {
     const d = dishes.find((x) => x.id === id);
@@ -571,7 +579,10 @@ window.addEventListener('hashchange', () => {
 });
 initPassportToast((href) => route(href));
 // nitki: danie otwarte w innej karcie przeglądarki przesuwa postęp bez przerysowania karty (scena 8-bit gra dalej)
-onVisitedChange(() => refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); }));
+onVisitedChange(() => {
+  refreshThreadBoxes((id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); });
+  if (layers.layer === 'thread') layers.draw();
+});
 
 // ---------- postęp: przerysowanie stolic i panelu po zmianie (także z innej karty przeglądarki) ----------
 onProgressChange(() => {
@@ -618,13 +629,21 @@ function setView(v: View, save = true) {
 }
 // ---------- przełącznik warstw mapy ----------
 const layerToggle = document.getElementById('layer-toggle')!;
-function setLayer(l: Layer, writeHash = true) {
-  layers.set(l);
+const threadChip = document.getElementById('layer-thread-chip') as HTMLButtonElement;
+function setLayer(l: Layer, writeHash = true, thread = '') {
+  layers.set(l, thread);
+  drawFocus();
+  // nitka biegnie przez cały kraj: z przybliżenia wracamy do widoku całych Włoch (panel zostaje, jak był)
+  if (l === 'thread' && state.k > 1.01) svg.transition().duration(600).call(zoom.transform, zoomIdentity);
   layerToggle.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === l)));
+  // nitka nie ma przycisku w przełączniku: zamiast niego etykieta z nazwą i ✕
+  threadChip.hidden = l !== 'thread';
+  threadChip.querySelector('span')!.textContent = l === 'thread' ? `Thread: ${threadTitle(thread)}` : '';
   // adres zmieniamy tylko, gdy nie wskazuje dania ani planszy (wtedy link do nich jest ważniejszy)
   if (writeHash && (!location.hash || location.hash.startsWith('#map')))
-    history.replaceState(null, '', l === 'capitals' ? location.pathname + location.search : `#map/${l}`);
+    history.replaceState(null, '', l === 'capitals' ? location.pathname + location.search : l === 'thread' ? `#map/thread/${thread}` : `#map/${l}`);
 }
+threadChip.onclick = () => setLayer('capitals');
 layerToggle.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-layer]');
   if (b && isLayer(b.dataset.layer)) setLayer(b.dataset.layer);

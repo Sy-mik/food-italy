@@ -28,7 +28,7 @@ function boxHtml(t: Thread, dishId: string) {
   }).join('');
   const nextId = nextOn(t, dishId), next = nextId ? byId.get(nextId)! : undefined;
   return `<p class="thread-k">Thread <b>${got}/${t.dishes.length}</b></p>
-    <h4>${esc(t.title)}</h4><p class="thread-sub">${esc(t.sub)}</p>
+    <h4>${esc(t.title)}</h4><p class="thread-sub">${esc(t.sub)} <a class="thread-map" href="#map/thread/${t.id}">Show on the map</a></p>
     <div class="thread-dots">${dots}</div>
     ${next ? `<button type="button" class="thread-next" data-id="${esc(next.id)}">Next on the thread: <b>${esc(next.name.it)}</b> →</button>`
       : `<p class="thread-done">You have followed the whole thread.</p>`}`;

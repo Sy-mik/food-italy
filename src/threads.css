@@ -9,6 +9,7 @@
 .thread-k b { color: var(--ink); }
 .thread h4 { margin: 2px 0 4px; font: italic 700 19px var(--font-display); }
 .thread-sub { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); }
+.thread-map { color: var(--accent); font-weight: 600; white-space: nowrap; }
 .thread-dots { display: flex; gap: 8px; margin-bottom: 10px; }
 .thread-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px dashed var(--ink-muted); background: transparent; cursor: pointer; }
 .thread-dot.seen { border-style: solid; border-color: var(--ink); background: var(--c); }
