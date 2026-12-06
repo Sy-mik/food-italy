@@ -1,0 +1,67 @@
+# Moduł Seasons: stan, decyzje i wnioski
+
+*6 grudnia 2026. Strona `/seasons/` obok Food i Drinks. Pełny plan (po angielsku, kroki S0–S8) leży w pliku `docs/Flavours of Italy — Seasons module plan.md`. Ten plik zbiera to, co z planu wyszło w praktyce: stan kroków, decyzje z uzasadnieniem i sprawy otwarte. Dopisuj „Stan” pod krokiem, tak jak w `PLAN-UX.md`.*
+
+## Stan kroków
+
+| Krok | Co | Stan |
+| --- | --- | --- |
+| S0 | Źródło przy każdym produkcie, poprawki miesięcy | zrobione |
+| S1 | Produkty w `data/seasons/produce.json` ze schematem | zrobione |
+| S2 | Strona `/seasons/`: widok miesiąca, kalendarz, karta produktu | zrobione |
+| S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
+| S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty) |
+| S5 | Wartości odżywcze i odznaki UE | zrobione (produkty; bez serów i wędlin) |
+| S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
+| S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
+| S8 | `seasonSlide()` i seria story na grudzień | zrobione (`npm run export december`) |
+
+Produktów jest 27, nie 28, jak podaje plan.
+
+## Decyzje i wnioski
+
+### Źródła sezonów (S0)
+- Każdy miesiąc musi stać na stronie źródła. Przy weryfikacji zmieniłem miesiące m.in. szparagów, miecznika, pistacji, kasztanów, bergamotki, karczocha, bakłażana i borowików, a część źródeł podmieniłem, bo nie podawały miesięcy wprost.
+- `regions` w `produce.json` to moje przypisanie na podstawie pola `place`, nie dane ze źródła.
+
+### Smak (S3)
+- Trufle i szafran mają sam opis aromatu zamiast profilu (domyślny wariant planu). Bergamotka ma i profil, i aromat, bo jej smak jest wyraźny.
+- Gdy produkt ma już danie z profilem (np. radicchio, San Marzano), wartości są przepisane 1:1 (`sameAs`), żeby karta produktu i karta dania się nie różniły.
+
+### Warianty sezonowe (S4)
+- Cztery warianty ze źródłem: Moro w grudniu vs Tarocco w szczycie (progi cukier/kwas z dyscyplinarza IGP), radicchio precoce vs tardivo (bielenie w wodzie łagodzi goryczkę), cavolo nero przed i po przymrozku, świeża oliwa vs ta sama wiosną (polifenole spadają).
+- Wszystkie różnią się o 1 punkt na osi, więc strona pisze „Close profiles”. To zgodne z regułą planu (liczą się różnice od 2 punktów) i nie zawyżam szacunków, żeby różnica „wyszła”.
+- Pominięte: San Marzano (nie znalazłem pomiaru pomidora zimowego ze szklarni vs letniego, tylko ogólne twierdzenia) i sery z mleka letniego vs zimowego (potrzebne osobne źródła).
+
+### Wartości odżywcze: CREA zamiast BDA (S5)
+- **BDA (IEO)** pozwala na użycie niekomercyjne z cytatem, ale **każde użycie komercyjne wymaga pisemnej zgody**, a plik Excel jest za darowiznę tylko do celów osobistych i badawczych. Plan przewiduje posty z partnerami i sponsorami, więc to ryzyko. ([warunki](https://bda.ieo.it/?page_id=146), [prawa](https://bda.ieo.it/?page_id=148))
+- **CREA, Tabelle di composizione degli alimenti, aktualizacja 2019** pozwala używać danych „w różnych celach (naukowych, edukacyjnych, komercyjnych…)” pod warunkiem podania źródła. BDA i tak opiera się głównie na CREA. ([strona tabel](https://www.alimentinutrizione.it/sezioni/tabelle-nutrizionali))
+- Szymon zatwierdził CREA 6 grudnia 2026. To nie jest porada prawna: przy sponsoringu warto i tak napisać krótko do CREA.
+- Cytat wymagany przez CREA (w karcie i w `data/nutrition.json`): *Tabelle di composizione degli alimenti, Aggiornamento 2019, a cura di L. Marletta e E. Camilli, CREA Centro di ricerca Alimenti e Nutrizione*, z adresami crea.gov.it/alimenti-e-nutrizione i alimentinutrizione.it.
+
+### Dopasowanie produktów do CREA
+- Dane pobiera `node scripts/fetch-crea.mjs` (parser stron pozycji). Brak składnika na stronie = brak pola, nigdy 0; „tr” (ślad) = 0.
+- 18 z 27 produktów ma wartości. 14 to dopasowania dokładne (m.in. Radicchio di Treviso IGP tardivo, Carciofo Romanesco IGP, San Marzano, Pistacchio di Bronte DOP, *Tuber melanosporum*), 4 ogólne: oliwa nowa → oliwa extra vergine, czereśnie z Vignoli → czereśnie, cebula z Tropei → cebula, opuncja z Etny → opuncja. Karta to podpisuje.
+- **Bez wartości i bez zamiennika**: trufla biała, szafran, winobranie, cavolo nero, puntarelle, miecznik, moeche, bergamotka oraz szparag biały (CREA ma „szparagi uprawne” bez rozróżnienia białe/zielone, a zielone mają inne witaminy). Nie podstawiamy podobnej żywności, np. kapusty włoskiej za cavolo nero.
+
+### Odznaki (S5)
+- Liczy je `src/seasons/claims.ts` z progów rozporządzenia 1924/2006 i wartości referencyjnych z 1169/2011 (oba odczytane z EUR-Lex): „Source of” od 15% wartości referencyjnej w 100 g, „High in” od 30%.
+- **Błonnik: tylko 3 g / 6 g na 100 g.** Rozporządzenie dopuszcza też 1,5 g / 3 g na 100 kcal, ale wtedy prawie każde niskokaloryczne warzywo byłoby „High fibre”.
+- **Białko: liczone, ale ukryte w karcie.** Próg to udział energii z białka (12% / 20%), więc radicchio (16 kcal) czy pomidor dostałyby „High protein”. Prawnie dozwolone, ale mylące. Pominięcie dozwolonej odznaki jest zawsze bezpieczne.
+- Oliwa dostaje „High in vitamin E”, bo próg liczy się na 100 g, czyli dużo więcej, niż zjada się naraz. Zgodne z regułą, zostawione.
+- Ręczne przeliczenie 5 produktów (pomarańcza czerwona, oliwa, czereśnie, kasztany, cime di rapa) jest wpisane na sztywno w `npm run check` jako test.
+- Wartości CREA bywają zaskakujące (np. witamina A w San Marzano 610 µg), ale cytujemy je tak, jak są.
+
+### Wejścia i Instagram (S7, S8)
+- Przycisk „In season” w karcie dania otwiera kartę produktu (danie z produktem sezonowym) albo kalendarz z zaznaczoną sagrą lub świętem. Stare adresy `#explainer/seasons[/<danie>]` przekierowują tak samo.
+- `seasonSlide(productId, month)` w `dev/story-kit.ts`: pasek miesięcy, odznaki IGP/DOP, profil smaku, przy wariancie dwa profile, zdanie `why` i źródła. Poprawiony też import `hexSvg` w story kit (funkcja przeszła do `src/hex.ts`).
+- `npm run check -- --links` nie przechodzi, ale wyłącznie na źródłach dań: gamberorosso i fodors odpowiadają 403 skryptom, it.wikipedia ogranicza liczbę zapytań (strony działają sprawdzane pojedynczo), formaggiomontasio.net ma błędny certyfikat SSL. Żadne źródło modułu Seasons nie zawodzi.
+
+## Sprawy otwarte
+
+- [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak)
+- [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
+- [ ] S5 dalej: sery i wędliny, notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
+- [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.
+- [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
+- [ ] Na telefonie nazwa strony w nagłówku Food i Drinks skraca się do „Flav…”.
