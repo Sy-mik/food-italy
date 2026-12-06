@@ -21,6 +21,7 @@ import { cellarCount, onProgressChange } from './progress';
 import { cellarOpen, closeCellar, openCellar, refreshCellar } from './cellar';
 import { isGroupBy, renderList, type GroupBy } from './listview';
 import { initSearch } from './search';
+import { createDrinkLayers, isLayer, isRoute, LAYERS, type Layer } from './layers';
 
 /** Powyżej tej skali widać prowincje i pieczątki napojów (jak PROVINCE_K na stronie dań). */
 const PROVINCE_K = 2.2;
@@ -66,11 +67,13 @@ const gRegBorders = viewport.append('path').attr('class', 'reg-borders');
 const gSelected = viewport.append('path').attr('class', 'region-outline');
 const gLabels = viewport.append('g').attr('class', 'labels');
 const gStamps = viewport.append('g').attr('class', 'drink-stamps');
+const gLayer = viewport.append('g').attr('class', 'map-layer');
 
 // pasek nad mapą: Map | List i filtr rodzajów (w widoku listy filtr przenosi się do jej nagłówka)
 const viewBar = document.createElement('div');
 viewBar.className = 'drink-bar';
-viewBar.innerHTML = `<div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">List</button></div>`;
+viewBar.innerHTML = `<div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+  <div class="view-toggle layer-toggle" role="group" aria-label="Map layer">${LAYERS.map((l) => `<button type="button" data-layer="${l.id}" aria-pressed="${l.id === 'areas'}">${l.label}</button>`).join('')}</div>`;
 wrap.append(viewBar);
 const filterBar = document.createElement('div');
 filterBar.className = 'drink-filters';
@@ -133,7 +136,7 @@ function render() {
     .attr('class', 'region')
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
-    .on('mousemove', (e, d) => { const c = d.properties.reg_istat_code; showTip(e, `${regionName(c)} · ${countIn(c)} drinks`); })
+    .on('mousemove', (e, d) => { const c = d.properties.reg_istat_code; showTip(e, layers.tip(c, `${regionName(c)} · ${countIn(c)} drinks`)); })
     .on('mouseleave', hideTip)
     .on('click', (e, d) => { e.stopPropagation(); selectRegion(d.properties.reg_istat_code, true); });
   gRegBorders.attr('d', path(borders));
@@ -165,14 +168,18 @@ function drawProvinces() {
 }
 
 /** Pieczątki napojów: tylko po przybliżeniu (widok kraju bez pinezek, zasada „Capitals, not pins”). */
+const placeCtx = {
+  project: (p: [number, number]) => projection(p) as [number, number] | null,
+  provinceCentroid: (acr: string) => { const p = provinces.find((x) => x.properties.prov_acr === acr); return p ? (path.centroid(p) as [number, number]) : null; },
+  provinceRegion: (acr: string) => provinces.find((x) => x.properties.prov_acr === acr)?.properties.reg_istat_code,
+  regionPoint,
+};
+/** Punkty wszystkich napojów bez filtra rodzajów (dla tras: trasa nie znika, gdy wino jest odfiltrowane). */
+let allSpots: Spot[] = [];
 function drawStamps() {
   const list = drinks.filter((d) => state.activeKinds.has(drinkKind(d)));
-  spots = placeDrinks(list, {
-    project: (p) => projection(p) as [number, number] | null,
-    provinceCentroid: (acr) => { const p = provinces.find((x) => x.properties.prov_acr === acr); return p ? (path.centroid(p) as [number, number]) : null; },
-    provinceRegion: (acr) => provinces.find((x) => x.properties.prov_acr === acr)?.properties.reg_istat_code,
-    regionPoint,
-  });
+  spots = placeDrinks(list, placeCtx);
+  allSpots = placeDrinks(drinks, placeCtx);
   const g = gStamps.selectAll<SVGGElement, Spot>('g.marker')
     .data(spots, (s) => `${s.d.id}@${s.region}`)
     .join((enter) => {
@@ -191,12 +198,14 @@ function drawStamps() {
     .on('click', (e, s) => { e.stopPropagation(); openDrink(s.d); })
     .on('keydown', (e: KeyboardEvent, s) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrink(s.d); } });
   g.select('use').attr('href', (s) => `#wi-${iconName(drinkLook(s.d), s.d.icon)}`);
+  layers.draw();
   rescale();
 }
 
 /** Stały rozmiar pieczątek, etykiet i fal na ekranie niezależnie od zoomu. */
 function rescale() {
   const k = state.k;
+  layers.rescale(k);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
   gLabels.selectAll<SVGTextElement, unknown>('text').attr('transform', function () {
@@ -243,7 +252,7 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, listPage: listPage() });
+  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, onRoute: (id) => setLayer('route', id), listPage: listPage() });
   highlight();
   syncHash();
   syncPage();
@@ -286,7 +295,30 @@ function showCellar(code?: string) {
   openCellar(code, { onDrink: openDrink, onRegion: (c) => { if (viewPrefs.view === 'list') setView('map', false); selectRegion(c, true); }, onClose: () => syncHash() });
 }
 
+// ---------- warstwy mapy (krok 9): Areas · Cellar · Routes ----------
+const layers = createDrinkLayers(svg, gLayer, {
+  path,
+  regions: () => regions,
+  pointOf: (id) => { const s = allSpots.find((x) => x.d.id === id && x.region === x.d.region); return s ? [s.x, s.y] : null; },
+  onCellar: (code) => showCellar(code),
+  onDrink: (id) => openDrink(drinks.find((d) => d.id === id)!),
+});
+function setLayer(l: Layer, routeId = '') {
+  layers.set(l, routeId);
+  viewBar.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === l)));
+  // trasa i postęp biegną przez cały kraj: wracamy do widoku Włoch
+  if (l !== 'areas' && state.k > 1.01) svg.transition().duration(600).call(zoom.transform, zoomIdentity);
+  if (l === 'route') { state.selectedRegion = null; state.selectedProvince = null; sheet.raise('half'); setPanel(routeId ? { kind: 'route', id: routeId } : { kind: 'routes' }); }
+  else if (state.panel.kind === 'routes' || state.panel.kind === 'route') setPanel({ kind: 'intro' });
+  else syncHash();
+}
+viewBar.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-layer]');
+  if (b && isLayer(b.dataset.layer)) setLayer(b.dataset.layer);
+});
+
 function resetView() {
+  if (layers.layer === 'route') { layers.set('areas'); viewBar.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === 'areas'))); }
   state.selectedRegion = null;
   state.selectedProvince = null;
   if (isPhone()) sheet.set('half');
@@ -314,7 +346,8 @@ function renderFilters() {
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
 function syncHash() {
   const p = state.panel;
-  setHash(p.kind === 'drink' ? `#drink/${p.id}` : p.kind === 'grape' ? `#grape/${p.id}` : p.kind === 'region' || p.kind === 'province' ? `#region/${p.code}` : '');
+  setHash(p.kind === 'drink' ? `#drink/${p.id}` : p.kind === 'grape' ? `#grape/${p.id}` : p.kind === 'region' || p.kind === 'province' ? `#region/${p.code}`
+    : p.kind === 'route' ? `#route/${p.id}` : p.kind === 'routes' ? '#routes' : layers.layer === 'cellar' ? '#map/cellar' : '');
 }
 function route(hash = location.hash) {
   const [kind, arg] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
@@ -323,6 +356,9 @@ function route(hash = location.hash) {
   const d = (kind === 'drink' || kind === 'wine') && drinks.find((x) => x.id === arg);
   if (d) return openDrink(d);
   if (kind === 'grape' && drinks.some((x) => x.type === 'wine' && x.grapes.some((g) => g.grape === arg))) return openGrape(arg);
+  if (kind === 'routes') return setLayer('route');
+  if (kind === 'route' && isRoute(arg)) return setLayer('route', arg);
+  if (kind === 'map' && isLayer(arg) && arg !== 'route') { setPanel({ kind: 'intro' }); return setLayer(arg); }
   if (kind === 'region' && regions.some((r) => r.properties.reg_istat_code === arg)) return selectRegion(arg, true);
   setPanel({ kind: 'intro' });
 }
@@ -376,7 +412,7 @@ initSearch({ onDrink: openDrink, onGrape: openGrape, onRegion: (c) => { if (view
 
 // licznik Cellar book w nagłówku i dolnym pasku; zmiana znaczników odświeża kartę, listę i otwartą książkę
 const syncCount = () => document.querySelectorAll('[data-cellar-count]').forEach((b) => (b.textContent = cellarCount()));
-onProgressChange(() => { syncCount(); refreshMarks(panelEl); renderListView(); refreshCellar(); });
+onProgressChange(() => { syncCount(); refreshMarks(panelEl); renderListView(); refreshCellar(); layers.draw(); if (state.panel.kind === 'route') setPanel(state.panel); });
 syncCount();
 
 homeBtn.onclick = resetView;

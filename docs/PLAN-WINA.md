@@ -276,7 +276,14 @@ Według wzoru `src/map-layers.ts`, ale we własnym module `src/wine/layers.ts`, 
 
 **Gotowe, gdy:** każda warstwa działa na desktopie i telefonie, a mapa bez warstwy wygląda jak w kroku 5.
 
-**Stan:**
+**Stan (6 grudnia 2026): Areas, Cellar i Route zrobione; Harvest odłożony.**
+
+- `src/wine/layers.ts` według wzoru `src/map-layers.ts`, z klasami CSS warstw strony dań (`layer-passport`, `layer-chip`, `layer-thread-line`, `layer-step`). Przełącznik **Areas · Cellar · Routes** w pasku nad mapą (także na telefonie).
+- **Cellar**: region wypełniony według postępu w kanonie (krok 8), etykieta „✦ x/5” w regionach z czymś spróbowanym; kliknięcie otwiera stronę regionu w Cellar book. Adres `#map/cellar`.
+- **Route**: `src/wine/routes.ts`, 5 tras jednego szczepu przez kilka regionów: Nebbiolo (Piemont, Valle d'Aosta, Valtellina), Sangiovese (Toskania, Umbria), Montepulciano (Marche, Abruzzo, Molise), Aglianico (Kampania, Basilicata), Vermentino (Liguria, Sardynia). Wino jest na trasie tylko wtedy, gdy szczep jest w jego `grapes` jako główny (nie „max.”); walidator to sprawdza. Panel „Routes” z listą, panel trasy z numerowanymi winami (udział szczepu z danych, licznik spróbowanych), na mapie numerki i linia; dwa wina w jednym punkcie (Barolo i Barbaresco w CN) stoją obok siebie. Adresy `#routes` i `#route/<id>`.
+- **Harvest** odłożony: wymaga dat winobrania i świąt wina ze źródeł (konsorcja, gminy, organizatorzy) na każdy miesiąc; to osobne zbieranie danych.
+- Areas bez zmian względem kroku 5.
+- Zrzuty: `docs/ux-handoff/screens/drinks/s9-*.png`.
 
 ---
 

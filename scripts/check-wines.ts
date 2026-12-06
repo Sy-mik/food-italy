@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
+import { ROUTES } from '../src/wine/routes';
 
 const root = join(import.meta.dirname, '..');
 const CANON_PER_REGION = 5;
@@ -170,6 +171,23 @@ for (const [reg, n] of drinksByRegion) {
 }
 for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`region ${reg}: kanon ma ${n} pozycji (wina i inne napoje razem), najwyżej ${CANON_PER_REGION}`);
 
+// trasy (krok 9): każde wino istnieje i ma szczep trasy wśród swoich szczepów (nie jako domieszkę „max.”)
+{
+  const wineById = new Map<string, { grapes: { grape: string; note?: string }[] }>();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    const parsed = WineFileSchema.safeParse(JSON.parse(readFileSync(join(dir, file), 'utf8')));
+    if (parsed.success) for (const w of parsed.data.wines) wineById.set(w.id, w);
+  }
+  for (const r of ROUTES) {
+    if (!grapeIds.has(r.grape)) errors.push(`trasa ${r.id}: nieznany szczep ${r.grape}`);
+    if (r.wines.length < 3 || new Set(r.wines).size !== r.wines.length) errors.push(`trasa ${r.id}: potrzeba co najmniej 3 różnych win`);
+    for (const id of r.wines) {
+      const g = wineById.get(id)?.grapes.find((x) => x.grape === r.grape);
+      if (!wineById.has(id)) errors.push(`trasa ${r.id}: nieznane wino ${id}`);
+      else if (!g || /^max\./.test(g.note ?? '')) errors.push(`trasa ${r.id}: wino ${id} nie jest głównie z ${r.grape}`);
+    }
+  }
+}
 for (const g of grapeIds) if (!usedGrapes.has(g)) warnings.push(`szczep "${g}" nie jest używany przez żadne wino`);
 // Każde wino potrzebuje źródła urzędowego dla oznaczenia: lista MASAF (masaf.source) albo eAmbrosia.
 if (noOfficial.length) errors.push(`wina bez źródła urzędowego (lista MASAF: ${masaf.source}): ${noOfficial.join(', ')}`);

@@ -9,12 +9,15 @@ import { DRINK_KINDS, FOOD_GROUPS, type DrinkKind } from './styles';
 import { hexSvg, type HexAxis } from '../hex';
 import { lookName, wineStamp, wineVars } from './stamp';
 import { canonOf, markOf, tally, toggleMark } from './progress';
+import { ROUTES } from './routes';
 
 export type PanelState =
   | { kind: 'intro' }
   | { kind: 'region'; code: string }
   | { kind: 'province'; code: string; acr: string; name: string }
   | { kind: 'grape'; id: string }
+  | { kind: 'routes' }
+  | { kind: 'route'; id: string }
   | { kind: 'drink'; id: string };
 
 export interface Ctx {
@@ -25,6 +28,8 @@ export interface Ctx {
   onGrape: (id: string) => void;
   /** Cellar book na stronie regionu. */
   onCellar: (code: string) => void;
+  /** Trasa na mapie (warstwa Route). */
+  onRoute: (id: string) => void;
   /** Telefon w widoku listy: karta jest osobną stroną, „wstecz” wraca do listy. */
   listPage?: boolean;
 }
@@ -228,6 +233,18 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
       <h3>From this province</h3>${here.length ? drinkRowsHtml(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
       ${regional.length ? `<h3>Made across the region</h3>${drinkRowsHtml(regional)}` : ''}`;
+  } else if (p.kind === 'routes') {
+    html = `<button class="back" data-reset>← All of Italy</button>
+      <h2>Routes</h2><p class="lede">One grape across several regions. Pick a route to see it on the map, numbered in order.</p>
+      <ul class="route-list">${ROUTES.map((r) => `<li><button type="button" class="route-row" data-route="${r.id}"><strong>${esc(r.title)}</strong><small>${r.wines.length} wines · ${esc(grapes.get(r.grape)?.name ?? r.grape)}</small><span>${esc(r.sub)}</span></button></li>`).join('')}</ul>`;
+  } else if (p.kind === 'route') {
+    const r = ROUTES.find((x) => x.id === p.id)!;
+    const ws = r.wines.map((id) => drinks.find((d) => d.id === id)!).filter(Boolean);
+    const t = tally(ws);
+    html = `<button class="back" data-routes>← All routes</button>
+      <p class="kicker">Route · ${t.tried} of ${ws.length} tried</p><h2>${esc(r.title)}</h2><p class="lede">${esc(r.sub)}</p>
+      <ol class="route-steps">${ws.map((d, i) => `<li><button class="dish-row" data-drink="${esc(d.id)}"><span class="route-n${markOf(d.id) === 'tried' ? ' seen' : ''}" style="${wineVars(drinkLook(d))}">${i + 1}</span>${stampOf(d)}<span class="dish-text"><strong>${esc(d.name.it)}</strong><em>${esc(regionName(d.region))} · ${esc(d.type === 'wine' ? d.grapes.find((g) => g.grape === r.grape)?.note ?? '' : '')}</em></span></button></li>`).join('')}</ol>
+      <p><button type="button" class="wine-link cb-map" data-grape="${r.grape}">All wines from ${esc(grapes.get(r.grape)?.name ?? r.grape)}</button></p>`;
   } else if (p.kind === 'grape') {
     html = grapeHtml(p.id, vis);
   } else {
@@ -239,6 +256,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-drink]').forEach((b) => (b.onclick = () => ctx.onDrink(drinks.find((d) => d.id === b.dataset.drink)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('[data-route]').forEach((b) => (b.onclick = () => ctx.onRoute(b.dataset.route!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-routes]').forEach((b) => (b.onclick = () => ctx.onRoute('')));
   el.querySelectorAll<HTMLButtonElement>('[data-cellar]').forEach((b) => (b.onclick = () => ctx.onCellar(b.dataset.cellar!)));
   el.querySelectorAll<HTMLButtonElement>('[data-mark-drink] [data-mark]').forEach((b) => (b.onclick = () => {
     toggleMark(b.closest<HTMLElement>('[data-mark-drink]')!.dataset.markDrink!, b.dataset.mark as 'tried' | 'want');
