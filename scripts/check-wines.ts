@@ -71,6 +71,7 @@ function checkCommon(at: string, region: string, w: Placed) {
 const usedGrapes = new Set<string>();
 const fileRegions = new Set<string>();
 const canonByRegion = new Map<string, number>(); // kanon liczony łącznie z win i innych napojów (PLAN-NAPOJE, decyzja 5)
+const drinksByRegion = new Map<string, number>(); // wszystkie napoje regionu (region główny, jak kanon)
 const noOfficial: string[] = [];
 let count = 0;
 const dir = join(root, 'data/wines');
@@ -86,6 +87,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   if (fileRegions.has(r.region)) errors.push(`wines/${file}: region ${r.region} zdefiniowany ponownie`);
   fileRegions.add(r.region);
   canonByRegion.set(r.region, (canonByRegion.get(r.region) ?? 0) + r.wines.filter((w) => w.canon).length);
+  drinksByRegion.set(r.region, (drinksByRegion.get(r.region) ?? 0) + r.wines.length);
 
   for (const w of r.wines) {
     count++;
@@ -132,6 +134,7 @@ for (const file of existsSync(spiritDir) ? readdirSync(spiritDir).filter((f) => 
   if (spiritRegions.has(r.region)) errors.push(`spirits/${file}: region ${r.region} zdefiniowany ponownie`);
   spiritRegions.add(r.region);
   canonByRegion.set(r.region, (canonByRegion.get(r.region) ?? 0) + r.spirits.filter((x) => x.canon).length);
+  drinksByRegion.set(r.region, (drinksByRegion.get(r.region) ?? 0) + r.spirits.length);
   for (const x of r.spirits) {
     spiritCount++;
     const at = `spirits/${file}/${x.id}`;
@@ -152,6 +155,11 @@ for (const file of existsSync(spiritDir) ? readdirSync(spiritDir).filter((f) => 
     }
     urls.push(...x.sources);
   }
+}
+// Cellar book (krok 8): każdy region ma pełny kanon, czyli 5 pozycji albo wszystkie, gdy napojów jest mniej (żadnej strony 0/0)
+for (const [reg, n] of drinksByRegion) {
+  const want = Math.min(CANON_PER_REGION, n), got = canonByRegion.get(reg) ?? 0;
+  if (got < want) errors.push(`region ${reg}: kanon ma ${got} pozycji, a powinien ${want} (5 albo wszystkie napoje regionu)`);
 }
 for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`region ${reg}: kanon ma ${n} pozycji (wina i inne napoje razem), najwyżej ${CANON_PER_REGION}`);
 

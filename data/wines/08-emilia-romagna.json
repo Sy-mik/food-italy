@@ -27,6 +27,7 @@
         "tagliatelle-al-ragu",
         "lasagne-alla-bolognese"
       ],
+      "canon": true,
       "description": {
         "en": "A lightly sparkling red from Lambrusco di Sorbara grapes in the province of Modena, known as “the Lambrusco of the violet”. Suggested with zampone, tortellini, tagliatelle and lasagne alla bolognese."
       },
@@ -56,6 +57,7 @@
       "pairs": [
         "brodetto"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from Albana in the provinces of Forlì-Cesena and Ravenna and the metropolitan city of Bologna, made dry, off-dry, sweet and passito. The first certain record dates from 1300; suggested with fish soups and brodetti."
       },
@@ -81,6 +83,7 @@
         "BO",
         "MO"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from Grechetto gentile (Pignoletto) in the hills south-west of Bologna and in a corner of the province of Modena, made lightly sparkling, sparkling and still."
       },

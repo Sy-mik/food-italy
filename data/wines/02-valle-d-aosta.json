@@ -20,6 +20,7 @@
       ],
       "place": "Donnas",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Nebbiolo, grown around Donnas, Pont-Saint-Martin, Perloz and Bard at the lower end of the valley. It ages at least 24 months, 10 of them in wood. It is one of the sub-zones of the region's single DOC, Valle d'Aosta."
       },
@@ -45,6 +46,7 @@
       "provinces": [
         "AO"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 70% Petit Rouge, a sub-zone of the Valle d'Aosta DOC. It ages at least 5 months, 8 for the Superiore."
       },
@@ -74,6 +76,7 @@
       "pairs": [
         "fonduta-valdostana"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Petit Rouge grown in part of the comune of Arvier, a sub-zone of the Valle d'Aosta DOC. Suggested with red meat, game and fonduta."
       },

@@ -15,6 +15,7 @@
         }
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Cannonau, made across Sardinia, with sub-zones at Oliena, Capo Ferrato and Jerzu. Also made as rosé, liquoroso and passito."
       },
@@ -39,6 +40,7 @@
       "provinces": [
         "OT"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from Vermentino in the north-east of Sardinia, around Olbia, Arzachena and Tempio Pausania. Served cold as an aperitif or with roast fish, molluscs and shellfish."
       },
@@ -60,6 +62,7 @@
           "note": "min. 85%"
         }
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from Vermentino made across Sardinia, also as a sparkling wine. Suggested with fish starters, oysters, shellfish and grilled fish."
       },
@@ -84,6 +87,7 @@
       "provinces": [
         "CI"
       ],
+      "canon": true,
       "description": {
         "en": "A red from Carignano grown in the Sulcis, in the south-west of Sardinia, also made as rosé and passito. The vines must be trained as bush vines (alberello)."
       },

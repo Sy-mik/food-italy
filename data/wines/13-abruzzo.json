@@ -24,6 +24,7 @@
       "pairs": [
         "arrosticini"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Montepulciano made in all four provinces of Abruzzo. In 2007 it was Italy's largest DOC by production. Young, it suits grilled pork and mutton."
       },
@@ -52,6 +53,7 @@
       "provinces": [
         "TE"
       ],
+      "canon": true,
       "description": {
         "en": "The DOCG version of Montepulciano d'Abruzzo, from at least 90% Montepulciano in about thirty comuni of the province of Teramo. Suggested with grilled red meat, game and meat sauces."
       },
@@ -82,6 +84,7 @@
         "PE",
         "TE"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from Trebbiano and Bombino bianco made in all four provinces of Abruzzo. Suggested with fish starters and baked or grilled fish."
       },
@@ -109,6 +112,7 @@
         "PE",
         "TE"
       ],
+      "canon": true,
       "description": {
         "en": "A rosé from at least 85% Montepulciano made across Abruzzo. Apart from Lambrusco, Montepulciano is described as the only grape that gives a rosé without removing the skins."
       },

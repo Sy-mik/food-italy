@@ -12,6 +12,7 @@
       "provinces": [
         "TN"
       ],
+      "canon": true,
       "description": {
         "en": "Grappa from Trentino, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },
@@ -32,6 +33,7 @@
       "provinces": [
         "BZ"
       ],
+      "canon": true,
       "description": {
         "en": "Grappa from South Tyrol (Grappa dell'Alto Adige), a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },

@@ -25,6 +25,7 @@
         "BS"
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."
       },
@@ -49,6 +50,7 @@
       "provinces": [
         "SO"
       ],
+      "canon": true,
       "description": {
         "en": "A dry red wine made from Nebbiolo grapes (called Chiavennasca locally) that are dried before pressing, in the province of Sondrio. The vines grow on terraces that add up to at least 2,500 km of walls."
       },
@@ -73,6 +75,7 @@
       "provinces": [
         "SO"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 90% Nebbiolo (Chiavennasca) in the province of Sondrio, with the historic sub-zones Maroggia, Sassella, Grumello, Inferno and Valgella. It ages at least 24 months, 12 of them in wooden casks."
       },

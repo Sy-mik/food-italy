@@ -6,7 +6,7 @@
     <title>Drinks of Italy · Flavours of Italy</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-17 -17 34 34'%3E%3Ccircle r='16' fill='%23cf3b22' stroke='%232a1c12' stroke-width='1.6'/%3E%3Ccircle r='11.4' fill='%23fbf4e4' stroke='%232a1c12' stroke-width='.8'/%3E%3Cpath d='M-6 6 L0 -8 L6 6 Z' fill='%233f8f3a' stroke='%232a1c12' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   </head>
-  <!-- Strona napojów (docs/PLAN-WINA.md, docs/PLAN-NAPOJE.md). Układ jak index.html; dolny pasek dojdzie w kroku 8. -->
+  <!-- Strona napojów (docs/PLAN-WINA.md, docs/PLAN-NAPOJE.md). Układ jak index.html, z dolnym paskiem Map · List · Cellar book (krok 8). -->
   <body class="wine">
     <header class="topbar">
       <div class="brand">
@@ -22,6 +22,7 @@
           role="combobox" aria-label="Search drinks, grapes and regions" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
       </div>
+      <nav class="quicklinks" aria-label="Cellar book"><a class="ql pp-link" href="#cellar"><span aria-hidden="true">✦</span> Cellar book <b data-cellar-count></b></a></nav>
     </header>
     <main class="layout">
       <div class="map-wrap" id="map-wrap">
@@ -34,6 +35,11 @@
         <div class="panel" id="panel" aria-live="polite"></div>
       </aside>
     </main>
+    <nav class="tabbar" id="tabbar" aria-label="Main">
+      <button type="button" class="tab" data-view="map" aria-pressed="true"><span class="tab-ico" aria-hidden="true">◎</span>Map</button>
+      <button type="button" class="tab" data-view="list" aria-pressed="false"><span class="tab-ico" aria-hidden="true">☰</span>List</button>
+      <a class="tab" href="#cellar"><span class="tab-ico" aria-hidden="true">✦</span><span class="tab-label">Cellar book <b data-cellar-count></b></span></a>
+    </nav>
     <script type="module" src="/src/wine/main.ts"></script>
   </body>
 </html>

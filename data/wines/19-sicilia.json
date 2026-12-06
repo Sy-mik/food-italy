@@ -21,6 +21,7 @@
       ],
       "place": "Marsala",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."
       },
@@ -47,6 +48,7 @@
       "provinces": [
         "CT"
       ],
+      "canon": true,
       "description": {
         "en": "Red, white, rosé and sparkling wines from the slopes of Mount Etna in the province of Catania; the reds are made from Nerello mascalese and Nerello cappuccio."
       },
@@ -78,6 +80,7 @@
         "CL"
       ],
       "place": "Vittoria",
+      "canon": true,
       "description": {
         "en": "A red from Nero d'Avola and Frappato around Vittoria, in the provinces of Ragusa, Catania and Caltanissetta. It is the only Sicilian DOCG."
       },

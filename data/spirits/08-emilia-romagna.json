@@ -15,6 +15,7 @@
         "BO"
       ],
       "place": "Bologna",
+      "canon": true,
       "description": {
         "en": "Created in Bologna in 1885 by Stanislao Cobianchi as Elisir Lungavita and renamed eleven years later for Elena of Montenegro, who married Victor Emmanuel III. It is made at Zola Predosa near Bologna."
       },
@@ -36,6 +37,7 @@
       "provinces": [
         "MO"
       ],
+      "canon": true,
       "description": {
         "en": "A walnut liqueur from the province of Modena. By tradition the walnuts are picked on the night of San Giovanni by the most expert woman, barefoot and by hand, without iron tools."
       },

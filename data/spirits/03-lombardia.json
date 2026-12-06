@@ -15,6 +15,7 @@
         "MI"
       ],
       "place": "Milano",
+      "canon": true,
       "description": {
         "en": "A bitter amaro invented in 1845 by Bernardino Branca in his Milan shop. The recipe is kept secret and handed down in the family, and it is still made in Milan."
       },
@@ -72,6 +73,7 @@
       "kind": "grappa",
       "status": "IG",
       "base": "Fermented grape pomace",
+      "canon": true,
       "description": {
         "en": "Grappa from Lombardy, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },

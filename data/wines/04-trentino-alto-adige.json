@@ -19,6 +19,7 @@
       ],
       "place": "Mezzolombardo",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine made only from Teroldego on the Campo Rotaliano plain, around Mezzolombardo and Mezzocorona in the province of Trento. It is also made as a rosé (Kretzer)."
       },
@@ -51,6 +52,7 @@
       "provinces": [
         "TN"
       ],
+      "canon": true,
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from the province of Trento, kept at least 15 months on its lees, 36 for a Riserva. Giulio Ferrari was key to developing it in the early 20th century."
       },
@@ -76,6 +78,7 @@
         "BZ",
         "TN"
       ],
+      "canon": true,
       "description": {
         "en": "A light red wine from Schiava grapes grown around Lake Caldaro, in the provinces of Bolzano and Trento. Vineyards around the lake are documented as early as the 6th century BC."
       },

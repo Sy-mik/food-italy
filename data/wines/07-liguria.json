@@ -25,6 +25,7 @@
         "SP"
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A white wine from Bosco, Albarola and Vermentino grown in Riomaggiore, Vernazza, Monterosso al Mare and parts of La Spezia."
       },
@@ -57,6 +58,7 @@
       "provinces": [
         "SP"
       ],
+      "canon": true,
       "description": {
         "en": "The sweet version of Cinque Terre, made from dried grapes; Bosco is preferred because its skins hold up during drying. It is released from 1 November of the year after the harvest and is a Slow Food presidium."
       },
@@ -82,6 +84,7 @@
         "IM"
       ],
       "place": "Dolceacqua",
+      "canon": true,
       "description": {
         "en": "A red wine from at least 95% Rossese around Dolceacqua in the province of Imperia. Its rules were the first approved in Liguria, in 1972."
       },
@@ -114,6 +117,7 @@
       "alsoIn": [
         "09"
       ],
+      "canon": true,
       "description": {
         "en": "White and red wines from the hills on the border of Liguria and Tuscany, in the provinces of La Spezia and Massa-Carrara; the Vermentino version uses at least 90% Vermentino. Pliny wrote that the wine of Luni was the best of Etruria."
       },

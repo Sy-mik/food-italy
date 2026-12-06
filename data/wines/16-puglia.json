@@ -20,6 +20,7 @@
       ],
       "place": "Manduria",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine made only from Primitivo around Manduria, in the provinces of Taranto and Brindisi."
       },
@@ -46,6 +47,7 @@
         "BR"
       ],
       "place": "Manduria",
+      "canon": true,
       "description": {
         "en": "A naturally sweet red from Primitivo in the Manduria area, with at least 16% alcohol. It became a separate DOCG in 2011."
       },
@@ -71,6 +73,7 @@
         "BR",
         "LE"
       ],
+      "canon": true,
       "description": {
         "en": "Red and rosé wines from at least 75% Negroamaro, in the provinces of Brindisi and Lecce; the denomination also covers whites and an Aleatico. Suggested with roasts, strong cheeses and game."
       },

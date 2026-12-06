@@ -13,6 +13,7 @@
         "Artemisia spicata",
         "Artemisia umbelliformis"
       ],
+      "canon": true,
       "description": {
         "en": "The Aosta Valley's genepì, a digestive liqueur from the flowering stems of alpine Artemisia, a geographical indication since 2020."
       },
@@ -29,6 +30,7 @@
       "kind": "grappa",
       "status": "IG",
       "base": "Fermented grape pomace",
+      "canon": true,
       "description": {
         "en": "Grappa from the Aosta Valley, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },

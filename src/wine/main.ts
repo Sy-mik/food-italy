@@ -16,7 +16,9 @@ import { drinks, drinkKind, drinkLook, drinksByRegion, type DrinkEntry } from '.
 import { DRINK_KINDS, type DrinkKind } from './styles';
 import { ICONS, iconName, lookName, wineVars } from './stamp';
 import { placeDrinks, type Spot } from './place';
-import { renderPanel, type PanelState } from './panel';
+import { refreshMarks, renderPanel, type PanelState } from './panel';
+import { cellarCount, onProgressChange } from './progress';
+import { cellarOpen, closeCellar, openCellar, refreshCellar } from './cellar';
 import { isGroupBy, renderList, type GroupBy } from './listview';
 import { initSearch } from './search';
 
@@ -241,7 +243,7 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, listPage: listPage() });
+  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, listPage: listPage() });
   highlight();
   syncHash();
   syncPage();
@@ -280,6 +282,10 @@ function openGrape(id: string) {
   setPanel({ kind: 'grape', id });
 }
 
+function showCellar(code?: string) {
+  openCellar(code, { onDrink: openDrink, onRegion: (c) => { if (viewPrefs.view === 'list') setView('map', false); selectRegion(c, true); }, onClose: () => syncHash() });
+}
+
 function resetView() {
   state.selectedRegion = null;
   state.selectedProvince = null;
@@ -312,6 +318,8 @@ function syncHash() {
 }
 function route(hash = location.hash) {
   const [kind, arg] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
+  if (kind === 'cellar') { if (state.panel.kind === 'intro' && !cellarOpen()) setPanel({ kind: 'intro' }); return showCellar(arg); }
+  if (cellarOpen()) closeCellar();
   const d = (kind === 'drink' || kind === 'wine') && drinks.find((x) => x.id === arg);
   if (d) return openDrink(d);
   if (kind === 'grape' && drinks.some((x) => x.type === 'wine' && x.grapes.some((g) => g.grape === arg))) return openGrape(arg);
@@ -365,6 +373,11 @@ matchMedia('(max-width: 800px)').addEventListener('change', () => setPanel(state
 
 // region z wyszukiwarki pokazujemy na mapie, także gdy otwarta jest lista
 initSearch({ onDrink: openDrink, onGrape: openGrape, onRegion: (c) => { if (viewPrefs.view === 'list') setView('map', false); selectRegion(c, true); } });
+
+// licznik Cellar book w nagłówku i dolnym pasku; zmiana znaczników odświeża kartę, listę i otwartą książkę
+const syncCount = () => document.querySelectorAll('[data-cellar-count]').forEach((b) => (b.textContent = cellarCount()));
+onProgressChange(() => { syncCount(); refreshMarks(panelEl); renderListView(); refreshCellar(); });
+syncCount();
 
 homeBtn.onclick = resetView;
 svg.on('click', () => { if (state.panel.kind !== 'intro') resetView(); });

@@ -15,6 +15,7 @@
         "CL"
       ],
       "place": "Caltanissetta",
+      "canon": true,
       "description": {
         "en": "An herbal amaro from Caltanissetta. Monks of the abbey of Santo Spirito gave their recipe to Salvatore Averna in 1859, and production for his guests began in 1868."
       },
@@ -30,6 +31,7 @@
       "kind": "grappa",
       "status": "IG",
       "base": "Fermented grape pomace",
+      "canon": true,
       "description": {
         "en": "Grappa from Sicily, a protected geographical indication. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },

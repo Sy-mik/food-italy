@@ -36,9 +36,10 @@
       "kind": "liqueur",
       "status": "IG",
       "base": "Lemon peel macerated in alcohol, mixed with sugar syrup",
-            "provinces": [
+      "provinces": [
         "NA"
       ],
+      "canon": true,
       "description": {
         "en": "Limoncello from Sorrento, a geographical indication. By tradition limoncello was born in the early 20th century, and Sorrento, Amalfi and Capri all claim it; in Campania it is made with the Sorrento lemon (femminello) or the sfusato amalfitano."
       },
@@ -56,9 +57,10 @@
       "kind": "liqueur",
       "status": "IG",
       "base": "Lemon peel macerated in alcohol, mixed with sugar syrup",
-            "provinces": [
+      "provinces": [
         "SA"
       ],
+      "canon": true,
       "description": {
         "en": "Limoncello from the Amalfi Coast, a geographical indication. Lemon peel is steeped in alcohol and then mixed with sugar syrup."
       },

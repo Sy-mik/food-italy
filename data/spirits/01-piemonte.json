@@ -38,6 +38,7 @@
         "wormwood"
       ],
       "place": "Torino",
+      "canon": true,
       "description": {
         "en": "A vermouth from Turin and all of Piedmont. Antonio Benedetto Carpano began making it on an industrial scale in Turin in 1786, naming it after Wermut, the German word for wormwood. A protected geographical indication since 2017."
       },
@@ -58,6 +59,7 @@
         "Artemisia spicata",
         "Artemisia umbelliformis"
       ],
+      "canon": true,
       "description": {
         "en": "A digestive liqueur made by steeping the flowering stems of alpine Artemisia in alcohol. The Piedmont version became a geographical indication in 2012, the first of the genepì names."
       },

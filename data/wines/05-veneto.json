@@ -33,6 +33,7 @@
         "sarde-in-saor",
         "moeche"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine made mostly from Glera (at least 85%) across nine provinces of Veneto and Friuli-Venezia Giulia. Best known as a sparkling wine (spumante), it is also made lightly sparkling (frizzante) and still."
       },
@@ -61,6 +62,7 @@
       "provinces": [
         "VR"
       ],
+      "canon": true,
       "description": {
         "en": "A dry red wine made from dried Corvina and Rondinella grapes in the province of Verona, with at least 14% alcohol. Legend has it that the name was born in 1936: “this is not an amaro, it is an amarone”."
       },
@@ -117,6 +119,7 @@
       "provinces": [
         "TV"
       ],
+      "canon": true,
       "description": {
         "en": "The DOCG Prosecco from the hills between Conegliano and Valdobbiadene in the province of Treviso, made sparkling, lightly sparkling and still. The hills were added to the UNESCO World Heritage list in 2019."
       },

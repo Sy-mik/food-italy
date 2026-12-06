@@ -19,6 +19,7 @@
       ],
       "place": "Taurasi",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Aglianico around Taurasi in the province of Avellino. It ages at least 3 years, one in casks; the vine probably reached southern Italy with Greek settlers."
       },
@@ -43,6 +44,7 @@
       "provinces": [
         "AV"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from at least 85% Fiano in about 25 comuni of the province of Avellino. The first vines were planted at Lapio, a place said to take its name from the grape."
       },
@@ -71,6 +73,7 @@
       "pairs": [
         "spaghetti-alle-vongole"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from at least 85% Greco around the village of Tufo in the province of Avellino, also made sparkling. Suggested with any fish or seafood dish."
       },

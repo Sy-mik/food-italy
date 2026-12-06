@@ -19,6 +19,7 @@
         "MC"
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A white wine from at least 85% Verdicchio in the provinces of Ancona and Macerata, also made sparkling and passito. Suggested with seafood cooking."
       },
@@ -47,6 +48,7 @@
       "provinces": [
         "AN"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 85% Montepulciano on Monte Conero, south of Ancona. It ages at least two years; until 2004 it was the Riserva of the Rosso Conero DOC."
       },
@@ -72,6 +74,7 @@
         "MC"
       ],
       "place": "Serrapetrona",
+      "canon": true,
       "description": {
         "en": "A red sparkling wine from Vernaccia nera around Serrapetrona, province of Macerata, made dry or sweet. In 1893 the vine was so rare that it was thought extinct."
       },

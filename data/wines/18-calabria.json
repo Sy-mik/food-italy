@@ -19,6 +19,7 @@
       ],
       "place": "Cirò",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "Red, rosé and white wines from Cirò, Cirò Marina and parts of Melissa and Crucoli, in the province of Crotone; the red uses at least 80% Gaglioppo. In 1969 it was the first Calabrian wine with a protected designation."
       },
@@ -44,6 +45,7 @@
         "KR"
       ],
       "place": "Cirò",
+      "canon": true,
       "description": {
         "en": "A red from Gaglioppo in the vineyards of Cirò and Cirò Marina, aged 36 months, 6 of them in casks. Split from the Cirò DOC as a DOCG in 2023."
       },
@@ -69,6 +71,7 @@
         "RC"
       ],
       "place": "Bianco",
+      "canon": true,
       "description": {
         "en": "A passito from at least 95% Greco in Bianco and part of Casignana, province of Reggio Calabria; the grapes dry on reed racks until they lose at least 35% of their weight. Suggested with almond pastries and aged pecorino."
       },
@@ -98,6 +101,7 @@
         "CS",
         "CZ"
       ],
+      "canon": true,
       "description": {
         "en": "Red, rosé and white wines from vines on the slopes above the Savuto river, in the provinces of Cosenza and Catanzaro."
       },

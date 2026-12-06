@@ -251,7 +251,17 @@ Do wydzielenia są tylko rzeczy niezależne od dań:
 
 **Gotowe, gdy:** oznaczenie wina nie zmienia licznika paszportu dań i odwrotnie; Cellar book otwiera się jednym dotknięciem z dolnego paska na telefonie.
 
-**Stan:**
+**Stan (6 grudnia 2026): zrobione dla wszystkich napojów (`PLAN-NAPOJE.md`).**
+
+- Klucz znaczników to `flavours-of-italy:drinks-marks:v1` (decyzja 2 z `PLAN-NAPOJE.md`), a nie `wine-marks:v1` z pierwszej wersji tego kroku. `src/wine/progress.ts` na wspólnym `createMarks`.
+- **Kanon: 86 pozycji** (`canon: true` w danych), według stałej reguły zamiast ręcznego wyboru: w każdym regionie najwyżej 3 wina (DOCG przed DOC przed IGT, w kolejności pliku), potem najwyżej 2 inne napoje (IG przed markami), a gdy zostaje miejsce, dopełnienie z reszty w tej samej kolejności. Region z mniej niż 5 napojami ma w kanonie wszystkie (Friuli 3, Umbria 3, Apulia 3, Molise 2, Liguria, Marche, Lazio, Basilicata, Calabria po 4). Liczone po regionie głównym, tak jak w walidatorze (`alsoIn` się nie liczy).
+- Walidator: region musi mieć pełny kanon (5 albo wszystkie napoje), więc żadna strona Cellar book nie ma 0/0. Test negatywny (Molise bez jednego `canon`) daje błąd.
+- Karta napoju: „Tried it / Want to try” (klasy `.mark-row` z kart dań) i licznik regionu „x of 5 in the cellar book”; nazwa regionu otwiera jego stronę w Cellar book. Napój spoza kanonu ma dopisek „not in the canon”.
+- **Cellar book** (`src/wine/cellar.ts`): własne, krótkie reguły zamiast parametryzacji `src/passport/` (ten jest związany z daniami i wspólny z innymi sesjami). Rama plansz (`.xp-overlay`, `.xp-bar`, `.xp-x`), zakładki regionów z licznikami, strona regionu z pieczątkami kanonu (spróbowane w kolorze z datą, reszta szara), osobno oznaczone spoza kanonu, link do regionu na mapie, zdanie o regule kanonu. Adres `#cellar/<kod>`, Esc zamyka. Bez odznak i rang.
+- Licznik „Cellar book x/86” w nagłówku (desktop) i w nowym **dolnym pasku** na telefonie: Map · List · Cellar book. Zdjęte tymczasowe wyjątki z kroków 1 i 6 (brak paska, wymuszony przełącznik Map | List).
+- Lista: grupowanie „Your list” (Want to try, Tried, Not tried yet) i licznik w nagłówku listy.
+- Sprawdzone testem: oznaczenie napoju nie zmienia `flavours-of-italy:progress:v1` ani licznika paszportu dań, a oznaczenie dania nie zmienia znaczników napojów; Cellar book otwiera się jednym dotknięciem z dolnego paska; kliknięcie pieczątki otwiera kartę.
+- Zrzuty: `docs/ux-handoff/screens/drinks/s8-*.png`.
 
 ---
 

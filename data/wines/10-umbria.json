@@ -19,6 +19,7 @@
       ],
       "place": "Montefalco",
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine made only from Sagrantino around Montefalco in the province of Perugia, dry or passito. Both age at least 33 months, 12 of them in oak; the dry version appears only in 1925."
       },
@@ -50,6 +51,7 @@
       "alsoIn": [
         "12"
       ],
+      "canon": true,
       "description": {
         "en": "A white wine from the hills around Orvieto, in the provinces of Terni (Umbria) and Viterbo (Lazio), also made as late-harvest and noble-rot wines. Orvieto is among the oldest wine areas in Italy."
       },
@@ -75,6 +77,7 @@
         "PG"
       ],
       "place": "Torgiano",
+      "canon": true,
       "description": {
         "en": "A red Riserva from at least 70% Sangiovese in the comune of Torgiano, province of Perugia, split from the Torgiano DOC in 1990."
       },

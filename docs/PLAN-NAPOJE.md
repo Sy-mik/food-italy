@@ -104,7 +104,7 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 - **Krok 5 (mapa i karta):** pieczątki i filtry obejmują rodzaj napoju. Karta napoju spirytusowego zamiast szczepów pokazuje „Made from” (`base`, `botanicals`), a dla marki także producenta i rok. Adres `#drink/<id>` (stary `#wine/<id>` też działa).
 - **Krok 6 (lista i wyszukiwarka):** grupowanie także po rodzaju; indeks obejmuje napoje spirytusowe. *Zrobione 6 grudnia 2026 (stan w `PLAN-WINA.md`).*
 - **Krok 7 (most z daniami):** sekcja w karcie dania nazywa się „Drink with it” i obejmuje wszystkie napoje z `pairs`. *Zrobione 6 grudnia 2026.*
-- **Krok 8 (Cellar book):** liczy wszystkie napoje z kanonu.
+- **Krok 8 (Cellar book):** liczy wszystkie napoje z kanonu. *Zrobione 6 grudnia 2026.*
 - **Krok 10 (plansze):** dochodzą kandydaci „Grappa: od wytłoczyn do destylatu” i „Aperitivo: bitter, vermouth i godzina aperitivo”.
 
 ## Później

@@ -27,6 +27,7 @@
         "brasato-al-barolo",
         "tartufo-bianco-alba"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine made only from Nebbiolo grapes in Barolo and ten neighbouring comuni of the province of Cuneo. It must age at least 38 months, 18 of them in wooden casks, before it is sold."
       },
@@ -52,6 +53,7 @@
         "CN"
       ],
       "place": "Barbaresco",
+      "canon": true,
       "description": {
         "en": "A red wine made only from Nebbiolo in Barbaresco, Neive and Treiso, in the province of Cuneo. It ages at least 26 months, 9 of them in wooden casks; it was among the first Italian denominations, recognised in 1966 together with Barolo."
       },
@@ -77,6 +79,7 @@
         "AT",
         "AL"
       ],
+      "canon": true,
       "description": {
         "en": "A red wine from at least 90% Barbera, made across the provinces of Asti and Alessandria. A Superiore version ages at least 14 months, 6 of them in casks."
       },

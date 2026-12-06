@@ -1,8 +1,8 @@
 /* Strona napojów (docs/PLAN-WINA.md, docs/PLAN-NAPOJE.md). Bazą jest style.css części z jedzeniem; tu tylko różnice. Wartości z src/tokens.css. */
 
-/* Na razie bez dolnego paska: karta panelu na telefonie sięga do dołu ekranu (pasek dojdzie w kroku 8). */
+/* dolny pasek na telefonie: trzy przyciski (Map · List · Cellar book) zamiast czterech jak u dań */
 @media (max-width: 800px) {
-  body.wine { --tabbar-h: 0px; padding-bottom: 0; }
+  body.wine .tabbar { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* filtr rodzajów nad mapą (krok 5): włączony rodzaj w swoim kolorze, wyłączony na papierze */
@@ -11,8 +11,6 @@
 .drink-filters { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; pointer-events: none; }
 /* w widoku listy filtr stoi pod wierszem przełączników */
 .lv-head .drink-filters { margin-top: 8px; }
-/* bez dolnego paska (krok 8) przełącznik Map | List zostaje widoczny na telefonie */
-body.wine .view-toggle:not(.layer-toggle) { display: flex !important; }
 button.grape-chip { cursor: pointer; }
 button.grape-chip:hover { box-shadow: 2px 2px 0 var(--ink); }
 .kind-chip {
@@ -50,3 +48,41 @@ button.grape-chip:hover { box-shadow: 2px 2px 0 var(--ink); }
 .wine-styles ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
 .wine-styles li { display: flex; align-items: center; gap: 8px; }
 .ws-chip { padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--c); color: var(--on); font: 600 13px var(--font-ui); }
+
+/* Cellar book (krok 8): rama plansz, zakładki regionów po lewej, strona regionu z pieczątkami kanonu */
+.cellar { display: flex; flex-direction: column; background: var(--paper-light, #fffdf8); }
+.xp-overlay.cellar .xp-kicker.xp-kicker::before { content: none; }
+.cb-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; padding: 14px 18px 12px; border-bottom: 2px solid var(--ink); }
+.cb-sum { margin: 0; font: 14px var(--font-ui); color: var(--muted); }
+.cb-sum b { font: 700 18px var(--font-display); color: var(--ink); }
+.cb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.cb-tabs { overflow-y: auto; padding: 10px; border-right: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.cb-tabs button { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: 600 14px var(--font-ui); text-align: left; cursor: pointer; }
+.cb-tabs button b { font-weight: 600; color: var(--muted); }
+.cb-tabs button.some b { color: var(--accent); }
+.cb-tabs button.full b { color: #3f7a3a; }
+.cb-tabs button[aria-pressed='true'] { background: var(--ink); color: #fffdf8; }
+.cb-tabs button[aria-pressed='true'] b { color: inherit; }
+.cb-page { overflow-y: auto; padding: 18px clamp(16px, 3vw, 36px) 32px; }
+.cb-h2 { margin: 0 0 14px; font: italic 700 26px var(--font-display); }
+.cb-h2 small, .cb-h3 { font: 600 14px var(--font-ui); font-style: normal; color: var(--muted); }
+.cb-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 0 0 18px; padding: 0; list-style: none; }
+.cb-slot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 12px; border: 2px dashed var(--line); border-radius: 6px; background: none; color: var(--ink); font: 13px var(--font-ui); text-align: center; cursor: pointer; }
+.cb-slot:hover { border-color: var(--ink); }
+.cb-slot.tried { border-style: solid; border-color: var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+.cb-slot.none .dish-icon, .cb-slot.want .dish-icon { filter: grayscale(1); opacity: 0.45; }
+.cb-name { font: 700 15px var(--font-display); }
+.cb-slot small { color: var(--muted); }
+.cb-sub { font-weight: 600; color: var(--muted); }
+.cb-slot.tried .cb-sub { color: #3f7a3a; }
+.cb-slot.want .cb-sub { color: var(--accent); }
+.cb-actions .cb-map { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+.cb-note { margin: 0; padding: 8px 18px 12px; border-top: 1.5px solid var(--line); font: 12px var(--font-ui); color: var(--muted); }
+button.mark-region { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 800px) {
+  .cb-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .cb-tabs { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1.5px solid var(--line); }
+  .cb-tabs button { flex: none; }
+  .cb-slots { grid-template-columns: repeat(2, 1fr); }
+  .cb-top { padding-right: 110px; }
+}

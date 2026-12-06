@@ -19,6 +19,7 @@
         "IS"
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine from at least 95% Tintilia in the provinces of Campobasso and Isernia, also made as a rosé. The grape was saved by a recent recovery campaign."
       },
@@ -47,6 +48,7 @@
       "provinces": [
         "CB"
       ],
+      "canon": true,
       "description": {
         "en": "Red, rosé and white wines from the province of Campobasso; the red blends Montepulciano with Aglianico. Suggested with cured meats and roast or grilled meat."
       },

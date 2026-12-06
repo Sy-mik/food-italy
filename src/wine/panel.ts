@@ -1,12 +1,13 @@
 // Panel strony napojów (docs/PLAN-WINA.md kroki 5–6, docs/PLAN-NAPOJE.md): start → region → prowincja → karta napoju; strona szczepu.
 // Karta w kolejności karty dania, ale tylko z tym, co mają dane: bez profilu smaku (żaden wpis nie ma `taste`),
-// bez „Tried / Want” (kanon i postęp to krok 8) i bez „Go deeper” (krok 10).
+// z „Tried / Want” (krok 8, osobny magazyn napojów) i bez „Go deeper” (krok 10).
 // Dania do „Pairs with” wczytujemy dopiero przy karcie z parami (import()), żeby strona napojów nie ładowała danych dań.
 import { regionName } from '../strings';
 import { PROVINCE_NAMES } from '../province-names';
 import { drinks, drinksByRegion, drinkKind, drinkLook, grapes, type DrinkEntry } from './data';
 import { DRINK_KINDS, type DrinkKind } from './styles';
 import { lookName, wineStamp, wineVars } from './stamp';
+import { canonOf, markOf, tally, toggleMark } from './progress';
 
 export type PanelState =
   | { kind: 'intro' }
@@ -21,6 +22,8 @@ export interface Ctx {
   onRegion: (code: string) => void;
   onReset: () => void;
   onGrape: (id: string) => void;
+  /** Cellar book na stronie regionu. */
+  onCellar: (code: string) => void;
   /** Telefon w widoku listy: karta jest osobną stroną, „wstecz” wraca do listy. */
   listPage?: boolean;
 }
@@ -103,6 +106,27 @@ function grapeHtml(id: string, vis: (d: DrinkEntry) => boolean) {
     <h3>Sources</h3><ul class="sources">${g.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
 }
 
+/** „Tried it / Want to try” jak na karcie dania; licznik regionu liczy kanon (Cellar book). */
+const regionTally = (code: string) => { const t = tally(canonOf(code)); return `${t.tried} of ${t.total} in the cellar book`; };
+function markRowHtml(d: DrinkEntry) {
+  const m = markOf(d.id);
+  return `<div class="mark-row" role="group" aria-label="Your list" data-mark-drink="${esc(d.id)}">
+    <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
+    <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
+    <span class="mark-note"><button type="button" class="mark-region" data-cellar="${d.region}" title="Open ${esc(regionName(d.region))} in your cellar book">${esc(regionName(d.region))}</button> · <span data-tally>${regionTally(d.region)}</span>${d.canon ? '' : ' <small class="muted">(not in the canon)</small>'}</span>
+  </div>`;
+}
+/** Odświeża przyciski w otwartej karcie bez przerysowania panelu. */
+export function refreshMarks(el: HTMLElement) {
+  el.querySelectorAll<HTMLElement>('[data-mark-drink]').forEach((row) => {
+    const d = drinks.find((x) => x.id === row.dataset.markDrink);
+    if (!d) return;
+    const m = markOf(d.id);
+    row.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mark === m)));
+    row.querySelector('[data-tally]')!.textContent = regionTally(d.region);
+  });
+}
+
 function cardHtml(d: DrinkEntry, listPage = false) {
   const regs = [d.region, ...(d.alsoIn ?? [])];
   const made = d.type === 'wine'
@@ -115,6 +139,7 @@ function cardHtml(d: DrinkEntry, listPage = false) {
   return `${listPage ? `<button class="back" data-reset>← List</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
     <div class="dish-head">${stampOf(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${d.name.en ? `<p class="subtitle">${esc(d.name.en)}</p>` : ''}</div></div>
     <p class="meta"><span class="cat" style="${wineVars(drinkLook(d))}">${esc(lookName(drinkLook(d)))}</span><span class="tag drink-badge" title="${esc(badgeTitle(d))}">${badge(d)}</span></p>
+    ${markRowHtml(d)}
     <p class="desc">${esc(d.description.en)}</p>
     ${made}
     ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
@@ -182,6 +207,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-drink]').forEach((b) => (b.onclick = () => ctx.onDrink(drinks.find((d) => d.id === b.dataset.drink)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('[data-cellar]').forEach((b) => (b.onclick = () => ctx.onCellar(b.dataset.cellar!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-mark-drink] [data-mark]').forEach((b) => (b.onclick = () => {
+    toggleMark(b.closest<HTMLElement>('[data-mark-drink]')!.dataset.markDrink!, b.dataset.mark as 'tried' | 'want');
+  }));
   el.querySelectorAll<HTMLButtonElement>('[data-grape]').forEach((b) => (b.onclick = () => ctx.onGrape(b.dataset.grape!)));
   if (p.kind === 'drink') void fillPairs(el);
 }

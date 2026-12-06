@@ -20,6 +20,7 @@
         "PD"
       ],
       "place": "Padova",
+      "canon": true,
       "description": {
         "en": "An orange-red, bittersweet aperitivo created by the brothers Luigi and Silvio Barbieri at their distillery in Padua, and presented at the city's first trade fair on 21 July 1919. It has 11% alcohol and is often mixed into a spritz."
       },
@@ -80,6 +81,7 @@
       "kind": "grappa",
       "status": "IG",
       "base": "Fermented grape pomace",
+      "canon": true,
       "description": {
         "en": "Grappa from Veneto, a protected geographical indication; some of the best-known distilleries are in Bassano del Grappa. Grappa is distilled from fermented grape pomace (vinacce), not from wine or must, and the name is protected for Italy alone."
       },

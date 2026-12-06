@@ -18,6 +18,7 @@
         "PZ"
       ],
       "featured": true,
+      "canon": true,
       "description": {
         "en": "A red wine made only from Aglianico around Monte Vulture in the province of Potenza, also made sparkling. Not sold before one year after the harvest; suggested with spit-roasted meat, game and aged cheese."
       },
@@ -45,6 +46,7 @@
       "pairs": [
         "abbacchio"
       ],
+      "canon": true,
       "description": {
         "en": "The DOCG version of Aglianico del Vulture, from vineyards between 200 and 700 metres in the province of Potenza. Suggested with roast and grilled meat and abbacchio."
       },
@@ -73,6 +75,7 @@
       "provinces": [
         "MT"
       ],
+      "canon": true,
       "description": {
         "en": "Wines from the whole province of Matera; the Matera Rosso blends Sangiovese and Primitivo, and the DOC also covers Primitivo, Greco and Malvasia wines. Recognised in 2005."
       },
