@@ -942,6 +942,41 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Moscato_di_Terracina"
       ]
+    },
+    {
+      "id": "riesling",
+      "name": "Riesling",
+      "colour": "white",
+      "synonyms": [
+        "Riesling renano"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Riesling"
+      ]
+    },
+    {
+      "id": "riesling-italico",
+      "name": "Riesling italico",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Oltrepò_Pavese_(vino)"
+      ]
+    },
+    {
+      "id": "groppello",
+      "name": "Groppello",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Groppello"
+      ]
+    },
+    {
+      "id": "lambrusco-maestri",
+      "name": "Lambrusco Maestri",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco"
+      ]
     }
   ]
 }

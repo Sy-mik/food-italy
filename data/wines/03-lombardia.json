@@ -260,6 +260,750 @@
         "https://it.wikipedia.org/wiki/Oltrepò_Pavese_metodo_classico",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "bonarda-dell-oltrepo-pavese",
+      "name": {
+        "it": "Bonarda dell'Oltrepò Pavese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "croatina",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "description": {
+        "en": "A red from Croatina, locally called Bonarda, with a little Barbera, Vespolina and Uva rara, grown in the hills of the Oltrepò Pavese south of the Po, still or lightly sparkling."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bonarda_dell'Oltrepò_Pavese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "botticino",
+      "name": {
+        "it": "Botticino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "30–60%"
+        },
+        {
+          "grape": "marzemino",
+          "note": "20–50%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "10–40%"
+        },
+        {
+          "grape": "schiava",
+          "note": "Schiava gentile, 10–40%"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "place": "Botticino",
+      "description": {
+        "en": "A red from Barbera, Marzemino, Sangiovese and Schiava gentile made in the hills east of Brescia, mainly around Botticino Sera, Botticino Mattina and San Gallo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Botticino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "buttafuoco-dell-oltrepo-pavese",
+      "name": {
+        "it": "Buttafuoco dell'Oltrepò Pavese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "25–65%"
+        },
+        {
+          "grape": "croatina",
+          "note": "25–65%"
+        },
+        {
+          "grape": "uva-rara",
+          "note": "with Vespolina, max. 45%"
+        },
+        {
+          "grape": "vespolina"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "goesWith": [
+        {
+          "group": "red-meat"
+        },
+        {
+          "group": "game"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Buttafuoco_dell'Oltrepò_Pavese",
+      "description": {
+        "en": "Also simply Buttafuoco: a red from Barbera, Croatina, Uva rara and Ughetta (Vespolina), traditionally fermented together, from steep slopes in seven comuni of the eastern Oltrepò Pavese, among them Canneto Pavese, Broni and Stradella. Still or frizzante; a separate DOC since 2010."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Buttafuoco_dell'Oltrepò_Pavese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "capriano-del-colle",
+      "name": {
+        "it": "Capriano del Colle"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "marzemino",
+          "note": "locally Berzemino, min. 40%, the Rosso; 100%, the Marzemino"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 20%, the Rosso"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 10%, the Rosso"
+        },
+        {
+          "grape": "turbiana",
+          "note": "Trebbiano di Soave or di Lugana, with Trebbiano toscano, min. 60%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "place": "Capriano del Colle",
+      "description": {
+        "en": "From the hill of Capriano del Colle and Poncarale south of Brescia: a red from Marzemino, Merlot and Sangiovese, also novello and riserva, a Marzemino, and a Trebbiano-based white."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Capriano_del_Colle_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2052",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "casteggio",
+      "name": {
+        "it": "Casteggio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 65%"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "place": "Casteggio",
+      "description": {
+        "en": "A Barbera-based red with Croatina, Uva rara, Pinot nero and Ughetta from the hills of Casteggio, Borgo Priolo, Corvino San Quirico, Montebello della Battaglia, Calvignano, Oliva Gessi and Torrazza Coste in the Oltrepò Pavese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Casteggio_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cellatica",
+      "name": {
+        "it": "Cellatica"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "30–50%"
+        },
+        {
+          "grape": "marzemino",
+          "note": "30–50%"
+        },
+        {
+          "grape": "schiava",
+          "note": "Schiava gentile, 10–30%"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "place": "Cellatica",
+      "goesWith": [
+        {
+          "group": "pasta-light",
+          "note": "first courses"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "mushroom risotto"
+        },
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "red-meat",
+          "note": "red meat, grilled"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Cellatica_(vino)",
+      "description": {
+        "en": "A ruby red from Barbera, Marzemino, Incrocio Terzi n. 1 and Schiava gentile grown in Rodengo Saiano, Gussago, Cellatica, Collebeato and Brescia; dry, with a slightly bitter finish. Served at 16–18 °C."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cellatica_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "curtefranca",
+      "name": {
+        "it": "Curtefranca"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "merlot",
+          "note": "min. 25%, the Rosso"
+        },
+        {
+          "grape": "cabernet-franc",
+          "note": "with Carmenère, min. 20%, the Rosso"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "10–35%, the Rosso"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 50%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "place": "Corte Franca",
+      "description": {
+        "en": "The still wines of the Franciacorta area south of Lake Iseo, from Erbusco, Corte Franca, Iseo, Adro and other comuni: a red from Merlot and the Cabernets and a white from Chardonnay with Pinot bianco or Pinot nero, both also with the mention vigna."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Curtefranca",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2112",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "garda-colli-mantovani",
+      "name": {
+        "it": "Garda Colli Mantovani"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "garganega",
+          "note": "max. 35%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "max. 35%, the Bianco"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "max. 35%, the Bianco"
+        },
+        {
+          "grape": "merlot",
+          "note": "max. 45%, the Rosso and Rosato"
+        },
+        {
+          "grape": "rondinella",
+          "note": "max. 40%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "MN"
+      ],
+      "description": {
+        "en": "Wines of the morainic hills south of Lake Garda in the province of Mantua, around Castiglione delle Stiviere, Cavriana, Solferino and neighbouring comuni: a white from Garganega, Trebbiano and Chardonnay, a red and rosé from Merlot, Rondinella and Cabernet, and single-grape types such as Merlot, Cabernet, Chardonnay, Pinot bianco, Pinot grigio and Sauvignon."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Garda_Colli_Mantovani",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2143",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lambrusco-mantovano",
+      "name": {
+        "it": "Lambrusco Mantovano"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-maestri",
+          "note": "or Marani, Salamino or Viadanese, 85–100%"
+        },
+        {
+          "grape": "lambrusco-salamino"
+        }
+      ],
+      "provinces": [
+        "MN"
+      ],
+      "pairs": [
+        "tortelli-di-zucca"
+      ],
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "and cotechino"
+        },
+        {
+          "group": "pasta-light",
+          "note": "risotto alla pilota; the amabile with pumpkin tortelli"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Lambrusco_Mantovano",
+      "description": {
+        "en": "A frizzante Lambrusco from the province of Mantua, from Lambrusco Maestri, Marani, Salamino or Viadanese: from rosé to ruby or garnet, fresh and sapid, dry or medium-sweet."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_Mantovano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "oltrepo-pavese",
+      "name": {
+        "it": "Oltrepò Pavese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "25–65%, the Rosso and Rosato; min. 85%, the Barbera"
+        },
+        {
+          "grape": "croatina",
+          "note": "25–65%, the Rosso and Rosato"
+        },
+        {
+          "grape": "riesling-italico",
+          "note": "with Riesling, min. 60%, the Bianco"
+        },
+        {
+          "grape": "riesling"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "description": {
+        "en": "The broad DOC of the hills of the Oltrepò Pavese south of the Po: a red and rosé from Barbera and Croatina with Uva rara, Vespolina and Pinot nero, a Riesling-based white, and single-grape Barbera, Riesling, Cortese, Moscato, Malvasia, Pinot nero vinified white or rosé, Chardonnay, Sauvignon and Cabernet Sauvignon."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Oltrepò_Pavese_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "oltrepo-pavese-pinot-grigio",
+      "name": {
+        "it": "Oltrepò Pavese Pinot grigio"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "pinot-grigio",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "description": {
+        "en": "A Pinot grigio, with up to 15% Pinot nero and other white grapes, from the hills of the Oltrepò Pavese in the province of Pavia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Oltrepò_Pavese_Pinot_grigio",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "pinot-nero-dell-oltrepo-pavese",
+      "name": {
+        "it": "Pinot nero dell'Oltrepò Pavese"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "pinot-nero",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "description": {
+        "en": "A still red from Pinot nero vinified as a red wine, from the Oltrepò Pavese: ruby, sometimes with orange tints, dry, soft or full, with a bitterish finish. A separate DOC since 2010; white and rosé Pinot nero stay types of the Oltrepò Pavese DOC."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pinot_Nero_dell'Oltrepò_Pavese",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2233",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "riviera-del-garda-classico",
+      "name": {
+        "it": "Riviera del Garda Classico"
+      },
+      "denomination": "DOC",
+      "style": "rosato",
+      "grapes": [
+        {
+          "grape": "groppello",
+          "note": "Groppello gentile, Mocasina or Santo Stefano, min. 30%, the Rosso and Chiaretto; min. 85%, the Groppello"
+        },
+        {
+          "grape": "marzemino",
+          "note": "with Barbera and Sangiovese, max. 70%"
+        },
+        {
+          "grape": "barbera"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "riesling-italico",
+          "note": "with Riesling renano, min. 50%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BS"
+      ],
+      "place": "Salò",
+      "description": {
+        "en": "Wines of the Brescian shore of Lake Garda, from Desenzano, Salò, Gargnano, Sirmione, Moniga and other comuni: the Chiaretto rosé and the red, also from the Valtènesi, from Groppello with Marzemino, Barbera and Sangiovese, a Groppello, a spumante rosé and a Riesling-based white."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Riviera_del_Garda_Classico",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-colombano-al-lambro",
+      "name": {
+        "it": "San Colombano al Lambro"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "croatina",
+          "note": "30–50%, the Rosso"
+        },
+        {
+          "grape": "barbera",
+          "note": "25–50%, the Rosso"
+        },
+        {
+          "grape": "uva-rara",
+          "note": "max. 15%"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "pinot-nero",
+          "note": "min. 10%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "MI",
+        "LO",
+        "PV"
+      ],
+      "place": "San Colombano al Lambro",
+      "description": {
+        "en": "Also simply San Colombano: wines from the hill of San Colombano al Lambro and from Graffignana, Sant'Angelo Lodigiano, Miradolo Terme and Inverno e Monteleone, across the provinces of Milan, Lodi and Pavia: a red from Croatina, Barbera and Uva rara and a white from Chardonnay and Pinot nero."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Colombano_al_Lambro_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2260",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-martino-della-battaglia",
+      "name": {
+        "it": "San Martino della Battaglia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "friulano",
+          "note": "Tocai friulano"
+        }
+      ],
+      "alsoIn": [
+        "05"
+      ],
+      "provinces": [
+        "BS",
+        "VR"
+      ],
+      "pairs": [
+        "vitello-tonnato"
+      ],
+      "goesWith": [
+        {
+          "group": "soups",
+          "note": "in broth"
+        },
+        {
+          "group": "fish",
+          "note": "fried lake fish"
+        },
+        {
+          "group": "vegetables",
+          "note": "frittata"
+        },
+        {
+          "group": "white-meat",
+          "note": "vitello tonnato"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/San_Martino_della_Battaglia_(vino)",
+      "description": {
+        "en": "A white from Tocai friulano from the south shore of Lake Garda, in the provinces of Brescia and Verona: lemon-yellow turning golden, fresh, dry or round, with a light almond finish. There is also a fortified liquoroso."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Martino_della_Battaglia_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sangue-di-giuda-dell-oltrepo-pavese",
+      "name": {
+        "it": "Sangue di Giuda dell'Oltrepò Pavese"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "25–65%"
+        },
+        {
+          "grape": "croatina",
+          "note": "25–65%"
+        },
+        {
+          "grape": "uva-rara",
+          "note": "with Vespolina and Pinot nero, max. 45%"
+        }
+      ],
+      "provinces": [
+        "PV"
+      ],
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "fresh-fruit desserts"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "dry, piquant cheeses"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Sangue_di_Giuda_dell'Oltrepò_Pavese",
+      "description": {
+        "en": "Also simply Sangue di Giuda, 'Judas's blood': a sweet, frizzante or spumante red from Barbera and Croatina, made only in a small zone of the eastern Oltrepò Pavese with clay and limestone soils. Bright ruby, with hints of jam and dried flowers; a separate DOC since 2010."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sangue_di_Giuda_dell'Oltrepò_Pavese",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-del-colleoni",
+      "name": {
+        "it": "Terre del Colleoni"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "pinot-bianco",
+          "note": "min. 85%, the Pinot bianco"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 85%, the Chardonnay"
+        },
+        {
+          "grape": "moscato-giallo",
+          "note": "the Moscato giallo, also passito"
+        },
+        {
+          "grape": "schiava",
+          "note": "min. 85%, the Schiava"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 85%, the Merlot"
+        },
+        {
+          "grape": "marzemino",
+          "note": "min. 85%, the Marzemino"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 85%, the Cabernet"
+        }
+      ],
+      "provinces": [
+        "BG"
+      ],
+      "place": "Bergamo",
+      "description": {
+        "en": "Also Colleoni: single-grape wines from many comuni of the province of Bergamo, named after the condottiero Bartolomeo Colleoni: Pinot bianco, Pinot grigio, Chardonnay, Incrocio Manzoni, Moscato giallo (also passito), Schiava, Merlot, Marzemino, Cabernet, Franconia and Incrocio Terzi, plus a spumante and a novello."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_del_Colleoni",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valcalepio",
+      "name": {
+        "it": "Valcalepio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "merlot",
+          "note": "40–75%, the Rosso"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "25–60%, the Rosso"
+        },
+        {
+          "grape": "pinot-bianco",
+          "note": "with Chardonnay, 55–80%, the Bianco"
+        },
+        {
+          "grape": "pinot-grigio",
+          "note": "20–45%, the Bianco"
+        },
+        {
+          "grape": "moscato-di-scanzo",
+          "note": "or Moscato, 100%, the Moscato passito"
+        }
+      ],
+      "provinces": [
+        "BG"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-light",
+          "note": "the Rosso: risotto; the Bianco: first courses with cheese or ricotta"
+        },
+        {
+          "group": "red-meat",
+          "note": "the Rosso: roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "the Rosso"
+        },
+        {
+          "group": "fish",
+          "note": "the Bianco: fish antipasti"
+        },
+        {
+          "group": "soups",
+          "note": "the Bianco: vegetable soups"
+        },
+        {
+          "group": "desserts",
+          "note": "the Moscato passito: biscuits and pastries"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "the Moscato passito"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Valcalepio_(vino)",
+      "description": {
+        "en": "Wines of the hills between Bergamo and Lake Iseo: a red from Merlot and Cabernet Sauvignon, also riserva, a white from Pinot bianco, Chardonnay and Pinot grigio, and a Moscato passito."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valcalepio_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "valtellina-rosso",
+      "name": {
+        "it": "Valtellina Rosso"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nebbiolo",
+          "note": "locally Chiavennasca, min. 90%"
+        }
+      ],
+      "provinces": [
+        "SO"
+      ],
+      "place": "Sondrio",
+      "description": {
+        "en": "Also Rosso di Valtellina: a Nebbiolo from the Valtellina in the province of Sondrio, below the Superiore DOCG and the Sforzato: ruby with garnet tints, delicate, dry and slightly tannic."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valtellina_Rosso",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
