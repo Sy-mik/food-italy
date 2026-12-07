@@ -223,6 +223,962 @@
         "https://it.wikipedia.org/wiki/Castel_del_Monte_rosso_riserva",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "aleatico-di-puglia",
+      "name": {
+        "it": "Aleatico di Puglia"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "aleatico",
+          "note": "min. 85%"
+        }
+      ],
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "biscuits and small pastries"
+        },
+        {
+          "group": "blue-cheese"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Aleatico_di_Puglia",
+      "description": {
+        "en": "A sweet red from Aleatico, allowed across the whole of Apulia, made as a naturally sweet wine or a fortified liquoroso. The grapes may be lightly dried on the vine or on mats; a liquoroso aged at least three years may be called riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aleatico_di_Puglia",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "alezio",
+      "name": {
+        "it": "Alezio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 80%"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Alezio",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "meat-based first courses"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "white-meat",
+          "note": "the Rosato"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Alezio_(vino)",
+      "description": {
+        "en": "Red and rosé from Negroamaro, with up to 20% Malvasia nera di Lecce, Sangiovese and Montepulciano, grown in Alezio and Sannicola and in parts of Gallipoli and Tuglie, near the Ionian coast of the Salento."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Alezio_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "barletta",
+      "name": {
+        "it": "Barletta"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "min. 70%, the Rosso; min. 90%, the Uva di Troia"
+        },
+        {
+          "grape": "malvasia-bianca",
+          "note": "min. 60%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BT"
+      ],
+      "place": "Barletta",
+      "description": {
+        "en": "Wines from Barletta, San Ferdinando di Puglia, Trinitapoli and parts of Andria and Trani: a red and rosé from Uva di Troia (Nero di Troia), a white from Malvasia bianca, and single-grape Malvasia bianca and Uva di Troia. The Rosso may be a riserva after two years, one of them in cask."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Barletta_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2024",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "brindisi",
+      "name": {
+        "it": "Brindisi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 70%, the Rosso and Rosato"
+        },
+        {
+          "grape": "susumaniello",
+          "note": "min. 85%, the Susumaniello"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "with Malvasia bianca, min. 80%, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca"
+        }
+      ],
+      "provinces": [
+        "BR"
+      ],
+      "place": "Brindisi",
+      "description": {
+        "en": "From the comuni of Brindisi and Mesagne: a Negroamaro-led red, with Malvasia nera di Brindisi, Susumaniello, Montepulciano and Sangiovese, and rosé, a white from Chardonnay and Malvasia bianca, and single-grape Negroamaro, Susumaniello, Chardonnay, Malvasia bianca, Fiano and Sauvignon. The Rosso and the Negroamaro may be riserva after two years."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Brindisi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cacc-e-mmitte-di-lucera",
+      "name": {
+        "it": "Cacc'e mmitte di Lucera"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "locally Sumarello, 35–60%"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "with Sangiovese and Malvasia nera di Brindisi, 25–35%"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Bombino bianco and Malvasia bianca, 15–30%"
+        },
+        {
+          "grape": "bombino-bianco"
+        },
+        {
+          "grape": "malvasia-bianca"
+        }
+      ],
+      "provinces": [
+        "FG"
+      ],
+      "place": "Lucera",
+      "goesWith": [
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "Apulian pasta with ragù"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Cacc'e_mmitte_di_Lucera",
+      "description": {
+        "en": "A red from Lucera, Biccari and Troia at the foot of the Daunian hills, from Uva di Troia blended with other red grapes and a share of white ones. The dialect name, 'take out and put in', comes from rented palmenti, the treading vats: one tenant took his must out and the next put his grapes in."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cacc'e_mmitte_di_Lucera",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2042",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "castel-del-monte",
+      "name": {
+        "it": "Castel del Monte"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "the Rosso and Rosato"
+        },
+        {
+          "grape": "aglianico",
+          "note": "the Rosso and Rosato"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "the Rosso"
+        },
+        {
+          "grape": "bombino-nero",
+          "note": "the Rosato"
+        },
+        {
+          "grape": "pampanuto",
+          "note": "with Chardonnay and Bombino bianco, the Bianco"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "bombino-bianco"
+        }
+      ],
+      "provinces": [
+        "BT",
+        "BA"
+      ],
+      "place": "Andria",
+      "description": {
+        "en": "Named after Frederick II's castle on the Murge, the DOC covers Minervino Murge and parts of Andria, Canosa, Corato, Trani, Ruvo, Terlizzi, Bitonto, Palo del Colle and Toritto. A red from Nero di Troia, Aglianico or Montepulciano, a rosé from Bombino nero, Aglianico or Nero di Troia, a white from Pampanuto, Chardonnay or Bombino bianco, and single-grape types. The Rosso Riserva, Bombino Nero and Nero di Troia Riserva are now separate DOCGs; the Rosso Canosa DOC was merged into it in 2011."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castel_del_Monte_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2058",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colline-joniche-tarantine",
+      "name": {
+        "it": "Colline Joniche Tarantine"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "chardonnay",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "verdeca",
+          "note": "min. 85%, the Verdeca"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 50%, the Rosso and Rosato"
+        },
+        {
+          "grape": "primitivo",
+          "note": "min. 85%, the Primitivo"
+        }
+      ],
+      "provinces": [
+        "TA"
+      ],
+      "description": {
+        "en": "Wines from the hills above the Gulf of Taranto, in Laterza, Mottola, Crispiano and Martina Franca and parts of Castellaneta, Ginosa, Palagianello, Massafra, Statte and Grottaglie: a Chardonnay-based white and spumante, Verdeca, a Cabernet Sauvignon-based red and rosé, and Primitivo, also as a fortified liquoroso, dry or naturally sweet."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colline_Joniche_Tarantine",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "copertino",
+      "name": {
+        "it": "Copertino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 70%"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Copertino",
+      "description": {
+        "en": "Red and rosé from Negroamaro, with up to 30% Malvasia nera, Montepulciano and Sangiovese, grown in Copertino, Carmiano, Arnesano and Monteroni and in parts of Galatina and Lequile."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Copertino_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2105",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "galatina",
+      "name": {
+        "it": "Galatina"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 65%, the Rosso and Rosato; min. 85%, the Negroamaro"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 55%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Galatina",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "meat-based first courses"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Galatina_(vino)",
+      "description": {
+        "en": "From Galatina, Cutrofiano, Aradeo, Neviano, Seclì, Sogliano Cavour and Collepasso: a Negroamaro-based red (also novello), rosé and Negroamaro (also riserva), and a Chardonnay-based white and Chardonnay, both also frizzante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Galatina_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gioia-del-colle",
+      "name": {
+        "it": "Gioia del Colle"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "primitivo",
+          "note": "50–60%, the Rosso and Rosato; 100%, the Primitivo"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "with Sangiovese, Negroamaro and Malvasia nera, 40–50%"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "negroamaro"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "50–70%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BA"
+      ],
+      "place": "Gioia del Colle",
+      "description": {
+        "en": "A DOC of the Murge around Gioia del Colle: a red and rosé from Primitivo blended with Montepulciano, Sangiovese, Negroamaro and a little Malvasia nera, a Primitivo from that grape alone, an Aleatico and a white based on Trebbiano toscano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gioia_del_Colle_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2145",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "gravina",
+      "name": {
+        "it": "Gravina"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "greco",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca",
+          "note": "with Bianca lunga, min. 20%; 100%, the Passito"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "min. 40%, the Rosso and Rosato"
+        },
+        {
+          "grape": "primitivo",
+          "note": "min. 20%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "BA",
+        "BT"
+      ],
+      "place": "Gravina in Puglia",
+      "description": {
+        "en": "From Gravina in Puglia and Poggiorsini and parts of Altamura and Spinazzola: a white, also spumante, from Greco and Malvasia, a red and rosé from Montepulciano and Primitivo, and a passito from Malvasia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gravina_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2149",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "leverano",
+      "name": {
+        "it": "Leverano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 50%, the Rosso and Rosato; min. 85%, the Negroamaro"
+        },
+        {
+          "grape": "malvasia-bianca",
+          "note": "min. 50%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Leverano",
+      "description": {
+        "en": "Wines from the comune of Leverano: a Negroamaro-led red, rosé and novello, a white from Malvasia bianca with up to 40% Vermentino, also passito and naturally sweet, and single-grape Negroamaro, Malvasia bianca, Chardonnay and Fiano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Leverano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lizzano",
+      "name": {
+        "it": "Lizzano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "60–80%, the Rosso and Rosato; min. 85%, the Negroamaro"
+        },
+        {
+          "grape": "malvasia-nera-di-brindisi",
+          "note": "or Malvasia nera di Lecce, min. 85%, the Malvasia Nera"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "40–60%, the Bianco"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "with Pinot bianco, min. 30%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "TA"
+      ],
+      "place": "Lizzano",
+      "description": {
+        "en": "From Lizzano, Faggiano and two detached parts of the comune of Taranto: a Negroamaro-led red, also frizzante and novello, and rosé, a white from Trebbiano toscano with Chardonnay or Pinot bianco, and single-grape Negroamaro and Malvasia nera."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lizzano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "locorotondo",
+      "name": {
+        "it": "Locorotondo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdeca",
+          "note": "50–65%"
+        },
+        {
+          "grape": "bianco-d-alessano",
+          "note": "35–50%"
+        }
+      ],
+      "provinces": [
+        "BA",
+        "BR"
+      ],
+      "place": "Locorotondo",
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "as an aperitif, with light antipasti"
+        },
+        {
+          "group": "vegetables"
+        },
+        {
+          "group": "pasta-light",
+          "note": "risotto"
+        },
+        {
+          "group": "fish"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Locorotondo_(vino)",
+      "description": {
+        "en": "A white from Verdeca and Bianco d'Alessano grown on clay and limestone at 300–400 m in Locorotondo, Cisternino and part of Fasano, in the Valle d'Itria: pale green, lightly fruity, dry and soft. Served cool."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Locorotondo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "martina-franca",
+      "name": {
+        "it": "Martina Franca"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdeca",
+          "note": "50–65%"
+        },
+        {
+          "grape": "bianco-d-alessano",
+          "note": "35–50%"
+        }
+      ],
+      "provinces": [
+        "TA",
+        "BA",
+        "BR"
+      ],
+      "place": "Martina Franca",
+      "description": {
+        "en": "Also called simply Martina: a white from Verdeca and Bianco d'Alessano, with a little Fiano, Bombino bianco or Malvasia bianca, grown in Martina Franca, Crispiano and Alberobello and in parts of Ceglie Messapica and Ostuni."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Martina_Franca_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "matino",
+      "name": {
+        "it": "Matino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 70%"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Matino",
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "white-meat",
+          "note": "roast poultry; the Rosato with lighter dishes"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Matino_(vino)",
+      "description": {
+        "en": "Red and rosé from Negroamaro, with up to 30% Malvasia nera and Sangiovese, from Matino and parts of Parabita, Alezio, Taviano, Casarano, Melissano, Tuglie and Gallipoli."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Matino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "moscato-di-trani",
+      "name": {
+        "it": "Moscato di Trani"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "BT",
+        "BA"
+      ],
+      "place": "Trani",
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "Apulian almond pastries"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Moscato_di_Trani",
+      "description": {
+        "en": "A sweet, golden Moscato from Trani and neighbouring comuni such as Bisceglie, Andria, Corato and Ruvo. The grapes are left on the vine until almost raisined; there is a dolce and a fortified liquoroso aged at least a year."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato_di_Trani",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2208",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "nardo",
+      "name": {
+        "it": "Nardò"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 80%"
+        }
+      ],
+      "provinces": [
+        "LE"
+      ],
+      "place": "Nardò",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "meat-based first courses"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        },
+        {
+          "group": "game",
+          "note": "the Riserva"
+        },
+        {
+          "group": "aged-cheese"
+        },
+        {
+          "group": "white-meat",
+          "note": "the Rosato"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Nardò_(vino)",
+      "description": {
+        "en": "Red and rosé from Negroamaro, with up to 20% Malvasia nera and Montepulciano, grown in Nardò and Porto Cesareo; the red may be a riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nardò_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "negroamaro-di-terra-d-otranto",
+      "name": {
+        "it": "Negroamaro di Terra d'Otranto"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "BR",
+        "LE",
+        "TA"
+      ],
+      "description": {
+        "en": "A red and rosé from Negroamaro that may be made anywhere in the provinces of Brindisi, Lecce and Taranto, the old Terra d'Otranto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Negroamaro_di_Terra_d'Otranto",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "orta-nova",
+      "name": {
+        "it": "Orta Nova"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 60%"
+        },
+        {
+          "grape": "nero-di-troia",
+          "note": "with Montepulciano, max. 40%"
+        }
+      ],
+      "provinces": [
+        "FG"
+      ],
+      "place": "Orta Nova",
+      "description": {
+        "en": "A Sangiovese-led red and rosé from Orta Nova, Ordona, Ascoli Satriano, Carapelle, Foggia and Manfredonia, with Uva di Troia and Montepulciano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Orta_Nova_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "ostuni",
+      "name": {
+        "it": "Ostuni"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "impigno",
+          "note": "50–85%, the Bianco"
+        },
+        {
+          "grape": "francavilla",
+          "note": "15–50%, the Bianco"
+        },
+        {
+          "grape": "ottavianello",
+          "note": "min. 85%, the Ottavianello"
+        }
+      ],
+      "provinces": [
+        "BR"
+      ],
+      "place": "Ostuni",
+      "description": {
+        "en": "Two wines from Ostuni, Carovigno, San Vito dei Normanni, San Michele Salentino and parts of Latiano, Ceglie Messapica and Brindisi: Ostuni bianco from the local Impigno and Francavilla grapes, and Ottavianello di Ostuni, a red from Ottavianello."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ostuni_(vino)",
+        "https://it.wikipedia.org/wiki/Ostuni_bianco",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2223",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-di-cerignola",
+      "name": {
+        "it": "Rosso di Cerignola"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "55–85%"
+        },
+        {
+          "grape": "negroamaro",
+          "note": "15–30%"
+        }
+      ],
+      "provinces": [
+        "FG"
+      ],
+      "place": "Cerignola",
+      "description": {
+        "en": "A red from Cerignola, from Uva di Troia and Negroamaro: dry and full-bodied, with a pleasantly bitter finish, turning brick red with age."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_di_Cerignola",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-severo",
+      "name": {
+        "it": "San Severo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "bombino-bianco",
+          "note": "40–60%, with Trebbiano, the Bianco"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "min. 70%, the Rosso and Rosato"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "max. 30%"
+        }
+      ],
+      "provinces": [
+        "FG"
+      ],
+      "place": "San Severo",
+      "goesWith": [
+        {
+          "group": "pasta-light",
+          "note": "the Bianco: potato gnocchi with salt cod and cherry tomatoes"
+        },
+        {
+          "group": "red-meat",
+          "note": "the Rosso: roasts"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "the Rosso: pasta with tomato and meat sauce"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/San_Severo_(vino)",
+      "description": {
+        "en": "From San Severo, Torremaggiore, San Paolo di Civitate and parts of Apricena, Lucera, Poggio Imperiale and Lesina: a white from Bombino bianco and Trebbiano, also frizzante and spumante, a Montepulciano-led red and rosé, and single-grape types such as Bombino bianco, Malvasia bianca di Candia and Falanghina. The red may be a riserva after 18 months."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Severo_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2263",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "squinzano",
+      "name": {
+        "it": "Squinzano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "min. 70%, the Rosso and Rosato; min. 85%, the Negroamaro"
+        },
+        {
+          "grape": "susumaniello",
+          "note": "min. 85%, the Susumaniello"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "with Malvasia bianca, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca"
+        }
+      ],
+      "provinces": [
+        "LE",
+        "BR"
+      ],
+      "place": "Squinzano",
+      "description": {
+        "en": "From Squinzano, San Pietro Vernotico, Torchiarolo and Novoli and parts of Campi Salentina, Cellino San Marco, Trepuzzi, Surbo and Lecce: a Negroamaro-led red and rosé, a white from Chardonnay and Malvasia bianca, and single-grape Negroamaro and Susumaniello."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Squinzano_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2280",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "tavoliere-delle-puglie",
+      "name": {
+        "it": "Tavoliere delle Puglie"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-di-troia",
+          "note": "min. 65%, the Rosso and Rosato; min. 90%, the Nero di Troia"
+        }
+      ],
+      "provinces": [
+        "FG",
+        "BT"
+      ],
+      "description": {
+        "en": "Also simply Tavoliere: a DOC created in 2011 for the plain of the Tavoliere, in 16 comuni of the province of Foggia and in Barletta, San Ferdinando di Puglia and Trinitapoli, for a red, a rosé and a Nero di Troia from Uva di Troia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tavoliere_delle_Puglie_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terra-d-otranto",
+      "name": {
+        "it": "Terra d'Otranto"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "negroamaro",
+          "note": "with Primitivo and Malvasia nera, min. 75%, the Rosso and Rosato"
+        },
+        {
+          "grape": "primitivo"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 75%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "BR",
+        "LE",
+        "TA"
+      ],
+      "description": {
+        "en": "The broad DOC of the provinces of Brindisi, Lecce and Taranto: a red and rosé from Negroamaro, Primitivo and Malvasia nera, a Chardonnay-based white, also spumante, and single-grape Primitivo, Malvasia nera, Aleatico, Chardonnay, Fiano, Malvasia bianca and Verdeca."
+      },
+      "sources": [
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2285",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

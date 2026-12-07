@@ -821,6 +821,73 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Cortona_(vino)"
       ]
+    },
+    {
+      "id": "verdeca",
+      "name": "Verdeca",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verdeca"
+      ]
+    },
+    {
+      "id": "bianco-d-alessano",
+      "name": "Bianco d'Alessano",
+      "colour": "white",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Bianco_d'Alessano"
+      ]
+    },
+    {
+      "id": "susumaniello",
+      "name": "Susumaniello",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Susumaniello"
+      ]
+    },
+    {
+      "id": "malvasia-nera-di-brindisi",
+      "name": "Malvasia nera di Brindisi",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_nera_di_Brindisi"
+      ]
+    },
+    {
+      "id": "pampanuto",
+      "name": "Pampanuto",
+      "colour": "white",
+      "synonyms": [
+        "Pampanino"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pampanuto"
+      ]
+    },
+    {
+      "id": "impigno",
+      "name": "Impigno",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ostuni_bianco"
+      ]
+    },
+    {
+      "id": "francavilla",
+      "name": "Francavilla",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ostuni_bianco"
+      ]
+    },
+    {
+      "id": "ottavianello",
+      "name": "Ottavianello",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ottavianello"
+      ]
     }
   ]
 }
