@@ -1,5 +1,6 @@
 // Lekki indeks: które danie otwiera kalendarz sezonów i na czym (przycisk „In season” w karcie dania).
-// Klucz pozycji: 'produce:<id>' | 'sagra:<id>' | 'feast:<id>' z seasons/data.ts. Cały kalendarz ładuje się po kliknięciu.
+// Klucz pozycji: 'produce:<id>' | 'sagra:<id>' | 'feast:<id>' z seasons/data.ts albo 'cheese:<id sera>' z data/seasons/cheese.json
+// (przycisk prowadzi wtedy do widoku miesiąca z sekcją „Cheese”). Cały kalendarz ładuje się po kliknięciu.
 // npm run check pilnuje, żeby danie było w bazie, a pozycja w data.ts.
 export const SEASON_OF: Record<string, string> = {
   'tartufo-bianco-alba': 'produce:white-truffle', 'tajarin': 'produce:white-truffle', 'strangozzi-al-tartufo': 'produce:black-truffle',
@@ -17,4 +18,6 @@ export const SEASON_OF: Record<string, string> = {
   'arancine': 'feast:santa-lucia', 'lenticchie-castelluccio': 'feast:new-year', 'pastiera': 'feast:easter',
   'torta-pasqualina': 'feast:easter', 'cassata': 'feast:easter', 'abbacchio': 'feast:easter',
   'sarde-in-saor': 'feast:redentore',
+  'fontina': 'cheese:fontina', 'castelmagno': 'cheese:castelmagno', 'formaggio-di-fossa': 'cheese:formaggio-di-fossa',
+  'pecorino-romano': 'cheese:pecorino-romano',
 };

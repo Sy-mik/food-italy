@@ -83,7 +83,8 @@ Produktów jest 27, nie 28, jak podaje plan.
 - [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak przy warzywach; przy serach i wędlinach można by je pokazać)
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
 - [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
-- [ ] Sery dalej: Fontina Alpeggio w karcie sera na mapie dań (przycisk „In season”), disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
+- [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
+- [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
 - [x] Na telefonie nazwa strony w nagłówku skracała się do „Flav…”: teraz łamie się na dwie linijki (do 520 px).

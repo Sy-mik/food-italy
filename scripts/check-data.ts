@@ -102,7 +102,8 @@ for (const [id, shape] of Object.entries(SHAPE_OF)) {
 }
 
 // kalendarz sezonów: dania istnieją, pozycje z members.ts istnieją, sagra „confirmed” ma daty i źródło
-const seasonKeys = new Set([...PRODUCE.map((p) => 'produce:' + p.id), ...SAGRE.map((s) => 'sagra:' + s.id), ...FEASTS.map((f) => 'feast:' + f.id)]);
+const seasonKeys = new Set([...PRODUCE.map((p) => 'produce:' + p.id), ...SAGRE.map((s) => 'sagra:' + s.id), ...FEASTS.map((f) => 'feast:' + f.id),
+  ...(JSON.parse(readFileSync(join(root, 'data/seasons/cheese.json'), 'utf8')) as { dish: string }[]).map((c) => 'cheese:' + c.dish)]);
 for (const p of PRODUCE) for (const id of p.dishes) if (!ids.has(id)) errors.push(`seasons ${p.id}: danie "${id}" nie istnieje w bazie`);
 {
   // produkty: schemat (src/seasons/schema.ts), regiony z data/regions, piktogram z glyphs.ts, szczyt w sezonie

@@ -149,7 +149,8 @@ function deeperHtml(d: DishEntry) {
   add(d.explainer);
   if (FAMILY_OF[d.id] && d.explainer !== 'families') add('families');
   if (SHAPE_OF[d.id]) add('pasta-shapes');
-  if (SEASON_OF[d.id]) add('seasons');
+  // ser: miesiące robienia albo otwarcia, nie „sezon” (ser najpierw dojrzewa)
+  if (SEASON_OF[d.id]) add('seasons', SEASON_OF[d.id].startsWith('cheese:') ? "When it's made" : undefined);
   if (AGING_OF[d.id]) add('aging');
   if (BORDER_OF[d.id]) add('borders');
   if (CAPITAL_OF[d.id]) add('capitals', `${EXPLAINER_META.capitals.label}: ${CAPITAL_NAMES[CAPITAL_OF[d.id]]}`);

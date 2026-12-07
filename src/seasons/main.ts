@@ -11,7 +11,7 @@ import { regionName } from '../strings';
 import { hexSvg } from '../hex';
 import { GLYPH } from '../explainers/seasons/glyphs';
 import { isoDate, today, type SagraPick } from '../explainers/seasons/now';
-import { monthView, type ProduceRow } from './month';
+import { monthView, CHEESE_SEASONS, type ProduceRow } from './month';
 import type { CheeseSeason } from './schema';
 import { MICRO_LABEL, MICRO_UNIT } from './claims';
 import { MICRO_KEYS, type Nutrition } from './schema';
@@ -77,7 +77,7 @@ function cheeseRow(c: CheeseSeason, m: number) {
   const badges = [`<span class="sp-badge pk">${esc(CHEESE_EVENT_BADGE[c.event])}</span>`, c.traditional ? '<span class="sp-badge">traditionally</span>' : ''].join('');
   const contrast = c.contrast ? `<details class="sp-contrast"><summary>Compare: ${esc(c.contrast[0].label.split(' (')[0])} and ${esc(c.contrast[1].label.toLowerCase())}</summary>
     <dl>${c.contrast.map((x) => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl></details>` : '';
-  return `<li class="sp-row">${disc('cheese', CHEESE_GOLD)}<span class="sp-text">
+  return `<li class="sp-row" data-cheese="${esc(c.dish)}">${disc('cheese', CHEESE_GOLD)}<span class="sp-text">
     <b><a class="sp-plink" href="${dishHref(c.dish)}">${esc(dishName(c.dish))}</a></b><span class="sp-badges">${badges}</span>
     <small>${esc(c.label)} · ${esc(regionName(byDish.get(c.dish)!.region))}</small>${cheeseBar(c, m)}
     <span class="sp-ctext">${esc(c.text)}${c.minAgeDays ? ` Aged at least ${c.minAgeDays} days, so the first of these wheels can be sold from ${readyFrom(c)}.` : ''}</span>
@@ -306,6 +306,21 @@ function route() {
   if (kind === 'compare') {
     const pa = PRODUCE.find((x) => x.id === a), pb = PRODUCE.find((x) => x.id === b);
     if (pa && pb && pa !== pb) { renderCompare(pa, pb); main.scrollTop = 0; return; }
+  }
+  if (kind === 'cheese') {
+    // #cheese/<id sera> (przycisk na karcie sera): bieżący miesiąc, jeśli ser jest wtedy robiony lub otwierany, inaczej najbliższy taki miesiąc
+    const ms = CHEESE_SEASONS.filter((x) => x.dish === a).flatMap((x) => x.months);
+    if (ms.length) {
+      const cur = today().getMonth() + 1;
+      const m = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => ((cur - 1 + k) % 12) + 1).find((x) => ms.includes(x))!;
+      history.replaceState(null, '', `#month/${m}`);
+      lastMonth = `#month/${m}`;
+      renderMonth(m);
+      const row = main.querySelector<HTMLElement>(`.sp-cheese [data-cheese="${CSS.escape(a)}"]`);
+      row?.classList.add('on');
+      row?.scrollIntoView({ block: 'center' });
+      return;
+    }
   }
   if (kind === 'dish' && a) { location.replace(dishHref(a)); return; }
   if (kind === 'calendar') { void renderCalendar(a && byDish.has(a) ? a : undefined); return; }

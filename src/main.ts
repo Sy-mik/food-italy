@@ -534,6 +534,7 @@ function seasonsHref(dishId?: string) {
   const base = `${import.meta.env.BASE_URL}seasons/`;
   const key = dishId ? SEASON_OF[dishId] : undefined;
   if (!dishId || !key) return `${base}#calendar`;
+  if (key.startsWith('cheese:')) return `${base}#cheese/${encodeURIComponent(key.slice(7))}`;
   return key.startsWith('produce:') ? `${base}#product/${encodeURIComponent(key.slice(8))}/${encodeURIComponent(dishId)}` : `${base}#calendar/${encodeURIComponent(dishId)}`;
 }
 /** Miasto z planszą dla klucza z adresu: id miasta, danie miasta (capitals/members.ts) albo danie z regionu miasta. */

@@ -148,3 +148,4 @@
 .sp-contrast dl { margin: 6px 0 0; display: grid; gap: 4px; }
 .sp-contrast dt { font-weight: 700; }
 .sp-contrast dd { margin: 0 0 4px; line-height: 1.45; }
+.sp-cheese .sp-row.on { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
