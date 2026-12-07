@@ -19,6 +19,10 @@ export const REGIONAL_PORTALS: Record<string, string> = {
   'lamialiguria.it': 'In Liguria, Regione Liguria',
   'visitlazio.com': 'Visit Lazio, Regione Lazio',
   'emiliaromagnaturismo.it': 'Emilia-Romagna Tourism, Regione Emilia-Romagna',
+  'turismofvg.it': 'PromoTurismoFVG, Regione Friuli Venezia Giulia',
+  'in-lombardia.it': 'in-Lombardia, Regione Lombardia',
+  'visittrentino.info': 'Visit Trentino, Provincia autonoma di Trento',
+  'umbriatourism.it': 'Umbria Tourism, Regione Umbria',
 };
 
 export const consortiumOf = (url: string): string | undefined => {

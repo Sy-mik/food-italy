@@ -28,12 +28,28 @@
         "alcohol": 5,
         "aroma": 4
       },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "dry pastries, pinza triestina"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "aged cheeses"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "blue cheeses"
+        }
+      ],
+      "goesWithSource": "https://www.turismofvg.it/calendario-2021/aprile/la-ricetta-della-pinza-triestina",
       "description": {
         "en": "A white wine made only from Verduzzo friulano around Nimis and its hamlet Ramandolo, in the province of Udine. The grapes may be left to dry on the vine or in drying rooms; the first records of the wine date from 1893."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Ramandolo_(vino)",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.turismofvg.it/calendario-2021/aprile/la-ricetta-della-pinza-triestina"
       ]
     },
     {
@@ -62,17 +78,39 @@
         "aroma": 4
       },
       "pairs": [
-        "montasio"
+        "montasio",
+        "gubana"
       ],
       "pairsSources": {
-        "montasio": "https://www.montasio.com/2018/12/07/montasio-e-vini-gli-abbinamenti-per-un-marriage-perfetto/"
+        "montasio": "https://www.montasio.com/2018/12/07/montasio-e-vini-gli-abbinamenti-per-un-marriage-perfetto/",
+        "gubana": "https://www.turismofvg.it/it/264707/la-ricetta-della-gubana-delle-valli-del-natisone-+-il-vino-perfetto-che-la-accompagna"
       },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "desserts, gubana"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "blue cheeses"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "aged cheeses"
+        },
+        {
+          "group": "cured-meats",
+          "note": "salumi antipasti"
+        }
+      ],
+      "goesWithSource": "https://www.turismofvg.it/it/264707/la-ricetta-della-gubana-delle-valli-del-natisone-+-il-vino-perfetto-che-la-accompagna",
       "description": {
         "en": "A white wine from at least 85% Picolit in the hills east of Udine; the grapes may be dried on the vine or on racks. Count Asquini sold it as a “vino di lusso”, and its bouquet is said to recall honeycomb."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Colli_Orientali_del_Friuli_Picolit",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.turismofvg.it/it/264707/la-ricetta-della-gubana-delle-valli-del-natisone-+-il-vino-perfetto-che-la-accompagna"
       ]
     },
     {

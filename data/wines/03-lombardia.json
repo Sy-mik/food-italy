@@ -44,12 +44,24 @@
         "canederli": "https://franciacorta.wine/it/magazine/ricette/ricetta-canederli-speck-brodo-abbinamento-vino/",
         "spaghetti-alle-vongole": "https://franciacorta.wine/it/vino/tipologie-abbinamenti/franciacorta/"
       },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "baked tench from Clusane, with an Extra Brut"
+        },
+        {
+          "group": "pasta-light",
+          "note": "risotto al Franciacorta, with a Pas Dos\u00e9"
+        }
+      ],
+      "goesWithSource": "https://www.in-lombardia.it/turismo-in-lombardia/brescia-turismo/franciacorta-la-terra-dei-vini-e-non-solo%E2%80%A6",
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Franciacorta_(vino)",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.in-lombardia.it/turismo-in-lombardia/brescia-turismo/franciacorta-la-terra-dei-vini-e-non-solo%E2%80%A6"
       ]
     },
     {

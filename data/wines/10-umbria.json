@@ -28,12 +28,20 @@
         "alcohol": 4,
         "aroma": 4
       },
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "sanguinaccio, with Sagrantino Passito"
+        }
+      ],
+      "goesWithSource": "https://www.umbriatourism.it/en/w/the-old-norcineria-art-en",
       "description": {
         "en": "A red wine made only from Sagrantino around Montefalco in the province of Perugia, dry or passito. Both age at least 33 months, 12 of them in oak; the dry version appears only in 1925."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Montefalco_Sagrantino",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.umbriatourism.it/en/w/the-old-norcineria-art-en"
       ]
     },
     {
