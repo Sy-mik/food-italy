@@ -686,6 +686,9 @@ a.dish-row { color: inherit; text-decoration: none; }
   .brand h1 { font-size: 18px; line-height: 1; white-space: normal; text-overflow: clip; }
 }
 .nut-claims { margin: 12px 0 0; }
+.nut-season { margin: 12px 0 0; padding: 8px 12px; border-left: 4px solid var(--cat-prodotto); background: var(--paper-light); }
+.nut-season p { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+.nut-season .nut-src { margin: 4px 0 0; }
 .nut-claims-h { margin: 0 0 4px; font: 600 12px var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
 .nut-claims ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
 .nut-claims .nut-src { margin-top: 4px; }

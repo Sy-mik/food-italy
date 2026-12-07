@@ -48,6 +48,20 @@ const DISH_MAP = {
   'soppressata-di-calabria': ['110740', 'exact'],
 };
 
+/** Notatki o tym, jak wartości zmieniają się z porą roku (pole `seasonalNote`). Tylko z podlinkowanym, przeczytanym badaniem
+ *  (abstrakty przez Europe PMC i DOAJ, 2026-12-07). Pomarańcza czerwona pominięta: Habibi i in. 2020 mierzyli przechowywanie
+ *  w chłodni, nie porę roku, a abstrakt nie mówi jasno, w którą stronę zmienia się witamina C. */
+const NOTES = {
+  'produce:radicchio': {
+    text: 'Forcing in running water, which gives the late radicchio its white ribs and mild taste, also lowers its vitamin C and phenols: a study in Veneto measured both falling over 20 days of forcing (Nicoletto and Pimpini, 2010). The authors still call the forced radicchio a healthy vegetable.',
+    sources: ['https://doi.org/10.4081/ija.2010.43'],
+  },
+  'produce:new-oil': {
+    text: 'The main phenols behind the bitterness and peppery bite of new oil (secoiridoids) break down during storage: in an 18-month study of four virgin olive oils they broke down much faster at 25 °C than at 15 °C (Krichene and others, 2015). The table does not list phenols.',
+    sources: ['https://doi.org/10.1021/acs.jafc.5b02187'],
+  },
+};
+
 const FIELDS = { kcal: 'Energia (kcal)', protein_g: 'Proteine (g)', fat_g: 'Lipidi (g)', carbs_g: 'Carboidrati disponibili (g)', fibre_g: 'Fibra totale (g)' };
 const MICRO = {
   vitC_mg: 'Vitamina C (mg)', vitA_ug: 'Vitamina A retinolo equivalente (μg)', folate_ug: 'Folati (μg)', vitE_mg: 'Vitamina E (mg)',
@@ -96,6 +110,7 @@ for (const [key, code, match] of jobs) {
   o.source = { db: 'CREA', code, url, name: info['English Name'].replace(/^"\|?|\|?"$/g, '').replace(/""/g, '"') };
   if (info['Nome Scientifico']) o.source.latin = info['Nome Scientifico'];
   o.match = match;
+  if (NOTES[key]) o.seasonalNote = NOTES[key];
   items[key] = o;
   console.log(id.padEnd(32), code, o.kcal, 'kcal', Object.keys(micro).join(' '), o.fattyAcids ? 'FA ' + Object.values(o.fattyAcids).join('/') : '');
   await new Promise((r) => setTimeout(r, 1500));

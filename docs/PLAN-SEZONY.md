@@ -11,7 +11,7 @@
 | S2 | Strona `/seasons/`: widok miesiąca, kalendarz, karta produktu | zrobione |
 | S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
 | S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty); sery: daty zamiast wariantów (5 wpisów, 4 sery) |
-| S5 | Wartości odżywcze i odznaki UE | zrobione (20 produktów, 5 serów, 6 wędlin; sól z sodu) |
+| S5 | Wartości odżywcze i odznaki UE | zrobione (20 produktów, 5 serów, 6 wędlin; sól z sodu; paski kalorii i tłuszczu; 2 notatki sezonowe) |
 | S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
 | S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
 | S8 | `seasonSlide()` i seria story na grudzień | zrobione (`npm run export december`) |
@@ -104,6 +104,13 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - `seasonSlide(productId, month)` w `dev/story-kit.ts`: pasek miesięcy, odznaki IGP/DOP, profil smaku, przy wariancie dwa profile, zdanie `why` i źródła. Poprawiony też import `hexSvg` w story kit (funkcja przeszła do `src/hex.ts`).
 - `npm run check -- --links` nie przechodzi, ale wyłącznie na źródłach dań: gamberorosso i fodors odpowiadają 403 skryptom, it.wikipedia ogranicza liczbę zapytań (strony działają sprawdzane pojedynczo), formaggiomontasio.net ma błędny certyfikat SSL. Żadne źródło modułu Seasons nie zawodzi.
 
+### Notatki „Through the season” (S5, 7 grudnia 2026)
+- Pole `seasonalNote` w `data/nutrition.json`. Wpisuje je `NOTES` w `scripts/fetch-crea.mjs`, żeby ponowne pobranie CREA ich nie kasowało. Karta pokazuje notatkę pod tabelą, z linkiem DOI do badania.
+- Abstrakty przeczytane przez API Europe PMC i DOAJ, bo PubMed i PMC zwracają skryptom stronę z cookies albo captchą. Pełnych tekstów nie czytałem, więc notatki nie podają liczb, tylko kierunek zmiany.
+- **Radicchio:** Nicoletto i Pimpini, *Italian Journal of Agronomy* 2010 (doi:10.4081/ija.2010.43). Witamina C, fenole i zdolność przeciwutleniająca spadają w trakcie bielenia (pomiar w dniu 0, 10 i 20). Notatka powtarza też wniosek autorów, że bielone radicchio to nadal zdrowe warzywo, żeby nie straszyć.
+- **Świeża oliwa:** Krichene, Salvador i Fregapane, *J. Agric. Food Chem.* 2015 (doi:10.1021/acs.jafc.5b02187). 18 miesięcy, cztery oliwy jednoodmianowe. Sekoiridoidy (główne fenole goryczki) rozkładają się w czasie przechowywania, w 25 °C dużo szybciej niż w 15 °C. Fenoli proste przybywa, dlatego notatka mówi „main phenols (secoiridoids)”, a nie „fenole”.
+- **Pomarańcza czerwona pominięta:** Habibi i in., *Antioxidants* 2020, mierzyli przechowywanie w chłodni (antocyjany rosną), a nie porę roku. Badania zbiorów są sprzeczne: w Tarocco barwnik rośnie przy późniejszym zbiorze, a w Moro przy ostatnim zbiorze spada.
+
 ### Odznaki na slajdzie story (S5/S8, 7 grudnia 2026)
 - `seasonSlide()` dostał wiersz „Per 100 g” z odznakami z `shownBadges` (te same co w karcie produktu, bez białka) i dopisek w źródłach: „Nutrition: CREA 2019 (pozycja CREA przy dopasowaniu ogólnym), EU Reg. 1924/2006”. Cytat CREA jest wymagany przez warunki użycia, więc stoi zawsze przy odznakach.
 - Bez zdań o zdrowiu i bez pasków na slajdzie: zdania z 432/2012 bez kontekstu tabeli łatwo odczytać jako opis całego produktu, a paski nie mieszczą się w strefie bezpiecznej.
@@ -113,7 +120,7 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 
 - [x] Odznaki białka: widoczne przy serach i wędlinach, ukryte przy produktach sezonowych (7 grudnia 2026).
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
-- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem).
+- [x] Notatki o sezonowej zmianie wartości (7 grudnia 2026): radicchio i świeża oliwa. Pomarańcza czerwona czeka na badanie zmian w trakcie sezonu na drzewie.
 - [x] Odznaki na slajdzie story (7 grudnia 2026): wiersz „Per 100 g” z odznakami jak w karcie produktu (bez białka), cytat CREA w linijce źródeł.
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.

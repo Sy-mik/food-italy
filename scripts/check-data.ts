@@ -224,6 +224,7 @@ for (const s of SAGRE) {
         if (cat !== 'formaggio' && cat !== 'salume') errors.push(`nutrition.json: "${key}" nie wskazuje sera ani wędliny z data/regions`);
       } else if (!PRODUCE.some((p) => 'produce:' + p.id === key)) errors.push(`nutrition.json: "${key}" nie wskazuje produktu z produce.json`);
       urls.push(n.source.url);
+      if (n.seasonalNote) urls.push(...n.seasonalNote.sources);
       // CREA liczy energię współczynnikami Southgate: węglowodany jako monosacharydy 3,75 kcal/g, błonnik 2 kcal/g
       const calc = 4 * n.protein_g + 9 * n.fat_g + 3.75 * n.carbs_g + 2 * (n.fibre_g ?? 0);
       if (Math.abs(calc - n.kcal) > Math.max(5, 0.15 * n.kcal)) console.warn(`Uwaga: ${key}: ${n.kcal} kcal, a z makro wychodzi ${calc.toFixed(0)}`);

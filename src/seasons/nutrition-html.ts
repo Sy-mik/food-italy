@@ -104,6 +104,7 @@ export function nutritionHtml(n: Nutrition, itName: string, protein = false) {
     ${fatBar(n)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
     ${claimsHtml(n)}
+    ${n.seasonalNote ? `<div class="nut-season"><p class="nut-claims-h">Through the season</p><p>${esc(n.seasonalNote.text)}</p><p class="nut-src">Study: ${n.seasonalNote.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(dx\.)?doi\.org\//, 'doi:'))}</a>`).join(', ')}</p></div>` : ''}
     <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE}${fatSplit(n) ? ' ' + FAT_NOTE : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
 }
 
