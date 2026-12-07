@@ -204,7 +204,7 @@ function cardHtml(d: DrinkEntry, listPage = false) {
     ${made}
     ${tasteSection(d)}
     ${goesWithSection(d)}
-    ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
+    ${d.pairs?.length ? `<section class="drink-pairs" data-pairs="${esc(d.pairs.join(' '))}" data-pair-src="${esc(JSON.stringify(d.pairsSources ?? {}))}"><h3>Pairs with</h3><p class="muted">Loading dishes…</p></section>` : ''}
     ${deeperSection(d)}
     ${picks.length ? `<section class="next"><h3>Keep exploring</h3><ul class="dish-list">${picks.map(({ why, d: x }) =>
       `<li><button class="dish-row next-row" data-drink="${esc(x.id)}">${stampOf(x)}<span class="dish-text"><em>${esc(why)}</em><strong>${esc(x.name.it)}</strong></span></button></li>`).join('')}</ul></section>` : ''}
@@ -223,11 +223,20 @@ async function fillPairs(el: HTMLElement) {
   const box = el.querySelector<HTMLElement>('[data-pairs]');
   if (!box) return;
   const ids = box.dataset.pairs!.split(' ');
-  const [{ dishes }, { dishStamp }] = await Promise.all([import('../data'), import('../stamp')]);
+  const [{ dishes, ICONS: DISH_ICONS }, { dishStamp }] = await Promise.all([import('../data'), import('../stamp')]);
   if (!box.isConnected) return;
   const rows = ids.map((id) => dishes.find((x) => x.id === id)).filter((x) => !!x);
   box.innerHTML = `<h3>Pairs with</h3><ul class="dish-list">${rows.map((x) =>
     `<li><a class="dish-row" href="${BASE}#dish/${encodeURIComponent(x.id)}">${dishStamp(x, 40)}<span class="dish-text"><strong>${esc(x.name.it)}</strong>${x.name.en ? `<small>${esc(x.name.en)}</small>` : ''}<em>${esc(regionName(x.region))} · on the food map</em></span></a></li>`).join('')}</ul>`;
+  // pieczątka dania bez ilustracji to <use href="#ic-…">, a strona napojów nie ma tych symboli: wstawiamy rysunek wprost
+  for (const u of box.querySelectorAll('use')) {
+    const inner = DISH_ICONS.get((u.getAttribute('href') ?? '').replace('#ic-', ''));
+    if (inner) u.parentElement!.innerHTML = inner;
+  }
+  // pary ze źródeł dań (pairsSources): pod listą „From …”, jak przy „Goes well with”
+  const src = JSON.parse(box.dataset.pairSrc || '{}') as Record<string, string>;
+  const urls = [...new Set(rows.map((x) => src[x.id]).filter((u): u is string => !!u))];
+  if (urls.length) box.insertAdjacentHTML('beforeend', `<p class="muted gw-src">Pairing from ${urls.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceLabel(u))}</a>`).join(', ')}</p>`);
 }
 
 export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {

@@ -21,10 +21,11 @@ const provs = new Map<string, string>(); // sigla -> kod regionu
 for (const g of topo.objects.provinces.geometries) provs.set(g.properties.prov_acr, g.properties.reg_istat_code);
 const regionCodes = new Set(provs.values());
 
-// dania: tylko id, do sprawdzenia `pairs` i kolizji id
+// dania: id i źródła, do sprawdzenia `pairs`, `pairsSources` i kolizji id
 const dishIds = new Set<string>();
+const dishSources = new Map<string, string[]>();
 for (const f of readdirSync(join(root, 'data/regions')).filter((f) => f.endsWith('.json')))
-  for (const d of JSON.parse(readFileSync(join(root, 'data/regions', f), 'utf8')).dishes) dishIds.add(d.id);
+  for (const d of JSON.parse(readFileSync(join(root, 'data/regions', f), 'utf8')).dishes) { dishIds.add(d.id); dishSources.set(d.id, d.sources ?? []); }
 
 // szczepy
 const grapeIds = new Set<string>();
@@ -47,7 +48,7 @@ const iconDir = join(root, 'src/wine/icons');
 const icons = new Set(existsSync(iconDir) ? readdirSync(iconDir).map((f) => f.replace(/\.svg$/, '')) : []);
 // wspólne dla win i innych napojów: unikalne id, regiony z alsoIn, prowincje, pary z daniami, ikona
 const allIds = new Set<string>();
-interface Placed { id: string; alsoIn?: string[]; provinces?: string[]; pairs?: string[]; icon?: string; sources: string[]; goesWith?: { group: string }[]; goesWithSource?: string }
+interface Placed { id: string; alsoIn?: string[]; provinces?: string[]; pairs?: string[]; pairsSources?: Record<string, string>; icon?: string; sources: string[]; goesWith?: { group: string }[]; goesWithSource?: string }
 function checkCommon(at: string, region: string, w: Placed) {
   if (allIds.has(w.id)) errors.push(`${at}: zduplikowane id`);
   if (dishIds.has(w.id)) errors.push(`${at}: id zajęte przez danie w data/regions`);
@@ -70,6 +71,11 @@ function checkCommon(at: string, region: string, w: Placed) {
     if (w.provinces && !w.provinces.some((p) => provs.get(p) === a)) errors.push(`${at}: alsoIn ${a}, ale żadna z prowincji nie leży w tym regionie`);
   for (const d of w.pairs ?? []) if (!dishIds.has(d)) errors.push(`${at}: pairs — danie "${d}" nie istnieje w data/regions`);
   if (w.pairs && new Set(w.pairs).size !== w.pairs.length) errors.push(`${at}: pairs — danie się powtarza`);
+  // źródło pary spoza źródeł wina: tylko dla dania z `pairs`, adres ze źródeł wina albo tego dania
+  for (const [d, url] of Object.entries(w.pairsSources ?? {})) {
+    if (!w.pairs?.includes(d)) errors.push(`${at}: pairsSources — danie "${d}" nie jest w pairs`);
+    else if (!w.sources.includes(url) && !(dishSources.get(d) ?? []).includes(url)) errors.push(`${at}: pairsSources — źródło pary z "${d}" nie jest ani w sources wina, ani w sources dania`);
+  }
   if (w.icon && !icons.has(w.icon)) errors.push(`${at}: brak ikony src/wine/icons/${w.icon}.svg`);
   return regs;
 }

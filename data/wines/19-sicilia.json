@@ -30,6 +30,12 @@
         "alcohol": 5,
         "aroma": 4
       },
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola"
+      },
       "description": {
         "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."
       },

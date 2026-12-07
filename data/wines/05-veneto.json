@@ -31,8 +31,12 @@
       "featured": true,
       "pairs": [
         "sarde-in-saor",
-        "moeche"
+        "moeche",
+        "prosciutto-di-parma"
       ],
+      "pairsSources": {
+        "prosciutto-di-parma": "https://it.wikipedia.org/wiki/Prosciutto_di_Parma"
+      },
       "canon": true,
       "taste": {
         "sweetness": 2,
@@ -309,6 +313,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Bardolino_Superiore",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "A red wine from Corvina and Rondinella grown in the hills between Lake Garda and the Adige, in the province of Verona. It ages at least 12 months. Writers began setting apart the best, longer-lived Bardolino as \"superiore\" in 1897."
       },
@@ -895,8 +905,12 @@
       ],
       "place": "Breganze",
       "pairs": [
-        "gubana"
+        "gubana",
+        "baccala-alla-vicentina"
       ],
+      "pairsSources": {
+        "baccala-alla-vicentina": "https://it.wikipedia.org/wiki/Baccalà_alla_vicentina"
+      },
       "goesWith": [
         {
           "group": "desserts",
@@ -958,6 +972,12 @@
         "VI"
       ],
       "place": "Barbarano Vicentino",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "Wines of the Berici hills south of Vicenza, from Barbarano, Brendola, Nanto, Orgiano and other comuni: a Garganega-based white, also frizzante, spumante and passito, a classic-method spumante, single-grape types including Tai, Tai rosso, Merlot and the Cabernets, and the Barbarano red of the subzone of the same name."
       },
@@ -1326,6 +1346,12 @@
         "VR"
       ],
       "place": "Merlara",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "From Merlara, Masi, Castelbaldo, Urbana, Casale di Scodosia and part of Montagnana in the province of Padua and from Terrazzo, Bevilacqua and Boschi Sant'Anna in the province of Verona: a Tocai-based white, a Merlot-based red, and single-grape types including Tai, Malvasia istriana, Merlot, Cabernet, Marzemino frizzante, Refosco and Raboso."
       },
@@ -1401,6 +1427,12 @@
         "VE"
       ],
       "place": "Oderzo",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "Wines of the lower Piave plain in the provinces of Treviso and Venice: a Merlot-based red, Raboso, also from dried grapes, and single-grape Cabernet, Carmenère, Chardonnay, Manzoni bianco, Merlot, Tai and Verduzzo. The Malanotte del Piave is a separate DOCG."
       },
@@ -1503,6 +1535,12 @@
       "provinces": [
         "VR"
       ],
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "The red of the Valpolicella hills north of Verona, from Corvina, Corvinone and Rondinella: deep ruby, sometimes recalling bitter almonds, dry or velvety, with a bitterish finish. A DOC since 1968; Amarone and Recioto della Valpolicella are made from the same grapes."
       },

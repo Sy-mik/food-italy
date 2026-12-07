@@ -25,8 +25,12 @@
       "featured": true,
       "pairs": [
         "brasato-al-barolo",
-        "tartufo-bianco-alba"
+        "tartufo-bianco-alba",
+        "gorgonzola"
       ],
+      "pairsSources": {
+        "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola"
+      },
       "canon": true,
       "taste": {
         "sweetness": 0,
@@ -116,6 +120,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Barbaresco_(vino)",
+      "pairs": [
+        "bagna-cauda"
+      ],
+      "pairsSources": {
+        "bagna-cauda": "https://it.wikipedia.org/wiki/Bagna_càuda"
+      },
       "description": {
         "en": "A red wine made only from Nebbiolo in Barbaresco, Neive and Treiso, in the province of Cuneo. It ages at least 26 months, 9 of them in wooden casks; it was among the first Italian denominations, recognised in 1966 together with Barolo."
       },
@@ -149,6 +159,12 @@
         "body": 3,
         "alcohol": 3,
         "aroma": 3
+      },
+      "pairs": [
+        "agnolotti-del-plin"
+      ],
+      "pairsSources": {
+        "agnolotti-del-plin": "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
       },
       "description": {
         "en": "A red wine from at least 90% Barbera, made across the provinces of Asti and Alessandria. A Superiore version ages at least 14 months, 6 of them in casks."
@@ -951,6 +967,12 @@
         "AL",
         "AT"
       ],
+      "pairs": [
+        "agnolotti-del-plin"
+      ],
+      "pairsSources": {
+        "agnolotti-del-plin": "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
+      },
       "description": {
         "en": "A red wine from at least 85% Barbera, made in the Monferrato hills of the provinces of Alessandria and Asti. Its former Superiore type became a DOCG of its own in 2008."
       },
@@ -1099,6 +1121,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Canavese_(vino)",
+      "pairs": [
+        "mocetta"
+      ],
+      "pairsSources": {
+        "mocetta": "https://it.wikipedia.org/wiki/Motsetta"
+      },
       "description": {
         "en": "A denomination of the Canavese hills between Turin, Biella and Vercelli, covering a red blend, a rosé, a white from Erbaluce, and Barbera and Nebbiolo wines."
       },
@@ -1440,6 +1468,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Dolcetto_d'Alba",
+      "pairs": [
+        "agnolotti-del-plin"
+      ],
+      "pairsSources": {
+        "agnolotti-del-plin": "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
+      },
       "description": {
         "en": "A red wine made only from Dolcetto around Alba, in the province of Cuneo; there is also a Superiore. The name may come from the sweetness of the ripe grape, or from the Piedmontese \"dosset\", a low hill."
       },
@@ -1489,6 +1523,12 @@
         "AL"
       ],
       "place": "Ovada",
+      "pairs": [
+        "agnolotti-del-plin"
+      ],
+      "pairsSources": {
+        "agnolotti-del-plin": "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
+      },
       "description": {
         "en": "A red wine from at least 97% Dolcetto made around Ovada, in the province of Alessandria. Its Superiore became the DOCG Ovada in 2008."
       },
@@ -2020,6 +2060,12 @@
         "VB"
       ],
       "place": "Domodossola",
+      "pairs": [
+        "mocetta"
+      ],
+      "pairsSources": {
+        "mocetta": "https://it.wikipedia.org/wiki/Motsetta"
+      },
       "description": {
         "en": "A denomination of the Ossola valleys in the far north of Piedmont: a white from Chardonnay, a red blend and a Nebbiolo, here called Prunent. A will of 1309 left nine measures of Prunent a year to the friars of Domodossola."
       },

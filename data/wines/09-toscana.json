@@ -20,8 +20,12 @@
       ],
       "featured": true,
       "pairs": [
-        "pecorino-toscano"
+        "pecorino-toscano",
+        "bistecca-fiorentina"
       ],
+      "pairsSources": {
+        "bistecca-fiorentina": "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina"
+      },
       "canon": true,
       "taste": {
         "sweetness": 0,
@@ -197,6 +201,12 @@
         "body": 2,
         "alcohol": 2,
         "aroma": 2
+      },
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
       },
       "description": {
         "en": "A white wine from at least 85% Vernaccia grown in the comune of San Gimignano. In 1966 it was the first Italian wine to receive a DOC."

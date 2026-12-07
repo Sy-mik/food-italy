@@ -279,6 +279,12 @@
         "PG"
       ],
       "place": "Castiglione del Lago",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "Also simply Trasimeno: wines from parts of Castiglione del Lago, Città della Pieve, Paciano, Panicale, Magione, Passignano, Tuoro and other comuni around Lake Trasimeno: a red, also scelto, riserva, frizzante and novello, a white, also frizzante, scelto and Vin Santo, a rosé, a spumante classico, and Gamay, Merlot, Cabernet Sauvignon and Grechetto."
       },

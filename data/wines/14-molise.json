@@ -93,6 +93,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Biferno_(vino)",
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "Red, rosé and white wines from the province of Campobasso; the red blends Montepulciano with Aglianico. Suggested with cured meats and roast or grilled meat."
       },

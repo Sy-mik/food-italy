@@ -34,6 +34,12 @@
         "alcohol": 2,
         "aroma": 3
       },
+      "pairs": [
+        "asiago"
+      ],
+      "pairsSources": {
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+      },
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."
       },
@@ -183,8 +189,12 @@
       "place": "Scanzorosciate",
       "pairs": [
         "panettone",
-        "pandoro"
+        "pandoro",
+        "gorgonzola"
       ],
+      "pairsSources": {
+        "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola"
+      },
       "taste": {
         "sweetness": 4,
         "acidity": 3,

@@ -91,6 +91,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Valle_d'Aosta_(vino)",
+      "pairs": [
+        "mocetta"
+      ],
+      "pairsSources": {
+        "mocetta": "https://it.wikipedia.org/wiki/Motsetta"
+      },
       "description": {
         "en": "A red wine from at least 70% Petit Rouge, a sub-zone of the Valle d'Aosta DOC. It ages at least 5 months, 8 for the Superiore."
       },

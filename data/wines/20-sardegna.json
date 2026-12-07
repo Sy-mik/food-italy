@@ -57,6 +57,12 @@
         "alcohol": 4,
         "aroma": 3
       },
+      "pairs": [
+        "seadas"
+      ],
+      "pairsSources": {
+        "seadas": "https://it.wikipedia.org/wiki/Seada"
+      },
       "description": {
         "en": "A white wine from Vermentino in the north-east of Sardinia, around Olbia, Arzachena and Tempio Pausania. Served cold as an aperitif or with roast fish, molluscs and shellfish."
       },
@@ -98,6 +104,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Vermentino_di_Sardegna",
+      "pairs": [
+        "seadas"
+      ],
+      "pairsSources": {
+        "seadas": "https://it.wikipedia.org/wiki/Seada"
+      },
       "description": {
         "en": "A white wine from Vermentino made across Sardinia, also as a sparkling wine. Suggested with fish starters, oysters, shellfish and grilled fish."
       },
