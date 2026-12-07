@@ -6,6 +6,7 @@ import { similarDishes } from '../src/taste';
 import { hexSvg, type HexAxis } from '../src/hex';
 import { KINDS, PRODUCE } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
+import { nutritionOf, shownBadges } from '../src/seasons/nutrition-html';
 
 const LABEL = { sweet: 'Sweet', sour: 'Sour', bitter: 'Bitter', salty: 'Salty', umami: 'Umami', rich: 'Richness', heat: 'Heat' };
 type Axis = keyof typeof LABEL;
@@ -54,6 +55,10 @@ export function seasonSlide(productId: string, month: number): string {
   }
   const year = MONTHS.map((n, i) => `<i class="${p.months.includes(i + 1) ? 'in' : ''}${p.peak.includes(i + 1) ? ' pk' : ''}${i + 1 === month ? ' cur' : ''}">${n[0]}</i>`).join('');
   const srcs = [...new Set([...(v?.sources ?? []), ...p.sources].map(host))];
+  // odznaki żywieniowe jak w karcie produktu (bez białka przy produktach), na 100 g; przy nich obowiązkowy cytat CREA
+  const nut = nutritionOf('produce:' + p.id);
+  const nb = nut ? shownBadges(nut) : [];
+  const nutLine = nb.length ? `<p class="s-nut"><span class="s-nut-h">Per 100 g</span>${nb.map((x) => `<span class="nut-badge${x.level === 'high' ? ' hi' : ''}">${esc(x.label)}</span>`).join('')}</p>` : '';
   return `<p class="kicker">${status} · ${MONTHS[month - 1]}</p>
     <div class="s-head"><svg class="s-disc" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${kind.hex}"/>${GLYPH[p.glyph] ?? ''}</svg>
       <div><h1 class="h-season">${esc(p.name)}</h1><p class="s-it">${esc(p.it)} · ${esc(p.place)}</p></div></div>
@@ -63,7 +68,8 @@ export function seasonSlide(productId: string, month: number): string {
     ${hexSvg(t, HEX, b?.taste, 'Estimated taste profile. ' + describe(a) + (b ? `. Compared with ${describe(b)}` : ''))}
     ${t.heat || b?.taste.heat ? `<div class="heat"><span>Heat</span>${dots(t.heat)}${b ? `<span>·</span>${dots(b.taste.heat, 'heat-b')}` : ''}</div>` : ''}
     ${b ? `<p class="s-why">${esc(v!.why)}</p><p class="s-diff">${diff}</p>` : p.aroma ? `<p class="s-why"><b>Aroma.</b> ${esc(p.aroma)}</p>` : `<p class="s-why">${esc(p.text)}</p>`}
-    <p class="s-src">Sources: ${srcs.join(', ')}</p>`;
+    ${nutLine}
+    <p class="s-src">Sources: ${srcs.join(', ')}${nb.length ? `. Nutrition: CREA 2019${nut!.match === 'generic' ? ` (${esc(nut!.source.name.toLowerCase())})` : ''}, EU Reg. 1924/2006` : ''}</p>`;
 }
 
 /** Wstawia slajdy na stronę. Bez slajdu smaku dokleja slajd dania `dishId` na koniec (story bez dania: null, wtedy slajd smaku musi już być). */

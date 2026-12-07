@@ -104,11 +104,17 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - `seasonSlide(productId, month)` w `dev/story-kit.ts`: pasek miesięcy, odznaki IGP/DOP, profil smaku, przy wariancie dwa profile, zdanie `why` i źródła. Poprawiony też import `hexSvg` w story kit (funkcja przeszła do `src/hex.ts`).
 - `npm run check -- --links` nie przechodzi, ale wyłącznie na źródłach dań: gamberorosso i fodors odpowiadają 403 skryptom, it.wikipedia ogranicza liczbę zapytań (strony działają sprawdzane pojedynczo), formaggiomontasio.net ma błędny certyfikat SSL. Żadne źródło modułu Seasons nie zawodzi.
 
+### Odznaki na slajdzie story (S5/S8, 7 grudnia 2026)
+- `seasonSlide()` dostał wiersz „Per 100 g” z odznakami z `shownBadges` (te same co w karcie produktu, bez białka) i dopisek w źródłach: „Nutrition: CREA 2019 (pozycja CREA przy dopasowaniu ogólnym), EU Reg. 1924/2006”. Cytat CREA jest wymagany przez warunki użycia, więc stoi zawsze przy odznakach.
+- Bez zdań o zdrowiu i bez pasków na slajdzie: zdania z 432/2012 bez kontekstu tabeli łatwo odczytać jako opis całego produktu, a paski nie mieszczą się w strefie bezpiecznej.
+- Cytryna z Syrakuz weszła na okładkę grudnia (10 produktów), więc lista na okładce i odstępy na slajdach produktów są ciaśniejsze (sześciokąt 480 zamiast 500 px). `npm run export december` przechodzi, 6 slajdów.
+
 ## Sprawy otwarte
 
 - [x] Odznaki białka: widoczne przy serach i wędlinach, ukryte przy produktach sezonowych (7 grudnia 2026).
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
-- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), odznaki na slajdzie story.
+- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem).
+- [x] Odznaki na slajdzie story (7 grudnia 2026): wiersz „Per 100 g” z odznakami jak w karcie produktu (bez białka), cytat CREA w linijce źródeł.
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [x] Nowe produkty sycylijskie: mandarynka z Ciaculli i cytryna z Syrakuz (7 grudnia 2026). Kalafior czeka na źródło z miesiącami dla Sycylii.
