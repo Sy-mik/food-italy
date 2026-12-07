@@ -171,6 +171,773 @@
         "https://it.wikipedia.org/wiki/Gutturnio",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "bosco-eliceo",
+      "name": {
+        "it": "Bosco Eliceo"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "fortana",
+          "note": "min. 85%, the Fortana"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 85%, the Merlot"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "min. 70%, the Bianco"
+        },
+        {
+          "grape": "sauvignon",
+          "note": "min. 85%, the Sauvignon"
+        }
+      ],
+      "provinces": [
+        "FE",
+        "RA"
+      ],
+      "place": "Comacchio",
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "as a starter, the Fortana and Merlot"
+        },
+        {
+          "group": "red-meat",
+          "note": "boiled or marinated"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Bosco_Eliceo_(vino)",
+      "description": {
+        "en": "Wines from Goro, Mesola and Lagosanto and parts of Comacchio, Argenta and Codigoro in the province of Ferrara and of Ravenna and Cervia: Fortana, also vivace or frizzante, Merlot, Sauvignon, and a white from Trebbiano romagnolo."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bosco_Eliceo_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2036",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-bolognesi",
+      "name": {
+        "it": "Colli Bolognesi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "min. 85%, the Barbera"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 50%, the Bologna Rosso"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 85%, the Merlot"
+        },
+        {
+          "grape": "sauvignon",
+          "note": "min. 50%, the Bologna Bianco"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 85%, the Chardonnay"
+        },
+        {
+          "grape": "pinot-bianco",
+          "note": "min. 85%, the Pinot bianco"
+        }
+      ],
+      "provinces": [
+        "BO",
+        "MO"
+      ],
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "as a starter, the Barbera"
+        },
+        {
+          "group": "red-meat",
+          "note": "boiled or marinated"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colli_Bolognesi_(vino)",
+      "description": {
+        "en": "Wines of the hills of the metropolitan city of Bologna, from Monteveglio, Monte San Pietro, Sasso Marconi, Marzabotto, Pianoro and other comuni, and Savignano sul Panaro in the province of Modena: Barbera, Merlot, Cabernet Sauvignon, Chardonnay, Sauvignon, Riesling italico and Pinot bianco, and the Bologna subzone red, white and spumante. The Pignoletto is a separate DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Bolognesi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-di-faenza",
+      "name": {
+        "it": "Colli di Faenza"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "40–60%, the Rosso"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "100%, the Sangiovese"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "40–60%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "100%, the Trebbiano"
+        },
+        {
+          "grape": "pinot-bianco",
+          "note": "100%, the Pinot bianco"
+        }
+      ],
+      "provinces": [
+        "RA",
+        "FC"
+      ],
+      "place": "Brisighella",
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "as a starter, the Rosso"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "with meat sauces"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colli_di_Faenza",
+      "description": {
+        "en": "From Brisighella, Casola Valsenio and Riolo Terme and the hills south of the Via Emilia at Faenza and Castel Bolognese in the province of Ravenna, and Modigliana and part of Tredozio in the province of Forlì-Cesena: a red from Cabernet Sauvignon, also riserva, a Chardonnay-based white, and Sangiovese, Trebbiano and Pinot bianco."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Faenza",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2080",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-di-parma",
+      "name": {
+        "it": "Colli di Parma"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "barbera",
+          "note": "60–75%, the Rosso; min. 85%, the Barbera"
+        },
+        {
+          "grape": "croatina",
+          "note": "with Bonarda, 25–40%, the Rosso"
+        },
+        {
+          "grape": "malvasia-di-candia-aromatica",
+          "note": "min. 85%, the Malvasia"
+        },
+        {
+          "grape": "lambrusco-maestri",
+          "note": "min. 85%, the Lambrusco"
+        },
+        {
+          "grape": "sauvignon"
+        }
+      ],
+      "provinces": [
+        "PR"
+      ],
+      "place": "Langhirano",
+      "description": {
+        "en": "Wines of the hills of the province of Parma, from Langhirano, Felino, Sala Baganza, Collecchio, Traversetolo, Fidenza, Salsomaggiore Terme and other comuni: a red from Barbera with Bonarda and Croatina, and Barbera, Bonarda, Cabernet franc, Cabernet Sauvignon, Merlot, Lambrusco, Malvasia, Chardonnay, Pinot bianco, Pinot grigio and Sauvignon."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Parma_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2082",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-di-scandiano-e-di-canossa",
+      "name": {
+        "it": "Colli di Scandiano e di Canossa"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "sauvignon",
+          "note": "min. 85%, the Sauvignon"
+        },
+        {
+          "grape": "malvasia-di-candia-aromatica",
+          "note": "min. 85%, the Malvasia"
+        },
+        {
+          "grape": "spergola",
+          "note": "100%, the Spergola"
+        },
+        {
+          "grape": "lambrusco-grasparossa",
+          "note": "min. 85%, the Lambrusco Grasparossa"
+        },
+        {
+          "grape": "malbo-gentile",
+          "note": "min. 85%, the Malbo Gentile"
+        }
+      ],
+      "provinces": [
+        "RE"
+      ],
+      "place": "Scandiano",
+      "description": {
+        "en": "Wines of the hills of the province of Reggio Emilia, from Scandiano, Canossa, Albinea, Quattro Castella, Bibbiano, Montecchio, San Polo d'Enza and other comuni: Sauvignon, also passito and riserva, Malvasia, Spergola, Pinot and Chardonnay, many also frizzante or spumante, and Lambrusco, Lambrusco Grasparossa, Lambrusco Montericco, Cabernet Sauvignon, Marzemino and Malbo Gentile. It began as Bianco di Scandiano, a Sauvignon-based white."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Scandiano_e_di_Canossa",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2084",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-d-imola",
+      "name": {
+        "it": "Colli d'Imola"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 85%, the Sangiovese"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 85%, the Cabernet Sauvignon"
+        },
+        {
+          "grape": "barbera",
+          "note": "min. 85%, the Barbera"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 85%, the Chardonnay"
+        }
+      ],
+      "provinces": [
+        "BO"
+      ],
+      "place": "Imola",
+      "description": {
+        "en": "Wines from Imola, Casalfiumanese, Borgo Tossignano, Fontanelice, Dozza, Castel San Pietro Terme and Ozzano dell'Emilia, south of the Via Emilia: a red and a white from non-aromatic grapes, a novello, and Sangiovese, Cabernet Sauvignon, Barbera, Trebbiano and Chardonnay."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_d%27Imola",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-piacentini",
+      "name": {
+        "it": "Colli Piacentini"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-di-candia-aromatica",
+          "note": "min. 85%, the Malvasia; 20–50%, the Valnure"
+        },
+        {
+          "grape": "ortrugo",
+          "note": "35–65%, the Trebbianino Val Trebbia"
+        },
+        {
+          "grape": "trebbiano-romagnolo"
+        },
+        {
+          "grape": "barbera",
+          "note": "min. 85%, the Barbera"
+        },
+        {
+          "grape": "croatina",
+          "note": "min. 85%, the Bonarda"
+        }
+      ],
+      "provinces": [
+        "PC"
+      ],
+      "pairs": [
+        "tortelli-di-zucca",
+        "baccala-alla-vicentina"
+      ],
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "the Malvasia: Emilian salumi"
+        },
+        {
+          "group": "vegetables",
+          "note": "fried or in savoury tarts"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "lightly aged, in bakes"
+        },
+        {
+          "group": "white-meat",
+          "note": "with curry"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "pumpkin tortelli and ravioli"
+        },
+        {
+          "group": "fish",
+          "note": "baccalà alla vicentina"
+        },
+        {
+          "group": "desserts",
+          "note": "fruit salad, baked pastries, apple strudel"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Colli_Piacentini_(vino)",
+      "description": {
+        "en": "Wines of the hills of the province of Piacenza, from Ziano Piacentino, Nibbiano, Pianello Val Tidone and other comuni: the blended whites Monterosso Val d'Arda, Trebbianino Val Trebbia and Valnure, Malvasia, Barbera, Bonarda from Croatina, Pinot grigio, Pinot nero, Sauvignon, Cabernet Sauvignon, Chardonnay, a novello and Vin Santo, also from the Vigoleno subzone. The Gutturnio and the Ortrugo are separate DOCs."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Piacentini_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2092",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-romagna-centrale",
+      "name": {
+        "it": "Colli Romagna centrale"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "50–60%, the Rosso; min. 85%, the Cabernet Sauvignon"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "with Barbera, Merlot and Montepulciano, 40–50%, the Rosso; 100%, the Sangiovese"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "50–60%, the Bianco; 100%, the Chardonnay"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "min. 85%, the Trebbiano"
+        }
+      ],
+      "provinces": [
+        "FC"
+      ],
+      "description": {
+        "en": "Wines of the hills of the province of Forlì-Cesena, from Predappio, Meldola, Civitella, Modigliana, Sarsina, Santa Sofia and other comuni, and the land south of the Via Emilia at Forlì, Cesena and Bertinoro: a red from Cabernet Sauvignon with Sangiovese, a Chardonnay-based white, and Cabernet Sauvignon, Sangiovese, Chardonnay and Trebbiano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Romagna_centrale",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2093",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "emilia-romagna",
+      "name": {
+        "it": "Emilia-Romagna"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "grechetto-gentile",
+          "note": "Pignoletto, min. 85%"
+        }
+      ],
+      "provinces": [
+        "BO",
+        "MO",
+        "RA"
+      ],
+      "description": {
+        "en": "A DOC for Pignoletto from a main zone across the provinces of Bologna, Modena and Ravenna, with three subzones, Colli d'Imola, Modena and Reno. Crown caps are never allowed; the frizzante is closed with a cork or a tied mushroom stopper."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Emilia-Romagna_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lambrusco-grasparossa-di-castelvetro",
+      "name": {
+        "it": "Lambrusco Grasparossa di Castelvetro"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-grasparossa",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "malbo-gentile",
+          "note": "with other Lambruschi, max. 15%"
+        }
+      ],
+      "provinces": [
+        "MO"
+      ],
+      "place": "Castelvetro di Modena",
+      "description": {
+        "en": "A frizzante or spumante red and rosé from Lambrusco Grasparossa, grown at Castelvetro di Modena, Maranello, Vignola, Sassuolo, Spilamberto, Formigine and other comuni in the province of Modena."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_Grasparossa_di_Castelvetro",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2162",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lambrusco-salamino-di-santa-croce",
+      "name": {
+        "it": "Lambrusco Salamino di Santa Croce"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-salamino",
+          "note": "min. 85%"
+        },
+        {
+          "grape": "fortana",
+          "note": "with other Lambruschi and Ancellotta, max. 15%"
+        }
+      ],
+      "provinces": [
+        "MO"
+      ],
+      "place": "Carpi",
+      "pairs": [
+        "tortellini",
+        "mortadella-bologna"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "lasagne, tagliatelle, tortellini"
+        },
+        {
+          "group": "cured-meats",
+          "note": "mortadella"
+        },
+        {
+          "group": "aperitivo"
+        },
+        {
+          "group": "desserts"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Lambrusco_Salamino_di_Santa_Croce",
+      "description": {
+        "en": "A frizzante or spumante red from Lambrusco Salamino, grown at Cavezzo, Concordia, Medolla, Mirandola, Novi, San Felice sul Panaro and San Possidonio, and parts of Carpi, Modena and other comuni in the province of Modena."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco_Salamino_di_Santa_Croce",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2164",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "modena",
+      "name": {
+        "it": "Modena"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-grasparossa",
+          "note": "with the other Lambruschi, min. 85%, the Lambrusco and Rosso"
+        },
+        {
+          "grape": "lambrusco-salamino"
+        },
+        {
+          "grape": "lambrusco-di-sorbara"
+        },
+        {
+          "grape": "grechetto-gentile",
+          "note": "Pignoletto, min. 85%, the Pignoletto"
+        },
+        {
+          "grape": "montu",
+          "note": "with Pignoletto and Trebbiano, the Bianco"
+        }
+      ],
+      "provinces": [
+        "MO"
+      ],
+      "description": {
+        "en": "Also di Modena: wines from most of the province of Modena: Lambrusco from any of eight Lambrusco varieties, a red, rosé and white, and Pignoletto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Modena_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2190",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "ortrugo-dei-colli-piacentini",
+      "name": {
+        "it": "Ortrugo dei Colli Piacentini"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ortrugo",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "PC"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-light",
+          "note": "meatless, such as tortelli con la coda and crespelle"
+        },
+        {
+          "group": "fish",
+          "note": "hot and cold starters and mains"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Ortrugo_dei_Colli_Piacentini",
+      "description": {
+        "en": "Also Ortrugo – Colli Piacentini: a still, frizzante or spumante white from Ortrugo, a native grape of the hills of Piacenza. Long used for blending, it has been made on its own since the 1970s and is now the most common white of the area."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ortrugo_dei_Colli_Piacentini",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2221",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "reggiano",
+      "name": {
+        "it": "Reggiano"
+      },
+      "denomination": "DOC",
+      "style": "frizzante",
+      "grapes": [
+        {
+          "grape": "lambrusco-salamino",
+          "note": "with the other Lambruschi, min. 85%, the Lambrusco; min. 85%, the Lambrusco Salamino"
+        },
+        {
+          "grape": "lambrusco-maestri"
+        },
+        {
+          "grape": "lambrusco-di-sorbara"
+        },
+        {
+          "grape": "lambrusco-grasparossa"
+        },
+        {
+          "grape": "ancellotta",
+          "note": "max. 15%"
+        }
+      ],
+      "provinces": [
+        "RE"
+      ],
+      "pairs": [
+        "parmigiano-reggiano"
+      ],
+      "goesWith": [
+        {
+          "group": "cured-meats"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "Parmigiano Reggiano"
+        },
+        {
+          "group": "red-meat",
+          "note": "boiled meats"
+        },
+        {
+          "group": "vegetables",
+          "note": "erbazzone"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Reggiano_(vino)",
+      "description": {
+        "en": "Called Lambrusco Reggiano until 1996: wines from the province of Reggio Emilia, above all a Lambrusco, frizzante, spumante or novello, dry or amabile, from a blend of Lambrusco varieties, and a Lambrusco Salamino."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Reggiano_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2238",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "reno",
+      "name": {
+        "it": "Reno"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "montu",
+          "note": "min. 85%, the Montuni"
+        },
+        {
+          "grape": "grechetto-gentile",
+          "note": "Pignoletto, min. 85%, the Pignoletto"
+        },
+        {
+          "grape": "albana",
+          "note": "with Trebbiano romagnolo, min. 40%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-romagnolo"
+        }
+      ],
+      "provinces": [
+        "BO",
+        "MO"
+      ],
+      "description": {
+        "en": "Whites from the plain of the provinces of Bologna and Modena, from Bologna, Imola, Medicina, Budrio, San Giovanni in Persiceto and many other comuni: Montuni, Pignoletto and a Bianco from Albana and Trebbiano, each still, frizzante or spumante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Reno_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2239",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rimini",
+      "name": {
+        "it": "Rimini"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "60–75%, the Rosso"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "15–25%, the Rosso; min. 85%, the Cabernet Sauvignon"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "50–70%, the Bianco"
+        },
+        {
+          "grape": "biancame",
+          "note": "with Mostosa, 30–50%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "RN"
+      ],
+      "description": {
+        "en": "Listed by MASAF as Rimini; the specification and Wikipedia call it Colli di Rimini. Wines from the hills of the province of Rimini, from Coriano, Gemmano, Mondaino, Montefiore Conca, Verucchio and other comuni: a red from Sangiovese and Cabernet Sauvignon, a white from Trebbiano with Biancame and Mostosa, Cabernet Sauvignon, Biancame, Rébola and Sangiovese. A DOC since 1996."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_di_Rimini",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2083",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "romagna",
+      "name": {
+        "it": "Romagna"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 85%; min. 95% with a subzone"
+        },
+        {
+          "grape": "albana",
+          "note": "min. 95%, the Albana Spumante"
+        },
+        {
+          "grape": "bombino-bianco",
+          "note": "min. 85%, the Pagadebit"
+        },
+        {
+          "grape": "trebbiano-romagnolo",
+          "note": "min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "terrano",
+          "note": "min. 85%, the Cagnina"
+        }
+      ],
+      "provinces": [
+        "FC",
+        "RA",
+        "BO",
+        "RN"
+      ],
+      "description": {
+        "en": "Wines from the provinces of Forlì-Cesena, Ravenna, Bologna and Rimini: Sangiovese, also superiore, riserva and with a subzone name, Trebbiano, Pagadebit from Bombino bianco, Cagnina from Terrano, and Albana Spumante. The still Albana is a separate DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Romagna_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2245",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

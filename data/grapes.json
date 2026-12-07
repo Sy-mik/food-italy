@@ -1039,6 +1039,100 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Faro_(vino)"
       ]
+    },
+    {
+      "id": "lambrusco-grasparossa",
+      "name": "Lambrusco Grasparossa",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lambrusco"
+      ]
+    },
+    {
+      "id": "trebbiano-romagnolo",
+      "name": "Trebbiano romagnolo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Trebbiano"
+      ]
+    },
+    {
+      "id": "malvasia-di-candia-aromatica",
+      "name": "Malvasia di Candia aromatica",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malvasia_di_Candia_Aromatica"
+      ]
+    },
+    {
+      "id": "ortrugo",
+      "name": "Ortrugo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ortrugo"
+      ]
+    },
+    {
+      "id": "fortana",
+      "name": "Fortana",
+      "colour": "red",
+      "synonyms": [
+        "Uva d'oro"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Fortana"
+      ]
+    },
+    {
+      "id": "montu",
+      "name": "Montù",
+      "colour": "white",
+      "synonyms": [
+        "Montuni"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Mont%C3%B9"
+      ]
+    },
+    {
+      "id": "spergola",
+      "name": "Spergola",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spergola"
+      ]
+    },
+    {
+      "id": "biancame",
+      "name": "Biancame",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Biancame"
+      ]
+    },
+    {
+      "id": "malbo-gentile",
+      "name": "Malbo gentile",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Malbo_gentile"
+      ]
+    },
+    {
+      "id": "ancellotta",
+      "name": "Ancellotta",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Ancellotta"
+      ]
+    },
+    {
+      "id": "terrano",
+      "name": "Terrano",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Romagna_(vino)"
+      ]
     }
   ]
 }
