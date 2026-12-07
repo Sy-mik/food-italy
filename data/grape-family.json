@@ -1,0 +1,532 @@
+{
+  "asOf": "2026-12-07",
+  "source": "https://www.vivc.de/",
+  "outside": [
+    {
+      "id": "avarengo-x-bottagera-false",
+      "name": "Avarengo × Bottagera (false)",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=15630"
+    },
+    {
+      "id": "bottagera-false",
+      "name": "Bottagera (false)",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=42333"
+    },
+    {
+      "id": "castellana-blanca",
+      "name": "Castellana blanca",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=26280",
+      "colour": "white"
+    },
+    {
+      "id": "coccalona-nera",
+      "name": "Coccalona nera",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10563",
+      "colour": "red"
+    },
+    {
+      "id": "dolcetto-bianco",
+      "name": "Dolcetto bianco",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=23861",
+      "colour": "white"
+    },
+    {
+      "id": "dureza",
+      "name": "Dureza",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=22231",
+      "colour": "red"
+    },
+    {
+      "id": "heptakilo",
+      "name": "Heptakilo",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=5207",
+      "colour": "red"
+    },
+    {
+      "id": "heunisch-weiss",
+      "name": "Heunisch weiss",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=5374",
+      "colour": "white"
+    },
+    {
+      "id": "lambrusca-di-alessandria",
+      "name": "Lambrusca di Alessandria",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=6688",
+      "colour": "red"
+    },
+    {
+      "id": "magdeleine-noire-des-charentes",
+      "name": "Magdeleine noire des Charentes",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=22717",
+      "colour": "red"
+    },
+    {
+      "id": "maiolica",
+      "name": "Maiolica",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7136",
+      "colour": "red"
+    },
+    {
+      "id": "malvasia-aromatica-di-parma",
+      "name": "Malvasia aromatica di Parma",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=15057",
+      "colour": "white"
+    },
+    {
+      "id": "mantonico-bianco",
+      "name": "Mantonico bianco",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7349",
+      "colour": "white"
+    },
+    {
+      "id": "marzemina-bianca",
+      "name": "Marzemina bianca",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=16944",
+      "colour": "white"
+    },
+    {
+      "id": "moissan",
+      "name": "Moissan",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=23834",
+      "colour": "red"
+    },
+    {
+      "id": "mondeuse-blanche",
+      "name": "Mondeuse blanche",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7919",
+      "colour": "white"
+    },
+    {
+      "id": "muscat-rouge-de-madere",
+      "name": "Muscat rouge de Madère",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8249",
+      "colour": "red"
+    },
+    {
+      "id": "nebbiolo-x-bottagera-false",
+      "name": "Nebbiolo × Bottagera (false)",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=15057"
+    },
+    {
+      "id": "quagliano",
+      "name": "Quagliano",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9837",
+      "colour": "red"
+    },
+    {
+      "id": "savagnin-blanc",
+      "name": "Savagnin blanc",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=17636",
+      "colour": "white"
+    },
+    {
+      "id": "sciaccarello",
+      "name": "Sciaccarello",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10837",
+      "colour": "red"
+    },
+    {
+      "id": "vela-pergola",
+      "name": "Vela pergola",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=22299",
+      "colour": "white"
+    },
+    {
+      "id": "visparola",
+      "name": "Visparola",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=24932"
+    },
+    {
+      "id": "vulpea",
+      "name": "Vulpea",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=13186",
+      "colour": "red"
+    }
+  ],
+  "pedigrees": [
+    {
+      "child": "glera",
+      "parents": [
+        "vulpea"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9741",
+      "unknownParent": true
+    },
+    {
+      "child": "barbera",
+      "parents": [
+        "coccalona-nera"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=974",
+      "unknownParent": true
+    },
+    {
+      "child": "chardonnay",
+      "parents": [
+        "heunisch-weiss",
+        "pinot-nero"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=2455",
+      "note": "VIVC names this parent simply as “Pinot”, the variety that Pinot nero, Pinot grigio and Pinot bianco are all forms of."
+    },
+    {
+      "child": "pinot-nero",
+      "parents": [
+        "savagnin-blanc"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9279",
+      "unknownParent": true
+    },
+    {
+      "child": "verduzzo-friulano",
+      "parents": [
+        "vela-pergola"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=12976",
+      "unknownParent": true,
+      "note": "VIVC writes this parent as Volovnik, which it lists as another name for Vela pergola."
+    },
+    {
+      "child": "cabernet-sauvignon",
+      "parents": [
+        "cabernet-franc",
+        "sauvignon"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=1929"
+    },
+    {
+      "child": "merlot",
+      "parents": [
+        "magdeleine-noire-des-charentes",
+        "cabernet-franc"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7657"
+    },
+    {
+      "child": "malvasia-bianca-di-candia",
+      "parents": [
+        "garganega"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=23555",
+      "unknownParent": true
+    },
+    {
+      "child": "negroamaro",
+      "parents": [
+        "maiolica"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8456",
+      "unknownParent": true
+    },
+    {
+      "child": "gaglioppo",
+      "parents": [
+        "sangiovese",
+        "mantonico-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=4306"
+    },
+    {
+      "child": "nerello-mascalese",
+      "parents": [
+        "sangiovese",
+        "mantonico-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8480"
+    },
+    {
+      "child": "frappato",
+      "parents": [
+        "sangiovese"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=4225",
+      "unknownParent": true
+    },
+    {
+      "child": "zibibbo",
+      "parents": [
+        "heptakilo",
+        "moscato-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8241"
+    },
+    {
+      "child": "grillo",
+      "parents": [
+        "catarratto",
+        "zibibbo"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=5021"
+    },
+    {
+      "child": "catarratto",
+      "parents": [
+        "garganega",
+        "mantonico-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=2341"
+    },
+    {
+      "child": "carignano",
+      "parents": [
+        "castellana-blanca"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=2098",
+      "unknownParent": true
+    },
+    {
+      "child": "dolcetto",
+      "parents": [
+        "dolcetto-bianco",
+        "moissan"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=3626"
+    },
+    {
+      "child": "brachetto",
+      "parents": [
+        "moscato-bianco",
+        "avarengo-x-bottagera-false"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=15630",
+      "note": "VIVC gives the second parent as an unnamed cross, Avarengo × Bottagera (false)."
+    },
+    {
+      "child": "ruche",
+      "parents": [
+        "malvasia-aromatica-di-parma",
+        "croatina"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10318"
+    },
+    {
+      "child": "vespolina",
+      "parents": [
+        "nebbiolo",
+        "coccalona-nera"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=13018"
+    },
+    {
+      "child": "uva-rara",
+      "parents": [
+        "coccalona-nera"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=12830",
+      "unknownParent": true
+    },
+    {
+      "child": "raboso-veronese",
+      "parents": [
+        "raboso-piave",
+        "marzemina-bianca"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9865"
+    },
+    {
+      "child": "moscato-giallo",
+      "parents": [
+        "moscato-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8056",
+      "unknownParent": true
+    },
+    {
+      "child": "sauvignon",
+      "parents": [
+        "savagnin-blanc"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10790",
+      "unknownParent": true
+    },
+    {
+      "child": "aleatico",
+      "parents": [
+        "moscato-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=259",
+      "unknownParent": true
+    },
+    {
+      "child": "moscato-di-scanzo",
+      "parents": [
+        "moscato-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8052",
+      "unknownParent": true
+    },
+    {
+      "child": "bombino-nero",
+      "parents": [
+        "bombino-bianco",
+        "quagliano"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=1534"
+    },
+    {
+      "child": "nero-di-troia",
+      "parents": [
+        "bombino-bianco",
+        "quagliano"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=12819",
+      "note": "VIVC writes the second parent as Bouteillan noir, which it lists as another name for Quagliano."
+    },
+    {
+      "child": "freisa",
+      "parents": [
+        "nebbiolo"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=4256",
+      "unknownParent": true
+    },
+    {
+      "child": "malvasia-di-casorzo",
+      "parents": [
+        "malvasia-aromatica-di-parma",
+        "lambrusca-di-alessandria"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7264"
+    },
+    {
+      "child": "malvasia-di-schierano",
+      "parents": [
+        "moscato-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7267",
+      "unknownParent": true
+    },
+    {
+      "child": "ansonica",
+      "parents": [
+        "mantonico-bianco"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=492",
+      "unknownParent": true
+    },
+    {
+      "child": "ciliegiolo",
+      "parents": [
+        "muscat-rouge-de-madere",
+        "sangiovese"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=2660"
+    },
+    {
+      "child": "syrah",
+      "parents": [
+        "mondeuse-blanche",
+        "dureza"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=11748"
+    },
+    {
+      "child": "muscat-rouge-de-madere",
+      "parents": [
+        "moscato-bianco",
+        "sciaccarello"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=8249",
+      "note": "VIVC writes the second parent as Mammolo and links it to its entry for Sciaccarello."
+    },
+    {
+      "child": "malvasia-aromatica-di-parma",
+      "parents": [
+        "moscato-bianco",
+        "nebbiolo-x-bottagera-false"
+      ],
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=15057",
+      "note": "VIVC gives the second parent as an unnamed cross, Nebbiolo × Bottagera (false)."
+    },
+    {
+      "child": "marzemina-bianca",
+      "parents": [
+        "garganega"
+      ],
+      "unknownParent": true,
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=16944"
+    },
+    {
+      "child": "coccalona-nera",
+      "parents": [
+        "bottagera-false"
+      ],
+      "unknownParent": true,
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10563"
+    },
+    {
+      "child": "maiolica",
+      "parents": [
+        "visparola"
+      ],
+      "unknownParent": true,
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=7136"
+    },
+    {
+      "child": "vulpea",
+      "parents": [
+        "visparola"
+      ],
+      "unknownParent": true,
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=13186"
+    }
+  ],
+  "mutations": [
+    {
+      "grape": "pinot-bianco",
+      "of": "pinot-nero",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9272"
+    },
+    {
+      "grape": "pinot-meunier",
+      "of": "pinot-nero",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9278"
+    },
+    {
+      "grape": "pinot-grigio",
+      "of": "pinot-nero",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=9275"
+    }
+  ],
+  "kin": [
+    {
+      "a": "corvina",
+      "b": "rondinella",
+      "source": "https://www.vivc.de/index.php?r=literaturverweise%2Fparentlit&id=2863"
+    },
+    {
+      "a": "albana",
+      "b": "garganega",
+      "source": "https://www.vivc.de/index.php?r=literaturverweise%2Fparentlit&id=224"
+    },
+    {
+      "a": "garganega",
+      "b": "trebbiano-toscano",
+      "source": "https://www.vivc.de/index.php?r=literaturverweise%2Fparentlit&id=4419"
+    },
+    {
+      "a": "grechetto",
+      "b": "grechetto-gentile",
+      "source": "https://www.vivc.de/index.php?r=literaturverweise%2Fparentlit&id=4966"
+    },
+    {
+      "a": "bombino-bianco",
+      "b": "montepulciano",
+      "source": "https://www.vivc.de/index.php?r=literaturverweise%2Fparentlit&id=1533"
+    }
+  ],
+  "same": [
+    {
+      "a": "turbiana",
+      "b": "verdicchio",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=12963"
+    }
+  ],
+  "disputed": [
+    {
+      "grape": "sangiovese",
+      "note": "VIVC records different propositions for Sangiovese’s parents and does not settle on one.",
+      "source": "https://www.vivc.de/index.php?r=passport%2Fview&id=10680"
+    }
+  ]
+}

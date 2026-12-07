@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari' };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -103,6 +103,16 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'nduja': 'catanzaro',
   'fileja': 'catanzaro',
   'bergamotto': 'catanzaro',
+  'orecchiette-cime-di-rapa': 'bari',
+  'focaccia-barese': 'bari',
+  'taralli': 'bari',
+  'panzerotti': 'bari',
+  'riso-patate-e-cozze': 'bari',
+  'fave-e-cicorie': 'bari',
+  'burrata': 'bari',
+  'pane-di-altamura': 'bari',
+  'bombette': 'bari',
+  'pasticciotto': 'bari',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari' };

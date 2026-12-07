@@ -59,6 +59,10 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     trapani: [12.5, 37.98], // saliny na południe od miasta
     bronte: [14.83, 37.79],
     mondello: [13.32, 38.2],
+    marsala: [12.44, 37.8],
+    belice: [12.79, 37.68], // Castelvetrano
+    tonnara: [12.82, 38.07], // Scopello
+    eolie: [14.87, 38.56], // Salina
     modica: [14.76, 36.86],
     ragusano: [14.6, 36.93], // płaskowyż na zachód od Ragusy; odsunięte od Modiki, żeby znaki się nie zlewały
   },
@@ -69,5 +73,11 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     tropea: [15.9, 38.68],
     spilinga: [15.91, 38.63],
     reggio: [15.65, 38.11],
+  },
+  bari: {
+    andria: [16.29, 41.23],
+    altamura: [16.55, 40.83],
+    itria: [17.42, 40.74], // Cisternino
+    lecce: [18.17, 40.35],
   },
 };

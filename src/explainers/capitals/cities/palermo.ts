@@ -465,6 +465,89 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Marsala i dolina Belice (działka (0, 1), na południowy zachód) ---------- */
+  // Baglio (folwark z dziedzińcem) i piwnica z otwartą ścianą od +y: wielkie beczki. Winnica w niskich krzakach,
+  // z tyłu gaj oliwny Nocellara ze skrzynkami zielonych oliwek (osobny tag).
+  function buildMarsala() {
+    plot(0, 1, T.marsala, (x, y) => (x >= 22 ? ((x + y) & 1 ? 'aia' : 'paveL') : y <= 15 ? grass(x, y) : y === 16 || y === 17 ? 'aia' : x % 3 === 1 ? 'soil' : 'stubble'), () => {
+      // winnica: krzaki w rzędach, złote grona
+      for (let y = 19; y <= 38; y++) for (let x = 1; x <= 19; x += 3) { set(x, y, 1, y % 2 ? 'vine1' : 'vine2'); if (h3(x, y, 4) < 0.3) set(x, y, 2, 'riceY1'); }
+      seed(71); person(8, 28, 1, 'cWhite'); person(14, 34, 1, 'cBlue'); set(9, 28, 1, 'wood2'); set(9, 28, 2, 'riceY1');
+      // baglio: niski mur z dziedzińcem i bramą
+      palazzo({ x0: 24, x1: 37, y0: 3, y1: 19, h: 5, wall: 'palT1', trim: 'trimW', shut: 'shutB', R: 2, court: [28, 33, 7, 15], chim: 1 });
+      B(30, 31, 19, 19, 1, 3, 'door'); palm(30, 11, 5);
+      // piwnica: dach na słupach, pod nim beczki w dwóch rzędach
+      B(24, 37, 24, 35, 6, 6, (x, y) => ((x + y) & 1 ? 'terra' : 'terra2')); B(26, 35, 26, 33, 7, 7, 'terra');
+      B(24, 37, 24, 24, 1, 5, 'palT2'); B(24, 24, 24, 35, 1, 5, (x, y, z) => (y % 4 === 1 && z >= 2 && z <= 3 ? 'winD' : 'palT2'));
+      for (const x of [37]) for (const y of [29, 35]) B(x, x, y, y, 1, 5, 'colS');
+      for (const x of [24, 30]) B(x, x, 35, 35, 1, 5, 'colS');
+      for (const y of [27, 32]) for (let x = 26; x <= 34; x += 4) B(x, x + 2, y, y + 2, 1, 3, (a, b, z) => (a === x + 1 ? 'iron' : (b === y + 1 && z === 2) ? 'barr2' : 'barr1'));
+      // beczki na placu przed piwnicą: pod dachem jest za ciemno, żeby je było widać
+      for (let x = 25; x <= 35; x += 4) B(x, x + 2, 37, 38, 1, 2, (c, b, z) => (c === x + 1 ? 'iron' : z === 2 && b === 38 ? 'barr2' : 'barr1'));
+      person(36, 31, 1, 'cWhite'); set(38, 37, 1, 'barr2'); set(38, 37, 2, 'wineR');
+      light({ x: 31, y: 34, z: 4, r: 11, c: WARM, p: 0.9 });
+      // gaj oliwny
+      tag(T.belice);
+      for (let y = 3; y <= 13; y += 5) for (let x = 3; x <= 18; x += 5) { B(x, x, y, y, 1, 2, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, 3, 4, (a, b, z) => (z === 4 && (a !== x || b !== y) ? 0 : (a + b) & 1 ? 'olive1' : 'olive2')); }
+      for (const [x, y] of [[6, 6], [11, 11], [16, 6]]) { set(x, y, 1, 'wood2'); set(x, y, 2, 'siOliv'); }
+      person(10, 6, 1, 'cGreen');
+      tag(T.marsala);
+    });
+  }
+
+  /* ---------- tonnara w Scopello (działka (1, 0), na północny zachód) ---------- */
+  // Morze od +x. Długi budynek tonnary z łukami przy pochylni, czarne łodzie, rzędy kotwic na placu, skały (faraglioni) w wodzie.
+  function buildTonnara() {
+    const hill = (x: number, y: number) => Math.max(0, Math.min(9, (9 - x) * 2 - Math.round(h3(x >> 1, y >> 1, 3) * 2)));
+    plot(1, 0, T.tonnara, (x, y) => (x >= 30 ? (h3(x, y, 1) < 0.5 ? 'sea1' : 'sea3') : x >= 26 ? (h3(x, y, 2) < 0.6 ? 'siTurq' : 'siTurq2') : x >= 23 ? (h3(x, y, 3) < 0.5 ? 'pebl' : 'pebl2') : (x + y) % 3 ? 'paveL' : 'terrF'), () => {
+      for (let y = 0; y < 40; y++) for (let x = 0; x <= 9; x++) { const h = hill(x, y); for (let z = 1; z <= h; z++) set(x, y, z, z === h ? (h3(x, y, 5) < 0.5 ? 'scrub1' : 'scrub2') : h3(x, y, z) < 0.5 ? 'siRock' : 'siRock2'); }
+      // wieża strażnicza na skale
+      B(2, 4, 30, 32, hill(3, 31) + 1, hill(3, 31) + 6, (x, y, z) => (z === hill(3, 31) + 6 && (x + y) % 2 ? 0 : 'siRock2'));
+      // budynek tonnary: łuki od strony morza, dziedziniec
+      palazzo({ x0: 12, x1: 21, y0: 5, y1: 27, h: 6, wall: 'palP', trim: 'trimW', shut: 'shutB', R: 2, chim: 1 });
+      for (let y = 7; y <= 25; y++) { const a = (y - 7) % 5; if (a >= 1 && a <= 3) for (let z = 1; z <= (a === 2 ? 4 : 3); z++) set(21, y, z, 'hutIn'); }
+      // łodzie na pochylni: długie, czarne
+      for (const y of [8, 14, 20]) { B(23, 28, y, y + 1, 1, 1, (x) => (x === 23 || x === 28 ? 'iron' : 'pInk')); B(24, 27, y, y, 2, 2, 'iron'); }
+      // kotwice w rzędach
+      for (let x = 12; x <= 20; x += 2) for (const y of [31, 35]) { set(x, y, 1, 'iron'); set(x, y + 1, 1, 'iron'); set(x, y + 2, 1, 'iron'); set(x, y, 2, 'iron'); }
+      // stół: tuńczyk w słoikach, bottarga
+      B(23, 24, 31, 36, 1, 1, 'wood'); for (let y = 31; y <= 36; y++) { set(23, y, 2, y % 2 ? 'fishR' : 'glint'); set(24, y, 2, y % 3 ? 'cOrange' : 'fishR'); }
+      seed(93); person(22, 33, 1, 'cWhite'); person(25, 38, 1); person(22, 12, 1, 'cBlue'); person(24, 24, 1);
+      // faraglioni
+      for (const [cx, cy, r, h] of [[32, 6, 3, 12], [36, 13, 2.2, 8], [33, 27, 2, 6], [37, 33, 1.6, 4]]) for (let z = 1; z <= h; z++) { const rr = r * (1 - (z / h) * 0.55); for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) if (x < 40 && Math.hypot(x - cx, y - cy) <= rr) set(x, y, z, z === h && h3(x, y, 1) < 0.5 ? 'scrub2' : h3(x, y, z) < 0.5 ? 'siRock' : 'siRock2'); }
+      light({ x: 23, y: 34, z: 3, r: 9, c: WARM, p: 0.9 }); light({ x: 22, y: 16, z: 3, r: 10, c: WARM, p: 0.7 });
+    });
+  }
+
+  /* ---------- Wyspy Liparyjskie (działka (2, 2), na wschód) ---------- */
+  // Sama woda i dwie wyspy: zielona Salina z dwoma garbami, białymi domami i tarasami kaparów oraz czarny stożek Stromboli
+  // z żarem na szczycie. Wysokość musi zostać pod z ≈ 13 + max(x, y), żeby nie zasłonić przedniego rogu kafla głównego.
+  function buildEolie() {
+    const bump = (x: number, y: number, cx: number, cy: number, r: number, h: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * (0.5 + 0.5 * Math.cos(Math.PI * d)); };
+    const salina = (x: number, y: number) => Math.round(Math.max(bump(x, y, 26, 9, 9, 12), bump(x, y, 32, 18, 8, 10)) + (Math.hypot(x - 29, y - 13) < 11.5 ? 1 : 0));
+    const strom = (x: number, y: number) => Math.round(cone(x, y, 9, 29, 8.5, 18, 1.1));
+    plot(2, 2, T.eolie, (x, y) => (h3(x, y, 1) < 0.3 ? 'sea3' : h3(x, y, 1) < 0.65 ? 'sea1' : 'sea2'), () => {
+      let px = 9, py = 29, ph = 0;
+      for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+        const hs = salina(x, y), ht = strom(x, y);
+        for (let z = 1; z <= hs; z++) { const k = h3(x, y, z), top = z === hs; set(x, y, z, hs === 1 ? (k < 0.5 ? 'pebl' : 'lava3') : top ? (hs <= 5 && (x + y) % 3 === 0 ? (k < 0.4 ? 'siCapF' : 'siCap') : k < 0.5 ? 'scrub1' : k < 0.8 ? 'scrub2' : 'tree1') : (hs <= 5 && z === hs - 1 ? 'stoneG' : 'siRock2')); }
+        if (ht > ph) { ph = ht; px = x; py = y; }
+        for (let z = 1; z <= ht; z++) { const k = h3(x, y, z); set(x, y, z, ht <= 1 ? 'lava1' : z === ht && ht <= 6 && k < 0.4 ? 'scrub1' : k < 0.45 ? 'lava1' : k < 0.85 ? 'lava2' : 'lava3'); }
+      }
+      set(px, py, ph, 'fire'); chimney(px, py, ph + 1, true); light({ x: px, y: py, z: ph + 1, r: 8, c: [1, 0.45, 0.15], p: 0.9 });
+      // Sciara del Fuoco: jasna blizna po zboczu ku morzu
+      for (let k = 1; k <= 7; k++) { const x = px + k, y = py + Math.round(k * 0.4); const h = strom(x, y); if (h > 0) set(x, y, h, 'lava3'); }
+      for (const [x, y] of [[3, 34], [5, 36], [13, 36]]) { const h = strom(x, y); B(x, x + 1, y, y + 1, h + 1, h + 2, 'cWhite'); }
+      // Salina: białe domy z niebieskimi drzwiami, pergola, stół z kaparami w soli
+      for (const [x, y] of [[30, 24], [34, 23], [36, 19], [22, 15], [20, 11], [33, 11], [28, 17]]) { const h = salina(x, y); if (h < 1) continue; B(x, x + 2, y, y + 1, h + 1, h + 3, (a, b, z) => (a === x + 1 && b === y + 1 && z <= h + 2 ? 'boatB' : 'cWhite')); }
+      const th = salina(31, 26);
+      if (th > 0) { B(30, 33, 26, 26, th + 1, th + 1, 'wood'); for (let x = 30; x <= 33; x++) set(x, 26, th + 2, x % 2 ? 'saltW' : 'siCap'); }
+      seed(27); person(32, 27, Math.max(salina(32, 27), 0) + 1, 'cWhite'); person(25, 18, salina(25, 18) + 1); person(35, 21, salina(35, 21) + 1);
+      for (const y of [22, 25]) for (let i = 0; i < 3; i++) set(37 + (y === 25 ? 1 : 0), y + i, 1, i === 1 ? 'boatB' : 'boatW');
+      light({ x: 32, y: 26, z: th + 3, r: 9, c: WARM, p: 0.9 });
+    });
+  }
+
   /* ---------- ruch ---------- */
   const WALK = [
     [6, 60, 92, 60, 3.2], [92, 61, 6, 61, 2.8], [51, 4, 51, 98, 3], [52, 98, 52, 4, 3.4], [85, 20, 85, 57, 2.4], [89, 57, 89, 20, 2.8],
@@ -496,6 +579,9 @@ function build(w: World): CityActors {
     // Trapani: skrzydła wiatraka (krzyż obraca się co pół sekundy między dwiema pozycjami)
     const tx = SLOT[0] + 12, ty = SLOT[0] + 15, ph = ((t * 2) | 0) % 2;
     for (let k = 1; k <= 4; k++) for (const [dx, dz] of ph ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]]) o.push(tx + dx * k, ty, 7 + dz * k, k % 2 ? M.millS : M.wood);
+    // Wyspy Liparyjskie: wodolot między wyspami
+    const ex = SLOT[2], ey = SLOT[2], eu = (t * 2) % 44, ep = eu < 22 ? eu : 44 - eu;
+    for (let i = 0; i < 4; i++) o.push(ex + 14 + Math.round(ep * 0.5) + i, ey + 33 - Math.round(ep * 0.35), 1, i === 3 ? M.boatB : M.boatW);
     // Mondello: pływacy w zatoce i łódka
     const mx = SLOT[2], my = SLOT[0];
     for (let i = 0; i < 5; i++) { const yy = 5 + i * 7, xx = 26 + (i % 3) * 2; if (Math.sin(t * 2 + i * 1.7) > -0.3) o.push(mx + xx, my + yy, 1, M.skin); }
@@ -508,14 +594,14 @@ function build(w: World): CityActors {
   }
 
   buildGround(); buildCathedral(); buildMassimo(); buildCity(); buildFood(); buildHarbour(); buildPeople();
-  buildCatania(); buildTrapani(); buildMondello(); buildModica();
+  buildCatania(); buildTrapani(); buildMondello(); buildModica(); buildMarsala(); buildTonnara(); buildEolie();
   return { actors, plotActors };
 }
 
 export const PALERMO: City = {
   id: 'palermo', name: 'Palermo', label: 'PALERMO',
-  lede: 'The board shows Palermo from the sea. The Cassaro runs straight from the water to the cathedral and crosses Via Maqueda at the Quattro Canti. By the old harbour of La Cala are a spleen-sandwich stand, a friggitoria and a trattoria. Ballarò market fills the streets to the south, and a convent beside the Pretoria fountain sells cannoli and cassata. Four plots are built: Catania under Etna with the pistachio groves of Bronte, the salt pans of Trapani to the west, the beach of Mondello to the north, and Modica and Ragusa to the south.',
-  alt: 'Isometric pixel-art model of Palermo seen from the sea: a golden stone cathedral with four slim towers and a grey dome, an opera house with a columned porch and a green dome, a crossroads with four curved corner fronts, a round white fountain ringed with statues, a small cubic church with three red domes, a convent with a tiled dome, and palm gardens along the shore. Fishing boats lie in a small harbour, with a striped street-food stand, a fry shop counter of orange rice balls and trattoria tables on the quay. A street market has rows of stalls under coloured awnings with aubergines, tomatoes, citrus and fish. Next to it, a snow-capped smoking volcano above a town of black lava stone with a fish market, an aubergine field and a granita kiosk; and a grid of pink and white salt pans with salt heaps under tiles and a white windmill with red sails; a turquoise bay under a flat-topped limestone mountain, with beach cabins, a yellow bathing pavilion on stilts and seafood stalls; and a hill town of stacked stone houses under a domed church, with a chocolate workshop, cows behind stone walls and cheeses hanging from a beam.',
+  lede: 'The board shows Palermo from the sea. The Cassaro runs straight from the water to the cathedral and crosses Via Maqueda at the Quattro Canti. By the old harbour of La Cala are a spleen-sandwich stand, a friggitoria and a trattoria. Ballarò market fills the streets to the south, and a convent beside the Pretoria fountain sells cannoli and cassata. Seven plots are built around it: Catania under Etna with the pistachio groves of Bronte, the Aeolian Islands, the beach of Mondello, the tuna fishery of Scopello, the salt pans of Trapani, the cellars of Marsala, and Modica and Ragusa in the south.',
+  alt: 'Isometric pixel-art model of Palermo seen from the sea: a golden stone cathedral with four slim towers and a grey dome, an opera house with a columned porch and a green dome, a crossroads with four curved corner fronts, a round white fountain ringed with statues, a small cubic church with three red domes, a convent with a tiled dome, and palm gardens along the shore. Fishing boats lie in a small harbour, with a striped street-food stand, a fry shop counter of orange rice balls and trattoria tables on the quay. A street market has rows of stalls under coloured awnings with aubergines, tomatoes, citrus and fish. Next to it, a snow-capped smoking volcano above a town of black lava stone with a fish market, an aubergine field and a granita kiosk; and a grid of pink and white salt pans with salt heaps under tiles and a white windmill with red sails; a turquoise bay under a flat-topped limestone mountain, with beach cabins, a yellow bathing pavilion on stilts and seafood stalls; and a hill town of stacked stone houses under a domed church, with a chocolate workshop, cows behind stone walls and cheeses hanging from a beam. Also: a walled farm with wine casks under a roof, a vineyard and an olive grove; a pink fishery building on a cove with black boats, rows of anchors and rock stacks in the sea; and two islands, one green with white houses and caper terraces, one a black smoking cone.',
   dishes: ['arancine', 'pani-ca-meusa', 'pasta-con-le-sarde', 'sarde-a-beccafico', 'caponata', 'cannolo', 'cassata', 'pasta-alla-norma', 'granita-siciliana', 'cuscus-trapanese'],
   north: [1, -1],
   // Tylko miejsca związane z jedzeniem. Katedra, teatr, fontanna, kościoły i bramy to scenografia: bez tagów, bez opisów.
@@ -542,6 +628,18 @@ export const PALERMO: City = {
     { id: 'bronte', name: 'Bronte · pistachio', text: 'Pistachio trees on the black lava of Etna’s western slope, around the town of Bronte. The green nuts go into pastries, gelato and pesto.', more: [
       ['The label', 'Pistacchio Verde di Bronte has been a PDO since 2010 (Commission Regulation (EU) No 21/2010).']],
       src: [['Regulation (EU) 21/2010', 'https://www.legislation.gov.uk/eur/2010/21']] },
+    { id: 'marsala', name: 'Marsala · wine cellars', text: 'A baglio, a walled farm with a courtyard, among low vineyards on the west coast. In the cellar, Marsala ages in big wooden casks. It is a fortified wine: spirit is added to it.', more: [
+      ['The English merchant', 'In 1773 the English merchant John Woodhouse stopped at Marsala and liked the local wine. He added a little brandy so it would keep at sea, and sent the first casks to Britain.'],
+      ['The label', 'Marsala became a DOC in 1969.']],
+      src: [['Italia.it: Cantine Florio (in French)', 'https://www.italia.it/fr/sicile/caves-florio']] },
+    { id: 'belice', name: 'Belice valley · olives', text: 'An olive grove inland from the south-west coast. The Nocellara del Belice olive is big, green and firm. It is eaten at the table and also pressed for oil.' },
+    { id: 'tonnara', name: 'Scopello · tonnara', text: 'An old tuna fishery on a cove with rock stacks in the water, north-west of Palermo. Long black boats and rows of anchors are still kept here. In Sicily tuna is preserved in oil, and its roe is salted and dried into bottarga.', more: [
+      ['How old', 'The buildings go back to the 13th century and were enlarged in the 15th.'],
+      ['The last catch', 'Tuna fishing here ended in 1984. Today the tonnara can be visited.']],
+      src: [['Italia.it: Scopello', 'https://italia.it/en/sicily/trapani/scopello']] },
+    { id: 'eolie', name: 'Aeolian Islands · capers', text: 'Volcanic islands off the north-east coast. On Salina, caper bushes grow on dry-stone terraces. The flower buds are picked by hand and kept in sea salt. Stromboli smokes across the water.', more: [
+      ['The label', 'Cappero delle Isole Eolie has been a PDO since 2020 (Commission Implementing Regulation (EU) 2020/624).']],
+      src: [['Regulation (EU) 2020/624', 'https://www.legislation.gov.uk/eur/2020/624']] },
     { id: 'mondello', name: 'Mondello · beach stalls', text: 'Palermo’s beach, in a bay under Monte Pellegrino. Stalls on the seafront sell boiled octopus with lemon.' },
     { id: 'modica', name: 'Modica · chocolate', text: 'A baroque town climbing its hillside in the south-east. Its chocolate is worked cold, and the sugar gives the bar a rough look and a grainy texture.', more: [
       ['Cold chocolate', 'The cocoa mass is worked at 40 °C with caster sugar and is not conched. The sugar gives the bar its rough look and grainy texture.'],

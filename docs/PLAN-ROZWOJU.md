@@ -896,10 +896,13 @@ Plik: `src/explainers/capitals/cities/palermo.ts`. Sycylia (`'19'`) prowadzi ter
 | (0, 0) | zachód | Trapani: baseny solne, pryzmy soli pod dachówką, wiatrak z obracanymi skrzydłami, dom ze stołem z cuscus | cuscus trapanese |
 | (2, 0) | północ | Mondello: Monte Pellegrino z różowym zamkiem, turkusowa zatoka, kabiny, pawilon kąpielowy na palach, budki z ośmiornicą | (bez dania) |
 | (0, 2) | południe | Modica: miasto na tarasach, kościół z kopułą na szczycie schodów, pracownia czekolady; osobny tag Ragusa: krowy za murkiem, sery ragusano na belce | (bez dań) |
+| (0, 1) | południowy zachód | Marsala: baglio z dziedzińcem, piwnica i beczki na placu, winnica; osobny tag dolina Belice: gaj oliwny | (bez dań) |
+| (1, 0) | północny zachód | Scopello: budynek tonnary z łukami, czarne łodzie, rzędy kotwic, faraglioni w wodzie, stół z tuńczykiem i bottargą | (bez dania) |
+| (2, 2) | wschód | Wyspy Liparyjskie: Salina z białymi domami i tarasami kaparów, dymiące Stromboli, wodolot | (bez dania) |
 
 Na działce Katanii doszedł trzeci tag, Bronte: gaj pistacji na lawie za polem bakłażanów.
 
-Mondello, Modica, Ragusa i Bronte nie mają dań w bazie (kanon 200 jest zamknięty), więc ich tagi mają sam opis i kartę faktów, bez szyldów dań. Gdyby dopisać produkty spoza kanonu (jak cytryna z Sorrento), kandydaci to: cioccolato di Modica, pistacchio di Bronte, ragusano.
+Mondello, Modica, Ragusa, Bronte, Marsala, Belice, Scopello i Wyspy Liparyjskie nie mają dań w bazie (kanon 200 jest zamknięty), więc ich tagi mają sam opis i kartę faktów, bez szyldów dań. Gdyby dopisać produkty spoza kanonu (jak cytryna z Sorrento), kandydaci to: cioccolato di Modica, pistacchio di Bronte, ragusano.
 
 Odkąd są działki w rogach (2, 0) i (0, 2), plansza w widoku podstawowym jest pomniejszona, żeby zmieścić wszystko. Kompas przestał przez to nachodzić na Katanię.
 
@@ -907,7 +910,7 @@ Etna stoi przy zewnętrznej krawędzi działki (duże y). Na działce (1, 2) wys
 
 **Herb.** Złoty orzeł na czerwonym polu.
 
-**Fakty ze źródłami** (sprawdzone 7 grudnia 2026): pani câ meusa (Italia.it), arancina/arancino (Geopop za Accademia della Crusca, jak w „Taste borders”), cukiernia Santa Caterina (Gambero Rosso, 2019), Sale Marino di Trapani IGP (rozporządzenie (UE) 1175/2012), Cioccolato di Modica IGP (rozporządzenie (UE) 2018/1529) i obróbka na zimno w 40 °C (Visit Sicily), Pistacchio Verde di Bronte DOP (rozporządzenie (UE) 21/2010).
+**Fakty ze źródłami** (sprawdzone 7 grudnia 2026): pani câ meusa (Italia.it), arancina/arancino (Geopop za Accademia della Crusca, jak w „Taste borders”), cukiernia Santa Caterina (Gambero Rosso, 2019), Sale Marino di Trapani IGP (rozporządzenie (UE) 1175/2012), Cioccolato di Modica IGP (rozporządzenie (UE) 2018/1529) i obróbka na zimno w 40 °C (Visit Sicily), Pistacchio Verde di Bronte DOP (rozporządzenie (UE) 21/2010), Cappero delle Isole Eolie DOP (rozporządzenie (UE) 2020/624), tonnara w Scopello (XIII wiek, ostatni połów w 1984: Italia.it), Marsala (Woodhouse 1773, DOC 1969: Italia.it, strona Cantine Florio po francusku).
 
 **Fakty pominięte celowo:**
 - skąd nazwa pasta alla Norma: historia z Nino Martoglio to tradycja, a nie udokumentowany fakt; Wikipedii nie dało się otworzyć
@@ -916,6 +919,8 @@ Etna stoi przy zewnętrznej krawędzi działki (duże y). Na działce (1, 2) wys
 - rok otwarcia cukierni Santa Caterina: artykuł go nie podaje
 - Ragusano DOP: rozporządzenie (WE) 1263/96 jest dostępne tylko jako PDF, załącznika nie dało się przeczytać
 - zbiór pistacji co dwa lata: strony Visit Sicily i Italia.it zwracają 404
+- Nocellara del Belice DOP (rozporządzenie (WE) 134/98 według wyszukiwarki): strony WIPO nie dało się otworzyć
+- Marsala jako „pierwsze DOC we Włoszech”: źródła mówią tylko „jedno z pierwszych”
 
 **Znane ograniczenia:**
 - pałac w Katanii jest niski, a Etna ścięta od strony miasta, żeby nie zasłaniały targu
@@ -923,6 +928,38 @@ Etna stoi przy zewnętrznej krawędzi działki (duże y). Na działce (1, 2) wys
 - jeżowce w Mondello pominięte: nie sprawdziłem, czy ich połów jest dziś dozwolony
 
 **Następne miejsca:**
-- Marsala na (0, 1): beczki i winnice (pokrywa się z zakładką Drinks)
-- Noto albo Syrakuzy: granita migdałowa, pomidor z Pachino
-- wolne: (0, 1), (1, 0), (2, 1), (2, 2); dwa ostatnie to otwarte morze
+- wolny został tylko slot (2, 1), otwarte morze na północnym wschodzie (np. Cefalù albo Ustica)
+- Noto albo Syrakuzy (granita migdałowa, pomidor z Pachino) zmieszczą się tylko jako dodatkowy tag na działce Modiki
+- w obrocie podstawowym kopuła Teatro Massimo zasłania przedni skraj działki Scopello
+
+## 23. Plansze stolic: Bari (7 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/bari.ts`. Apulia (`'16'`) prowadzi teraz do Bari, a wszystkie 10 dań regionu ma przycisk „Food capital”. Plansza jest wpisana w `members.ts`, `cities/index.ts`, `plot-geo.ts`, `shields.ts` (tarcza dzielona w pionie: biel i czerwień) i `materials.ts` (materiały `ba…`).
+
+**Osie.** Widok od morza, jak w Palermo i Genui. Osie są obrócone o 180° względem pozostałych miast: +x to północ (Adriatyk), +y to wschód, `north: [1, 0]`. Widz stoi na północnym wschodzie, na wodzie.
+
+**Kafel główny.**
+- Bari Vecchia jako półwysep: bazylika San Nicola za murem obronnym od północy, katedra z dzwonnicą, Castello Svevo od zachodu (scenografia bez tagów).
+- Od południa siatka Murattiano za bulwarem z palmami; w południowo-zachodnim rogu ogród, niski, żeby nie zasłaniał Altamury.
+- Od wschodu stary port: molo z łodziami, Teatro Margherita na palach; od zachodu port z promem. Latarnia morska stoi na końcu molo.
+- Jedzenie stoi na wschodnim brzegu starego miasta, na zewnątrz: panificio (focaccia barese, taralli), friggitoria (panzerotti), stoły z orecchiette przed łukiem. Trattoria z tiellą i fave e cicorie stoi na lungomare przy molo.
+
+**Działki.**
+- Andria (1, 0), zachód: masseria z serowarnią, burraty na stole, krowy, Castel del Monte na wzgórzu.
+- Altamura (0, 0), południowy zachód: kamienna piekarnia z piecem, bochny na deskach, łan pszenicy twardej.
+- Valle d'Itria (0, 2), południowy wschód: trulli, czerwona ziemia, macelleria con fornello z pionowymi rożnami bombette.
+- Lecce (1, 2), wschód: fasada z miodowego kamienia, kawiarnia z pasticciotti.
+
+**Przybliżenia.**
+- Lecce leży naprawdę na południowym wschodzie (128° od Bari), tak jak Valle d'Itria (ok. 135°), ale dalej. Slot południowo-wschodni jest jeden, więc Lecce stoi na wschodnim.
+- Stoły z orecchiette wzorowane są na Strada Arco Basso, która naprawdę leży po zachodniej stronie starego miasta, przy zamku. Na planszy stoją od wschodu, żeby było je widać, a tag nazywa się „Bari Vecchia”, bez nazwy ulicy.
+- Fakty w opisach pochodzą tylko z haseł it.wikipedia podanych w źródłach dań w `data/regions/16-puglia.json`.
+
+**Znane ograniczenia:**
+- bazylika i katedra są z tego samego białego kamienia co domy, więc odróżnia je głównie bryła i szary dach (zamek jest z ciemniejszego kamienia)
+- działka Lecce zasłania południowo-wschodni róg Murattiano
+- obejrzany tylko widok podstawowy za dnia; widoki obrócone i nocny do sprawdzenia
+
+**Następne miejsca:**
+- wolne sloty: (0, 1) na południu (np. Taranto i małże albo Gioia del Colle), (2, 0), (2, 1), (2, 2) to otwarte morze
+- Matera jako osobna plansza Basilicaty (§21): leży 20 km od Altamury, więc piekarnie nie powinny się dublować

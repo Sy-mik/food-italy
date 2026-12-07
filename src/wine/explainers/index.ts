@@ -28,6 +28,8 @@ export const closeBoard = (notify = true) => active?.close(notify);
 
 /** Otwiera planszę `id`; `onClose` dostaje informację, czy zamknięcie ma przywrócić adres strony. */
 export async function openBoard(id: string, ctx: BoardCtx & { onClose?: () => void } = {}) {
+  // ta sama plansza z innym szczepem (np. powrót z rodzin do atlasu) otwiera się od nowa
+  if (active?.id === id && ctx.grapeId) active.close(false);
   const meta = boardMeta(id), loader = loaderOf(id);
   if (!meta || !loader) return false;
   if (active) { if (active.id === id) return true; active.close(false); }
@@ -67,6 +69,8 @@ export async function openBoard(id: string, ctx: BoardCtx & { onClose?: () => vo
 
   const boardCtx: BoardCtx = {
     drinkId: ctx.drinkId,
+    grapeId: ctx.grapeId,
+    openBoard: ctx.openBoard,
     openDrink: ctx.openDrink && ((drinkId) => { close(false); ctx.openDrink!(drinkId); }),
   };
   root.innerHTML = `<div class="xp-loading" role="status">${meta.loading}</div>`;

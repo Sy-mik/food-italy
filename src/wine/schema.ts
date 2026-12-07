@@ -75,6 +75,27 @@ export type Grape = z.infer<typeof GrapeSchema>;
 
 export const GrapesFileSchema = z.object({ grapes: z.array(GrapeSchema) });
 
+/** Rodowody szczepów (data/grape-family.json, docs/PLAN-WINA.md krok 10.5). Wyłącznie z katalogu VIVC; każdy związek ma adres źródła. */
+const Src = z.string().url();
+export const GrapeFamilySchema = z.object({
+  /** Stan katalogu VIVC w dniu pobrania. */
+  asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  source: Src,
+  /** Krewni spoza data/grapes.json: tylko nazwa (prime name z VIVC), bez karty w atlasie. */
+  outside: z.array(z.object({ id: Id, name: z.string(), colour: z.enum(['red', 'white']).optional(), source: Src })),
+  /** „Pedigree confirmed by markers”: 1–2 znanych rodziców; `unknownParent`, gdy VIVC podaje drugiego jako „?”. */
+  pedigrees: z.array(z.object({ child: Id, parents: z.array(Id).min(1).max(2), unknownParent: z.boolean().optional(), note: z.string().optional(), source: Src })),
+  /** Mutacja (ten sam genotyp, inna barwa lub pokrój), np. Pinot grigio z Pinot nero. To nie rodzic i dziecko. */
+  mutations: z.array(z.object({ grape: Id, of: Id, source: Src })),
+  /** Związek rodzic–dziecko bez znanego kierunku. Kierunku nie dopowiadamy. */
+  kin: z.array(z.object({ a: Id, b: Id, source: Src })),
+  /** Dwa wpisy z grapes.json, które VIVC prowadzi jako jedną odmianę. */
+  same: z.array(z.object({ a: Id, b: Id, source: Src })),
+  /** Szczepy, dla których VIVC podaje sprzeczne propozycje rodziców: plansza mówi o tym zamiast rysować rodziców. */
+  disputed: z.array(z.object({ grape: Id, note: z.string(), source: Src })),
+});
+export type GrapeFamily = z.infer<typeof GrapeFamilySchema>;
+
 /** Napój inny niż wino: grappa, likier, vermouth, aperitivo, amaro (docs/PLAN-NAPOJE.md, krok N2). */
 export const SpiritSchema = z.object({
   /** Unikalny identyfikator, unikalny także względem win i dań. */

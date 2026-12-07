@@ -369,18 +369,22 @@ function showCellar(code?: string) {
   openCellar(code, { onDrink: openDrink, onRegion: (c) => { if (viewPrefs.view === 'list') setView('map', false); selectRegion(c, true); }, onClose: () => syncHash() });
 }
 
-function showBoard(id: string, drinkId?: string) {
-  const d = drinkId ? drinks.find((x) => x.id === drinkId) : undefined;
+function showBoard(id: string, extra?: string, asGrape = false) {
+  // trzeci człon adresu to napój („Go deeper”) albo szczep (#explainer/grape-family/<szczep>); plansza sama sprawdza, czy zna szczep
+  const d = extra && !asGrape ? drinks.find((x) => x.id === extra) : undefined;
+  const grapeId = !d && extra ? extra : undefined;
   if (cellarOpen()) closeCellar();
   if (d && !(state.panel.kind === 'drink' && state.panel.id === d.id)) openDrink(d);
   else if (!panelEl.innerHTML.trim()) setPanel({ kind: 'intro' }); // wejście prosto pod adres planszy
   void openBoard(id, {
     drinkId: d?.id,
+    grapeId,
+    openBoard: (bid, gid) => showBoard(bid, gid, true),
     openDrink: (x) => { const e = drinks.find((y) => y.id === x); if (e) openDrink(e); },
     onClose: () => syncHash(),
   }).then((ok) => {
     if (!ok) { setPanel({ kind: 'intro' }); return; }
-    setHash(`#explainer/${id}${d ? `/${encodeURIComponent(d.id)}` : ''}`);
+    setHash(`#explainer/${id}${d ? `/${encodeURIComponent(d.id)}` : grapeId ? `/${encodeURIComponent(grapeId)}` : ''}`);
   });
 }
 

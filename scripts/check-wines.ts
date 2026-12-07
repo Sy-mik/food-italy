@@ -5,7 +5,7 @@
 // Użycie: npm run check:wines  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
+import { GrapeFamilySchema, GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
 import { ROUTES } from '../src/wine/routes';
 
@@ -186,6 +186,50 @@ for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`reg
       if (!wineById.has(id)) errors.push(`trasa ${r.id}: nieznane wino ${id}`);
       else if (!g || /^max\./.test(g.note ?? '')) errors.push(`trasa ${r.id}: wino ${id} nie jest głównie z ${r.grape}`);
     }
+  }
+}
+// rodowody szczepów (krok 10.5): znane węzły, brak pętli i duplikatów, para nie może być jednocześnie skierowana i nieskierowana
+{
+  const fam = GrapeFamilySchema.safeParse(JSON.parse(readFileSync(join(root, 'data/grape-family.json'), 'utf8')));
+  if (!fam.success) for (const i of fam.error.issues) errors.push(`grape-family.json: ${i.path.join('.')} — ${i.message}`);
+  else {
+    const f = fam.data, outside = new Set<string>(), usedOutside = new Set<string>();
+    for (const o of f.outside) {
+      if (grapeIds.has(o.id)) errors.push(`grape-family.json: "${o.id}" jest w grapes.json, nie może być w outside`);
+      if (outside.has(o.id)) errors.push(`grape-family.json: zduplikowany węzeł outside "${o.id}"`);
+      outside.add(o.id);
+    }
+    const node = (id: string, at: string) => { if (outside.has(id)) usedOutside.add(id); else if (!grapeIds.has(id)) errors.push(`grape-family.json: ${at}: nieznany szczep "${id}"`); };
+    const ours = (id: string, at: string) => { if (!grapeIds.has(id)) errors.push(`grape-family.json: ${at}: "${id}" musi być w grapes.json`); };
+    const pair = (a: string, b: string) => [a, b].sort().join(' ~ ');
+    const pairs = new Set<string>(), parentsOf = new Map<string, string[]>();
+    const addPair = (a: string, b: string, at: string) => {
+      if (a === b) errors.push(`grape-family.json: ${at}: szczep "${a}" powiązany sam ze sobą`);
+      if (pairs.has(pair(a, b))) errors.push(`grape-family.json: ${at}: para ${pair(a, b)} występuje więcej niż raz`);
+      pairs.add(pair(a, b));
+    };
+    for (const p of f.pedigrees) {
+      const at = `pedigrees ${p.child}`;
+      node(p.child, at);
+      if (parentsOf.has(p.child)) errors.push(`grape-family.json: dwa rodowody dla "${p.child}"`);
+      if (p.parents.length === 2 && p.unknownParent) errors.push(`grape-family.json: ${at}: dwoje rodziców i unknownParent naraz`);
+      if (p.parents.length === 1 && !p.unknownParent) errors.push(`grape-family.json: ${at}: jeden rodzic wymaga unknownParent`);
+      parentsOf.set(p.child, p.parents);
+      for (const x of p.parents) { node(x, at); addPair(p.child, x, at); }
+    }
+    for (const m of f.mutations) { ours(m.grape, 'mutations'); ours(m.of, 'mutations'); addPair(m.grape, m.of, `mutations ${m.grape}`); }
+    for (const k of f.kin) { ours(k.a, 'kin'); ours(k.b, 'kin'); addPair(k.a, k.b, `kin ${k.a}`); }
+    for (const s of f.same) { ours(s.a, 'same'); ours(s.b, 'same'); addPair(s.a, s.b, `same ${s.a}`); }
+    for (const d of f.disputed) { ours(d.grape, 'disputed'); if (parentsOf.has(d.grape)) errors.push(`grape-family.json: "${d.grape}" ma rodowód i wpis disputed`); }
+    for (const start of parentsOf.keys()) { // pętle: przodek nie może być własnym potomkiem
+      const seen = new Set<string>(), stack = [...parentsOf.get(start)!];
+      while (stack.length) {
+        const x = stack.pop()!;
+        if (x === start) { errors.push(`grape-family.json: pętla w rodowodzie "${start}"`); break; }
+        if (!seen.has(x)) { seen.add(x); stack.push(...(parentsOf.get(x) ?? [])); }
+      }
+    }
+    for (const o of outside) if (!usedOutside.has(o)) errors.push(`grape-family.json: węzeł outside "${o}" nie jest użyty`);
   }
 }
 for (const g of grapeIds) if (!usedGrapes.has(g)) warnings.push(`szczep "${g}" nie jest używany przez żadne wino`);

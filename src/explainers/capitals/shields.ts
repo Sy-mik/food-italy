@@ -113,6 +113,8 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   // czerwone pole, złoty orzeł z rozpostartymi skrzydłami
   // czerwone pole, trzy zielone wzgórza pod złotą koroną (godło z tarczy na piersi orła; samego orła i wstęgi z dewizą nie rysujemy)
   catanzaro: { alt: 'Emblem of Catanzaro: three hills under a gold crown on red', field: (x, y) => (y === 2 && (x === 3 || x === 5 || x === 6 || x === 8) ? '#e0a21a' : y === 3 && x >= 3 && x <= 8 ? '#e0a21a' : y >= 6 + Math.floor(Math.abs(x - 5.5)) || y >= 9 + Math.floor(Math.abs(x - 2.5)) || y >= 9 + Math.floor(Math.abs(x - 8.5)) ? '#3f7a3a' : '#b8321f') },
+  // tarcza dzielona w pionie: srebro i czerwień
+  bari: { alt: 'Coat of arms of Bari: white and red halves', field: (x) => (x <= 5 ? '#f4efe4' : '#b8321f') },
   palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };

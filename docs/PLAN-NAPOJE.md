@@ -108,6 +108,19 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 - **Krok 11 (karta: „Goes well with” i profil smaku, dopisany 6 grudnia 2026; dla win zrobiony tego samego dnia, inne napoje czekają):** inne napoje mają własne osie sześciokąta (`sweetness`, `bitterness`, `herbal`, `citrus-fruit`, `alcohol`, `body`); „Goes well with” tylko tam, gdzie źródło mówi, do czego się je pije (np. aperitivo, digestivo, do deserów).
 - **Krok 10 (plansze):** dochodzą kandydaci „Grappa: od wytłoczyn do destylatu” i „Aperitivo: bitter, vermouth i godzina aperitivo”.
 
+### Plansza „Grappa” (`src/wine/explainers/grappa/`)
+
+**Stan (7 grudnia 2026): zrobione, czeka na commit.**
+
+- Adres `#explainer/grappa` (menu Explore) i `#explainer/grappa/<napój>` („Go deeper” przy 8 grappach z mapy; `members.ts` bierze każdy napój rodzaju `grappa`). To pierwsza plansza zakładki Drinks, która nie jest o winie.
+- Forma jak „Inside a cantina”: sześć stanowisk (wytłoczyny, kadź, alembik, woda, odpoczynek, butelka) i trzy rodzaje wytłoczyn (po winie czerwonym, po rosé albo słodkim, po białym). Suwak miesięcy w drewnie zmienia kolor destylatu i pokazuje słowo, które wolno dać na etykietę: giovane, brak słowa poniżej 12 miesięcy, vecchia/invecchiata od 12, riserva/stravecchia od 18, oraz połowę tego czasu w beczce, żeby wolno było ją nazwać (barrique, caratello, tonneau).
+- Pod spodem: grappa a acquavite d'uva i brandy, pochodzenie słowa i podawanie, dopiski na etykiecie (szczep, dwa szczepy, nazwa wina, alembik, zioła i owoce, czas starzenia), mapa 9 nazw regionalnych z rejestru plus „Grappa” dla całych Włoch. Trentino i Alto Adige (ten sam region 04) rysowane z prowincji napoju. Grappa di Barolo jest w rejestrze, ale nie ma jej w `data/spirits`, więc stoi na liście bez karty i bez kształtu na mapie (obejmuje tylko część Piemontu).
+- Źródła: **karta techniczna oznaczenia „Grappa”** (załącznik do dekretu Mipaaf z 28 stycznia 2016, GU nr 31 z 8 lutego 2016, `https://www.gazzettaufficiale.it/eli/id/2016/02/08/16A00865/sg`) dla destylacji (para albo woda w alembiku, tryb ciągły i okresowy, poniżej 86%, do 25 kg osadów winnych na 100 kg wytłoczyn, bez dodatku alkoholu), rozcieńczania (minimum 37,5%), cukru (20 g/l), karmelu, starzenia i dopisków; it.wikipedia „Grappa” dla trzech rodzajów wytłoczyn, pestek i szypułek, porównania z brandy, „giovane” i „aromatica” (oznaczone gwiazdką na planszy), pochodzenia słowa i temperatur; `data/spirit-ig-eambrosia.json` dla nazw.
+- Pominięte celowo: frakcje destylacji (głowa, serce, ogon; nie ma ich w źródłach), historia i nazwy destylarni (akapity artykułu bez przypisów, jedno zdanie z „senza fonte”), „Grappa di Marsala” (artykuł i dekret ją wymieniają, w naszej kopii rejestru eAmbrosia z 6 grudnia 2026 jej nie ma), wzmianka o Szwajcarii (artykuł sam sobie przeczy), typowa moc 40–60% (bez przypisu), nazwy destylatów z wytłoczyn w innych krajach (lista z błędem). Artykuł daje „invecchiata” przy 12 i przy 18 miesiącach; plansza idzie za kartą techniczną.
+- Sprawdzone na serwerze deweloperskim (1280 i 390 px): bez błędów w konsoli, bez przewijania w poziomie, „Go deeper” z karty Grappa trentina otwiera planszę z zaznaczoną nazwą, klik w nazwę otwiera kartę napoju, karta wina (Barolo) nie dostaje tej planszy. `npm run build` przechodzi.
+- Zrzuty: `docs/ux-handoff/screens/drinks/grappa-d-aged.png`, `grappa-m.png`.
+- Następna z tej listy: Aperitivo, najlepiej razem z amari (12 wpisów zamiast 5).
+
 ## Później
 
 - Koktajle (Spritz, Negroni, Bellini, Americano): przepisy z napojów z bazy, miejsce powstania ze źródeł.

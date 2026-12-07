@@ -160,7 +160,7 @@ mat('saltW', '#fbfbf8', { noise: 0.03 }); mat('saltP', '#dcb4b0', { noise: 0.04 
 mat('granI', '#f3ecd8', { noise: 0.03 }); mat('granL', '#f2e58a', { noise: 0.03 }); mat('brio', '#c98a3c', { noise: 0.05 }); mat('cusc', '#e8cf8a', { noise: 0.06 });
 // Sycylia, kolejne działki (przedrostek si): pistacje z Bronte, turkus zatoki Mondello, wapień Monte Pellegrino, pawilon, ośmiornica, ragusano
 mat('siPist', '#8fb04a', { noise: 0.08 }); mat('siPistR', '#c9788a', { noise: 0.06 }); mat('siTurq', '#58c6c8', { noise: 0.04 }); mat('siTurq2', '#3fa9bb', { noise: 0.04 });
-mat('siRock', '#d2c4b0', { noise: 0.07 }); mat('siRock2', '#bba990', { noise: 0.07 }); mat('siLib', '#ecd27a', { noise: 0.03 }); mat('siPolp', '#b0566e', { noise: 0.06 }); mat('siRag', '#e3c36a', { noise: 0.04 });
+mat('siRock', '#d2c4b0', { noise: 0.07 }); mat('siRock2', '#bba990', { noise: 0.07 }); mat('siLib', '#ecd27a', { noise: 0.03 }); mat('siPolp', '#b0566e', { noise: 0.06 }); mat('siOliv', '#7c9a3a', { noise: 0.05 }); mat('siCap', '#5f8a4a', { noise: 0.08 }); mat('siCapF', '#f1dfe6', { noise: 0.04 }); mat('siRag', '#e3c36a', { noise: 0.04 });
 // Catanzaro (przedrostek cz): beton wiaduktu, skała wąwozu i klifów, biały tynk, caciocavallo, lukrecja (liście, korzenie, ekstrakt),
 // cebula z Tropei, 'nduja, papryczki, bergamotka (liście i owoce), morzello, pitta, biały piasek
 mat('czConc', '#d2cdc2', { noise: 0.03 }); mat('czConc2', '#b8b3a8', { noise: 0.03 }); mat('czCliff', '#c9b48c', { noise: 0.09 }); mat('czCliff2', '#b39c74', { noise: 0.09 });
@@ -168,5 +168,14 @@ mat('czWh', '#f1ead8', { noise: 0.03 }); mat('czCacio', '#ecd894', { noise: 0.04
 mat('czCip', '#a3336a', { noise: 0.06 }); mat('czCip2', '#c45a90', { noise: 0.06 }); mat('czNduja', '#b3321c', { noise: 0.06 }); mat('czPep', '#e02418', { noise: 0.03 });
 mat('czBerg', '#d2d83c', { noise: 0.04 }); mat('czBergL', '#2f6a3a', { noise: 0.1 }); mat('czBergL2', '#3d7f44', { noise: 0.1 }); mat('czMorz', '#a8402a', { noise: 0.07 }); mat('czPitta', '#d9b676', { noise: 0.06 });
 mat('czSand', '#efe6cc', { noise: 0.04 });
+// Bari: wapień starego miasta i chianche, focaccia, taralli, panzerotti, tiella, Teatro Margherita; działki: pszenica i bochny
+// Altamury, czerwona ziemia i stożki trulli, bombette, pietra leccese i pasticciotti
+mat('baSt', '#e2d8c0', { noise: 0.06 }); mat('baSt2', '#d0c4a6', { noise: 0.06 }); mat('baWh', '#f4f0e6', { noise: 0.03 }); mat('baCh1', '#dcd5c5', { noise: 0.03 }); mat('baCh2', '#cdc5b3', { noise: 0.03 });
+mat('baFoc', '#e2b45c', { noise: 0.05 }); mat('baOlv', '#2c2a32', { noise: 0.02 }); mat('baTar', '#d9b77a', { noise: 0.06 }); mat('baOil', '#dba832', { noise: 0.03 }); mat('baPanz', '#e0a040', { noise: 0.06 });
+mat('baCime', '#4c8a3a', { noise: 0.1 }); mat('baRiso', '#f1e6b8', { noise: 0.05 }); mat('baCozza', '#23232e', { noise: 0.05 }); mat('baFave', '#d9cf8e', { noise: 0.04 }); mat('baLeaf', '#3f8a44', { noise: 0.08 });
+mat('baTeat', '#c4553f', { noise: 0.05 }); mat('baTeat2', '#f0e2c4', { noise: 0.03 });
+mat('baWheat', '#dcb85a', { noise: 0.09 }); mat('baWheat2', '#c9a244', { noise: 0.09 }); mat('baLoaf', '#b9793a', { noise: 0.07 }); mat('baLoaf2', '#d79a4e', { noise: 0.07 });
+mat('baRed', '#a5512e', { noise: 0.08 }); mat('baRed2', '#8f4426', { noise: 0.08 }); mat('baTrul', '#8f8a80', { noise: 0.07 }); mat('baTrul2', '#a39d92', { noise: 0.07 });
+mat('baBomb', '#8a4a2a', { noise: 0.07 }); mat('baBomb2', '#a8623a', { noise: 0.07 }); mat('baLec', '#ecd49a', { noise: 0.05 }); mat('baLec2', '#d9bd7c', { noise: 0.05 }); mat('baPast', '#d99a3c', { noise: 0.05 });
 
 export const COATS =['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];

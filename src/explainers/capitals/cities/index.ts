@@ -10,6 +10,7 @@ import { ROMA } from './roma';
 import { VENEZIA } from './venezia';
 import { PALERMO } from './palermo';
 import { CATANZARO } from './catanzaro';
+import { BARI } from './bari';
 
 /** Wszystkie zbudowane stolice. Nowe miasto: plik obok, wpis tutaj i w ../members.ts. */
-export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO };
+export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO, bari: BARI };

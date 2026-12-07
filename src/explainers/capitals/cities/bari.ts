@@ -18,15 +18,15 @@ const bump = (x: number, y: number, cx: number, cy: number, r: number, h: number
 const QUAY = 61, MOLO = [61, 88, 100, 103], TEATRO = [63, 75, 106, 118];
 /** stare miasto: prostokąt z zaokrąglonymi północnymi rogami */
 function inOld(x: number, y: number) {
-  if (x < 61 || x > 103 || y < 26 || y > 77) return false;
-  if (x > 93 && y > 67 && Math.hypot(x - 93, y - 67) > 10) return false;
-  if (x > 93 && y < 36 && Math.hypot(x - 93, y - 36) > 10) return false;
+  if (x < 61 || x > 115 || y < 14 || y > 77) return false;
+  if (x > 105 && y > 67 && Math.hypot(x - 105, y - 67) > 10) return false;
+  if (x > 105 && y < 24 && Math.hypot(x - 105, y - 24) > 10) return false;
   return true;
 }
 const onMolo = (x: number, y: number) => x >= MOLO[0] && x <= MOLO[1] && y >= MOLO[2] && y <= MOLO[3];
 const isSea = (x: number, y: number) => x >= QUAY && !inOld(x, y) && !onMolo(x, y);
 /** Muraglia: pas muru z chodnikiem na koronie wzdłuż północnego brzegu starego miasta */
-const rim = (x: number, y: number) => x >= 88 && inOld(x, y) && !inOld(x + 4, y);
+const rim = (x: number, y: number) => x >= 100 && inOld(x, y) && !inOld(x + 4, y);
 const GARDEN = [2, 24, 2, 24];
 const inGarden = (x: number, y: number) => x >= GARDEN[0] && x <= GARDEN[1] && y >= GARDEN[2] && y <= GARDEN[3];
 
@@ -103,7 +103,7 @@ function build(w: World): CityActors {
       const n = h3(x, y, 7);
       let top: Mat;
       if (onMolo(x, y)) top = lime(x, y, 0);
-      else if (inOld(x, y)) top = (x - 61) % 7 === 0 || (y - 26) % 7 === 0 ? 'baCh2' : (x + y) & 1 ? 'baCh1' : 'baCh2';
+      else if (inOld(x, y)) top = (x - 61) % 7 === 0 || (y + 2) % 7 === 0 ? 'baCh2' : (x + y) & 1 ? 'baCh1' : 'baCh2';
       else if (x >= 52) top = (x + y) % 4 === 0 ? 'kerb' : 'paveL';
       else if (inGarden(x, y)) top = (x === 13 || y === 13) ? 'paveL' : grass(x, y);
       else top = n < 0.5 ? 'side1' : 'side2';
@@ -138,19 +138,20 @@ function build(w: World): CityActors {
 
   /* ---------- Castello Svevo: mur z czterema basztami i wieża w środku ---------- */
   function buildCastle() {
-    const X0 = 63, X1 = 79, Y0 = 28, Y1 = 44;
+    const tan = (x: number, y: number, z: number): Mat => (h3(x, y, z) < 0.55 ? 'pietraF' : 'czCliff');
+    const X0 = 63, X1 = 79, Y0 = 16, Y1 = 32;
     for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
       const e = x === X0 || x === X1 || y === Y0 || y === Y1;
-      for (let z = 1; z <= 7; z++) set(x, y, z, e && x === X1 && y >= 35 && y <= 37 && z <= 3 ? 'door' : e && z === 4 && (x + y) % 5 === 0 ? 'slit' : lime(x, y, z));
-      if (e && (x + y) % 2 === 0) set(x, y, 8, 'baSt');
+      for (let z = 1; z <= 7; z++) set(x, y, z, e && x === X1 && y >= 23 && y <= 25 && z <= 3 ? 'door' : e && z === 4 && (x + y) % 5 === 0 ? 'slit' : tan(x, y, z));
+      if (e && (x + y) % 2 === 0) set(x, y, 8, 'pietraF');
     }
     for (const [cx, cy] of [[X0, Y0], [X0, Y1 - 3], [X1 - 3, Y0], [X1 - 3, Y1 - 3]]) {
-      B(cx, cx + 3, cy, cy + 3, 1, 10, (x, y, z) => (z === 7 && (x + y) % 3 === 0 ? 'slit' : lime(x, y, z)));
-      B(cx, cx + 3, cy, cy + 3, 11, 11, (x, y) => ((x === cx || x === cx + 3 || y === cy || y === cy + 3) && (x + y) % 2 === 0 ? 'baSt' : 0));
+      B(cx, cx + 3, cy, cy + 3, 1, 10, (x, y, z) => (z === 7 && (x + y) % 3 === 0 ? 'slit' : tan(x, y, z)));
+      B(cx, cx + 3, cy, cy + 3, 11, 11, (x, y) => ((x === cx || x === cx + 3 || y === cy || y === cy + 3) && (x + y) % 2 === 0 ? 'pietraF' : 0));
     }
-    B(68, 74, 33, 39, 8, 11, (x, y, z) => (z === 10 && (x === 74 || y === 39) && (x + y) % 2 ? 'slit' : lime(x, y, z)));
-    B(68, 74, 33, 39, 12, 12, (x, y) => ((x === 68 || x === 74 || y === 33 || y === 39) && (x + y) % 2 === 0 ? 'baSt' : 0));
-    light({ x: 81, y: 36, z: 4, r: 12, c: WARM, p: 0.5 });
+    B(68, 74, 21, 27, 8, 11, (x, y, z) => (z === 10 && (x === 74 || y === 27) && (x + y) % 2 ? 'slit' : tan(x, y, z)));
+    B(68, 74, 21, 27, 12, 12, (x, y) => ((x === 68 || x === 74 || y === 21 || y === 27) && (x + y) % 2 === 0 ? 'pietraF' : 0));
+    light({ x: 81, y: 24, z: 4, r: 12, c: WARM, p: 0.5 });
   }
 
   /* ---------- katedra San Sabino z dzwonnicą i bazylika San Nicola z dwiema wieżami ---------- */
@@ -186,17 +187,17 @@ function build(w: World): CityActors {
     }
     B(78, 79, 44, 45, 24, 26, 'baWh'); B(78, 78, 44, 44, 27, 27, 'roofM');
     // bazylika: prosta trójdzielna fasada między dwiema niskimi wieżami, mur obronny przed nią
-    church(84, 96, 41, 55, 14, 9);
+    church(96, 108, 41, 55, 14, 9);
     for (const y0 of [37, 56]) {
-      B(92, 96, y0, y0 + 3, 1, 13, (x, y, z) => ((x === 96 || y === y0 + 3) && z >= 9 && z <= 11 && (x + y) % 3 === 0 ? 'slit' : z === 13 ? 'trimW' : h3(x, y, z) < 0.7 ? 'baWh' : 'baSt'));
+      B(104, 108, y0, y0 + 3, 1, 13, (x, y, z) => ((x === 108 || y === y0 + 3) && z >= 9 && z <= 11 && (x + y) % 3 === 0 ? 'slit' : z === 13 ? 'trimW' : h3(x, y, z) < 0.7 ? 'baWh' : 'baSt'));
     }
-    light({ x: 98, y: 48, z: 6, r: 16, c: WHITE, p: 0.5 });
+    light({ x: 110, y: 48, z: 6, r: 16, c: WHITE, p: 0.5 });
   }
 
   /* ---------- białe domy starego miasta ---------- */
   function buildOldTown() {
     seed(1087);
-    const walls: Mat[] = ['baWh', 'baWh', 'stC', 'baSt', 'baWh', 'genC'];
+    const walls: Mat[] = ['baWh', 'stC', 'baWh', 'genC', 'baSt', 'napP', 'baWh'];
     const ok = (x0: number, x1: number, y0: number, y1: number) => [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].every(([x, y]) => inOld(x, y) && !rim(x, y) && !rim(x + 1, y));
     const rows = (x0: number, x1: number, y0: number, y1: number, hMin: number, hMax: number) => {
       let x = x0;
@@ -211,8 +212,12 @@ function build(w: World): CityActors {
         x += wx + 2;
       }
     };
-    rows(82, 97, 27, 35, 5, 8);   // północny zachód, za bazyliką
-    for (const [x, y] of [[81, 40], [98, 60], [62, 46]]) lamp(x, y, 0);
+    rows(82, 94, 16, 39, 5, 8);   // za zamkiem
+    rows(82, 94, 41, 57, 5, 7);   // między katedrą a bazyliką
+    rows(96, 110, 16, 39, 5, 8);  // północny zachód
+    rows(63, 75, 34, 45, 5, 7);   // między zamkiem a katedrą
+    rows(98, 110, 61, 70, 4, 5);  // północny wschód: nisko, żeby nie zasłaniać stołów z orecchiette
+    for (const [x, y] of [[80, 40], [97, 58], [80, 58]]) lamp(x, y, 0);
   }
 
   /* ---------- jedzenie na wschodnim brzegu starego miasta ---------- */
@@ -282,7 +287,7 @@ function build(w: World): CityActors {
     light({ x: 56, y: 90, z: 4, r: 12, c: WARM, p: 0.95 }); light({ x: 68, y: 101, z: 3, r: 9, c: WARM, p: 0.7 });
     tag(0);
     for (const x of [62, 88]) B(x, x, 100, 103, 1, 1, (_x, y) => (y === 100 || y === 103 ? 'iron' : 0));
-    lamp(87, 102, 0); person(84, 102, 1);
+    person(84, 102, 1);
     // placyk z drzewami za trattorią
     for (const [x, y] of [[46, 103], [46, 110], [49, 115], [45, 116]]) tree(x, y, 0, true);
     lamp(48, 106, 0);
@@ -310,16 +315,19 @@ function build(w: World): CityActors {
     for (let k = 0; k <= 1; k++) B(66 + k, 71 - k, 109 + k, 115 - k, 10 + k, 10 + k, k ? 'domeL2' : 'domeL');
     for (let y = 110; y <= 114; y++) for (const x of [61, 62]) { set(x, y, -1, 'wood2'); set(x, y, 0, 'wood'); }
     light({ x: 77, y: 112, z: 5, r: 14, c: WARM, p: 0.7 });
+    // latarnia morska na końcu molo
+    B(87, 88, 102, 103, 1, 8, (_x, _y, z) => (z % 3 === 0 ? 'awnR' : 'baWh')); B(87, 88, 102, 103, 9, 9, 'globe');
+    light({ x: 88, y: 103, z: 9, r: 20, c: WHITE, p: 1 });
   }
 
   const WALK = [
     [57, 4, 57, 116, 3], [58, 114, 58, 6, 2.6], [56, 30, 56, 100, 2.2], [63, 75, 96, 75, 2.4], [94, 73, 63, 73, 2],
-    [63, 102, 86, 102, 1.8], [3, 26, 50, 26, 2.8], [26, 3, 26, 116, 2.5], [101, 38, 101, 62, 1.6],
+    [63, 102, 86, 102, 1.8], [3, 26, 50, 26, 2.8], [26, 3, 26, 116, 2.5], [113, 38, 113, 62, 1.6],
   ];
   const onWalk = (x: number, y: number) => WALK.some((p) => x >= Math.min(p[0], p[2]) - 1 && x <= Math.max(p[0], p[2]) + 1 && y >= Math.min(p[1], p[3]) - 1 && y <= Math.max(p[1], p[3]) + 1);
   function buildPeople() {
     seed(1156);
-    const spots: [number, number, number, number][] = [[53, 59, 4, 116], [61, 80, 67, 76], [3, 23, 3, 23], [81, 83, 36, 56]];
+    const spots: [number, number, number, number][] = [[53, 59, 4, 116], [61, 80, 67, 76], [3, 23, 3, 23], [80, 81, 34, 58]];
     for (const [x0, x1, y0, y1] of spots) for (let i = 0; i < (x1 - x0 + 1) * (y1 - y0 + 1) / 40; i++) {
       const x = x0 + ((rnd() * (x1 - x0 + 1)) | 0), y = y0 + ((rnd() * (y1 - y0 + 1)) | 0);
       if (onWalk(x, y) || isSea(x, y)) continue;
@@ -480,9 +488,9 @@ function build(w: World): CityActors {
       const x = Math.round(p[0] + (p[2] - p[0]) * u), y = Math.round(p[1] + (p[3] - p[1]) * u), z = i === 8 ? 4 : 1;
       o.push(x, y, z, i % 3 ? M.pInk : M.jeans, x, y, z + 1, M[COATS[(i * 3) % COATS.length]], x, y, z + 2, i % 4 === 3 ? M.skin2 : M.skin);
     });
-    // łodzie rybackie: jedna w starym porcie, druga przed murami
+    // dwie łodzie rybackie w starym porcie
     for (let i = 0; i < 2; i++) {
-      const a = t * 0.1 + i * 2.7, x = Math.round((i ? 112 : 102) + Math.cos(a) * (i ? 3 : 7)), y = Math.round((i ? 50 : 92) + Math.sin(a) * (i ? 22 : 9));
+      const a = t * 0.1 + i * 2.7, x = Math.round((i ? 108 : 96) + Math.cos(a) * (i ? 3 : 5)), y = Math.round((i ? 96 : 88) + Math.sin(a) * (i ? 10 : 7));
       for (let j = 0; j < 3; j++) if (seaAt(x + j, y)) { o.push(x + j, y, 0, i ? M.boatG : M.boatB); if (j === 1) o.push(x + j, y, 1, M.boatW); }
     }
     // prom w porcie od zachodu

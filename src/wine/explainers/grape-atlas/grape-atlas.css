@@ -53,3 +53,5 @@
   .ga-stage { height: 46vh; }
   .ga-card { border-left: 0; overflow: visible; }
 }
+.ga-family { border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); padding: 5px 12px; font: 600 13px var(--font-ui, system-ui, sans-serif); cursor: pointer; }
+.ga-family:hover { background: var(--ink); color: var(--paper); }
