@@ -2,7 +2,7 @@
 // i karty sera lub wędliny na mapie dań. Bez DOM i bez zod (schemat tylko jako typ), żeby mapa dań mogła
 // wczytać ją osobnym kawałkiem przez import() i nie ciągnęła walidatora.
 import nutritionFile from '../../data/nutrition.json';
-import { badges, pctNrv, NRV, MICRO_LABEL, MICRO_UNIT, healthClaims, HEALTH_CLAIM_SOURCE } from './claims';
+import { badges, pctNrv, NRV, MICRO_LABEL, MICRO_UNIT, healthClaims, HEALTH_CLAIM_SOURCE, FAT_KEYS } from './claims';
 import type { MicroKey, Nutrition } from './schema';
 
 const NUTRITION = nutritionFile.items as Record<string, Nutrition>;
@@ -15,10 +15,14 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** Odznaki „protein” liczy claims.ts zgodnie z 1924/2006 (12% / 20% energii). Przy produktach sezonowych ich nie
  *  pokazujemy: przy 16 kcal radicchio czy pomidor przechodzą próg, a „High protein” przy warzywie wprowadza w błąd
- *  (pominąć dozwoloną odznakę wolno zawsze). Przy serach i wędlinach tak (decyzja Szymona, 7 grudnia 2026). */
-export const shownBadges = (n: Nutrition, protein = false) => badges(n).filter((b) => protein || b.key !== 'protein');
-export const badgeRow = (n: Nutrition, protein = false) => {
-  const bs = shownBadges(n, protein);
+ *  (pominąć dozwoloną odznakę wolno zawsze). Przy serach i wędlinach tak (decyzja Szymona, 7 grudnia 2026).
+ *  Odznaki tłuszczu odwrotnie: przy produktach sezonowych tak (oliwa, pistacja), przy serach i wędlinach nie.
+ *  Mortadela i prosciutto di Parma przechodzą „High monounsaturated fat”, San Daniele (44%) nie, a przy wędlinie
+ *  taka odznaka czyta się jak zachęta; skład tłuszczu i tak pokazuje pasek (decyzja Szymona, 7 grudnia 2026).
+ *  `dish`: karta sera lub wędliny na mapie dań. */
+export const shownBadges = (n: Nutrition, dish = false) => badges(n).filter((b) => (b.key === 'protein' ? dish : FAT_KEYS.has(b.key) ? !dish : true));
+export const badgeRow = (n: Nutrition, dish = false) => {
+  const bs = shownBadges(n, dish);
   return bs.length ? `<span class="nut-badges">${bs.map((b) => `<span class="nut-badge${b.level === 'high' ? ' hi' : ''}">${esc(b.label)}</span>`).join('')}</span>` : '';
 };
 
@@ -52,7 +56,7 @@ export function energyBar(n: Nutrition, label = 'Where the calories come from') 
 /** Z czego jest tłuszcz: nasycone, jednonienasycone, wielonienasycone, w % wszystkich kwasów tłuszczowych, tak jak podaje CREA
  *  (nie gramy: tabela nie daje współczynnika przeliczenia). Suma poniżej 100 to kwasy niezidentyfikowane („Other”); powyżej 100
  *  (Fontina 100,8) skalujemy do 100. Tylko gdy 100 g ma co najmniej 3 g tłuszczu (próg „low fat” z 1924/2006): przy mniejszej
- *  ilości podział nic nie mówi o jedzeniu. Bez odznak i bez zdań o zdrowiu. */
+ *  ilości podział nic nie mówi o jedzeniu. Odznaki tłuszczu liczy claims.ts, pokazuje je shownBadges. */
 export const FAT_PARTS = [['sat', 'Saturated'], ['mono', 'Monounsaturated'], ['poly', 'Polyunsaturated'], ['other', 'Other']] as const;
 type FatKey = (typeof FAT_PARTS)[number][0];
 export function fatSplit(n: Nutrition): Record<FatKey, number> | undefined {
@@ -87,25 +91,25 @@ const valuesFor = (n: Nutrition, itName: string) => `Values for: <a href="${esc(
   + (n.match === 'generic' ? `. The tables have no separate entry for ${esc(itName)}, so these are the values for the plain food.` : '.');
 
 /** Zdania o zdrowiu z rejestru UE, dosłownie, tylko przy odznace (warunek użycia z 432/2012). */
-const claimsHtml = (n: Nutrition) => {
-  const cs = healthClaims(n);
+const claimsHtml = (n: Nutrition, dish: boolean) => {
+  const cs = healthClaims(n, shownBadges(n, dish));
   return cs.length ? `<div class="nut-claims"><p class="nut-claims-h">EU-authorised health claims</p><ul>${cs.map((c) => `<li>${esc(c)}.</li>`).join('')}</ul>
-    <p class="nut-src">Wording as authorised in <a href="${HEALTH_CLAIM_SOURCE}" target="_blank" rel="noopener">Regulation (EU) 432/2012</a>; shown only where 100 g is at least a source of the nutrient. They describe the nutrient, not the food as a whole.</p></div>` : '';
+    <p class="nut-src">Wording as authorised in <a href="${HEALTH_CLAIM_SOURCE}" target="_blank" rel="noopener">Regulation (EU) 432/2012</a>; shown only next to the matching badge. They describe the nutrient, not the food as a whole.</p></div>` : '';
 };
 
 /** Odznaki, tabela i podpis źródła (bez nagłówka sekcji: ten daje strona, która tabelę osadza). */
-export function nutritionHtml(n: Nutrition, itName: string, protein = false) {
+export function nutritionHtml(n: Nutrition, itName: string, dish = false) {
   const salt = saltG(n);
   const rows = MACROS.filter(([k]) => n[k] !== undefined).map(([k, label, u]) => `<tr><th>${label}</th><td>${fmt(n[k] as number)} ${u}</td><td></td></tr>`).join('')
     + (salt !== undefined ? `<tr><th>Salt</th><td>${fmt(salt)} g</td><td>${Math.round((salt / SALT_RI) * 100)}%</td></tr>` : '')
     + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${cap(MICRO_LABEL[k])}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
-  return `${badgeRow(n, protein)}
+  return `${badgeRow(n, dish)}
     ${energyBar(n)}
     ${fatBar(n)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
-    ${claimsHtml(n)}
+    ${claimsHtml(n, dish)}
     ${n.seasonalNote ? `<div class="nut-season"><p class="nut-claims-h">Through the season</p><p>${esc(n.seasonalNote.text)}</p><p class="nut-src">Study: ${n.seasonalNote.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(dx\.)?doi\.org\//, 'doi:'))}</a>`).join(', ')}</p></div>` : ''}
-    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE}${fatSplit(n) ? ' ' + FAT_NOTE : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
+    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE}${fatSplit(n) ? ' ' + FAT_NOTE : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006)${shownBadges(n, dish).some((b) => FAT_KEYS.has(b.key)) ? ', with fatty acids taken as 80% of total fat to stay on the safe side' : ''}; typical values, which vary with variety, season and storage.</p>`;
 }
 
 /** Sekcja do karty sera lub wędliny na mapie dań; pusty napis, gdy CREA nie ma tej denominacji. */

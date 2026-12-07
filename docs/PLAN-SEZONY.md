@@ -77,7 +77,10 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - Tylko gdy 100 g ma co najmniej 3 g tłuszczu (próg „low fat” z 1924/2006): przy mniejszej ilości podział nic nie mówi o jedzeniu. Dlatego bresaola (2 g) go nie ma.
 - 9 pozycji ma pasek: oliwa, pistacja, Fontina, Gorgonzola, Parmigiano, mortadela, oba prosciutto, speck. Mozzarella, Pecorino Romano, soppressata i warzywa nie mają w CREA kwasów tłuszczowych.
 - Kolory: trzy odcienie złota z odcinka „Fat”, żeby pasek czytał się jak jego powiększenie i żeby złoto nie znaczyło dwóch różnych rzeczy.
-- **Bez odznak i bez zdań o zdrowiu.** Rozporządzenie 1924/2006 ma „High monounsaturated fat” i „High unsaturated fat” (z udziału kwasów i energii), a 432/2012 zdanie o zastępowaniu tłuszczów nasyconych nienasyconymi. Spełniłyby je oliwa i pistacja, ale też mortadela i prosciutto. To decyzja Szymona (sprawa otwarta).
+- **Odznaki tłuszczu (7 grudnia 2026, decyzja Szymona):** „High monounsaturated fat” i „High unsaturated fat” z 1924/2006 (co najmniej 45% / 70% kwasów z danej grupy i ponad 20% energii z niej) plus zdanie z 432/2012 „Replacing saturated fats with unsaturated fats…”, którego warunkiem jest odznaka „High unsaturated fat”. Brzmienie sprawdzone w kopii rozporządzeń na legislation.gov.uk, bo EUR-Lex blokuje skrypty.
+  - Gramy grupy kwasów liczone ostrożnie: tłuszcz × 0,8 × udział (kwasy tłuszczowe to zwykle 83–96% tłuszczu). Oliwa wychodzi na 62% energii z jednonienasyconych, pistacja na 41%, czyli daleko od progu.
+  - Pokazujemy je przy produktach sezonowych (oliwa, pistacja), a przy serach i wędlinach nie. Mortadela (46%) i prosciutto di Parma (45,3%) przechodzą „High monounsaturated fat”, San Daniele (44%) już nie, a przy wędlinie taka odznaka czyta się jak zachęta. Skład tłuszczu i tak pokazuje pasek. Zdanie o tłuszczach i tak nie przysługuje wędlinom: mają poniżej 70% kwasów nienasyconych.
+  - Na slajdzie story zostaje tylko „High unsaturated fat” (obejmuje „monounsaturated”), żeby wiersz się zmieścił.
 
 ### Zdania o zdrowiu (S5, 7 grudnia 2026)
 - Po jednym zdaniu na składnik, **dosłownie** z załącznika rozporządzenia 432/2012 (EUR-Lex, tekst skonsolidowany z 17.05.2021), w `HEALTH_CLAIM` w `src/seasons/claims.ts`. Wersji skonsolidowanej z 20.08.2025 nie czytałem; przed sponsorowanym postem warto porównać.
@@ -125,6 +128,6 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [x] Nowe produkty sycylijskie: mandarynka z Ciaculli i cytryna z Syrakuz (7 grudnia 2026). Kalafior czeka na źródło z miesiącami dla Sycylii.
-- [ ] Odznaki tłuszczu („High monounsaturated fat”, „High unsaturated fat”) i zdanie z 432/2012 o tłuszczach nasyconych: dodać? Spełniłyby je oliwa i pistacja, ale też mortadela i prosciutto.
+- [x] Odznaki tłuszczu (7 grudnia 2026): oliwa i pistacja dostają „High monounsaturated fat”, „High unsaturated fat” i zdanie z 432/2012; sery i wędliny nie.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
 - [x] Na telefonie nazwa strony w nagłówku skracała się do „Flav…”: teraz łamie się na dwie linijki (do 520 px).

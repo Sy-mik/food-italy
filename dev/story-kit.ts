@@ -57,7 +57,9 @@ export function seasonSlide(productId: string, month: number): string {
   const srcs = [...new Set([...(v?.sources ?? []), ...p.sources].map(host))];
   // odznaki żywieniowe jak w karcie produktu (bez białka przy produktach), na 100 g; przy nich obowiązkowy cytat CREA
   const nut = nutritionOf('produce:' + p.id);
-  const nb = nut ? shownBadges(nut) : [];
+  // „High unsaturated fat” obejmuje „monounsaturated”: na slajdzie zostaje jedna odznaka tłuszczu, żeby wiersz się zmieścił
+  const all = nut ? shownBadges(nut) : [];
+  const nb = all.some((x) => x.key === 'ufa') ? all.filter((x) => x.key !== 'mufa') : all;
   const nutLine = nb.length ? `<p class="s-nut"><span class="s-nut-h">Per 100 g</span>${nb.map((x) => `<span class="nut-badge${x.level === 'high' ? ' hi' : ''}">${esc(x.label)}</span>`).join('')}</p>` : '';
   return `<p class="kicker">${status} · ${MONTHS[month - 1]}</p>
     <div class="s-head"><svg class="s-disc" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="${kind.hex}"/>${GLYPH[p.glyph] ?? ''}</svg>

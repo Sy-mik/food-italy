@@ -11,8 +11,8 @@ import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { ProduceFileSchema, NutritionFileSchema, CheeseFileSchema } from '../src/seasons/schema';
-import { badges, healthClaims, HEALTH_CLAIM } from '../src/seasons/claims';
-import { energySplit, fatSplit } from '../src/seasons/nutrition-html';
+import { badges, healthClaims, HEALTH_CLAIM, FAT_KEYS } from '../src/seasons/claims';
+import { energySplit, fatSplit, shownBadges } from '../src/seasons/nutrition-html';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
@@ -232,7 +232,9 @@ for (const s of SAGRE) {
     // ręczne przeliczenie z wartości CREA (progi 1924/2006, NRV 1169/2011), wpisane na sztywno 2026-12-06
     const expect: Record<string, string[]> = {
       'blood-orange': ['High in vitamin C', 'Source of vitamin A'],                 // C 53/80 = 66%, A 210/800 = 26%
-      'new-oil': ['High in vitamin E'],                                            // E 22,4/12 = 187%
+      'new-oil': ['High monounsaturated fat', 'High unsaturated fat', 'High in vitamin E'], // E 22,4/12 = 187%; mono 99,9×0,8×0,7727×9/899 = 62% energii
+      // błonnik 15,3 g; białko 24,3×4/595 = 16%; mono 48,9×0,8×0,6897×9/595 = 41% energii, nienasycone 84,4%; K 48%, Fe 32%, Mg 32%
+      pistachio: ['High fibre', 'Source of protein', 'High monounsaturated fat', 'High unsaturated fat', 'High in potassium', 'High in iron', 'High in magnesium'],
       cherries: [],                                                                // C 14%, K 11%, błonnik 1,3 g
       chestnuts: ['Source of fibre', 'Source of potassium'],                       // błonnik 4,7 g, K 395/2000 = 20%
       'cime-di-rapa': ['High protein', 'High in vitamin C', 'Source of vitamin A', 'High in folate', 'Source of potassium'], // białko 41% energii, błonnik 2,9 g < 3
@@ -246,6 +248,13 @@ for (const s of SAGRE) {
     if (healthClaims(items['produce:blood-orange']).join('|') !== 'Vitamin C contributes to the normal function of the immune system|Vitamin A contributes to the maintenance of normal vision')
       errors.push('claims blood-orange: złe zdania o zdrowiu');
     if (healthClaims(items['produce:cherries']).length) errors.push('claims cherries: zdanie o zdrowiu bez odznaki');
+    // tłuszcz: mortadela 46% jednonienasyconych i 25×0,8×0,46×9/288 = 29% energii, więc odznaka jest policzona,
+    // ale karta wędliny jej nie pokazuje; San Daniele 44% < 45%; nienasycone mortadeli 58,7% < 70%, więc bez zdania
+    const mort = items['dish:mortadella-bologna'];
+    if (!badges(mort).some((b) => b.key === 'mufa') || badges(mort).some((b) => b.key === 'ufa')) errors.push('claims mortadella: złe odznaki tłuszczu');
+    if (shownBadges(mort, true).some((b) => FAT_KEYS.has(b.key))) errors.push('claims mortadella: odznaka tłuszczu widoczna na karcie wędliny');
+    if (badges(items['dish:prosciutto-san-daniele']).some((b) => FAT_KEYS.has(b.key))) errors.push('claims san daniele: odznaka tłuszczu przy 44%');
+    if (!healthClaims(items['produce:new-oil']).some((c) => c.startsWith('Replacing saturated fats'))) errors.push('claims new-oil: brak zdania o tłuszczach');
     // pasek „skąd pochodzą kalorie”: trzy liczby dają 100, a udział białka po obu stronach progu odznaki (12% / 20%) się zgadza
     for (const [key, n] of Object.entries(items)) {
       const sp = energySplit(n);
