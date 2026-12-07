@@ -229,8 +229,12 @@ async function fillPairs(el: HTMLElement) {
   const [{ dishes, ICONS: DISH_ICONS }, { dishStamp }] = await Promise.all([import('../data'), import('../stamp')]);
   if (!box.isConnected) return;
   const rows = ids.map((id) => dishes.find((x) => x.id === id)).filter((x) => !!x);
-  box.innerHTML = `<h3>Pairs with</h3><ul class="dish-list">${rows.map((x) =>
-    `<li><a class="dish-row" href="${BASE}#dish/${encodeURIComponent(x.id)}">${dishStamp(x, 40)}<span class="dish-text"><strong>${esc(x.name.it)}</strong>${x.name.en ? `<small>${esc(x.name.en)}</small>` : ''}<em>${esc(regionName(x.region))} · on the food map</em></span></a></li>`).join('')}</ul>`;
+  const row = (x: (typeof rows)[number]) =>
+    `<li><a class="dish-row" href="${BASE}#dish/${encodeURIComponent(x.id)}">${dishStamp(x, 40)}<span class="dish-text"><strong>${esc(x.name.it)}</strong>${x.name.en ? `<small>${esc(x.name.en)}</small>` : ''}<em>${esc(regionName(x.region))} · on the food map</em></span></a></li>`;
+  // jak „Drink with it”: 5 od razu, reszta zwinięta (nie zwijamy jednej pozycji)
+  const top = rows.length > 6 ? rows.slice(0, 5) : rows, more = rows.slice(top.length);
+  box.innerHTML = `<h3>Pairs with</h3><ul class="dish-list">${top.map(row).join('')}</ul>${more.length
+    ? `<details class="list-more"><summary>${more.length} more dishes</summary><ul class="dish-list">${more.map(row).join('')}</ul></details>` : ''}`;
   // pieczątka dania bez ilustracji to <use href="#ic-…">, a strona napojów nie ma tych symboli: wstawiamy rysunek wprost
   for (const u of box.querySelectorAll('use')) {
     const inner = DISH_ICONS.get((u.getAttribute('href') ?? '').replace('#ic-', ''));

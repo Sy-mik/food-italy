@@ -19,10 +19,17 @@ const BASE = import.meta.env.BASE_URL;
 
 export const drinksFor = (dishId: string) => byDish.get(dishId) ?? [];
 
-/** Sekcja „Drink with it” albo pusty tekst, gdy danie nie ma par. */
+/** Ile pozycji listy par widać od razu; reszta w zwiniętym „N more …” (docs/PLAN-WINA.md, T4). */
+export const PAIRS_SHOWN = 5;
+const BADGE_ORDER = ['DOCG', 'DOC', 'IGT', 'IG', 'Brand'];
+
+/** Sekcja „Drink with it” albo pusty tekst, gdy danie nie ma par. Najpierw DOCG, potem DOC, IG i marki. */
 export function drinkWithHtml(dishId: string) {
-  const list = drinksFor(dishId);
+  const list = [...drinksFor(dishId)].sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge));
   if (!list.length) return '';
-  return `<h3>Drink with it</h3><ul class="dish-list">${list.map((p) =>
-    `<li><a class="dish-row" href="${BASE}drinks/#drink/${encodeURIComponent(p.id)}">${wineStamp(p.look, 40, p.icon)}<span class="dish-text"><strong>${esc(p.name)}</strong><em>${esc(lookName(p.look))} · ${p.badge} · on the drinks map</em></span></a></li>`).join('')}</ul>`;
+  const row = (p: PairDrink) =>
+    `<li><a class="dish-row" href="${BASE}drinks/#drink/${encodeURIComponent(p.id)}">${wineStamp(p.look, 40, p.icon)}<span class="dish-text"><strong>${esc(p.name)}</strong><em>${esc(lookName(p.look))} · ${p.badge} · on the drinks map</em></span></a></li>`;
+  const top = list.length > PAIRS_SHOWN + 1 ? list.slice(0, PAIRS_SHOWN) : list, more = list.slice(top.length);
+  return `<h3>Drink with it</h3><ul class="dish-list">${top.map(row).join('')}</ul>${more.length
+    ? `<details class="list-more"><summary>${more.length} more drinks</summary><ul class="dish-list">${more.map(row).join('')}</ul></details>` : ''}`;
 }
