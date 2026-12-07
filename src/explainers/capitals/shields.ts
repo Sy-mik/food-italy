@@ -3,6 +3,19 @@
 // Lekki plik: korzysta z niego plansza (karta z nazwą miasta) i mapa (znak stolicy z planszą). Nowe miasto: wpis w SHIELDS.
 import type { CapitalId } from './members';
 
+/** Wół z herbu Matery i litera M (10×10 pikseli od lewego górnego rogu pola). */
+const BUE = [
+  '..........',
+  '...Y...Y..',
+  '...YY.YY..',
+  '...Y.Y.Y..',
+  '..........',
+  '.......WWY',
+  '.WWWWWWWW.',
+  '.WWWWWWW..',
+  '.W.W..W.W.',
+  '.W.W..W.W.',
+];
 /** Kształt tarczy: „o” obrys, „.” pole, spacja poza tarczą. */
 const SHAPE = [
   'oooooooooooo',
@@ -115,6 +128,8 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   catanzaro: { alt: 'Emblem of Catanzaro: three hills under a gold crown on red', field: (x, y) => (y === 2 && (x === 3 || x === 5 || x === 6 || x === 8) ? '#e0a21a' : y === 3 && x >= 3 && x <= 8 ? '#e0a21a' : y >= 6 + Math.floor(Math.abs(x - 5.5)) || y >= 9 + Math.floor(Math.abs(x - 2.5)) || y >= 9 + Math.floor(Math.abs(x - 8.5)) ? '#3f7a3a' : '#b8321f') },
   // tarcza dzielona w pionie: srebro i czerwień
   bari: { alt: 'Coat of arms of Bari: white and red halves', field: (x) => (x <= 5 ? '#f4efe4' : '#b8321f') },
+  // błękitne pole, srebrny wół z kłosami w pysku, w głowicy złota litera M (herb z 1939 r.; korony na rogach i dewizy nie rysujemy)
+  matera: { alt: 'Coat of arms of Matera: a silver ox under a gold letter M on blue', field: (x, y) => { const c = BUE[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#2f5aa8'; } },
   palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };

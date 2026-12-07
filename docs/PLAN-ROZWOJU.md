@@ -857,6 +857,8 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 - Vulture (N): krowy podolica (caciocavallo podolico), aglianico jako łącznik do zakładki z winem.
 - Na kafel główny: lagane e ceci, strascinati, crapiata.
 
+**Zrobione (7 grudnia 2026):** plansza w Materze, szczegóły w sekcji 24. Zmiany względem planu: strascinati trafiły do Picerno (oba dania są z prowincji Potenza), a pastwiska z podolicami nie noszą nazwy Vulture, bo żadne z czytanych haseł nie łączy podolic z konkretnym miejscem w Basilicacie.
+
 ### Motywy pozostałych mniejszych regionów (do rozpisania)
 
 - Valle d'Aosta: alpejskie hale z fontiną, lardo z Arnad, mocetta.
@@ -963,3 +965,37 @@ Plik: `src/explainers/capitals/cities/bari.ts`. Apulia (`'16'`) prowadzi teraz d
 **Następne miejsca:**
 - wolne sloty: (0, 1) na południu (np. Taranto i małże albo Gioia del Colle), (2, 0), (2, 1), (2, 2) to otwarte morze
 - Matera jako osobna plansza Basilicaty (§21): leży 20 km od Altamury, więc piekarnie nie powinny się dublować
+
+## 24. Plansze stolic: Matera (7 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/matera.ts`. Basilicata (`'17'`) prowadzi teraz do Matery, a wszystkie 10 dań regionu ma przycisk „Food capital”. Znak stolicy na mapie stoi w Materze zamiast w Potenzy (`region-capitals.ts`). Plansza jest wpisana w `members.ts`, `cities/index.ts`, `plot-geo.ts`, `shields.ts` (błękitne pole, srebrny wół, złote M; herb z hasła it.wikipedia Matera, bez korony na rogach i dewizy) i `materials.ts` (materiały `mt…`).
+
+**Osie.** Obrócone o 45°: +x to południowy wschód, +y to południowy zachód, `north: [-1, -1]`. Widz stoi na południu. Dzięki temu cztery działki z jedzeniem (zachód, południowy zachód, południe) leżą na przednich slotach, a puste sloty z tyłu i po prawej patrzą na Apulię, gdzie Altamura jest już na planszy Bari.
+
+**Kafel główny** (w osiach e = x − y na wschód i s = x + y na południe):
+- Piano po lewej, płasko na z = 22, kwartały niskich domów z dachówką;
+- Sassi schodzą tarasami na wschód; Barisano w głębi, Caveoso z przodu, ostroga Civity z katedrą i dzwonnicą pośrodku; domy z tufu wchodzą w zbocze, w ścianach skały są otwory grot;
+- Madonna de Idris na stożku skały i San Pietro Caveoso nad wąwozem (scenografia);
+- po prawej wąwóz Gravina z potokiem i kładką linową, za nim niska Murgia z kozami;
+- Caveoso obniża się ku przodowi, a przed tarasami z jedzeniem stoją tylko domy niższe od tarasu, żeby ich nie zasłaniały.
+
+**Jedzenie** (na płaskich tarasach `FLATS` w Sasso Caveoso, na zewnątrz):
+- piec publiczny: wylot z żarem, ława z rogalami i surowymi bochnami, stół ze stemplami rodzin, chłopiec z deską ciasta na głowie;
+- vicinato: domy wokół dziedzińca, miedziany kocioł crapiaty na ogniu, długi stół;
+- osteria w skale z łukowym wejściem i miskami lagane e ceci.
+
+**Działki:**
+- (0, 1) pastwiska na północnym zachodzie: dęby, krowy podolica z długimi rogami, kamienna stajnia z caciocavallo na żerdzi; cokół z = 8, bo Piano zasłania przód działki; punkt na mapie przybliżony;
+- (0, 2) Picerno na zachodzie: wieś na pagórku, suszarnia lucaniki, chlewik, stół ze strascinati;
+- (1, 2) Sarconi i Moliterno na południowym zachodzie: fasola na tyczkach i na płachcie, owce i kozy, stół z serami, wieża zamku;
+- (2, 2) Senise i Rotonda na południu: pole czerwonych bakłażanów i wysoki dom z sertami papryki.
+
+**Fakty** w opisach pochodzą tylko z haseł it.wikipedia podanych w źródłach tagów. Rozbieżności z opisami dań w `data/regions/17-basilicata.json` (do decyzji, nie poprawione):
+- lucanica: w danych „paprika”, w haśle Lucanica di Picerno nasiona dzikiego kopru i wariant z papryczką słodką albo ostrą;
+- lagane e ceci: w danych „chilli”, w haśle Cucina lucana czosnek albo por i liść laurowy;
+- canestrato: koszyki z sitowia i piwnice (fondaci) są w danych, ale nie w haśle Canestrato di Moliterno;
+- caciocavallo podolico: tag „Slow Food” w danych nie ma oparcia w treści hasła.
+
+**Obejrzane:** widok podstawowy, dwa obrócone i nocny (zrzuty z playwright-core).
+
+**Dalej:** wolne sloty (0, 0) na północy, (1, 0) na północnym wschodzie, (2, 0) na wschodzie (Murgia, Montescaglioso) i (2, 1) na południowym wschodzie (wybrzeże jońskie, Metaponto). Ser na żerdzi na pastwiskach jest mały i słabo widoczny.

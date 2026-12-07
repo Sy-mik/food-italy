@@ -18,7 +18,8 @@ export const REGION_CAPITALS: Record<string, { name: string; coords: [number, nu
   '14': { name: 'Campobasso', coords: [14.6667, 41.5603] },
   '15': { name: 'Napoli', coords: [14.2681, 40.8518] },
   '16': { name: 'Bari', coords: [16.8719, 41.1171] },
-  '17': { name: 'Potenza', coords: [15.8056, 40.6404] },
+  // Basilicata: znak stoi w Materze, a nie w Potenzy, bo tam jest plansza (PLAN-ROZWOJU §21)
+  '17': { name: 'Matera', coords: [16.6044, 40.6664] },
   '18': { name: 'Catanzaro', coords: [16.5987, 38.9098] },
   '19': { name: 'Palermo', coords: [13.3615, 38.1157] },
   '20': { name: 'Cagliari', coords: [9.1217, 39.2238] },

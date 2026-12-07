@@ -80,4 +80,12 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     itria: [17.42, 40.74], // Cisternino
     lecce: [18.17, 40.35],
   },
+  matera: {
+    pascoli: [15.92, 40.73], // przybliżone: wyżyna na zachód od Matery (źródła nie podają konkretnej wsi)
+    picerno: [15.64, 40.64],
+    sarconi: [15.89, 40.25],
+    moliterno: [15.87, 40.24],
+    senise: [16.29, 40.15],
+    rotonda: [16.04, 39.95],
+  },
 };

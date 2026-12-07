@@ -179,3 +179,15 @@ mat('baRed', '#a5512e', { noise: 0.08 }); mat('baRed2', '#8f4426', { noise: 0.08
 mat('baBomb', '#8a4a2a', { noise: 0.07 }); mat('baBomb2', '#a8623a', { noise: 0.07 }); mat('baLec', '#ecd49a', { noise: 0.05 }); mat('baLec2', '#d9bd7c', { noise: 0.05 }); mat('baPast', '#d99a3c', { noise: 0.05 });
 
 export const COATS =['cRed', 'cBlue', 'cGreen', 'cYel', 'cPink', 'cWhite', 'cOrange', 'cPurple', 'cGrey', 'cTeal'];
+// Matera (przedrostek mt): tuf (calcarenite) domów i skały Sassi, ciemne otwory grot, zarośla Murgii, chleb w kształcie rogala,
+// ciasto i drewniane stemple, crapiata, lagane i cieciorka, lucanica, krowy podolica, caciocavallo, fasola z Sarconi,
+// serte papryki z Senise, czerwony bakłażan z Rotondy, canestrato
+mat('mtTuf', '#d8c49a', { noise: 0.07 }); mat('mtTuf2', '#cbb486', { noise: 0.07 }); mat('mtTuf3', '#e4d5b0', { noise: 0.05 }); mat('mtRoof', '#e9dcbc', { noise: 0.04 });
+mat('mtRock', '#c2a97c', { noise: 0.1 }); mat('mtRock2', '#ab9168', { noise: 0.1 }); mat('mtCave', '#3b2f25', { noise: 0.05 }); mat('mtCave2', '#4d3d2e', { noise: 0.05 });
+mat('mtScrub', '#8c8b4c', { noise: 0.1 }); mat('mtScrub2', '#a19a5c', { noise: 0.1 }); mat('mtOak', '#4b6b2f', { noise: 0.1 }); mat('mtOak2', '#5d7f38', { noise: 0.1 });
+mat('mtPane', '#b7773a', { noise: 0.06 }); mat('mtPane2', '#d5a05b', { noise: 0.06 }); mat('mtDough', '#efe3c3', { noise: 0.03 }); mat('mtStamp', '#5b3a1f', { noise: 0.05 });
+mat('mtCrap', '#a98f52', { noise: 0.08 }); mat('mtCeci', '#e0c489', { noise: 0.05 }); mat('mtLag', '#f0dda2', { noise: 0.04 }); mat('mtBay', '#3f6b34', { noise: 0.06 });
+mat('mtLuc', '#8b2f22', { noise: 0.06 }); mat('mtLuc2', '#a6402d', { noise: 0.06 }); mat('mtPodo', '#dcd8cd', { noise: 0.04 }); mat('mtPodo2', '#b8b2a4', { noise: 0.04 }); mat('mtHorn', '#38312a', { noise: 0.03 });
+mat('mtCacio', '#e9cf85', { noise: 0.04 }); mat('mtBean', '#efe6cf', { noise: 0.04 }); mat('mtBean2', '#b8452f', { noise: 0.05 }); mat('mtBeanL', '#4f8b3b', { noise: 0.1 }); mat('mtBeanL2', '#63a046', { noise: 0.1 });
+mat('mtCrus', '#a81d18', { noise: 0.05 }); mat('mtCrus2', '#cf3a22', { noise: 0.05 }); mat('mtMel', '#d9542b', { noise: 0.05 }); mat('mtMel2', '#e8743a', { noise: 0.05 }); mat('mtMelL', '#3f6f35', { noise: 0.1 });
+mat('mtCan', '#e3ca8b', { noise: 0.04 }); mat('mtCan2', '#c8a765', { noise: 0.05 }); mat('mtSheep', '#ece6d6', { noise: 0.04 }); mat('mtGoat', '#5a4232', { noise: 0.05 });
