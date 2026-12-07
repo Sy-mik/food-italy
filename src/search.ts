@@ -1,4 +1,5 @@
-// Wyszukiwarka w nagłówku: dania (nazwy it/en/pl, miejscowość, region, kategoria, oznaczenia, opis) i regiony.
+// Wyszukiwarka w nagłówku: dania (nazwy it/en/pl, miejscowość, region, kategoria, oznaczenia, opis), regiony
+// oraz okolice i miejsca warstwy Places (te, które widać na mapie: live, draft tylko z ?demo=areas).
 // Normalizacja, punkty za nazwy i lista podpowiedzi: src/search-core.ts (wspólne z winami).
 import { CATEGORIES } from './categories';
 import { dishes, regionsMeta, iconFor, catVars, type DishEntry } from './data';
@@ -6,6 +7,7 @@ import { regionName } from './strings';
 import { dishStamp } from './stamp';
 import { ALIASES } from './search-aliases';
 import { aliasScore, esc, highlight, initCombobox, nameScore, norm, words } from './search-core';
+import { visibleAreas, KIND_LABEL } from './areas';
 
 const MAX_RESULTS = 8;
 
@@ -28,6 +30,12 @@ const regionIndex = [...regionsMeta.values()].map((m) => ({
   count: dishes.filter((d) => d.region === m.region).length,
 }));
 
+// okolice i miejsca: tylko nazwy (en, pl); nazwa okolicy przy miejscu daje mniej punktów
+const placeIndex = visibleAreas().flatMap((a) => [
+  { kind: 'area' as const, id: a.id, label: a.name.en, sub: `Places · ${a.spots.length} places`, names: [a.name.en, a.name.pl].map(norm), parent: [] as string[] },
+  ...a.spots.map((s) => ({ kind: 'spot' as const, id: s.id, label: s.name.en, sub: `${KIND_LABEL[s.kind]} · ${a.name.en}`, names: [s.name.en, s.name.pl].map(norm), parent: [a.name.en].map(norm) })),
+]);
+
 /** Punkty za jedno słowo zapytania; 0 = brak dopasowania. */
 function tokenScore(e: Entry, tok: string): number {
   let best = nameScore(e.names, tok);
@@ -41,7 +49,8 @@ function tokenScore(e: Entry, tok: string): number {
   return 0;
 }
 
-type Result = { kind: 'dish'; dish: DishEntry; score: number; alias?: string } | { kind: 'region'; code: string; count: number; score: number };
+type Result = { kind: 'dish'; dish: DishEntry; score: number; alias?: string } | { kind: 'region'; code: string; count: number; score: number }
+  | { kind: 'area'; id: string; label: string; sub: string; score: number } | { kind: 'spot'; id: string; label: string; sub: string; score: number };
 
 export function search(query: string): Result[] {
   const toks = words(norm(query));
@@ -63,10 +72,15 @@ export function search(query: string): Result[] {
     if (words(r.text).some((w) => w.startsWith(q))) out.push({ kind: 'region', code: r.code, count: r.count, score: 200 });
     else if (q.length > 2 && r.text.includes(q)) out.push({ kind: 'region', code: r.code, count: r.count, score: 60 });
   }
+  for (const e of placeIndex) {
+    let score = 0;
+    for (const t of toks) { const s = nameScore(e.names, t) || (words(e.parent.join(' ')).some((w) => w.startsWith(t)) ? 20 : 0); if (!s) { score = 0; break; } score += s; }
+    if (score) out.push(e.kind === 'area' ? { kind: 'area', id: e.id, label: e.label, sub: e.sub, score } : { kind: 'spot', id: e.id, label: e.label, sub: e.sub, score });
+  }
   return out.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS);
 }
 
-export interface SearchHandlers { onDish: (d: DishEntry) => void; onRegion: (code: string) => void }
+export interface SearchHandlers { onDish: (d: DishEntry) => void; onRegion: (code: string) => void; onArea: (id: string) => void; onSpot: (id: string) => void }
 
 export function initSearch(root: HTMLElement, h: SearchHandlers) {
   initCombobox<Result>(root, {
@@ -76,10 +90,13 @@ export function initSearch(root: HTMLElement, h: SearchHandlers) {
             ${dishStamp(r.dish)}
             <span class="sr-text"><strong>${highlight(r.dish.name.it, q)}</strong>${r.alias ? ` <span class="sr-alias">also: ${highlight(r.alias, q)}</span>` : ''}
             <small>${esc(CATEGORIES[r.dish.category].split(' (')[0])} · ${esc(r.dish.place ?? regionName(r.dish.region))}</small></span>` }
+      : r.kind === 'area' || r.kind === 'spot' ? { cls: 'sr-region', html: `
+            <span class="sr-pin" aria-hidden="true">⚑</span>
+            <span class="sr-text"><strong>${highlight(r.label, q)}</strong><small>${esc(r.sub)}</small></span>` }
       : { cls: 'sr-region', html: `
             <span class="sr-pin" aria-hidden="true">◉</span>
             <span class="sr-text"><strong>${highlight(regionName(r.code), q)}</strong><small>Region · ${r.count} dishes</small></span>` },
     empty: (q) => `No dishes match “${esc(q.trim())}”`,
-    onChoose: (r) => { if (r.kind === 'dish') h.onDish(r.dish); else h.onRegion(r.code); },
+    onChoose: (r) => { if (r.kind === 'dish') h.onDish(r.dish); else if (r.kind === 'area') h.onArea(r.id); else if (r.kind === 'spot') h.onSpot(r.id); else h.onRegion(r.code); },
   });
 }

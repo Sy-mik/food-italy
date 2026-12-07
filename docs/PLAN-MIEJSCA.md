@@ -140,6 +140,15 @@ Najmniejsza wersja, która już nadaje się do podlinkowania z posta. Bez plansz
 
 **Gotowe, gdy:** `#spot/mondello-beach` otwiera kartę na desktopie i telefonie, warstwa włącza się i wyłącza z przełącznika, a mapa bez warstwy nie zmieniła się względem zrzutów sprzed kroku.
 
+**Stan (7 grudnia 2026): zrobione.**
+- Warstwa `areas` w `src/map-layers.ts`, w przełączniku jako **Places**, adres `#map/areas`. Przycisk jest tylko wtedy, gdy jest co pokazać: okolica `live` albo draft z `?demo=areas` (nowa flaga w `src/demo-flags.ts`, dokłada się do domyślnych jak `blocks`). Dziś wszystko jest draftem, więc na produkcji przycisku nie ma.
+- Pinezki nie nachodzą na siebie. Miejsca bliżej niż 30 px na ekranie łączą się w krążek z liczbą (na widoku kraju i regionu: jeden krążek „6”). Kliknięcie krążka otwiera kartę okolicy i przybliża do jej miejsc. Przy otwartej okolicy miejsca się nie łączą: stojące za blisko są rozpychane, a kreska wskazuje prawdziwy punkt. Bez tego na telefonie nawet przy największym zoomie (40) zostawały dwie trójki. Podpis stoi po prawej, po lewej albo pod pinezką, a gdy nigdzie się nie mieści, zostaje sam dymek. Podpis otwartego miejsca jest stawiany pierwszy. Stolice są przygaszone jak w This month.
+- Karty w `src/panel.ts`: okolica (lede, lista miejsc, „From the channel”, przycisk planszy przy polu `board`) i miejsce (opis, „From the author” dla `tip`, fakty, „Open in Maps” po współrzędnych, „Eat nearby” z `dishRowsHtml`, lokale z `eat`, źródła, „Checked <miesiąc rok>”). Draft ma dopisek „Draft · not on the public map yet”. Lokal w karcie miejsca i w „Where to eat it” rysuje wspólne `placeItemHtml`.
+- Adresy `#area/<id>` i `#spot/<id>` w `route()` i `syncHash()` (`src/main.ts`). Link zawsze się otwiera, także do draftu bez flagi: wtedy na mapie są pinezki tylko tej okolicy. Kadr na miejsca okolicy przetrwa też pierwsze dopasowanie mapy po starcie (`ResizeObserver`), które wcześniej wracało do całego regionu.
+- Wyszukiwarka (`src/search.ts`): okolice i miejsca widoczne na mapie, po nazwach `en` i `pl`.
+- Sprawdzone w przeglądarce (lokalny `vite preview`, desktop i telefon): przełącznik włącza i wyłącza warstwę, krążek → karta okolicy, pinezka → karta miejsca, „←” i lista w karcie, brak błędów w konsoli. Mapa bez warstwy jest identyczna co do piksela ze zrzutem sprzed kroku (desktop i telefon). Zrzuty: `docs/ux-handoff/screens/after/places-*.png`.
+- Do zrobienia przy pierwszej okolicy `live`: na telefonie czwarty przycisk warstwy zawija pasek nad mapą, a przycisk menu (Filters) spada do drugiego rzędu (`places-m-layer-country.png`). Granice regionów są uproszczone, więc przy największym zoomie linia brzegu jest kanciasta, a pinezka Capo Gallo stoi tuż przy niej w morzu. Współrzędne są dobre, to brzeg na mapie jest zgrubny.
+
 ## Krok 3. Plansza okolicy: przygotowanie silnika
 
 Silnik voxeli (`src/explainers/capitals/engine.ts`) ma zostać bez zmian w rysowaniu. Zmienia się to, co plansza opisuje: dotąd tagi miały tylko miejsca związane z jedzeniem („bez informacji turystycznej” w komentarzu do `TagInfo`), teraz plansza okolicy ma tagi miejsc.

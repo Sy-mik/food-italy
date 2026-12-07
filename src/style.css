@@ -418,6 +418,22 @@ a.dish-row { color: inherit; text-decoration: none; }
 .eat-links a { font: 600 13px var(--font-ui); color: var(--accent); }
 .eat-foot { font-size: 12px; margin: 8px 0 0; }
 .sources a { color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
+/* Places: karta okolicy i karta miejsca (src/panel.ts, docs/PLAN-MIEJSCA.md); kolor kropki jak pinezka na mapie */
+.spot-row, .spot-kicker { --spot: var(--accent); }
+.spot-row.kind-beach, .spot-kicker.kind-beach { --spot: var(--sea); }
+.spot-row.kind-nature, .spot-kicker.kind-nature { --spot: var(--cat-prodotto); }
+.spot-row.kind-sight, .spot-row.kind-market, .spot-kicker.kind-sight, .spot-kicker.kind-market { --spot: var(--cat-secondo); }
+.spot-row { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px; margin: 0 -8px; border: none; background: none; border-radius: var(--radius); width: calc(100% + 16px); }
+.spot-row:hover { background: var(--paper); }
+.spot-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.spot-dot { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--spot); border: 1.5px solid var(--ink); }
+.area-kicker { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; font: 700 11.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.spot-kicker .spot-dot { width: 10px; height: 10px; }
+.area-draft { font: 600 12.5px var(--font-ui); margin: 0 0 8px; }
+.area-checked { font-size: 12.5px; margin: 14px 0 0; }
+.spot-tip { margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--paper-light); }
+.spot-tip p { margin: 0; }
+.spot-tip .spot-tip-head { font: 700 11.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
 
 /* Przycisk objaśnienia w karcie dania (src/explainers) */
 .how-btn {
@@ -606,6 +622,28 @@ a.dish-row { color: inherit; text-decoration: none; }
 }
 .layer-thread-chip[hidden] { display: none; }
 .layer-thread-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Places (docs/PLAN-MIEJSCA.md): pinezki miejsc z postów kanału, kolor wg rodzaju; grupa miejsc to krążek z liczbą */
+#map.layer-areas .capitals { opacity: 0.35; pointer-events: none; }
+#map.layer-areas .map-route { display: none; }
+.map-layer .layer-spot { cursor: pointer; --spot: var(--accent); }
+.map-layer .layer-spot.kind-beach { --spot: var(--sea); }
+.map-layer .layer-spot.kind-nature { --spot: var(--cat-prodotto); }
+.map-layer .layer-spot.kind-town { --spot: var(--accent); }
+.map-layer .layer-spot.kind-sight, .map-layer .layer-spot.kind-market { --spot: var(--cat-secondo); }
+.map-layer .layer-spot path { fill: var(--spot); stroke: var(--ink); stroke-width: 1.5; }
+.map-layer .layer-spot .hole { fill: var(--paper-light); }
+.map-layer .layer-spot .count { fill: var(--paper-light); stroke: var(--ink); stroke-width: 2; }
+.map-layer .layer-spot text.count { stroke: none; text-anchor: middle; font: 700 13px var(--font-ui); fill: var(--ink); }
+.map-layer .layer-spot .spot-leg { stroke: var(--ink); stroke-width: 1.2; }
+.map-layer .layer-spot .spot-true { fill: var(--ink); }
+.map-layer .layer-spot .spot-name { text-anchor: start; font: 600 12px var(--font-ui); paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round; }
+.map-layer .layer-spot .spot-name.left { text-anchor: end; }
+.map-layer .layer-spot .spot-name.below { text-anchor: middle; }
+.map-layer .layer-spot.on path { stroke-width: 3; }
+.map-layer .layer-spot.on .spot-name { font-weight: 800; }
+.map-layer .layer-spot.on circle.count { fill: var(--accent); }
+.map-layer .layer-spot.on text.count { fill: #fff; }
+.map-layer .layer-spot:hover path, .map-layer .layer-spot:focus-visible path, .map-layer .layer-spot:hover circle.count, .map-layer .layer-spot:focus-visible circle.count { stroke-width: 3; }
 
 /* ---------- dolny pasek na telefonie: Map · List · Explore · Passport (docs/PLAN-UX.md, krok 7) ---------- */
 .tabbar { display: none; }

@@ -18,20 +18,27 @@ import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
-import { placesFor, mapsHref } from './places';
+import { places, placesFor, mapsHref } from './places';
+import { areaById, spotById, spotMapsHref, KIND_LABEL, type AreaEntry } from './areas';
+import type { Place } from './schema';
 import { PROVINCE_NAMES } from './province-names';
 
 export type PanelState =
   | { kind: 'intro' }
   | { kind: 'region'; code: string }
   | { kind: 'province'; code: string; acr: string; name: string; contains: (c: [number, number]) => boolean }
-  | { kind: 'dish'; id: string; vs?: string | null };
+  | { kind: 'dish'; id: string; vs?: string | null }
+  | { kind: 'area'; id: string }
+  | { kind: 'spot'; id: string };
 
 interface Ctx {
   activeCats: Set<Category>;
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
+  /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
+  onArea?: (id: string) => void;
+  onSpot?: (id: string) => void;
   /** Telefon w widoku listy: karta dania to osobna strona, a „wstecz” wraca do listy. */
   backToList?: () => void;
   /** Karta dania otwarta z planszy stolicy (plansza zostaje obok): „wstecz” wraca do miasta. Ważniejsze niż backToList. */
@@ -165,13 +172,53 @@ function deeperHtml(d: DishEntry) {
 function whereToEatHtml(d: DishEntry) {
   const hits = placesFor(d.id);
   if (!hits.length) return '';
-  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => `<li>
+  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>
+    <p class="eat-foot muted">Picked by hand from the guides and reviews linked on each entry. Places change, so check before you go.</p></section>`;
+}
+
+/** Lokal z data/places jako pozycja listy (wspólne dla „Where to eat it” i karty miejsca). */
+function placeItemHtml(p: Place, note?: string) {
+  return `<li>
       <p class="eat-name">${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</p>
       <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${esc(p.comune)}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
       ${note ? `<p class="eat-note">${esc(note)}</p>` : ''}
       <p class="eat-links"><a href="${esc(mapsHref(p))}" target="_blank" rel="noopener">Open in Maps ↗</a>${p.sources.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(sourceLabel(u))}">${p.sources.length > 1 ? `Source ${i + 1}` : 'Source'} ↗</a>`).join('')}</p>
-    </li>`).join('')}</ul>
-    <p class="eat-foot muted">Picked by hand from the guides and reviews linked on each entry. Places change, so check before you go.</p></section>`;
+    </li>`;
+}
+
+/* ---------- warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md, krok 2) ---------- */
+const monthYear = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const draftNote = (a: AreaEntry) => a.status === 'draft' ? `<p class="area-draft muted">Draft · not on the public map yet</p>` : '';
+
+function areaHtml(a: AreaEntry) {
+  return `<button class="back" data-reset>← All of Italy</button>
+    <p class="area-kicker">Places</p>
+    <h2>${esc(a.name.en)}</h2><p class="subtitle">${esc(PROVINCE_NAMES[a.province] ?? a.province)} · ${esc(regionName(a.region))} · ${a.spots.length} places</p>
+    ${draftNote(a)}
+    <p class="lede">${esc(a.lede.en)}</p>
+    ${a.board ? `<a class="how-btn" data-route href="#explainer/areas/${encodeURIComponent(a.id)}"><span class="how-play" aria-hidden="true">▦</span><span><strong>Open the board</strong><small>The whole area as a model, every place on it</small></span></a>` : ''}
+    <ul class="spot-list">${a.spots.map((s) => `<li><button class="spot-row kind-${s.kind}" data-spot="${esc(s.id)}"><span class="spot-dot" aria-hidden="true"></span><span class="dish-text"><strong>${esc(s.name.en)}</strong><em>${esc(KIND_LABEL[s.kind])}</em></span></button></li>`).join('')}</ul>
+    ${a.posts.length ? `<section class="from-channel"><h3>From the channel</h3><ul class="sources">${a.posts.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <span class="muted">${esc(monthYear(p.date))}</span></li>`).join('')}</ul></section>` : ''}
+    <p class="muted area-checked">Checked ${esc(monthYear(a.verifiedAt))}</p>`;
+}
+
+function spotHtml(a: AreaEntry, id: string) {
+  const s = a.spots.find((x) => x.id === id)!;
+  const near = s.dishes.map((d) => dishes.find((x) => x.id === d)).filter((d): d is DishEntry => !!d);
+  const eat = s.eat.map((e) => places.find((x) => x.id === e)).filter((p): p is Place => !!p && p.status === 'open');
+  return `<button class="back" data-area="${esc(a.id)}">← ${esc(a.name.en)}</button>
+    <p class="area-kicker spot-kicker kind-${s.kind}"><span class="spot-dot" aria-hidden="true"></span>${esc(KIND_LABEL[s.kind])}</p>
+    <h2>${esc(s.name.en)}</h2><p class="subtitle">${esc(a.name.en)} · ${esc(regionName(a.region))}</p>
+    ${draftNote(a)}
+    <p class="desc">${esc(s.text.en)}</p>
+    ${s.tip ? `<aside class="spot-tip"><p class="spot-tip-head">From the author</p><p>${esc(s.tip.en)}</p></aside>` : ''}
+    ${s.facts.length ? `<dl class="facts">${s.facts.map((f) => `<dt>${esc(f.label.en)}</dt><dd>${esc(f.value.en)}</dd>`).join('')}</dl>` : ''}
+    <p class="eat-links"><a href="${esc(spotMapsHref(s))}" target="_blank" rel="noopener">Open in Maps ↗</a></p>
+    ${near.length ? `<h3>Eat nearby</h3>${dishRowsHtml(near)}` : ''}
+    ${eat.length ? `<section class="eat"><h3>Where to eat</h3><ul class="eat-list">${eat.map((p) => placeItemHtml(p)).join('')}</ul></section>` : ''}
+    ${a.posts.length ? `<section class="from-channel"><h3>From the channel</h3><ul class="sources">${a.posts.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></li>`).join('')}</ul></section>` : ''}
+    <h3>Sources</h3><ul class="sources">${s.sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceLabel(u))}</a></li>`).join('')}</ul>
+    <p class="muted area-checked">Checked ${esc(monthYear(a.verifiedAt))}</p>`;
 }
 
 function list(items: DishEntry[]) {
@@ -251,6 +298,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
       <h3>From this province</h3>${here.length ? list(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
       ${regional.length ? `<h3>Found across the region</h3>${list(regional)}` : ''}`;
+  } else if (p.kind === 'area') {
+    html = areaHtml(areaById(p.id)!);
+  } else if (p.kind === 'spot') {
+    html = spotHtml(spotById(p.id)!.area, p.id);
   } else {
     const d = dishes.find((x) => x.id === p.id)!;
     // otwarta karta liczy się do postępu nitek, zanim policzymy ramkę nitki i „Keep exploring”
@@ -286,6 +337,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
+  el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => (b.onclick = () => ctx.onArea?.(b.dataset.area!)));
   // „Drink with it” (docs/PLAN-WINA.md krok 7): indeks par z napojami wczytujemy dopiero tutaj, osobnym kawałkiem
   const dw = el.querySelector<HTMLElement>('[data-drink-with]');
   if (dw) void import('./wine/pairs-index').then(({ drinkWithHtml }) => { const h = drinkWithHtml(dw.dataset.drinkWith!); if (h && dw.isConnected) { dw.innerHTML = h; dw.hidden = false; } });

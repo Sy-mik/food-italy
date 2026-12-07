@@ -26,6 +26,7 @@ import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
 import { createMapPlots } from './map-plots';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
+import { areaById, spotById, visibleAreas } from './areas';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -88,7 +89,16 @@ const layers = createMapLayers(svg, viewport.insert('g', '.capitals').attr('clas
   onPassport: (code, t) => showExplainer('passport', t, code),
   provinceCentroid: (acr) => { const p = provinces.find((x) => x.properties.prov_acr === acr); return p ? (path.centroid(p) as [number, number]) : null; },
   onDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
+  // okolica otwarta z linku jest na mapie także wtedy, gdy jest draftem bez flagi demo
+  areas: () => { const open = openAreaId(), list = visibleAreas(); const a = open ? areaById(open) : undefined; return a && !list.includes(a) ? [...list, a] : list; },
+  onArea: (id, spotIds) => openArea(id, spotIds),
+  onSpot: (id) => openSpot(id),
 });
+/** Okolica otwartej karty okolicy albo miejsca (warstwa Places). */
+function openAreaId() {
+  const p = state.panel;
+  return p.kind === 'area' ? p.id : p.kind === 'spot' ? spotById(p.id)?.area.id : undefined;
+}
 // numerki nitki stoją w środkach prowincji, które dochodzą później niż mapa
 provincesReady.then(() => { if (layers.layer === 'thread') layers.draw(); });
 let width = 0;
@@ -378,6 +388,7 @@ function drawFocus() {
   e.append('circle').attr('cy', -17).attr('r', 3.5);
   e.merge(pins).attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / state.k})`);
   mapPlots.focusDish(d?.id ?? null);
+  layers.focus(state.panel.kind === 'area' || state.panel.kind === 'spot' ? state.panel.id : '', openAreaId());
   // otwarte danie liczy się jako odwiedzone: kropka nitki na mapie się wypełnia
   if (layers.layer === 'thread') layers.draw();
 }
@@ -390,7 +401,7 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   highlight();
   syncHash();
@@ -421,6 +432,37 @@ function openDish(d: DishEntry, vs?: string) {
   if (insetOpen) insetCtx?.focus?.(d.id);
   else if (state.k < PROVINCE_K || !inView(reg)) zoomToFeature(reg);
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
+}
+
+/** Przybliżenie do miejsc okolicy (wszystkich albo podanych): kadr obejmuje je wszystkie, aż do największego zoomu. */
+function zoomToSpots(coords: [number, number][]) {
+  zoomToFeature({ type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: coords } }, MAX_K);
+}
+
+/** Karta okolicy warstwy Places (#area/<id>); `spotIds`: pinezka z kilkoma miejscami, do których przybliżamy. */
+function openArea(id: string, spotIds?: string[]) {
+  const a = areaById(id);
+  if (!a) return;
+  state.selectedRegion = a.region;
+  state.selectedProvince = null;
+  sheet.raise('half');
+  state.panel = { kind: 'area', id };
+  if (layers.layer !== 'areas') setLayer('areas', false);
+  zoomToSpots(a.spots.filter((s) => !spotIds || spotIds.includes(s.id)).map((s) => s.coords));
+  setPanel({ kind: 'area', id });
+}
+
+/** Karta miejsca (#spot/<id>): mapa pokazuje całą okolicę z wyróżnioną pinezką miejsca. */
+function openSpot(id: string) {
+  const hit = spotById(id);
+  if (!hit) return;
+  state.selectedRegion = hit.area.region;
+  state.selectedProvince = null;
+  sheet.raise('half');
+  state.panel = { kind: 'spot', id };
+  if (layers.layer !== 'areas') setLayer('areas', false);
+  zoomToSpots(hit.area.spots.map((s) => s.coords));
+  setPanel({ kind: 'spot', id });
 }
 
 function resetView() {
@@ -473,11 +515,12 @@ function backToCity() {
   back.restore();
 }
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
-/** Adres odpowiada temu, co widać: otwarta karta dania albo nic. */
+/** Adres odpowiada temu, co widać: otwarta karta dania, okolicy, miejsca albo nic. */
 function syncHash() {
   if (explainerOpen) return;
   const p = state.panel;
-  setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}` : '');
+  setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}`
+    : p.kind === 'area' ? `#area/${encodeURIComponent(p.id)}` : p.kind === 'spot' ? `#spot/${encodeURIComponent(p.id)}` : '');
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
@@ -556,6 +599,10 @@ function route(hash = location.hash, boot = false) {
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
     if (d) openDish(d, extra === 'vs' ? vs : undefined);
+  } else if (kind === 'area' || kind === 'spot') {
+    // warstwa Places (docs/PLAN-MIEJSCA.md): link z posta otwiera kartę także dla okolicy w stanie draft
+    if (viewPrefs.view === 'list') setView('map', false);
+    if (kind === 'area') openArea(id); else openSpot(id);
   } else if (kind === 'explainer' && id === 'seasons') {
     // stary adres kalendarza (#explainer/seasons[/<danie>]) przenosi na stronę Seasons bez wpisu w historii
     location.replace(seasonsHref(extra));
@@ -639,6 +686,8 @@ function setLayer(l: Layer, writeHash = true, thread = '') {
     history.replaceState(null, '', l === 'capitals' ? location.pathname + location.search : l === 'thread' ? `#map/thread/${thread}` : `#map/${l}`);
 }
 threadChip.onclick = () => setLayer('capitals');
+// Places: przycisk tylko wtedy, gdy jest co pokazać (okolica live albo draft z ?demo=areas); bez niego mapa jak dotąd
+layerToggle.querySelector<HTMLButtonElement>('[data-layer="areas"]')!.hidden = !visibleAreas().length;
 layerToggle.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-layer]');
   if (b && isLayer(b.dataset.layer)) setLayer(b.dataset.layer);
@@ -667,7 +716,7 @@ matchMedia('(max-width: 800px)').addEventListener('change', () => { if (state.pa
 setView(viewPrefs.view, false);
 
 // ---------- wyszukiwarka w nagłówku ----------
-initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (code) => selectRegion(code, true) });
+initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (code) => selectRegion(code, true), onArea: (id) => openArea(id), onSpot: openSpot });
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;
@@ -741,9 +790,12 @@ new ResizeObserver(() => {
   resizeTimer = window.setTimeout(() => {
     svg.call(zoom.transform, zoomIdentity);
     render();
-    // Wybrany region zostaje w kadrze (także gdy strona otworzyła się z linku #dish/…).
+    // Wybrany region zostaje w kadrze (także gdy strona otworzyła się z linku #dish/…),
+    // a otwarta okolica albo miejsce warstwy Places: kadr na miejsca okolicy.
+    const area = openAreaId();
     const sel = state.selectedRegion && regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
-    if (sel) zoomToFeature(sel);
+    if (area) zoomToSpots(areaById(area)!.spots.map((s) => s.coords));
+    else if (sel) zoomToFeature(sel);
   }, 120);
 }).observe(wrap);
 
