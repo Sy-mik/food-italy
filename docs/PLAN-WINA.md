@@ -302,6 +302,7 @@ Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku rycin
 - **Rejestr** `src/wine/explainers/`: `menu.ts` (lista plansz; plansza pokazuje się, gdy istnieje jej `<id>/index.ts`, wykrywane przez `import.meta.glob`; „Go deeper” z `<id>/members.ts` z `MEMBERS: string[]` albo z `forAll`), `index.ts` (`openBoard`, uproszczona kopia `openExplainer` z tą samą ramą `.xp-*` i jednorazowym przeładowaniem przy nieaktualnych plikach), `types.ts` (`MountBoard`, `BoardCtx` z `drinkId` i `openDrink`). Rejestru plansz dań nie importujemy, bo jego ładowarki sięgają po dane dań.
 - Adres `#explainer/<id>` albo `#explainer/<id>/<napój>` (karta napoju zostaje pod planszą; zamknięcie przywraca adres panelu). Sekcja **Explore** w panelu startowym i **Go deeper** w karcie napoju.
 - **10.1 `classification`, „DOCG, DOC, IGT”:** piramida (podstrefy, DOCG 79, DOC 332, IGT 111, vino) z klamrami DOP/IGP; karta stopnia: co gwarantuje (it.wikipedia DOCG/DOC/IGT), liczba z datą, wina z mapy na tym stopniu, DOCG i DOC według regionów z listy MASAF. Liczba IGT z rejestru eAmbrosia: `data/wine-igp-eambrosia.json` (111 zarejestrowanych, bez 8 unieważnionych; ten sam rejestr ma 411 DOP, tyle co lista MASAF). Go deeper przy każdym winie.
+  - Poprawki z 7 grudnia 2026: staż DOC przed DOCG to 7 lat (ustawa 238/2016, art. 33, tekst obowiązujący w Normattiva; it.wikipedia podaje jeszcze 10); podstrefy są także w DOC (art. 29); podpis pod piramidą, że szerokość stopnia to obszar i luźniejsze zasady, a nie liczba win; w karcie wina z mapy pogrupowane według regionów pod słupkiem z listy MASAF i zdanie o pokryciu (wszystkie 79 DOCG i tyle DOC, ile jest na mapie; plansza liczy to na bieżąco z danych, więc liczba rośnie z każdą paczką DOC).
 - **10.2 `grape-atlas`:** lista szczepów z filtrem koloru i wyszukiwaniem po synonimach, mapa regionów, w których szczep jest główny (bez „max.”), karta z innymi nazwami i winami. Tylko dane z repo. Go deeper przy każdym winie.
 - **10.3 `bubbles`** (inna sesja): 6 wspólnych kroków, przekrój butelki (metoda klasyczna) obok autoklawu (Martinotti), skale ciśnienia i słodyczy; MEMBERS: Franciacorta, Trento, Alta Langa, Oltrepò Pavese Metodo Classico, Prosecco, Asti (tylko wina, których metodę podaje artykuł it.wikipedia, stan 6 grudnia 2026); ciśnienia w autoklawie źródła nie podają, więc go nie ma.
 - **10.4 `appassimento`, „Drying the grapes”:** grono na suwaku dni suszenia z pinezkami tylko tam, gdzie źródło podaje czas (Elba Aleatico 10 dni, Moscato di Scanzo 21, Amarone 100 z „Vino passito”, Erbaluce passito ok. 5 miesięcy), trzy sposoby suszenia z it.wikipedia „Vino passito” z winami, których opis je wymienia, Amarone i Recioto (to samo grono, 4–6 g/l i ponad 50 g/l cukru), lista: 13 win z suszonych winogron, 3 z częściowo suszonych, 12 z wersją passito. Go deeper przy 16 winach.
@@ -323,6 +324,16 @@ Plansze stoją we wspólnej ramie (`.xp-bar`, „✕ Close”) i w języku rycin
      - Walidator (`check:wines`): znane węzły, źródło przy każdym związku, brak pętli, duplikatów i par zapisanych na dwa sposoby, nieużyte węzły spoza mapy.
 2. **Grappa** i **Aperitivo**: kandydaci z `PLAN-NAPOJE.md`, poszerzają plansze na całą zakładkę Drinks.
 3. **Rok w winnicy**: kalendarz prac od przycinania po winobranie, z możliwym powiązaniem z modułem sezonów.
+   - **Stan (7 grudnia 2026): zrobione jako plansza; warstwa mapy Harvest dalej odłożona** (decyzja Szymona: najpierw plansza). Plansza „A year in the vineyard” (`src/wine/explainers/vineyard-year/`), adres `#explainer/vineyard-year[/<napój>]`.
+     - Czas w dekadach (36 w roku), bo tak podają źródła. Krzew na drutach rysowany na bieżąco dla wybranej dekady: gołe pędy zimą, przycięty łuk, płacz, pąki, liście, kwiatostany i kwitnienie, zielone jagody, dojrzewanie barwne (kolor według szczepu), skrzynka w czasie zbioru, jesienne liście. Pod rysunkiem pasy faz i suwak; obok karta „teraz” z fazami i pracami, pasek pór zbioru 14 szczepów i wina z mapy z wybranym szczepem jako głównym.
+     - Fazy z miesiącami tylko z it.wikipedia „Vitis vinifera”: pąkowanie (od początku marca na ciepłym Południu z wczesnymi szczepami do początku maja na Północy z późnymi), najszybszy wzrost pędów (maj–czerwiec), kwitnienie osobno Południe i równiny Północy, zawiązywanie (koniec maja – połowa czerwca), koniec fazy zielonej (1. połowa lipca – 1. połowa sierpnia), drewnienie pędów (sierpień). Płacz, dojrzewanie barwne, opadanie liści i spoczynek bez miesiąca w źródle, więc tylko w tekście, względem innych faz.
+     - Prace w winnicy przypięte do faz, nie do miesięcy: usuwanie odrostów, wyłamywanie podwójnych pędów, odlistnianie przed kwitnieniem i przed zamknięciem grona (Regione Abruzzo, „La potatura verde del vigneto”, PDF), cięcie zimowe (it.wikipedia „Potatura”, artykuł ogólny o cięciu drzew owocowych, nie tylko winorośli). Artykuły „Viticoltura” i „Vendemmia” mają baner o braku przypisów (cięcie raz „zimą”, raz „wczesną wiosną”), więc z nich nic. Prac w piwnicy po miesiącach nie znaleźliśmy w źródle: zamiast nich przycisk do planszy „Inside a cantina”.
+     - Pory zbioru z artykułów it.wikipedia szczepów, które podają miesiąc albo dekadę: Chardonnay (z przerywanym sierpniem dla metody klasycznej), Dolcetto, Schiava, Fiano, Corvina, Negroamaro, Montepulciano, Cabernet Sauvignon, Garganega, Greco, Aglianico, Sangiovese (z przerywanym tradycyjnym startem po 29 września), Nebbiolo (z dojrzewaniem barwnym w 2. dekadzie sierpnia), Nerello mascalese (2.–3. tydzień października, czyli 1.–2. dekada). Fiano ma w źródle tylko „wrzesień–październik”, więc blady pas i nie wchodzi do listy „picked now”. Wino z kilku szczepów otwiera planszę na pierwszym głównym szczepie z porą zbioru, w kolejności z danych (np. Monferrato: Dolcetto). Pominięte: Moscato (tylko strona rodziny), Primitivo (anegdota z XVIII wieku), Verdicchio (tylko „III lub IV epoka”), szczepy z samym „wcześnie/późno” (Refosco, Friulano, Pinot grigio, Gaglioppo, Catarratto) i szczepy bez czasu w artykule (m.in. Glera, Barbera, Nero d'Avola, Vermentino, Cannonau). Pasek „Harvest” na osi to rozpiętość tych pór.
+     - Przejścia: z karty napoju „When its grapes are picked” (`members.ts`: wina, których główny szczep, bez „max.”, ma porę zbioru); plansza otwiera się wtedy na zbiorze tego szczepu. Z Explore: bieżąca dekada. Link do produktu `grape-harvest` na stronie Seasons (zwykły adres, bez importu modułów dań).
+     - Walidator (`check:wines`): znane szczepy, każdy raz, zakresy dekad, dojrzewanie barwne przed zbiorem, źródło z it.wikipedia przy każdej porze.
+     - Wygląd (poprawka z 7 grudnia 2026, bez zmian w danych i tekstach): język jak „Inside a cantina” i „Grappa”, czyli ramki tuszem z twardym cieniem, Libre Franklin, nic poniżej 13 px. Rysunek to rząd krzewów (sąsiednie są kopiami środkowego) z konturem tuszem, na tle wzgórz; wypełnia ramkę przy każdej proporcji. Oś czasu jest w tej samej ramce co rysunek: trwająca faza ma pełny kolor i kropkę przy nazwie, pozostałe pasy są blade; obok daty przyciski ← → o jedną dekadę. Karta „teraz” ma datę jako mały nagłówek i fazy jako tytuły. Legenda paska zbioru to próbki zamiast zdania, a opis wybranego szczepu z winami rozwija się pod jego wierszem. Na telefonie rysunek z plakietką daty jest przypięty u góry, a przy wejściu z karty wina nagłówek pokazuje tylko zdanie o tym winie.
+     - Zrzuty: `docs/ux-handoff/screens/drinks/vineyard-year-d.png`, `vineyard-year-m.png`.
+     - Otwarte: link zwrotny z karty `grape-harvest` w Seasons do planszy; więcej białych szczepów z wczesnym zbiorem (pasek jest dziś głównie październikowy i czerwony); warstwa Harvest z datami świąt wina.
 4. **Wina wulkaniczne** (Etna, Vulture, Soave, Campi Flegrei i inne): mapa gleb wulkanicznych z winami z bazy.
 
 ---
@@ -429,3 +440,60 @@ Pierwotny opis pilotażu: Karty DOC skromniejsze: źródła, szczepy, prowincje,
 **D9. Marche (7 grudnia 2026, zrobione):** 14 DOC, Marche mają teraz 20 win (łącznie 345 win, 133 szczepy). Nowe szczepy: Maceratino (Ribona), Passerina, Lacrima. Szczepy i strefy ze specyfikacji MASAF dla 13 DOC; Verdicchio di Matelica (brak specyfikacji w katalogu) tylko z artykułu, który nazywa ją DOCG (DOCG to riserva, już w danych). Rosso Piceno także jako „Piceno” (lista MASAF). Style: Colli Pesaresi i Colli Maceratesi białe (pierwszy typ w specyfikacji), Terre di Offida słodkie (passito i Vino santo z Passeriny). „Goes well with” dla 9 DOC; nowe pary: Falerio → Olive all'ascolana; I Terreni di Sanseverino → Ciauscolo; Lacrima di Morro d'Alba → Maccheroncini di Campofilone, Stoccafisso all'anconetana, Brodetto; Rosso Cònero → Tortellini, Stoccafisso all'anconetana; San Ginesio → Vincisgrassi, Ciauscolo (wszystkie wprost w akapicie o potrawach).
 
 **D10. Umbria (7 grudnia 2026, zrobione):** 12 DOC, Umbria ma teraz 15 win (łącznie 357 win, 135 szczepów). Nowe szczepy: Trebbiano spoletino (brak artykułu o szczepie, źródło: artykuł Spoleto), Gamay. Szczepy i strefy ze specyfikacji MASAF dla 11 DOC; Colli del Trasimeno (brak specyfikacji w katalogu, artykuł bez szczepów) ma szczepy z listy typów w infoboksie, bez procentów. Style: przy DOC z wieloma typami pierwszy typ ze specyfikacji (Amelia, Assisi, Colli Altotiberini, Colli Perugini, Torgiano białe; Colli Martani czerwone); Colli del Trasimeno czerwone, Lago di Corbara czerwone (artykuł: DOC powstała w uznaniu czerwonych win). „Goes well with” dla Montefalco i Todi. Kanon: Umbria miała 3 pozycje (wszystkie), więc według reguły dochodzą pierwsze nowe wina w kolejności pliku, Amelia i Assisi (profile smaku: Bianco, alkohol 11% ze specyfikacji → 2). Kanon ma 93 pozycje.
+
+---
+
+## Kolejne kroki: pomysły z przeglądu (7 grudnia 2026)
+
+*Przegląd zakładki Drinks na świeżych zrzutach (1280 px i 390 px). Bez błędów w konsoli i bez przewijania w poziomie, ale interfejs powstał dla 76 win, a ma ich 227. To lista pomysłów, jeszcze nie zatwierdzony plan: decyzje na końcu sekcji czekają na Szymona.*
+
+### Stan
+
+- Kroki 0–11 i N1–N4 zrobione, sześć plansz.
+- Na mapie 79 z 79 DOCG i 143 z 332 DOC (policzone z `data/wine-dop-masaf.json`), 30 innych napojów, 0 IGT.
+- Brakuje 189 DOC: Lacjum 25, Wenecja Euganejska 20, Lombardia 20, Sycylia 19, Emilia-Romania 17, Marche 14, Kampania 14, Sardynia 14, Umbria 12, Friuli 9, Kalabria 6, Trentino-Alto Adige 6, Liguria 5, Abruzzo 4, Molise 2, Basilicata 2.
+- Rozkład nierówny: Piemont 66, Toskania 53, Apulia 32, a 13 regionów ma po 2–8 napojów.
+
+### U. Poprawki UX/UI
+
+- **U1. „All DOC wines” na mapie.** W Piemoncie na telefonie 66 pieczątek zlewa się w stos i wychodzi poza region; na desktopie też się nakładają. Będzie gorzej z każdą paczką DOC. Propozycja: na mapie zostają plakietki, pełna lista otwiera się w panelu; alternatywa to pieczątki dopiero po przybliżeniu do prowincji.
+- **U2. Plakietki „+N DOC”.** Stoją jedna pod drugą bez nazwy prowincji (np. „+12 DOC” i „+11 DOC” w Piemoncie, „+5” i „+6” w Apulii). Dodać nazwę albo skrót prowincji.
+- **U3. Filtr po stylu wina.** 227 z 257 napojów jest pod jednym przyciskiem „Wine”. Styl jest w danych (135 czerwonych, 51 białych, 25 słodkich, 10 musujących, 3 frizzante, 2 rosato, 1 wzmacniane).
+- **U4. Pasek nad mapą.** Na desktopie (1280 px) łamie się na dwa rzędy; na telefonie „All DOC wines” jest schowane na końcu przewijanego rzędu.
+- **U5. Karta napoju.** Ramka „Go deeper” (3–4 plansze) stoi przed szczepami i profilem smaku i spycha je pod zgięcie. Przenieść niżej albo zwinąć do jednego wiersza.
+- **U6. Telefon.** Pieczątki mają 28 px (za mało na palec), część tekstu 10,4–10,5 px. Nakładające się nazwy regionów na starcie to otwarty punkt z `PLAN-UX.md`, wspólny z częścią Food.
+- **U7. Drobne.** Lista „Level” pokazuje „DOCG 80”, plansza 79 (Roero ma dwa wpisy). Notka w kroku 10.1 mówi „117 z 332 DOC”, a plansza liczy już 143.
+
+### T. Treść
+
+- **T1. Dokończenie DOC (D4 i dalej):** Lacjum, Wenecja Euganejska, Lombardia, Sycylia, potem reszta. Dopiero po U1–U2.
+- **T2. Słabe regiony.** Siedem regionów ma w Cellar book mniej niż 5 pozycji (Molise 2, Umbria 3, po 4: Friuli, Liguria, Lacjum, Basilicata, Kalabria). Paczki DOC to naprawią.
+- **T3. IGT.** Kilka znanych (np. Toscana IGT), żeby stopień z piramidy i z grupowania „Level” nie był pusty.
+- **T4. Pary z daniami.** Tylko 19 napojów ma „Pairs with”, a to jedyny most Food ↔ Drinks. Potrzebne nowe źródła (konsorcja, *disciplinari*); it.wikipedia się wyczerpała.
+- **T5. Inne napoje:** profil smaku i „Goes well with” (osie są już w schemacie).
+- **T6. Plansze z kolejki:** Aperitivo razem z amari; „Rok w winnicy” (do spięcia z modułem Seasons, który ma rodzaj `harvest`; tu też wraca odłożona warstwa Harvest z kroku 9); wina wulkaniczne.
+- **T7. Większe tematy z „Później”:** strefy produkcji jako kształty gmin, „Gdzie spróbować” (cantine, enoteche), koktajle.
+
+### Proponowana kolejność
+
+1. Paczka UX: U1–U5 i U7 (warunek dalszego dokładania DOC).
+2. DOC D4–D7: Lacjum, Wenecja Euganejska, Lombardia, Sycylia, potem reszta.
+3. Plansza Aperitivo z profilem smaku dla innych napojów (T5, T6).
+4. Pary z daniami z nowych źródeł (T4).
+5. Strefy produkcji albo „Gdzie spróbować” jako następny duży etap (T7).
+
+### Decyzje (7 grudnia 2026)
+
+- Kolejność: najpierw paczka UX, potem DOC (decyzja Szymona). Paczka D4 (Lacjum) powstała równolegle w innej sesji.
+- U1: plakietki z prowincją i pełna lista w panelu (decyzja Szymona).
+- Duży etap po DOC: strefy produkcji czy „Gdzie spróbować”? Jeszcze otwarte.
+
+### Paczka UX (7 grudnia 2026, zrobione: U1–U5, U7)
+
+- **U1.** Przycisk „All DOC wines” usunięty razem z ustawieniem w `localStorage`. Na mapie stoją tylko pieczątki pierwszego planu (`isKeyDrink`) i plakietki; pozostałe DOC są w panelu prowincji (kliknięcie plakietki prowincji) albo w zwiniętej sekcji panelu regionu (plakietka win z całego regionu otwiera ten panel z rozwiniętą sekcją). Wyjątek: otwarte wino spoza pierwszego planu dostaje pieczątkę, póki jego karta jest otwarta, a plakietka jego prowincji liczy o jedno mniej.
+- **U2.** Napis plakietki ze skrótem prowincji: „+12 DOC · AT”, „+11 DOC · AL”; bez prowincji „+1 regional DOC”. Jedna funkcja na napis i szerokość (ramka i chowanie przy kolizjach liczą to samo).
+- **U3.** Filtr po stylu wina: siedem stylów i pięć rodzajów innych napojów, z liczbą przy każdym, skróty „Only wine” i „Only these”, „Show all”. Plakietki „+N DOC” liczą tylko wina w wybranych stylach. Filtr nie jest zapisywany (jak wcześniej).
+- **U4.** Rodzaje i style przeniesione do okienka „Filters”, jak na stronie dań (na telefonie szuflada na całą szerokość, także w widoku listy); na przycisku liczba widocznych napojów, gdy filtr jest włączony. Pasek nad mapą ma jeden rząd przy 1280 px.
+- **U5.** „Go deeper” przeniesione za szczepy, profil smaku, „Goes well with” i „Pairs with”, przed „Keep exploring”. Ramka zostaje taka sama.
+- **U7.** W grupowaniu „Level” przy DOCG/DOC/IGT liczba win i oznaczeń, gdy się różnią („80 wines · 79 designations”: Roero i Roero Arneis to jedno DOCG, pole `dop`). Notka w kroku 10.1 bez sztywnej liczby DOC.
+- **U6** (telefon: pieczątki 28 px, drobny tekst) nie wchodził do paczki i zostaje otwarty. Na telefonie przy przybliżeniu regionu część plakietek (np. AT i AL w Piemoncie) chowa się przy kolizjach i wraca po przybliżeniu, tak jak przed zmianą.

@@ -4,7 +4,7 @@ import './classification.css';
 import type { MountBoard } from '../types';
 import { regionName } from '../../../strings';
 import { wines } from '../../data';
-import { IGT_EXAMPLES, TIERS, perRegion, type Tier, type TierId } from './data';
+import { IGT_EXAMPLES, TIERS, dopOf, perRegion, type Tier, type TierId } from './data';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -38,25 +38,40 @@ function pyramidSvg() {
   return `<svg class="cl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Pyramid of Italian wine designations">${s}</svg>`;
 }
 
-function barsHtml(level: 'DOCG' | 'DOC') {
+const chip = (w: (typeof wines)[number], focus?: string) =>
+  `<li><button type="button" data-drink="${esc(w.id)}" class="${w.id === focus ? 'is-focus' : ''}">${esc(w.name.it)}</button></li>`;
+
+/** Ile denominacji z listy MASAF ma wpis na mapie i które mają więcej niż jeden. */
+function coverageHtml(level: 'DOCG' | 'DOC', total: number) {
+  const per = new Map<string, string[]>();
+  for (const w of wines) if (w.denomination === level) { const d = dopOf(w); if (d) per.set(d.names[0], [...(per.get(d.names[0]) ?? []), w.name.it]); }
+  const entries = [...per.values()].reduce((n, a) => n + a.length, 0);
+  const multi = [...per].filter(([, a]) => a.length > 1);
+  const more = !multi.length ? '' : multi.length === 1
+    ? ` ${multi.map(([n, a]) => `${esc(n)} has ${a.length} entries (${a.map(esc).join(', ')})`).join('; ')}.`
+    : ` ${multi.length} of them have more than one entry (for example a red and a white), so there are ${entries} entries.`;
+  return `<p class="cl-cover"><b>On our map: ${per.size === total ? `all ${total}` : `${per.size} of ${total}`} ${level}.</b>${more}</p>`;
+}
+
+/** Regiony według liczby denominacji (lista MASAF), pod każdym wina z mapy. */
+function regionsHtml(level: 'DOCG' | 'DOC', focus?: string) {
   const rows = perRegion(level), max = Math.max(...rows.map(([, n]) => n));
+  const here = (r: string) => wines.filter((w) => w.denomination === level && (w.region === r || w.alsoIn?.includes(r))).sort((a, b) => a.name.it.localeCompare(b.name.it));
   return `<h3 class="cl-h3">${level} by region</h3>
-    <ol class="cl-bars">${rows.map(([r, n]) => `<li><span>${esc(regionName(r))}</span><b style="--w:${(n / max) * 100}%"><i>${n}</i></b></li>`).join('')}</ol>
-    <p class="cl-note">A denomination shared by two regions counts in each of them.</p>`;
+    <ol class="cl-regs">${rows.map(([r, n]) => `<li><div class="cl-reg"><span>${esc(regionName(r))}</span><b style="--w:${(n / max) * 100}%"><i>${n}</i></b></div>
+      <ul class="cl-chips">${here(r).map((w) => chip(w, focus)).join('')}</ul></li>`).join('')}</ol>
+    <p class="cl-note">The bar counts denominations on the MASAF list. A denomination shared by two regions counts in each of them.</p>`;
 }
 
 function cardHtml(t: Tier, focus?: string) {
-  const onMap = t.id === 'DOCG' || t.id === 'DOC' ? wines.filter((w) => w.denomination === t.id).sort((a, b) => a.name.it.localeCompare(b.name.it)) : [];
+  const level = t.id === 'DOCG' || t.id === 'DOC' ? t.id : undefined;
   return `<p class="cl-kick">${t.eu ? `Part of the EU category ${t.eu} since 2010` : t.id === 'mga' ? 'The tip' : 'The base'}</p>
     <h2 class="cl-title">${esc(t.label)}${t.count ? ` <span class="cl-n">${t.count}</span>` : ''}</h2>
     <p class="cl-full"><i>${esc(t.full)}</i>${t.it ? `, ${esc(t.it)}` : ''}</p>
     ${t.count ? `<p class="cl-cnote">${t.count} ${esc(t.countNote ?? '')}</p>` : ''}
     <ul class="cl-points">${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    ${onMap.length ? `<h3 class="cl-h3">On our map: ${onMap.length} ${onMap.length === 1 ? 'entry' : 'entries'}</h3>
-      ${t.count && onMap.length > t.count ? `<p class="cl-note">More entries than denominations: some denominations have two entries on the map (for example a red and a white).</p>` : ''}
-      <ul class="cl-chips">${onMap.map((w) => `<li><button type="button" data-drink="${esc(w.id)}" class="${w.id === focus ? 'is-focus' : ''}">${esc(w.name.it)}</button></li>`).join('')}</ul>` : ''}
+    ${level && t.count ? coverageHtml(level, t.count) + regionsHtml(level, focus) : ''}
     ${t.id === 'IGT' ? `<h3 class="cl-h3">A few from the register</h3><p>${IGT_EXAMPLES.map(esc).join(' · ')}</p><p class="cl-note">Our map has no IGT wines yet.</p>` : ''}
-    ${t.id === 'DOCG' || t.id === 'DOC' ? barsHtml(t.id) : ''}
     <h3 class="cl-h3">Sources</h3><ul class="cl-src">${t.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul>`;
 }
 
@@ -67,7 +82,7 @@ export const mount: MountBoard = (root, close, ctx) => {
     <header class="xp-bar cl-head"><div><p class="xp-kicker">Drinks</p><h1 class="xp-h1">DOCG, DOC, IGT</h1>
       <p class="cl-lead">Italian wine law sorts wines into steps. The higher the step, the smaller the area and the stricter the rules. Tap a step to see what it promises.${focusWine ? ` <b>${esc(focusWine.name.it)}</b> is a ${focusWine.denomination}.` : ''}</p></div>
       <button type="button" class="xp-x" aria-label="Close">✕<span> Close</span></button></header>
-    <div class="cl-main"><section class="cl-stage">${pyramidSvg()}</section><aside class="cl-card" aria-live="polite"></aside></div></div>`;
+    <div class="cl-main"><section class="cl-stage">${pyramidSvg()}<p class="cl-cap">A wider step means a larger area and looser rules, not more wines. The numbers count the denominations on each step.</p></section><aside class="cl-card" aria-live="polite"></aside></div></div>`;
   const card = root.querySelector<HTMLElement>('.cl-card')!;
   const render = () => {
     root.querySelectorAll<SVGGElement>('.cl-tier').forEach((g) => { g.classList.toggle('is-on', g.dataset.tier === tier); g.setAttribute('aria-pressed', String(g.dataset.tier === tier)); });

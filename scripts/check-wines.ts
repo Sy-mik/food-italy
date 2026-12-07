@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { GrapeFamilySchema, GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
 import { ROUTES } from '../src/wine/routes';
+import { DECADES, GRAPE_TIMES, PHASES } from '../src/wine/explainers/vineyard-year/data';
 
 const root = join(import.meta.dirname, '..');
 const CANON_PER_REGION = 5;
@@ -231,6 +232,23 @@ for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`reg
     }
     for (const o of outside) if (!usedOutside.has(o)) errors.push(`grape-family.json: węzeł outside "${o}" nie jest użyty`);
   }
+}
+// plansza „A year in the vineyard”: znane szczepy (raz każdy), dekady w roku i w kolejności, źródło przy każdej porze zbioru
+{
+  const okDec = (x: number) => Number.isInteger(x) && x >= 0 && x < DECADES;
+  const seen = new Set<string>();
+  for (const t of GRAPE_TIMES) {
+    const at = `vineyard-year: ${t.grape}`;
+    if (!grapeIds.has(t.grape)) errors.push(`${at}: nieznany szczep`);
+    if (seen.has(t.grape)) errors.push(`${at}: szczep występuje dwa razy`);
+    seen.add(t.grape);
+    if (!okDec(t.from) || !okDec(t.to) || t.from > t.to) errors.push(`${at}: zły zakres dekad ${t.from}–${t.to}`);
+    if (t.soft && (!okDec(t.soft.from) || !okDec(t.soft.to) || t.soft.from > t.soft.to)) errors.push(`${at}: zły zakres soft`);
+    if (t.veraison && (!okDec(t.veraison.at) || t.veraison.at >= t.from)) errors.push(`${at}: dojrzewanie barwne musi być przed zbiorem`);
+    if (!/^https:\/\/it\.wikipedia\.org\/wiki\//.test(t.src)) errors.push(`${at}: źródło musi być artykułem it.wikipedia`);
+    urls.push(t.src);
+  }
+  for (const p of PHASES) for (const b of p.bands) if (!okDec(b.from) || !okDec(b.to) || b.from > b.to) errors.push(`vineyard-year: faza ${p.id}: zły zakres dekad`);
 }
 for (const g of grapeIds) if (!usedGrapes.has(g)) warnings.push(`szczep "${g}" nie jest używany przez żadne wino`);
 // Każde wino potrzebuje źródła urzędowego dla oznaczenia: lista MASAF (masaf.source) albo eAmbrosia.

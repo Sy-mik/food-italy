@@ -1,0 +1,190 @@
+/* Plansza „A year in the vineyard” (src/wine/explainers/vineyard-year): krzew na suwaku dekad, pasy faz, karta „teraz”, pasek zbioru.
+   Wszystko pod .vy; rama (.xp-bar, .xp-x) z src/explainers/explainer.css. Język jak „Inside a cantina” i „Grappa”:
+   ramki tuszem z twardym cieniem, Libre Franklin, nic poniżej 13 px. W .xp-overlay zmienna --line to kolor, stąd własne --vy-*. */
+.vy {
+  --vy-ink: var(--ink, #2a1c12); --vy-muted: var(--ink-muted, #76604a); --vy-card: #fffdf6; --vy-soft: #2a1c1226;
+  --vy-accent: #8a4b12; --vy-red: var(--wine-red, #7a1f2b); --vy-white: var(--wine-white, #e3cf6a); --vy-green: #8fb456;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; box-sizing: border-box;
+  background: var(--paper-light, #fbf4e4); color: var(--vy-ink); font: 16px/1.5 var(--font-ui, system-ui, sans-serif);
+}
+.vy *, .vy *::before { box-sizing: border-box; }
+.vy :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
+.vy-head { padding: 14px 18px 12px; border-bottom: 2px solid var(--vy-ink); }
+.vy-lead, .vy-from { margin: 6px 0 0; max-width: 78ch; font-size: 15px; }
+.vy-from { margin-top: 2px; }
+
+/* po lewej rysunek i oś czasu w jednej ramce, po prawej karta z własnym przewijaniem */
+.vy-main { display: grid; grid-template-columns: minmax(0, 1fr) 452px; grid-template-rows: minmax(258px, 1fr) auto; min-height: 0; overflow-y: auto; } /* niskie okno: rysunek trzyma 240 px wysokości, a przewija się cała plansza */
+.vy-fig, .vy-time { grid-column: 1; justify-self: center; width: min(100% - 44px, 1040px); border: 2px solid var(--vy-ink); background: var(--vy-card); box-shadow: 4px 4px 0 var(--vy-ink); }
+.vy-fig { grid-row: 1; position: relative; margin: 18px 0 0; border-bottom: 0; border-radius: 4px 4px 0 0; overflow: hidden; }
+.vy-time { grid-row: 2; position: relative; margin: 0 0 22px; padding: 10px 16px 6px; border-top-width: 1.5px; border-radius: 0 0 4px 4px; --lab: 150px; --thumb: 13px; }
+.vy-card { grid-column: 2; grid-row: 1 / span 2; min-height: 0; overflow-y: auto; padding: 18px 22px 28px 0; display: flex; flex-direction: column; gap: 18px; }
+.vy-card > * { flex: none; }
+
+/* rysunek: SVG wypełnia ramkę, kadr stoi na dolnej krawędzi, a tło (wzgórza, ziemia, druty) sięga poza kadr */
+.vy-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; background: #f4ecd6; transition: background-color 0.4s; }
+.vy-svg[data-season='winter'] { background: #ece9e0; }
+.vy-hill { stroke: var(--vy-ink); stroke-width: 1.2; stroke-opacity: 0.3; transition: fill 0.4s; }
+.vy-hill-far { fill: #e4e5c2; }
+.vy-hill-near { fill: #d3dba6; }
+[data-season='winter'] .vy-hill-far { fill: #dfdcd1; }
+[data-season='winter'] .vy-hill-near { fill: #d3cfc0; }
+.vy-ground { fill: #b98e5c; }
+.vy-soil { fill: none; stroke: var(--vy-ink); stroke-opacity: 0.3; stroke-width: 1.5; stroke-dasharray: 3 19; stroke-linecap: round; }
+.vy-ink { fill: none; stroke: var(--vy-ink); stroke-width: 2.6; }
+.vy-post { fill: #a98458; stroke: var(--vy-ink); stroke-width: 2.4; stroke-linejoin: round; }
+.vy-wire { fill: none; stroke: var(--vy-ink); stroke-width: 1.3; stroke-opacity: 0.7; }
+.vy-case { fill: none; stroke: var(--vy-ink); stroke-linecap: round; stroke-linejoin: round; }
+.vy-trunk, .vy-cane, .vy-shoot { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vy-trunk { stroke: #6b4a2e; }
+.vy-cane { stroke: #7a5530; }
+.vy-leaf path { stroke: var(--vy-ink); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vy-leaf .vy-vein { fill: none; stroke-width: 1; stroke-opacity: 0.45; stroke-linecap: round; }
+.vy-bud { stroke: var(--vy-ink); stroke-width: 1.6; }
+.vy-stalk { fill: none; stroke: #5c6b2e; stroke-width: 1.8; stroke-linecap: round; }
+.vy-bunch circle { stroke: var(--vy-ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.vy-bloom circle { fill: #f2df7a; stroke: var(--vy-ink); stroke-width: 0.5; }
+.vy-crate path { fill: #c79a5f; stroke: var(--vy-ink); stroke-width: 2.4; stroke-linejoin: round; }
+.vy-crate .vy-slat { fill: none; stroke-width: 1.5; stroke-opacity: 0.6; }
+.vy-crate circle { stroke: var(--vy-ink); stroke-width: 1.3; }
+.vy-drops path { fill: #cfe6ee; stroke: var(--vy-ink); stroke-width: 1.2; animation: vy-drip 1.8s ease-in var(--d) infinite; }
+@keyframes vy-drip { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(26px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vy-drops path { animation: none; } }
+/* plakietka z datą na rysunku: tylko na telefonie, gdzie rysunek jest przypięty, a oś czasu odjeżdża */
+.vy-tag { display: none; position: absolute; left: 10px; top: 8px; padding: 2px 9px; border: 1.5px solid var(--vy-ink); border-radius: 4px; background: var(--vy-card); font: 600 13px/1.5 var(--font-ui, system-ui, sans-serif); }
+
+/* czas: pasy faz nad suwakiem, wspólna szerokość z suwakiem (kolumna etykiet + tor) */
+.vy-tl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; font: 600 14px var(--font-ui, system-ui, sans-serif); }
+.vy-tl .vy-when { font: italic 700 22px/1.2 var(--font-display, Georgia, serif); }
+.vy-today { color: var(--accent, #b8321f); font-weight: 600; }
+.vy-steps { display: flex; gap: 8px; }
+.vy-step { width: 40px; height: 32px; padding: 0; border: 1.5px solid var(--vy-ink); border-radius: 4px; background: var(--paper-light, #fbf4e4); color: var(--vy-ink);
+  font: 600 16px/1 var(--font-ui, system-ui, sans-serif); box-shadow: 2px 2px 0 var(--vy-ink); cursor: pointer; }
+.vy-step:hover { background: var(--land-selected, #fff3d4); }
+.vy-step:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--vy-ink); }
+.vy-chart { position: relative; }
+/* miesiące na zmianę jaśniejsze i ciemniejsze, pod wszystkimi wierszami */
+.vy-chart::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--lab) + var(--thumb)); right: var(--thumb); border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #2a1c1212 0 calc(100% / 12), transparent calc(100% / 12) calc(100% / 6)); }
+.vy-rows { position: relative; list-style: none; margin: 0; padding: 0; display: grid; }
+.vy-rows li { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; }
+.vy-rlabel { min-height: 24px; border: 0; background: none; padding: 0 10px 0 0; text-align: right; font: 600 13px var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vy-rlabel:hover { color: var(--vy-ink); text-decoration: underline; }
+.is-on .vy-rlabel { color: var(--vy-ink); font-weight: 700; }
+.is-on .vy-rlabel::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent, #b8321f); vertical-align: 1px; }
+.vy-track { position: relative; height: 24px; margin: 0 var(--thumb); }
+/* pas fazy: blady, dopóki faza nie trwa w wybranej dekadzie */
+.vy-band { --b: var(--vy-green); position: absolute; top: 5px; height: 14px; border: 1.5px solid var(--vy-ink); border-radius: 999px; background: color-mix(in srgb, var(--b) 40%, var(--vy-card)); }
+.is-on .vy-band { background: var(--b); }
+.vy-band i { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; font: italic 13px/1 var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); white-space: nowrap; }
+.vy-rows li:has(.vy-split) .vy-track { height: 40px; }
+.vy-split:nth-child(1) { top: 4px; }
+.vy-split:nth-child(2) { top: 22px; --b: #c8db8c; }
+.vy-short { display: none; }
+.vy-harvest { --b: var(--vy-red); }
+.vy-band.vy-soft { background: none; border-style: dashed; }
+.vy-cursor { position: absolute; top: -3px; bottom: -8px; width: 0; border-left: 2px solid var(--accent, #b8321f); pointer-events: none; }
+.vy-cursor { left: calc(var(--lab) + var(--thumb) + (100% - var(--lab) - 2 * var(--thumb)) * var(--xf, 0) - 1px); }
+.vy-slider { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); margin-top: 4px; }
+.vy-slider input { -webkit-appearance: none; appearance: none; display: block; width: calc(100% - (100% - 2 * var(--thumb)) / 36); height: 28px; margin: 0 calc((100% - 2 * var(--thumb)) / 72); /* środek kciuka w środku kolumny dekady */ background: none; cursor: pointer; }
+.vy-slider input::-webkit-slider-runnable-track { height: 8px; border: 1.5px solid var(--vy-ink); border-radius: 999px; background: linear-gradient(90deg, var(--vy-ink) var(--p, 0%), var(--vy-card) var(--p, 0%)); }
+.vy-slider input::-moz-range-track { height: 5px; border: 1.5px solid var(--vy-ink); border-radius: 999px; background: var(--vy-card); }
+.vy-slider input::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--vy-ink); }
+.vy-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--thumb) * 2); height: calc(var(--thumb) * 2); margin-top: -10.5px; box-sizing: border-box;
+  border: 2px solid var(--vy-ink); border-radius: 50%; background: var(--vy-card); box-shadow: 2px 2px 0 var(--vy-ink); }
+.vy-slider input::-moz-range-thumb { width: calc(var(--thumb) * 2); height: calc(var(--thumb) * 2); box-sizing: border-box; border: 2px solid var(--vy-ink); border-radius: 50%; background: var(--vy-card); box-shadow: 2px 2px 0 var(--vy-ink); }
+.vy-slider input:focus-visible { outline: 3px solid #e0a21a; outline-offset: 3px; border-radius: 999px; }
+.vy-months { list-style: none; margin: 0 var(--thumb); padding: 0; position: relative; height: 20px; font: 13px/20px var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-months li { position: absolute; text-align: center; }
+.vy-small { margin: 6px 0; font: 13px/1.45 var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+
+/* karta: „teraz” w ramce z cieniem, pasek zbioru w cienkiej ramce, reszta zwykłym tekstem */
+.vy-card a { color: var(--accent, #b8321f); }
+.vy-now { margin-right: 4px; padding: 14px 18px 16px; border: 2px solid var(--vy-ink); border-radius: 4px; background: var(--vy-card); box-shadow: 4px 4px 0 var(--vy-ink); }
+.vy-kicker { margin: 0 0 2px; font: 600 14px var(--font-ui, system-ui, sans-serif); color: var(--vy-accent); }
+.vy-h2 { margin: 0 0 6px; font: italic 700 22px/1.15 var(--font-display, Georgia, serif); }
+.vy-h2 small { margin-left: 4px; font: italic 400 15px var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-h3 { margin: 0 0 4px; font: 600 14px var(--font-ui, system-ui, sans-serif); }
+.vy-phase + .vy-phase { margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--vy-soft); }
+.vy-phase p { margin: 0 0 6px; font-size: 15px; }
+.vy-phase > :last-child { margin-bottom: 0; }
+p.vy-jobs-h { margin: 10px 0 4px; font: 600 13px var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-jobs { margin: 0; padding-left: 18px; font-size: 15px; }
+.vy-jobs li + li { margin-top: 4px; }
+.vy-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent, #b8321f); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.vy-box { margin-right: 4px; padding: 14px 16px 12px; border: 1.5px solid var(--vy-ink); border-radius: 4px; background: var(--vy-card); }
+.vy-box .vy-small { margin: 0; }
+.vy-sec { padding: 0 6px 0 2px; font-size: 15px; }
+.vy-sec p { margin: 0; }
+/* pasek zbioru szczepów */
+.vy-red { background: var(--vy-red); }
+.vy-white { background: var(--vy-white); }
+.vy-legend { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 13px/1.4 var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-legend li { display: flex; align-items: center; gap: 6px; }
+.vy-k { flex: none; width: 22px; height: 11px; border: 1.5px solid var(--vy-ink); border-radius: 999px; }
+.vy-k-soft { border-style: dashed; }
+.vy-k-broad { opacity: 0.5; border-style: dashed; }
+.vy-k-ver { flex: none; width: 9px; height: 9px; margin: 0 4px; border: 1.5px solid var(--vy-ink); background: var(--vy-green); transform: rotate(45deg); }
+.vy-gaxis, .vy-grow { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; }
+.vy-gaxis { padding-right: 6px; }
+.vy-gaxis ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); font: 13px var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-gaxis li { border-left: 1px solid var(--vy-soft); padding-left: 5px; }
+.vy-grapes { list-style: none; margin: 0; padding: 0; display: grid; }
+.vy-grow { width: 100%; min-height: 30px; padding: 0 6px 0 0; border: 0; border-radius: 4px; background: none; color: var(--vy-ink); cursor: pointer; text-align: left; }
+.vy-grow:hover { background: #2a1c120d; }
+.vy-grow[aria-pressed='true'] { background: var(--land-selected, #fff3d4); outline: 1.5px solid var(--vy-ink); outline-offset: -1.5px; }
+.vy-gname { padding: 0 8px; font: 600 14px var(--font-ui, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vy-gbar { position: relative; align-self: stretch; background: repeating-linear-gradient(90deg, var(--vy-soft) 0 1px, transparent 1px calc(100% / 3)); }
+.vy-gbar i { position: absolute; top: 50%; height: 14px; margin-top: -7px; border: 1.5px solid var(--vy-ink); border-radius: 999px; }
+.vy-gbroad { opacity: 0.5; border-style: dashed !important; }
+.vy-gsoft { border-style: dashed !important; background: none; }
+.vy-gbar .vy-gver { width: 9px; height: 9px; margin-top: -4.5px; border-radius: 0; background: var(--vy-green); transform: translateX(-50%) rotate(45deg); }
+/* opis wybranego szczepu: rozwija się pod jego wierszem */
+.vy-gsel { margin: 6px 0 10px; padding: 10px 12px; border: 1.5px solid var(--vy-ink); border-radius: 4px; background: var(--paper-light, #fbf4e4); font-size: 15px; scroll-margin: 14px; }
+.vy-gsel p { margin: 0 0 4px; }
+.vy-wines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-height: 264px; overflow-y: auto; }
+.vy-wine { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 6px; padding: 3px 4px; border: 0; border-radius: 4px; background: none; text-align: left; color: var(--vy-ink); cursor: pointer; }
+.vy-wine:hover { background: #2a1c120d; }
+.vy-wine strong { display: block; font: 600 14px/1.25 var(--font-ui, system-ui, sans-serif); }
+.vy-wine small { display: block; font: 13px/1.3 var(--font-ui, system-ui, sans-serif); color: var(--vy-muted); }
+.vy-more, .vy-src { margin: 0; padding-left: 18px; font-size: 15px; }
+.vy-src { font-size: 14px; color: var(--vy-muted); }
+.vy-more li + li, .vy-src li + li { margin-top: 4px; }
+
+/* węższy ekran dwukolumnowy: węższa karta i miesiące jedną literą */
+@media (max-width: 1180px) {
+  .vy-main { grid-template-columns: minmax(0, 1fr) 410px; }
+  .vy-months span { display: none; }
+}
+/* tablet i telefon: jedna kolumna; rysunek z datą przypięty u góry, żeby wybór fazy albo szczepu niżej było widać na krzewie */
+@media (max-width: 1000px) {
+  .vy { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .vy-main { display: block; overflow: visible; }
+  .vy-fig, .vy-time { justify-self: stretch; } /* Chrome stosuje justify-self także w układzie blokowym */
+  .vy-fig { position: sticky; top: 0; z-index: 5; width: auto; height: clamp(180px, 50vw, 300px); min-height: 0; margin: 0; border-width: 0 0 2px; border-radius: 0; box-shadow: none; }
+  .vy-tag { display: block; }
+  .vy-time { width: auto; margin: 0; padding: 10px 18px 6px; border-width: 0 0 1.5px; border-radius: 0; box-shadow: none; }
+  .vy-months span { display: inline; }
+  .vy-card { padding: 18px 18px 28px; overflow: visible; }
+  .vy-gsel { scroll-margin-top: calc(clamp(180px, 50vw, 300px) + 14px); }
+}
+/* telefon: krótkie nazwy faz, większe cele dotyku */
+@media (max-width: 640px) {
+  .vy-head { padding: 12px 14px 10px; }
+  .vy-has-from .vy-lead { display: none; }
+  .vy-time { padding: 10px 14px 6px; --lab: 88px; }
+  .vy-long, .vy-months span { display: none; }
+  .vy-short { display: inline; }
+  .vy-rlabel { min-height: 30px; }
+  .vy-track { height: 30px; }
+  .vy-band { top: 8px; }
+  .vy-rows li:has(.vy-split) .vy-track { height: 44px; }
+  .vy-split:nth-child(1) { top: 6px; }
+  .vy-split:nth-child(2) { top: 24px; }
+  .vy-step { width: 44px; height: 40px; }
+  .vy-card { padding: 18px 14px 28px; }
+  .vy-gaxis, .vy-grow { grid-template-columns: 136px minmax(0, 1fr); }
+  .vy-grow { min-height: 40px; }
+  .vy-wines { grid-template-columns: 1fr; max-height: none; }
+}

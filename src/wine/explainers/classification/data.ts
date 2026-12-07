@@ -1,5 +1,7 @@
 // Piramida oznaczeń wina (PLAN-WINA krok 10.1). Liczby z oficjalnych list (MASAF, eAmbrosia) z datą pobrania,
 // opisy poziomów streszczone z artykułów it.wikipedia o DOCG, DOC i IGT (sprawdzone 6 grudnia 2026).
+// Staż DOC przed DOCG (7 lat) i podstrefy (także w DOC) według ustawy 238/2016, art. 33 i 29, tekst obowiązujący
+// w Normattiva, sprawdzony 7 grudnia 2026; it.wikipedia podaje tu jeszcze 10 lat.
 import masaf from '../../../../data/wine-dop-masaf.json';
 import igp from '../../../../data/wine-igp-eambrosia.json';
 
@@ -10,8 +12,14 @@ const WIKI = {
   doc: 'https://it.wikipedia.org/wiki/Denominazione_di_origine_controllata',
   igt: 'https://it.wikipedia.org/wiki/Indicazione_geografica_tipica',
 };
+const LAW = (art: number) => ({ label: `Law 238/2016, article ${art} (Normattiva, text in force)`, url: `https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2016-12-12;238~art${art}` });
 
-const dop = masaf.dop as { names: string[]; level: 'DOC' | 'DOCG'; regions: string[] }[];
+export interface Dop { n: number; names: string[]; level: 'DOC' | 'DOCG'; regions: string[] }
+const dop = masaf.dop as Dop[];
+const key = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const byName = new Map(dop.flatMap((d) => d.names.map((n) => [key(n), d] as const)));
+/** Denominacja z listy MASAF dla wina z mapy (pole `dop`, gdy nazwa wpisu jest inna). */
+export const dopOf = (w: { dop?: string; name: { it: string } }) => byName.get(key(w.dop ?? w.name.it));
 const count = (level: 'DOC' | 'DOCG') => dop.filter((d) => d.level === level).length;
 
 /** Ile denominacji danego poziomu ma region (wspólna denominacja liczy się w każdym ze swoich regionów). */
@@ -37,21 +45,21 @@ export const TIERS: Tier[] = [
   {
     id: 'mga', label: 'Subzones', full: 'Subzones and additional geographical mentions',
     points: [
-      'A DOCG may split its area further into subzones (a comune or part of one) or single vineyards, named as an additional geographical mention on the label.',
-      'Only some DOCGs do this; Barolo is one of them.',
-      'This is not a separate legal level. It sits inside the DOCG, as its very top.',
+      'A DOC or a DOCG may split its area further into subzones (a comune or part of one) or single vineyards, named as an additional geographical mention on the label.',
+      'Only some denominations do this; Barolo is one of them.',
+      'This is not a separate legal level. It sits inside a denomination, as its most exact address.',
     ],
-    sources: [{ label: 'it.wikipedia: DOCG', url: WIKI.docg }],
+    sources: [{ label: 'it.wikipedia: DOCG', url: WIKI.docg }, LAW(29)],
   },
   {
     id: 'DOCG', label: 'DOCG', full: 'Denominazione di origine controllata e garantita', it: 'controlled and guaranteed designation of origin',
     count: count('DOCG'), countNote: `on the MASAF list, ${masaf.retrieved}`, eu: 'DOP',
     points: [
-      'Only for wines that have already been DOC for at least ten years and are known for their quality and reputation.',
+      'Only for wines that have already been DOC for at least seven years and are known for their quality and reputation.',
       'Before sale the wine gets a chemical analysis and a tasting that check it against its production rules. The tasting is repeated batch by batch at bottling.',
       'A wine that fails cannot be sold under the DOCG name.',
     ],
-    sources: [{ label: 'it.wikipedia: DOCG', url: WIKI.docg }, MASAF_SRC],
+    sources: [{ label: 'it.wikipedia: DOCG', url: WIKI.docg }, LAW(33), MASAF_SRC],
   },
   {
     id: 'DOC', label: 'DOC', full: 'Denominazione di origine controllata', it: 'controlled designation of origin',

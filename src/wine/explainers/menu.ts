@@ -20,6 +20,7 @@ export const BOARDS: BoardMeta[] = [
   { id: 'grape-family', title: 'Grape families', sub: 'Which grape is whose parent, as DNA tests have shown', glyph: '⑂', loading: 'Tracing the family…', deeper: 'The family of its grape' },
   { id: 'cantina', title: 'Inside a cantina', sub: 'From grape to bottle: red, white and rosé side by side', glyph: '⌂', loading: 'Opening the cellar door…', deeper: 'How a wine like this is made' },
   { id: 'bubbles', title: 'How bubbles are made', sub: 'Second fermentation in the bottle or in a tank', glyph: '∘', loading: 'Uncorking…', deeper: 'How its bubbles are made' },
+  { id: 'vineyard-year', title: 'A year in the vineyard', sub: 'From the bare winter vine to the harvest, and when each grape is picked', glyph: '❦', loading: 'Walking the rows…', deeper: 'When its grapes are picked' },
   { id: 'appassimento', title: 'Drying the grapes', sub: 'Appassimento: wines from grapes left to shrivel', glyph: '◌', loading: 'Laying out the grapes…', deeper: 'Why its grapes are dried first' },
   { id: 'grappa', title: 'Grappa', sub: 'From pomace to spirit, and what the words on the label promise', glyph: '♨\uFE0E', loading: 'Lighting the still…', deeper: 'How grappa is made' },
 ];
