@@ -99,6 +99,17 @@ export const GrapeFamilySchema = z.object({
 });
 export type GrapeFamily = z.infer<typeof GrapeFamilySchema>;
 
+/** Antocyjany w skórce (data/grape-anthocyanins.json): grupy z Mattivi i in. 1990, Vitis 29, tab. 1 (skład grup) i tab. 5 (średnie).
+ *  Liczby to średnie GRUPY (% pola pików przy 520 nm), nie wartości szczepu. Tylko szczepy czerwone. `printed`: nazwa jak w tab. 1. */
+const Pct = z.number().min(0).max(100);
+export const GrapeAnthocyaninsSchema = z.object({
+  asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  source: z.object({ authors: z.string(), title: z.string(), journal: z.string(), year: z.number().int(), pages: z.string(), url: Src, licence: z.string(), licenceUrl: Src }),
+  groups: z.array(z.object({ id: z.string(), n: z.number().int().positive(), dp: Pct, cy: Pct, pt: Pct, pn: Pct, mv: Pct, acetyl: Pct, coumaroyl: Pct })).min(1),
+  members: z.array(z.object({ grape: Id, group: z.string(), printed: z.string() })).min(1),
+});
+export type GrapeAnthocyanins = z.infer<typeof GrapeAnthocyaninsSchema>;
+
 /** Napój inny niż wino: grappa, likier, vermouth, aperitivo, amaro (docs/PLAN-NAPOJE.md, krok N2). */
 export const SpiritSchema = z.object({
   /** Unikalny identyfikator, unikalny także względem win i dań. */

@@ -1,0 +1,14 @@
+/* „Skin pigments” na karcie szczepu (src/wine/anthocyanins.ts): pasek udziałów antocyjanów, średnia grupy. */
+.anth-lead { margin: 0 0 8px; }
+.anth-bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 1px; background: var(--paper, #f6efe2); }
+.anth-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; font: 12px var(--font-ui, system-ui, sans-serif); }
+.anth-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.anth-note, .anth-src { margin: 8px 0 0; font: 12px var(--font-ui, system-ui, sans-serif); color: var(--muted); }
+.anth-mv { background: #4b2a5e; }
+.anth-pn { background: #a8355a; }
+.anth-dp { background: #3f4f8c; }
+.anth-pt { background: #6f4a8e; }
+.anth-cy { background: #c8553d; }
+.anth-ac { background: #b9a48a; }
+.anth-co { background: #8c7a63; }
+.anth-src a { color: inherit; }

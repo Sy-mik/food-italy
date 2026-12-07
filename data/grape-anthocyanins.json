@@ -1,0 +1,51 @@
+{
+  "asOf": "2026-12-07",
+  "source": {
+    "authors": "F. Mattivi, A. Scienza, O. Failla, P. Villa, R. Anzani, G. Tedesco, E. Gianazza, P. Righetti",
+    "title": "Vitis vinifera – a chemotaxonomic approach: Anthocyanins in the skin",
+    "journal": "Vitis 29 (Special Issue)",
+    "year": 1990,
+    "pages": "119–133",
+    "url": "https://doi.org/10.5073/vitis.1990.29.special-issue.119-133",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "groups": [
+    { "id": "0", "n": 4, "dp": 3.16, "cy": 2.09, "pt": 5.12, "pn": 35.07, "mv": 54.55, "acetyl": 0, "coumaroyl": 0 },
+    { "id": "1-a", "n": 36, "dp": 14.34, "cy": 3.66, "pt": 11.53, "pn": 8.57, "mv": 38.45, "acetyl": 8.9, "coumaroyl": 14.17 },
+    { "id": "1-b", "n": 24, "dp": 5.56, "cy": 2.95, "pt": 6.77, "pn": 19.09, "mv": 48.49, "acetyl": 2.75, "coumaroyl": 13.65 },
+    { "id": "2", "n": 15, "dp": 4.55, "cy": 0.63, "pt": 5.78, "pn": 4.6, "mv": 43.89, "acetyl": 6.49, "coumaroyl": 32.62 },
+    { "id": "3", "n": 25, "dp": 16.14, "cy": 14.33, "pt": 12.32, "pn": 18.77, "mv": 28.28, "acetyl": 3.64, "coumaroyl": 6.26 },
+    { "id": "4", "n": 7, "dp": 7.41, "cy": 9.73, "pt": 6.57, "pn": 38.19, "mv": 27.06, "acetyl": 2.22, "coumaroyl": 8.47 },
+    { "id": "6", "n": 8, "dp": 1.55, "cy": 7.99, "pt": 3.03, "pn": 62.54, "mv": 18.0, "acetyl": 1.42, "coumaroyl": 5.23 }
+  ],
+  "members": [
+    { "grape": "pinot-nero", "group": "0", "printed": "Pinot nero" },
+    { "grape": "ancellotta", "group": "1-a", "printed": "Ancellotta" },
+    { "grape": "barbera", "group": "1-a", "printed": "Barbera" },
+    { "grape": "cabernet-franc", "group": "1-a", "printed": "Cabernet franc" },
+    { "grape": "cabernet-sauvignon", "group": "1-a", "printed": "Cabernet sauvignon" },
+    { "grape": "croatina", "group": "1-a", "printed": "Croatina" },
+    { "grape": "lambrusco-di-sorbara", "group": "1-a", "printed": "Lambrusco di Sorbara" },
+    { "grape": "lambrusco-grasparossa", "group": "1-a", "printed": "Lambrusco grasparossa" },
+    { "grape": "lambrusco-maestri", "group": "1-a", "printed": "Lambrusco maestri" },
+    { "grape": "lambrusco-salamino", "group": "1-a", "printed": "Lambrusco salamino" },
+    { "grape": "malbo-gentile", "group": "1-a", "printed": "Malbo gentile" },
+    { "grape": "malvasia-di-casorzo", "group": "1-a", "printed": "Malvasia di Casorzo" },
+    { "grape": "marzemino", "group": "1-a", "printed": "Marzemino" },
+    { "grape": "merlot", "group": "1-a", "printed": "Merlot" },
+    { "grape": "teroldego", "group": "1-a", "printed": "Teroldego" },
+    { "grape": "aleatico", "group": "1-b", "printed": "Aleatico" },
+    { "grape": "canaiolo-nero", "group": "1-b", "printed": "Canaiolo" },
+    { "grape": "ciliegiolo", "group": "1-b", "printed": "Ciliegiolo" },
+    { "grape": "corvina", "group": "1-b", "printed": "Corvina" },
+    { "grape": "gamay", "group": "1-b", "printed": "Gamay" },
+    { "grape": "rondinella", "group": "1-b", "printed": "Rondinella" },
+    { "grape": "aglianico", "group": "2", "printed": "Aglianico" },
+    { "grape": "syrah", "group": "2", "printed": "Syrah" },
+    { "grape": "casetta", "group": "3", "printed": "Casetta" },
+    { "grape": "sangiovese", "group": "3", "printed": "Sangiovese (Brunello), Sangiovese (Prugnolo), Sangiovese (Chianti g.n.), Sangiovese (Chianti p.)" },
+    { "grape": "malvasia-nera-di-brindisi", "group": "4", "printed": "Malvasia nera di Brindisi" },
+    { "grape": "nebbiolo", "group": "6", "printed": "Nebbiolo" }
+  ]
+}

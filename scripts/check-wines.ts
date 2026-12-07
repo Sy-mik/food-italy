@@ -5,7 +5,7 @@
 // Użycie: npm run check:wines  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { GrapeFamilySchema, GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
+import { GrapeAnthocyaninsSchema, GrapeFamilySchema, GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
 import { ROUTES } from '../src/wine/routes';
 import { consortiumOf } from '../src/wine/consortia';
@@ -238,6 +238,26 @@ for (const [reg, n] of canonByRegion) if (n > CANON_PER_REGION) errors.push(`reg
       }
     }
     for (const o of outside) if (!usedOutside.has(o)) errors.push(`grape-family.json: węzeł outside "${o}" nie jest użyty`);
+  }
+}
+// antocyjany w skórce (Mattivi i in. 1990): znane szczepy, tylko czerwone, raz każdy, znane grupy; udziały sumują się do ~100%
+{
+  const an = GrapeAnthocyaninsSchema.safeParse(JSON.parse(readFileSync(join(root, 'data/grape-anthocyanins.json'), 'utf8')));
+  if (!an.success) for (const i of an.error.issues) errors.push(`grape-anthocyanins.json: ${i.path.join('.')} — ${i.message}`);
+  else {
+    const groupIds = new Set(an.data.groups.map((g) => g.id)), seen = new Set<string>();
+    for (const g of an.data.groups) {
+      const sum = g.dp + g.cy + g.pt + g.pn + g.mv + g.acetyl + g.coumaroyl;
+      if (sum < 97 || sum > 103) errors.push(`grape-anthocyanins.json: grupa ${g.id}: udziały sumują się do ${sum.toFixed(2)}%`);
+    }
+    for (const m of an.data.members) {
+      const at = `grape-anthocyanins.json: ${m.grape}`;
+      if (!grapeIds.has(m.grape)) errors.push(`${at}: nieznany szczep`);
+      else if (grapesParsed.success && grapesParsed.data.grapes.find((g) => g.id === m.grape)!.colour !== 'red') errors.push(`${at}: profil antocyjanów tylko dla szczepów czerwonych`);
+      if (seen.has(m.grape)) errors.push(`${at}: szczep występuje dwa razy`);
+      if (!groupIds.has(m.group)) errors.push(`${at}: nieznana grupa ${m.group}`);
+      seen.add(m.grape);
+    }
   }
 }
 // plansza „A year in the vineyard”: znane szczepy (raz każdy), dekady w roku i w kolejności, źródło przy każdej porze zbioru

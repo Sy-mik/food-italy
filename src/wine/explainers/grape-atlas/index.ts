@@ -9,6 +9,7 @@ import { regionName } from '../../../strings';
 import { grapes, wines, type WineEntry } from '../../data';
 import { stampOf } from '../../panel';
 import { hasFamily } from '../grape-family/model';
+import { anthocyaninsHtml } from '../../anthocyanins';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -96,6 +97,7 @@ export const mount: MountBoard = (root, close, ctx) => {
       <h3 class="ga-h3">Wines on our map: ${us.length}</h3>
       <ul class="ga-wines">${us.map(({ w, note, main }) => `<li><button type="button" class="ga-wine${main ? '' : ' minor'}${w.id === fromWine?.id ? ' is-focus' : ''}" data-drink="${esc(w.id)}">${stampOf({ ...w, type: 'wine' }, 32)}<span><strong>${esc(w.name.it)}</strong><small>${esc(regionName(w.region))} · ${w.denomination}${note ? ` · ${esc(note)}` : ''}</small></span></button></li>`).join('')}</ul>
       <p class="ga-note">Shares are from each wine’s production rules. “max.” marks a grape allowed only up to that share; those wines are not shaded on the map.</p>
+      ${anthocyaninsHtml(current, 'ga-h3')}
       <h3 class="ga-h3">Sources</h3><ul class="ga-src">${g.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\/(www\.)?/, '').replace(/_/g, ' '))}</a></li>`).join('')}</ul>`;
     card.scrollTop = 0;
     card.querySelector<HTMLButtonElement>('[data-family]')?.addEventListener('click', () => ctx.openBoard?.('grape-family', current));

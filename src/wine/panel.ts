@@ -4,6 +4,7 @@
 // Dania do „Pairs with” wczytujemy dopiero przy karcie z parami (import()), żeby strona napojów nie ładowała danych dań.
 import { regionName } from '../strings';
 import { PROVINCE_NAMES } from '../province-names';
+import { anthocyaninsHtml } from './anthocyanins';
 import { drinks, drinksByRegion, drinkLook, grapes, isKeyDrink, type DrinkEntry } from './data';
 import { DRINK_KINDS, FOOD_GROUPS, type DrinkKind } from './styles';
 import { publisherOf } from './consortia';
@@ -149,6 +150,7 @@ function grapeHtml(id: string, vis: (d: DrinkEntry) => boolean) {
     <h2>${esc(g.name)}</h2><p class="subtitle">${g.colour === 'white' ? 'White' : 'Red'} grape · ${ws.length} ${ws.length === 1 ? 'wine' : 'wines'}</p>
     ${g.synonyms?.length ? `<p><span class="muted">Also called</span> ${g.synonyms.map(esc).join(', ')}</p>` : ''}
     <h3>Wines with ${esc(g.name)}</h3>${shown.length ? drinkRowsHtml(shown) : `<p class="muted">None of them match the filters above the map.</p>`}
+    ${anthocyaninsHtml(id)}
     <h3>Sources</h3><ul class="sources">${g.sources.map((s) => `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(sourceLabel(s))}</a></li>`).join('')}</ul>`;
 }
 

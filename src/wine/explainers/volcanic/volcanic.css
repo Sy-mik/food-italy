@@ -1,0 +1,87 @@
+/* Plansza „Volcanic wines” (src/wine/explainers/volcanic). Wszystko pod .vo; rama (.xp-bar, .xp-x) z src/explainers/explainer.css.
+   Język jak „Inside a cantina” i „Grappa”: ramki tuszem z twardym cieniem, nic poniżej 13 px.
+   Uwaga: w .xp-overlay zmienna --line to kolor, nie skrót obramowania, dlatego plansza ma własne --vo-*. */
+.vo {
+  --vo-ink: var(--ink, #2a1c12); --vo-muted: var(--ink-muted, #76604a); --vo-card: #fffdf6;
+  --vo-rock: #5b5049; --vo-lava: var(--accent, #b8321f); --vo-sea: #dbe7e4;
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  background: var(--paper-light, #fbf4e4); color: var(--vo-ink); font: 16px/1.5 var(--font-ui, system-ui, sans-serif);
+}
+.vo *, .vo *::before { box-sizing: border-box; }
+.vo :focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
+.vo-head { padding: 14px 18px 12px; border-bottom: 2px solid var(--vo-ink); }
+.vo-lead { margin: 6px 0 0; max-width: 78ch; font-size: 15px; }
+
+.vo-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); align-items: start; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 18px 18px 6px; }
+.vo-fig { position: sticky; top: 12px; border: 2px solid var(--vo-ink); border-radius: 4px; background: var(--vo-sea); box-shadow: 4px 4px 0 var(--vo-ink); overflow: hidden; }
+.vo-map { display: block; width: 100%; height: auto; max-height: calc(100vh - 210px); }
+.vo-land path { fill: var(--land-3, #f6e7c4); stroke: var(--vo-ink); stroke-width: 0.7; stroke-linejoin: round; }
+
+.vo-mk { cursor: pointer; }
+.vo-hit { fill: transparent; }
+.vo-cone { fill: var(--vo-rock); stroke: var(--vo-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.vo-lava { fill: var(--vo-lava); stroke: var(--vo-ink); stroke-width: 1; stroke-linejoin: round; }
+.vo-smoke { fill: #fffdf6; stroke: var(--vo-ink); stroke-width: 1; }
+.vo-mk.is-empty .vo-cone { fill: var(--vo-card); stroke-dasharray: 2.4 1.8; }
+.vo-mk:hover .vo-cone { fill: var(--vo-ink); }
+.vo-mk.is-empty:hover .vo-cone { fill: var(--land-selected, #fff3d4); }
+.vo-mk.is-on .vo-hit { fill: var(--land-selected, #fff3d4); stroke: var(--vo-ink); stroke-width: 1.4; }
+.vo-mk.is-on .vo-cone { fill: var(--vo-lava); }
+.vo-mk.is-on.is-empty .vo-cone { fill: var(--vo-card); }
+.vo-lb { font: 600 11px var(--font-ui, system-ui, sans-serif); fill: var(--vo-ink); paint-order: stroke; stroke: var(--vo-card); stroke-width: 3px; stroke-linejoin: round; dominant-baseline: middle; }
+.vo-mk.is-on .vo-lb { font-weight: 800; }
+
+.vo-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 8px 12px; list-style: none; border-top: 1.5px solid var(--vo-ink); background: var(--vo-card); font-size: 13px; }
+.vo-key li { display: flex; align-items: center; gap: 6px; }
+.vo-key svg { width: 22px; height: 25px; flex: none; }
+.vo-key .vo-mk { cursor: default; }
+
+.vo-side { min-width: 0; }
+.vo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.vo-tabs button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 14px; border: 1.5px solid var(--vo-ink); border-radius: 999px;
+  background: var(--paper-light, #fbf4e4); color: var(--vo-ink); font: 600 14px var(--font-ui, system-ui, sans-serif); cursor: pointer; white-space: nowrap; }
+.vo-tabs b { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--paper, #f6ead2); border: 1.5px solid var(--vo-ink); font: 700 13px/21px var(--font-ui, system-ui, sans-serif); text-align: center; color: var(--vo-ink); }
+.vo-tabs button:hover { background: var(--paper, #f6ead2); }
+.vo-tabs button[aria-pressed='true'] { background: var(--vo-ink); color: var(--paper-light, #fbf4e4); box-shadow: 2px 2px 0 var(--vo-lava); }
+
+.vo-card { border: 2px solid var(--vo-ink); border-radius: 4px; background: var(--vo-card); box-shadow: 4px 4px 0 var(--vo-ink); padding: 16px 18px 18px; }
+.vo-kind { margin: 0; font: 700 13px var(--font-ui, system-ui, sans-serif); color: var(--vo-lava); }
+.vo-title { margin: 2px 0 2px; font: italic 700 1.7rem/1.15 var(--font-display, Georgia, serif); }
+.vo-where { margin: 0 0 10px; font-size: 13px; color: var(--vo-muted); }
+.vo-facts { margin: 0; padding-left: 20px; font-size: 15px; display: grid; gap: 6px; }
+.vo-h3 { margin: 18px 0 8px; padding-top: 12px; border-top: 1.5px solid var(--vo-ink); font: 700 14px var(--font-ui, system-ui, sans-serif); }
+.vo-wines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vo-wines li.is-focus { margin: 0 -8px; padding: 6px 8px; background: var(--land-selected, #fff3d4); border: 1.5px solid var(--vo-ink); border-radius: 6px; }
+.vo-wine { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 4px; border: 1.5px solid transparent; border-radius: 8px; background: none; text-align: left; color: var(--vo-ink); cursor: pointer; }
+.vo-wine:hover { border-color: var(--vo-ink); background: var(--paper-light, #fbf4e4); }
+.vo-wine > .dish-icon { flex: none; }
+.vo-wine > span:not(.dish-icon) { flex: 1; min-width: 0; }
+.vo-wine strong { display: block; font: 700 15px/1.25 var(--font-ui, system-ui, sans-serif); }
+.vo-wine small { display: block; font: 13px/1.3 var(--font-ui, system-ui, sans-serif); color: var(--vo-muted); }
+.vo-share { flex: none; padding: 2px 9px; border: 1.5px solid var(--vo-ink); border-radius: 999px; font: 700 13px/1.4 var(--font-ui, system-ui, sans-serif); font-style: normal; white-space: nowrap; }
+.vo-all { background: var(--vo-rock); color: #fffdf6; }
+.vo-mostly { background: #cfc5bb; }
+.vo-partly { background: var(--vo-card); border-style: dashed; }
+.vo-note { margin: 2px 0 0 50px; font-size: 14px; line-height: 1.45; }
+.vo-note a, .vo-src a { color: inherit; text-underline-offset: 2px; }
+.vo-note a { white-space: nowrap; font-size: 13px; color: var(--vo-muted); }
+.vo-notyet { margin: 0; font-size: 15px; }
+.vo-src { margin: 0; padding-left: 20px; font-size: 13px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+
+.vo-foot { max-width: 1180px; margin: 0 auto; padding: 18px 18px 32px; }
+.vo-foot h2 { margin: 0 0 4px; font: 700 14px var(--font-ui, system-ui, sans-serif); }
+.vo-foot p { margin: 0; max-width: 86ch; font-size: 14px; color: var(--vo-muted); }
+
+@media (max-width: 860px) {
+  .vo-main { display: block; padding: 12px 12px 6px; }
+  .vo-fig { position: static; margin-bottom: 14px; }
+  .vo-map { max-height: 52vh; }
+  /* na wąskim ekranie podpis ma tylko wybrany znacznik; resztę nazywają przyciski pod mapą */
+  .vo-lb { display: none; font-size: 15px; }
+  .vo-mk.is-on .vo-lb { display: block; }
+  .vo-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 12px; padding: 2px 12px 6px; scrollbar-width: thin; }
+  .vo-tabs button { flex: none; }
+  .vo-note { margin-left: 0; }
+  .vo-wine { flex-wrap: wrap; }
+  .vo-foot { padding: 14px 12px 28px; }
+}
