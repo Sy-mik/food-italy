@@ -140,6 +140,928 @@
         "https://it.wikipedia.org/wiki/Est!_Est!!_Est!!!_di_Montefiascone",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "aleatico-di-gradoli",
+      "name": {
+        "it": "Aleatico di Gradoli"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "aleatico",
+          "note": "min. 95%"
+        }
+      ],
+      "provinces": [
+        "VT"
+      ],
+      "place": "Gradoli",
+      "canon": true,
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "dry pastries and biscuits"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Aleatico_di_Gradoli",
+      "taste": {
+        "sweetness": 4,
+        "acidity": 3,
+        "tannin": 1,
+        "body": 3,
+        "alcohol": 1,
+        "aroma": 4
+      },
+      "description": {
+        "en": "A sweet red from Aleatico grown in Gradoli, Grotte di Castro, San Lorenzo Nuovo and part of Latera, above Lake Bolsena: garnet with violet tints, delicately aromatic, soft and velvety, with at least 9.5% alcohol. There is also a fortified liquoroso, a liquoroso riserva and a passito."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aleatico_di_Gradoli",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2006",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "aprilia",
+      "name": {
+        "it": "Aprilia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "5–35%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso and Rosato"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 85%, the Merlot"
+        }
+      ],
+      "provinces": [
+        "LT",
+        "RM"
+      ],
+      "place": "Aprilia",
+      "description": {
+        "en": "From Aprilia and parts of Cisterna di Latina, Latina and Nettuno, on the reclaimed plain south of Rome: a white from Trebbiano toscano and Chardonnay, a Sangiovese-led red and rosé with Cabernet Sauvignon and Merlot, and a Merlot."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Aprilia_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2013",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "atina",
+      "name": {
+        "it": "Atina"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "min. 50%, the Rosso"
+        },
+        {
+          "grape": "syrah",
+          "note": "min. 10%"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 10%"
+        },
+        {
+          "grape": "cabernet-franc",
+          "note": "min. 10%"
+        },
+        {
+          "grape": "semillon",
+          "note": "min. 85%, the Semillon"
+        }
+      ],
+      "provinces": [
+        "FR"
+      ],
+      "place": "Atina",
+      "description": {
+        "en": "Wines of the Valle di Comino and its hills in the province of Frosinone, from vineyards at 70–600 m in Atina and eleven neighbouring comuni: a red from Cabernet Sauvignon with Syrah, Merlot and Cabernet Franc, a Cabernet and a Sémillon; the reds also as riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Atina_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2017",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "bianco-capena",
+      "name": {
+        "it": "Bianco Capena"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio and Malvasia toscana, max. 55%"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano giallo, min. 25%"
+        },
+        {
+          "grape": "bellone",
+          "note": "with Bombino, max. 20%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Capena",
+      "description": {
+        "en": "A white from Capena and parts of Fiano Romano, Morlupo and Castelnuovo di Porto, north of Rome, from Malvasia and Trebbiano with some Bellone and Bombino; dry or lightly sweet, also superiore."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bianco_Capena",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2026",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "castelli-romani",
+      "name": {
+        "it": "Castelli Romani"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio and Trebbiano, min. 70%, the Bianco"
+        },
+        {
+          "grape": "malvasia-del-lazio"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "with Cesanese, Merlot, Nero buono and Sangiovese, min. 85%, the Rosso"
+        },
+        {
+          "grape": "sangiovese"
+        },
+        {
+          "grape": "merlot"
+        }
+      ],
+      "provinces": [
+        "RM",
+        "LT"
+      ],
+      "description": {
+        "en": "The umbrella DOC of the Alban Hills south-east of Rome, from Albano, Ariccia, Frascati, Genzano, Marino, Velletri and many other comuni: a white from Malvasia and Trebbiano, a red from Cesanese, Merlot, Montepulciano, Nero buono and Sangiovese, and a rosé."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Castelli_Romani_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cerveteri",
+      "name": {
+        "it": "Cerveteri"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "locally Procanico, min. 50%, the Bianco; min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "max. 35%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "with Montepulciano, min. 60%, the Rosso"
+        },
+        {
+          "grape": "montepulciano"
+        },
+        {
+          "grape": "merlot",
+          "note": "max. 35%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "RM",
+        "VT"
+      ],
+      "place": "Cerveteri",
+      "description": {
+        "en": "From Cerveteri, Ladispoli, Santa Marinella and Civitavecchia and parts of Rome, Allumiere, Tolfa and Tarquinia, along the coast north of Rome: a white from Trebbiano (here called Procanico) and Malvasia, dry, lightly sweet or frizzante, a red from Sangiovese and Montepulciano with Merlot, a rosé and a Trebbiano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cerveteri_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2064",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cesanese-di-affile",
+      "name": {
+        "it": "Cesanese di Affile"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cesanese-d-affile",
+          "note": "min. 90%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Affile",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "pasta with meat sauces"
+        },
+        {
+          "group": "red-meat",
+          "note": "red meat and pork, roast lamb, pork chops"
+        },
+        {
+          "group": "white-meat",
+          "note": "roast rabbit"
+        },
+        {
+          "group": "aged-cheese"
+        },
+        {
+          "group": "cured-meats",
+          "note": "aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Cesanese_di_Affile",
+      "description": {
+        "en": "Also simply Affile: a red from Cesanese d'Affile grown in Affile, Roiate and Arcinazzo Romano, on high hills of red, iron-rich soils on the slopes of the Monti Affilani. It may not be sold before 1 July after the harvest."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cesanese_di_Affile",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cesanese-di-olevano-romano",
+      "name": {
+        "it": "Cesanese di Olevano Romano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cesanese-d-affile",
+          "note": "with Cesanese comune, min. 85%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Olevano Romano",
+      "description": {
+        "en": "Also simply Olevano Romano: a red from Cesanese d'Affile and Cesanese comune grown in Olevano Romano and Genazzano, on the slopes of the Monti Simbruini in the upper Sacco valley, partly on volcanic soils."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cesanese_di_Olevano_Romano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "circeo",
+      "name": {
+        "it": "Circeo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 55%, the Bianco; min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 55%, the Rosso and Rosato; min. 85%, the Merlot"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 85%, the Sangiovese"
+        }
+      ],
+      "provinces": [
+        "LT"
+      ],
+      "place": "San Felice Circeo",
+      "description": {
+        "en": "From parts of Latina, Sabaudia, San Felice Circeo and Terracina, around Monte Circeo: a white from Trebbiano toscano with Chardonnay and Malvasia del Lazio, a Merlot-led red, rosé and novello, and single-grape Trebbiano, Merlot and Sangiovese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Circeo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-albani",
+      "name": {
+        "it": "Colli Albani"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "up to 60%"
+        },
+        {
+          "grape": "malvasia-del-lazio",
+          "note": "5–45%"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Albano Laziale",
+      "description": {
+        "en": "A white from Ariccia, Albano Laziale, Pomezia, Ardea, Castel Gandolfo and Lanuvio, from Malvasia and Trebbiano; dry, off-dry, medium-sweet or sweet, also superiore, novello and spumante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Albani_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-della-sabina",
+      "name": {
+        "it": "Colli della Sabina"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-del-lazio",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "40–70%, the Rosso"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "15–40%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "RI",
+        "RM"
+      ],
+      "description": {
+        "en": "Wines of the Sabine hills in the provinces of Rieti and Rome: a white from Malvasia del Lazio with Trebbiano, and a red from Sangiovese and Montepulciano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_della_Sabina",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "tuscia",
+      "name": {
+        "it": "Tuscia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "40–80%, the Bianco; min. 85%, the Procanico"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "50–65%, the Rosso and Rosato"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "20–45%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "VT"
+      ],
+      "place": "Viterbo",
+      "description": {
+        "en": "Also Colli Etruschi Viterbesi: the broad DOC of the province of Viterbo, from Viterbo to Lake Bolsena and Acquapendente. A Trebbiano-based white, a Sangiovese and Montepulciano red and rosé, and many single-grape types: Procanico, Grechetto, Rossetto, Moscatello, Sangiovese, Grechetto rosso, Violone (Montepulciano), Canaiolo and Merlot."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tuscia_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-lanuvini",
+      "name": {
+        "it": "Colli Lanuvini"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-giallo",
+          "note": "with Trebbiano toscano, 30–100%"
+        },
+        {
+          "grape": "trebbiano-toscano"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "up to 70%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Lanuvio",
+      "description": {
+        "en": "A white from Trebbiano giallo, Trebbiano toscano and Malvasia di Candia from the hills of Lanuvio in the Castelli Romani; dry or medium-sweet, straw-yellow."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Lanuvini",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "cori",
+      "name": {
+        "it": "Cori"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "bellone",
+          "note": "min. 50%, the Bianco; min. 85%, the Bellone"
+        },
+        {
+          "grape": "malvasia-del-lazio",
+          "note": "min. 20%, the Bianco"
+        },
+        {
+          "grape": "nero-buono",
+          "note": "min. 50%, the Rosso; min. 85%, the Nero Buono"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "min. 20%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "LT"
+      ],
+      "place": "Cori",
+      "description": {
+        "en": "From Cori and part of Cisterna di Latina, on the Monti Lepini: a white from Bellone, Malvasia del Lazio and Greco, a red from the local Nero buono with Montepulciano and Cesanese, and single-grape Bellone and Nero Buono."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cori_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "frascati",
+      "name": {
+        "it": "Frascati"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio, min. 70%"
+        },
+        {
+          "grape": "malvasia-del-lazio"
+        },
+        {
+          "grape": "bellone",
+          "note": "with Bombino bianco, Greco bianco, Trebbiano toscano and Trebbiano giallo, max. 30%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Frascati",
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "as an aperitif and with antipasti"
+        },
+        {
+          "group": "soups"
+        },
+        {
+          "group": "pasta-light",
+          "note": "first courses"
+        },
+        {
+          "group": "fish"
+        },
+        {
+          "group": "white-meat"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Frascati_(vino)",
+      "description": {
+        "en": "The best-known white of the Castelli Romani, from about 8,300 ha of volcanic soils on the northern slopes of the Alban Hills, in Frascati, Grottaferrata, Monte Porzio Catone and parts of Rome and Monte Compatri; also spumante. Frascati Superiore and Cannellino di Frascati are now separate DOCGs."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frascati_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "genazzano",
+      "name": {
+        "it": "Genazzano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "ciliegiolo",
+          "note": "min. 85%, the Rosso"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "min. 85%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "RM",
+        "FR"
+      ],
+      "place": "Genazzano",
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "the Rosso: meat sauces"
+        },
+        {
+          "group": "red-meat",
+          "note": "the Rosso: roast or grilled"
+        },
+        {
+          "group": "fish",
+          "note": "the Bianco: fish antipasti, baked or grilled fish"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Genazzano_(vino)",
+      "description": {
+        "en": "From Genazzano, Olevano Romano, San Vito Romano and Cave, and Paliano in the province of Frosinone: a red from Ciliegiolo and a white from Malvasia bianca di Candia."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Genazzano_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "marino",
+      "name": {
+        "it": "Marino"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia rossa, min. 50%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Marino",
+      "goesWith": [
+        {
+          "group": "fish"
+        },
+        {
+          "group": "aperitivo",
+          "note": "antipasti such as anchovies in green sauce"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Marino_(vino)",
+      "description": {
+        "en": "The white of Marino in the Castelli Romani, known in Roman times as Albanum: from Malvasia, dry to sweet, also Classico, superiore, frizzante, spumante, late harvest and passito, and single-grape Bellone, Bombino, Greco, Malvasia del Lazio and Trebbiano verde."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Marino_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montecompatri",
+      "name": {
+        "it": "Montecompatri"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio, max. 70%"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano verde and Trebbiano giallo, min. 30%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Colonna",
+      "description": {
+        "en": "Also Montecompatri-Colonna or Colonna: a white from Malvasia and Trebbiano, with a little Bellone and Bombino, from Colonna and parts of Monte Compatri, Zagarolo and Rocca Priora; dry, frizzante or superiore."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montecompatri-Colonna",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "moscato-di-terracina",
+      "name": {
+        "it": "Moscato di Terracina"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "moscato-di-terracina",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "LT"
+      ],
+      "place": "Terracina",
+      "description": {
+        "en": "Also simply Terracina: wines from the local Moscato di Terracina grown in Monte San Biagio, Terracina and Sonnino, made dry, medium-sweet, passito and spumante."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato_di_Terracina",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "nettuno",
+      "name": {
+        "it": "Nettuno"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "bellone",
+          "note": "30–70%, the Bianco; min. 85%, the Bellone"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "30–50%, the Bianco"
+        },
+        {
+          "grape": "merlot",
+          "note": "30–70%, the Rosso"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "30–50%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Nettuno",
+      "description": {
+        "en": "From Anzio and Nettuno on the coast south of Rome: a white from Bellone and Trebbiano, a Bellone (locally Cacchione), a red and novello from Merlot and Sangiovese, and a rosé."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Nettuno_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "roma",
+      "name": {
+        "it": "Roma"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-del-lazio",
+          "note": "min. 50%, the Bianco and Romanella; min. 85%, the Malvasia puntinata"
+        },
+        {
+          "grape": "bellone",
+          "note": "min. 85%, the Bellone"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "min. 50%, the Rosso and Rosato"
+        },
+        {
+          "grape": "cesanese-d-affile",
+          "note": "with Sangiovese, Cabernet and Syrah, min. 35%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Roma",
+      "description": {
+        "en": "A DOC created in 2011 for dozens of comuni around the capital: a white and the Romanella spumante from Malvasia del Lazio, a Montepulciano-led red and rosé, and single-grape Malvasia puntinata and Bellone. The riserva is allowed only in the Classico subzone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Roma_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "tarquinia",
+      "name": {
+        "it": "Tarquinia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano giallo, min. 50%, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Lazio, max. 35%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "25–60%, the Rosso and Rosato"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "25–60%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "RM",
+        "VT"
+      ],
+      "place": "Tarquinia",
+      "description": {
+        "en": "From the Etruscan coast and hills between Tarquinia, Montalto di Castro, Civitavecchia, Tolfa and Lake Bracciano: a white from Trebbiano and Malvasia, and a red and rosé from Sangiovese and Montepulciano with Cesanese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Tarquinia_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "velletri",
+      "name": {
+        "it": "Velletri"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia puntinata, max. 70%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano verde and giallo, min. 30%"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "30–50%, the Rosso"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "10–45%, the Rosso"
+        },
+        {
+          "grape": "cesanese-d-affile",
+          "note": "with Cesanese comune, min. 10%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "RM",
+        "LT"
+      ],
+      "place": "Velletri",
+      "description": {
+        "en": "From Velletri and Lariano and part of Cisterna di Latina, on the southern slopes of the Alban Hills: a white from Malvasia and Trebbiano, and a red from Montepulciano, Sangiovese and Cesanese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Velletri_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vignanello",
+      "name": {
+        "it": "Vignanello"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Trebbiano giallo, min. 70%, the Bianco"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "with Malvasia del Chianti, max. 30%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso"
+        },
+        {
+          "grape": "ciliegiolo",
+          "note": "max. 40%, the Rosso"
+        }
+      ],
+      "provinces": [
+        "VT"
+      ],
+      "place": "Vignanello",
+      "description": {
+        "en": "From Vignanello, Vasanello, Bassano in Teverina, Corchiano and parts of Soriano nel Cimino, Fabrica di Roma and Gallese: a Trebbiano-based white, also superiore and late harvest, a Greco (Greco di Vignanello), also spumante, and a red from Sangiovese and Ciliegiolo, also riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vignanello_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "zagarolo",
+      "name": {
+        "it": "Zagarolo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "30–100%"
+        },
+        {
+          "grape": "malvasia-bianca-di-candia",
+          "note": "up to 70%"
+        }
+      ],
+      "provinces": [
+        "RM"
+      ],
+      "place": "Zagarolo",
+      "description": {
+        "en": "A white from Trebbiano toscano and Malvasia di Candia from Zagarolo in the hills east of Rome; dry or medium-sweet, soft and straw-yellow."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Zagarolo_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

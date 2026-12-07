@@ -888,6 +888,60 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Ottavianello"
       ]
+    },
+    {
+      "id": "bellone",
+      "name": "Bellone",
+      "colour": "white",
+      "synonyms": [
+        "Cacchione"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bellone"
+      ]
+    },
+    {
+      "id": "nero-buono",
+      "name": "Nero buono",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Cori_(vino)"
+      ]
+    },
+    {
+      "id": "malvasia-del-lazio",
+      "name": "Malvasia del Lazio",
+      "colour": "white",
+      "synonyms": [
+        "Malvasia puntinata"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Frascati_(vino)"
+      ]
+    },
+    {
+      "id": "trebbiano-giallo",
+      "name": "Trebbiano giallo",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Lanuvini"
+      ]
+    },
+    {
+      "id": "semillon",
+      "name": "Sémillon",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sémillon"
+      ]
+    },
+    {
+      "id": "moscato-di-terracina",
+      "name": "Moscato di Terracina",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Moscato_di_Terracina"
+      ]
     }
   ]
 }
