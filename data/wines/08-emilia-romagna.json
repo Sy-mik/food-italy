@@ -25,8 +25,12 @@
       "pairs": [
         "tortellini",
         "tagliatelle-al-ragu",
-        "lasagne-alla-bolognese"
+        "lasagne-alla-bolognese",
+        "parmigiano-reggiano"
       ],
+      "pairsSources": {
+        "parmigiano-reggiano": "https://www.parmigianoreggiano.com/recipes-more-pairings/wine-and-parmigiano-reggiano"
+      },
       "canon": true,
       "taste": {
         "sweetness": 1,

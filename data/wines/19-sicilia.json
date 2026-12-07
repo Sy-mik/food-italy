@@ -31,10 +31,12 @@
         "aroma": 4
       },
       "pairs": [
-        "gorgonzola"
+        "gorgonzola",
+        "parmigiano-reggiano"
       ],
       "pairsSources": {
-        "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola"
+        "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola",
+        "parmigiano-reggiano": "https://www.parmigianoreggiano.com/recipes-more-pairings/wine-and-parmigiano-reggiano"
       },
       "description": {
         "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."

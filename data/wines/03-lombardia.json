@@ -593,8 +593,12 @@
         "MN"
       ],
       "pairs": [
-        "tortelli-di-zucca"
+        "tortelli-di-zucca",
+        "parmigiano-reggiano"
       ],
+      "pairsSources": {
+        "parmigiano-reggiano": "https://www.parmigianoreggiano.com/recipes-more-pairings/wine-and-parmigiano-reggiano"
+      },
       "goesWith": [
         {
           "group": "cured-meats",

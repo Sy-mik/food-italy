@@ -7,6 +7,7 @@ export const CONSORTIA: Record<string, string> = {
   'franciacorta.wine': 'Consorzio Franciacorta',
   'prosecco.wine': 'Consorzio Prosecco DOC',
   'trentodoc.com': 'Istituto Trentodoc',
+  'parmigianoreggiano.com': 'Consorzio Parmigiano Reggiano',
 };
 
 export const consortiumOf = (url: string): string | undefined => {
