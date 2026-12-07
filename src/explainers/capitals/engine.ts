@@ -16,8 +16,9 @@ export const SLOT = [0, MO + SAT, MO + N + GAP];
 
 export type Mat = string | number;
 export type MatFn = (x: number, y: number, z: number) => Mat;
-/** Miejsce związane z jedzeniem, które kursor może wskazać (zabytki i reszta scenografii nie mają tagów: bez informacji
- *  turystycznej). `more`: karta faktów, `src`: źródła faktów [etykieta, adres], `dishes`: id dań z bazy, `chip: false`: bez przycisku w legendzie. */
+/** Miejsce, które kursor może wskazać. Dwa zastosowania: na planszach stolic (capitals/) to miejsca związane z jedzeniem,
+ *  a zabytki i reszta scenografii nie mają tagów (bez informacji turystycznej); na planszach okolic warstwy Places
+ *  (areas/, docs/PLAN-MIEJSCA.md) to miejsca z postów kanału, a tekst bierze się z data/areas. `more`: karta faktów, `src`: źródła faktów [etykieta, adres], `dishes`: id dań z bazy, `chip: false`: bez przycisku w legendzie. */
 export interface TagInfo { id: string; name: string; text: string; more?: [string, string][]; src?: [string, string][]; dishes?: string[]; chip?: boolean }
 /** Nocne światło punktowe: pozycja, promień, kolor (0..1) i moc. */
 export interface Light { x: number; y: number; z: number; r: number; c: number[]; p: number }

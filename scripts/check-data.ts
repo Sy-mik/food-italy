@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { RegionFileSchema, PlacesFileSchema, AreasFileSchema, CuisineFileSchema } from '../src/schema';
+import { BOARDS } from '../src/explainers/areas/boards';
 import { FAMILIES } from '../src/explainers/families/data';
 import { FAMILY_OF } from '../src/explainers/families/members';
 import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
@@ -404,6 +405,17 @@ if (existsSync(areasDir)) for (const file of readdirSync(areasDir).filter((f) =>
     else if (provs.get(a.province) !== r.region) errors.push(`${at}: prowincja ${a.province} nie leży w regionie ${r.region}`);
     if (a.status === 'live' && !a.posts.length) errors.push(`${at}: status live wymaga co najmniej jednego posta w "posts"`);
     if (a.verifiedAt < staleBefore) staleAreas.push(`${a.id} (${a.verifiedAt})`);
+    // plansza okolicy (src/explainers/areas/boards): istnieje, pokazuje tę okolicę, jej tagi to miejsca z tej okolicy
+    if (a.board) {
+      const b = BOARDS[a.board];
+      if (!b) errors.push(`${at}: plansza "${a.board}" nie istnieje w src/explainers/areas/boards`);
+      else {
+        if (b.area !== a.id) errors.push(`${at}: plansza "${a.board}" jest dla okolicy "${b.area}"`);
+        for (const id of b.spots) if (!a.spots.some((s) => s.id === id)) errors.push(`${at}: plansza "${a.board}" ma miejsce "${id}", którego nie ma w okolicy`);
+        const off = a.spots.filter((s) => !b.spots.includes(s.id)).map((s) => s.id);
+        if (off.length) console.warn(`Uwaga: ${at}: miejsca bez tagu na planszy "${a.board}": ${off.join(', ')}`);
+      }
+    }
     for (const u of a.posts) urls.push(u.url);
     const pl = (what: string, t: { pl: string } | undefined) => { if (t && !t.pl.trim()) noPl.push(`${a.id}: ${what}`); };
     pl('name', a.name);

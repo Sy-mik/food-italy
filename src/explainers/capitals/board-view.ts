@@ -1,0 +1,233 @@
+// Wspólna obsługa widoku planszy z voxeli (docs/PLAN-MIEJSCA.md, krok 3): skale i przybliżenie do miejsca, płynne
+// przejścia, dwa palce, przeciąganie myszą, przyciski ZOOM / ROTATE / NIGHT / REPLAY i telefon z kartami
+// (plansza w przyklejonym oknie, przewijanie kart kieruje kamerę). Używają jej plansze stolic (capitals/index.ts)
+// i plansze okolic warstwy Places (areas/index.ts). Moduł nie wie nic o daniach ani o tym, co opisują tagi.
+// Układ HTML: boardLayout() (klasy .cp z capitals.css).
+import { W, H, type Board } from './engine';
+
+/** Szkielet nakładki z planszą: nagłówek, zakładki, płótno z przyciskami, legenda i opis (style: capitals.css). */
+export function boardLayout(kicker: string, building: string) {
+  return `
+<div class="cp">
+  <header class="cp-head xp-bar">
+    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker xp-kicker">${kicker}</p><h1 class="xp-h1"></h1></div></div><p class="cp-lede"></p></div>
+    <button type="button" class="cp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
+  </header>
+  <nav class="cp-tabs" aria-label="Cities"></nav>
+  <div class="cp-wrap">
+    <div class="cp-card">
+      <div class="cp-stagewrap">
+        <div class="cp-stage"><canvas role="img"></canvas></div>
+        <div class="cp-building" role="status">${building}</div>
+        <div class="cp-controls">
+          <button type="button" class="cp-px" data-zoom aria-pressed="false">ZOOM IN</button>
+          <button type="button" class="cp-px" data-rot title="Rotate the board 90°">ROTATE</button>
+          <button type="button" class="cp-px" data-night aria-pressed="false">NIGHT</button>
+          <button type="button" class="cp-px" data-replay>REPLAY</button>
+        </div>
+      </div>
+      <div class="cp-legend" role="group" aria-label="On the board"></div>
+    </div>
+    <aside class="cp-info" aria-live="polite"></aside>
+  </div>
+</div>`;
+}
+
+export interface BoardViewOpts {
+  /** element z boardLayout() */
+  root: HTMLElement;
+  /** plansza w miejscu mapy (cała powierzchnia, opis w panelu obok) */
+  full: boolean;
+  /** telefon: okno z planszą i karty pod nim */
+  cards: boolean;
+  /** wysokość okna planszy na telefonie */
+  winH: number;
+  board: () => Board | null;
+  /** wskazane miejsce (tag): po obrocie zostaje w kadrze */
+  pinned: () => number;
+  /** przed obrotem i po nim: obrót planszy i przerysowanie opisu robi wywołujący */
+  onRotate: () => void;
+  onNight: (night: boolean) => void;
+  /** telefon z kartami: przewinięcie do karty albo kart pod oknem wskazuje to miejsce (0 = całe miasto) */
+  pin: (tag: number) => void;
+  /** telefon z kartami: elementy, które przy przewijaniu decydują o kadrze (karty z data-tag; bez data-tag = całe miasto) */
+  cardSel?: string;
+}
+
+export function createBoardView(o: BoardViewOpts) {
+  const $ = <T extends Element>(s: string) => o.root.querySelector<T>(s)!;
+  const cp = $<HTMLElement>('.cp'), stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), wrap = $<HTMLElement>('.cp-stagewrap');
+  const info = $<HTMLElement>('.cp-info'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
+  const { full, cards } = o;
+  const WIN_H = o.winH;
+  if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
+
+  /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
+  let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
+  function setZoom(i: number, fx = cfx, fy = cfy) {
+    zi = i; const z = levels[i];
+    // telefon: cały kadr bez przewijania; okno rośnie tylko przy ręcznym powiększeniu (ZOOM IN, dwa palce), żeby było co przesuwać
+    if (cards) { stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
+    else if (!full) {
+      stage.style.height = narrow ? `${i && !zoomed ? Math.round(Math.min(H * z, innerHeight * 0.56)) : baseH}px` : '';
+      stage.style.overflow = narrow && !i ? 'hidden' : '';
+    }
+    cv.style.width = z ? `${W * z}px` : '100%'; cv.style.maxWidth = z ? 'none' : '';
+    const last = i === levels.length - 1 && levels.length > 1;
+    btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(i > 0));
+    stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
+  }
+  btnZoom.onclick = () => { if (zoomed && zi) { zoomTo(0); return; } setZoom((zi + 1) % levels.length); };
+  /** Przybliżenie do miejsca: po kliknięciu działki (na planszy albo w panelu) wypełnia ona kadr, 0 wraca do całego miasta.
+   *  W szerokiej nakładce tylko przesuwa widok na miejsce, bez zmiany skali. */
+  let zoomed = 0, zanim = 0;
+  function zoomTo(tag: number, animate = true) {
+    const board = o.board();
+    if (!board) return;
+    const b = tag ? board.tagBounds(tag) : null;
+    if (!full && !narrow) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
+    baseLevels(); board.setQuiet(!!b);
+    if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
+    // na telefonie kadr jest mały, więc margines na etykietę działki węższy, a skala najwyżej 2× (piksele 1:2)
+    const padX = full ? 56 : 20, padY = full ? 56 : 36, fit = levels[0];
+    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), ((full ? stage.clientHeight : baseH) - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
+    levels = [fit, z]; zoomed = tag;
+    glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
+  }
+  /** Płynna zmiana skali i środka widoku (ok. 0,4 s); na końcu zwykłe setZoom, które ustawia też przycisk. */
+  function glide(i: number, z: number, fx: number, fy: number, animate: boolean) {
+    cancelAnimationFrame(zanim);
+    const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+    const z0 = cr.width / W, fx0 = (sr.left + stage.clientWidth / 2 - cr.left) / cr.width, fy0 = (sr.top + stage.clientHeight / 2 - cr.top) / cr.height;
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { setZoom(i, fx, fy); return; }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / 420), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      cv.style.width = `${W * (z0 + (z - z0) * e)}px`; cv.style.maxWidth = 'none';
+      stage.scrollLeft = cv.clientWidth * (fx0 + (fx - fx0) * e) - stage.clientWidth / 2;
+      stage.scrollTop = cv.clientHeight * (fy0 + (fy - fy0) * e) - stage.clientHeight / 2;
+      if (u < 1) zanim = requestAnimationFrame(step); else setZoom(i, fx, fy);
+    };
+    zanim = requestAnimationFrame(step);
+  }
+  /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. */
+  function refit() { baseLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(Math.min(zi, levels.length - 1)); }
+  /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
+   *  nigdy mniejsza niż cała plansza. Środek widoku na środku miasta. Pasy nad i pod planszą mają kolory brzegów nieba
+   *  (capitals.css, .cp-full .cp-stagewrap). */
+  function fitLevels() {
+    const b = o.board()!.bounds(), padX = 28, padY = 48, sw = stage.clientWidth, sh = stage.clientHeight;
+    const s = Math.max(Math.min(sw / W, sh / H), Math.min((sw - 2 * padX) / (b[2] - b[0]), (sh - 2 * padY) / (b[3] - b[1])));
+    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
+    levels = [s, s * 2];
+  }
+  /** Skale bez przybliżonego miejsca. W nakładce na wąskim ekranie (telefon): całe miasto na szerokość okna, 1:1 i 2×,
+   *  a okno planszy ma wysokość płótna w skali miasta, więc na starcie nic się nie przewija. Na szerokim: cała plansza i 2×. */
+  let narrow = false, lastW = 0, baseH = 0;
+  function baseLevels() {
+    if (full) return fitLevels();
+    const board = o.board()!;
+    // telefon z kartami: miasto 1:1 w oknie o stałej wysokości, przybliżenie do miejsca najwyżej 2×
+    // środek okna na kafelku głównym, nie na środku całej planszy (działki bywają rozłożone nierówno, więc tamten się rozjeżdżał)
+    if (cards) { const b = board.mainBounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
+    const sw = stage.clientWidth;
+    narrow = sw < 700;
+    if (!narrow) { levels = [0, 2]; return; }
+    const b = board.bounds(), city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
+    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
+    levels = city < 0.8 ? [city, 1, 2] : [city, 2];
+    baseH = Math.ceil(H * city);
+  }
+  // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko po zmianie szerokości, bo wysokość okna ustawiamy sami)
+  const ro = new ResizeObserver(() => {
+    const board = o.board();
+    if (!board) return;
+    if (full) { refit(); return; }
+    if (stage.clientWidth === lastW) return;
+    lastW = stage.clientWidth;
+    const was = narrow; baseLevels();
+    if (narrow !== was) { zoomed = 0; zi = 0; board.setQuiet(false); }
+    // szeroka nakładka: skale się nie zmieniają, więc widok zostaje tam, gdzie go przesunięto
+    if (narrow || was) refit();
+  });
+  ro.observe(stage);
+  cv.ondblclick = (e) => { if (narrow) return; const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+
+  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
+  let pinch: { d: number } | null = null;
+  const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  stage.addEventListener('touchstart', (e) => { if (cards) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
+    const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
+    if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
+    else if (k < 0.75 && zi > 0) { if (zoomed) zoomTo(0); else setZoom(zi - 1, fx, fy); pinch.d = d; }
+  }, { passive: false });
+  stage.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
+
+  // przeciąganie myszą po powiększeniu (dotyk przewija natywnie)
+  let drag: number[] | null = null, moved = false;
+  stage.onpointerdown = (e) => { if (!pinch) moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
+  const onMove = (e: PointerEvent) => { if (!drag) return; if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > 4) moved = true; stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY; };
+  const onUp = () => { drag = null; };
+  window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+
+  // obrót wokół zaznaczonego miejsca: po obrocie jego działka zostaje na środku kadru (bez zaznaczenia: środek miasta)
+  $<HTMLButtonElement>('[data-rot]').onclick = () => {
+    o.onRotate();
+    const board = o.board();
+    if (!board) return;
+    if (full || narrow) refit();
+    const pinned = o.pinned(), b = pinned ? board.tagBounds(pinned) : null;
+    if (b && !((full || narrow) && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
+  };
+  $<HTMLButtonElement>('[data-replay]').onclick = () => o.board()?.replay();
+  let night = false;
+  btnNight.onclick = () => { night = !night; cp.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; o.board()?.setNight(night); o.onNight(night); };
+
+  /* ---------- telefon: karty pod oknem z planszą ---------- */
+  const cardSel = o.cardSel ?? '.cp-pc:not([hidden])';
+  /** Przewija kartę miejsca tuż pod okno i od razu kieruje na nie widok (po drodze inne karty nie przejmują okna). */
+  let lockTag = 0, lockUntil = 0;
+  function scrollToCard(tag: number, smooth = true) {
+    const el = info.querySelector<HTMLElement>(`.cp-pc[data-tag="${tag}"]:not([hidden])`);
+    if (!el) return;
+    lockTag = tag; lockUntil = performance.now() + 1500;
+    const top = cp.scrollTop + el.getBoundingClientRect().top - cp.getBoundingClientRect().top - parseFloat(getComputedStyle(cp).paddingTop) - wrap.offsetHeight - 10;
+    cp.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+    if (o.pinned() !== tag) { o.pin(tag); zoomTo(tag); }
+  }
+  /** Przewijanie: okno pokazuje miejsce z pierwszej karty pod nim; zanim okno się przyklei (i za ostatnią kartą), całe miasto. */
+  function onCardsScroll() {
+    if (!o.board()) return;
+    // okno przykleja się pod górnym odstępem .cp (obszar przyklejania nie obejmuje paddingu)
+    const wr = wrap.getBoundingClientRect(), stuck = wr.top <= cp.getBoundingClientRect().top + parseFloat(getComputedStyle(cp).paddingTop) + 1;
+    const el = stuck ? [...info.querySelectorAll<HTMLElement>(cardSel)].find((c) => c.getBoundingClientRect().bottom > wr.bottom + 48) : undefined;
+    const tag = el ? +(el.dataset.tag ?? 0) : 0;
+    if ((performance.now() < lockUntil && tag !== lockTag) || tag === o.pinned()) return;
+    o.pin(tag); zoomTo(tag);
+  }
+  const onScrollEnd = () => { lockUntil = 0; };
+  if (cards) {
+    cp.addEventListener('scroll', onCardsScroll, { passive: true });
+    // koniec płynnego przewijania zdejmuje blokadę wcześniej (przeglądarki bez scrollend czekają do jej końca)
+    cp.addEventListener('scrollend', onScrollEnd);
+  }
+
+  return {
+    setZoom, zoomTo, fitLevels, refit,
+    /** Po zbudowaniu planszy: skale i widok startowy. */
+    start() { if (full) { fitLevels(); setZoom(0); } else { baseLevels(); lastW = stage.clientWidth; setZoom(0); } },
+    /** Nowa plansza (inne miasto): bez przybliżonego miejsca. */
+    reset() { zoomed = 0; },
+    get narrow() { return narrow; },
+    get night() { return night; },
+    /** Czy ostatni gest był przeciąganiem albo dwoma palcami (wtedy kliknięcie nie wskazuje miejsca). */
+    get moved() { return moved; },
+    scrollToCard,
+    destroy() { ro.disconnect(); cancelAnimationFrame(zanim); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); },
+  };
+}
+export type BoardView = ReturnType<typeof createBoardView>;

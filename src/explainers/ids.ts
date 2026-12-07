@@ -1,5 +1,5 @@
 /** Identyfikatory dostępnych objaśnień. Danie wskazuje je polem "explainer". */
-export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging', 'borders', 'passport', 'strange-pizzas', 'capitals'] as const;
+export const EXPLAINER_IDS = ['parmigiano-reggiano', 'roman-pasta', 'families', 'pasta-shapes', 'seasons', 'aging', 'borders', 'passport', 'strange-pizzas', 'capitals', 'areas'] as const;
 export type ExplainerId = (typeof EXPLAINER_IDS)[number];
 export const isExplainerId = (v: unknown): v is ExplainerId => EXPLAINER_IDS.includes(v as ExplainerId);
 
@@ -22,5 +22,7 @@ export const EXPLAINER_META: Record<ExplainerId, { label: string; sub: string; g
   // `slide`: nakładka wjeżdża z lewej strony i tam wraca przy zamykaniu (src/explainers/explainer.css).
   // „Food capital” też nie jest w polu explainer: przycisk pokazuje się dla dań i regionów z capitals/members.ts.
   capitals: { label: 'Food capital', sub: 'The city in isometric pixels, and where its food comes from', glyph: '▦', loading: 'Building the city…', slide: true },
+  // plansza okolicy warstwy Places (docs/PLAN-MIEJSCA.md): przycisk w karcie okolicy i miejsca, nie w karcie dania ani w menu
+  areas: { label: 'Area board', sub: 'The area in isometric pixels, with every place on it', glyph: '▦', loading: 'Building the area…' },
   seasons: { label: 'In season', sub: 'When it is at its best, and the festivals for it', glyph: '◷', loading: 'Loading the calendar…' },
 };

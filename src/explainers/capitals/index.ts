@@ -10,7 +10,8 @@ import './capitals.css';
 import type { MountExplainer } from '../index';
 import { dishes, ICONS, iconFor, catVars } from '../../data';
 import { markOf } from '../../progress';
-import { createBoard, W, H, SIGN_ICON, type Board, type Sign } from './engine';
+import { createBoard, SIGN_ICON, type Board, type Sign } from './engine';
+import { boardLayout, createBoardView } from './board-view';
 import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
 import { CAPITAL_OF_REGION } from './members';
@@ -56,38 +57,16 @@ async function boardSigns(board: Board): Promise<Sign[]> {
 
 const isCapital = (v: string | undefined): v is CapitalId => CAPITAL_IDS.includes(v as CapitalId);
 
-const LAYOUT = `
-<div class="cp">
-  <header class="cp-head xp-bar">
-    <div><div class="cp-name"><span class="cp-shield"></span><div><p class="cp-kicker xp-kicker">Food capitals</p><h1 class="xp-h1"></h1></div></div><p class="cp-lede"></p></div>
-    <button type="button" class="cp-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
-  </header>
-  <nav class="cp-tabs" aria-label="Cities"></nav>
-  <div class="cp-wrap">
-    <div class="cp-card">
-      <div class="cp-stagewrap">
-        <div class="cp-stage"><canvas role="img"></canvas></div>
-        <div class="cp-building" role="status">Building the city…</div>
-        <div class="cp-controls">
-          <button type="button" class="cp-px" data-zoom aria-pressed="false">ZOOM IN</button>
-          <button type="button" class="cp-px" data-rot title="Rotate the board 90°">ROTATE</button>
-          <button type="button" class="cp-px" data-night aria-pressed="false">NIGHT</button>
-          <button type="button" class="cp-px" data-replay>REPLAY</button>
-        </div>
-      </div>
-      <div class="cp-legend" role="group" aria-label="On the board"></div>
-    </div>
-    <aside class="cp-info" aria-live="polite"></aside>
-  </div>
-</div>`;
+const LAYOUT = boardLayout('Food capitals', 'Building the city…');
+
 
 export const mount: MountExplainer = (root, close, ctx) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const home = ctx.dishId ? dishes.find((d) => d.id === ctx.dishId) : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
-  const stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
-  const building = $<HTMLElement>('.cp-building'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
+  const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
+  const building = $<HTMLElement>('.cp-building');
   $<HTMLButtonElement>('[data-close]').onclick = close;
   const touch = matchMedia('(hover: none)').matches;
   const pointHint = touch ? 'Tap anything on the board to see what it is.' : 'Hover or tap anything on the board to see what it is.';
@@ -98,8 +77,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // telefon: okno z planszą + karty (szerokość 0 = nakładka jeszcze niewidoczna, wtedy liczy się szerokość ekranu)
   const cards = !full && (root.getBoundingClientRect().width || innerWidth) < 700;
   const WIN_H = Math.max(200, Math.min(280, Math.round(innerHeight * 0.38)));
-  const cp = $<HTMLElement>('.cp'), wrap = $<HTMLElement>('.cp-stagewrap');
-  if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
+  const cp = $<HTMLElement>('.cp');
   let sidePrev: Node[] = [];
   const sideBox = document.createElement('div'), dishList = document.createElement('div');
   if (side) {
@@ -123,7 +101,16 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let focusDish = '';
   const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
-  let board: Board | null = null, night = false, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
+  let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
+  // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
+  const view = createBoardView({
+    root, full, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
+    onRotate: () => { hover = 0; board?.rotate(); show(); },
+    onNight: () => {},
+    pin: (tag) => { pinned = tag; hover = 0; show(); },
+    // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
+    cardSel: '.cuisine, .cp-pc:not([hidden])',
+  });
 
   const dishBtns = (ids: string[]) => ids.map((id) => dishes.find((d) => d.id === id)).filter((d) => !!d)
     .map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('');
@@ -231,7 +218,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const inHtml = inside.map(card).join(''), outHtml = around.map(card).join('');
     const rest = city.dishes.map(byId).filter((d) => !!d && !seen.has(d.id));
     // ukryte miejsce (chip: false) dostaje kartę dopiero po stuknięciu go na planszy
-    // profil kuchni regionu na górze kart; przewijanie przez niego trzyma w oknie całe miasto (onCardsScroll)
+    // profil kuchni regionu na górze kart; przewijanie przez niego trzyma w oknie całe miasto (cardSel niżej, board-view.ts)
     return `${cuisineHtml(regionOf(id), { city: true })}<section class="cp-pc cp-pc-secret" hidden><p class="cp-k">FOUND IT</p><b></b><p class="cp-pc-txt"></p></section>
       ${inHtml ? `<p class="cp-pc-group">IN ${name.toUpperCase()}</p>${inHtml}` : ''}
       ${outHtml ? `<p class="cp-pc-group">AROUND ${name.toUpperCase()}</p>${outHtml}` : ''}
@@ -246,7 +233,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const sec = b.parentElement!, open = !sec.classList.contains('open');
       sec.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
       sec.querySelector<HTMLElement>('.cp-pc-more')!.hidden = !open;
-      scrollToCard(+sec.dataset.tag!);
+      view.scrollToCard(+sec.dataset.tag!);
     }));
   }
   function renderCards() {
@@ -263,32 +250,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
       let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i]) n++;
       if (n / (c.width * c.height) > 0.3) el.innerHTML = `<img src="${c.toDataURL()}" alt="">`;
     });
-  }
-  /** Przewija kartę miejsca tuż pod okno i od razu kieruje na nie widok (po drodze inne karty nie przejmują okna). */
-  let lockTag = 0, lockUntil = 0;
-  function scrollToCard(tag: number, smooth = true) {
-    const el = info.querySelector<HTMLElement>(`.cp-pc[data-tag="${tag}"]:not([hidden])`);
-    if (!el) return;
-    lockTag = tag; lockUntil = performance.now() + 1500;
-    const top = cp.scrollTop + el.getBoundingClientRect().top - cp.getBoundingClientRect().top - parseFloat(getComputedStyle(cp).paddingTop) - wrap.offsetHeight - 10;
-    cp.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
-    if (pinned !== tag) { pinned = tag; hover = 0; show(); zoomTo(tag); }
-  }
-  /** Przewijanie: okno pokazuje miejsce z pierwszej karty pod nim; zanim okno się przyklei (i za ostatnią kartą), całe miasto. */
-  function onCardsScroll() {
-    if (!board) return;
-    // okno przykleja się pod górnym odstępem .cp (obszar przyklejania nie obejmuje paddingu)
-    const wr = wrap.getBoundingClientRect(), stuck = wr.top <= cp.getBoundingClientRect().top + parseFloat(getComputedStyle(cp).paddingTop) + 1;
-    // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
-    const el = stuck ? [...info.querySelectorAll<HTMLElement>('.cuisine, .cp-pc:not([hidden])')].find((c) => c.getBoundingClientRect().bottom > wr.bottom + 48) : undefined;
-    const tag = el ? +(el.dataset.tag ?? 0) : 0;
-    if ((performance.now() < lockUntil && tag !== lockTag) || tag === pinned) return;
-    pinned = tag; hover = 0; show(); zoomTo(tag);
-  }
-  if (cards) {
-    cp.addEventListener('scroll', onCardsScroll, { passive: true });
-    // koniec płynnego przewijania zdejmuje blokadę wcześniej (przeglądarki bez scrollend czekają do jej końca)
-    cp.addEventListener('scrollend', () => { lockUntil = 0; });
   }
   /** Ukryte miejsce znalezione na planszy: jego karta pojawia się na początku listy. */
   function revealSecret(tag: number) {
@@ -315,115 +276,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** Demo mini-mapki regionu (demos.ts), tworzone po zbudowaniu planszy. */
   let minimap: ReturnType<typeof createMinimap> = null;
 
-  /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
-  let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
-  function setZoom(i: number, fx = cfx, fy = cfy) {
-    zi = i; const z = levels[i];
-    // telefon: cały kadr bez przewijania; okno rośnie tylko przy ręcznym powiększeniu (ZOOM IN, dwa palce), żeby było co przesuwać
-    if (cards) { stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
-    else if (!full) {
-      stage.style.height = narrow ? `${i && !zoomed ? Math.round(Math.min(H * z, innerHeight * 0.56)) : baseH}px` : '';
-      stage.style.overflow = narrow && !i ? 'hidden' : '';
-    }
-    cv.style.width = z ? `${W * z}px` : '100%'; cv.style.maxWidth = z ? 'none' : '';
-    const last = i === levels.length - 1 && levels.length > 1;
-    btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(i > 0));
-    stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
-  }
-  btnZoom.onclick = () => { if (zoomed && zi) { zoomTo(0); return; } setZoom((zi + 1) % levels.length); };
-  /** Przybliżenie do miejsca: po kliknięciu działki (na planszy albo w panelu) wypełnia ona kadr, 0 wraca do całego miasta.
-   *  W szerokiej nakładce tylko przesuwa widok na miejsce, bez zmiany skali. */
-  let zoomed = 0, zanim = 0;
-  function zoomTo(tag: number, animate = true) {
-    if (!board) return;
-    const b = tag ? board.tagBounds(tag) : null;
-    if (!full && !narrow) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
-    baseLevels(); board.setQuiet(!!b);
-    if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
-    // na telefonie kadr jest mały, więc margines na etykietę działki węższy, a skala najwyżej 2× (piksele 1:2)
-    const padX = full ? 56 : 20, padY = full ? 56 : 36, fit = levels[0];
-    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), ((full ? stage.clientHeight : baseH) - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
-    levels = [fit, z]; zoomed = tag;
-    glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
-  }
-  /** Płynna zmiana skali i środka widoku (ok. 0,4 s); na końcu zwykłe setZoom, które ustawia też przycisk. */
-  function glide(i: number, z: number, fx: number, fy: number, animate: boolean) {
-    cancelAnimationFrame(zanim);
-    const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-    const z0 = cr.width / W, fx0 = (sr.left + stage.clientWidth / 2 - cr.left) / cr.width, fy0 = (sr.top + stage.clientHeight / 2 - cr.top) / cr.height;
-    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { setZoom(i, fx, fy); return; }
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const u = Math.min(1, (now - t0) / 420), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-      cv.style.width = `${W * (z0 + (z - z0) * e)}px`; cv.style.maxWidth = 'none';
-      stage.scrollLeft = cv.clientWidth * (fx0 + (fx - fx0) * e) - stage.clientWidth / 2;
-      stage.scrollTop = cv.clientHeight * (fy0 + (fy - fy0) * e) - stage.clientHeight / 2;
-      if (u < 1) zanim = requestAnimationFrame(step); else setZoom(i, fx, fy);
-    };
-    zanim = requestAnimationFrame(step);
-  }
-  /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. */
-  function refit() { baseLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(Math.min(zi, levels.length - 1)); }
-  /** Na całym obszarze: cała plansza bez przycinania (po obrocie działki trafiają na różne brzegi), a pasy nad i pod
-   *  nią mają kolory brzegów nieba (capitals.css, .cp-full .cp-stagewrap). */
-  /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
-   *  nigdy mniejsza niż cała plansza. Środek widoku na środku miasta. */
-  function fitLevels() {
-    const b = board!.bounds(), padX = 28, padY = 48, sw = stage.clientWidth, sh = stage.clientHeight;
-    const s = Math.max(Math.min(sw / W, sh / H), Math.min((sw - 2 * padX) / (b[2] - b[0]), (sh - 2 * padY) / (b[3] - b[1])));
-    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
-    levels = [s, s * 2];
-  }
-  /** Skale bez przybliżonego miejsca. W nakładce na wąskim ekranie (telefon): całe miasto na szerokość okna, 1:1 i 2×,
-   *  a okno planszy ma wysokość płótna w skali miasta, więc na starcie nic się nie przewija. Na szerokim: cała plansza i 2×. */
-  let narrow = false, lastW = 0, baseH = 0;
-  function baseLevels() {
-    if (full) return fitLevels();
-    // telefon z kartami: miasto 1:1 w oknie o stałej wysokości, przybliżenie do miejsca najwyżej 2×
-    // środek okna na kafelku głównym, nie na środku całej planszy (działki bywają rozłożone nierówno, więc tamten się rozjeżdżał)
-    if (cards) { const b = board!.mainBounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
-    const sw = stage.clientWidth;
-    narrow = sw < 700;
-    if (!narrow) { levels = [0, 2]; return; }
-    const b = board!.bounds(), city = Math.max(sw / W, Math.min(1, (sw - 16) / (b[2] - b[0])));
-    cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H;
-    levels = city < 0.8 ? [city, 1, 2] : [city, 2];
-    baseH = Math.ceil(H * city);
-  }
-  // obrót telefonu albo zmiana okna: przelicz skale (w nakładce tylko po zmianie szerokości, bo wysokość okna ustawiamy sami)
-  const ro = new ResizeObserver(() => {
-    if (!board) return;
-    if (full) { refit(); return; }
-    if (stage.clientWidth === lastW) return;
-    lastW = stage.clientWidth;
-    const was = narrow; baseLevels();
-    if (narrow !== was) { zoomed = 0; zi = 0; board.setQuiet(false); }
-    // szeroka nakładka: skale się nie zmieniają, więc widok zostaje tam, gdzie go przesunięto
-    if (narrow || was) refit();
-  });
-  ro.observe(stage);
-  cv.ondblclick = (e) => { if (narrow) return; const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
-
-  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
-  let pinch: { d: number } | null = null;
-  const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  stage.addEventListener('touchstart', (e) => { if (cards) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
-  stage.addEventListener('touchmove', (e) => {
-    if (!pinch || e.touches.length !== 2) return;
-    e.preventDefault();
-    const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
-    const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
-    if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
-    else if (k < 0.75 && zi > 0) { if (zoomed) zoomTo(0); else setZoom(zi - 1, fx, fy); pinch.d = d; }
-  }, { passive: false });
-  stage.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
-
-  // przeciąganie myszą po powiększeniu (dotyk przewija natywnie)
-  let drag: number[] | null = null, moved = false;
-  stage.onpointerdown = (e) => { if (!pinch) moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
-  const onMove = (e: PointerEvent) => { if (!drag) return; if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > 4) moved = true; stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY; };
-  const onUp = () => { drag = null; };
-  window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 
   // szyld z daniem: kursor ręki, podświetla swoją działkę, kliknięcie otwiera kartę dania
   cv.onpointermove = (e) => {
@@ -434,12 +286,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
   };
   cv.onpointerleave = () => { if (hover) { hover = 0; show(); } };
   cv.onclick = (e) => {
-    if (!board || moved) return;
+    if (!board || view.moved) return;
     const sign = board.signAt(e.clientX, e.clientY);
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
-    if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); scrollToCard(t); return; }
-    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoomTo(pinned);
+    if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
+    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); view.zoomTo(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     revealInfo();
@@ -451,16 +303,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (r.top > innerHeight - 120 || r.bottom < 0) info.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // obrót wokół zaznaczonego miejsca: po obrocie jego działka zostaje na środku kadru (bez zaznaczenia: środek miasta)
-  $<HTMLButtonElement>('[data-rot]').onclick = () => {
-    hover = 0; board?.rotate(); show();
-    if (!board) return;
-    if (full || narrow) refit();
-    const b = pinned ? board.tagBounds(pinned) : null;
-    if (b && !((full || narrow) && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
-  };
-  $<HTMLButtonElement>('[data-replay]').onclick = () => board?.replay();
-  btnNight.onclick = () => { night = !night; root.querySelector('.cp')!.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; board?.setNight(night); };
 
   const tabs = $<HTMLElement>('.cp-tabs');
   // w miejscu mapy między miastami przechodzi się przez mapę
@@ -472,7 +314,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
   function open(id: CapitalId) {
-    cityId = id; hover = pinned = zoomed = 0;
+    cityId = id; hover = pinned = 0; view.reset();
     const city = CITIES[id];
     board?.destroy(); board = null;
     minimap?.destroy(); minimap = null;
@@ -499,7 +341,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         const i = +b.dataset.tag!;
         b.onmouseenter = b.onfocus = () => { hover = i; show(); };
         b.onmouseleave = b.onblur = () => { hover = 0; show(); };
-        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoomTo(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); view.zoomTo(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       });
       sideBox.querySelector('.cp-side-lede')!.textContent = city.lede;
     }
@@ -523,7 +365,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // parametry do zrzutów ekranu: ?cpt=<sekunda animacji>&cprot=<0..3>
     const q = new URLSearchParams(location.search);
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
-    board = createBoard(cv, city, { night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    board = createBoard(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
     building.hidden = true;
     board.tags.forEach((t, i) => {
       if (!t || t.chip === false) return;
@@ -535,30 +377,28 @@ export const mount: MountExplainer = (root, close, ctx) => {
       b.onfocus = () => { if (b.matches(':focus-visible')) peek(true); };
       b.onblur = () => peek(false);
       // na dotyku po stuknięciu zostaje fokus (i „hover”), więc kliknięcie go zeruje: drugie stuknięcie odpina miejsce
-      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoomTo(pinned); revealInfo(); };
+      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); view.zoomTo(pinned); revealInfo(); };
       legend.append(b);
     });
     if (cards) fillThumbs();
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
-    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); zoomTo(i); revealInfo(); });
+    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); view.zoomTo(i); revealInfo(); });
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
-    if (full) { fitLevels(); setZoom(0); }
-    else { baseLevels(); lastW = stage.clientWidth; setZoom(0); }
+    view.start();
     renderInfo();
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
-    if (cards && pinned) { const t = pinned; pinned = 0; scrollToCard(t, false); }
+    if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
   if (full && home) openDish(home.id);
 
   return () => {
-    disposed = true; cancelAnimationFrame(raf); ro.disconnect();
+    disposed = true; cancelAnimationFrame(raf); view.destroy();
     // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
     if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
-    window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
     board?.destroy(); minimap?.destroy();
   };
 };

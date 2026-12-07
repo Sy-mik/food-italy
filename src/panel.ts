@@ -214,7 +214,7 @@ function spotHtml(a: AreaEntry, id: string) {
     <p class="desc">${esc(s.text.en)}</p>
     ${s.tip ? `<aside class="spot-tip"><p class="spot-tip-head">From the author</p><p>${esc(s.tip.en)}</p></aside>` : ''}
     ${s.facts.length ? `<dl class="facts">${s.facts.map((f) => `<dt>${esc(f.label.en)}</dt><dd>${esc(f.value.en)}</dd>`).join('')}</dl>` : ''}
-    <p class="eat-links"><a href="${esc(spotMapsHref(s))}" target="_blank" rel="noopener">Open in Maps ↗</a></p>
+    <p class="eat-links"><a href="${esc(spotMapsHref(s))}" target="_blank" rel="noopener">Open in Maps ↗</a>${a.board ? `<a data-route href="#explainer/areas/${encodeURIComponent(a.id)}/${encodeURIComponent(s.id)}">See it on the board</a>` : ''}</p>
     ${near.length ? `<h3>Eat nearby</h3>${dishRowsHtml(near)}` : ''}
     ${eat.length ? `<section class="eat"><h3>Where to eat</h3><ul class="eat-list">${eat.map((p) => placeItemHtml(p)).join('')}</ul></section>` : ''}
     ${a.posts.length ? `<section class="from-channel"><h3>From the channel</h3><ul class="sources">${a.posts.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></li>`).join('')}</ul></section>` : ''}

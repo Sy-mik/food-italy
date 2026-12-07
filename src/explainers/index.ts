@@ -27,6 +27,7 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
   borders: () => import('./borders'),
   'strange-pizzas': () => import('./strange-pizzas'),
   capitals: () => import('./capitals'),
+  areas: () => import('./areas'),
 };
 
 // Komunikaty przeglądarek, gdy dynamiczny import nie znajdzie pliku (Chrome, Safari, Firefox).

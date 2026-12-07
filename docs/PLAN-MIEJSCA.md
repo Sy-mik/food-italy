@@ -158,6 +158,8 @@ Najpierw przeczytaj `capitals/index.ts`, `engine.ts`, `members.ts`, `plot-geo.ts
 - **A.** Okolica jako kolejne „miasto” w objaśnieniu `capitals`, z flagą rodzaju.
 - **B (rekomendowany).** Nowe objaśnienie `areas` w `src/explainers/areas/`, które używa tego samego `createBoard` i typu `City`, a wspólny układ nakładki jest wydzielony z `capitals/index.ts`. Powód: `capitals` jest spięte z daniami (`CAPITAL_OF`, lista dań w panelu, szyldy z ikonami dań), a okolica ma listę miejsc.
 
+**Decyzja (7 grudnia 2026, Szymon): wariant B z wydzieleniem wspólnego widoku.** W `capitals/index.ts` z daniami są spięte: `CapitalId` (herby, zakładki, `PLOT_WHERE`), szyldy dań, lista „On the board” z daniami, karta dania w panelu obok. Ogólna jest tylko obsługa widoku (około 250 linii): skale, płynne przybliżanie, dwa palce, przeciąganie, ROTATE / NIGHT / REPLAY, okno przyklejone na telefonie z kartami. Ta część idzie do wspólnego modułu. Start dopiero po commicie planszy Cagliari z równoległej sesji, żeby nie mieszać zmian w plikach `capitals/`.
+
 W obu wariantach:
 
 - Tag planszy wskazuje `spot` z danych przez `id`. Teksty karty biorą się z `data/areas`, nie są pisane drugi raz w pliku planszy.
@@ -166,6 +168,15 @@ W obu wariantach:
 - Popraw komentarz przy `TagInfo`, żeby opisywał oba zastosowania.
 
 **Gotowe, gdy:** pusta plansza testowa z dwoma tagami otwiera się z adresu, kliknięcie tagu pokazuje kartę miejsca z danych, a wszystkie 11 miast działa jak wcześniej (zrzuty).
+
+**Stan (7 grudnia 2026): zrobione.**
+- `src/explainers/capitals/board-view.ts`: wspólny widok planszy wycięty z `capitals/index.ts` bez zmian w działaniu. Zawiera szkielet HTML (`boardLayout`), skale, przybliżenie do miejsca, płynne przejścia, dwa palce, przeciąganie, ZOOM / ROTATE / NIGHT / REPLAY i telefon z kartami (`scrollToCard`, przewijanie kieruje kamerą). `capitals/index.ts` zmalał z 564 do 404 linii i zostało w nim to, co dotyczy dań i miast.
+- Nowe objaśnienie `areas` (`src/explainers/areas/`, id w `ids.ts`, loader w `explainers/index.ts`), adres `#explainer/areas/<okolica>[/<miejsce>]`. To nakładka na całą stronę, nie plansza w miejscu mapy jak stolice. Na telefonie jest okno z planszą i karty miejsc jak w miastach. Plansza (`boards/<id>.ts`, typ `AreaBoard`) ma tylko geometrię i listę `spots`. Tagi składa `areaCity()` z `data/areas`: nazwa, opis, fakty i źródła. Tag na planszy pokazuje kartę miejsca z przyciskiem „OPEN THE CARD” (prowadzi do `#spot/<id>`). Karta miejsca na mapie ma link „See it on the board”, a karta okolicy przycisk „Open the board”.
+- `data/areas/19-sicilia.json`: `"board": "mondello"`. Plansza `boards/mondello.ts` to na razie **wersja testowa**: płaski kafel z morzem, plażą z parasolami (tag `mondello-beach`) i skalistym wzgórzem (tag `capo-gallo`). Krok 4 ją zastąpi.
+- Walidator: plansza z pola `board` istnieje, jest dla tej okolicy, a jej miejsca są w okolicy. Ostrzega o miejscach bez tagu (dziś cztery, bo plansza testowa ma dwa tagi).
+- `TagInfo` w `engine.ts` opisuje oba zastosowania.
+- Sprawdzone: zrzuty 12 plansz stolic z ostatniego commita (desktop w miejscu mapy, telefon z kartami, plus przybliżenie do działki Palermo) przed zmianą i po niej. Różnice nie przekraczają 0,71% pikseli, tyle samo co między dwiema seriami tej samej wersji (ruch ludzi, dymu i łodzi). Cagliari nie było w commicie, więc nie ma go w porównaniu. Plansza okolicy: legenda, najechanie na płótno, link z miejscem, „OPEN THE CARD”, „See it on the board” na desktopie i telefonie, bez błędów w konsoli. Zrzuty: `docs/ux-handoff/screens/after/places-board-*.png`.
+- Krok zrobiony w osobnej kopii repo (git worktree) od ostatniego commita, bo równoległa sesja miała w `capitals/` niezacommitowane plansze Cagliari i Campobasso.
 
 ## Krok 4. Plansza „Mondello”, wersja 1
 

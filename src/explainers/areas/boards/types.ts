@@ -1,0 +1,15 @@
+import type { City } from '../../capitals/engine';
+
+/** Plansza okolicy warstwy Places (docs/PLAN-MIEJSCA.md, krok 3). Tylko geometria i lista miejsc: nazwy, opisy, fakty
+ *  i źródła tagów biorą się z data/areas (areaCity w boards/index.ts), więc nie piszemy ich drugi raz w pliku planszy. */
+export interface AreaBoard {
+  id: string;
+  /** okolica z data/areas, którą plansza pokazuje */
+  area: string;
+  /** id miejsc z tej okolicy, które mają tag na planszy (kolejność = kolejność w legendzie) */
+  spots: string[];
+  /** opis planszy dla czytników ekranu */
+  alt: string;
+  build: City['build'];
+  north?: City['north'];
+}

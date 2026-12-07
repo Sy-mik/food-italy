@@ -534,7 +534,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     pendingExplainer = () => showExplainer(id, trigger, dishId, free);
     return closeExplainer();
   }
-  const hash = `#explainer/${id}${dishId ? `/${encodeURIComponent(dishId)}` : ''}`;
+  // areas: „<okolica>/<miejsce>”, więc ukośnik zostaje (id dań go nie mają)
+  const hash = `#explainer/${id}${dishId ? `/${dishId.split('/').map(encodeURIComponent).join('/')}` : ''}`;
   if (explainerOpen) {
     // inne objaśnienie z adresu (link, „wstecz”/„dalej”) przy otwartym: zamykamy bieżące, nowe otwiera się po nim.
     // Gdy adres już jest bieżącym wpisem historii, nowe go tylko podmienia (free).
@@ -612,8 +613,10 @@ function route(hash = location.hash, boot = false) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
     // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
-    // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano)
-    showExplainer(id, document.activeElement as HTMLElement | null, d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), boot);
+    // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano),
+    // areas: okolica i opcjonalnie miejsce (#explainer/areas/mondello-capo-gallo/capo-gallo)
+    const key = id === 'areas' && extra ? (vs ? `${extra}/${vs}` : extra) : undefined;
+    showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), boot);
   }
 }
 window.addEventListener('hashchange', () => {
