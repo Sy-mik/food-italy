@@ -29,6 +29,32 @@ const SALT_RI = 6;
 export const CREA_CITE = `Source: CREA, <i>Tabelle di composizione degli alimenti</i>, 2019 update (<a href="https://www.crea.gov.it/alimenti-e-nutrizione" target="_blank" rel="noopener">crea.gov.it</a>, <a href="https://www.alimentinutrizione.it" target="_blank" rel="noopener">alimentinutrizione.it</a>).`;
 export const MACROS: [keyof Nutrition, string, string][] = [['kcal', 'Energy', 'kcal'], ['protein_g', 'Protein', 'g'], ['fat_g', 'Fat', 'g'], ['carbs_g', 'Carbohydrates', 'g'], ['fibre_g', 'Fibre', 'g']];
 
+/** Skąd pochodzą kalorie: białko, tłuszcz i węglowodany w % energii. Współczynniki te same, z których CREA liczy
+ *  energię (białko 4, tłuszcz 9, węglowodany przyswajalne 3,75 jako monosacharydy, błonnik 2 kcal/g; suma zgadza się
+ *  z kcal w tabeli), błonnik doliczony do węglowodanów. Udział białka to ten sam podział, z którego liczy się odznaka
+ *  „protein” (1924/2006). Zaokrąglenie metodą największej reszty, żeby trzy liczby dawały razem 100. */
+export const ENERGY_PARTS = [['protein', 'Protein'], ['fat', 'Fat'], ['carbs', 'Carbohydrates']] as const;
+export function energySplit(n: Nutrition): Record<(typeof ENERGY_PARTS)[number][0], number> | undefined {
+  const kcal = { protein: 4 * n.protein_g, fat: 9 * n.fat_g, carbs: 3.75 * n.carbs_g + 2 * (n.fibre_g ?? 0) };
+  const sum = kcal.protein + kcal.fat + kcal.carbs;
+  if (sum <= 0) return undefined;
+  const raw = ENERGY_PARTS.map(([k]) => [k, (kcal[k] / sum) * 100] as const);
+  const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)])) as Record<(typeof ENERGY_PARTS)[number][0], number>;
+  let left = 100 - Object.values(out).reduce((a, b) => a + b, 0);
+  for (const [k] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) if (left-- > 0) out[k]++;
+  return out;
+}
+/** Pasek z podpisami; `label` zastępuje nagłówek (np. nazwa produktu w porównaniu). */
+export function energyBar(n: Nutrition, label = 'Where the calories come from') {
+  const sp = energySplit(n);
+  if (!sp) return '';
+  const aria = ENERGY_PARTS.map(([k, l]) => `${l.toLowerCase()} ${sp[k]}%`).join(', ');
+  return `<figure class="nut-energy"><figcaption>${esc(label)}</figcaption>
+    <div class="nut-ebar" role="img" aria-label="Energy from ${aria}">${ENERGY_PARTS.filter(([k]) => sp[k] > 0).map(([k]) => `<span class="e-${k}" style="flex-grow:${sp[k]}">${sp[k] >= 12 ? `${sp[k]}%` : ''}</span>`).join('')}</div>
+    <p class="nut-elegend" aria-hidden="true">${ENERGY_PARTS.map(([k, l]) => `<span><i class="e-${k}"></i>${l} ${sp[k]}%</span>`).join('')}</p></figure>`;
+}
+export const ENERGY_NOTE = 'Calorie shares use the factors behind the CREA energy values (protein 4, fat 9, carbohydrates 3.75, fibre 2 kcal per gram; fibre counted with carbohydrates).';
+
 /** „Values for: …” z nazwą pozycji CREA; `itName` do zdania o dopasowaniu ogólnym. */
 const valuesFor = (n: Nutrition, itName: string) => `Values for: <a href="${esc(n.source.url)}" target="_blank" rel="noopener">${esc(n.source.name)}</a> (${n.source.latin ? `<i>${esc(n.source.latin)}</i>, ` : ''}CREA ${esc(n.source.code)})`
   + (n.match === 'generic' ? `. The tables have no separate entry for ${esc(itName)}, so these are the values for the plain food.` : '.');
@@ -47,9 +73,10 @@ export function nutritionHtml(n: Nutrition, itName: string, protein = false) {
     + (salt !== undefined ? `<tr><th>Salt</th><td>${fmt(salt)} g</td><td>${Math.round((salt / SALT_RI) * 100)}%</td></tr>` : '')
     + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${cap(MICRO_LABEL[k])}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
   return `${badgeRow(n, protein)}
+    ${energyBar(n)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
     ${claimsHtml(n)}
-    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
+    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
 }
 
 /** Sekcja do karty sera lub wędliny na mapie dań; pusty napis, gdy CREA nie ma tej denominacji. */

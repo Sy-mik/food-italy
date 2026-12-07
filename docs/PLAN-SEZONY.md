@@ -65,6 +65,12 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - Tabela jest wspólna (`src/seasons/nutrition-html.ts`): karta produktu na `/seasons/` i karta sera lub wędliny na mapie dań, wczytywana osobnym kawałkiem przez `import()`. Ser bez pozycji w CREA nie ma sekcji wcale.
 - **Odznaki białka przy serach i wędlinach są widoczne** (decyzja Szymona, 7 grudnia 2026). Argument z niskich kalorii (radicchio) tu nie działa: wszystkie 11 pozycji ma „High protein”, od mortadeli (22% energii z białka) po bresaolę (87%). Przy produktach sezonowych odznaka białka zostaje ukryta (`shownBadges(n, protein)` w `nutrition-html.ts`, włączona tylko w `dishNutritionHtml`).
 
+### Skąd pochodzą kalorie (S5, 7 grudnia 2026)
+- Zamiast rombu (cztery osie w różnych jednostkach, łatwy do pomylenia z sześciokątem smaku) jeden pasek: białko, tłuszcz i węglowodany w % energii. Szymon wybrał go 7 grudnia 2026.
+- `energySplit`/`energyBar` w `nutrition-html.ts`. Współczynniki są te same, z których CREA liczy energię: białko 4, tłuszcz 9, węglowodany przyswajalne 3,75, błonnik 2 kcal/g. Suma zgadza się z kcal w tabeli dla wszystkich 31 pozycji. Błonnik jest doliczony do węglowodanów.
+- Udział białka w pasku to ten sam podział, z którego liczy się odznaka „protein”, więc pasek ją tłumaczy (bresaola 87%, mortadela 22%). Zaokrąglenie metodą największej reszty, żeby trzy liczby dawały razem 100. `npm run check` sprawdza sumę, zgodność z odznaką i bresaolę policzoną ręcznie (87/12/1).
+- Pasek jest na karcie produktu, na karcie sera lub wędliny i w porównaniu dwóch produktów (dwa paski). Kolory z kategorii dań (ser, primo, antipasto); kolor zawsze z podpisem i liczbą.
+
 ### Zdania o zdrowiu (S5, 7 grudnia 2026)
 - Po jednym zdaniu na składnik, **dosłownie** z załącznika rozporządzenia 432/2012 (EUR-Lex, tekst skonsolidowany z 17.05.2021), w `HEALTH_CLAIM` w `src/seasons/claims.ts`. Wersji skonsolidowanej z 20.08.2025 nie czytałem; przed sponsorowanym postem warto porównać.
 - Warunek użycia z rozporządzenia: żywność jest co najmniej „źródłem” składnika według 1924/2006. Karta pokazuje zdanie tylko przy odznace „Source of” albo „High in”; `npm run check` sprawdza, że żadne zdanie nie stoi bez odznaki.

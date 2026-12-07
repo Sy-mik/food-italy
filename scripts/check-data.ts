@@ -12,6 +12,7 @@ import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { ProduceFileSchema, NutritionFileSchema, CheeseFileSchema } from '../src/seasons/schema';
 import { badges, healthClaims, HEALTH_CLAIM } from '../src/seasons/claims';
+import { energySplit } from '../src/seasons/nutrition-html';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
@@ -244,6 +245,17 @@ for (const s of SAGRE) {
     if (healthClaims(items['produce:blood-orange']).join('|') !== 'Vitamin C contributes to the normal function of the immune system|Vitamin A contributes to the maintenance of normal vision')
       errors.push('claims blood-orange: złe zdania o zdrowiu');
     if (healthClaims(items['produce:cherries']).length) errors.push('claims cherries: zdanie o zdrowiu bez odznaki');
+    // pasek „skąd pochodzą kalorie”: trzy liczby dają 100, a udział białka po obu stronach progu odznaki (12% / 20%) się zgadza
+    for (const [key, n] of Object.entries(items)) {
+      const sp = energySplit(n);
+      if (!sp) { errors.push(`energy ${key}: brak podziału kalorii`); continue; }
+      if (sp.protein + sp.fat + sp.carbs !== 100) errors.push(`energy ${key}: udziały dają ${sp.protein + sp.fat + sp.carbs}, nie 100`);
+      const lvl = badges(n).find((b) => b.key === 'protein')?.level;
+      const barLvl = sp.protein >= 20 ? 'high' : sp.protein >= 12 ? 'source' : undefined;
+      if (lvl !== barLvl && Math.abs(sp.protein - (barLvl === 'high' || lvl === 'high' ? 20 : 12)) > 1) errors.push(`energy ${key}: białko ${sp.protein}% w pasku, a odznaka ${lvl ?? 'brak'}`);
+    }
+    const bre = energySplit(items['dish:bresaola-valtellina'])!; // 4×33,1 + 9×2 + 3,75×0,4 = 151,9; białko 132,4/151,9 = 87,2%, tłuszcz 11,8%, węglowodany 1%
+    if (bre.protein !== 87 || bre.fat !== 12 || bre.carbs !== 1) errors.push(`energy bresaola: ${JSON.stringify(bre)}, oczekiwane 87/12/1`);
     for (const [key, n] of Object.entries(items)) {
       const keys = new Set(badges(n).map((b) => b.key));
       for (const c of healthClaims(n)) if (![...keys].some((k) => HEALTH_CLAIM[k as keyof typeof HEALTH_CLAIM] === c)) errors.push(`claims ${key}: zdanie „${c}” bez odznaki`);
