@@ -136,6 +136,41 @@ export const AreasFileSchema = z.object({
 });
 export type AreasFile = z.infer<typeof AreasFileSchema>;
 
+/* ---------- Profil kuchni regionu: produkty i krótki opis (docs/PLAN-PROFIL.md) ---------- */
+/** Jak pewne jest twierdzenie, te same znaczenia co TAGTXT w src/explainers/borders/data.ts. */
+export const CLAIM_TAGS = ['src', 'gen', 'simp', 'unchk'] as const;
+/** `src` wymaga adresu źródła. */
+const sourced = <T extends { tag: string; source?: string }>(x: T) => x.tag !== 'src' || !!x.source;
+const SOURCE_MSG = { message: 'tag "src" wymaga pola "source"' };
+
+export const CuisineStapleSchema = z.object({
+  name: EnPl,
+  /** `dish:<id>` (karta dania) albo `produce:<id>` (produkt w Seasons); null: zwykły tekst. */
+  link: z.string().regex(/^(dish|produce):[a-z0-9-]+$/).nullable(),
+  tag: z.enum(CLAIM_TAGS),
+  source: z.string().url().optional(),
+}).refine(sourced, SOURCE_MSG);
+export type CuisineStaple = z.infer<typeof CuisineStapleSchema>;
+
+export const CuisineSentenceSchema = z.object({
+  en: z.string().min(1),
+  pl: z.string(),
+  tag: z.enum(CLAIM_TAGS),
+  source: z.string().url().optional(),
+}).refine(sourced, SOURCE_MSG);
+
+export const CuisineFileSchema = z.object({
+  /** Kod ISTAT regionu, np. "03". */
+  region: z.string().regex(/^\d{2}$/),
+  /** 5–8 podstawowych produktów kuchni regionu. */
+  staples: z.array(CuisineStapleSchema).min(5).max(8),
+  /** 2–3 zdania o tym, na czym polega ta kuchnia. */
+  summary: z.array(CuisineSentenceSchema).min(2).max(3),
+  /** Data sprawdzenia źródeł, RRRR-MM-DD. */
+  verifiedAt: Day,
+});
+export type CuisineFile = z.infer<typeof CuisineFileSchema>;
+
 export const RegionFileSchema = z.object({
   /** Kod ISTAT regionu, np. "07". */
   region: z.string().regex(/^\d{2}$/),

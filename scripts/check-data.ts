@@ -3,7 +3,7 @@
 // Użycie: npm run check  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { RegionFileSchema, PlacesFileSchema, AreasFileSchema } from '../src/schema';
+import { RegionFileSchema, PlacesFileSchema, AreasFileSchema, CuisineFileSchema } from '../src/schema';
 import { FAMILIES } from '../src/explainers/families/data';
 import { FAMILY_OF } from '../src/explainers/families/members';
 import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
@@ -423,7 +423,37 @@ if (existsSync(areasDir)) for (const file of readdirSync(areasDir).filter((f) =>
   }
 }
 if (staleAreas.length) console.warn(`Uwaga: okolice sprawdzone ponad rok temu, do ponownej weryfikacji: ${staleAreas.join(', ')}`);
+
+// Profil kuchni (data/cuisine/*.json, docs/PLAN-PROFIL.md): jeden plik na region, linki do istniejących dań i produktów.
+// Do końca kroku 3 brak pliku dla regionu to tylko uwaga.
+const cuisineDir = join(root, 'data', 'cuisine');
+const cuisineRegions = new Set<string>();
+const produceIds = new Set(PRODUCE.map((p) => p.id));
+if (existsSync(cuisineDir)) for (const file of readdirSync(cuisineDir).filter((f) => f.endsWith('.json')).sort()) {
+  const parsed = CuisineFileSchema.safeParse(JSON.parse(readFileSync(join(cuisineDir, file), 'utf8')));
+  if (!parsed.success) {
+    for (const i of parsed.error.issues) errors.push(`cuisine/${file}: ${i.path.join('.')} — ${i.message}`);
+    continue;
+  }
+  const c = parsed.data;
+  if (!file.startsWith(c.region + '-')) errors.push(`cuisine/${file}: nazwa pliku powinna zaczynać się od "${c.region}-"`);
+  if (cuisineRegions.has(c.region)) errors.push(`cuisine/${file}: drugi plik dla regionu ${c.region}`);
+  cuisineRegions.add(c.region);
+  for (const s of c.staples) {
+    const [kind, id] = (s.link ?? ':').split(':');
+    if (kind === 'dish' && !ids.has(id)) errors.push(`cuisine/${file}: danie "${id}" nie istnieje w bazie`);
+    if (kind === 'produce' && !produceIds.has(id)) errors.push(`cuisine/${file}: produkt "${id}" nie istnieje w data/seasons/produce.json`);
+    if (!s.name.pl.trim()) noPl.push(`cuisine ${c.region}: ${s.name.en}`);
+    if (s.source) urls.push(s.source);
+  }
+  for (const t of c.summary) {
+    if (!t.pl.trim()) noPl.push(`cuisine ${c.region}: summary`);
+    if (t.source) urls.push(t.source);
+  }
+}
+const noCuisine = [...new Set([...provs.values()])].filter((r) => !cuisineRegions.has(r)).sort();
 if (noPl.length) console.warn(`Uwaga: brak tekstu po polsku (pl): ${noPl.join(', ')}`);
+if (noCuisine.length) console.warn(`Uwaga: regiony bez profilu kuchni (data/cuisine): ${noCuisine.length}`);
 
 if (process.argv.includes('--links')) {
   for (const u of urls) {

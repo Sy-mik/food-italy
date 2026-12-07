@@ -60,6 +60,19 @@ Claude Code: zanim zaczniesz krok 1, pokaż tę tabelę Szymonowi i zapytaj o ka
 | D5 | Język danych | Teksty `en` i `pl` od początku | Tak jak dania (`description.en`, `description.pl`) i Places (D3 w `PLAN-MIEJSCA.md`) |
 | D6 | Pilot | Lombardia (plansza Milano) i Puglia (plansza Bari): północ masła i ryżu kontra południe oliwy i semoliny | Dwa skrajne przypadki od razu pokażą, czy blok odróżnia regiony |
 
+## Podjęte decyzje (7 grudnia 2026)
+
+Szymon przyjął z bloku tylko punkty 2 i 3: podstawowe produkty i 2–3 zdania o kuchni. Linia „na czym się gotuje” (punkt 1) i zdanie o smaku (punkt 4) odpadają, więc nie ma też kroku 4.
+
+| # | Decyzja |
+|---|---|
+| D1 | Jeden profil na region. Plansza miasta pokazuje profil swojego regionu |
+| D2 | Źródła: Wikipedia (it, en), konsorcja DOP/IGP i `disciplinari`, portale turystyczne prowadzone przez Regione. Media i przewodniki nie |
+| D3 | Bez sześciokąta regionu i bez zdania o odchyleniu smaku (wynika z wyboru punktów 2 i 3) |
+| D4 | Nazwa „Cuisine profile” (propozycja przyjęta domyślnie, Szymon może zmienić przy pilocie) |
+| D5 | Teksty `en` i `pl` od początku (propozycja przyjęta domyślnie) |
+| D6 | Pilot: Lombardia (Milano) i Puglia (Bari) |
+
 ## Zasady pracy
 
 Te same co w `docs/PLAN-UX.md` i `docs/PLAN-MIEJSCA.md`:
@@ -92,16 +105,15 @@ Nowy plik na region w `data/cuisine/<kod>.json`, na przykład `data/cuisine/03.j
 
 - `link`: `dish:<id>` albo `season:<id>` albo `null`. Walidator sprawdza, że cel istnieje.
 - `tag`: `src` | `gen` | `simp` | `unchk`, te same znaczenia co `TAGTXT` w `src/explainers/borders/data.ts`. Przy `src` pole `source` jest wymagane.
-- Linia „na czym się gotuje” nie jest w pliku. Liczy ją kod z `LENSES[...].byRegion`, żeby nie było dwóch źródeł prawdy.
 - Schemat Zod w `src/schema.ts`, ładowanie w `src/data.ts`, sprawdzanie w `npm run check`. Brak pliku dla regionu to ostrzeżenie, nie błąd, dopóki nie ma wszystkich 20.
 
 ## Krok 0. Decyzje i dokument
 
 Szymon odpowiada na D1–D6, wynik trafia do sekcji „Podjęte decyzje” w tym pliku. Jedna linia z linkiem do tego planu w `docs/PLAN-ROZWOJU.md`.
 
-## Krok 1. Schemat, walidator i linia „na czym się gotuje”
+## Krok 1. Schemat i walidator
 
-Schemat i walidacja `data/cuisine/`. Funkcja, która z `LENSES` robi linię dla regionu (z wyjątkami prowincji jako przypisem, na przykład Romagna). Bez interfejsu, tylko test w `npm run check`, że daje sensowny tekst dla wszystkich 20 regionów.
+Schemat i walidacja `data/cuisine/` (linki `dish:`/`season:` muszą istnieć, `src` wymaga `source`). Bez interfejsu. Linia z `LENSES` odpadła (decyzje z 7 grudnia).
 
 ## Krok 2. Pilot: Lombardia i Puglia
 
@@ -110,10 +122,6 @@ Dwa pliki z produktami i 2–3 zdaniami, każde ze źródłem. Blok w panelu reg
 ## Krok 3. Paczki po makroregionach
 
 Po akceptacji pilota cztery paczki jak przy profilach smaku: północ (pozostałe 6), centrum (4), południe (5), wyspy (2). Szkice w `data/cuisine/`, każdy z uzasadnieniem i źródłami, przegląd paczki przed commitem. Po ostatniej paczce brak pliku dla regionu staje się błędem w `npm run check`.
-
-## Krok 4 (opcjonalny, wg D3). Zdanie o smaku
-
-Odchylenie od średniej Włoch, tylko osie z różnicą ≥ 1, z dopiskiem o próbce. Sprawdzić, czy nie przeczy tekstowi z kroku 3 (na przykład Calabria „hotter” zgadza się z `’nduja`, ale Basilicata „less rich” może mylić).
 
 ## Poza zakresem
 
