@@ -24,12 +24,28 @@
         "alcohol": 3,
         "aroma": 3
       },
+      "goesWith": [
+        {
+          "group": "game",
+          "note": "game"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast meats"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "pecorino and goat's cheese"
+        }
+      ],
+      "goesWithSource": "https://www.sardegnaturismo.it/it/cannonau-e-campi-centanni",
       "description": {
         "en": "A red wine from at least 85% Cannonau, made across Sardinia, with sub-zones at Oliena, Capo Ferrato and Jerzu. Also made as rosé, liquoroso and passito."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cannonau_di_Sardegna",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.sardegnaturismo.it/it/cannonau-e-campi-centanni"
       ]
     },
     {
@@ -63,12 +79,40 @@
       "pairsSources": {
         "seadas": "https://it.wikipedia.org/wiki/Seada"
       },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "as an aperitif, seafood antipasti"
+        },
+        {
+          "group": "shellfish",
+          "note": "shellfish and crustaceans"
+        },
+        {
+          "group": "fish",
+          "note": "roast fish"
+        },
+        {
+          "group": "pasta-light",
+          "note": "seafood pasta and risotto"
+        },
+        {
+          "group": "white-meat",
+          "note": "white meat"
+        },
+        {
+          "group": "truffles-mushrooms",
+          "note": "mushroom dishes"
+        }
+      ],
+      "goesWithSource": "https://www.sardegnaturismo.it/it/vermentino-fragranza-di-mare-sole-e-vento",
       "description": {
         "en": "A white wine from Vermentino in the north-east of Sardinia, around Olbia, Arzachena and Tempio Pausania. Served cold as an aperitif or with roast fish, molluscs and shellfish."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Vermentino_di_Gallura",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.sardegnaturismo.it/it/vermentino-fragranza-di-mare-sole-e-vento"
       ]
     },
     {

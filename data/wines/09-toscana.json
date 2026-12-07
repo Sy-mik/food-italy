@@ -210,12 +210,36 @@
       "pairsSources": {
         "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
       },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "as an aperitif, seafood antipasti"
+        },
+        {
+          "group": "fish",
+          "note": "all fish dishes"
+        },
+        {
+          "group": "shellfish",
+          "note": "crustaceans"
+        },
+        {
+          "group": "white-meat",
+          "note": "white meat"
+        },
+        {
+          "group": "pasta-light",
+          "note": "seafood risotto, white risotto with mushrooms"
+        }
+      ],
+      "goesWithSource": "https://www.visittuscany.com/it/sapori/vernaccia-san-gimignano-docg/",
       "description": {
         "en": "A white wine from at least 85% Vernaccia grown in the comune of San Gimignano. In 1966 it was the first Italian wine to receive a DOC."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Vernaccia_di_San_Gimignano",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.visittuscany.com/it/sapori/vernaccia-san-gimignano-docg/"
       ]
     },
     {

@@ -140,12 +140,20 @@
         "alcohol": 2,
         "aroma": 2
       },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "as an appetiser, with truffle on grilled bread"
+        }
+      ],
+      "goesWithSource": "https://emiliaromagnaturismo.it/en/food-valley/wine/colli-bolognesi-the-pdo-wines-from-the-bologna-hills",
       "description": {
         "en": "A white wine from Grechetto gentile (Pignoletto) in the hills south-west of Bologna and in a corner of the province of Modena, made lightly sparkling, sparkling and still."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Colli_Bolognesi_Classico_Pignoletto",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://emiliaromagnaturismo.it/en/food-valley/wine/colli-bolognesi-the-pdo-wines-from-the-bologna-hills"
       ]
     },
     {

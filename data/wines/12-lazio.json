@@ -102,12 +102,32 @@
         "alcohol": 3,
         "aroma": 3
       },
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "aged salumi"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "bucatini all'amatriciana, pasta with meat sauce"
+        },
+        {
+          "group": "red-meat",
+          "note": "lamb alla cacciatora, pajata, grilled pork liver, tripe"
+        },
+        {
+          "group": "white-meat",
+          "note": "roast poultry and rabbit"
+        }
+      ],
+      "goesWithSource": "https://www.visitlazio.com/vino-cesanese-del-piglio-docg/",
       "description": {
         "en": "A red wine from at least 90% Cesanese around Piglio, Serrone, Acuto, Anagni and Paliano in the province of Frosinone. It is kept until 1 February of the year after the harvest."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cesanese_del_Piglio",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.visitlazio.com/vino-cesanese-del-piglio-docg/"
       ]
     },
     {
@@ -139,12 +159,28 @@
         "alcohol": 2,
         "aroma": 2
       },
+      "goesWith": [
+        {
+          "group": "aperitivo",
+          "note": "light, delicate antipasti"
+        },
+        {
+          "group": "soups",
+          "note": "fish soups, tench soup with tagliolini"
+        },
+        {
+          "group": "fish",
+          "note": "lake fish such as tench"
+        }
+      ],
+      "goesWithSource": "https://www.visitlazio.com/est-est-est/",
       "description": {
         "en": "A white wine from the shores of Lake Bolsena around Montefiascone, province of Viterbo, dry or off-dry. Its name comes from a legend in which “Est” stood for “est bonum” (it is good)."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Est!_Est!!_Est!!!_di_Montefiascone",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.visitlazio.com/est-est-est/"
       ]
     },
     {

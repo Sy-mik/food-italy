@@ -34,12 +34,32 @@
         "alcohol": 2,
         "aroma": 3
       },
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "baked anchovies, fried rockfish, stewed salt cod, baked sea bream, swordfish"
+        },
+        {
+          "group": "soups",
+          "note": "fish soup and fish stew"
+        },
+        {
+          "group": "pasta-light",
+          "note": "pasta with anchovies, seafood risotto"
+        },
+        {
+          "group": "shellfish",
+          "note": "spaghetti with clams"
+        }
+      ],
+      "goesWithSource": "https://lamialiguria.it/en/sapori/cinque-terre-and-cinque-terre-sciacchetra/",
       "description": {
         "en": "A white wine from Bosco, Albarola and Vermentino grown in Riomaggiore, Vernazza, Monterosso al Mare and parts of La Spezia."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cinque_Terre_(vino)",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://lamialiguria.it/en/sapori/cinque-terre-and-cinque-terre-sciacchetra/"
       ]
     },
     {
