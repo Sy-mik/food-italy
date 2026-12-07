@@ -50,8 +50,8 @@ export const WineSchema = z.object({
   goesWithSource: z.string().url().optional(),
   /** Dania z data/regions, które wino uzupełnia. Tylko pary, które podaje jedno ze źródeł (wina albo dania, zob. `pairsSources`). */
   pairs: z.array(Id).optional(),
-  /** Źródło pary spoza `sources` wina: danie z `pairs` → adres z `sources` tego dania, zwykle artykuł it.wikipedia
-   *  o daniu, który wymienia to wino w akapicie o winach do niego (docs/PLAN-WINA.md, T4). */
+  /** Źródło pary spoza `sources` wina: danie z `pairs` → adres z `sources` tego dania (zwykle artykuł it.wikipedia
+   *  o daniu z akapitem o winach) albo strona konsorcjum z src/wine/consortia.ts (docs/PLAN-WINA.md, T4). */
   pairsSources: z.record(Id, z.string().url()).optional(),
   description: z.object({ en: z.string().min(10) }),
   sources: z.array(z.string().url()).min(1),

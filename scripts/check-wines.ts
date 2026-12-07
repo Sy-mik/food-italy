@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { GrapeFamilySchema, GrapesFileSchema, SpiritFileSchema, WineFileSchema } from '../src/wine/schema';
 import { OFFICIAL_SOURCE_HOSTS } from '../src/wine/styles';
 import { ROUTES } from '../src/wine/routes';
+import { consortiumOf } from '../src/wine/consortia';
 import { DECADES, GRAPE_TIMES, PHASES } from '../src/wine/explainers/vineyard-year/data';
 
 const root = join(import.meta.dirname, '..');
@@ -71,10 +72,10 @@ function checkCommon(at: string, region: string, w: Placed) {
     if (w.provinces && !w.provinces.some((p) => provs.get(p) === a)) errors.push(`${at}: alsoIn ${a}, ale żadna z prowincji nie leży w tym regionie`);
   for (const d of w.pairs ?? []) if (!dishIds.has(d)) errors.push(`${at}: pairs — danie "${d}" nie istnieje w data/regions`);
   if (w.pairs && new Set(w.pairs).size !== w.pairs.length) errors.push(`${at}: pairs — danie się powtarza`);
-  // źródło pary spoza źródeł wina: tylko dla dania z `pairs`, adres ze źródeł wina albo tego dania
+  // źródło pary spoza źródeł wina: tylko dla dania z `pairs`, adres ze źródeł wina, tego dania albo strona konsorcjum
   for (const [d, url] of Object.entries(w.pairsSources ?? {})) {
     if (!w.pairs?.includes(d)) errors.push(`${at}: pairsSources — danie "${d}" nie jest w pairs`);
-    else if (!w.sources.includes(url) && !(dishSources.get(d) ?? []).includes(url)) errors.push(`${at}: pairsSources — źródło pary z "${d}" nie jest ani w sources wina, ani w sources dania`);
+    else if (!w.sources.includes(url) && !(dishSources.get(d) ?? []).includes(url) && !consortiumOf(url)) errors.push(`${at}: pairsSources — źródło pary z "${d}" nie jest w sources wina ani dania, ani na liście konsorcjów (src/wine/consortia.ts)`);
   }
   if (w.icon && !icons.has(w.icon)) errors.push(`${at}: brak ikony src/wine/icons/${w.icon}.svg`);
   return regs;

@@ -28,6 +28,12 @@
         "alcohol": 2,
         "aroma": 3
       },
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A white wine from Malvasia grown on the northern slopes of the Alban Hills, in Frascati, Grottaferrata, Monte Porzio Catone and parts of Rome and Monte Compatri."
       },

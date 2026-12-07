@@ -6,6 +6,7 @@ import { regionName } from '../strings';
 import { PROVINCE_NAMES } from '../province-names';
 import { drinks, drinksByRegion, drinkLook, grapes, isKeyDrink, type DrinkEntry } from './data';
 import { DRINK_KINDS, FOOD_GROUPS, type DrinkKind } from './styles';
+import { consortiumOf } from './consortia';
 import { hexSvg, type HexAxis } from '../hex';
 import { lookName, wineStamp, wineVars } from './stamp';
 import { canonOf, markOf, tally, toggleMark } from './progress';
@@ -60,6 +61,8 @@ function sourceLabel(url: string) {
     const u = new URL(url);
     const wiki = u.hostname.match(/^(\w+)\.wikipedia\.org$/);
     if (wiki) return `Wikipedia (${wiki[1].toUpperCase()}) · ${decodeURIComponent(u.pathname.split('/').pop() ?? '').replace(/_/g, ' ')}`;
+    const consortium = consortiumOf(url);
+    if (consortium) return `${consortium} · ${u.hostname.replace(/^www\./, '')}`;
     if (u.hostname.endsWith('masaf.gov.it')) return 'MASAF · official list of Italian DOP wines';
     if (u.hostname === 'webgate.ec.europa.eu') return `eAmbrosia · EU register of geographical indications (${u.pathname.split('/').pop()})`;
     return u.hostname.replace(/^www\./, '');
@@ -235,8 +238,9 @@ async function fillPairs(el: HTMLElement) {
   }
   // pary ze źródeł dań (pairsSources): pod listą „From …”, jak przy „Goes well with”
   const src = JSON.parse(box.dataset.pairSrc || '{}') as Record<string, string>;
-  const urls = [...new Set(rows.map((x) => src[x.id]).filter((u): u is string => !!u))];
-  if (urls.length) box.insertAdjacentHTML('beforeend', `<p class="muted gw-src">Pairing from ${urls.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceLabel(u))}</a>`).join(', ')}</p>`);
+  const cited = rows.filter((x) => src[x.id]);
+  if (cited.length) box.insertAdjacentHTML('beforeend', `<p class="muted gw-src">Pairing from ${cited.map((x) =>
+    `${cited.length > 1 ? `${esc(x.name.it)}: ` : ''}<a href="${esc(src[x.id])}" target="_blank" rel="noopener">${esc(sourceLabel(src[x.id]))}</a>`).join('; ')}</p>`);
 }
 
 export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {

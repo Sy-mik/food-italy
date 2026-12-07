@@ -61,6 +61,12 @@
         "alcohol": 4,
         "aroma": 4
       },
+      "pairs": [
+        "montasio"
+      ],
+      "pairsSources": {
+        "montasio": "https://www.montasio.com/2018/12/07/montasio-e-vini-gli-abbinamenti-per-un-marriage-perfetto/"
+      },
       "description": {
         "en": "A white wine from at least 85% Picolit in the hills east of Udine; the grapes may be dried on the vine or on racks. Count Asquini sold it as a “vino di lusso”, and its bouquet is said to recall honeycomb."
       },

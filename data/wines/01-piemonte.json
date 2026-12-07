@@ -121,10 +121,12 @@
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Barbaresco_(vino)",
       "pairs": [
-        "bagna-cauda"
+        "bagna-cauda",
+        "gorgonzola"
       ],
       "pairsSources": {
-        "bagna-cauda": "https://it.wikipedia.org/wiki/Bagna_càuda"
+        "bagna-cauda": "https://it.wikipedia.org/wiki/Bagna_càuda",
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
       },
       "description": {
         "en": "A red wine made only from Nebbiolo in Barbaresco, Neive and Treiso, in the province of Cuneo. It ages at least 26 months, 9 of them in wooden casks; it was among the first Italian denominations, recognised in 1966 together with Barolo."
@@ -220,6 +222,12 @@
         "AL"
       ],
       "place": "Gavi",
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A white wine made only from Cortese in eleven comuni around Gavi, in the province of Alessandria. It is made still, lightly sparkling and sparkling, and the first document about it is dated 3 June 972."
       },
@@ -599,6 +607,12 @@
         "alcohol": 3,
         "aroma": 4
       },
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A red wine from Nebbiolo (called Spanna here), made only in the comune of Gattinara in the hills of Vercelli, at the foot of Monte Rosa. It ages at least 35 months, 24 of them in wood. In 1525 Mercurino di Gattinara sent casks of it to the courts of Europe."
       },
@@ -637,6 +651,12 @@
         "body": 4,
         "alcohol": 3,
         "aroma": 4
+      },
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
       },
       "description": {
         "en": "A red wine from at least 85% Nebbiolo (Spanna), with Vespolina and Uva Rara, from parts of Ghemme and Romagnano Sesia in the province of Novara. It ages at least 34 months, 18 of them in casks. A Roman inscription found nearby shows wine was made here in the first century."
@@ -1152,6 +1172,12 @@
         "TO"
       ],
       "place": "Carema",
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A red wine from at least 85% Nebbiolo made only in the comune of Carema, on the border with Valle d'Aosta. Olivetti, based nearby, often gave bottles of it to clients and suppliers, which spread its name."
       },

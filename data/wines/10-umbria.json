@@ -80,6 +80,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Orvieto_(vino)",
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A white wine from the hills around Orvieto, in the provinces of Terni (Umbria) and Viterbo (Lazio), also made as late-harvest and noble-rot wines. Orvieto is among the oldest wine areas in Italy."
       },

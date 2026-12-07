@@ -35,10 +35,14 @@
         "aroma": 3
       },
       "pairs": [
-        "asiago"
+        "asiago",
+        "canederli",
+        "spaghetti-alle-vongole"
       ],
       "pairsSources": {
-        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)"
+        "asiago": "https://it.wikipedia.org/wiki/Asiago_(formaggio)",
+        "canederli": "https://franciacorta.wine/it/magazine/ricette/ricetta-canederli-speck-brodo-abbinamento-vino/",
+        "spaghetti-alle-vongole": "https://franciacorta.wine/it/vino/tipologie-abbinamenti/franciacorta/"
       },
       "description": {
         "en": "A bottle-fermented sparkling wine (metodo classico) from Chardonnay, Pinot nero and Pinot bianco, made in the hills south of Lake Iseo in the province of Brescia. The basic version rests at least 18 months on its lees; the first 3,000 bottles were made in 1961."

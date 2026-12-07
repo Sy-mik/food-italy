@@ -21,10 +21,12 @@
       "featured": true,
       "pairs": [
         "pecorino-toscano",
-        "bistecca-fiorentina"
+        "bistecca-fiorentina",
+        "gorgonzola"
       ],
       "pairsSources": {
-        "bistecca-fiorentina": "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina"
+        "bistecca-fiorentina": "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina",
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
       },
       "canon": true,
       "taste": {

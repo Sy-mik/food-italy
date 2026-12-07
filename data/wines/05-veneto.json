@@ -32,10 +32,12 @@
       "pairs": [
         "sarde-in-saor",
         "moeche",
-        "prosciutto-di-parma"
+        "prosciutto-di-parma",
+        "frico"
       ],
       "pairsSources": {
-        "prosciutto-di-parma": "https://it.wikipedia.org/wiki/Prosciutto_di_Parma"
+        "prosciutto-di-parma": "https://it.wikipedia.org/wiki/Prosciutto_di_Parma",
+        "frico": "https://www.prosecco.wine/ricetta/frico/"
       },
       "canon": true,
       "taste": {
@@ -112,6 +114,12 @@
         }
       ],
       "goesWithSource": "https://it.wikipedia.org/wiki/Amarone_della_Valpolicella",
+      "pairs": [
+        "gorgonzola"
+      ],
+      "pairsSources": {
+        "gorgonzola": "https://www.gorgonzola.com/news/tempo-di-vendemmia-quale-vino-abbinare-al-gorgonzola-dop-dipende-anche-dalla-stagionatura/"
+      },
       "description": {
         "en": "A dry red wine made from dried Corvina and Rondinella grapes in the province of Verona, with at least 14% alcohol. Legend has it that the name was born in 1936: “this is not an amaro, it is an amarone”."
       },
