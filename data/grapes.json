@@ -977,6 +977,38 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Lambrusco"
       ]
+    },
+    {
+      "id": "durella",
+      "name": "Durella",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Durella"
+      ]
+    },
+    {
+      "id": "vespaiola",
+      "name": "Vespaiola",
+      "colour": "white",
+      "sources": [
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2039"
+      ]
+    },
+    {
+      "id": "enantio",
+      "name": "Enantio",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valdadige_Terradeiforti"
+      ]
+    },
+    {
+      "id": "casetta",
+      "name": "Casetta",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valdadige_Terradeiforti"
+      ]
     }
   ]
 }

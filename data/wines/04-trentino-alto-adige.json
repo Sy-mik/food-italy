@@ -120,6 +120,50 @@
         "https://it.wikipedia.org/wiki/Lago_di_Caldaro_(vino)",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "valdadige",
+      "name": {
+        "it": "Valdadige"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "pinot-bianco",
+          "note": "with Pinot grigio, Riesling italico, Müller-Thurgau and Chardonnay, min. 20%, the Bianco"
+        },
+        {
+          "grape": "schiava",
+          "note": "with Enantio, min. 50%, the Rosso"
+        },
+        {
+          "grape": "enantio"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 85%, the Chardonnay"
+        },
+        {
+          "grape": "pinot-grigio",
+          "note": "min. 85%, the Pinot grigio"
+        }
+      ],
+      "alsoIn": [
+        "05"
+      ],
+      "provinces": [
+        "TN",
+        "BZ",
+        "VR"
+      ],
+      "description": {
+        "en": "Also Etschtaler: the DOC of the Adige valley through the provinces of Trento, Bolzano and Verona: a white blend, a red from Enantio and Schiava with Merlot, Lagrein, Teroldego and the Cabernets, a rosé, and single-grape Chardonnay, Pinot bianco, Pinot grigio and Schiava."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Valdadige_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }
