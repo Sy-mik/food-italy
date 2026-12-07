@@ -331,7 +331,9 @@ function rescale() {
 function updateLevel() {
   const detail = state.k >= PROVINCE_K;
   svg.classed('detail', detail);
-  levelBadge.textContent = detail ? 'Provinces · click one for its dishes' : 'Regional capitals · click a city or a region';
+  // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach
+  levelBadge.textContent = layers.layer === 'this-month' ? 'This month · pick a pin for the seasons calendar'
+    : detail ? 'Provinces · click one for its dishes' : 'Regional capitals · click a city or a region';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }
@@ -674,6 +676,12 @@ const layerToggle = document.getElementById('layer-toggle')!;
 const threadChip = document.getElementById('layer-thread-chip') as HTMLButtonElement;
 function setLayer(l: Layer, writeHash = true, thread = '') {
   layers.set(l, thread);
+  // „This month”: na mapie tylko piny miesiąca. Miasta (stolice, kropki, wioski po przybliżeniu) znikają całkiem,
+  // także z kolejności tabulatora; inne warstwy zostawiają je przygaszone (style.css)
+  const pinsOnly = l === 'this-month';
+  gCapitals.style('display', () => (pinsOnly ? 'none' : null));
+  viewport.selectAll<SVGGElement, unknown>('.map-plots, .map-blocks').style('display', () => (pinsOnly ? 'none' : null));
+  updateLevel();
   drawFocus();
   // nitka biegnie przez cały kraj: z przybliżenia wracamy do widoku całych Włoch (panel zostaje, jak był)
   if (l === 'thread' && state.k > 1.01) svg.transition().duration(600).call(zoom.transform, zoomIdentity);
