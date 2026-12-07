@@ -9,7 +9,7 @@ Kanał „Italia raccontata” i strona Flavours of Italy mają się nawzajem za
 Trzy zasady nadrzędne. Jeśli któryś krok z nimi koliduje, wygrywają zasady:
 
 1. **Post nie czeka na stronę.** Post powstaje ze zdjęć i tekstu w `sycylia-pipeline`. Plansza wchodzi do niego jako slajd, jeśli jest gotowa. Jeśli nie jest, post wychodzi bez niej.
-2. **Jedna plansza na okolicę, nie na miejsce.** Zatoka Mondello to jedna plansza z kilkoma miejscami, która obsłuży kilka postów.
+2. **Jedna plansza na okolicę, nie na miejsce.** Okolica Mondello i Capo Gallo to jedna plansza z kilkoma miejscami, która obsłuży kilka postów.
 3. **Tylko miejsca z postów.** Nie budujemy katalogu turystycznego. Miejsce trafia na mapę, gdy ma opublikowany albo zaplanowany post. To ta sama logika co zamknięty kanon dań.
 
 ## Decyzje do potwierdzenia przed startem
@@ -37,6 +37,8 @@ Szymon przyjął wszystkie propozycje z tabeli bez zmian.
 | D4 | Plansze i mapy rysowane kodem wolno użyć w poście jako slajd z mapą. Ilustracji dań z `src/illustrations/` w postach nie używamy |
 | D5 | Pierwsza plansza, w tej kolejności: plaża w Mondello, Addaura, Capo Gallo, Barcarello, Sferracavallo, Isola delle Femmine |
 | D6 | Na stronie tylko fakty trwałe. Ceny i godziny tylko w poście, z datą sprawdzenia |
+
+**Nazwa okolicy (7 grudnia 2026, decyzja Szymona przy kroku 1).** Na OpenStreetMap połowa listy D5 leży poza Zatoką Mondello. Zatoka sięga od Monte Pellegrino (Addaura) do Monte Gallo. Barcarello i Sferracavallo leżą po drugiej stronie Capo Gallo, a Isola delle Femmine to osobna gmina na zachód od Palermo. Okolica nazywa się więc `mondello-capo-gallo`, „Mondello and Capo Gallo” / „Mondello i Capo Gallo”, zamiast roboczego `golfo-di-mondello`. W dalszej części planu nazwa jest już poprawiona, a przykład w „Modelu danych” zostaje jako ilustracja schematu.
 
 ## Zasady pracy
 
@@ -113,9 +115,17 @@ Współrzędne w przykładzie są orientacyjne. Sprawdź je przed wpisaniem.
 
 - `AreaSchema`, `SpotSchema`, `AreasFileSchema` w `src/schema.ts`. Loader w nowym `src/areas.ts`, wzorem `src/places.ts`.
 - `scripts/check-data.ts`: unikalne `id` okolic i miejsc, prowincja leży w regionie, `dishes` i `eat` istnieją, `live` ma `posts`, każde miejsce ma źródło, ostrzeżenie o `verifiedAt` starszym niż rok, ostrzeżenie o pustym `pl`.
-- Pierwszy plik `data/areas/19-sicilia.json` z okolicą `golfo-di-mondello` w stanie `draft`. Miejsca z listy D5. Pole `tip` zostaje puste do uzupełnienia przez Szymona.
+- Pierwszy plik `data/areas/19-sicilia.json` z okolicą `mondello-capo-gallo` w stanie `draft`. Miejsca z listy D5. Pole `tip` zostaje puste do uzupełnienia przez Szymona.
 
 **Gotowe, gdy:** `npm run check` przechodzi, a celowo zepsuty wpis (nieznane danie, `live` bez posta) jest odrzucany.
+
+**Stan (7 grudnia 2026): zrobione.**
+- `AreaSchema`, `SpotSchema`, `AreasFileSchema` w `src/schema.ts`, loader `src/areas.ts` (`areas`, `areaById`, `spotById`, `spotMapsHref`). Link do map to wyszukiwanie po współrzędnych, bo miejsce nie ma adresu.
+- Id okolic i miejsc są unikalne we wspólnym zbiorze, bo adresy `#area/` i `#spot/` nie mogą na siebie trafiać.
+- Sprawdzone celowym zepsuciem pliku: prowincja spoza regionu, `live` bez posta, nieznane danie, nieznany lokal, powtórzone id i brak źródeł dają błąd. Stary `verifiedAt` i pusty tekst `pl` dają ostrzeżenie.
+- `data/areas/19-sicilia.json`: okolica i sześć miejsc z D5. Współrzędne pochodzą z OpenStreetMap (Nominatim). Teksty i fakty pochodzą z it.wikipedia (Mondello, Addaura, Sferracavallo, Isola delle Femmine, rezerwaty Capo Gallo i Isola delle Femmine, obszar morski chroniony Capo Gallo – Isola delle Femmine). Wpisane są tylko zdania z tekstu stron, bez streszczeń.
+- Puste celowo: `tip` (dla Szymona), `dishes` i `eat`. Żadne źródło nie łączy dań z kanonu ani lokali z `data/places` z tymi miejscami, więc nic nie wpisano.
+- Do uzupełnienia ze źródeł: czy w Mondello jest bezpłatny odcinek plaży (D6). Wikipedia tego nie podaje, więc zostaje do sprawdzenia na stronie gminy Palermo. Ścieżka od Torre di Mondello do latarni jest według it.wikipedia płatna, bo prawo do niej rości sobie prywatny właściciel. To nie jest fakt trwały, więc go nie wpisano.
 
 ## Krok 2. Warstwa Places i karty
 
@@ -172,7 +182,7 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 - Teksty slajdów z pól `pl`. Kontrola strefy bezpiecznej jak w story.
 - Eksport nie składa całego posta. Zdjęcia i kolejność zostają w `sycylia-pipeline`, a Szymon wstawia slajdy z planszą między zdjęcia.
 
-**Gotowe, gdy:** `npm run export:carousel golfo-di-mondello` daje pliki 1080×1440, czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
+**Gotowe, gdy:** `npm run export:carousel mondello-capo-gallo` daje pliki 1080×1440, czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
 
 ## Krok 6. Publikacja i indeks dla kanału
 

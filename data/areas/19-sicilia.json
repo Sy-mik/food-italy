@@ -1,0 +1,148 @@
+{
+  "region": "19",
+  "areas": [
+    {
+      "id": "mondello-capo-gallo",
+      "name": { "en": "Mondello and Capo Gallo", "pl": "Mondello i Capo Gallo" },
+      "province": "PA",
+      "coords": [13.3, 38.205],
+      "lede": {
+        "en": "Palermo's seaside on both sides of Capo Gallo: the white-sand bay of Mondello between Monte Pellegrino and Monte Gallo, and the rocky coast of Sferracavallo running on to Isola delle Femmine.",
+        "pl": "Nadmorska część Palermo po obu stronach Capo Gallo: zatoka Mondello z białym piaskiem między Monte Pellegrino a Monte Gallo i skaliste wybrzeże Sferracavallo aż po Isola delle Femmine."
+      },
+      "status": "draft",
+      "posts": [],
+      "verifiedAt": "2026-12-07",
+      "spots": [
+        {
+          "id": "mondello-beach",
+          "name": { "en": "Mondello beach", "pl": "Plaża w Mondello" },
+          "kind": "beach",
+          "coords": [13.3273, 38.2015],
+          "text": {
+            "en": "A semicircular bay about 1.5 km long, closed by Monte Pellegrino to the south-east and Monte Gallo to the north. Considered the best-known beach of Palermo, with Liberty-style villas along the seafront.",
+            "pl": "Półkolista zatoka długości około 1,5 km, zamknięta przez Monte Pellegrino od południowego wschodu i Monte Gallo od północy. Uchodzi za najsłynniejszą plażę Palermo, wzdłuż brzegu stoją wille w stylu Liberty."
+          },
+          "facts": [
+            {
+              "label": { "en": "Sand", "pl": "Piasek" },
+              "value": { "en": "White, of organic origin: fragments of shells from the Posidonia meadows", "pl": "Biały, pochodzenia organicznego: okruchy muszli z łąk posidonii" }
+            },
+            {
+              "label": { "en": "Getting there", "pl": "Dojazd" },
+              "value": { "en": "About 7 km from the centre of Palermo, beyond the Parco della Favorita", "pl": "Około 7 km od centrum Palermo, za parkiem Favorita" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Mondello"]
+        },
+        {
+          "id": "addaura",
+          "name": { "en": "Addaura", "pl": "Addaura" },
+          "kind": "town",
+          "coords": [13.3514, 38.189],
+          "text": {
+            "en": "A small seaside district at the foot of the northern side of Monte Pellegrino, on the seafront road between Mondello and the city. Above it, the Addaura caves hold engravings about 14,000–20,000 years old.",
+            "pl": "Mała nadmorska dzielnica u stóp północnego zbocza Monte Pellegrino, przy nadbrzeżnej drodze z Mondello do miasta. Nad nią leżą groty Addaura z rytami sprzed około 14–20 tysięcy lat."
+          },
+          "facts": [
+            {
+              "label": { "en": "Coast", "pl": "Brzeg" },
+              "value": { "en": "Low rocky shore with many coves and a sandy seabed", "pl": "Niski skalisty brzeg z wieloma zatoczkami i piaszczystym dnem" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Addaura"]
+        },
+        {
+          "id": "capo-gallo",
+          "name": { "en": "Capo Gallo", "pl": "Capo Gallo" },
+          "kind": "nature",
+          "coords": [13.3164, 38.2246],
+          "text": {
+            "en": "An isolated limestone headland between the bays of Mondello and Sferracavallo, with cliffs hundreds of metres high on the sea side. It has been a regional nature reserve since 2001.",
+            "pl": "Samotny wapienny cypel między zatokami Mondello i Sferracavallo, od strony morza z klifami wysokimi na setki metrów. Od 2001 roku rezerwat przyrody Regionu Sycylia."
+          },
+          "facts": [
+            {
+              "label": { "en": "On foot", "pl": "Pieszo" },
+              "value": { "en": "A coastal path from the Torre di Mondello to the Capo Gallo lighthouse, and a short path from Barcarello", "pl": "Ścieżka wzdłuż brzegu od Torre di Mondello do latarni na Capo Gallo i krótka ścieżka od Barcarello" }
+            },
+            {
+              "label": { "en": "By sea", "pl": "Od morza" },
+              "value": { "en": "Much of the reserve can only be reached from the sea", "pl": "Do dużej części rezerwatu da się dotrzeć tylko od morza" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Riserva_naturale_orientata_Capo_Gallo"]
+        },
+        {
+          "id": "barcarello",
+          "name": { "en": "Barcarello", "pl": "Barcarello" },
+          "kind": "beach",
+          "coords": [13.2812, 38.2112],
+          "text": {
+            "en": "The rocky shore of Sferracavallo under the western side of Capo Gallo, with a small harbour. Its northern part, the Baia del Corallo, is all rocks and natural slides into the sea.",
+            "pl": "Skalisty brzeg Sferracavallo pod zachodnim zboczem Capo Gallo, z małym portem. Północna część, Baia del Corallo, to same skały i naturalne zjeżdżalnie do morza."
+          },
+          "facts": [
+            {
+              "label": { "en": "Protected sea", "pl": "Chronione morze" },
+              "value": { "en": "Part of the Capo Gallo – Isola delle Femmine marine protected area (2002). Swimming is banned in its zone A", "pl": "W obszarze morskim chronionym Capo Gallo – Isola delle Femmine (od 2002). W strefie A kąpiel jest zakazana" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": [
+            "https://it.wikipedia.org/wiki/Sferracavallo",
+            "https://it.wikipedia.org/wiki/Area_naturale_marina_protetta_Capo_Gallo_-_Isola_delle_Femmine"
+          ]
+        },
+        {
+          "id": "sferracavallo",
+          "name": { "en": "Sferracavallo", "pl": "Sferracavallo" },
+          "kind": "town",
+          "coords": [13.2772, 38.1985],
+          "text": {
+            "en": "A district of Palermo between Capo Gallo and Isola delle Femmine, separated from the bay of Mondello by the headland. A fishing village has stood here since the early 15th century, with a tuna fishery built in the same century.",
+            "pl": "Dzielnica Palermo między Capo Gallo a Isola delle Femmine, oddzielona cyplem od zatoki Mondello. Wioska rybacka istnieje tu od początku XV wieku, a w tym samym stuleciu powstała tu tonnara, łowisko tuńczyków."
+          },
+          "facts": [
+            {
+              "label": { "en": "Coast", "pl": "Brzeg" },
+              "value": { "en": "Rocky and jagged", "pl": "Skalisty i poszarpany" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Sferracavallo"]
+        },
+        {
+          "id": "isola-delle-femmine",
+          "name": { "en": "Isola delle Femmine", "pl": "Isola delle Femmine" },
+          "kind": "town",
+          "coords": [13.2473, 38.1983],
+          "text": {
+            "en": "A small town bordering Palermo to the west, where fishing is still one of the main trades. The coast is low and mostly rocky. About 300 m offshore lies the islet that gave it its name, with a coastal watchtower, now largely in ruins.",
+            "pl": "Małe miasteczko graniczące z Palermo od zachodu, gdzie rybołówstwo wciąż jest jednym z głównych zajęć. Brzeg jest niski i przeważnie skalisty. Około 300 m od brzegu leży wysepka, od której wzięło nazwę, z ruinami dawnej wieży strażniczej."
+          },
+          "facts": [
+            {
+              "label": { "en": "The islet", "pl": "Wysepka" },
+              "value": { "en": "Nature reserve since 1997, run by LIPU. Visits by appointment", "pl": "Rezerwat przyrody od 1997 roku, zarządza nim LIPU. Zwiedzanie po umówieniu" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": [
+            "https://it.wikipedia.org/wiki/Isola_delle_Femmine",
+            "https://it.wikipedia.org/wiki/Riserva_naturale_orientata_Isola_delle_Femmine"
+          ]
+        }
+      ]
+    }
+  ]
+}

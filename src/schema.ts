@@ -83,6 +83,59 @@ export const PlacesFileSchema = z.object({
 });
 export type PlacesFile = z.infer<typeof PlacesFileSchema>;
 
+/* ---------- Warstwa Places: okolice i miejsca z postów kanału (docs/PLAN-MIEJSCA.md) ---------- */
+/** Tekst po angielsku (strona) i po polsku (slajdy na kanał). Puste `pl` walidator tylko ostrzega. */
+const EnPl = z.object({ en: z.string().min(1), pl: z.string() });
+/** Rodzaje miejsc. Nowy dopisujemy dopiero, gdy potrzebuje go post. */
+export const SPOT_KINDS = ['beach', 'town', 'nature', 'sight', 'market'] as const;
+const Id = z.string().regex(/^[a-z0-9-]+$/);
+const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const SpotSchema = z.object({
+  id: Id,
+  name: EnPl,
+  kind: z.enum(SPOT_KINDS),
+  coords: LonLat,
+  /** Opis ze źródłami, 1–3 zdania. */
+  text: EnPl,
+  /** Uwaga mieszkańca od Szymona, bez źródła, w karcie podpisana jako uwaga autora. Claude jej nie wypełnia. */
+  tip: EnPl.optional(),
+  /** Tylko fakty trwałe (bez cen i godzin), każdy pokryty przez `sources`. */
+  facts: z.array(z.object({ label: EnPl, value: EnPl })),
+  /** Id dań z data/regions, które warto zjeść w pobliżu. */
+  dishes: z.array(z.string()),
+  /** Id lokali z data/places. */
+  eat: z.array(z.string()),
+  sources: z.array(z.string().url()).min(1),
+});
+export type Spot = z.infer<typeof SpotSchema>;
+
+export const AreaSchema = z.object({
+  id: Id,
+  name: EnPl,
+  /** Sigla prowincji, w której leży okolica. */
+  province: z.string().regex(/^[A-Z]{2}$/),
+  coords: LonLat,
+  lede: EnPl,
+  /** draft: widać tylko z flagą demo; live: wymaga co najmniej jednego posta. */
+  status: z.enum(['draft', 'live']),
+  /** Id planszy okolicy (krok 4). Bez pola: sama karta i pinezki. */
+  board: z.string().optional(),
+  /** Opublikowane posty, które uzasadniają obecność okolicy na mapie. */
+  posts: z.array(z.object({ url: z.string().url(), title: z.string(), date: Day })),
+  /** Data ostatniego sprawdzenia faktów, RRRR-MM-DD. Walidator ostrzega po 12 miesiącach. */
+  verifiedAt: Day,
+  spots: z.array(SpotSchema).min(1),
+});
+export type Area = z.infer<typeof AreaSchema>;
+
+export const AreasFileSchema = z.object({
+  /** Kod ISTAT regionu, np. "19". */
+  region: z.string().regex(/^\d{2}$/),
+  areas: z.array(AreaSchema),
+});
+export type AreasFile = z.infer<typeof AreasFileSchema>;
+
 export const RegionFileSchema = z.object({
   /** Kod ISTAT regionu, np. "07". */
   region: z.string().regex(/^\d{2}$/),

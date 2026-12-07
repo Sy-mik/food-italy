@@ -3,7 +3,7 @@
 // Użycie: npm run check  (z --links sprawdza też, czy linki źródeł działają)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { RegionFileSchema, PlacesFileSchema } from '../src/schema';
+import { RegionFileSchema, PlacesFileSchema, AreasFileSchema } from '../src/schema';
 import { FAMILIES } from '../src/explainers/families/data';
 import { FAMILY_OF } from '../src/explainers/families/members';
 import { SHAPES } from '../src/explainers/pasta-atlas/shapes';
@@ -379,6 +379,52 @@ if (existsSync(placesDir)) for (const file of readdirSync(placesDir).filter((f) 
 }
 if (stale.length) console.warn(`Uwaga: miejsca sprawdzone ponad rok temu, do ponownej weryfikacji: ${stale.join(', ')}`);
 
+// Warstwa Places (data/areas/*.json, docs/PLAN-MIEJSCA.md): unikalne id okolic i miejsc, prowincja w regionie,
+// dania i lokale istnieją, live ma posty, świeżość verifiedAt, puste teksty pl.
+const areasDir = join(root, 'data', 'areas');
+const areaIds = new Set<string>();
+let areaCount = 0, spotCount = 0;
+const staleAreas: string[] = [];
+const noPl: string[] = [];
+if (existsSync(areasDir)) for (const file of readdirSync(areasDir).filter((f) => f.endsWith('.json')).sort()) {
+  const parsed = AreasFileSchema.safeParse(JSON.parse(readFileSync(join(areasDir, file), 'utf8')));
+  if (!parsed.success) {
+    for (const i of parsed.error.issues) errors.push(`areas/${file}: ${i.path.join('.')} — ${i.message}`);
+    continue;
+  }
+  const r = parsed.data;
+  if (!file.startsWith(r.region + '-')) errors.push(`areas/${file}: nazwa pliku powinna zaczynać się od "${r.region}-"`);
+  for (const a of r.areas) {
+    areaCount++;
+    const at = `areas/${file}/${a.id}`;
+    // okolice i miejsca dzielą adresy (#area/, #spot/), więc id musi być unikalne w obu zbiorach naraz
+    if (areaIds.has(a.id)) errors.push(`areas/${file}: zduplikowane id "${a.id}"`);
+    areaIds.add(a.id);
+    if (!provs.has(a.province)) errors.push(`${at}: nieznana prowincja "${a.province}"`);
+    else if (provs.get(a.province) !== r.region) errors.push(`${at}: prowincja ${a.province} nie leży w regionie ${r.region}`);
+    if (a.status === 'live' && !a.posts.length) errors.push(`${at}: status live wymaga co najmniej jednego posta w "posts"`);
+    if (a.verifiedAt < staleBefore) staleAreas.push(`${a.id} (${a.verifiedAt})`);
+    for (const u of a.posts) urls.push(u.url);
+    const pl = (what: string, t: { pl: string } | undefined) => { if (t && !t.pl.trim()) noPl.push(`${a.id}: ${what}`); };
+    pl('name', a.name);
+    pl('lede', a.lede);
+    for (const s of a.spots) {
+      spotCount++;
+      if (areaIds.has(s.id)) errors.push(`${at}: zduplikowane id miejsca "${s.id}"`);
+      areaIds.add(s.id);
+      for (const id of s.dishes) if (!ids.has(id)) errors.push(`${at}/${s.id}: danie "${id}" nie istnieje w bazie`);
+      for (const id of s.eat) if (!placeIds.has(id)) errors.push(`${at}/${s.id}: lokal "${id}" nie istnieje w data/places`);
+      pl(`${s.id}.name`, s.name);
+      pl(`${s.id}.text`, s.text);
+      pl(`${s.id}.tip`, s.tip);
+      s.facts.forEach((f, i) => { pl(`${s.id}.facts[${i}].label`, f.label); pl(`${s.id}.facts[${i}].value`, f.value); });
+      urls.push(...s.sources);
+    }
+  }
+}
+if (staleAreas.length) console.warn(`Uwaga: okolice sprawdzone ponad rok temu, do ponownej weryfikacji: ${staleAreas.join(', ')}`);
+if (noPl.length) console.warn(`Uwaga: brak tekstu po polsku (pl): ${noPl.join(', ')}`);
+
 if (process.argv.includes('--links')) {
   for (const u of urls) {
     let res = await fetch(u, { method: 'HEAD', redirect: 'follow' }).catch(() => null);
@@ -392,5 +438,5 @@ if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));
   process.exit(1);
 }
-console.log(`✓ ${regions.size} regionów, ${count} dań (kanon: ${canonCount}, profil smaku: ${tasteCount}), ${placeCount} miejsc — dane poprawne.`);
+console.log(`✓ ${regions.size} regionów, ${count} dań (kanon: ${canonCount}, profil smaku: ${tasteCount}), ${placeCount} miejsc, ${areaCount} okolic Places (${spotCount} miejsc) — dane poprawne.`);
 if (!existsSync(join(root, 'public/data/regions.topo.json'))) console.warn('Brak granic — uruchom npm run geo');
