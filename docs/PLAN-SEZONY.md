@@ -65,6 +65,12 @@ Produktów jest 27, nie 28, jak podaje plan.
 - Tabela jest wspólna (`src/seasons/nutrition-html.ts`): karta produktu na `/seasons/` i karta sera lub wędliny na mapie dań, wczytywana osobnym kawałkiem przez `import()`. Ser bez pozycji w CREA nie ma sekcji wcale.
 - Odznaki białka dalej ukryte. Argument z niskich kalorii (radicchio) przy serach nie działa: Parmigiano ma 33% energii z białka, bresaola 87%. Decyzja należy do Szymona (sprawa otwarta).
 
+### Zdania o zdrowiu (S5, 7 grudnia 2026)
+- Po jednym zdaniu na składnik, **dosłownie** z załącznika rozporządzenia 432/2012 (EUR-Lex, tekst skonsolidowany z 17.05.2021), w `HEALTH_CLAIM` w `src/seasons/claims.ts`. Wersji skonsolidowanej z 20.08.2025 nie czytałem; przed sponsorowanym postem warto porównać.
+- Warunek użycia z rozporządzenia: żywność jest co najmniej „źródłem” składnika według 1924/2006. Karta pokazuje zdanie tylko przy odznace „Source of” albo „High in”; `npm run check` sprawdza, że żadne zdanie nie stoi bez odznaki.
+- Wybór zdań: odporność (C), wzrok (A), tworzenie krwi (foliany), ochrona komórek (E), mięśnie (potas, magnez), kości (wapń), transport tlenu (żelazo). Przy potasie celowo nie „ciśnienie krwi”, bo potas mają przede wszystkim słone szynki.
+- Bez zdań o błonniku i białku (432/2012 stawia im inne warunki) i bez żadnego tekstu pisanego od siebie.
+
 ### Odznaki (S5)
 - Liczy je `src/seasons/claims.ts` z progów rozporządzenia 1924/2006 i wartości referencyjnych z 1169/2011 (oba odczytane z EUR-Lex): „Source of” od 15% wartości referencyjnej w 100 g, „High in” od 30%.
 - **Błonnik: tylko 3 g / 6 g na 100 g.** Rozporządzenie dopuszcza też 1,5 g / 3 g na 100 kcal, ale wtedy prawie każde niskokaloryczne warzywo byłoby „High fibre”.
@@ -82,7 +88,7 @@ Produktów jest 27, nie 28, jak podaje plan.
 
 - [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak przy warzywach; przy serach i wędlinach można by je pokazać)
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
-- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), zdania o zdrowiu wyłącznie dosłownie z rejestru UE, odznaki na slajdzie story.
+- [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), odznaki na slajdzie story.
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.

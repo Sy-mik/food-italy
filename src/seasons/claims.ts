@@ -40,3 +40,20 @@ export function badges(n: Nutrition): Badge[] {
 
 /** Procent wartości referencyjnej w 100 g, zaokrąglony (do tabeli w karcie). */
 export const pctNrv = (k: MicroKey, v: number) => Math.round((v / NRV[k]) * 100);
+
+/** Zdania o zdrowiu: dosłownie z załącznika rozporządzenia 432/2012 (tekst skonsolidowany z 17.05.2021, EUR-Lex,
+ *  odczyt 2026-12-07), po jednym na składnik. Warunek użycia każdego z nich: żywność jest co najmniej „źródłem”
+ *  składnika według 1924/2006, czyli ma odznakę „Source of” albo „High in”. Bez błonnika i białka (inne warunki). */
+export const HEALTH_CLAIM: Record<MicroKey, string> = {
+  vitC_mg: 'Vitamin C contributes to the normal function of the immune system',
+  vitA_ug: 'Vitamin A contributes to the maintenance of normal vision',
+  folate_ug: 'Folate contributes to normal blood formation',
+  vitE_mg: 'Vitamin E contributes to the protection of cells from oxidative stress',
+  K_mg: 'Potassium contributes to normal muscle function',
+  Ca_mg: 'Calcium is needed for the maintenance of normal bones',
+  Fe_mg: 'Iron contributes to normal oxygen transport in the body',
+  Mg_mg: 'Magnesium contributes to normal muscle function',
+};
+export const HEALTH_CLAIM_SOURCE = 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02012R0432-20210517';
+/** Zdania dozwolone dla tej żywności: tylko składniki z odznaką (co najmniej 15% wartości referencyjnej w 100 g). */
+export const healthClaims = (n: Nutrition) => badges(n).filter((b) => b.key in HEALTH_CLAIM).map((b) => HEALTH_CLAIM[b.key as MicroKey]);

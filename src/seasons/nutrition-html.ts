@@ -2,7 +2,7 @@
 // i karty sera lub wędliny na mapie dań. Bez DOM i bez zod (schemat tylko jako typ), żeby mapa dań mogła
 // wczytać ją osobnym kawałkiem przez import() i nie ciągnęła walidatora.
 import nutritionFile from '../../data/nutrition.json';
-import { badges, pctNrv, NRV, MICRO_LABEL, MICRO_UNIT } from './claims';
+import { badges, pctNrv, NRV, MICRO_LABEL, MICRO_UNIT, healthClaims, HEALTH_CLAIM_SOURCE } from './claims';
 import type { MicroKey, Nutrition } from './schema';
 
 const NUTRITION = nutritionFile.items as Record<string, Nutrition>;
@@ -32,6 +32,13 @@ export const MACROS: [keyof Nutrition, string, string][] = [['kcal', 'Energy', '
 const valuesFor = (n: Nutrition, itName: string) => `Values for: <a href="${esc(n.source.url)}" target="_blank" rel="noopener">${esc(n.source.name)}</a> (${n.source.latin ? `<i>${esc(n.source.latin)}</i>, ` : ''}CREA ${esc(n.source.code)})`
   + (n.match === 'generic' ? `. The tables have no separate entry for ${esc(itName)}, so these are the values for the plain food.` : '.');
 
+/** Zdania o zdrowiu z rejestru UE, dosłownie, tylko przy odznace (warunek użycia z 432/2012). */
+const claimsHtml = (n: Nutrition) => {
+  const cs = healthClaims(n);
+  return cs.length ? `<div class="nut-claims"><p class="nut-claims-h">EU-authorised health claims</p><ul>${cs.map((c) => `<li>${esc(c)}.</li>`).join('')}</ul>
+    <p class="nut-src">Wording as authorised in <a href="${HEALTH_CLAIM_SOURCE}" target="_blank" rel="noopener">Regulation (EU) 432/2012</a>; shown only where 100 g is at least a source of the nutrient. They describe the nutrient, not the food as a whole.</p></div>` : '';
+};
+
 /** Odznaki, tabela i podpis źródła (bez nagłówka sekcji: ten daje strona, która tabelę osadza). */
 export function nutritionHtml(n: Nutrition, itName: string) {
   const salt = saltG(n);
@@ -40,6 +47,7 @@ export function nutritionHtml(n: Nutrition, itName: string) {
     + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${cap(MICRO_LABEL[k])}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
   return `${badgeRow(n)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
+    ${claimsHtml(n)}
     <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
 }
 

@@ -11,7 +11,7 @@ import { SHAPE_OF } from '../src/explainers/pasta-atlas/members';
 import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { ProduceFileSchema, NutritionFileSchema, CheeseFileSchema } from '../src/seasons/schema';
-import { badges } from '../src/seasons/claims';
+import { badges, healthClaims, HEALTH_CLAIM } from '../src/seasons/claims';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
@@ -239,6 +239,14 @@ for (const s of SAGRE) {
       const n = items['produce:' + id];
       const got = n ? badges(n).map((b) => b.label) : ['(brak wartości)'];
       if (got.join('|') !== want.join('|')) errors.push(`claims ${id}: odznaki ${JSON.stringify(got)}, oczekiwane ${JSON.stringify(want)}`);
+    }
+    // zdania o zdrowiu (432/2012): tylko przy odznace składnika; cherries bez odznak, więc bez zdań
+    if (healthClaims(items['produce:blood-orange']).join('|') !== 'Vitamin C contributes to the normal function of the immune system|Vitamin A contributes to the maintenance of normal vision')
+      errors.push('claims blood-orange: złe zdania o zdrowiu');
+    if (healthClaims(items['produce:cherries']).length) errors.push('claims cherries: zdanie o zdrowiu bez odznaki');
+    for (const [key, n] of Object.entries(items)) {
+      const keys = new Set(badges(n).map((b) => b.key));
+      for (const c of healthClaims(n)) if (![...keys].some((k) => HEALTH_CLAIM[k as keyof typeof HEALTH_CLAIM] === c)) errors.push(`claims ${key}: zdanie „${c}” bez odznaki`);
     }
   }
 }
