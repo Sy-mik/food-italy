@@ -33,29 +33,37 @@
     "dish": "castelmagno",
     "event": "made",
     "months": [
+      5,
       6,
       7,
       8,
-      9
+      9,
+      10
     ],
-    "label": "The d'alpeggio version, in the mountain huts",
-    "text": "The alpine version, a Slow Food presidium, is made by the herders in their huts above 1,500 metres from June to September, from only two milkings and without added starter cultures, while the cows graze the high meadows.",
+    "label": "Di Alpeggio wheels, on the high pastures",
+    "text": "Castelmagno is made all year, but a wheel may add the words di Alpeggio only if the cows, goats and sheep grazed the alpine pastures between early May and the end of October, at least 90% on local plants, and the whole cheese was made up there, above 1,000 metres.",
     "sources": [
-      "https://it.wikipedia.org/wiki/Castelmagno_(formaggio)"
-    ]
+      "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/0%252Fa%252F2%252FD.007e883ce99137bb47a6/P/BLOB%3AID%3D3340/E/pdf?mode=download"
+    ],
+    "minAgeDays": 60
   },
   {
     "id": "fossa-filled",
     "dish": "formaggio-di-fossa",
     "event": "filled",
     "months": [
-      8
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
     ],
-    "label": "Into the tuff pits for three months",
-    "text": "The traditional time to fill the tuff pits is August. Sealed with a wooden lid for about three months, the cheese stays soft and takes on its sharp flavour.",
-    "traditional": true,
+    "label": "Into the tuff pits, a spring and a summer round",
+    "text": "The DOP rules allow two rounds a year: spring, from 1 March to 20 June, and summer, from 21 June to 21 September. Sealed under a wooden lid, the cheese stays in the pit for 80 to 100 days; after the summer round the pit rests for at least three months.",
     "sources": [
-      "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
+      "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F0%252F3%252FD.ad1b3415859559b1d09e/P/BLOB%3AID%3D3340/E/pdf?mode=download"
     ]
   },
   {
@@ -65,10 +73,11 @@
     "months": [
       11
     ],
-    "label": "Out of the pits after three months",
-    "text": "The pits were opened in November, traditionally on St Catherine's day, 25 November. Sogliano holds its fair on the last two Sundays of November and the first of December.",
+    "label": "Out of the pits: the summer round",
+    "text": "Cheese from the summer round comes out 80 to 100 days after filling, so between September and the end of December. Traditionally the pits were opened on St Catherine's day, 25 November, and Sogliano holds its fair on the last two Sundays of November and the first of December.",
     "traditional": true,
     "sources": [
+      "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F0%252F3%252FD.ad1b3415859559b1d09e/P/BLOB%3AID%3D3340/E/pdf?mode=download",
       "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
     ]
   },
