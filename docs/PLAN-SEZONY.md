@@ -11,12 +11,12 @@
 | S2 | Strona `/seasons/`: widok miesiąca, kalendarz, karta produktu | zrobione |
 | S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
 | S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty); sery: daty zamiast wariantów (5 wpisów, 4 sery) |
-| S5 | Wartości odżywcze i odznaki UE | zrobione (18 produktów, 5 serów, 6 wędlin; sól z sodu) |
+| S5 | Wartości odżywcze i odznaki UE | zrobione (20 produktów, 5 serów, 6 wędlin; sól z sodu) |
 | S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
 | S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
 | S8 | `seasonSlide()` i seria story na grudzień | zrobione (`npm run export december`) |
 
-Produktów jest 27, nie 28, jak podaje plan.
+Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudnia 2026.
 
 ## Decyzje i wnioski
 
@@ -63,7 +63,7 @@ Produktów jest 27, nie 28, jak podaje plan.
 - **Sól:** sód z CREA × 2,5 (1169/2011, załącznik I), z % wartości referencyjnej 6 g. Bez odznak. Pokazujemy ją też przy produktach, żeby odznaka „High in calcium” przy serze nie stała bez soli obok.
 - **Tłuszcze nasycone pominięte:** CREA podaje je jako % kwasów tłuszczowych, nie w gramach, a przeliczenie wymagałoby współczynnika, którego tabela nie daje.
 - Tabela jest wspólna (`src/seasons/nutrition-html.ts`): karta produktu na `/seasons/` i karta sera lub wędliny na mapie dań, wczytywana osobnym kawałkiem przez `import()`. Ser bez pozycji w CREA nie ma sekcji wcale.
-- Odznaki białka dalej ukryte. Argument z niskich kalorii (radicchio) przy serach nie działa: Parmigiano ma 33% energii z białka, bresaola 87%. Decyzja należy do Szymona (sprawa otwarta).
+- **Odznaki białka przy serach i wędlinach są widoczne** (decyzja Szymona, 7 grudnia 2026). Argument z niskich kalorii (radicchio) tu nie działa: wszystkie 11 pozycji ma „High protein”, od mortadeli (22% energii z białka) po bresaolę (87%). Przy produktach sezonowych odznaka białka zostaje ukryta (`shownBadges(n, protein)` w `nutrition-html.ts`, włączona tylko w `dishNutritionHtml`).
 
 ### Zdania o zdrowiu (S5, 7 grudnia 2026)
 - Po jednym zdaniu na składnik, **dosłownie** z załącznika rozporządzenia 432/2012 (EUR-Lex, tekst skonsolidowany z 17.05.2021), w `HEALTH_CLAIM` w `src/seasons/claims.ts`. Wersji skonsolidowanej z 20.08.2025 nie czytałem; przed sponsorowanym postem warto porównać.
@@ -79,6 +79,12 @@ Produktów jest 27, nie 28, jak podaje plan.
 - Ręczne przeliczenie 5 produktów (pomarańcza czerwona, oliwa, czereśnie, kasztany, cime di rapa) jest wpisane na sztywno w `npm run check` jako test.
 - Wartości CREA bywają zaskakujące (np. witamina A w San Marzano 610 µg), ale cytujemy je tak, jak są.
 
+### Nowe produkty sycylijskie (7 grudnia 2026)
+- **Mandarino tardivo di Ciaculli**, styczeń–marzec, szczyt marzec. Miesiące ze strony prezydium Slow Food („Si raccoglie da gennaio a marzo”); szczyt z it.wikipedii (przydomek „marzuḍḍu” od dojrzewania w marcu, strona bez przypisów). CREA: zwykłe mandaryny (008060), dopasowanie ogólne. W grudniu go nie ma.
+- **Limone di Siracusa IGP**, październik–marzec, szczyt grudzień–styczeń (ocena redakcyjna). Femminello kwitnie cały rok; bierzemy zimowe zbiory *primofiore* (od 1 października; it.wikipedia: zielone do grudnia, „invernale” od grudnia do marca). *Bianchetto* (od 15 kwietnia) i *verdello* (od 1 lipca) pominięte, żeby produkt nie stał w kalendarzu przez cały rok. Disciplinare (italiaatavola.net) podaje primofiore do 14 kwietnia; nie czytałem go sam, więc marzec zostaje z Wikipedii. CREA: zwykłe cytryny (008030), dopasowanie ogólne.
+- Oba mają piktogram `orange`, jak pomarańcza i bergamotka, i żadnego dania na mapie (granita z cytryną nie ma osobnego rekordu). Profile smaku są w `data/taste-drafts/produce.json`.
+- **Kalafior pominięty.** it.wikipedia podaje miesiące dla grup odmian w całych Włoszech (od października do maja), a o fioletowym kalafiorze z Sycylii piszą tylko sprzedawcy nasion. Nie znalazłem sycylijskiego źródła z miesiącami. Tak samo carota novella di Ispica: strona nie podaje miesięcy.
+
 ### Wejścia i Instagram (S7, S8)
 - Przycisk „In season” w karcie dania otwiera kartę produktu (danie z produktem sezonowym) albo kalendarz z zaznaczoną sagrą lub świętem. Stare adresy `#explainer/seasons[/<danie>]` przekierowują tak samo.
 - `seasonSlide(productId, month)` w `dev/story-kit.ts`: pasek miesięcy, odznaki IGP/DOP, profil smaku, przy wariancie dwa profile, zdanie `why` i źródła. Poprawiony też import `hexSvg` w story kit (funkcja przeszła do `src/hex.ts`).
@@ -86,11 +92,11 @@ Produktów jest 27, nie 28, jak podaje plan.
 
 ## Sprawy otwarte
 
-- [ ] Czy odznaki białka zostają ukryte? (rekomendacja: tak przy warzywach; przy serach i wędlinach można by je pokazać)
+- [x] Odznaki białka: widoczne przy serach i wędlinach, ukryte przy produktach sezonowych (7 grudnia 2026).
 - [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
 - [ ] S5 dalej: notatki o sezonowej zmianie wartości (tylko z podlinkowanym badaniem), odznaki na slajdzie story.
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
-- [ ] Czy dodać nowe produkty sycylijskie (mandarynka z Ciaculli, kalafior)? Sycylia w grudniu ma dziś tylko 2 produkty.
+- [x] Nowe produkty sycylijskie: mandarynka z Ciaculli i cytryna z Syrakuz (7 grudnia 2026). Kalafior czeka na źródło z miesiącami dla Sycylii.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
 - [x] Na telefonie nazwa strony w nagłówku skracała się do „Flav…”: teraz łamie się na dwie linijki (do 520 px).

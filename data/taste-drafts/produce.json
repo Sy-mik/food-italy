@@ -53,6 +53,10 @@
       "axes": { "sweet": "słodka w szczycie sezonu", "sour": "wyraźny kwasek", "bitter": "lekka goryczka błon i skórki" } },
     "bergamot": { "v": [1, 5, 3, 0, 0, 0, 0], "sameAs": "bergamotto", "aroma": "Floral, peppery citrus peel: the scent of Earl Grey.",
       "why": "przepisane z rekordu dania bergamotto, plus aromat. Plan proponował sam aromat, ale smak jest tu wyraźny (bardzo kwaśny, gorzki)",
-      "axes": { "sweet": "odrobina słodyczy", "sour": "za kwaśny, by jeść na surowo", "bitter": "goryczka skórki i błon" } }
+      "axes": { "sweet": "odrobina słodyczy", "sour": "za kwaśny, by jeść na surowo", "bitter": "goryczka skórki i błon" } },
+    "ciaculli-mandarin": { "v": [4, 2, 0, 0, 0, 0, 0], "why": "jedzona na surowo, w szczycie (marzec)",
+      "axes": { "sweet": "„dolcissimo”, wysoka zawartość cukru (Slow Food, it.wikipedia)", "sour": "lekki kwasek cytrusa" } },
+    "siracusa-lemon": { "v": [0, 5, 1, 0, 0, 0, 0], "why": "sok i miąższ zimowego primofiore",
+      "axes": { "sour": "kwas jako główny smak", "bitter": "lekka goryczka błon i skórki" } }
   }
 }

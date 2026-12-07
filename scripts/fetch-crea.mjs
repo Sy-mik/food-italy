@@ -25,6 +25,8 @@ const MAP = {
   'prickly-pear': ['007080', 'generic'],  // opuncja, nie osobno z Etny
   pumpkin: ['005720', 'exact'],           // Cucurbita maxima
   'blood-orange': ['008004', 'exact'],    // arance rosse (96 próbek); Tarocco 008007 i Moro 008005 to odmiany
+  'ciaculli-mandarin': ['008060', 'generic'], // mandaryny, nie osobno tardivo di Ciaculli
+  'siracusa-lemon': ['008030', 'generic'],    // cytryny, nie osobno femminello z Syrakuz
 };
 // Bez pozycji w CREA: white-truffle, saffron, grape-harvest, cavolo-nero, puntarelle, swordfish, moeche, bergamot,
 // asparagus (CREA ma „szparagi uprawne”, bez rozróżnienia białe/zielone, a białe z Bassano mają inne witaminy).

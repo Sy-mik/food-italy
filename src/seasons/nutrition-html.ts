@@ -13,11 +13,12 @@ export const fmt = (v: number) => (v >= 100 ? Math.round(v).toString() : v >= 10
 const MICRO_KEYS = Object.keys(NRV) as MicroKey[];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** Odznaki „protein” liczy claims.ts zgodnie z 1924/2006 (12% / 20% energii), ale ich nie pokazujemy:
- *  przy 16 kcal radicchio czy pomidor przechodzą próg, a „High protein” przy warzywie wprowadza w błąd. Pominąć dozwoloną odznakę wolno zawsze. */
-export const shownBadges = (n: Nutrition) => badges(n).filter((b) => b.key !== 'protein');
-export const badgeRow = (n: Nutrition) => {
-  const bs = shownBadges(n);
+/** Odznaki „protein” liczy claims.ts zgodnie z 1924/2006 (12% / 20% energii). Przy produktach sezonowych ich nie
+ *  pokazujemy: przy 16 kcal radicchio czy pomidor przechodzą próg, a „High protein” przy warzywie wprowadza w błąd
+ *  (pominąć dozwoloną odznakę wolno zawsze). Przy serach i wędlinach tak (decyzja Szymona, 7 grudnia 2026). */
+export const shownBadges = (n: Nutrition, protein = false) => badges(n).filter((b) => protein || b.key !== 'protein');
+export const badgeRow = (n: Nutrition, protein = false) => {
+  const bs = shownBadges(n, protein);
   return bs.length ? `<span class="nut-badges">${bs.map((b) => `<span class="nut-badge${b.level === 'high' ? ' hi' : ''}">${esc(b.label)}</span>`).join('')}</span>` : '';
 };
 
@@ -40,12 +41,12 @@ const claimsHtml = (n: Nutrition) => {
 };
 
 /** Odznaki, tabela i podpis źródła (bez nagłówka sekcji: ten daje strona, która tabelę osadza). */
-export function nutritionHtml(n: Nutrition, itName: string) {
+export function nutritionHtml(n: Nutrition, itName: string, protein = false) {
   const salt = saltG(n);
   const rows = MACROS.filter(([k]) => n[k] !== undefined).map(([k, label, u]) => `<tr><th>${label}</th><td>${fmt(n[k] as number)} ${u}</td><td></td></tr>`).join('')
     + (salt !== undefined ? `<tr><th>Salt</th><td>${fmt(salt)} g</td><td>${Math.round((salt / SALT_RI) * 100)}%</td></tr>` : '')
     + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${cap(MICRO_LABEL[k])}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
-  return `${badgeRow(n)}
+  return `${badgeRow(n, protein)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
     ${claimsHtml(n)}
     <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
@@ -54,5 +55,5 @@ export function nutritionHtml(n: Nutrition, itName: string) {
 /** Sekcja do karty sera lub wędliny na mapie dań; pusty napis, gdy CREA nie ma tej denominacji. */
 export function dishNutritionHtml(id: string, itName: string) {
   const n = nutritionOf('dish:' + id);
-  return n ? `<h3>Nutrition <small>per 100 g</small></h3>${nutritionHtml(n, itName)}` : '';
+  return n ? `<h3>Nutrition <small>per 100 g</small></h3>${nutritionHtml(n, itName, true)}` : '';
 }
