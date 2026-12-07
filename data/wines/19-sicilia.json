@@ -178,6 +178,716 @@
         "https://it.wikipedia.org/wiki/Malvasia_delle_Lipari",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "alcamo",
+      "name": {
+        "it": "Alcamo"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "catarratto",
+          "note": "min. 60%, the Bianco; min. 80%, the Classico"
+        },
+        {
+          "grape": "ansonica",
+          "note": "with Grillo, Grecanico, Chardonnay, Müller-Thurgau and Sauvignon, max. 40%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "TP",
+        "PA"
+      ],
+      "place": "Alcamo",
+      "description": {
+        "en": "From Alcamo and parts of Calatafimi, Castellammare del Golfo and Gibellina in the province of Trapani and of Monreale, Partinico, Camporeale and other comuni in the province of Palermo: a Catarratto-based white, also classico, spumante and late harvest, a rosé, a red, and many single-grape types such as Ansonica, Catarratto, Grillo, Grecanico, Nero d'Avola and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Alcamo_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2005",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "contea-di-sclafani",
+      "name": {
+        "it": "Contea di Sclafani"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola"
+        },
+        {
+          "grape": "perricone"
+        },
+        {
+          "grape": "nerello-mascalese"
+        },
+        {
+          "grape": "catarratto"
+        },
+        {
+          "grape": "ansonica"
+        },
+        {
+          "grape": "grillo"
+        },
+        {
+          "grape": "grecanico"
+        }
+      ],
+      "provinces": [
+        "PA",
+        "CL",
+        "AG"
+      ],
+      "description": {
+        "en": "Also Valledolmo-Contea di Sclafani: wines from inland Sicily across the provinces of Palermo, Caltanissetta and Agrigento: a red, also novello and riserva, a rosé, a white, sweet and late-harvest wines, and single-grape types such as Nero d'Avola, Perricone, Nerello mascalese, Ansonica, Catarratto, Grecanico, Grillo, Chardonnay, Cabernet Sauvignon, Pinot nero and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Contea_di_Sclafani_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "contessa-entellina",
+      "name": {
+        "it": "Contessa Entellina"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "min. 50%, the Bianco; min. 85%, the Ansonica"
+        },
+        {
+          "grape": "catarratto",
+          "note": "min. 85%, the Catarratto"
+        },
+        {
+          "grape": "grecanico",
+          "note": "min. 85%, the Grecanico"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "the Nero d'Avola"
+        }
+      ],
+      "provinces": [
+        "PA"
+      ],
+      "place": "Contessa Entellina",
+      "description": {
+        "en": "Wines from the comune of Contessa Entellina in the province of Palermo: an Ansonica-based white, a red and rosé, and single-grape types including Ansonica (also late harvest), Chardonnay, Catarratto, Fiano, Grecanico, Sauvignon, Viognier, Cabernet Sauvignon, Merlot, Pinot nero, Nero d'Avola and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Contessa_Entellina_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2103",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "delia-nivolelli",
+      "name": {
+        "it": "Delia Nivolelli"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "with Perricone, Merlot, Cabernet Sauvignon, Syrah and Sangiovese, min. 65%, the Rosso"
+        },
+        {
+          "grape": "perricone",
+          "note": "also called Pignatello"
+        },
+        {
+          "grape": "ansonica",
+          "note": "min. 85%, the Inzolia"
+        },
+        {
+          "grape": "grillo",
+          "note": "the Grillo"
+        },
+        {
+          "grape": "grecanico",
+          "note": "the Grecanico"
+        }
+      ],
+      "provinces": [
+        "TP"
+      ],
+      "description": {
+        "en": "From parts of Mazara del Vallo, Marsala, Petrosino and Salemi in the province of Trapani, only on medium-textured soils: a red, also novello, a white, a spumante, and single-grape types such as Inzolia, Grillo, Grecanico, Damaschino, Chardonnay, Nero d'Avola, Perricone, Merlot, Sangiovese and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Delia_Nivolelli",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "eloro",
+      "name": {
+        "it": "Eloro"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "with Frappato and Pignatello, min. 90%; min. 80%, the Pachino"
+        },
+        {
+          "grape": "frappato"
+        },
+        {
+          "grape": "perricone",
+          "note": "locally Pignatello"
+        }
+      ],
+      "provinces": [
+        "SR",
+        "RG"
+      ],
+      "place": "Pachino",
+      "description": {
+        "en": "Reds and rosés from Noto, Pachino, Portopalo di Capo Passero and Rosolini in the province of Siracusa and Ispica in the province of Ragusa, at the south-eastern tip of Sicily: blends and single-grape Nero d'Avola, Frappato and Pignatello, and the Pachino subzone red from Nero d'Avola, also riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Eloro_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2119",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "erice",
+      "name": {
+        "it": "Erice"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "catarratto",
+          "note": "min. 60%, the Bianco; min. 85%, the Catarratto"
+        },
+        {
+          "grape": "ansonica",
+          "note": "min. 85%, the Ansonica or Inzolia"
+        }
+      ],
+      "provinces": [
+        "TP"
+      ],
+      "place": "Erice",
+      "description": {
+        "en": "Wines of the hills around Erice, from Buseto Palizzolo and parts of Erice, Valderice, Custonaci, Castellammare del Golfo, Paceco and Trapani: a Catarratto-based white, single-grape Ansonica and Catarratto, and other types including Cabernet Sauvignon."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Erice_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "faro",
+      "name": {
+        "it": "Faro"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nerello-mascalese",
+          "note": "45–60%"
+        },
+        {
+          "grape": "nerello-cappuccio",
+          "note": "15–30%"
+        },
+        {
+          "grape": "nocera",
+          "note": "5–10%"
+        }
+      ],
+      "provinces": [
+        "ME"
+      ],
+      "place": "Messina",
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roast or braised, with Mediterranean herbs"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "hard or semi-hard"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Faro_(vino)",
+      "description": {
+        "en": "A red from the comune of Messina, from Nerello mascalese, Nerello cappuccio and Nocera, with up to 15% Nero d'Avola, Gaglioppo or Sangiovese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Faro_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "mamertino-di-milazzo",
+      "name": {
+        "it": "Mamertino di Milazzo"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "min. 60%, the Rosso; min. 85%, the Nero d'Avola"
+        },
+        {
+          "grape": "nocera",
+          "note": "min. 10%, the Rosso"
+        },
+        {
+          "grape": "catarratto",
+          "note": "min. 45%, the Bianco"
+        },
+        {
+          "grape": "grillo",
+          "note": "with Ansonica, min. 35%, the Bianco; the Grillo-Ansonica"
+        },
+        {
+          "grape": "ansonica"
+        }
+      ],
+      "provinces": [
+        "ME"
+      ],
+      "place": "Milazzo",
+      "description": {
+        "en": "Also simply Mamertino: wines from Milazzo and some thirty other comuni of the province of Messina: a red from Nero d'Avola and Nocera, a white from Catarratto, Grillo and Ansonica, both also riserva, a Nero d'Avola and a Grillo-Ansonica. A DOC since 2004."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Mamertino",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2179",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "menfi",
+      "name": {
+        "it": "Menfi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "with Chardonnay, Catarratto and Grecanico, min. 75%, the Bianco"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "catarratto",
+          "note": "Catarratto bianco lucido"
+        },
+        {
+          "grape": "grecanico"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "the Nero d'Avola"
+        }
+      ],
+      "provinces": [
+        "AG",
+        "TP"
+      ],
+      "place": "Menfi",
+      "description": {
+        "en": "From Menfi, Sciacca and Sambuca di Sicilia in the province of Agrigento and Castelvetrano in the province of Trapani: a white from Inzolia, Chardonnay, Catarratto and Grecanico, a late harvest, Feudo dei Fiori, a red, also riserva, and single-grape types such as Chardonnay, Grecanico, Inzolia, Nero d'Avola, Sangiovese, Cabernet Sauvignon and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Menfi_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "monreale",
+      "name": {
+        "it": "Monreale"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "with Perricone, min. 50%, the Rosso"
+        },
+        {
+          "grape": "perricone"
+        },
+        {
+          "grape": "catarratto",
+          "note": "with Ansonica, min. 50%, the Bianco"
+        },
+        {
+          "grape": "ansonica"
+        },
+        {
+          "grape": "nerello-mascalese",
+          "note": "with Perricone and Sangiovese, min. 70%, the Rosato"
+        }
+      ],
+      "provinces": [
+        "PA"
+      ],
+      "place": "Monreale",
+      "description": {
+        "en": "Wines from Monreale, Piana degli Albanesi, Camporeale, San Giuseppe Jato, San Cipirello, Santa Cristina Gela, Corleone and Roccamena in the province of Palermo: a red from Nero d'Avola and Perricone, also novello and riserva, a rosé, a white from Catarratto and Ansonica, also superiore and late harvest, and many single-grape types."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Monreale_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2194",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "noto",
+      "name": {
+        "it": "Noto"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "100%, the Moscato di Noto and Passito di Noto"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "min. 65%, the Rosso; min. 85%, the Nero d'Avola"
+        }
+      ],
+      "provinces": [
+        "SR"
+      ],
+      "place": "Noto",
+      "description": {
+        "en": "From Noto, Rosolini, Pachino and Avola in the province of Siracusa: the Moscato di Noto, still, spumante or fortified liquoroso, the Passito di Noto from Moscato bianco, and a red and a Nero d'Avola."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Noto_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2214",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "riesi",
+      "name": {
+        "it": "Riesi"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "with Cabernet Sauvignon, min. 80%, the Rosso; min. 85%, the Superiore"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        },
+        {
+          "grape": "ansonica",
+          "note": "with Chardonnay, min. 75%, the Bianco"
+        },
+        {
+          "grape": "chardonnay"
+        }
+      ],
+      "provinces": [
+        "CL"
+      ],
+      "place": "Riesi",
+      "description": {
+        "en": "From Riesi, Butera and Mazzarino in the province of Caltanissetta: a red from Nero d'Avola and Cabernet Sauvignon, a novello made partly by carbonic maceration, a rosé, a white, also spumante and late harvest, and the Superiore and Superiore riserva from Nero d'Avola."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Riesi_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2240",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "salaparuta",
+      "name": {
+        "it": "Salaparuta"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "min. 65%, the Rosso; min. 85%, the Nero d'Avola"
+        },
+        {
+          "grape": "catarratto",
+          "note": "min. 60%, the Bianco; min. 85%, the Catarratto"
+        },
+        {
+          "grape": "chardonnay",
+          "note": "min. 85%, the Chardonnay"
+        }
+      ],
+      "provinces": [
+        "TP"
+      ],
+      "place": "Salaparuta",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "the whites"
+        },
+        {
+          "group": "red-meat",
+          "note": "the reds: roasts"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "the reds"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Salaparuta_(vino)",
+      "description": {
+        "en": "Wines from the comune of Salaparuta in the province of Trapani: a Nero d'Avola-based red, also riserva, a Catarratto-based white, a novello, and single-grape Inzolia, Grillo, Chardonnay, Catarratto, Nero d'Avola, Merlot, Cabernet Sauvignon and Syrah. A DOC since 2006."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Salaparuta_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sambuca-di-sicilia",
+      "name": {
+        "it": "Sambuca di Sicilia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "min. 50%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "AG"
+      ],
+      "place": "Sambuca di Sicilia",
+      "description": {
+        "en": "Wines from the comune of Sambuca di Sicilia in the province of Agrigento: an Ansonica-based white, a Nero d'Avola-based red, also riserva, and rosé, a passito, and single-grape Ansonica, Chardonnay, Grecanico, Nero d'Avola, Sangiovese, Cabernet Sauvignon, Merlot and Syrah."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sambuca_di_Sicilia_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2259",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "santa-margherita-di-belice",
+      "name": {
+        "it": "Santa Margherita di Belice"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "catarratto",
+          "note": "the Catarratto"
+        },
+        {
+          "grape": "grecanico",
+          "note": "the Grecanico"
+        },
+        {
+          "grape": "ansonica",
+          "note": "the Ansonica"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "the Nero d'Avola"
+        }
+      ],
+      "provinces": [
+        "AG"
+      ],
+      "place": "Santa Margherita di Belice",
+      "description": {
+        "en": "Wines from Santa Margherita di Belice and Montevago in the province of Agrigento: a white, a red, and single-grape Catarratto, Grecanico, Ansonica, Nero d'Avola and Sangiovese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Santa_Margherita_di_Belice_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sciacca",
+      "name": {
+        "it": "Sciacca"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "Inzolia, with Grecanico, Chardonnay and Catarratto lucido, min. 70%, the Bianco"
+        },
+        {
+          "grape": "grecanico"
+        },
+        {
+          "grape": "chardonnay"
+        },
+        {
+          "grape": "catarratto"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "the Nero d'Avola"
+        }
+      ],
+      "provinces": [
+        "AG"
+      ],
+      "place": "Sciacca",
+      "description": {
+        "en": "Wines from Sciacca and Caltabellotta in the province of Agrigento: a white from Inzolia, Grecanico, Chardonnay and Catarratto, the Riserva Rayana, a red, also riserva, a rosé, and single-grape Inzolia, Grecanico, Chardonnay, Nero d'Avola, Cabernet Sauvignon, Merlot and Sangiovese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sciacca_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2272",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "sicilia",
+      "name": {
+        "it": "Sicilia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "ansonica",
+          "note": "with Catarratto, Grillo and Grecanico, min. 50%, the Bianco"
+        },
+        {
+          "grape": "catarratto"
+        },
+        {
+          "grape": "grillo"
+        },
+        {
+          "grape": "grecanico"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "with Frappato, Nerello mascalese and Perricone, min. 50%, the Rosso and Rosato"
+        },
+        {
+          "grape": "frappato"
+        }
+      ],
+      "description": {
+        "en": "The regional DOC that covers the whole of Sicily, created in 2011 from an IGT recognised since 1995: a white, a red, a rosé and spumante, and wines labelled with a grape name when at least 85% comes from it, from Inzolia, Grillo, Catarratto, Carricante, Grecanico, Nero d'Avola, Perricone, Nerello, Frappato, Zibibbo and many others."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Sicilia_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2274",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "siracusa",
+      "name": {
+        "it": "Siracusa"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "moscato-bianco",
+          "note": "min. 85%, the Moscato and Passito; min. 40%, the Bianco"
+        },
+        {
+          "grape": "nero-d-avola",
+          "note": "min. 65%, the Rosso; min. 85%, the Nero d'Avola"
+        },
+        {
+          "grape": "syrah",
+          "note": "min. 85%, the Syrah"
+        }
+      ],
+      "provinces": [
+        "SR"
+      ],
+      "place": "Siracusa",
+      "description": {
+        "en": "Wines from the comune of Siracusa: the Moscato, also spumante, and the Passito from Moscato bianco, a Moscato-based white, a Nero d'Avola-based red, and single-grape Nero d'Avola and Syrah. A DOC since 2011."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Siracusa_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2275",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "vittoria",
+      "name": {
+        "it": "Vittoria"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "nero-d-avola",
+          "note": "locally Calabrese, 50–70%, the Rosso; min. 85%, the Nero d'Avola"
+        },
+        {
+          "grape": "frappato",
+          "note": "30–50%, the Rosso; min. 85%, the Frappato"
+        },
+        {
+          "grape": "ansonica",
+          "note": "min. 85%, the Ansonica"
+        }
+      ],
+      "provinces": [
+        "RG",
+        "CL",
+        "CT"
+      ],
+      "place": "Vittoria",
+      "description": {
+        "en": "Wines from Vittoria, Comiso, Acate, Chiaramonte Gulfi and other comuni in the provinces of Ragusa, Caltanissetta and Catania: a red from Nero d'Avola and Frappato, a novello, and single-grape Nero d'Avola, Frappato and Ansonica. The Cerasuolo di Vittoria is a separate DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Vittoria_(vino)",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

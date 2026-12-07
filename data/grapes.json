@@ -1009,6 +1009,36 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Valdadige_Terradeiforti"
       ]
+    },
+    {
+      "id": "grecanico",
+      "name": "Grecanico dorato",
+      "colour": "white",
+      "synonyms": [
+        "Grecanico"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Grecanico_dorato"
+      ]
+    },
+    {
+      "id": "perricone",
+      "name": "Perricone",
+      "colour": "red",
+      "synonyms": [
+        "Pignatello"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Perricone"
+      ]
+    },
+    {
+      "id": "nocera",
+      "name": "Nocera",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Faro_(vino)"
+      ]
     }
   ]
 }
