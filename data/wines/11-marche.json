@@ -271,6 +271,629 @@
         "https://it.wikipedia.org/wiki/Verdicchio_di_Matelica_riserva",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "bianchello-del-metauro",
+      "name": {
+        "it": "Bianchello del Metauro"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "biancame",
+          "note": "Bianchello, min. 95%"
+        },
+        {
+          "grape": "malvasia-bianca-lunga",
+          "note": "max. 5%"
+        }
+      ],
+      "provinces": [
+        "PU"
+      ],
+      "place": "Fano",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "starters"
+        },
+        {
+          "group": "white-meat",
+          "note": "chicken, rabbit and farmyard birds"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Bianchello_del_Metauro",
+      "description": {
+        "en": "A white from Biancame, locally Bianchello, grown on a narrow band of hills that runs inland from the Adriatic along both banks of the Metauro river in the province of Pesaro e Urbino, from Fano, Cartoceto, Fossombrone and other comuni. Usually an easy, early-drinking white."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bianchello_del_Metauro",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2025",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-maceratesi",
+      "name": {
+        "it": "Colli Maceratesi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "maceratino",
+          "note": "min. 70%, the Bianco; min. 85%, the Ribona"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso; min. 85%, the Sangiovese"
+        }
+      ],
+      "provinces": [
+        "MC",
+        "AN"
+      ],
+      "description": {
+        "en": "Wines from every comune of the province of Macerata and from Loreto in the province of Ancona: a white from Maceratino, the Ribona, also from Maceratino, a Sangiovese-based red and a Sangiovese."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Maceratesi",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2088",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-pesaresi",
+      "name": {
+        "it": "Colli Pesaresi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "with Verdicchio, Biancame and other grapes, min. 75%, the Bianco; min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "biancame",
+          "note": "min. 85%, the Biancame"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 70%, the Rosso; min. 85%, the Sangiovese"
+        },
+        {
+          "grape": "pinot-nero",
+          "note": "min. 90%, the Focara Pinot nero"
+        }
+      ],
+      "provinces": [
+        "PU"
+      ],
+      "place": "Pesaro",
+      "description": {
+        "en": "Wines from Pesaro, Fano, Gradara, Fossombrone and other comuni of the province of Pesaro e Urbino: a white, Biancame and Trebbiano, a Sangiovese-based red and rosé, a Sangiovese, and the Focara and Roncaglia subzone wines."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Pesaresi",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2091",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "esino",
+      "name": {
+        "it": "Esino"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdicchio",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "with Montepulciano, min. 60%, the Rosso"
+        },
+        {
+          "grape": "montepulciano"
+        }
+      ],
+      "provinces": [
+        "AN",
+        "MC"
+      ],
+      "description": {
+        "en": "Wines from the whole province of Ancona and the Verdicchio di Matelica and Castelli di Jesi zones in the province of Macerata: a Verdicchio-based white, also frizzante, and a red from Sangiovese and Montepulciano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Esino_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2121",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "falerio",
+      "name": {
+        "it": "Falerio"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "20–50%"
+        },
+        {
+          "grape": "passerina",
+          "note": "10–30%"
+        },
+        {
+          "grape": "pecorino",
+          "note": "10–30%; min. 85%, the Pecorino"
+        }
+      ],
+      "provinces": [
+        "AP",
+        "FM"
+      ],
+      "pairs": [
+        "olive-ascolane"
+      ],
+      "goesWith": [
+        {
+          "group": "fish"
+        },
+        {
+          "group": "shellfish"
+        },
+        {
+          "group": "aperitivo",
+          "note": "with olive all'ascolana"
+        },
+        {
+          "group": "white-meat",
+          "note": "farmyard birds, lightly cooked"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Falerio_(vino)",
+      "description": {
+        "en": "Also Falerio dei Colli Ascolani: a dry white from Trebbiano, Passerina and Pecorino, and a Pecorino, from the province of Ascoli Piceno and a small part of Fermo, below 700 metres. The name comes from Falerio Picenus, today Falerone. Usually drunk within a year."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Falerio_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2125",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "i-terreni-di-sanseverino",
+      "name": {
+        "it": "I Terreni di Sanseverino"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "vernaccia-nera",
+          "note": "min. 50%, the Rosso"
+        },
+        {
+          "grape": "montepulciano",
+          "note": "min. 60%, the Moro"
+        }
+      ],
+      "provinces": [
+        "MC"
+      ],
+      "place": "San Severino Marche",
+      "pairs": [
+        "ciauscolo"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "with rich sauces"
+        },
+        {
+          "group": "red-meat"
+        },
+        {
+          "group": "white-meat"
+        },
+        {
+          "group": "game"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "cured-meats",
+          "note": "ciauscolo"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/I_Terreni_di_Sanseverino",
+      "description": {
+        "en": "Reds from the comune of San Severino Marche in the province of Macerata, from vineyards below 500 metres: a Rosso from Vernaccia nera, also passito and superiore, and the Moro from Montepulciano."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/I_Terreni_di_Sanseverino",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2155",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lacrima-di-morro-d-alba",
+      "name": {
+        "it": "Lacrima di Morro d'Alba"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "lacrima",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AN"
+      ],
+      "place": "Morro d'Alba",
+      "pairs": [
+        "maccheroncini-di-campofilone",
+        "stoccafisso-anconetana",
+        "brodetto"
+      ],
+      "goesWith": [
+        {
+          "group": "cured-meats",
+          "note": "Fabriano salame, liver sausages"
+        },
+        {
+          "group": "fresh-cheese"
+        },
+        {
+          "group": "truffles-mushrooms"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "maccheroncini di Campofilone with ragù or game"
+        },
+        {
+          "group": "red-meat"
+        },
+        {
+          "group": "fish",
+          "note": "stockfish, brodetto"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "the passito"
+        },
+        {
+          "group": "blue-cheese",
+          "note": "the passito"
+        },
+        {
+          "group": "desserts",
+          "note": "the passito: dark chocolate, biscuits"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Lacrima_di_Morro_d%27Alba",
+      "description": {
+        "en": "Also Lacrima di Morro: a red from the rare Lacrima grape, grown in Morro d'Alba, Monte San Vito, San Marcello, Belvedere Ostrense, Ostra and Senigallia in the province of Ancona, within about 25 km of the Adriatic. Also a passito. By area and volume the third red of the Marche."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lacrima_di_Morro_d%27Alba",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2158",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "pergola",
+      "name": {
+        "it": "Pergola"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "aleatico",
+          "note": "min. 60%; min. 85%, the Aleatico"
+        }
+      ],
+      "provinces": [
+        "PU"
+      ],
+      "place": "Pergola",
+      "description": {
+        "en": "Wines from Aleatico, grown at Pergola, Fratte Rosa, Frontone, Serra Sant'Abbondio and San Lorenzo in Campo in the province of Pesaro e Urbino: a red, a rosé and an Aleatico."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Pergola_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2229",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-conero",
+      "name": {
+        "it": "Rosso Cònero"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AN"
+      ],
+      "place": "Ancona",
+      "pairs": [
+        "tortellini",
+        "stoccafisso-anconetana"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "filled fresh pasta with red or meat sauce; when older, pappardelle with wild boar"
+        },
+        {
+          "group": "fish",
+          "note": "stoccafisso all'anconitana"
+        },
+        {
+          "group": "white-meat",
+          "note": "roast poultry"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "red-meat",
+          "note": "when older: grilled steaks, stews, braises"
+        },
+        {
+          "group": "game",
+          "note": "when older"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Rosso_Conero",
+      "description": {
+        "en": "A red from Montepulciano, grown on and around Monte Cònero, in Ancona, Camerano, Sirolo and Numana on the Riviera del Conero, Offagna and parts of Castelfidardo and Osimo. Strabo called Greek Ankón, today Ancona, a place of good and plentiful wine. The riserva is the Conero DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_Conero",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2248",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-piceno",
+      "name": {
+        "it": "Rosso Piceno"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "montepulciano",
+          "note": "35–70%"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "30–50%"
+        }
+      ],
+      "provinces": [
+        "AN",
+        "AP",
+        "FM",
+        "MC"
+      ],
+      "goesWith": [
+        {
+          "group": "red-meat",
+          "note": "roasts and grills"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Rosso_Piceno",
+      "description": {
+        "en": "Also simply Piceno: a red from Montepulciano and Sangiovese across the provinces of Ancona, Ascoli Piceno, Fermo and Macerata, also superiore."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_Piceno",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2253",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "san-ginesio",
+      "name": {
+        "it": "San Ginesio"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso"
+        },
+        {
+          "grape": "vernaccia-nera",
+          "note": "with Cabernet Sauvignon, Cabernet franc, Merlot and Ciliegiolo, min. 35%, the Rosso; min. 85%, the Spumante"
+        }
+      ],
+      "provinces": [
+        "MC"
+      ],
+      "place": "San Ginesio",
+      "pairs": [
+        "vincisgrassi",
+        "ciauscolo"
+      ],
+      "goesWith": [
+        {
+          "group": "pasta-rich",
+          "note": "vincisgrassi"
+        },
+        {
+          "group": "white-meat",
+          "note": "grilled chicken"
+        },
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "blue-cheese"
+        },
+        {
+          "group": "cured-meats",
+          "note": "ciauscolo"
+        },
+        {
+          "group": "game",
+          "note": "grilled or roast"
+        },
+        {
+          "group": "red-meat",
+          "note": "grilled or roast"
+        },
+        {
+          "group": "fish",
+          "note": "the dry spumante: risotto"
+        },
+        {
+          "group": "desserts",
+          "note": "the sweet spumante"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/San_Ginesio_(vino)",
+      "description": {
+        "en": "Wines from San Ginesio, Caldarola, Loro Piceno, Sant'Angelo in Pontano and five other comuni in the province of Macerata: a Sangiovese-based red and a dry or sweet spumante from Vernaccia nera."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/San_Ginesio_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2262",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "serrapetrona",
+      "name": {
+        "it": "Serrapetrona"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "vernaccia-nera",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "MC"
+      ],
+      "place": "Serrapetrona",
+      "goesWith": [
+        {
+          "group": "aged-cheese",
+          "note": "medium-aged"
+        },
+        {
+          "group": "pasta-rich",
+          "note": "with meat"
+        },
+        {
+          "group": "red-meat",
+          "note": "roast or grilled"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Serrapetrona_(vino)",
+      "description": {
+        "en": "A still red from Vernaccia nera, grown at Serrapetrona and parts of Belforte del Chienti and San Severino Marche in the province of Macerata. Not to be confused with the Vernaccia di Serrapetrona, a sparkling DOCG from the same zone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Serrapetrona_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2273",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "terre-di-offida",
+      "name": {
+        "it": "Terre di Offida"
+      },
+      "denomination": "DOC",
+      "style": "sweet",
+      "grapes": [
+        {
+          "grape": "passerina",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "AP",
+        "FM"
+      ],
+      "place": "Offida",
+      "description": {
+        "en": "Wines from Passerina in the provinces of Ascoli Piceno and Fermo: a passito and a spumante from Offida, Ripatransone, Acquaviva Picena and other comuni, and a Vino santo only from Offida and Ripatransone."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Terre_di_Offida",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2293",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "verdicchio-di-matelica",
+      "name": {
+        "it": "Verdicchio di Matelica"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "verdicchio",
+          "note": "min. 85%"
+        }
+      ],
+      "provinces": [
+        "MC",
+        "AN"
+      ],
+      "place": "Matelica",
+      "goesWith": [
+        {
+          "group": "white-meat",
+          "note": "grilled chicken or turkey"
+        },
+        {
+          "group": "fish",
+          "note": "grilled, or in risotto"
+        },
+        {
+          "group": "shellfish",
+          "note": "in risotto"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Verdicchio_di_Matelica",
+      "description": {
+        "en": "A white from Verdicchio, grown at Matelica, Esanatoglia, Gagliole, Castelraimondo, Camerino and Pioraco in the province of Macerata and Cerreto d'Esi and Fabriano in the province of Ancona. A DOC since 1967; the riserva is a DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Verdicchio_di_Matelica",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

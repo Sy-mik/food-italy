@@ -1133,6 +1133,33 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Romagna_(vino)"
       ]
+    },
+    {
+      "id": "maceratino",
+      "name": "Maceratino",
+      "colour": "white",
+      "synonyms": [
+        "Ribona"
+      ],
+      "sources": [
+        "https://it.wikipedia.org/wiki/Maceratino"
+      ]
+    },
+    {
+      "id": "passerina",
+      "name": "Passerina",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Passerina_(vitigno)"
+      ]
+    },
+    {
+      "id": "lacrima",
+      "name": "Lacrima",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lacrima_(vitigno)"
+      ]
     }
   ]
 }
