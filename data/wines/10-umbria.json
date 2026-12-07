@@ -121,6 +121,450 @@
         "https://it.wikipedia.org/wiki/Torgiano_rosso_riserva",
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
       ]
+    },
+    {
+      "id": "amelia",
+      "name": {
+        "it": "Amelia"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco and Vin Santo"
+        },
+        {
+          "grape": "grechetto",
+          "note": "min. 85%, the Grechetto"
+        },
+        {
+          "grape": "ciliegiolo",
+          "note": "min. 85%, the Ciliegiolo"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso, Rosato and Vin Santo Occhio di Pernice"
+        }
+      ],
+      "provinces": [
+        "TR"
+      ],
+      "place": "Amelia",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 3
+      },
+      "description": {
+        "en": "Wines from Amelia, Narni, Terni, Otricoli, Giove and nine other comuni in the province of Terni: a Trebbiano-based white and Vin Santo, a Sangiovese-based red, rosé, novello and Vin Santo Occhio di Pernice, and Grechetto, Malvasia, Ciliegiolo, Merlot and other single-grape types."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Amelia_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2011",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "assisi",
+      "name": {
+        "it": "Assisi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "50–70%, the Bianco"
+        },
+        {
+          "grape": "grechetto",
+          "note": "min. 10%, the Bianco; min. 85%, the Grechetto"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "50–70%, the Rosso"
+        },
+        {
+          "grape": "merlot",
+          "note": "10–30%, the Rosso; min. 85%, the Merlot"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Assisi",
+      "canon": true,
+      "taste": {
+        "sweetness": 0,
+        "acidity": 3,
+        "tannin": 0,
+        "body": 2,
+        "alcohol": 2,
+        "aroma": 2
+      },
+      "description": {
+        "en": "Wines from Assisi, Perugia and Spello: a white from Trebbiano and Grechetto, a red from Sangiovese and Merlot, and Grechetto, Cabernet Sauvignon, Merlot and Pinot nero."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Assisi_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2016",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-altotiberini",
+      "name": {
+        "it": "Colli Altotiberini"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco; min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso and Rosato"
+        },
+        {
+          "grape": "grechetto",
+          "note": "min. 85%, the Grechetto"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Città di Castello",
+      "description": {
+        "en": "Wines of the upper Tiber valley, from San Giustino, Citerna, Città di Castello, Monte Santa Maria Tiberina, Montone, Umbertide, Gubbio and Perugia: a Trebbiano-based white, a spumante, a Sangiovese-based red and rosé, and Grechetto, Trebbiano, Cabernet Sauvignon and Merlot."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Altotiberini",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2073",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-del-trasimeno",
+      "name": {
+        "it": "Colli del Trasimeno"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "gamay",
+          "note": "the Gamay"
+        },
+        {
+          "grape": "merlot",
+          "note": "the Merlot"
+        },
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "the Cabernet Sauvignon"
+        },
+        {
+          "grape": "grechetto",
+          "note": "the Grechetto"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Castiglione del Lago",
+      "description": {
+        "en": "Also simply Trasimeno: wines from parts of Castiglione del Lago, Città della Pieve, Paciano, Panicale, Magione, Passignano, Tuoro and other comuni around Lake Trasimeno: a red, also scelto, riserva, frizzante and novello, a white, also frizzante, scelto and Vin Santo, a rosé, a spumante classico, and Gamay, Merlot, Cabernet Sauvignon and Grechetto."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_del_Trasimeno",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-martani",
+      "name": {
+        "it": "Colli Martani"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso; min. 85%, the Sangiovese"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco; min. 85%, the Trebbiano"
+        },
+        {
+          "grape": "grechetto",
+          "note": "min. 85%, the Grechetto"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "description": {
+        "en": "Wines from Gualdo Cattaneo and Giano dell'Umbria and parts of Todi, Montefalco, Spoleto, Bevagna, Massa Martana and other comuni in the province of Perugia: a Sangiovese-based red, a Trebbiano-based white, and Trebbiano, Grechetto, Sangiovese, Cabernet Sauvignon, Merlot and Sauvignon, the reds also riserva."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Martani",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2089",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "colli-perugini",
+      "name": {
+        "it": "Colli Perugini"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "min. 50%, the Bianco and Vin Santo"
+        },
+        {
+          "grape": "grechetto",
+          "note": "with Chardonnay and the Pinots, min. 80%, the Spumante"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso, Rosato and Novello"
+        }
+      ],
+      "provinces": [
+        "PG",
+        "TR"
+      ],
+      "description": {
+        "en": "Wines from parts of Perugia, Deruta, Marsciano, Fratta Todina, Monte Castello di Vibio and Piegaro in the province of Perugia and San Venanzo in the province of Terni: a Trebbiano-based white and Vin Santo, a spumante, and a Sangiovese-based red, rosé and novello."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Colli_Perugini",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2090",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "lago-di-corbara",
+      "name": {
+        "it": "Lago di Corbara"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "cabernet-sauvignon",
+          "note": "with Merlot, Pinot nero and Sangiovese, min. 70%, the Rosso; min. 85%, the Cabernet Sauvignon"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "pinot-nero"
+        },
+        {
+          "grape": "sangiovese"
+        }
+      ],
+      "provinces": [
+        "TR"
+      ],
+      "place": "Baschi",
+      "description": {
+        "en": "Wines from Baschi and part of Orvieto around Lake Corbara in the province of Terni: a red, also riserva, single-grape reds and whites such as Cabernet Sauvignon, Merlot, Pinot nero, Sangiovese, Grechetto and Vermentino, a white, a late harvest and a passito. The DOC was created in 1998 in recognition of the area's reds."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Lago_di_Corbara_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2160",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "montefalco",
+      "name": {
+        "it": "Montefalco"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "60–70%, the Rosso"
+        },
+        {
+          "grape": "sagrantino",
+          "note": "10–15%, the Rosso"
+        },
+        {
+          "grape": "grechetto",
+          "note": "min. 50%, the Bianco"
+        },
+        {
+          "grape": "trebbiano-toscano",
+          "note": "20–35%, the Bianco"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Montefalco",
+      "goesWith": [
+        {
+          "group": "game"
+        },
+        {
+          "group": "red-meat",
+          "note": "roasts and grills"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Montefalco_(vino)",
+      "description": {
+        "en": "A red from Sangiovese with Sagrantino, sold only after 18 months of ageing, also riserva, and a white from Grechetto and Trebbiano, from Montefalco and parts of Bevagna, Gualdo Cattaneo, Castel Ritaldi and Giano dell'Umbria. A DOC since 1979; the Sagrantino di Montefalco is a separate DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Montefalco_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2198",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "rosso-orvietano",
+      "name": {
+        "it": "Rosso Orvietano"
+      },
+      "denomination": "DOC",
+      "style": "red",
+      "grapes": [
+        {
+          "grape": "sangiovese",
+          "note": "with Aleatico, Cabernet franc, Cabernet Sauvignon, Canaiolo, Ciliegiolo, Merlot, Montepulciano and Pinot nero, min. 70%"
+        },
+        {
+          "grape": "merlot"
+        },
+        {
+          "grape": "cabernet-sauvignon"
+        }
+      ],
+      "provinces": [
+        "TR"
+      ],
+      "place": "Orvieto",
+      "description": {
+        "en": "Also Orvietano Rosso: a red from Orvieto, Allerona, Baschi, Castel Giorgio, Ficulle, Porano and other comuni in the province of Terni, blended from nine red grapes or made from one of them."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Rosso_Orvietano",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2252",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "spoleto",
+      "name": {
+        "it": "Spoleto"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-spoletino",
+          "note": "min. 50%, the Bianco; min. 85%, the Trebbiano spoletino"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Spoleto",
+      "description": {
+        "en": "Whites from Trebbiano spoletino, grown at Montefalco and parts of Spoleto, Foligno, Trevi, Campello sul Clitunno and Castel Ritaldi: a Bianco and a Trebbiano spoletino, dry, superiore, spumante or passito."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spoleto_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2279",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "todi",
+      "name": {
+        "it": "Todi"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "grechetto",
+          "note": "min. 50%, the Bianco; min. 85%, the Grechetto"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso; min. 85%, the Sangiovese"
+        },
+        {
+          "grape": "merlot",
+          "note": "min. 85%, the Merlot"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Todi",
+      "goesWith": [
+        {
+          "group": "fish",
+          "note": "starters, first courses, baked or grilled"
+        }
+      ],
+      "goesWithSource": "https://it.wikipedia.org/wiki/Todi_(vino)",
+      "description": {
+        "en": "Wines from Todi, Massa Martana, Monte Castello di Vibio and Collazzone: a Grechetto-based white, a Grechetto, a Sangiovese-based red, a Sangiovese and a Merlot."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Todi_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2297",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
+    },
+    {
+      "id": "torgiano",
+      "name": {
+        "it": "Torgiano"
+      },
+      "denomination": "DOC",
+      "style": "white",
+      "grapes": [
+        {
+          "grape": "trebbiano-toscano",
+          "note": "50–70%, the Bianco"
+        },
+        {
+          "grape": "sangiovese",
+          "note": "min. 50%, the Rosso and Rosato"
+        }
+      ],
+      "provinces": [
+        "PG"
+      ],
+      "place": "Torgiano",
+      "description": {
+        "en": "Wines from the comune of Torgiano in the province of Perugia: the Bianco di Torgiano from Trebbiano, the Rosso and Rosato di Torgiano from Sangiovese, Merlot, Chardonnay, Pinot grigio, Riesling italico, Cabernet Sauvignon and Pinot nero, a spumante, a late harvest and a Vin Santo. A DOC since 1968; the Rosso riserva is a separate DOCG."
+      },
+      "sources": [
+        "https://it.wikipedia.org/wiki/Torgiano_(vino)",
+        "http://catalogoviti.politicheagricole.it/scheda_denom.php?t=dsc&q=2298",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+      ]
     }
   ]
 }

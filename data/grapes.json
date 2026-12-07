@@ -1160,6 +1160,22 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Lacrima_(vitigno)"
       ]
+    },
+    {
+      "id": "trebbiano-spoletino",
+      "name": "Trebbiano spoletino",
+      "colour": "white",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Spoleto_(vino)"
+      ]
+    },
+    {
+      "id": "gamay",
+      "name": "Gamay",
+      "colour": "red",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Gamay"
+      ]
     }
   ]
 }
