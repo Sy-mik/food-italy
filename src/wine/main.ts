@@ -29,6 +29,10 @@ import { createDrinkLayers, isLayer, isRoute, LAYERS, type Layer } from './layer
 const PROVINCE_K = 2.2;
 const MAX_K = 40;
 const STAMP_R = 13;
+const ICON = 17;
+const BADGE_H = 18;
+/** Pole dotyku plakietki (docs/PLAN-WINA.md U6): pełny krok między plakietkami pod jedną siatką, więc się nie nakładają. */
+const BADGE_HIT = 22;
 const WINE_LOOKS = Object.keys(WINE_STYLES) as DrinkLook[];
 const SPIRIT_LOOKS = Object.keys(SPIRIT_KINDS) as DrinkLook[];
 const ALL_LOOKS = [...WINE_LOOKS, ...SPIRIT_LOOKS];
@@ -203,11 +207,13 @@ function drawStamps() {
     .data(spots, (s) => `${s.d.id}@${s.region}`)
     .join((enter) => {
       const m = enter.append('g').attr('class', 'marker').attr('tabindex', 0).attr('role', 'button');
+      // niewidoczne pole dotyku na całą komórkę siatki, większe niż koło pieczątki (U6); sąsiednie pola się nie nakładają
+      m.append('rect').attr('class', 'hit').attr('x', -STAMP_GAP / 2).attr('y', -STAMP_GAP / 2).attr('width', STAMP_GAP).attr('height', STAMP_GAP);
       const inner = m.append('g').attr('class', 'marker-inner');
       inner.append('circle').attr('class', 'stamp-shadow').attr('r', STAMP_R).attr('cx', 1.5).attr('cy', 2);
       inner.append('circle').attr('class', 'ring').attr('r', STAMP_R);
       inner.append('circle').attr('class', 'stamp-inner').attr('r', STAMP_R - 3.5);
-      inner.append('use').attr('x', -8.5).attr('y', -8.5).attr('width', 17).attr('height', 17);
+      inner.append('use').attr('x', -ICON / 2).attr('y', -ICON / 2).attr('width', ICON).attr('height', ICON);
       return m;
     });
   g.attr('style', (s) => wineVars(drinkLook(s.d)))
@@ -253,12 +259,13 @@ function drawDocBadges() {
     .data(docBadges, (b) => b.key)
     .join((enter) => {
       const m = enter.append('g').attr('class', 'doc-badge').attr('tabindex', 0).attr('role', 'button');
-      m.append('rect').attr('rx', 9).attr('height', 18).attr('y', -9);
+      m.append('rect').attr('class', 'hit').attr('height', BADGE_HIT).attr('y', -BADGE_HIT / 2);
+      m.append('rect').attr('class', 'pill').attr('rx', BADGE_H / 2).attr('height', BADGE_H).attr('y', -BADGE_H / 2);
       m.append('text').attr('dy', '0.35em');
       return m;
     });
   g.select('text').text(badgeLabel);
-  g.select('rect').attr('width', badgeW).attr('x', (b) => -badgeW(b) / 2);
+  g.selectAll<SVGRectElement, DocBadge>('rect').attr('width', badgeW).attr('x', (b) => -badgeW(b) / 2);
   const open = (b: DocBadge) => {
     if (b.prov) return selectProvince(b.prov);
     // wina z całego regionu: panel regionu z rozwiniętą listą DOC
@@ -281,7 +288,7 @@ function hideCollidingBadges(k: number) {
   const hidden = new Set<string>();
   for (const b of [...docBadges].sort((a, c) => c.n - a.n)) {
     const cx = b.x * k, cy = b.y * k + b.dy, w = badgeW(b) / 2;
-    const box = { x0: cx - w, x1: cx + w, y0: cy - 9, y1: cy + 9 };
+    const box = { x0: cx - w, x1: cx + w, y0: cy - BADGE_H / 2, y1: cy + BADGE_H / 2 };
     const hitsStamp = stamps.some((s) => s.x > box.x0 - STAMP_R && s.x < box.x1 + STAMP_R && s.y > box.y0 - STAMP_R && s.y < box.y1 + STAMP_R);
     const hitsBadge = shown.some((o) => o.x0 < box.x1 + 2 && o.x1 > box.x0 - 2 && o.y0 < box.y1 + 2 && o.y1 > box.y0 - 2);
     if (hitsStamp || hitsBadge) hidden.add(b.key); else shown.push(box);

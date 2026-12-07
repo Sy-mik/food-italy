@@ -117,9 +117,10 @@ body.wine .quicklinks .pp-link { gap: 6px; }
 /* uzupełnianie DOC: plakietki „+N DOC · prowincja” na mapie, zwinięte DOC w panelu i na liście */
 .doc-badge { cursor: pointer; transition: opacity 0.2s; }
 .doc-badge.doc-hidden { opacity: 0; pointer-events: none; }
-.doc-badge rect { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.doc-badge rect.pill { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .doc-badge text { text-anchor: middle; font: 700 11px var(--font-ui); fill: var(--ink); }
-.doc-badge:hover rect, .doc-badge:focus-visible rect { stroke-width: 2.5; stroke-dasharray: none; }
+.marker .hit, .doc-badge .hit { fill: transparent; }
+.doc-badge:hover rect.pill, .doc-badge:focus-visible rect.pill { stroke-width: 2.5; stroke-dasharray: none; }
 .more-doc { margin: 12px 0 4px; }
 .more-doc > summary { cursor: pointer; padding: 8px 10px; border: 1.5px dashed var(--ink); border-radius: var(--radius); font: 700 14px var(--font-ui); color: var(--ink); list-style: none; }
 .more-doc > summary::-webkit-details-marker { display: none; }
