@@ -83,6 +83,8 @@ export interface Board {
   tagAt(clientX: number, clientY: number): number;
   /** Prostokąt samego miasta z działkami na płótnie [x0, y0, x1, y1] (bez nieba), dla bieżącego obrotu. */
   bounds(): [number, number, number, number];
+  /** Prostokąt samego kafla głównego na płótnie [x0, y0, x1, y1] dla bieżącego obrotu (bez działek dookoła). */
+  mainBounds(): [number, number, number, number];
   /** Szyldy z ikonami dań przy przednim rogu działek (rysowane po zbudowaniu miasta). */
   setSigns(signs: Sign[]): void;
   /** Obrazki działek w podstawowym obrocie, według id (z już zbudowanego miasta, liczone raz). */
@@ -495,6 +497,20 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     }
     return cityBoxes[r];
   }
+  /** Prostokąt kafla głównego (voxele w jego kwadracie świata) dla obrotu, liczony raz. */
+  const mainBoxes: number[][] = [];
+  function mainBox(r: number) {
+    if (!mainBoxes[r]) {
+      let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      for (let z = ZMIN; z < ZMAX; z++) for (let y = MO; y < MO + N; y++) for (let x = MO; x < MO + N; x++) {
+        if (!vox[I(x, y, z)]) continue;
+        const p = rot(x, y, r), sx = OX + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
+        if (sx - 2 < x0) x0 = sx - 2; if (sx + 2 > x1) x1 = sx + 2; if (sy < y0) y0 = sy; if (sy + 4 > y1) y1 = sy + 4;
+      }
+      mainBoxes[r] = x1 > x0 ? [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)] : cityBox(r);
+    }
+    return mainBoxes[r];
+  }
   /** Krótkie podpisy działek, widoczne zawsze po zbudowaniu: dla każdej zbudowanej działki tag, który ma w niej najwięcej
    *  voxeli (nazwa do „ · ”). Podpis stoi na zewnątrz planszy: działka w dolnej połowie ma go pod sobą, w górnej nad sobą,
    *  a gdy przy brzegu płótna brak miejsca, z boku. Liczone raz na obrót. */
@@ -626,6 +642,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     },
     setQuiet(v) { quiet = v; kick(); },
     bounds() { const b = cityBox(rotation); return [b[0], b[1], b[2], b[3]]; },
+    mainBounds() { const b = mainBox(rotation); return [b[0], b[1], b[2], b[3]]; },
     tagBounds(tag) { const b = tag ? bbox(rotation, tag) : null; return b ? [b[0], b[1], b[2], b[3]] : null; },
     tagAt(clientX, clientY) {
       const L = lists[rotation]; if (!L || !L.tagb) return 0;

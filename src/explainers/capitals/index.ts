@@ -376,7 +376,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function baseLevels() {
     if (full) return fitLevels();
     // telefon z kartami: miasto 1:1 w oknie o stałej wysokości, przybliżenie do miejsca najwyżej 2×
-    if (cards) { const b = board!.bounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
+    // środek okna na kafelku głównym, nie na środku całej planszy (działki bywają rozłożone nierówno, więc tamten się rozjeżdżał)
+    if (cards) { const b = board!.mainBounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
     const sw = stage.clientWidth;
     narrow = sw < 700;
     if (!narrow) { levels = [0, 2]; return; }
