@@ -12,8 +12,8 @@ import type { Feature } from 'geojson';
 import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from '../map/geo';
 import { createSheet, isPhone } from '../bottom-sheet';
 import { regionName } from '../strings';
-import { drinks, drinkKind, drinkLook, drinksByRegion, isKeyDrink, type DrinkEntry } from './data';
-import { DRINK_KINDS, type DrinkKind } from './styles';
+import { drinks, drinkLook, drinksByRegion, isKeyDrink, type DrinkEntry } from './data';
+import { SPIRIT_KINDS, WINE_STYLES, type DrinkLook } from './styles';
 import { ICONS, iconName, lookName, wineVars } from './stamp';
 import { placeDrinks, STAMP_GAP, type Spot } from './place';
 import { refreshMarks, renderPanel, type PanelState } from './panel';
@@ -29,6 +29,9 @@ import { createDrinkLayers, isLayer, isRoute, LAYERS, type Layer } from './layer
 const PROVINCE_K = 2.2;
 const MAX_K = 40;
 const STAMP_R = 13;
+const WINE_LOOKS = Object.keys(WINE_STYLES) as DrinkLook[];
+const SPIRIT_LOOKS = Object.keys(SPIRIT_KINDS) as DrinkLook[];
+const ALL_LOOKS = [...WINE_LOOKS, ...SPIRIT_LOOKS];
 
 const svg = select<SVGSVGElement, unknown>('#map');
 const wrap = document.getElementById('map-wrap')!;
@@ -40,13 +43,14 @@ if (isPhone()) sheet.set('half');
 const state = {
   k: 1,
   transform: zoomIdentity as ZoomTransform,
-  activeKinds: new Set<DrinkKind>(Object.keys(DRINK_KINDS) as DrinkKind[]),
-  /** pieczątki wszystkich DOC/IGT zamiast plakietek „+N DOC” (przycisk „All DOC wines”) */
-  allDoc: false,
+  /** filtr: widoczne style win i rodzaje innych napojów (okienko „Filters”, PLAN-WINA U3) */
+  activeLooks: new Set<DrinkLook>(),
   panel: { kind: 'intro' } as PanelState,
   selectedRegion: null as string | null,
   selectedProvince: null as string | null,
 };
+state.activeLooks = new Set(ALL_LOOKS);
+const visible = (d: DrinkEntry) => state.activeLooks.has(drinkLook(d));
 
 const { regions, borders, landTint } = await loadRegions();
 let provinces: Geo<ProvProps>[] = [];
@@ -80,10 +84,9 @@ viewBar.className = 'drink-bar';
 viewBar.innerHTML = `<div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   <div class="view-toggle layer-toggle" role="group" aria-label="Map layer">${LAYERS.map((l) => `<button type="button" data-layer="${l.id}" aria-pressed="${l.id === 'areas'}">${l.label}</button>`).join('')}</div>`;
 wrap.append(viewBar);
+// filtr: przycisk „Filters” z okienkiem (telefon: szuflada), jak na stronie dań; style win i rodzaje innych napojów
 const filterBar = document.createElement('div');
-filterBar.className = 'drink-filters';
-filterBar.setAttribute('role', 'group');
-filterBar.setAttribute('aria-label', 'Show kinds of drink');
+filterBar.className = 'filters-wrap drink-filters';
 viewBar.append(filterBar);
 // powrót do całych Włoch
 const controls = document.createElement('div');
@@ -157,7 +160,7 @@ function render() {
   updateLevel();
 }
 
-const countIn = (code: string) => drinksByRegion(code).filter((d) => state.activeKinds.has(drinkKind(d))).length;
+const countIn = (code: string) => drinksByRegion(code).filter(visible).length;
 
 function drawProvinces() {
   if (!provinces.length) return;
@@ -181,11 +184,18 @@ const placeCtx = {
 };
 /** Punkty wszystkich napojów bez filtra rodzajów (dla tras: trasa nie znika, gdy wino jest odfiltrowane). */
 let allSpots: Spot[] = [];
-/** Plakietka „+N DOC”: schowane wina w prowincji (albo w całym regionie, gdy wino nie ma prowincji). */
+/** Plakietka „+N DOC”: schowane wina w prowincji (albo w całym regionie, gdy wino nie ma prowincji).
+ *  Pełna lista jest w panelu prowincji albo regionu (PLAN-WINA U1); pieczątkę dostaje tylko otwarte wino. */
 interface DocBadge { key: string; n: number; x: number; y: number; dy: number; prov?: Geo<ProvProps>; region: string }
 let docBadges: DocBadge[] = [];
+/** Otwarta karta wina spoza pierwszego planu: jego pieczątka stoi na mapie, póki karta jest otwarta. */
+let openExtra: string | null = null;
+const onMap = (d: DrinkEntry) => isKeyDrink(d) || d.id === openExtra;
+/** Napis plakietki: liczba i skrót prowincji (PLAN-WINA U2); jedna funkcja dla napisu, ramki i kolizji. */
+const badgeLabel = (b: DocBadge) => (b.prov ? `+${b.n} DOC · ${b.prov.properties.prov_acr}` : `+${b.n} regional DOC`);
+const badgeW = (b: DocBadge) => 16 + 7 * badgeLabel(b).length;
 function drawStamps() {
-  const list = drinks.filter((d) => state.activeKinds.has(drinkKind(d)) && (state.allDoc || isKeyDrink(d)));
+  const list = drinks.filter((d) => visible(d) && onMap(d));
   spots = placeDrinks(list, placeCtx);
   drawDocBadges();
   allSpots = placeDrinks(drinks, placeCtx);
@@ -212,7 +222,7 @@ function drawStamps() {
 }
 
 function drawDocBadges() {
-  const hidden = state.allDoc || !state.activeKinds.has('wine') ? [] : drinks.filter((d) => !isKeyDrink(d));
+  const hidden = drinks.filter((d) => visible(d) && !onMap(d));
   const by = new Map<string, DocBadge>();
   const add = (key: string, region: string, pt: [number, number], prov?: Geo<ProvProps>) => {
     const b = by.get(key);
@@ -247,9 +257,15 @@ function drawDocBadges() {
       m.append('text').attr('dy', '0.35em');
       return m;
     });
-  g.select('text').text((b) => `+${b.n} DOC`);
-  g.select('rect').attr('width', (b) => 16 + 7 * `+${b.n} DOC`.length).attr('x', (b) => -(16 + 7 * `+${b.n} DOC`.length) / 2);
-  const open = (b: DocBadge) => (b.prov ? selectProvince(b.prov) : selectRegion(b.region, false));
+  g.select('text').text(badgeLabel);
+  g.select('rect').attr('width', badgeW).attr('x', (b) => -badgeW(b) / 2);
+  const open = (b: DocBadge) => {
+    if (b.prov) return selectProvince(b.prov);
+    // wina z całego regionu: panel regionu z rozwiniętą listą DOC
+    selectRegion(b.region, false);
+    const more = panelEl.querySelector<HTMLDetailsElement>('details.more-doc');
+    if (more) { more.open = true; more.scrollIntoView({ block: 'start' }); }
+  };
   g.attr('aria-label', (b) => `${b.n} more DOC ${b.n === 1 ? 'wine' : 'wines'} ${b.prov ? `in ${b.prov.properties.prov_name}` : `across ${regionName(b.region)}`}`)
     .on('mousemove', (e, b) => showTip(e, `${b.n} more DOC ${b.n === 1 ? 'wine' : 'wines'} · ${b.prov ? b.prov.properties.prov_name : regionName(b.region)}`))
     .on('mouseleave', hideTip)
@@ -260,12 +276,11 @@ function drawDocBadges() {
 /** Przy małym przybliżeniu siatki sąsiednich prowincji się stykają: plakietka, która zasłoniłaby pieczątkę
  *  albo inną plakietkę, chowa się (największe liczby mają pierwszeństwo) i wraca po przybliżeniu. */
 function hideCollidingBadges(k: number) {
-  const W = (b: DocBadge) => 16 + 7 * `+${b.n} DOC`.length;
   const stamps = spots.map((s) => ({ x: s.x * k + s.dx, y: s.y * k + s.dy }));
   const shown: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const hidden = new Set<string>();
   for (const b of [...docBadges].sort((a, c) => c.n - a.n)) {
-    const cx = b.x * k, cy = b.y * k + b.dy, w = W(b) / 2;
+    const cx = b.x * k, cy = b.y * k + b.dy, w = badgeW(b) / 2;
     const box = { x0: cx - w, x1: cx + w, y0: cy - 9, y1: cy + 9 };
     const hitsStamp = stamps.some((s) => s.x > box.x0 - STAMP_R && s.x < box.x1 + STAMP_R && s.y > box.y0 - STAMP_R && s.y < box.y1 + STAMP_R);
     const hitsBadge = shown.some((o) => o.x0 < box.x1 + 2 && o.x1 > box.x0 - 2 && o.y0 < box.y1 + 2 && o.y1 > box.y0 - 2);
@@ -326,7 +341,9 @@ function highlight() {
 
 function setPanel(p: PanelState) {
   state.panel = p;
-  renderPanel(panelEl, p, { activeKinds: state.activeKinds, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, onRoute: (id) => setLayer('route', id), listPage: listPage(), allDoc: state.allDoc });
+  const extra = p.kind === 'drink' && !isKeyDrink(drinks.find((x) => x.id === p.id)!) ? p.id : null;
+  if (extra !== openExtra) { openExtra = extra; drawStamps(); }
+  renderPanel(panelEl, p, { visible, onDrink: openDrink, onRegion: (c) => selectRegion(c, true), onReset: resetView, onGrape: openGrape, onCellar: showCellar, onRoute: (id) => setLayer('route', id), listPage: listPage() });
   highlight();
   syncHash();
   syncPage();
@@ -419,45 +436,56 @@ function resetView() {
   setPanel({ kind: 'intro' });
 }
 
-/** Krótka podpowiedź nad mapą (znika sama). */
-let hintTimer = 0;
-function flashHint(text: string) {
-  let el = wrap.querySelector<HTMLElement>('.map-hint');
-  if (!el) { el = document.createElement('p'); el.className = 'map-hint'; el.setAttribute('role', 'status'); wrap.append(el); }
-  el.textContent = text;
-  el.classList.add('on');
-  clearTimeout(hintTimer);
-  hintTimer = window.setTimeout(() => el!.classList.remove('on'), 3500);
+// ---------- filtr: style win i rodzaje innych napojów (PLAN-WINA U3–U4) ----------
+const nLook = (l: DrinkLook) => drinks.filter((d) => drinkLook(d) === l).length;
+const chip = (l: DrinkLook) => `<button type="button" class="chip" data-look="${l}" style="${wineVars(l)}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#wi-${l}"/></svg>${lookName(l).split(' (')[0]} <small>${nLook(l)}</small></button>`;
+filterBar.innerHTML = `<button type="button" class="filters-toggle" aria-expanded="false" aria-controls="drink-filters-panel" aria-label="Filters"><span class="ft-label">Filters</span><span id="filters-count"></span></button>
+  <div class="filters-panel" id="drink-filters-panel">
+    <p class="drawer-title">Wine <button type="button" class="filters-reset" data-only="wine">Only wine</button></p>
+    <div class="filters" role="group" aria-label="Wine styles">${WINE_LOOKS.map(chip).join('')}</div>
+    <p class="drawer-title">Other drinks <button type="button" class="filters-reset" data-only="spirit">Only these</button></p>
+    <div class="filters" role="group" aria-label="Other drinks">${SPIRIT_LOOKS.map(chip).join('')}</div>
+    <p class="filters-foot"><button type="button" class="filters-reset" data-show-all hidden>Show all</button></p>
+  </div>`;
+const filtersToggle = filterBar.querySelector<HTMLButtonElement>('.filters-toggle')!;
+function setFiltersOpen(open: boolean) {
+  filterBar.classList.toggle('open', open);
+  document.body.classList.toggle('filters-open', open);
+  // telefon: szuflada od przycisku w dół do dolnego paska (jak w src/main.ts)
+  if (open) {
+    const top = Math.round(filtersToggle.getBoundingClientRect().bottom + 8);
+    filterBar.style.setProperty('--drawer-top', `${top}px`);
+    filterBar.style.setProperty('--drawer-h', `${Math.max(200, innerHeight - top - (document.getElementById('tabbar')?.offsetHeight ?? 0))}px`);
+  }
+  filtersToggle.setAttribute('aria-expanded', String(open));
 }
-
-// ---------- filtr rodzajów ----------
-function renderFilters() {
-  const all = Object.keys(DRINK_KINDS) as DrinkKind[];
-  filterBar.innerHTML = all.map((k) => `<button type="button" class="kind-chip" data-kind="${k}" aria-pressed="${state.activeKinds.has(k)}" style="${k === 'wine' ? wineVars('red') : wineVars(k)}">${DRINK_KINDS[k]}</button>`).join('')
-    + `<button type="button" class="kind-chip doc-toggle" data-alldoc aria-pressed="${state.allDoc}" title="Show a stamp for every DOC wine instead of +N DOC badges">All DOC wines</button>`;
-  filterBar.querySelector<HTMLButtonElement>('[data-alldoc]')!.onclick = () => {
-    state.allDoc = !state.allDoc;
-    viewPrefs.allDoc = state.allDoc; saveViewPrefs();
-    renderFilters();
-    drawStamps();
-    // panel regionu i lista rozwijają (albo zwijają) sekcje DOC
-    const top = panelEl.scrollTop;
-    setPanel(state.panel);
-    panelEl.scrollTop = top;
-    // w widoku całych Włoch pieczątek nie widać: krótka podpowiedź, żeby kliknięcie nie wyglądało na puste
-    if (state.allDoc && viewPrefs.view === 'map' && state.k < PROVINCE_K) flashHint('Every DOC wine now has a stamp. Pick a region to see them.');
-  };
-  filterBar.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) => (b.onclick = () => {
-    const k = b.dataset.kind as DrinkKind;
-    // pierwsze kliknięcie przy wszystkich włączonych pokazuje tylko ten rodzaj; potem przełącza
-    if (state.activeKinds.size === all.length) state.activeKinds = new Set([k]);
-    else if (state.activeKinds.has(k)) { state.activeKinds.delete(k); if (!state.activeKinds.size) state.activeKinds = new Set(all); }
-    else state.activeKinds.add(k);
-    renderFilters();
-    drawStamps();
-    setPanel(state.panel);
-  }));
+filtersToggle.onclick = (e) => { e.stopPropagation(); setFiltersOpen(!filterBar.classList.contains('open')); };
+document.addEventListener('click', (e) => {
+  if (filterBar.classList.contains('open') && !(e.target as Element).closest('.drink-filters')) setFiltersOpen(false);
+});
+// kliknięcia w okienku nie docierają do mapy (kliknięcie w mapę wraca do widoku Włoch)
+filterBar.addEventListener('click', (e) => e.stopPropagation());
+/** Stan przycisków bez przerysowania okienka (przerysowanie zamknęłoby je pod palcem). */
+function syncFilters() {
+  const all = state.activeLooks.size === ALL_LOOKS.length;
+  filterBar.querySelectorAll<HTMLButtonElement>('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(state.activeLooks.has(b.dataset.look as DrinkLook))));
+  filterBar.querySelector('#filters-count')!.textContent = all ? '' : `${drinks.filter(visible).length}/${drinks.length}`;
+  filterBar.querySelector<HTMLElement>('[data-show-all]')!.hidden = all;
 }
+function applyFilters(looks: Set<DrinkLook>) {
+  state.activeLooks = looks.size ? looks : new Set(ALL_LOOKS);
+  syncFilters();
+  drawStamps();
+  setPanel(state.panel);
+}
+filterBar.querySelectorAll<HTMLButtonElement>('[data-look]').forEach((b) => (b.onclick = () => {
+  const l = b.dataset.look as DrinkLook, next = new Set(state.activeLooks);
+  // pierwsze kliknięcie przy wszystkich włączonych pokazuje tylko ten styl; potem przełącza
+  if (next.size === ALL_LOOKS.length) applyFilters(new Set([l]));
+  else { if (next.has(l)) next.delete(l); else next.add(l); applyFilters(next); }
+}));
+filterBar.querySelectorAll<HTMLButtonElement>('[data-only]').forEach((b) => (b.onclick = () => applyFilters(new Set(b.dataset.only === 'wine' ? WINE_LOOKS : SPIRIT_LOOKS))));
+filterBar.querySelector<HTMLButtonElement>('[data-show-all]')!.onclick = () => applyFilters(new Set(ALL_LOOKS));
 
 // ---------- adresy: #drink/<id> (i stary #wine/<id>), #region/<kod> ----------
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
@@ -488,22 +516,21 @@ function route(hash = location.hash) {
 const VIEW_KEY = 'flavours-of-italy:drinks-view:v1';
 const listEl = document.getElementById('list-view')!;
 const viewPrefs = (() => {
-  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: isGroupBy(v.groupBy) ? v.groupBy : 'region', allDoc: v.allDoc === true } as { view: 'map' | 'list'; groupBy: GroupBy; allDoc: boolean }; }
-  catch { return { view: 'map' as const, groupBy: 'region' as GroupBy, allDoc: false }; }
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { view: v.view === 'list' ? 'list' : 'map', groupBy: isGroupBy(v.groupBy) ? v.groupBy : 'region' } as { view: 'map' | 'list'; groupBy: GroupBy }; }
+  catch { return { view: 'map' as const, groupBy: 'region' as GroupBy }; }
 })();
-state.allDoc = viewPrefs.allDoc;
 const saveViewPrefs = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewPrefs)); } catch { /* bez zapisu */ } };
 function renderListView() {
   if (viewPrefs.view !== 'list') return;
   renderList(listEl, {
-    activeKinds: state.activeKinds,
+    visible,
+    filtered: state.activeLooks.size < ALL_LOOKS.length,
     selectedId: state.panel.kind === 'drink' ? state.panel.id : null,
     groupBy: viewPrefs.groupBy,
     onGroupBy: (g) => { viewPrefs.groupBy = g; saveViewPrefs(); listEl.scrollTop = 0; renderListView(); },
     onDrink: openDrink,
-    allDoc: state.allDoc,
   });
-  listEl.querySelector('.lv-controls')?.after(filterBar);
+  listEl.querySelector('.lv-controls')?.append(filterBar);
 }
 function setView(v: 'map' | 'list', save = true) {
   viewPrefs.view = v;
@@ -558,7 +585,7 @@ window.addEventListener('hashchange', () => route());
 let resizeTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(render, 150); });
 
-renderFilters();
+syncFilters();
 render();
 wrap.classList.toggle('listing', viewPrefs.view === 'list');
 listEl.hidden = viewPrefs.view !== 'list';
