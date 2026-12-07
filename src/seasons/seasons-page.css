@@ -117,6 +117,7 @@
 .sp-ptext { margin: 12px 0 0; font-size: 15px; line-height: 1.55; }
 .sp-src { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-muted); }
 .sp-src a { color: var(--accent); }
+.sp-board { color: var(--accent); font-weight: 600; }
 .sp-cook li.on { padding-left: 8px; border-left: 3px solid var(--accent); }
 .sp-taste .taste-hex { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
 

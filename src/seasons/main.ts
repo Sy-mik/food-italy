@@ -33,6 +33,10 @@ const opts = { dishRegion: (id: string) => byDish.get(id)?.region, regionOfName:
 const nextM = (m: number) => (m % 12) + 1;
 const prevM = (m: number) => (m === 1 ? 12 : m - 1);
 const dishHref = (id: string) => `${BASE}#dish/${encodeURIComponent(id)}`;
+// Plansze na stronie napojów powiązane z produktem (link zwrotny; zwykły adres, bez importu modułów napojów).
+const DRINK_BOARDS: Record<string, { id: string; title: string; why: string }> = {
+  'grape-harvest': { id: 'vineyard-year', title: 'A year in the vineyard', why: 'when each grape is picked, and what happens in the vineyard before' },
+};
 const productHref = (id: string, dish?: string) => `#product/${encodeURIComponent(id)}${dish ? `/${encodeURIComponent(dish)}` : ''}`;
 /** Ostatni widok miesiąca: dokąd wraca „←” z karty produktu. */
 let lastMonth = '';
@@ -280,6 +284,7 @@ function renderProduct(p: Produce, dish?: string, season = false) {
         <p class="sp-facts"><b>Season:</b> ${span(p.months)}<br><b>Best:</b> ${span(p.peak)}</p>
         <p class="sp-ptext">${esc(p.text)}</p>
         <p class="sp-src">Season source${p.sources.length > 1 ? 's' : ''}: ${p.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(', ')}</p>
+        ${DRINK_BOARDS[p.id] ? `<p class="sp-ptext"><a class="sp-board" href="${BASE}drinks/#explainer/${DRINK_BOARDS[p.id].id}">${esc(DRINK_BOARDS[p.id].title)} →</a> on the drinks map: ${esc(DRINK_BOARDS[p.id].why)}.</p>` : ''}
       </section>
       ${nutritionCard(p)}</div>
       <div class="sp-col">
