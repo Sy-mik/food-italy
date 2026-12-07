@@ -21,6 +21,7 @@ import { demo } from '../../demo-flags';
 import { applyThumbs, createMinimap, thumbImg } from './demos';
 import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
+import { cuisineHtml, wireCuisine } from '../../cuisine';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -230,7 +231,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const inHtml = inside.map(card).join(''), outHtml = around.map(card).join('');
     const rest = city.dishes.map(byId).filter((d) => !!d && !seen.has(d.id));
     // ukryte miejsce (chip: false) dostaje kartę dopiero po stuknięciu go na planszy
-    return `<section class="cp-pc cp-pc-secret" hidden><p class="cp-k">FOUND IT</p><b></b><p class="cp-pc-txt"></p></section>
+    // profil kuchni regionu na górze kart; przewijanie przez niego trzyma w oknie całe miasto (onCardsScroll)
+    return `${cuisineHtml(regionOf(id), { city: true })}<section class="cp-pc cp-pc-secret" hidden><p class="cp-k">FOUND IT</p><b></b><p class="cp-pc-txt"></p></section>
       ${inHtml ? `<p class="cp-pc-group">IN ${name.toUpperCase()}</p>${inHtml}` : ''}
       ${outHtml ? `<p class="cp-pc-group">AROUND ${name.toUpperCase()}</p>${outHtml}` : ''}
       ${rest.length ? `<section class="cp-pc-rest"><h3>Also from ${name}</h3><div class="cp-pc-dishes">${rest.map((d) => dishChip(d!)).join('')}</div></section>` : ''}
@@ -239,6 +241,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   function wireCards() {
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
+    wireCuisine(info, openDish);
     info.querySelectorAll<HTMLButtonElement>('.cp-pc-h').forEach((b) => (b.onclick = () => {
       const sec = b.parentElement!, open = !sec.classList.contains('open');
       sec.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
@@ -276,8 +279,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!board) return;
     // okno przykleja się pod górnym odstępem .cp (obszar przyklejania nie obejmuje paddingu)
     const wr = wrap.getBoundingClientRect(), stuck = wr.top <= cp.getBoundingClientRect().top + parseFloat(getComputedStyle(cp).paddingTop) + 1;
-    const el = stuck ? [...info.querySelectorAll<HTMLElement>('.cp-pc:not([hidden])')].find((c) => c.getBoundingClientRect().bottom > wr.bottom + 48) : undefined;
-    const tag = el ? +el.dataset.tag! : 0;
+    // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
+    const el = stuck ? [...info.querySelectorAll<HTMLElement>('.cuisine, .cp-pc:not([hidden])')].find((c) => c.getBoundingClientRect().bottom > wr.bottom + 48) : undefined;
+    const tag = el ? +(el.dataset.tag ?? 0) : 0;
     if ((performance.now() < lockUntil && tag !== lockTag) || tag === pinned) return;
     pinned = tag; hover = 0; show(); zoomTo(tag);
   }
@@ -481,7 +485,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const code = regionOf(id);
       sideBox.querySelector('.cp-k')!.textContent = `Food capital${code ? ` · ${regionName(code)}` : ''}`;
       sideBox.querySelector('h2')!.textContent = city.name;
-      dishList.innerHTML = placesHtml(id, code); opened = -1;
+      // profil kuchni regionu nad miejscami (docs/PLAN-PROFIL.md, D1: miasto pokazuje profil swojego regionu)
+      dishList.innerHTML = cuisineHtml(code, { city: true }) + placesHtml(id, code); opened = -1;
+      wireCuisine(dishList, openDish);
       // danie w grupie miejsca podświetla to miejsce, danie z reszty: swoją działkę, jeśli jakąś ma
       dishList.querySelectorAll<HTMLButtonElement>('.dish-row, [data-dish]').forEach((b) => {
         const dishId = b.dataset.id ?? b.dataset.dish!, sec = +(b.closest<HTMLElement>('[data-tag]')?.dataset.tag ?? 0);

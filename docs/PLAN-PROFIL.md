@@ -119,6 +119,8 @@ Schemat i walidacja `data/cuisine/` (linki `dish:`/`season:` muszą istnieć, `s
 
 Dwa pliki z produktami i 2–3 zdaniami, każde ze źródłem. Blok w panelu regionu i na planszy miasta (desktop i telefon). Zrzuty przed i po. Tu zatrzymujemy się na ocenę Szymona: czy blok jest za długi, czy produkty są właściwe, czy forma działa na telefonie.
 
+**Stan (7 grudnia 2026):** pilot zrobiony. `data/cuisine/03-lombardia.json` (8 produktów) i `16-puglia.json` (7 produktów), po 3 zdania, wszystko z it.wikipedii („Cucina lombarda”, „Cucina pugliese”). Blok w `src/cuisine.ts` i `src/cuisine.css`: w panelu regionu pod postępem, na planszy miasta na desktopie nad „On the board”, na telefonie na górze kart. Przewijanie przez blok trzyma w oknie całe miasto. Uwaga do źródeł Apulii: hasło nie ma zdania o oliwie ani chlebie, wymienia tylko oliwy DOP i chleby DOP. Przy paczkach warto dołożyć źródło z konsorcjum albo portalu Regione. Czeka na ocenę Szymona.
+
 ## Krok 3. Paczki po makroregionach
 
 Po akceptacji pilota cztery paczki jak przy profilach smaku: północ (pozostałe 6), centrum (4), południe (5), wyspy (2). Szkice w `data/cuisine/`, każdy z uzasadnieniem i źródłami, przegląd paczki przed commitem. Po ostatniej paczce brak pliku dla regionu staje się błędem w `npm run check`.

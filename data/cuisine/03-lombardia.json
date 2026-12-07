@@ -1,0 +1,19 @@
+{
+  "region": "03",
+  "staples": [
+    { "name": { "en": "Butter, sometimes lard", "pl": "Masło, czasem smalec" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Rice", "pl": "Ryż" }, "link": "dish:risotto-alla-milanese", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Polenta", "pl": "Polenta" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Milk and cheese", "pl": "Mleko i sery" }, "link": "dish:gorgonzola", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Pork", "pl": "Wieprzowina" }, "link": "dish:cassoeula", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Stuffed pasta", "pl": "Makaron nadziewany" }, "link": "dish:casoncelli", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Lake fish", "pl": "Ryby z jezior" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "name": { "en": "Pumpkin", "pl": "Dynia" }, "link": "produce:pumpkin", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" }
+  ],
+  "summary": [
+    { "en": "Butter, and sometimes lard, takes the place of olive oil, and rice and stuffed pasta come before dried pasta.", "pl": "Masło, a czasem smalec, zastępuje oliwę, a ryż i makaron nadziewany mają pierwszeństwo przed suchym makaronem.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "en": "Long cooking over a low flame dominates, though not exclusively.", "pl": "Przeważa długie gotowanie na małym ogniu, choć nie wyłącznie.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" },
+    { "en": "It is less one cuisine than a chain of provincial ones: risotto on the rice-growing plain, game towards the Alps, freshwater fish on the lakes.", "pl": "To raczej łańcuch kuchni prowincji niż jedna kuchnia: risotto na nizinie ryżowej, dziczyzna bliżej Alp, ryby słodkowodne nad jeziorami.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lombarda" }
+  ],
+  "verifiedAt": "2026-12-07"
+}

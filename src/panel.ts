@@ -9,6 +9,7 @@ import { AGING_OF } from './explainers/aging/members';
 import { BORDER_OF } from './explainers/borders/members';
 import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { similarDishes, tasteHtml, wireTaste } from './taste';
+import { cuisineHtml, wireCuisine } from './cuisine';
 import { isVisited, markVisited } from './visited';
 import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
@@ -288,6 +289,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
+      ${cuisineHtml(p.code)}
       ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${list(items)}`;
   } else if (p.kind === 'province') {
@@ -336,6 +338,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
+  wireCuisine(el, (id) => { const d = dishes.find((x) => x.id === id); if (d) ctx.onDish(d); });
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));
   el.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => (b.onclick = () => ctx.onArea?.(b.dataset.area!)));

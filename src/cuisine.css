@@ -1,0 +1,15 @@
+/* Profil kuchni regionu (src/cuisine.ts). Działa w panelu mapy i wewnątrz planszy miasta (.cp). */
+.cuisine { margin: 16px 0; padding: 12px 14px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper-light); box-shadow: 2px 2px 0 var(--ink); }
+.cuisine .cuisine-h { margin: 0 0 8px; font: 700 18px var(--font-display); }
+.cuisine-k { margin: 0 0 6px; font: 700 11px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.cuisine-staples { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+/* .cuisine przed klasą: wygrywa z .cp a i .cp button na planszy miasta */
+.cuisine .cuisine-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1.5px solid var(--ink-muted); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 13px/1.2 var(--font-ui); text-decoration: none; }
+.cuisine .cuisine-chip.is-link { border-color: var(--ink); cursor: pointer; }
+.cuisine-chip.is-link::after { content: '›'; margin-left: 5px; color: var(--accent); font-weight: 700; }
+.cuisine .cuisine-chip.is-link:hover, .cuisine .cuisine-chip.is-link:focus-visible { background: var(--ink); color: var(--paper-light); }
+.cuisine-chip.is-link:hover::after, .cuisine-chip.is-link:focus-visible::after { color: inherit; }
+.cuisine .cuisine-about { margin: 0 0 8px; line-height: 1.5; }
+.cuisine-note { color: var(--ink-muted); }
+.cuisine-src { margin: 0; font-size: 12px; color: var(--ink-muted); }
+.cuisine .cuisine-src a { color: inherit; }

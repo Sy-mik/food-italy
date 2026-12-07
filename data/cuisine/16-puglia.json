@@ -1,0 +1,18 @@
+{
+  "region": "16",
+  "staples": [
+    { "name": { "en": "Olive oil", "pl": "Oliwa" }, "link": "produce:new-oil", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Bread", "pl": "Chleb" }, "link": "dish:pane-di-altamura", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Homemade pasta", "pl": "Domowy makaron" }, "link": "dish:orecchiette-cime-di-rapa", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Seasonal vegetables and greens", "pl": "Sezonowe warzywa i zielenina" }, "link": "produce:cime-di-rapa", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Legumes: broad beans, chickling peas, lentils", "pl": "Strączki: bób, groszek siewny, soczewica" }, "link": "dish:fave-e-cicorie", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Adriatic seafood", "pl": "Owoce morza z Adriatyku" }, "link": "dish:riso-patate-e-cozze", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "name": { "en": "Fresh cheeses", "pl": "Świeże sery" }, "link": "dish:burrata", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" }
+  ],
+  "summary": [
+    { "en": "The cuisine puts the raw ingredient first, from land and sea, and cooks to bring out its flavour rather than change it.", "pl": "Ta kuchnia stawia na pierwszym miejscu surowiec, z lądu i z morza, i gotuje tak, żeby wydobyć jego smak, a nie go zmienić.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "en": "Dishes follow the seasons: in some, vegetables and fish lead; in others, legumes.", "pl": "Dania idą za porami roku: w jednych przeważają warzywa i ryby, w innych strączki.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" },
+    { "en": "Recipes change from province to province and sometimes from town to town; the hillier Foggia area and Lecce cook their own way.", "pl": "Przepisy zmieniają się z prowincji na prowincję, czasem z miasta na miasto; bardziej górzysta okolica Foggii i Lecce gotują po swojemu.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_pugliese" }
+  ],
+  "verifiedAt": "2026-12-07"
+}
