@@ -90,6 +90,15 @@ Lokale są osobną kolekcją w `data/places/NN-nazwa.json` (jeden plik na region
 
 Link „Open in Maps” to wyszukiwanie w Mapach Google po nazwie i adresie, więc niczego z Google nie przechowujemy.
 
+## Warstwa Places: miejsca z kanału (w budowie)
+
+Okolice i miejsca z postów kanału „Italia raccontata”, np. plaże przy Mondello. Na mapie to warstwa **Places** w przełączniku warstw. W kodzie i danych nazywają się `areas` (okolice) i `spots` (miejsca), bo słowo `places` zajmują już lokale „Where to eat it”.
+
+- Dane: `data/areas/NN-nazwa.json`, jeden plik na region, teksty w `en` i `pl`.
+- Miejsce trafia na mapę tylko wtedy, gdy ma opublikowany albo zaplanowany post. Okolica w stanie `draft` jest widoczna tylko z flagą demo, a stan `live` wymaga linku do posta.
+- Na stronie są tylko fakty trwałe ze źródłem. Ceny i godziny podaje sam post.
+- Plan i decyzje: `docs/PLAN-MIEJSCA.md`.
+
 ## Kierunek rozwoju
 
 Dane są zagnieżdżone według kodów ISTAT: region → prowincja → gmina. Kolejny poziom (gminy albo obszary historyczne, np. Langhe czy Cilento) można dodać jako nową warstwę widoczną przy większym zoomie, bez przebudowy istniejących danych.

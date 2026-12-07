@@ -10,6 +10,8 @@
 
 Na końcu dokumentu jest lista decyzji do podjęcia.
 
+> **Miejsca z kanału (7 grudnia 2026):** okolice i miejsca z postów „Italia raccontata” (pierwsza: Zatoka Mondello) jako warstwa Places na mapie, karty i plansza okolicy. Plan, kroki i decyzje: `docs/PLAN-MIEJSCA.md`.
+
 ## 1. Stan projektu dziś
 
 | Obszar | Stan |

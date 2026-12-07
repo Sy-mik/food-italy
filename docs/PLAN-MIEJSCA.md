@@ -1,0 +1,220 @@
+# Plan: miejsca z kanału na mapie (do realizacji w Claude Code)
+
+*Stan na 7 grudnia 2026. Repo: `food-italy`. Krok 7 dotyczy repo `sycylia-pipeline`.*
+
+## Po co
+
+Kanał „Italia raccontata” i strona Flavours of Italy mają się nawzajem zasilać. Post o miejscu dostaje ze strony planszę albo mapę jako slajd do zapisania. Strona dostaje pinezkę miejsca z kartą i linkiem do posta. Pierwszy test: plaże przy Mondello.
+
+Trzy zasady nadrzędne. Jeśli któryś krok z nimi koliduje, wygrywają zasady:
+
+1. **Post nie czeka na stronę.** Post powstaje ze zdjęć i tekstu w `sycylia-pipeline`. Plansza wchodzi do niego jako slajd, jeśli jest gotowa. Jeśli nie jest, post wychodzi bez niej.
+2. **Jedna plansza na okolicę, nie na miejsce.** Zatoka Mondello to jedna plansza z kilkoma miejscami, która obsłuży kilka postów.
+3. **Tylko miejsca z postów.** Nie budujemy katalogu turystycznego. Miejsce trafia na mapę, gdy ma opublikowany albo zaplanowany post. To ta sama logika co zamknięty kanon dań.
+
+## Decyzje do potwierdzenia przed startem
+
+Claude Code: zanim zaczniesz krok 1, pokaż tę tabelę Szymonowi i zapytaj o każdą pozycję. Nie zgaduj.
+
+| # | Decyzja | Propozycja | Dlaczego |
+|---|---|---|---|
+| D1 | Nazwy | W interfejsie warstwa **Places**. W kodzie i danych `areas` (okolice) i `spots` (miejsca) | `data/places/` i `src/places.ts` to już lokale „Where to eat it”, więc słowo `places` w kodzie jest zajęte |
+| D2 | Gdzie to żyje | Warstwa mapy w części Food (`src/map-layers.ts`), nie osobna strona | Przełącznik warstw i adresy `#map/…` już istnieją, a miejsca mają stać obok dań |
+| D3 | Język | Dane w `en` i `pl`. Interfejs strony po angielsku jak dotąd. Slajdy eksportowane na kanał po polsku | Kanał jest po polsku, strona po angielsku |
+| D4 | Plansze a zasada „bez obrazów AI” z `kanal.md` | Plansze i mapy rysowane kodem wolno użyć jako slajd-mapę. Ilustracji dań z `src/illustrations/` (generowane w Figma AI) w postach nie używamy | Plansza to schemat orientacyjny, nie udawane zdjęcie. Decyzja należy do Szymona |
+| D5 | Lista miejsc na pierwszej planszy | Kandydaci: plaża w Mondello, Addaura, Capo Gallo, Barcarello, Sferracavallo, Isola delle Femmine | Listę i kolejność ustala Szymon, bo to jego okolica i jego post |
+| D6 | Fakty praktyczne | Na stronie tylko fakty trwałe (rodzaj plaży, dojście, czy jest odcinek bezpłatny). Ceny i godziny tylko w poście, z datą sprawdzenia | Strona nie może kłamać po sezonie. `kanal.md` wymaga źródła i daty dla każdego faktu |
+
+## Podjęte decyzje (7 grudnia 2026)
+
+Szymon przyjął wszystkie propozycje z tabeli bez zmian.
+
+| # | Decyzja |
+|---|---|
+| D1 | W interfejsie warstwa **Places**. W kodzie i danych `areas` (okolice) i `spots` (miejsca) |
+| D2 | Warstwa mapy w części Food (`src/map-layers.ts`), nie osobna strona |
+| D3 | Dane w `en` i `pl`. Interfejs strony po angielsku. Slajdy na kanał po polsku |
+| D4 | Plansze i mapy rysowane kodem wolno użyć w poście jako slajd z mapą. Ilustracji dań z `src/illustrations/` w postach nie używamy |
+| D5 | Pierwsza plansza, w tej kolejności: plaża w Mondello, Addaura, Capo Gallo, Barcarello, Sferracavallo, Isola delle Femmine |
+| D6 | Na stronie tylko fakty trwałe. Ceny i godziny tylko w poście, z datą sprawdzenia |
+
+## Zasady pracy
+
+Te same co w `docs/PLAN-UX.md`:
+
+- Jeden krok to jeden commit. Kroki po kolei.
+- Po każdym kroku `npm run build` (zawiera `check`, `check:wines`, `check:icons`, `tsc`).
+- Przy krokach z interfejsem zrzuty przez `node docs/ux-handoff/shoot.mjs` (desktop 1440×900, telefon 390×844) do `docs/ux-handoff/screens/after/`.
+- UI i treści po angielsku, komentarze w kodzie i dokumentacja po polsku.
+- Niczego nie zmyślamy. Każdy fakt o miejscu ma źródło. Położenie i układ okolicy sprawdź na mapie (OpenStreetMap), zanim cokolwiek postawisz na planszy.
+- Mapa kraju bez włączonej warstwy Places ma wyglądać dokładnie jak dziś.
+- Po każdym kroku zatrzymaj się i pokaż wynik. Kroki 3 i 4 są najdroższe: nie zaczynaj ich bez wyraźnego „tak”.
+
+## Model danych
+
+Jeden plik na region, obok dań i lokali: `data/areas/NN-nazwa.json`. Schemat (zod) w `src/schema.ts`, walidacja w `scripts/check-data.ts`.
+
+```json
+{
+  "region": "19",
+  "areas": [
+    {
+      "id": "golfo-di-mondello",
+      "name": { "en": "Gulf of Mondello", "pl": "Zatoka Mondello" },
+      "province": "PA",
+      "coords": [13.32, 38.20],
+      "lede": { "en": "…", "pl": "…" },
+      "status": "draft",
+      "board": "mondello",
+      "posts": [{ "url": "https://www.instagram.com/p/…", "title": "…", "date": "2026-12-20" }],
+      "verifiedAt": "2026-12-07",
+      "spots": [
+        {
+          "id": "mondello-beach",
+          "name": { "en": "Mondello beach", "pl": "Plaża w Mondello" },
+          "kind": "beach",
+          "coords": [13.325, 38.203],
+          "text": { "en": "…", "pl": "…" },
+          "tip": { "en": "…", "pl": "…" },
+          "facts": [{ "label": { "en": "Getting there", "pl": "Dojazd" }, "value": { "en": "…", "pl": "…" } }],
+          "dishes": ["arancine"],
+          "eat": [],
+          "sources": ["https://…"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Pole | Znaczenie |
+|---|---|
+| `status` | `draft` albo `live`. `draft` widać tylko lokalnie i z flagą z `src/demo-flags.ts`. `live` wymaga co najmniej jednego wpisu w `posts` |
+| `board` | id planszy z kroku 4. Bez tego pola okolica ma samą kartę i pinezki |
+| `posts` | linki do opublikowanych postów. To one uzasadniają obecność miejsca na mapie |
+| `kind` | krótka lista: `beach`, `town`, `nature`, `sight`, `market`. Nowy rodzaj dopisujemy dopiero, gdy potrzebuje go post |
+| `text` | opis ze źródłami, 1–3 zdania |
+| `tip` | uwaga mieszkańca od Szymona (o której przyjść, gdzie stanąć). Bez źródła, w karcie wyraźnie podpisana jako uwaga autora. Claude Code tego pola nie wypełnia sam |
+| `facts` | tylko fakty trwałe (D6), każdy pokryty przez `sources` |
+| `dishes` | id dań z `data/regions`, które warto zjeść w pobliżu |
+| `eat` | id lokali z `data/places`. Nowy lokal dodajemy według dotychczasowych zasad (źródło, `verifiedAt`) |
+| `verifiedAt` | walidator ostrzega po 12 miesiącach, tak jak przy lokalach |
+
+Współrzędne w przykładzie są orientacyjne. Sprawdź je przed wpisaniem.
+
+## Krok 0. Decyzje i dokumenty
+
+- Przejdź z Szymonem tabelę decyzji D1–D6 i wpisz wynik do tego pliku (sekcja „Podjęte decyzje”, z datą).
+- Dopisz krótką sekcję o warstwie Places do `README.md` i odnośnik w `docs/PLAN-ROZWOJU.md`.
+
+**Gotowe, gdy:** każda decyzja ma odpowiedź Szymona zapisaną w tym pliku.
+
+## Krok 1. Dane i walidator
+
+- `AreaSchema`, `SpotSchema`, `AreasFileSchema` w `src/schema.ts`. Loader w nowym `src/areas.ts`, wzorem `src/places.ts`.
+- `scripts/check-data.ts`: unikalne `id` okolic i miejsc, prowincja leży w regionie, `dishes` i `eat` istnieją, `live` ma `posts`, każde miejsce ma źródło, ostrzeżenie o `verifiedAt` starszym niż rok, ostrzeżenie o pustym `pl`.
+- Pierwszy plik `data/areas/19-sicilia.json` z okolicą `golfo-di-mondello` w stanie `draft`. Miejsca z listy D5. Pole `tip` zostaje puste do uzupełnienia przez Szymona.
+
+**Gotowe, gdy:** `npm run check` przechodzi, a celowo zepsuty wpis (nieznane danie, `live` bez posta) jest odrzucany.
+
+## Krok 2. Warstwa Places i karty
+
+Najmniejsza wersja, która już nadaje się do podlinkowania z posta. Bez planszy.
+
+- `src/map-layers.ts`: nowa warstwa w `LAYERS`, adres `#map/areas`. Na widoku kraju jedna pinezka na okolicę z liczbą miejsc. Po przybliżeniu regionu osobne pinezki miejsc. Stolice przygaszone, tak jak w warstwie This month.
+- Karta okolicy w panelu (`src/panel.ts`): nazwa, `lede`, lista miejsc, sekcja „From the channel” z linkami z `posts`, przycisk planszy, jeśli jest `board`.
+- Karta miejsca: `text`, `tip` podpisany jako uwaga autora, `facts`, dania w pobliżu (istniejące `dishRowsHtml`), lokale z `eat`, źródła, „Checked <miesiąc rok>” z `verifiedAt`, link „Open in Maps” zrobiony tak samo jak przy lokalach (wyszukiwanie, niczego z Google nie przechowujemy).
+- Adresy: `#area/<id>` i `#spot/<id>`, obsłużone w `route()` w `src/main.ts` obok `#dish/<id>`. Link zawsze się otwiera, także dla `draft` z flagą demo.
+- Telefon: karta w dolnym arkuszu (`src/bottom-sheet.ts`), pinezki nie nachodzą na siebie.
+- Wyszukiwarka (`src/search-core.ts`): okolice i miejsca w stanie `live`.
+
+**Gotowe, gdy:** `#spot/mondello-beach` otwiera kartę na desktopie i telefonie, warstwa włącza się i wyłącza z przełącznika, a mapa bez warstwy nie zmieniła się względem zrzutów sprzed kroku.
+
+## Krok 3. Plansza okolicy: przygotowanie silnika
+
+Silnik voxeli (`src/explainers/capitals/engine.ts`) ma zostać bez zmian w rysowaniu. Zmienia się to, co plansza opisuje: dotąd tagi miały tylko miejsca związane z jedzeniem („bez informacji turystycznej” w komentarzu do `TagInfo`), teraz plansza okolicy ma tagi miejsc.
+
+Najpierw przeczytaj `capitals/index.ts`, `engine.ts`, `members.ts`, `plot-geo.ts` i jedno miasto (`cities/palermo.ts`). Potem zaproponuj Szymonowi wariant i poczekaj na odpowiedź:
+
+- **A.** Okolica jako kolejne „miasto” w objaśnieniu `capitals`, z flagą rodzaju.
+- **B (rekomendowany).** Nowe objaśnienie `areas` w `src/explainers/areas/`, które używa tego samego `createBoard` i typu `City`, a wspólny układ nakładki jest wydzielony z `capitals/index.ts`. Powód: `capitals` jest spięte z daniami (`CAPITAL_OF`, lista dań w panelu, szyldy z ikonami dań), a okolica ma listę miejsc.
+
+W obu wariantach:
+
+- Tag planszy wskazuje `spot` z danych przez `id`. Teksty karty biorą się z `data/areas`, nie są pisane drugi raz w pliku planszy.
+- Adres `#explainer/areas/<id okolicy>[/<id miejsca>]`: otwiera planszę z podświetlonym miejscem (`highlight`). Dopisz id do `src/explainers/ids.ts` i loader w `src/explainers/index.ts`.
+- Widok na telefonie taki jak w miastach: plansza w przyklejonym oknie, pod nią karty miejsc, przybliżenie do miejsca z karty.
+- Popraw komentarz przy `TagInfo`, żeby opisywał oba zastosowania.
+
+**Gotowe, gdy:** pusta plansza testowa z dwoma tagami otwiera się z adresu, kliknięcie tagu pokazuje kartę miejsca z danych, a wszystkie 11 miast działa jak wcześniej (zrzuty).
+
+## Krok 4. Plansza „Mondello”, wersja 1
+
+Krok z limitem. Pliki miast mają 450–1050 linii, więc łatwo tu utonąć.
+
+- Przed budową: krótki opis planszy do akceptacji (5–10 zdań, jak nagłówek w `cities/palermo.ts`): skąd patrzy widz, co jest na kaflu głównym, które miejsca są działkami. Propozycja wyjściowa: widz na morzu, zatoka na kaflu głównym, Monte Gallo po jednej stronie i Monte Pellegrino po drugiej. Sprawdź układ na OpenStreetMap i poproś Szymona o 3–5 zdjęć referencyjnych z archiwum.
+- **Wersja 1 to sam kafel główny i najwyżej dwie działki.** Kolejne działki dochodzą dopiero z kolejnymi postami.
+- Materiały z `materials.ts`. Nowe materiały (piasek, płytka woda, skała) dopisz oszczędnie i w palecie z `docs/STYL.md`.
+- Bez postaci i animacji w wersji 1, poza tym, co silnik daje za darmo (noc, obrót).
+- Zapisz w tym pliku czas: ile trwała sesja Claude Code i ile rund poprawek zrobił Szymon.
+
+**Gotowe, gdy:** Szymon rozpoznaje okolicę bez podpisów, każde miejsce z danych ma swój tag na planszy, plansza działa na telefonie, a czas jest zapisany.
+
+## Krok 5. Eksport slajdów do karuzeli
+
+W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `dev/story-kit.ts` (PNG 1080×1920, kontrola strefy bezpiecznej i fontów). Karuzela kanału ma inny format: 3:4, 1080×1440 (`kanal.md`).
+
+- Nowy zestaw `dev/carousel-kit.ts` i strona `dev/<okolica>-carousel.html`. Skrypt `npm run export:carousel <okolica>` zapisuje `exports/<okolica>-NN.png`. Wymóg slajdu z profilem smaku dotyczy tylko story, tu go nie ma.
+- Slajdy, które eksport produkuje:
+  1. **Mapa do zapisania:** cała plansza z numerami miejsc i legendą po polsku.
+  2. **Po jednym zbliżeniu na miejsce:** przybliżony fragment planszy, nazwa i jeden konkret z `facts` albo `tip`.
+- Plansza skalowana tylko o całkowitą krotność, bez wygładzania (`image-rendering: pixelated`), żeby piksele zostały ostre.
+- Teksty slajdów z pól `pl`. Kontrola strefy bezpiecznej jak w story.
+- Eksport nie składa całego posta. Zdjęcia i kolejność zostają w `sycylia-pipeline`, a Szymon wstawia slajdy z planszą między zdjęcia.
+
+**Gotowe, gdy:** `npm run export:carousel golfo-di-mondello` daje pliki 1080×1440, czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
+
+## Krok 6. Publikacja i indeks dla kanału
+
+- Po opublikowaniu posta: wpis w `posts`, `status: "live"`, deploy.
+- Build zapisuje `public/data/site-index.json`: lista dań, okolic i miejsc (`id`, nazwy, adres karty). Z tego pliku korzysta `sycylia-pipeline`, żeby wiedzieć, co już jest na stronie.
+
+**Gotowe, gdy:** okolica jest widoczna na produkcji bez flagi demo, a indeks jest dostępny pod adresem strony.
+
+## Krok 7. Zmiany w repo `sycylia-pipeline`
+
+Osobna sesja Claude Code w tamtym repo. Zadania zakładaj w Linear według `CLAUDE.md` (projekt Italia raccontata, propozycja nowej etykiety `Strona`).
+
+- `docs/kanal.md`, nowa sekcja „Strona i plansze”:
+  - trzy zasady nadrzędne z początku tego planu,
+  - wynik decyzji D4 (co ze strony wolno pokazać w poście),
+  - link: podpisy na Instagramie nie mają klikalnych linków, więc adres strony idzie do bio, a w podpisie pada jej nazwa,
+  - slajd z planszą liczy się jako slajd „mapa/podsumowanie do zapisania” w szablonie E i jako slajd praktyczny w szablonie A.
+- `.claude/skills/post/SKILL.md`, nowy punkt po briefie:
+  - sprawdź w `site-index.json`, czy temat ma na stronie danie, okolicę albo miejsce, i dopisz to do notatek posta,
+  - na końcu wypisz „do dopisania na stronie”: brakujące miejsca i dania (1–3 na post, nie więcej).
+- Post o plażach przy Mondello powstaje równolegle, zwykłym trybem `/post`, i nie czeka na kroki 3–5.
+
+**Gotowe, gdy:** `/post` dla tematu z okolicą na stronie podaje link do karty i listę braków.
+
+## Poza zakresem
+
+- Zdjęcia na kartach miejsc (wybór zdjęć to wąskie gardło kanału, nie dokładamy go stronie).
+- Osobna zakładka „Stories” z tekstami postów. Wraca po 10–15 opublikowanych postach.
+- Miejsca bez posta, rankingi, katalog całych Włoch.
+- Krótki film z planszy do rolki (obrót, noc, powtórka budowy). Dobry pomysł na później, gdy plansza się sprawdzi w karuzeli.
+- Polska wersja interfejsu strony. Wraca, gdy z kanału zacznie przychodzić ruch.
+
+## Pomiar po pierwszym teście
+
+Zapisz tutaj po publikacji posta o Mondello:
+
+| Co | Wynik |
+|---|---|
+| Czas Claude Code na kroki 1–2 (dane, warstwa, karty) | |
+| Czas Claude Code na kroki 3–4 (plansza) i liczba rund poprawek | |
+| Czas własny Szymona na planszę (opis, zdjęcia, przegląd) | |
+| Czy slajd z planszą wszedł do posta | |
+| Po 7 dniach: zapisy/zasięg i udostępnienia/zasięg na tle innych postów | |
+
+Reguła decyzji: szablon E zakłada 40–50 minut pracy na post. Jeśli czas własny Szymona na planszę jest wyraźnie większy niż na sam post, plansze robimy tylko dla wybranych tematów, a pozostałe miejsca dostają pinezkę i kartę (kroki 1–2). Jeśli jest podobny albo mniejszy, plansza okolicy staje się stałym elementem serii.
