@@ -12,7 +12,7 @@ import { PRODUCE, SAGRE, FEASTS } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { ProduceFileSchema, NutritionFileSchema, CheeseFileSchema } from '../src/seasons/schema';
 import { badges, healthClaims, HEALTH_CLAIM } from '../src/seasons/claims';
-import { energySplit } from '../src/seasons/nutrition-html';
+import { energySplit, fatSplit } from '../src/seasons/nutrition-html';
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
@@ -256,6 +256,23 @@ for (const s of SAGRE) {
     }
     const bre = energySplit(items['dish:bresaola-valtellina'])!; // 4×33,1 + 9×2 + 3,75×0,4 = 151,9; białko 132,4/151,9 = 87,2%, tłuszcz 11,8%, węglowodany 1%
     if (bre.protein !== 87 || bre.fat !== 12 || bre.carbs !== 1) errors.push(`energy bresaola: ${JSON.stringify(bre)}, oczekiwane 87/12/1`);
+    // pasek „z czego jest tłuszcz”: suma 100, tylko od 3 g tłuszczu; oliwa i Parmigiano przeliczone ręcznie z CREA
+    for (const [key, n] of Object.entries(items)) {
+      const f = fatSplit(n);
+      if (f && f.sat + f.mono + f.poly + f.other !== 100) errors.push(`fat ${key}: udziały dają ${f.sat + f.mono + f.poly + f.other}`);
+      if (f && n.fat_g < 3) errors.push(`fat ${key}: pasek przy ${n.fat_g} g tłuszczu`);
+    }
+    const fatWant: Record<string, string | undefined> = {
+      'produce:new-oil': '15/77/8/0',            // 15,32 / 77,27 / 7,97 (suma 100,56, skalowane)
+      'dish:parmigiano-reggiano': '66/31/3/0',   // 65,98 / 31,35 / 2,81 (suma 100,14, skalowane)
+      'dish:prosciutto-di-parma': '32/45/13/10', // 31,9 / 45,3 / 13; reszta 9,8 niezidentyfikowana
+      'dish:bresaola-valtellina': undefined,     // 2 g tłuszczu < 3 g
+    };
+    for (const [key, want] of Object.entries(fatWant)) {
+      const f = fatSplit(items[key]);
+      const got = f && `${f.sat}/${f.mono}/${f.poly}/${f.other}`;
+      if (got !== want) errors.push(`fat ${key}: ${got}, oczekiwane ${want}`);
+    }
     for (const [key, n] of Object.entries(items)) {
       const keys = new Set(badges(n).map((b) => b.key));
       for (const c of healthClaims(n)) if (![...keys].some((k) => HEALTH_CLAIM[k as keyof typeof HEALTH_CLAIM] === c)) errors.push(`claims ${key}: zdanie „${c}” bez odznaki`);

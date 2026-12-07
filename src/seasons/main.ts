@@ -15,7 +15,7 @@ import { monthView, CHEESE_SEASONS, type ProduceRow } from './month';
 import type { CheeseSeason } from './schema';
 import { MICRO_LABEL, MICRO_UNIT } from './claims';
 import { MICRO_KEYS, type Nutrition } from './schema';
-import { nutritionOf, nutritionHtml, badgeRow, shownBadges, energyBar, ENERGY_NOTE, fmt, saltG, MACROS, CREA_CITE } from './nutrition-html';
+import { nutritionOf, nutritionHtml, badgeRow, shownBadges, energyBar, fatBar, fatSplit, ENERGY_NOTE, FAT_NOTE, fmt, saltG, MACROS, CREA_CITE } from './nutrition-html';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MSHORT = MONTHS.map((m) => m.slice(0, 3));
@@ -213,10 +213,11 @@ function nutritionCompare(a: Produce, b: Produce) {
   const miss = [a, b].filter((p) => !nutOf(p)).map((p) => esc(p.name));
   return `<section class="sp-card sp-nut"><h3>Nutrition <small>per 100 g, edible part</small></h3>
     ${[[a, na], [b, nb]].filter(([, n]) => n).map(([p, n]) => energyBar(n as Nutrition, `Calories in ${(p as Produce).name}`)).join('')}
+    ${[[a, na], [b, nb]].filter(([, n]) => n).map(([p, n]) => fatBar(n as Nutrition, `Fat in ${(p as Produce).name}`)).join('')}
     <table class="nut-table"><thead><tr><th></th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l, x, y]) => `<tr><th>${l}</th><td>${x}</td><td>${y}</td></tr>`).join('')}</tbody>
 </table>
     ${[[a, na], [b, nb]].filter(([, n]) => n && shownBadges(n as Nutrition).length).map(([p, n]) => `<p class="sp-nline"><b>${esc((p as Produce).name)}:</b> ${badgeRow(n as Nutrition)}</p>`).join('')}
-    <p class="sp-src">${miss.length ? `No CREA entry for ${miss.join(' or ')}. ` : ''}${ENERGY_NOTE} ${CREA_CITE} A dash means the tables give no value.</p></section>`;
+    <p class="sp-src">${miss.length ? `No CREA entry for ${miss.join(' or ')}. ` : ''}${ENERGY_NOTE}${[na, nb].some((n) => n && fatSplit(n)) ? ' ' + FAT_NOTE : ''} ${CREA_CITE} A dash means the tables give no value.</p></section>`;
 }
 
 // ---------- porównanie dwóch produktów (#compare/<a>/<b>) ----------

@@ -61,7 +61,7 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - **Tylko dopasowania dokładne**, bo skład serów mocno zależy od dojrzewania: Fontina, Gorgonzola, Mozzarella di bufala campana DOP, Parmigiano Reggiano DOP, Pecorino romano; Bresaola della Valtellina IGP, Mortadella Bologna IGP, Prosciutto di Parma DOP, Prosciutto di San Daniele DOP, Speck Alto Adige IGP, Soppressata di Calabria.
 - **Bez wartości:** Pecorino Toscano i Fiore Sardo (CREA ma tylko ogólne „pecorino”), trzy caciocavallo (ogólne „caciocavallo”, bez rodzaju), lardo di Colonnata i di Arnad (pozycja 191010 to smalec do smarowania, a nie dojrzewający lardo) oraz sery i wędliny, których CREA nie ma wcale. Zasada jak przy szparagu białym.
 - **Sól:** sód z CREA × 2,5 (1169/2011, załącznik I), z % wartości referencyjnej 6 g. Bez odznak. Pokazujemy ją też przy produktach, żeby odznaka „High in calcium” przy serze nie stała bez soli obok.
-- **Tłuszcze nasycone pominięte:** CREA podaje je jako % kwasów tłuszczowych, nie w gramach, a przeliczenie wymagałoby współczynnika, którego tabela nie daje.
+- **Tłuszcze nasycone w gramach pominięte:** CREA podaje je jako % kwasów tłuszczowych, nie w gramach, a przeliczenie wymagałoby współczynnika, którego tabela nie daje. Procenty pokazujemy w pasku „What the fat is made of” (niżej).
 - Tabela jest wspólna (`src/seasons/nutrition-html.ts`): karta produktu na `/seasons/` i karta sera lub wędliny na mapie dań, wczytywana osobnym kawałkiem przez `import()`. Ser bez pozycji w CREA nie ma sekcji wcale.
 - **Odznaki białka przy serach i wędlinach są widoczne** (decyzja Szymona, 7 grudnia 2026). Argument z niskich kalorii (radicchio) tu nie działa: wszystkie 11 pozycji ma „High protein”, od mortadeli (22% energii z białka) po bresaolę (87%). Przy produktach sezonowych odznaka białka zostaje ukryta (`shownBadges(n, protein)` w `nutrition-html.ts`, włączona tylko w `dishNutritionHtml`).
 
@@ -70,6 +70,14 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - `energySplit`/`energyBar` w `nutrition-html.ts`. Współczynniki są te same, z których CREA liczy energię: białko 4, tłuszcz 9, węglowodany przyswajalne 3,75, błonnik 2 kcal/g. Suma zgadza się z kcal w tabeli dla wszystkich 31 pozycji. Błonnik jest doliczony do węglowodanów.
 - Udział białka w pasku to ten sam podział, z którego liczy się odznaka „protein”, więc pasek ją tłumaczy (bresaola 87%, mortadela 22%). Zaokrąglenie metodą największej reszty, żeby trzy liczby dawały razem 100. `npm run check` sprawdza sumę, zgodność z odznaką i bresaolę policzoną ręcznie (87/12/1).
 - Pasek jest na karcie produktu, na karcie sera lub wędliny i w porównaniu dwóch produktów (dwa paski). Kolory z kategorii dań (ser, primo, antipasto); kolor zawsze z podpisem i liczbą.
+
+### Z czego jest tłuszcz (S5, 7 grudnia 2026)
+- Drugi pasek pod paskiem kalorii, na prośbę Szymona: nasycone, jednonienasycone i wielonienasycone kwasy tłuszczowe w % wszystkich kwasów tłuszczowych, tak jak podaje CREA (pole `fattyAcids` w `data/nutrition.json`, `fatSplit`/`fatBar` w `nutrition-html.ts`). Bez przeliczania na gramy.
+- Suma poniżej 100 to kwasy niezidentyfikowane, pokazane jako „Other” (np. wędliny ok. 10%). Suma powyżej 100 (oliwa 100,6, Fontina 100,8, Parmigiano 100,1) jest skalowana do 100.
+- Tylko gdy 100 g ma co najmniej 3 g tłuszczu (próg „low fat” z 1924/2006): przy mniejszej ilości podział nic nie mówi o jedzeniu. Dlatego bresaola (2 g) go nie ma.
+- 9 pozycji ma pasek: oliwa, pistacja, Fontina, Gorgonzola, Parmigiano, mortadela, oba prosciutto, speck. Mozzarella, Pecorino Romano, soppressata i warzywa nie mają w CREA kwasów tłuszczowych.
+- Kolory: trzy odcienie złota z odcinka „Fat”, żeby pasek czytał się jak jego powiększenie i żeby złoto nie znaczyło dwóch różnych rzeczy.
+- **Bez odznak i bez zdań o zdrowiu.** Rozporządzenie 1924/2006 ma „High monounsaturated fat” i „High unsaturated fat” (z udziału kwasów i energii), a 432/2012 zdanie o zastępowaniu tłuszczów nasyconych nienasyconymi. Spełniłyby je oliwa i pistacja, ale też mortadela i prosciutto. To decyzja Szymona (sprawa otwarta).
 
 ### Zdania o zdrowiu (S5, 7 grudnia 2026)
 - Po jednym zdaniu na składnik, **dosłownie** z załącznika rozporządzenia 432/2012 (EUR-Lex, tekst skonsolidowany z 17.05.2021), w `HEALTH_CLAIM` w `src/seasons/claims.ts`. Wersji skonsolidowanej z 20.08.2025 nie czytałem; przed sponsorowanym postem warto porównać.
@@ -104,5 +112,6 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.
 - [ ] Sery dalej: disciplinare formaggio di fossa i Castelmagno, gdy strony zaczną odpowiadać.
 - [x] Nowe produkty sycylijskie: mandarynka z Ciaculli i cytryna z Syrakuz (7 grudnia 2026). Kalafior czeka na źródło z miesiącami dla Sycylii.
+- [ ] Odznaki tłuszczu („High monounsaturated fat”, „High unsaturated fat”) i zdanie z 432/2012 o tłuszczach nasyconych: dodać? Spełniłyby je oliwa i pistacja, ale też mortadela i prosciutto.
 - [ ] Czy partner od diety śródziemnomorskiej ma przejrzeć teksty o wartościach odżywczych?
 - [x] Na telefonie nazwa strony w nagłówku skracała się do „Flav…”: teraz łamie się na dwie linijki (do 520 px).

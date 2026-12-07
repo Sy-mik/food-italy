@@ -87,13 +87,17 @@ for (const [key, code, match] of jobs) {
   }
   const micro = Object.fromEntries(Object.entries(MICRO).filter(([, l]) => nut[l] !== undefined).map(([k, l]) => [k, nut[l]]));
   if (Object.keys(micro).length) o.micro = micro;
+  // Kwasy tłuszczowe: CREA podaje je jako % wszystkich kwasów tłuszczowych (nie gramy, bez współczynnika przeliczenia),
+  // więc zapisujemy procenty tak, jak są. Bierzemy wszystkie trzy albo żaden. Suma bywa poniżej 100 (reszta niezidentyfikowana).
+  const FA = { sat_pct: 'Acidi grassi Saturi (%)', mono_pct: 'Acidi grassi Monoinsaturi (%)', poly_pct: 'Acidi grassi Polinsaturi (%)' };
+  if (Object.values(FA).every((l) => nut[l] !== undefined)) o.fattyAcids = Object.fromEntries(Object.entries(FA).map(([k, l]) => [k, nut[l]]));
   // sód z CREA; w karcie jako sól = sód × 2,5 (rozporządzenie 1169/2011, załącznik I)
   if (nut['Sodio (mg)'] !== undefined) o.sodium_mg = nut['Sodio (mg)'];
   o.source = { db: 'CREA', code, url, name: info['English Name'].replace(/^"\|?|\|?"$/g, '').replace(/""/g, '"') };
   if (info['Nome Scientifico']) o.source.latin = info['Nome Scientifico'];
   o.match = match;
   items[key] = o;
-  console.log(id.padEnd(32), code, o.kcal, 'kcal', Object.keys(micro).join(' '));
+  console.log(id.padEnd(32), code, o.kcal, 'kcal', Object.keys(micro).join(' '), o.fattyAcids ? 'FA ' + Object.values(o.fattyAcids).join('/') : '');
   await new Promise((r) => setTimeout(r, 1500));
 }
 

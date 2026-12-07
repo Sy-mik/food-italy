@@ -667,6 +667,12 @@ a.dish-row { color: inherit; text-decoration: none; }
 .e-protein { background: var(--cat-formaggio); color: var(--cat-formaggio-on); }
 .e-fat { background: var(--cat-primo); color: var(--cat-primo-on); }
 .e-carbs { background: var(--cat-antipasto); color: var(--cat-antipasto-on); }
+/* pasek tłuszczu to powiększenie złotego odcinka „Fat”: trzy odcienie tego samego złota (ciemny, bazowy, jasny) */
+.f-sat { background: color-mix(in srgb, var(--cat-primo) 55%, var(--ink)); color: #fff; }
+.f-mono { background: var(--cat-primo); color: var(--cat-primo-on); }
+.f-poly { background: color-mix(in srgb, var(--cat-primo) 40%, var(--paper-light)); color: var(--ink); }
+.f-other { background: repeating-linear-gradient(45deg, var(--paper-light) 0 3px, color-mix(in srgb, var(--ink) 18%, var(--paper-light)) 3px 5px); color: var(--ink); }
+.nut-energy figcaption small { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .nut-elegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 5px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .nut-elegend span { display: inline-flex; align-items: center; gap: 5px; }
 .nut-elegend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--ink); }

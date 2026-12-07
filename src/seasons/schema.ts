@@ -68,6 +68,8 @@ export const NutritionSchema = z.object({
   /** Sód z CREA (mg); karta pokazuje sól = sód × 2,5 (1169/2011). Bez odznak. */
   sodium_mg: z.number().optional(),
   micro: z.partialRecord(z.enum(MICRO_KEYS), z.number()).optional(),
+  /** Kwasy tłuszczowe jako % wszystkich kwasów tłuszczowych, tak jak podaje CREA (nie gramy). Suma bywa poniżej 100. */
+  fattyAcids: z.object({ sat_pct: z.number().min(0).max(100), mono_pct: z.number().min(0).max(100), poly_pct: z.number().min(0).max(100) }).optional(),
   /** Pozycja CREA: kod, strona, angielska nazwa i nazwa naukowa (pokazywane w karcie jako „Values for”). */
   source: z.object({ db: z.literal('CREA'), code: z.string(), url: z.string().url(), name: z.string(), latin: z.string().optional() }),
   /** exact: ta sama żywność; generic: produkt to odmiana/pochodzenie, a CREA podaje zwykły produkt. */

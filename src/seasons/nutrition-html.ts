@@ -38,11 +38,7 @@ export function energySplit(n: Nutrition): Record<(typeof ENERGY_PARTS)[number][
   const kcal = { protein: 4 * n.protein_g, fat: 9 * n.fat_g, carbs: 3.75 * n.carbs_g + 2 * (n.fibre_g ?? 0) };
   const sum = kcal.protein + kcal.fat + kcal.carbs;
   if (sum <= 0) return undefined;
-  const raw = ENERGY_PARTS.map(([k]) => [k, (kcal[k] / sum) * 100] as const);
-  const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)])) as Record<(typeof ENERGY_PARTS)[number][0], number>;
-  let left = 100 - Object.values(out).reduce((a, b) => a + b, 0);
-  for (const [k] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) if (left-- > 0) out[k]++;
-  return out;
+  return roundTo100(ENERGY_PARTS.map(([k]) => [k, (kcal[k] / sum) * 100]));
 }
 /** Pasek z podpisami; `label` zastępuje nagłówek (np. nazwa produktu w porównaniu). */
 export function energyBar(n: Nutrition, label = 'Where the calories come from') {
@@ -53,6 +49,37 @@ export function energyBar(n: Nutrition, label = 'Where the calories come from') 
     <div class="nut-ebar" role="img" aria-label="Energy from ${aria}">${ENERGY_PARTS.filter(([k]) => sp[k] > 0).map(([k]) => `<span class="e-${k}" style="flex-grow:${sp[k]}">${sp[k] >= 12 ? `${sp[k]}%` : ''}</span>`).join('')}</div>
     <p class="nut-elegend" aria-hidden="true">${ENERGY_PARTS.map(([k, l]) => `<span><i class="e-${k}"></i>${l} ${sp[k]}%</span>`).join('')}</p></figure>`;
 }
+/** Z czego jest tłuszcz: nasycone, jednonienasycone, wielonienasycone, w % wszystkich kwasów tłuszczowych, tak jak podaje CREA
+ *  (nie gramy: tabela nie daje współczynnika przeliczenia). Suma poniżej 100 to kwasy niezidentyfikowane („Other”); powyżej 100
+ *  (Fontina 100,8) skalujemy do 100. Tylko gdy 100 g ma co najmniej 3 g tłuszczu (próg „low fat” z 1924/2006): przy mniejszej
+ *  ilości podział nic nie mówi o jedzeniu. Bez odznak i bez zdań o zdrowiu. */
+export const FAT_PARTS = [['sat', 'Saturated'], ['mono', 'Monounsaturated'], ['poly', 'Polyunsaturated'], ['other', 'Other']] as const;
+type FatKey = (typeof FAT_PARTS)[number][0];
+export function fatSplit(n: Nutrition): Record<FatKey, number> | undefined {
+  const fa = n.fattyAcids;
+  if (!fa || n.fat_g < 3) return undefined;
+  const known = fa.sat_pct + fa.mono_pct + fa.poly_pct;
+  const raw: [FatKey, number][] = known >= 100
+    ? [['sat', (fa.sat_pct / known) * 100], ['mono', (fa.mono_pct / known) * 100], ['poly', (fa.poly_pct / known) * 100], ['other', 0]]
+    : [['sat', fa.sat_pct], ['mono', fa.mono_pct], ['poly', fa.poly_pct], ['other', 100 - known]];
+  return roundTo100(raw);
+}
+function roundTo100<K extends string>(raw: [K, number][]): Record<K, number> {
+  const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)])) as Record<K, number>;
+  let left = 100 - Object.values<number>(out).reduce((a, b) => a + b, 0);
+  for (const [k] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) if (left-- > 0) out[k]++;
+  return out;
+}
+export function fatBar(n: Nutrition, label = 'What the fat is made of') {
+  const sp = fatSplit(n);
+  if (!sp) return '';
+  const parts = FAT_PARTS.filter(([k]) => k !== 'other' || sp.other > 0);
+  return `<figure class="nut-energy nut-fat"><figcaption>${esc(label)} <small>share of fatty acids</small></figcaption>
+    <div class="nut-ebar" role="img" aria-label="Fatty acids: ${parts.map(([k, l]) => `${l.toLowerCase()} ${sp[k]}%`).join(', ')}">${parts.filter(([k]) => sp[k] > 0).map(([k]) => `<span class="f-${k}" style="flex-grow:${sp[k]}">${sp[k] >= 12 ? `${sp[k]}%` : ''}</span>`).join('')}</div>
+    <p class="nut-elegend" aria-hidden="true">${parts.map(([k, l]) => `<span><i class="f-${k}"></i>${l} ${sp[k]}%</span>`).join('')}</p></figure>`;
+}
+export const FAT_NOTE = 'Fatty acids are given by CREA as a share of all fatty acids, not in grams; "Other" is the part the analysis did not identify. Shown where 100 g has at least 3 g of fat.';
+
 export const ENERGY_NOTE = 'Calorie shares use the factors behind the CREA energy values (protein 4, fat 9, carbohydrates 3.75, fibre 2 kcal per gram; fibre counted with carbohydrates).';
 
 /** „Values for: …” z nazwą pozycji CREA; `itName` do zdania o dopasowaniu ogólnym. */
@@ -74,9 +101,10 @@ export function nutritionHtml(n: Nutrition, itName: string, protein = false) {
     + MICRO_KEYS.filter((k) => n.micro?.[k] !== undefined).map((k) => `<tr><th>${cap(MICRO_LABEL[k])}</th><td>${fmt(n.micro![k]!)} ${MICRO_UNIT[k]}</td><td>${pctNrv(k, n.micro![k]!)}%</td></tr>`).join('');
   return `${badgeRow(n, protein)}
     ${energyBar(n)}
+    ${fatBar(n)}
     <table class="nut-table"><thead><tr><th></th><th>100 g</th><th><abbr title="Share of the EU reference intake (Regulation 1169/2011) in 100 g">% RI</abbr></th></tr></thead><tbody>${rows}</tbody></table>
     ${claimsHtml(n)}
-    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
+    <p class="nut-src">${valuesFor(n, itName)} Nutrients the tables do not list are left out.${salt !== undefined ? ' Salt is sodium × 2.5.' : ''} ${ENERGY_NOTE}${fatSplit(n) ? ' ' + FAT_NOTE : ''} ${CREA_CITE} Badges use the EU thresholds per 100 g (Regulation 1924/2006); typical values, which vary with variety, season and storage.</p>`;
 }
 
 /** Sekcja do karty sera lub wędliny na mapie dań; pusty napis, gdy CREA nie ma tej denominacji. */
