@@ -16,6 +16,7 @@ import { energySplit, fatSplit, shownBadges } from '../src/seasons/nutrition-htm
 import { SEASON_OF } from '../src/explainers/seasons/members';
 import { seasonNow, type SeasonNow } from '../src/explainers/seasons/now';
 import { monthView } from '../src/seasons/month';
+import { drinkThisMonth, drinkCount, PRODUCT_GROUP, type WineLite } from '../src/seasons/drink-month';
 import { AGING_OF } from '../src/explainers/aging/members';
 import { PRODUCTS as AGING } from '../src/explainers/aging/data';
 import { BORDER_OF } from '../src/explainers/borders/members';
@@ -209,6 +210,26 @@ for (const s of SAGRE) {
     if (!nov.cheese.some((c) => c.id === 'fossa-opened')) errors.push('monthView 11: brak otwarcia dołów formaggio di fossa');
     if (nov.cheese.some((c) => !c.months.includes(11))) errors.push('monthView 11: ser spoza miesiąca');
     if (monthView(7, '02', new Date(2026, 11, 6), opts).cheese.some((c) => dishRegion.get(c.dish) !== '02')) errors.push('monthView 7/02: ser spoza Valle d\'Aosta');
+    // „Drink this month” (S6): w każdym miesiącu co najmniej 3 wina z uzasadnieniem (para albo grupa ze źródła wina)
+    const wineLite: WineLite[] = readdirSync(join(root, 'data/wines')).filter((f) => f.endsWith('.json')).flatMap((f) => {
+      const j = JSON.parse(readFileSync(join(root, 'data/wines', f), 'utf8'));
+      return j.wines.map((w: any) => ({ id: w.id, name: w.name.it, regions: [j.region, ...(w.alsoIn ?? [])], pairs: w.pairs ?? [], goesWith: w.goesWith ?? [], key: !!(w.featured || w.canon) }));
+    });
+    for (const p of Object.keys(PRODUCT_GROUP)) if (!PRODUCE.some((x) => x.id === p)) errors.push(`drink-month: produkt "${p}" nie istnieje`);
+    for (let mm = 1; mm <= 12; mm++) {
+      const d = drinkThisMonth(monthView(mm, undefined, new Date(2026, 11, 6), opts), wineLite);
+      if (drinkCount(d) < 3) errors.push(`drink-month ${mm}: tylko ${drinkCount(d)} win`);
+    }
+    const dec = drinkThisMonth(monthView(12, undefined, new Date(2026, 11, 6), opts), wineLite);
+    if (!dec.paired.some((p) => p.wine.id === 'barolo' && p.dishes.includes('tartufo-bianco-alba'))) errors.push('drink-month 12: brak Barolo przy tartufo bianco');
+    if (dec.groups.some((g) => g.wines.some((x) => x.wine.id === 'barolo'))) errors.push('drink-month 12: Barolo w parach i w grupie naraz');
+    for (let mm = 1; mm <= 12; mm++) {
+      const d = drinkThisMonth(monthView(mm, undefined, new Date(2026, 11, 6), opts), wineLite);
+      const all = [...d.paired.map((p) => p.wine.id), ...d.groups.flatMap((g) => g.wines.map((x) => x.wine.id))];
+      if (new Set(all).size !== all.length) errors.push(`drink-month ${mm}: wino powtórzone w sekcji`);
+    }
+    const pie = drinkThisMonth(monthView(11, '01', new Date(2026, 11, 6), opts), wineLite);
+    if ([...pie.paired.map((p) => p.wine), ...pie.groups.flatMap((g) => g.wines.map((x) => x.wine))].some((w) => !w.regions.includes('01'))) errors.push('drink-month 11/01: wino spoza Piemontu');
   }
 }
 {

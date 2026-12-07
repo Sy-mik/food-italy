@@ -12,7 +12,7 @@
 | S3 | Profile smaku produktów (szkice → `npm run taste:apply`) | zrobione |
 | S4 | Warianty sezonowe i widok porównania | zrobione (4 produkty); sery: daty zamiast wariantów (5 wpisów, 4 sery) |
 | S5 | Wartości odżywcze i odznaki UE | zrobione (20 produktów, 5 serów, 6 wędlin; sól z sodu; paski kalorii i tłuszczu; 2 notatki sezonowe) |
-| S6 | Smak win i pary „Drink this month” | **czeka**: dane win edytuje równolegle sesja Drinks |
+| S6 | Smak win i pary „Drink this month” | zrobione: „Drink this month” z par i wąskich grup `goesWith` (profile smaku win robi sesja Drinks) |
 | S7 | Wejścia do modułu z reszty strony | zrobione, poza linijką w karcie wina (czeka na S6) |
 | S8 | `seasonSlide()` i seria story na grudzień | zrobione (`npm run export december`) |
 
@@ -119,10 +119,18 @@ Produktów jest 29 (plan podawał 28): 27 z planu i 2 sycylijskie dodane 7 grudn
 - Bez zdań o zdrowiu i bez pasków na slajdzie: zdania z 432/2012 bez kontekstu tabeli łatwo odczytać jako opis całego produktu, a paski nie mieszczą się w strefie bezpiecznej.
 - Cytryna z Syrakuz weszła na okładkę grudnia (10 produktów), więc lista na okładce i odstępy na slajdach produktów są ciaśniejsze (sześciokąt 480 zamiast 500 px). `npm run export december` przechodzi, 6 slajdów.
 
+## „Drink this month” (S6, 7 grudnia 2026)
+- Wariant wybrany przez Szymona: najpierw **pary** (wino, którego `pairs` wskazuje danie z „Cook this month” albo ser z tego miesiąca), potem **wąskie grupy**: wino z `goesWith` pasującym do produktu w sezonie. Mapowanie produkt → grupa jest nasze (`PRODUCT_GROUP` w `src/seasons/drink-month.ts`): białe i czarne trufle oraz porcini → „truffles-mushrooms”, miecznik → „fish”, moeche → „shellfish”. Bez ogólnej grupy „vegetables”: „goes with vegetables” to nie „with radicchio”.
+- Każde wino występuje raz: w parach albo w pierwszej pasującej grupie. W grupie najpierw wina `featured`/`canon`, widać 6, resztę pod „N more”. Przy filtrze regionu tylko wina z regionu (`region` albo `alsoIn`). Bez win sekcja jest ukryta.
+- Dane win (~520 KB JSON) wczytuje `src/seasons/wine-index.ts` przez `import()` po narysowaniu miesiąca, więc główny pakiet Seasons nie rośnie. `data/wines` tylko do odczytu.
+- Same pary dawały 0 win w sześciu miesiącach; z grupami każdy miesiąc ma co najmniej 10 (grudzień 10, maj 40). `npm run check` pilnuje minimum 3 win w każdym miesiącu, braku powtórzeń i filtra regionu. Więcej par przyjdzie z etapu 2 T4 (konsorcja) w sesji Drinks.
+- Profile smaku win (pierwsza część S6 z planu) robi sesja Drinks: 113 z 357 win ma `taste`.
+
 ## Sprawy otwarte
 
 - [x] Odznaki białka: widoczne przy serach i wędlinach, ukryte przy produktach sezonowych (7 grudnia 2026).
-- [ ] S6: sprawdzić, czy sesja Drinks skończyła edycję `data/wines`, potem profile win region po regionie i „Drink this month”.
+- [x] S6 „Drink this month” (7 grudnia 2026), bez edycji `data/wines`.
+- [ ] S7: linijka „Good with this month's …” w karcie wina na stronie napojów. To kod sesji Drinks (`src/wine/panel.ts`), więc najpierw uzgodnić.
 - [x] Notatki o sezonowej zmianie wartości (7 grudnia 2026): radicchio i świeża oliwa. Pomarańcza czerwona czeka na badanie zmian w trakcie sezonu na drzewie.
 - [x] Odznaki na slajdzie story (7 grudnia 2026): wiersz „Per 100 g” z odznakami jak w karcie produktu (bez białka), cytat CREA w linijce źródeł.
 - [x] Karta sera na mapie dań: kafel „When it's made” (Fontina, Castelmagno, formaggio di fossa, Pecorino Romano) otwiera `/seasons/#cheese/<ser>`, czyli bieżący albo najbliższy miesiąc robienia lub otwarcia, z zaznaczonym wierszem.

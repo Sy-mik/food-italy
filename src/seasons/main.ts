@@ -11,7 +11,8 @@ import { regionName } from '../strings';
 import { hexSvg } from '../hex';
 import { GLYPH } from '../explainers/seasons/glyphs';
 import { isoDate, today, type SagraPick } from '../explainers/seasons/now';
-import { monthView, CHEESE_SEASONS, type ProduceRow } from './month';
+import { monthView, CHEESE_SEASONS, type ProduceRow, type MonthView } from './month';
+import { drinkThisMonth, drinkCount } from './drink-month';
 import type { CheeseSeason } from './schema';
 import { MICRO_LABEL, MICRO_UNIT } from './claims';
 import { MICRO_KEYS, type Nutrition } from './schema';
@@ -128,6 +129,7 @@ function renderMonth(m: number, region?: string) {
       <section class="sp-card sp-produce"><h3>In season <small>${v.produce.length}</small></h3>${produceList}${elsewhere}</section>
       <div class="sp-col">
         <section class="sp-card"><h3>Cook this month <small>${v.cook.length}</small></h3>${cook}</section>
+        <section class="sp-card sp-drinkcard" id="sp-drink" hidden></section>
         <section class="sp-card sp-cheese"><h3>Cheese <small>${v.cheese.length}</small></h3>${cheese}
           <p class="sp-src">When a cheese is made or opened, not when to eat it: most cheeses age for months first.</p></section>
         <section class="sp-card"><h3>${esc(sagreHead)}</h3>${sagre}</section>
@@ -142,6 +144,22 @@ function renderMonth(m: number, region?: string) {
     location.hash = `#month/${m}${c ? `/${c}` : ''}`;
   });
   document.title = `${MONTHS[m - 1]} in ${where} · Seasons · Flavours of Italy`;
+  void fillDrinks(v, where);
+}
+
+/** „Drink this month” (S6): wina wczytywane leniwie; sekcja zostaje ukryta, gdy nie ma żadnego wina. */
+async function fillDrinks(v: MonthView, where: string) {
+  const { WINES, drinkHtml } = await import('./wine-index');
+  const el = document.getElementById('sp-drink');
+  if (!el || !el.isConnected) return; // widok zmienił się w trakcie wczytywania
+  const d = drinkThisMonth(v, WINES);
+  const n = drinkCount(d);
+  if (!n) return;
+  const productName = (id: string) => PRODUCE.find((p) => p.id === id)?.name ?? id;
+  el.innerHTML = `<h3>Drink this month <small>${n}</small></h3>
+    ${drinkHtml(d, { dishName, dishHref, productName, productHref: (id) => productHref(id) })}
+    <p class="sp-src">Pairings come from each wine's own sources, linked on its card on the drinks map.${d.groups.length ? ' "Goes with" lists the food groups those sources name; matching them to what is in season is ours.' : ''}${where === 'Italy' ? '' : ` Wines from ${esc(where)} only.`}</p>`;
+  el.hidden = false;
 }
 
 // ---------- karta produktu (profil smaku z kroku S3; porównanie sezonów w S4) ----------
