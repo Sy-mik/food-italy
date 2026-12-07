@@ -38,12 +38,20 @@
         "gorgonzola": "https://it.wikipedia.org/wiki/Gorgonzola",
         "parmigiano-reggiano": "https://www.parmigianoreggiano.com/recipes-more-pairings/wine-and-parmigiano-reggiano"
       },
+      "goesWith": [
+        {
+          "group": "desserts",
+          "note": "Erice pastries: genovesi, mustaccioli, frutta martorana (Marsala Riserva Superiore)"
+        }
+      ],
+      "goesWithSource": "https://www.visitsicily.info/en/erice/",
       "description": {
         "en": "A fortified wine from Marsala, made gold, amber or ruby, dry to sweet; the gold and amber versions use Grillo, Catarratto, Ansonica and Damaschino. A Vergine ages at least five years. DOC since 1969."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Marsala_(vino)",
-        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download"
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fd%252F5%252FD.fd1629819dea12c20cf4/P/BLOB%3AID%3D4625/E/pdf?mode=download",
+        "https://www.visitsicily.info/en/erice/"
       ]
     },
     {

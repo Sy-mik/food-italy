@@ -23,6 +23,7 @@ export const REGIONAL_PORTALS: Record<string, string> = {
   'in-lombardia.it': 'in-Lombardia, Regione Lombardia',
   'visittrentino.info': 'Visit Trentino, Provincia autonoma di Trento',
   'umbriatourism.it': 'Umbria Tourism, Regione Umbria',
+  'visitsicily.info': 'Visit Sicily, Regione Siciliana',
 };
 
 export const consortiumOf = (url: string): string | undefined => {
