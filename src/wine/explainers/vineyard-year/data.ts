@@ -97,8 +97,11 @@ const W = (t: string) => `https://it.wikipedia.org/wiki/${t}`;
 export const GRAPE_TIMES: GrapeTime[] = [
   { grape: 'chardonnay', from: dec(9, 1), to: dec(9, 1), says: 'fairly early: the first ten days of September',
     soft: { from: dec(8, 1), to: dec(8, 3), note: 'even in August in some hill areas, for traditional-method sparkling wine such as Franciacorta' }, src: W('Chardonnay') },
+  { grape: 'ansonica', from: dec(9, 1), to: dec(9, 2), says: 'early: around the first fifteen days of September', src: W('Ansonica') },
   { grape: 'dolcetto', from: dec(9, 2), to: dec(9, 3), says: 'medium-early: the second half of September', src: W('Dolcetto_(vitigno)') },
   { grape: 'schiava', from: dec(9, 3), to: dec(9, 3), says: 'picked at the end of September', src: W('Schiava_(vitigno)') },
+  { grape: 'grechetto-gentile', from: dec(9, 3), to: dec(9, 3), says: 'end of September (the Grechetto di Todi, or Pignoletto, clone)', src: W('Grechetto') },
+  { grape: 'grechetto', from: dec(9, 3), to: dec(10, 1), says: 'end of September to early October (the Grechetto di Orvieto clone)', src: W('Grechetto') },
   { grape: 'fiano', from: dec(9, 1), to: dec(10, 3), broad: true, says: 'ripens between September and October', src: W('Fiano_(vitigno)') },
   { grape: 'corvina', from: dec(9, 3), to: dec(10, 1), says: 'medium-late: end of September to early October', src: W('Corvina_(vitigno)') },
   { grape: 'negroamaro', from: dec(9, 3), to: dec(10, 1), says: 'medium: end of September to early October', src: W('Negroamaro') },
