@@ -25,8 +25,8 @@
         "heat": 1
       },
       "description": {
-        "en": "Short semolina-and-water pasta shaped with the fingers, served with ragù or vegetables.",
-        "pl": "Krótki makaron z semoliny i wody formowany palcami, podawany np. z ragù lub warzywami."
+        "en": "Short pasta of durum wheat semolina and water, sometimes with potato, long with a hollow inside, served with ragù or with vegetables.",
+        "pl": "Krótki makaron z semoliny z pszenicy durum i wody, czasem z ziemniakami, podłużny z wgłębieniem, podawany z ragù albo z warzywami."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cavatelli"
@@ -57,8 +57,8 @@
         "heat": 0
       },
       "description": {
-        "en": "A pear-shaped stretched-curd cheese, aged hanging in pairs.",
-        "pl": "Ser typu pasta filata w kształcie gruszki, dojrzewający zawieszony parami."
+        "en": "A pear-shaped stretched-curd cheese of cow’s milk. The cheeses dry in pairs for about twenty days, then age from three months to two years.",
+        "pl": "Ser typu pasta filata z mleka krowiego w kształcie gruszki. Przez około dwadzieścia dni suszy się zawieszony parami, potem dojrzewa od trzech miesięcy do dwóch lat."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Caciocavallo_di_Agnone"
@@ -90,7 +90,7 @@
         "heat": 4
       },
       "description": {
-        "en": "Pork baked with plenty of hot and sweet red pepper, garlic and vinegar, traditionally cooked in a wood-fired oven."
+        "en": "Pork seasoned with garlic and chilli and baked until it turns bright red and very soft, a dish from San Martino in Pensilis."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Pampanella_(gastronomia)"
@@ -124,7 +124,7 @@
       },
       "icon": "stufato",
       "description": {
-        "en": "Mutton boiled for hours with potatoes, tomatoes and herbs in a copper pot, a dish of the transhumance shepherds."
+        "en": "Boiled mutton, a dish of the shepherds who moved their flocks along the tratturi. Capracotta holds a feast for it on the first Sunday of August."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Capracotta"
@@ -158,7 +158,7 @@
         "heat": 2
       },
       "description": {
-        "en": "A fish stew cooked in an earthenware pot with tomatoes, garlic and green peppers, never stirred, only shaken."
+        "en": "The Adriatic fishermen’s stew of mixed fish, made in Termoli with fresh peppers."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Brodetto"
@@ -193,7 +193,7 @@
         "heat": 1
       },
       "description": {
-        "en": "A large cured sausage of pork, seasoned with pepper, chilli and fennel, made only in one small village."
+        "en": "A large cured pork sausage, from 800 g up to 5 kg, seasoned with pepper, chilli, wild fennel and coriander, from the mountains near Venafro."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Signora_di_Conca_Casale"
@@ -226,7 +226,7 @@
         "heat": 3
       },
       "description": {
-        "en": "Pork cut by knife into cubes, seasoned with sweet and hot pepper and fennel and stuffed into a pig's bladder."
+        "en": "Pork cut by knife into irregular cubes, seasoned with sweet or hot dried pepper and fennel. The name comes from the pig’s stomach once used as the casing."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Ventricina"
@@ -250,7 +250,7 @@
         "heat": 1
       },
       "description": {
-        "en": "An Easter pastry filled with fresh cheese and eggs, sweet or savoury depending on the village."
+        "en": "An Easter pastry filled with cheese and eggs, sweet or savoury. In Molise it is called casciatello, with fillings from cheese and sausage to raisins."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Fiadone"
@@ -274,7 +274,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Lamb offal wrapped in intestines and grilled or roasted, sold at village feasts in Molise and Puglia."
+        "en": "Lamb intestines wrapped around lamb offal and cooked over embers, from Molise, Basilicata and Puglia."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Torcinello"
@@ -303,7 +303,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Molise is one of Italy's largest producers of white truffle (Tuber magnatum), especially in the woods of Upper Molise."
+        "en": "Molise is one of the first regions for the white truffle (Tuber magnatum). Most is gathered around Frosolone, Spinete and San Pietro Avellana, which each hold a truffle festival."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Tuber_magnatum"

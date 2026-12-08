@@ -1011,7 +1011,7 @@ Plik: `src/explainers/capitals/cities/matera.ts`. Basilicata (`'17'`) prowadzi t
 - (1, 2) Sarconi i Moliterno na południowym zachodzie: fasola na tyczkach i na płachcie, owce i kozy, stół z serami, wieża zamku;
 - (2, 2) Senise i Rotonda na południu: pole czerwonych bakłażanów i wysoki dom z sertami papryki.
 
-**Fakty** w opisach pochodzą tylko z haseł it.wikipedia podanych w źródłach tagów. Rozbieżności z opisami dań w `data/regions/17-basilicata.json` (do decyzji, nie poprawione):
+**Fakty** w opisach pochodzą tylko z haseł it.wikipedia podanych w źródłach tagów. Rozbieżności z opisami dań w `data/regions/17-basilicata.json` (poprawione 8 grudnia 2026: opisy przepisane według haseł ze źródeł dań, lucanica dostała drugie źródło Lucanica di Picerno, caciocavallo podolico stracił tag „Slow Food”):
 - lucanica: w danych „paprika”, w haśle Lucanica di Picerno nasiona dzikiego kopru i wariant z papryczką słodką albo ostrą;
 - lagane e ceci: w danych „chilli”, w haśle Cucina lucana czosnek albo por i liść laurowy;
 - canestrato: koszyki z sitowia i piwnice (fondaci) są w danych, ale nie w haśle Canestrato di Moliterno;
@@ -1049,8 +1049,8 @@ Plik: `src/explainers/capitals/cities/cagliari.ts`. Jedna plansza na całą Sard
 - porceddu nie ma punktu na mapie (`plot-geo.ts`): hasło wiąże je z pasterzami, nie z miejscem;
 - punkt „Barbagia” stoi w Nuoro i jest przybliżony: carasau piecze się w całej Barbagii i na całej wyspie;
 - laguna Santa Gilla jest tylko scenografią: według hasła Stagno di Cagliari rybołówstwo tam zanikło, więc opis nie mówi, skąd są arselle;
-- fiore sardo: w danych (`20-sardegna.json`) „lightly smoked”, w haśle Fiore Sardo nie ma wędzenia; opis na planszy go nie wspomina (do decyzji, dane nie poprawione);
-- zuppa gallurese: w danych „fresh cheese and pecorino”, w haśle ser krowi i ewentualnie dojrzały pecorino;
+- fiore sardo: w danych (`20-sardegna.json`) „lightly smoked”, w haśle Fiore Sardo nie ma wędzenia; opis na planszy go nie wspomina (poprawione w danych 8 grudnia 2026);
+- zuppa gallurese: w danych „fresh cheese and pecorino”, w haśle ser krowi i ewentualnie dojrzały pecorino (poprawione w danych 8 grudnia 2026);
 - do sprawdzenia w źródle: barwy krzyża w herbie. Hasło Simboli di Cagliari mówi tylko „croce di San Giovanni Battista”; przyjęty srebrny krzyż na czerwieni (jak w herbie Sabaudii).
 
 **Obejrzane:** widok podstawowy, trzy obrócone i nocny (zrzuty z playwright-core).
@@ -1082,7 +1082,7 @@ Plik: `src/explainers/capitals/cities/campobasso.ts`. Molise (`'14'`) prowadzi t
 
 **Fakty** w opisach pochodzą tylko z dosłownie przeczytanych haseł it.wikipedia podanych w źródłach tagów. Pominięte, bo były tylko w streszczeniu narzędzia: kształt Castello Svevo i katedry w Termoli, data corsa dei carri w San Martino, mleczarnie rodzinne w Agnone, Misteri w Campobasso. UNESCO bez roku (infobox hasła Transumanza podaje 2023, prawdopodobnie rozszerzenie wpisu). Pies trufiarza jest tylko na rysunku, hasło Tuber magnatum go nie wspomina.
 
-**Rozbieżności z opisami dań w `data/regions/14-molise.json`** (do decyzji, dane nie poprawione):
+**Rozbieżności z opisami dań w `data/regions/14-molise.json`** (poprawione 8 grudnia 2026: wszystkie dziesięć opisów przepisane według haseł ze źródeł dań):
 - caciocavallo di Agnone: w danych „aged hanging in pairs”, w haśle pary wiszą po ok. 20 dniach suszenia, a dojrzewanie (3 miesiące do 2 lat) odbywa się w przewiewnym pomieszczeniu;
 - pezzata: w danych „mutton… potatoes, tomatoes and herbs in a copper pot”, w haśle Capracotta tylko „pecora bollita”, bez dodatków i bez kotła;
 - tartufo bianco: w danych „one of Italy's largest producers… woods of Upper Molise”, w haśle „una delle prime regioni” i miejsca Frosolone, Spinete, San Pietro Avellana;
@@ -1120,7 +1120,7 @@ Plansza Abruzji, `src/explainers/capitals/cities/laquila.ts`, materiały z przed
 
 **Źródła.** Wszystkie teksty tagów z it.wikipedia czytanej dosłownie: Spaghetti alla chitarra (pod adresem Maccheroni alla chitarra), Pallotte cacio e ova, Arrosticini, Mortadella di Campotosto, Parrozzo, Zafferano dell'Aquila, Confetto di Sulmona, Ventricina, Scrippelle 'mbusse, Timballo alla teramana, Lago di Campotosto, Campo Imperatore, Trabucco (pesca), Costa dei Trabocchi, Navelli, Tratturo L'Aquila-Foggia, Teramo, Pescara, Vasto, Sulmona, L'Aquila, Fontana delle 99 cannelle, Basilica di Santa Maria di Collemaggio, Forte spagnolo, Stemma dell'Aquila. Herb: srebrne pole, czarny orzeł ze skrzydłami opuszczonymi, złota korona; bez liter P.H.S. i dewizy IMMOTA MANET.
 
-**Rozbieżności z `data/regions/13-abruzzo.json`** (zapisane, niepoprawione):
+**Rozbieżności z `data/regions/13-abruzzo.json`** (poprawione 8 grudnia 2026 według haseł ze źródeł dań):
 1. `pallotte-cacio-e-ova`: JSON pisze „a meatless shepherd dish”. it.wikipedia mówi o daniu z resztek, żeby nic nie zmarnować, prawdopodobnie z okolic Chieti; o pasterzach nic.
 2. `mortadella-di-campotosto`: „hung in pairs”. Strona przeszukana pod tym kątem: słów appese, a coppie, in coppia na niej nie ma.
 

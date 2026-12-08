@@ -94,11 +94,12 @@
         "heat": 2
       },
       "description": {
-        "en": "A thin pork sausage with fennel seeds and paprika, named after ancient Lucania.",
-        "pl": "Wąska kiełbasa wieprzowa z koprem włoskim i papryką — jej nazwa pochodzi od starożytnej Lukanii."
+        "en": "A pork sausage named after ancient Lucania, flavoured with wild fennel seeds and sometimes with sweet or hot chilli.",
+        "pl": "Kiełbasa wieprzowa nazwana od starożytnej Lukanii, przyprawiana nasionami dzikiego kopru włoskiego, czasem też słodką albo ostrą papryczką."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Luganega"
+        "https://it.wikipedia.org/wiki/Luganega",
+        "https://it.wikipedia.org/wiki/Lucanica_di_Picerno"
       ]
     },
     {
@@ -121,7 +122,7 @@
         "heat": 1
       },
       "description": {
-        "en": "Wide, short flour-and-water noodles cooked with chickpeas, garlic and chilli, one of the oldest pasta dishes in Italy."
+        "en": "Lagane, an old pasta shape like tagliatelle but shorter and thicker, cooked with chickpeas, garlic or leek and bay leaf. It is also called the brigands’ dish."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cucina_lucana"
@@ -194,9 +195,6 @@
         "PZ"
       ],
       "icon": "caciocavallo",
-      "tags": [
-        "Slow Food"
-      ],
       "canon": true,
       "taste": {
         "sweet": 1,
@@ -208,7 +206,7 @@
         "heat": 0
       },
       "description": {
-        "en": "A stretched-curd cheese made from the scarce milk of Podolica cows grazing wild pastures, aged for months or years."
+        "en": "A caciocavallo made only from the milk of Podolica cows, a hardy breed of poor pastures, and only at certain times of the year. It can age for five or six years."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Caciocavallo_podolico"
@@ -244,7 +242,7 @@
         "heat": 0
       },
       "description": {
-        "en": "A sheep and goat milk cheese pressed in rush baskets and aged in the cellars (fondaci) of Moliterno."
+        "en": "A cheese from Moliterno made with the milk of sheep and goats on open pastures. The name comes from the Latin mulcternum, a place where milk is drawn and curdled."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Canestrato_di_Moliterno"
