@@ -17,6 +17,15 @@ const outDir = join(root, 'src', 'explainers', 'areas', 'boards', 'data');
  *  więc pola wpisane w plikach plansz zostają ważne (Mondello: od Capo Gallo po Arenellę, z całym Monte Pellegrino).
  *  check: punkty z nagłówka planszy v1 (lat, lon → oczekiwane pole) do samokontroli projekcji. points: budowle stawiane ręcznie. */
 const AREAS = {
+  // Same wysokości dla planszy mondello-monti (rzeźba Monte Gallo i Monte Pellegrino): projekcja jak `mondello`, siatka sięga
+  // 24 pola dalej na północ, żeby objąć całe Monte Gallo z tylną ścianą nad Barcarello. Tryb `eleOnly`: bez zapytania do Overpass,
+  // w pliku tylko projekcja i pole `ele` (morze ma 0). `ways`: drogi z OSM pobierane po numerach (serpentyna Via Grotte Partanna
+  // na Pizzo Sella z odnogami i drogi osiedla wyżej), zapisywane w polu `paths` jako łamane w polach projekcji.
+  'mondello-monti': {
+    origin: [38.2015, 13.3273], at: [60.5, 60.6], scale: 22, north: [1, -1], x0: -24, y0: -24, nx: 144, ny: 256, eleOnly: true,
+    ways: [54171678, 54171680, 54171682, 54171683, 54171684, 54171691, 318116970, 318116971, 318116972, 318116974, 318116975, 318116976, 318116977, 318116978, 318116979, 318116980, 1447088101],
+    check: [], points: {},
+  },
   // Zbliżenie: borgo Mondello z portem, placem i wieżą, północna część plaży i Antico Stabilimento Balneare.
   // 400 voxeli na km (pole to 2,5 m), tryb `detail`: obrysy budynków, wszystkie ulice, mola i drzewa zamiast liczby budynków na pole.
   'mondello-borgo': {
@@ -66,7 +75,7 @@ const bbox = [Math.min(...corners.map((c) => c[0])) - pad, Math.min(...corners.m
 /* ---------- pobranie ---------- */
 const NATURAL = 'beach|sand|wood|scrub|heath|grassland|bare_rock|scree|shingle';
 const bb = `(${bbox.join(',')})`;
-const query = `[out:json][timeout:120];
+const query = A.ways ? `[out:json][timeout:60];way(id:${A.ways.join(',')});out geom;` : `[out:json][timeout:120];
 (way["natural"="coastline"]${bb};
  way["natural"~"^(${NATURAL})$"]${bb}; relation["natural"~"^(${NATURAL})$"]${bb};
  way["landuse"]${bb}; relation["landuse"]${bb};
@@ -83,7 +92,7 @@ ${A.detail ? ` way["building"]${bb}; relation["building"]${bb};
 way["building"]${bb};out center qt;`}`;
 mkdirSync(cache, { recursive: true });
 const cacheFile = join(cache, `area-${id}.json`);
-if (refresh || !existsSync(cacheFile)) {
+if ((!A.eleOnly || A.ways) && (refresh || !existsSync(cacheFile))) {
   console.log(`Pobieram OSM dla ${id}, bbox ${bbox.join(', ')}…`);
   // serwer bywa zajęty (429, 502, 504): próby z rosnącą przerwą, do ok. 10 minut
   let body = '', err = '';
@@ -104,7 +113,7 @@ if (refresh || !existsSync(cacheFile)) {
   if (!body) throw new Error(`Overpass nie odpowiada (${err})`);
   writeFileSync(cacheFile, body);
 }
-const osm = JSON.parse(readFileSync(cacheFile, 'utf8'));
+const osm = A.eleOnly && !A.ways ? { elements: [] } : JSON.parse(readFileSync(cacheFile, 'utf8'));
 const els = osm.elements;
 const line = (geom) => geom.map((p) => proj(p.lat, p.lon));
 
@@ -353,7 +362,14 @@ for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (land[y * NX + x]) 
 /* ---------- zapis i raport ---------- */
 const rows = (f) => Array.from({ length: NY }, (_, y) => Array.from({ length: NX }, (_, x) => f(y * NX + x)).join(''));
 const points = Object.fromEntries(Object.entries(A.points).map(([k, [la, lo]]) => [k, proj(la, lo).map((v, i) => Math.round(v) + (i ? A.y0 : A.x0))]));
-const out = {
+const out = A.eleOnly ? {
+  attribution: 'Roads © OpenStreetMap contributors, ODbL 1.0. Elevation: Tilezen Terrain Tiles (EU-DEM from Copernicus data, SRTM courtesy of the U.S. Geological Survey)',
+  proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, x0: A.x0, y0: A.y0, nx: NX, ny: NY },
+  bbox,
+  ele: rows((i) => ele[i].toString(36).padStart(2, '0')),
+  // drogi: każda jako [x0, y0, x1, y1, …] w polach projekcji
+  paths: els.filter((e) => e.type === 'way' && e.geometry).map((e) => line(e.geometry).flatMap(([x, y]) => [+(x + A.x0).toFixed(1), +(y + A.y0).toFixed(1)])),
+} : {
   attribution: 'Data © OpenStreetMap contributors, ODbL 1.0. Elevation: Tilezen Terrain Tiles (EU-DEM from Copernicus data, SRTM courtesy of the U.S. Geological Survey)',
   fetched: (osm.osm3s?.timestamp_osm_base ?? '').slice(0, 10),
   proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, x0: A.x0, y0: A.y0, nx: NX, ny: NY },

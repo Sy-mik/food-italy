@@ -1,0 +1,17 @@
+{
+  "region": "11",
+  "staples": [
+    { "name": { "en": "Cured meats", "pl": "Wędliny" }, "link": "dish:ciauscolo", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "name": { "en": "Pecorino and pit-aged cheese", "pl": "Pecorino i ser dojrzewający w dołach" }, "link": "dish:formaggio-di-fossa", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "name": { "en": "Stuffed Ascolana olives", "pl": "Nadziewane oliwki ascolane" }, "link": "dish:olive-ascolane", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "name": { "en": "Homemade egg pasta", "pl": "Domowy makaron jajeczny" }, "link": "dish:vincisgrassi", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "name": { "en": "Fish for brodetto", "pl": "Ryby na brodetto" }, "link": "dish:brodetto", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "name": { "en": "Wild greens", "pl": "Dzikie zioła i zielenina" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" }
+  ],
+  "summary": [
+    { "en": "The typical antipasto is cold: local salami, ham, ciauscolo and cheeses such as formaggio di fossa, served with crescia bread and wild greens.", "pl": "Typowa przystawka jest na zimno: miejscowe salami, szynka, ciauscolo i sery, takie jak formaggio di fossa, z chlebem crescia i dziką zieleniną.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "en": "Making egg pasta at home is a centuries-old tradition across the region, and vincisgrassi reign over the first courses of Macerata and Ancona.", "pl": "Robienie makaronu jajecznego w domu to wielowiekowa tradycja w całym regionie, a vincisgrassi królują wśród pierwszych dań Maceraty i Ankony.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" },
+    { "en": "Brodetto fish stew comes red, with tomato, around Pesaro and Ancona, and yellow, with saffron, around Macerata, Fermo and Ascoli.", "pl": "Zupa rybna brodetto jest czerwona, z pomidorami, w okolicach Pesaro i Ankony, a żółta, z szafranem, w okolicach Maceraty, Fermo i Ascoli.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_marchigiana" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

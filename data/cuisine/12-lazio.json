@@ -1,0 +1,17 @@
+{
+  "region": "12",
+  "staples": [
+    { "name": { "en": "Legumes: beans, lentils, peas", "pl": "Strączki: fasola, soczewica, groszek" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_laziale" },
+    { "name": { "en": "Fresh vegetables, puntarelle among them", "pl": "Świeże warzywa, wśród nich puntarelle" }, "link": "produce:puntarelle", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_laziale" },
+    { "name": { "en": "Pecorino romano and ricotta", "pl": "Pecorino romano i ricotta" }, "link": "dish:pecorino-romano", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_laziale" },
+    { "name": { "en": "Lamb and kid", "pl": "Jagnięcina i koźlęcina" }, "link": "dish:abbacchio", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romana" },
+    { "name": { "en": "Offal, the “fifth quarter”", "pl": "Podroby, „piąta ćwiartka”" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romana" },
+    { "name": { "en": "Olive oil, and lard for frying", "pl": "Oliwa, a do smażenia smalec" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romana" }
+  ],
+  "summary": [
+    { "en": "A rustic cuisine, simple but full of flavour and well seasoned, born to feed people working in the fields, and largely the cooking of Rome.", "pl": "Kuchnia rustykalna, prosta, ale pełna smaku i dobrze przyprawiona, powstała, by karmić ludzi pracujących w polu, i w dużej mierze to kuchnia Rzymu.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_laziale" },
+    { "en": "First courses are its pillars, dressed with vegetables, legumes or the quinto quarto, the offal left after the prime cuts were sold.", "pl": "Jej filarami są pierwsze dania, z warzywami, strączkami albo quinto quarto, czyli podrobami, które zostawały po sprzedaży lepszych części.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romana" },
+    { "en": "Butter is rare: lard was used for frying, and extra virgin olive oil is the dressing of choice. Lamb and kid are for feast days.", "pl": "Masła prawie się nie używa: do smażenia służył smalec, a do przyprawiania przede wszystkim oliwa. Jagnięcina i koźlęcina są na święta.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romana" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

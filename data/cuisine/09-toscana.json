@@ -1,0 +1,17 @@
+{
+  "region": "09",
+  "staples": [
+    { "name": { "en": "Unsalted bread, stale bread too", "pl": "Chleb bez soli, także czerstwy" }, "link": "dish:ribollita", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "name": { "en": "Farmyard birds and rabbit", "pl": "Drób z podwórka i królik" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "name": { "en": "Game: hare and wild boar", "pl": "Dziczyzna: zając i dzik" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "name": { "en": "Pork and cured meats", "pl": "Wieprzowina i wędliny" }, "link": "dish:lardo-di-colonnata", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "name": { "en": "Pecorino", "pl": "Pecorino" }, "link": "dish:pecorino-toscano", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "name": { "en": "Black cabbage", "pl": "Czarna kapusta" }, "link": "produce:cavolo-nero", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" }
+  ],
+  "summary": [
+    { "en": "Bread is baked without salt, a custom said to go back to the 12th century, when the rivalry between Pisa and Florence drove up the price of salt.", "pl": "Chleb piecze się bez soli. Zwyczaj ma sięgać XII wieku, gdy rywalizacja Pizy z Florencją wywindowała cenę soli.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "en": "The need to use bread even when stale produced a long line of old recipes still cooked today: panzanella, ribollita, acquacotta, pappa al pomodoro.", "pl": "Potrzeba wykorzystania chleba także czerstwego dała długi szereg starych przepisów, wciąż gotowanych: panzanella, ribollita, acquacotta, pappa al pomodoro.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" },
+    { "en": "Recipes differ so much from place to place that many writers speak of Tuscan cuisines, in the plural.", "pl": "Przepisy różnią się tak bardzo z miejsca na miejsce, że wielu autorów mówi o kuchniach toskańskich, w liczbie mnogiej.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_toscana" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

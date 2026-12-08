@@ -102,6 +102,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
+  /** moduł makiet regionów (?region): undefined = nieładowany, null = w trakcie ładowania */
+  let regionMod: typeof import('./regions') | null | undefined;
+  /** opis makiety regionu, gdy jest pokazana zamiast planszy miasta (w kartach i w domyślnej karcie zamiast opisu miasta) */
+  let regLede = '';
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
   const view = createBoardView({
     root, full, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
@@ -141,7 +145,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         <p>Dishes on the map that belong to this city. Open one to read its card.</p>
         <div class="cp-dishes">${dishBtns(city.dishes)}</div>
         <p class="cp-hint">${pointHint}${touch ? ' A tapped plot fills the view; tap it again to step back.' : ''} Plots around the city are added one at a time.</p>
-        <p class="cp-info-lede">${esc(city.lede)}</p>`;
+        <p class="cp-info-lede">${esc(regLede || city.lede)}</p>`;
     }
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
   }
@@ -224,7 +228,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       ${outHtml ? `<p class="cp-pc-group">AROUND ${name.toUpperCase()}</p>${outHtml}` : ''}
       ${rest.length ? `<section class="cp-pc-rest"><h3>Also from ${name}</h3><div class="cp-pc-dishes">${rest.map((d) => dishChip(d!)).join('')}</div></section>` : ''}
       <p class="cp-hint">Tap a place on the board to jump to its card.</p>
-      <p class="cp-info-lede">${esc(city.lede)}</p>`;
+      <p class="cp-info-lede">${esc(regLede || city.lede)}</p>`;
   }
   function wireCards() {
     info.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => openDish(b.dataset.dish!)));
@@ -314,6 +318,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
   function open(id: CapitalId) {
+    regLede = '';
     cityId = id; hover = pinned = 0; view.reset();
     const city = CITIES[id];
     board?.destroy(); board = null;
@@ -365,7 +370,23 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // parametry do zrzutów ekranu: ?cpt=<sekunda animacji>&cprot=<0..3>
     const q = new URLSearchParams(location.search);
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
-    board = engineFor(city).createBoard(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    // ?region: makieta całego regionu zamiast kafla miasta z działkami (pilot, regions/); moduł z danymi ładuje się dopiero tu
+    if (q.has('region') && regionMod === undefined) {
+      regionMod = null;
+      void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
+      return;
+    }
+    const reg = q.has('region') ? regionMod?.regionModel(city.id) : undefined;
+    if (reg) {
+      regLede = reg.city.lede;
+      $<HTMLElement>('.cp-lede').textContent = reg.city.lede;
+      root.querySelectorAll('.cp-info-lede').forEach((p) => (p.textContent = reg.city.lede));
+      sideBox.querySelector('.cp-side-lede')?.replaceChildren(reg.city.lede);
+      cv.setAttribute('aria-label', reg.city.alt);
+      // podpis źródeł wysokości (wymóg licencji): w panelu obok, gdy plansza stoi w miejscu mapy, inaczej pod planszą
+      if (!root.querySelector('.cp-credit') && !sideBox.querySelector('.cp-credit')) (side ? sideBox : $<HTMLElement>('.cp-card')).insertAdjacentHTML('beforeend', `<p class="cp-src cp-credit">${reg.credit}</p>`);
+    }
+    board = (reg ? reg.make : engineFor(city)).createBoard(cv, reg ? reg.city : city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
     view.setSize(board.size);
     building.hidden = true;
     board.tags.forEach((t, i) => {

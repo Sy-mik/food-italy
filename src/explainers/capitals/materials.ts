@@ -230,3 +230,15 @@ mat('aqArr', '#7e3a2a', { noise: 0.06 }); mat('aqSkw', '#dcc49a', { noise: 0.04 
 mat('aqDome', '#f2f2ee', { noise: 0.02 }); mat('aqParY', '#f0c850', { noise: 0.04 });
 mat('aqSaf', '#9a72c4', { noise: 0.06 }); mat('aqSaf2', '#b48fdc', { noise: 0.06 }); mat('aqStig', '#cc2a1e', { noise: 0.05 }); mat('aqLeafS', '#6e8e46', { noise: 0.08 });
 mat('aqCW', '#faf6ec', { noise: 0.02 }); mat('aqCP', '#f4b6c8', { noise: 0.03 }); mat('aqCB', '#a8d4ee', { noise: 0.03 }); mat('aqCY', '#f2dc7c', { noise: 0.03 }); mat('aqCR', '#d8423a', { noise: 0.03 });
+// Perugia (przedrostek pg): kamień Perugii i Asyżu, marmur Fontana Maggiore, torcolo, testo i torta al testo, porchetta,
+// rocciata, fagiolina, prosciutto z Norcii, czarna trufla, strangozzi, pieczony gołąb, kwiaty Piano Grande, soczewica, jodły.
+mat('pgSt', '#d9c3a4', { noise: 0.07 }); mat('pgSt2', '#c7ad8c', { noise: 0.08 }); mat('pgSt3', '#e6d6bd', { noise: 0.05 }); mat('pgPink', '#e2b9a8', { noise: 0.05 });
+mat('pgTor', '#d39a48', { noise: 0.05 }); mat('pgTor2', '#a8692e', { noise: 0.05 }); mat('pgCand', '#8fb04a', { noise: 0.04 });
+mat('pgTesto', '#4a4440', { noise: 0.06 }); mat('pgTorta', '#ecd9a8', { noise: 0.05 }); mat('pgTorta2', '#c9a466', { noise: 0.05 });
+mat('pgPork', '#9a5a32', { noise: 0.06 }); mat('pgPork2', '#e8b0a0', { noise: 0.04 });
+mat('pgRoc', '#c98a44', { noise: 0.05 }); mat('pgRoc2', '#b9473a', { noise: 0.05 }); mat('pgBean', '#e8dcc0', { noise: 0.05 }); mat('pgBeanL', '#5f8f3a', { noise: 0.08 });
+mat('pgProsc', '#c48a5c', { noise: 0.05 }); mat('pgProsc2', '#cf5a50', { noise: 0.04 }); mat('pgTruf', '#2c2622', { noise: 0.05 });
+mat('pgStr', '#ecdcae', { noise: 0.04 }); mat('pgPig', '#7a4a2e', { noise: 0.06 }); mat('pgCream', '#f3ead4', { noise: 0.03 }); mat('pgSaus', '#a0503a', { noise: 0.05 });
+mat('pgPop', '#d8281e', { noise: 0.06 }); mat('pgCorn', '#4a6fd0', { noise: 0.06 }); mat('pgDaisy', '#f4f0e0', { noise: 0.04 }); mat('pgYel', '#e8c63a', { noise: 0.05 });
+mat('pgLent', '#8f9a4a', { noise: 0.08 }); mat('pgLent2', '#a7a85a', { noise: 0.08 }); mat('pgFir', '#2e5236', { noise: 0.08 }); mat('pgFir2', '#3d6644', { noise: 0.08 });
+mat('pgMead', '#9db45e', { noise: 0.08 }); mat('pgMead2', '#8aa452', { noise: 0.08 });

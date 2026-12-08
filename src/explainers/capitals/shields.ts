@@ -133,6 +133,21 @@ const AQUILA_AQ = [
   '...Y..Y...',
 ];
 
+/** Perugia: srebrny gryf (głowa i skrzydła orła, ciało lwa) wspięty w lewo heraldycznie, w złotej koronie (10×11 pikseli od góry pola). */
+const GRIFO = [
+  '..YY......',
+  '..WW......',
+  '.WWW.W....',
+  'YWWW.WW...',
+  '..WWWWW...',
+  '..WWWW....',
+  '.WWWWW....',
+  'W.WWWW....',
+  '..WWWWW..W',
+  '..W..WW.W.',
+  '.W....WW..',
+];
+
 /** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
 const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) => string }> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
@@ -162,6 +177,8 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   // sześć blankowanych srebrnych wież (trzy i trzy) na czerwieni, w głowicy złota korona; bez korony nad tarczą
   campobasso: { alt: 'Coat of arms of Campobasso: six silver towers on red under a gold crown', field: (x, y) => { const c = TORRI[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#b8321f'; } },
   // srebrne pole, czarny orzeł ze skrzydłami opuszczonymi, w złotej koronie (bez liter P.H.S. i dewizy IMMOTA MANET: za małe na 10 pikseli)
+  // czerwone pole, srebrny gryf w złotej koronie (blazon z it.wikipedia: „Di rosso, al grifone d'argento, coronato d'oro”)
+  perugia: { alt: 'Coat of arms of Perugia: a silver crowned griffin on red', field: (x, y) => { const c = GRIFO[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#b8321f'; } },
   laquila: { alt: "Coat of arms of L'Aquila: a black crowned eagle on silver", field: (x, y) => { const c = AQUILA_AQ[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'K' ? '#2a2420' : '#f4efe4'; } },
   palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },

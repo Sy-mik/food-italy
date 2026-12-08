@@ -1,0 +1,17 @@
+{
+  "region": "10",
+  "staples": [
+    { "name": { "en": "Legumes", "pl": "Strączki" }, "link": "dish:lenticchie-castelluccio", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "name": { "en": "Cereals such as farro", "pl": "Zboża, na przykład orkisz" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "name": { "en": "Pork and cured meats", "pl": "Wieprzowina i wędliny" }, "link": "dish:prosciutto-di-norcia", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "name": { "en": "Truffles", "pl": "Trufle" }, "link": "dish:strangozzi-al-tartufo", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "name": { "en": "Extra virgin olive oil", "pl": "Oliwa z pierwszego tłoczenia" }, "link": "produce:new-oil", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "name": { "en": "Fish from Lake Trasimeno", "pl": "Ryby z jeziora Trasimeno" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" }
+  ],
+  "summary": [
+    { "en": "A cuisine of long tradition with frequent legumes and cereals, simple in its methods so that the flavour of the raw ingredients stands out.", "pl": "Kuchnia o długiej tradycji, z częstymi strączkami i zbożami, prosta w wykonaniu, tak żeby wyraźnie wybijał się smak surowców.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "en": "Pork butchery is done across the region, and Norcia’s is so famous that norcino became the Italian word for a pork butcher.", "pl": "Wieprzowinę przerabia się w całym regionie, a ta z Norcii jest tak sławna, że słowo norcino oznacza po włosku masarza.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" },
+    { "en": "The truffle is the emblem of this cooking, above all in the eastern mountains and the Valnerina, and extra virgin olive oil goes into almost every local recipe.", "pl": "Trufla jest symbolem tej kuchni, zwłaszcza w górach na wschodzie i w Valnerinie, a oliwa z pierwszego tłoczenia trafia do prawie każdego miejscowego przepisu.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_umbra" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

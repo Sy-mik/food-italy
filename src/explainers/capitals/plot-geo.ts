@@ -119,4 +119,12 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     sulmona: [13.926, 42.048],
     // tratturo bez punktu: rusza z placu przed Collemaggio, na kafelku głównym
   },
+  perugia: {
+    trasimeno: [12.053, 43.128], // Castiglione del Lago
+    assisi: [12.6175, 43.0706],
+    spoleto: [12.7386, 42.7339],
+    norcia: [13.0932, 42.7926],
+    castelluccio: [13.207, 42.828],
+    // forno, testo i porchetta bez punktu: na kafelku głównym
+  },
 };

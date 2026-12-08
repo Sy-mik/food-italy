@@ -56,6 +56,8 @@ export interface World {
   rnd(): number;
   person(x: number, y: number, z: number, coat?: string): void;
   palazzo(o: PalazzoOpts): void;
+  /** skala budowania: po scale(k) każdy stawiany voxel zajmuje k × k × k voxeli świata (współrzędne podajemy dalej bez skali); scale(1) wyłącza */
+  scale(k: number): void;
   grass(x: number, y: number): string;
   /** działka 40×40 w kolumnie i, wierszu j planszy (0..2, bez środka); `top` daje materiał powierzchni */
   plot(i: number, j: number, tag: number, top: (x: number, y: number) => Mat, fn?: () => void): void;
@@ -157,7 +159,16 @@ function createWorld(tags: (TagInfo | null)[]) {
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
   let curTag = 0, ox = MOX, oy = MOY, seed = 7, chimCount = 0;
 
+  // skala budowania (World.scale): voxel budowany w (x, y, z) zajmuje sc × sc × sc voxeli świata; poziom 0 zostaje jedną warstwą
+  let sc = 1;
+  const zs = (z: number) => (z > 0 ? (z - 1) * sc + 1 : z * sc);
   function set(x: number, y: number, z: number, m: Mat | 0) {
+    if (sc > 1) {
+      const z0 = zs(z), nz = z === 0 ? 1 : sc;
+      for (let k = 0; k < nz; k++) for (let j = 0; j < sc; j++) for (let i = 0; i < sc; i++) set1(x * sc + i, y * sc + j, z0 + k, m);
+    } else set1(x, y, z, m);
+  }
+  function set1(x: number, y: number, z: number, m: Mat | 0) {
     x += ox; y += oy;
     if (!inb(x, y, z)) return;
     const i = I(x, y, z);
@@ -166,11 +177,12 @@ function createWorld(tags: (TagInfo | null)[]) {
     if (!id) throw new Error('capitals: unknown material ' + m);
     vox[i] = id; tagG[i] = curTag;
   }
-  const get = (x: number, y: number, z: number) => (inb(x + ox, y + oy, z) ? vox[I(x + ox, y + oy, z)] : 0);
+  const get1 = (x: number, y: number, z: number) => (inb(x + ox, y + oy, z) ? vox[I(x + ox, y + oy, z)] : 0);
+  const get = (x: number, y: number, z: number) => (sc > 1 ? get1(x * sc, y * sc, zs(z)) : get1(x, y, z));
   function B(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: Mat | MatFn) {
     for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, z, typeof m === 'function' ? m(x, y, z) : m);
   }
-  const topZ = (x: number, y: number) => { for (let z = ZMAX - 1; z >= ZMIN; z--) if (get(x, y, z)) return z; return ZMIN; };
+  const topZ = (x: number, y: number) => { for (let z = Math.ceil((ZMAX - 1) / sc); z >= ZMIN; z--) if (get(x, y, z)) return z; return ZMIN; };
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const grass = (x: number, y: number) => { const h = h3(x, y, 3); return h > 0.985 ? 'flowW' : h > 0.97 ? 'flowY' : h < 0.4 ? 'grass1' : h < 0.75 ? 'grass2' : 'grass3'; };
   function strata(x: number, y: number) {
@@ -184,7 +196,7 @@ function createWorld(tags: (TagInfo | null)[]) {
   function person(x: number, y: number, z: number, coat?: string) {
     set(x, y, z, rnd() < 0.5 ? 'pInk' : 'jeans'); set(x, y, z + 1, coat || COATS[(rnd() * COATS.length) | 0]); set(x, y, z + 2, rnd() < 0.8 ? 'skin' : 'skin2');
   }
-  const chimney = (x: number, y: number, z: number, always = false) => { chimneys.push([x + ox, y + oy, z, always || chimCount++ % 2 === 0 ? 1 : 0]); };
+  const chimney = (x: number, y: number, z: number, always = false) => { chimneys.push([x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z, always || chimCount++ % 2 === 0 ? 1 : 0]); };
 
   /* kamienica: ściany po obwodzie z oknami, okiennicami i sklepami, dach czterospadowy, kominy */
   function palazzo(o: PalazzoOpts) {
@@ -233,7 +245,6 @@ function createWorld(tags: (TagInfo | null)[]) {
   const regions: number[][] = [];
   function field(x0: number, y0: number, wx: number, wy: number, tag: number, top: (x: number, y: number) => Mat | 0, fn?: () => void) { fieldTags.add(tag); place(x0, y0, wx, wy, tag, top, fn); }
   function place(x0: number, y0: number, wx: number, wy: number, tag: number, top: (x: number, y: number) => Mat | 0, fn?: () => void) {
-    if (!geo.plots) throw new Error('capitals: this world has no plots');
     regions.push([x0 + PX, y0 + PY, wx, wy]);
     ox = x0 + PX; oy = y0 + PY; curTag = tag;
     for (let y = 0; y < wy; y++) for (let x = 0; x < wx; x++) {
@@ -248,8 +259,9 @@ function createWorld(tags: (TagInfo | null)[]) {
 
   const w: World = {
     T, tag: (i) => { curTag = i; }, set, get, B, topZ, strata, grass, person, palazzo, plot, field, chimney, rnd,
-    light: (l) => { lights.push({ ...l, x: l.x + ox, y: l.y + oy }); },
-    bulb: (x, y, z) => { bulbs.push([x + ox, y + oy, z]); },
+    light: (l) => { lights.push(sc > 1 ? { ...l, x: l.x * sc + ox, y: l.y * sc + oy, z: zs(l.z), r: l.r * sc } : { ...l, x: l.x + ox, y: l.y + oy }); },
+    bulb: (x, y, z) => { bulbs.push([x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z]); },
+    scale: (k) => { sc = Math.max(1, k | 0); },
     seed: (n) => { seed = n; },
     origin: () => [ox - PX, oy - PY],
   };
@@ -559,7 +571,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   const CH = 12, plotLbl: { tag: number; text: string; x: number; y: number }[][] = [];
   function plotLabels(r: number) {
     if (plotLbl[r]) return plotLbl[r];
-    if (!geo.plots) return (plotLbl[r] = []);
+    if (!world.regions.length) return (plotLbl[r] = []);
     const out: { tag: number; text: string; x: number; y: number }[] = [];
     const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = OY + mc[0] + mc[1];
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';

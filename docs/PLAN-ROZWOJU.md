@@ -884,7 +884,7 @@ Decyzje (użytkownik napisał „ok kontynuujmy”, rozstrzygnięcia moje): (1) 
 
 - Valle d'Aosta: alpejskie hale z fontiną, lardo z Arnad, mocetta.
 - Abruzja: L'Aquila; propozycja układu niżej.
-- Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno.
+- Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno. Zbudowane 8 grudnia 2026, opis w §28.
 - Marche: Ancona; oliwki z Ascoli, makaron z Campofilone.
 
 ## 22. Plansze stolic: Palermo (7 grudnia 2026)
@@ -1133,3 +1133,40 @@ Sprawdzone i zgodne: D'Annunzio przy parrozzo (pierwszy go spróbował i napisa�
 **Słabe miejsca.** Chitarra stoi już na osobnym stole z dala od ściany (rama 6×4), ale w pełnym widoku nadal jest drobna. Trabocco jest gęste i mało czytelne w małej skali. Gran Sasso to kopuła z jednym grzbietem, nie prawdziwy masyw. Wzgórze miasta jest okrągłym talerzem z szarym brzegiem, tak samo jak w Campobasso.
 
 **Równoległa sesja.** Inna sesja przez pomyłkę nadpisała na dwie minuty niezacommitowany `laquila.ts` własnym szkicem i sama przywróciła moją wersję. Sprawdziłem, że nic nie zginęło.
+
+## 28. Plansze stolic: Perugia (8 grudnia 2026)
+
+Plansza Umbrii, `src/explainers/capitals/cities/perugia.ts`, materiały z przedrostkiem `pg`. Pierwsza mała plansza zbudowana według `docs/ZASADY-PLANSZ.md`: dwa duże pola poza siatką 3×3 (`World.field`, `world: { pad: [130, 0], top: 150 }`), bez zmian w silniku.
+
+**Osie i położenie.** +x to zachód, +y to północ (`north: [0, 1]`), widz stoi na północnym zachodzie. Prawie cała kuchnia Umbrii leży od Perugii na południowy wschód (kierunki ze współrzędnych gmin: Asyż 105°, Spoleto 146°, Norcia 122°, Castelluccio 115°), a `pad` dokłada miejsce tylko od strony małych x i y, więc ten kierunek musi wypaść po stronie ujemnej. Dlatego układ odwrócony względem pierwszego pomysłu (widz na południowym wschodzie): wtedy pola wypadłyby przed miastem. Trasimeno (−86°) jest na działce zachodniej.
+
+**Kafel główny:**
+- Akropol na wydłużonym wzgórzu; na szczycie wyrównany Corso Vannucci i Piazza IV Novembre.
+- Na placu Fontana Maggiore (dwie wieloboczne misy, brązowa czasza) i Palazzo dei Priori z blankami i schodami wachlarzowymi, na nich gryf i lew. Scenografia.
+- Cukiernia z torcolo na ladzie (tag `forno`), palenisko z trzema testi i deska z tortą al testo (tag `testo`).
+- Na równinie od północnego zachodu jarmark z porchettą: cały prosiak na ladzie, plastry, kolejka, lampki (tag `porchetta`).
+- Wysoka dzwonnica San Pietro na zboczu i Tybr z topolami wzdłuż wschodniej krawędzi (scenografia, umowne).
+
+**Działki i pola:**
+- (2, 1) zachód: Trasimeno z trzema wyspami, Castiglione del Lago na cyplu z Rocca del Leone na planie pięciokąta, zagony i worki fagioliny, łódź rybaków (pływa).
+- (0, 1) wschód: Asyż na zboczu Monte Subasio, bazylika San Francesco, piekarnia z rocciatami.
+- (0, 0) południowy wschód: Spoleto. Rocca Albornoziana (dwa dziedzińce, sześć wież), wąwóz i Ponte delle Torri (dziewięć łuków), trattoria z rożnem gołębi nad brytfanną i stołem strangozzi z czarną truflą.
+- Pole Norcia (za Spoleto, dalej na południowy wschód): płaskowyż na wysokości 9 voxeli, mury dookoła miasta, bazylika San Benedetto, norcineria z gruszkowatymi szynkami, kiełbasami i truflami, stół z pasta alla norcina, poszukiwacz trufli z psem w dębach.
+- Pole Castelluccio (najdalej, na wschód od Norcii): Piano Grande na 30 voxelach w łatach soczewicy, maków, chabrów i margerytek, Castelluccio na wzgórzu od zachodu, las w kształcie Italii, owce, a od wschodu masyw Vettore (62) z Cima del Redentore (61). Wysokości obu pól na jednej skali (1 voxel ≈ 35 m ponad 300 m n.p.m.).
+
+**Źródła.** Teksty tagów tylko z it.wikipedia czytanej dosłownie: Perugia, Basilica di San Pietro (Perugia), Fontana Maggiore, Palazzo dei Priori (Perugia), Torcolo di San Costanzo, Torta al testo, Porchetta, Cucina umbra, Lago Trasimeno, Castiglione del Lago, Assisi, Rocciata, Spoleto, Ponte delle Torri, Strangozzi, Norcia, Prosciutto di Norcia, Norcino, Tuber melanosporum, Castelluccio (Norcia), Lenticchia di Castelluccio di Norcia (zalążek), Monte Vettore. Strony Palomba alla ghiotta, Fagiolina del Trasimeno, Piano Grande i Pasta alla norcina nie istnieją (404); te dania opisane z Cucina umbra. Pięciu nacięć torcolo nie ma w tekście (na stronie „senza fonte”), różowego kamienia Asyżu też nie, więc domy Asyżu są z jasnego kamienia jak w Perugii. Herb: „Di rosso, al grifone d'argento, coronato d'oro” (strona Perugia, Simboli); pozy gryfa blazon nie podaje, na tarczy jest wspięty (umowne).
+
+**Rozbieżności z `data/regions/10-umbria.json`** (do poprawienia według źródeł dań, nie poprawiam tutaj):
+1. `palomba-alla-ghiotta`: JSON pisze o dzikim gołębiu polewanym sosem z wina, oliwek, kaparów i szałwii. Cucina umbra: gołąb (piccione) z rożna, pod nim leccarda, sos z tego, co skapnie, i z podrobów; wina, oliwek, kaparów i szałwii na stronie nie ma.
+2. `fagiolina-del-trasimeno`: „multicoloured”, „since Etruscan times”, „with olive oil”. Hasła nie ma; Cucina umbra i Castiglione del Lago podają tylko, że to prezydium Slow Food.
+3. `lenticchie-castelluccio`: „They need no soaking” i „small, fragrant”. Hasło soczewicy to zalążek z IGP; Cucina umbra mówi tylko o duszeniu z pomidorem, zwłaszcza w Boże Narodzenie.
+4. `rocciata`: „apples, nuts, raisins and cinnamon” jako skład podstawowy. Hasło Rocciata: nadzienie to orzechy, cukier, oliwa i jabłka; uva sultanina, cynamon, alchermes, kakao, suszone figi, orzeszki piniowe i marmolada to dodatki „secondo le diverse varianti”. Rozbieżność drobna: rodzynki i cynamon są wariantem, nie podstawą, a w JSON brakuje cukru i oliwy.
+5. `strangozzi-al-tartufo`: „black truffle from around Norcia and Spoleto”. Hasło Strangozzi i Cucina umbra mówią o czarnej trufli z Norcii; Spoleto jako miejsca trufli tam nie ma (Spoleto to strefa pochodzenia makaronu, razem z Foligno).
+6. `torta-al-testo`: dwa źródła różnią się składem: hasło Torta al testo pisze o sodzie oczyszczonej (bicarbonato), Cucina umbra o drożdżach (lievito). Na planszy jest wersja z hasła własnego.
+
+Sprawdzone i zgodne: porchetta (hasło Porchetta: „svuotato, disossato”, sól, pieprz, czosnek, dziki koper w Umbrii; Ariccia rości sobie przepis, Umbria wywodzi ją z Norcii), strangozzi bez jajka, pasta alla norcina (penne lub tagliatelle, śmietana i kiełbasa, w starej wersji ricotta owcza), torcolo na święto San Costanzo, szynka z Norcii (gruszkowata, co najmniej 8,5 kg i 12 miesięcy), palomba jako specjalność Spoleto.
+
+**Co sprawdzone.** Zrzuty w czterech obrotach i w nocy, przybliżenia placu i Piano Grande, widok strony z kliknięciem tagu Castelluccio, widok telefonu (390 px) z przewinięciem do kart Norcia i Castelluccio. Wszystkie 8 tagów widoczne w każdym obrocie, nic poza płótnem (skrypt liczący piksele przez `engineFor`, sprawdzony najpierw na L'Aquili i Neapolu). `npx tsc`, `npm run check` i `npm run build` przechodzą. Ruch: spacerowicze nie wchodzą w bloki ani nie wiszą w powietrzu, łódź na Trasimeno zawsze na wodzie (próbkowanie `actors` i `plotActors` przez 400 s).
+
+**Słabe miejsca.** Silnik robi świat kwadratowy, więc dopłata 130 voxeli w x dokłada też pustą przestrzeń w y; strona przycina widok do treści, ale płótno jest duże (1432×878). W obrocie 3 Norcia chowa się za blokiem Castelluccio i jej podpis wypada na nim. W obrocie 2 podpis Castelluccio mieści się na samym dole płótna, a Vettore stoi z przodu i zasłania część równiny. Na telefonie pierwszy widok pokazuje tylko kafel główny; pola Norcii i Castelluccio widać po przewinięciu kart. Fontana Maggiore ginie między straganami placu. Dzwonnica San Pietro (70 m, najwyższa budowla Perugii według hasła bazyliki) jest na planszy niższa od proporcji. Las w kształcie Italii jest w tej skali ciemną plamą. Podpis Trasimeno na desktopie wypada pod przyciskami. Tarcza z gryfem jest mało czytelna w 10 pikselach.
+

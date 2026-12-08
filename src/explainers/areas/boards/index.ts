@@ -6,14 +6,14 @@ import { mondello } from './mondello';
 import { mondelloOsm } from './mondello-osm';
 import { mondelloBorgo } from './mondello-borgo';
 import { mondelloPlay } from './mondello-play';
-import { mondelloMonti } from './mondello-monti';
+import { mondelloMonti, mondelloMonti2x } from './mondello-monti';
 
 export type { AreaBoard };
 // mondello-osm: pilot z danych OSM, do porównania z wersją 1 (?board=mondello-osm)
 // mondello-borgo: pilot zbliżenia w skali 2,5 m na voxel (?board=mondello-borgo)
 // mondello-play: borgo „na wesoło”, mała plansza z przerysowanymi budowlami; OSM tylko jako wzór (?board=mondello-play)
 // mondello-monti: próba dużych gór i nieregularnego obrysu: mondello-play z Monte Gallo i Monte Pellegrino (?board=mondello-monti)
-export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm, 'mondello-borgo': mondelloBorgo, 'mondello-play': mondelloPlay, 'mondello-monti': mondelloMonti };
+export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm, 'mondello-borgo': mondelloBorgo, 'mondello-play': mondelloPlay, 'mondello-monti': mondelloMonti, 'mondello-monti-2x': mondelloMonti2x };
 
 /** Krótki podpis źródła: „Wikipedia (IT) · Mondello” albo nazwa strony. */
 export function sourceName(url: string) {
