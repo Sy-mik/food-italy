@@ -15,13 +15,17 @@ import type { AreaBoard } from './types';
 import { mondello } from './mondello';
 import osm from './data/mondello.osm.json';
 
-const NX = osm.cover[0].length, NY = osm.cover.length;
-const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < NX && y < NY;
-const cover = (x: number, y: number) => (inside(x, y) ? osm.cover[y][x] : '~');
-const road = (x: number, y: number) => +osm.roads[y][x];
-const built = (x: number, y: number) => +osm.built[y][x];
+// Pola liczymy w projekcji planszy (te same liczby co w wersji 1); siatka danych zaczyna się w polu (X0, Y0) i może rosnąć
+// w każdą stronę bez zmiany pól wpisanych niżej.
+const X0 = osm.proj.x0, Y0 = osm.proj.y0, NX = osm.proj.nx, NY = osm.proj.ny, X1 = X0 + NX, Y1 = Y0 + NY;
+const ORIGIN = Math.max(0, -X0, -Y0);
+const inside = (x: number, y: number) => x >= X0 && y >= Y0 && x < X1 && y < Y1;
+const at = (x: number, y: number) => (y - Y0) * NX + x - X0;
+const cover = (x: number, y: number) => (inside(x, y) ? osm.cover[y - Y0][x - X0] : '~');
+const road = (x: number, y: number) => +osm.roads[y - Y0][x - X0];
+const built = (x: number, y: number) => +osm.built[y - Y0][x - X0];
 /** wysokość terenu w voxelach */
-const height = (x: number, y: number) => Math.round(Math.max(0, parseInt(osm.ele[y].slice(x * 2, x * 2 + 2), 36) - 25) * 0.055);
+const height = (x: number, y: number) => Math.round(Math.max(0, parseInt(osm.ele[y - Y0].slice((x - X0) * 2, (x - X0) * 2 + 2), 36) - 25) * 0.055);
 const P = osm.points as Record<string, number[]>;
 
 function build(w: World): CityActors {
@@ -30,28 +34,28 @@ function build(w: World): CityActors {
 
   // odległość od morza (BFS po 8 sąsiadach)
   const dist = new Int16Array(NX * NY).fill(999), q: number[] = [];
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (sea(x, y)) { dist[y * NX + x] = 0; q.push(y * NX + x); }
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) if (sea(x, y)) { dist[at(x, y)] = 0; q.push(at(x, y)); }
   for (let k = 0; k < q.length; k++) {
-    const x = q[k] % NX, y = (q[k] / NX) | 0;
+    const x = (q[k] % NX) + X0, y = ((q[k] / NX) | 0) + Y0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const nx = x + dx, ny = y + dy; if (!inside(nx, ny)) continue;
-      const i = ny * NX + nx; if (dist[i] > dist[q[k]] + 1) { dist[i] = dist[q[k]] + 1; q.push(i); }
+      const i = at(nx, ny); if (dist[i] > dist[q[k]] + 1) { dist[i] = dist[q[k]] + 1; q.push(i); }
     }
   }
-  const D = (x: number, y: number) => dist[y * NX + x];
+  const D = (x: number, y: number) => dist[at(x, y)];
   const bay = (y: number) => y >= 46 && y <= 84;
-  const addaura = (x: number, y: number) => y >= 96 && y <= 138 && D(x, y) <= 7;
+  const addaura = (x: number, y: number) => y >= 96 && y <= 138 && x >= 55 && D(x, y) <= 7;
   // plaża: pola plaży z OSM i do 2 pól lądu za nimi (celowa przesada, w skali plaża ma 1 pole)
   const sand = new Uint8Array(NX * NY);
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
     if (cover(x, y) !== 's') continue;
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (inside(x + dx, y + dy) && !sea(x + dx, y + dy) && D(x + dx, y + dy) <= 3 && !height(x + dx, y + dy)) sand[(y + dy) * NX + x + dx] = 1;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (inside(x + dx, y + dy) && !sea(x + dx, y + dy) && D(x + dx, y + dy) <= 3 && !height(x + dx, y + dy)) sand[at(x + dx, y + dy)] = 1;
   }
-  const beach = (x: number, y: number) => inside(x, y) && !!sand[y * NX + x];
+  const beach = (x: number, y: number) => inside(x, y) && !!sand[at(x, y)];
   const [tx, ty] = P.tower;
 
   /* ---------- teren z pokrycia OSM ---------- */
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
     tag(0);
     const c = cover(x, y);
     if (c === '~') {
@@ -63,6 +67,7 @@ function build(w: World): CityActors {
     const rock: Mat = k0 < 0.5 ? 'siRock' : 'siRock2';
     let m: Mat;
     if (beach(x, y)) { if (bay(y)) tag(T['mondello-beach']); else if (addaura(x, y)) tag(T.addaura); m = k0 < 0.5 ? 'sand' : 'sand2'; }
+    else if (r === 4 && !h) m = 'cobble';
     else if (r && !h) m = r >= 2 ? 'side1' : 'side2';
     else if (Math.hypot(x - tx, y - ty) < 3.5 && !h) m = (x + y) % 3 ? 'cobble' : 'paveL';
     else if (c === 'r' || (D(x, y) <= 1 && !bay(y))) m = rock;
@@ -73,13 +78,13 @@ function build(w: World): CityActors {
     set(x, y, 0, m);
     strata(x, y);
     if (h) {
-      tag(y < 44 && x > 30 ? T['capo-gallo'] : 0); // masyw Monte Gallo z Pizzo Sella
+      tag(y < 44 && x > 30 && x + y > 60 ? T['capo-gallo'] : 0); // masyw Monte Gallo z Pizzo Sella
       for (let z = 1; z <= h; z++) {
         const k = h3(x, y, z), top = z === h;
         // wierzch zbocza według pokrycia: las, zarośla albo goła skała; ściany zawsze skała
         set(x, y, z, !top || c === 'r' ? (k < 0.5 ? 'siRock' : 'siRock2')
           : c === 'w' ? (k < 0.5 ? 'pine1' : 'pine2')
-          : r ? 'side2'
+          : r === 4 ? 'cobble' : r ? 'side2'
           : k < 0.45 ? 'scrub1' : k < 0.8 ? 'scrub2' : k < 0.86 ? 'broom' : 'siRock');
       }
     }
@@ -97,7 +102,7 @@ function build(w: World): CityActors {
   // Eksperyment poza zakresem pilota (brzeg i pokrycie terenu): ?noroofs go wyłącza.
   const roofs = typeof location === 'undefined' || !new URLSearchParams(location.search).has('noroofs');
   const WALLS = ['palP', 'palT1', 'palO', 'stoneL', 'palT2'];
-  for (let y = 0; roofs && y < NY; y++) for (let x = 0; x < NX; x++) {
+  for (let y = Y0; roofs && y < Y1; y++) for (let x = X0; x < X1; x++) {
     const n = built(x, y);
     if (!n || sea(x, y) || road(x, y) || beach(x, y) || Math.hypot(x - tx, y - ty) < 3.5) continue;
     if (h3(x, y, 21) > Math.min(0.42, 0.06 + n * 0.07)) continue;
@@ -132,10 +137,54 @@ function build(w: World): CityActors {
     for (let x = X0 - 1; x >= 0 && sea(x, sy); x--) set(x, sy, 1, 'wood');
   }
   // parasole na piasku
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
     if (cover(x, y) !== 's' || !bay(y) || y % 3 || get(x, y, 1)) continue;
     set(x, y, 1, 'wood'); set(x, y, 2, y % 2 ? 'awnR' : 'awnW');
   }
+
+  /* ---------- Monte Pellegrino: sanktuarium, zamek, jaskinie (pola z OSM; budowle większe niż w skali) ---------- */
+  tag(0);
+  const rockAt = (x: number, y: number, z: number): Mat => (h3(x, y, z) < 0.5 ? 'siRock' : 'siRock2');
+  // Santuario di Santa Rosalia: fasada dostawiona do skały, kościół jest w grocie za nią. Skała nad i za fasadą, od frontu plac.
+  {
+    const [sx, sy] = P.santuario, g = height(sx, sy);
+    for (let y = sy - 3; y <= sy + 3; y++) for (let x = sx - 4; x <= sx; x++) {
+      // skalna ściana z nawisem: rośnie w głąb góry (w stronę -x)
+      const top = g + 5 + Math.min(3, sx - x) + (h3(x, y, 31) < 0.5 ? 1 : 0);
+      for (let z = Math.max(1, height(x, y)); z <= top; z++) set(x, y, z, z === top && h3(x, y, 32) < 0.4 ? 'scrub1' : rockAt(x, y, z));
+    }
+    for (let y = sy - 3; y <= sy + 3; y++) for (let x = sx + 1; x <= sx + 4; x++) { for (let z = height(x, y) + 1; z <= g; z++) set(x, y, z, rockAt(x, y, z)); for (let z = g + 1; z <= g + 12; z++) set(x, y, z, 0); set(x, y, g, (x + y) % 3 ? 'paveL' : 'cobble'); }
+    // fasada zwrócona na +x: trzy przęsła, drzwi w środku, okno nad nimi, szczyt z dzwonem i krzyżem
+    for (let y = sy - 2; y <= sy + 2; y++) for (let z = g + 1; z <= g + 5; z++) {
+      const mid = y === sy;
+      set(sx + 1, y, z, mid && z <= g + 2 ? 'door' : mid && z === g + 4 ? 'winD' : z === g + 5 || Math.abs(y - sy) === 2 ? 'trimW' : 'palT1');
+    }
+    for (let y = sy - 1; y <= sy + 1; y++) set(sx + 1, y, g + 6, y === sy ? 'winD' : 'trimW');
+    set(sx + 1, sy, g + 7, 'trimW'); set(sx + 1, sy, g + 8, 'gold');
+  }
+  // Castello Utveggio (1928–1933): czerwonawy zamek na skalnym cyplu nad miastem, z wieżą i blankami
+  {
+    const [ux, uy] = P.utveggio; let g = 0;
+    for (let y = uy - 2; y <= uy + 2; y++) for (let x = ux - 2; x <= ux + 2; x++) g = Math.max(g, height(x, y));
+    for (let y = uy - 2; y <= uy + 2; y++) for (let x = ux - 2; x <= ux + 2; x++) for (let z = height(x, y) + 1; z <= g; z++) set(x, y, z, rockAt(x, y, z));
+    B(ux - 2, ux + 2, uy - 2, uy + 2, g + 1, g + 4, (x, y, z) => ((x === ux + 2 || y === uy + 2) && z >= g + 2 && z <= g + 3 && (x + y) % 2 === 0 ? 'winD' : 'granR'));
+    for (let y = uy - 2; y <= uy + 2; y++) for (let x = ux - 2; x <= ux + 2; x++) if ((x === ux - 2 || x === ux + 2 || y === uy - 2 || y === uy + 2) && (x + y) % 2 === 0) set(x, y, g + 5, 'granR');
+    B(ux - 1, ux, uy - 1, uy, g + 5, g + 8, 'granR'); set(ux - 1, uy - 1, g + 9, 'granR'); set(ux, uy, g + 9, 'granR');
+  }
+  // Jaskinie: skalny występ z ciemnym otworem od strony widza. Trzy wejścia grot Addaura mają tag miejsca Addaura
+  // (jego opis mówi o grotach z rytami), pozostałe to scenografia.
+  const cave = (name: string, t: number) => {
+    const [cx, cy] = P[name]; let g = 0;
+    for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) g = Math.max(g, height(x, y));
+    tag(t);
+    for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) {
+      const front = x === cx + 1 || y === cy + 1, hole = front && (x === cx || y === cy);
+      for (let z = Math.min(g, height(x, y)) + 1; z <= g + 4; z++) set(x, y, z, hole && z > g && z <= g + 3 ? 'slit' : z === g + 4 && h3(x, y, z) < 0.4 ? 'scrub2' : rockAt(x, y, z));
+    }
+    tag(0);
+  };
+  for (const n of ['caveAddaura', 'cavePerciata']) cave(n, T.addaura);
+  for (const n of ['caveNiscemi', 'caveCondannato', 'caveRegina']) cave(n, 0);
 
   /* ---------- latarnia na Capo Gallo (OSM: Faro di Capo Gallo) ---------- */
   tag(T['capo-gallo']);
@@ -153,6 +202,7 @@ function build(w: World): CityActors {
 export const mondelloOsm: AreaBoard = {
   ...mondello, id: 'mondello-osm', build,
   spots: ['mondello-beach', 'addaura', 'capo-gallo'],
-  world: { side: Math.max(NX, NY), top: 60 },
+  // świat: kwadrat, w którym mieści się siatka przesunięta o origin (pole projekcji 0, 0 stoi w voxelu origin, origin)
+  world: { side: Math.max(X1, Y1) + ORIGIN, origin: ORIGIN, top: 70 },
   alt: 'Isometric model of the coast north of Palermo seen from the sea: the Capo Gallo headland with its lighthouse and Monte Gallo on the right, the bay of Mondello with a bathing house on piles and a round watchtower in the middle, and the wooded Monte Pellegrino above the rocky shore of Addaura on the left.',
 };

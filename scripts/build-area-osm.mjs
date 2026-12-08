@@ -13,16 +13,23 @@ const cache = join(root, '.geo-cache');
 const outDir = join(root, 'src', 'explainers', 'areas', 'boards', 'data');
 
 /** origin: [lat, lon] punktu, który trafia w pole `at`; scale: voxele na km; north: kierunek północy na siatce; nx, ny: wymiary siatki
- *  (plansza Mondello: 120 pól kafla głównego wszerz, 172 w głąb, czyli kafel i pas przed nim aż do krawędzi świata silnika).
+ *  x0, y0: pole projekcji w rogu siatki. Projekcja się nie zmienia, gdy siatka rośnie: nowe klocki dostają tylko inne x0, y0, nx, ny,
+ *  więc pola wpisane w plikach plansz zostają ważne (Mondello: od Capo Gallo po Arenellę, z całym Monte Pellegrino).
  *  check: punkty z nagłówka planszy v1 (lat, lon → oczekiwane pole) do samokontroli projekcji. points: budowle stawiane ręcznie. */
 const AREAS = {
   mondello: {
-    origin: [38.2015, 13.3273], at: [60.5, 60.6], scale: 22, north: [1, -1], nx: 120, ny: 172,
+    origin: [38.2015, 13.3273], at: [60.5, 60.6], scale: 22, north: [1, -1], x0: -24, y0: 0, nx: 144, ny: 232,
     check: [
       ['Piazza Mondello', 38.2076, 13.3264, 69, 48], ['Antico Stabilimento Balneare', 38.2026, 13.3272, 62, 58],
       ['Valdesi', 38.1962, 13.3310, 56, 74], ['Faro di Capo Gallo', 38.2235, 13.3166, 84, 8], ['Addaura', 38.189, 13.3514, 71, 115],
     ],
-    points: { tower: [38.2076, 13.3264], stabilimento: [38.2026, 13.3272], lighthouse: [38.2235, 13.3166] },
+    points: {
+      tower: [38.2076, 13.3264], stabilimento: [38.2026, 13.3272], lighthouse: [38.2235, 13.3166],
+      // Monte Pellegrino (OSM, 8 grudnia 2026): sanktuarium, zamek i wejścia do jaskiń
+      santuario: [38.1680065, 13.3518476], utveggio: [38.1519945, 13.3555436],
+      caveAddaura: [38.1867985, 13.3513591], caveCaprara: [38.1868237, 13.3523053], cavePerciata: [38.18656, 13.353935],
+      caveNiscemi: [38.1653373, 13.3439094], caveCondannato: [38.1519398, 13.3613865], caveRegina: [38.1462911, 13.3715424],
+    },
   },
 };
 
@@ -36,9 +43,11 @@ const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((A.origin[0] * Math.PI) / 180)
 const nl = Math.hypot(...A.north), nv = [A.north[0] / nl, A.north[1] / nl], ev = [-nv[1], nv[0]];
 /** (km na wschód, km na północ) → przesunięcie na siatce */
 const vec = (dE, dN) => [A.scale * (dN * nv[0] + dE * ev[0]), A.scale * (dN * nv[1] + dE * ev[1])];
-const proj = (lat, lon) => { const [dx, dy] = vec((lon - A.origin[1]) * KM_LON, (lat - A.origin[0]) * KM_LAT); return [A.at[0] + dx, A.at[1] + dy]; };
+/** pole siatki (liczone od jej rogu, czyli pole projekcji minus x0, y0) */
+const AT = [A.at[0] - A.x0, A.at[1] - A.y0];
+const proj = (lat, lon) => { const [dx, dy] = vec((lon - A.origin[1]) * KM_LON, (lat - A.origin[0]) * KM_LAT); return [AT[0] + dx, AT[1] + dy]; };
 const unproj = (x, y) => {
-  const u = (x - A.at[0]) / A.scale, v = (y - A.at[1]) / A.scale;
+  const u = (x - AT[0]) / A.scale, v = (y - AT[1]) / A.scale;
   const dN = u * nv[0] + v * nv[1], dE = u * ev[0] + v * ev[1];
   return [A.origin[0] + dN / KM_LAT, A.origin[1] + dE / KM_LON];
 };
@@ -56,6 +65,7 @@ const query = `[out:json][timeout:120];
  way["landuse"]${bb}; relation["landuse"]${bb};
  way["leisure"~"^(park|garden|nature_reserve)$"]${bb};
  way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${bb};
+ way["highway"]["name"="Salita Santa Rosalia"]${bb};
  node["natural"="peak"]${bb};
 );out geom;
 way["building"]${bb};out center qt;`;
@@ -204,11 +214,12 @@ const RANK = { tertiary: 1, secondary: 2, primary: 3, trunk: 3, motorway: 3 };
 const roads = new Uint8Array(NX * NY);
 for (const e of els) {
   if (e.type !== 'way' || !e.tags?.highway || !e.geometry || e.tags.tunnel === 'yes') continue;
-  const rk = RANK[e.tags.highway]; if (!rk) continue;
+  // 4: stara droga pielgrzymów na Monte Pellegrino (ścieżka)
+  const rk = e.tags.name === 'Salita Santa Rosalia' ? 4 : RANK[e.tags.highway]; if (!rk) continue;
   const l = line(e.geometry);
   for (let i = 1; i < l.length; i++) {
     const [ax, ay] = l[i - 1], [bx, by] = l[i], steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 3));
-    for (let k = 0; k <= steps; k++) { const x = Math.floor(ax + ((bx - ax) * k) / steps), y = Math.floor(ay + ((by - ay) * k) / steps); if (x >= 0 && y >= 0 && x < NX && y < NY && land[y * NX + x]) roads[y * NX + x] = Math.max(roads[y * NX + x], rk); }
+    for (let k = 0; k <= steps; k++) { const x = Math.floor(ax + ((bx - ax) * k) / steps), y = Math.floor(ay + ((by - ay) * k) / steps); if (x >= 0 && y >= 0 && x < NX && y < NY && land[y * NX + x] && roads[y * NX + x] !== 4) roads[y * NX + x] = rk === 4 ? 4 : Math.max(roads[y * NX + x], rk); }
   }
 }
 const built = new Uint8Array(NX * NY); let nb = 0;
@@ -219,8 +230,8 @@ for (const e of els) {
 }
 const peaks = els.filter((e) => e.type === 'node' && e.tags?.natural === 'peak' && e.tags.ele).map((e) => {
   const [x, y] = proj(e.lat, e.lon);
-  return { name: e.tags.name ?? '', ele: +e.tags.ele, x: +x.toFixed(1), y: +y.toFixed(1) };
-}).filter((p) => p.x >= -NX / 2 && p.y >= -NY / 2 && p.x < NX * 1.5 && p.y < NY * 1.5);
+  return { name: e.tags.name ?? '', ele: +e.tags.ele, x: +(x + A.x0).toFixed(1), y: +(y + A.y0).toFixed(1) };
+}).filter((p) => p.x >= A.x0 && p.y >= A.y0 && p.x < A.x0 + NX && p.y < A.y0 + NY);
 
 
 /* ---------- wysokości (model terenu) ---------- */
@@ -273,11 +284,11 @@ for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (land[y * NX + x]) 
 
 /* ---------- zapis i raport ---------- */
 const rows = (f) => Array.from({ length: NY }, (_, y) => Array.from({ length: NX }, (_, x) => f(y * NX + x)).join(''));
-const points = Object.fromEntries(Object.entries(A.points).map(([k, [la, lo]]) => [k, proj(la, lo).map(Math.round)]));
+const points = Object.fromEntries(Object.entries(A.points).map(([k, [la, lo]]) => [k, proj(la, lo).map((v, i) => Math.round(v) + (i ? A.y0 : A.x0))]));
 const out = {
   attribution: 'Data © OpenStreetMap contributors, ODbL 1.0. Elevation: Tilezen Terrain Tiles (EU-DEM from Copernicus data, SRTM courtesy of the U.S. Geological Survey)',
   fetched: (osm.osm3s?.timestamp_osm_base ?? '').slice(0, 10),
-  proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, nx: NX, ny: NY },
+  proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, x0: A.x0, y0: A.y0, nx: NX, ny: NY },
   bbox,
   cover: rows((i) => cover[i]), roads: rows((i) => roads[i]), built: rows((i) => built[i]),
   // wysokość pola w metrach: dwa znaki w systemie 36 na pole
@@ -289,7 +300,7 @@ const file = join(outDir, `${id}.osm.json`);
 writeFileSync(file, JSON.stringify(out, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 
 console.log(`Samokontrola projekcji (pole wyliczone / pole z nagłówka planszy v1):`);
-for (const [name, la, lo, ex, ey] of A.check) { const [x, y] = proj(la, lo); console.log(`  ${name}: (${x.toFixed(1)}, ${y.toFixed(1)}) / (${ex}, ${ey})  różnica ${Math.hypot(x - ex, y - ey).toFixed(1)}`); }
+for (const [name, la, lo, ex, ey] of A.check) { const [x, y] = proj(la, lo).map((v, i) => v + (i ? A.y0 : A.x0)); console.log(`  ${name}: (${x.toFixed(1)}, ${y.toFixed(1)}) / (${ex}, ${ey})  różnica ${Math.hypot(x - ex, y - ey).toFixed(1)}`); }
 const cnt = {}; for (const c of cover) cnt[c] = (cnt[c] ?? 0) + 1;
 console.log(`Linia brzegowa: ${coast.length} odcinków, obszary: ${nc}. Pokrycie: ${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
 console.log(`Wielokąty: ${polys.length}, pola z drogą: ${roads.reduce((a, b) => a + (b ? 1 : 0), 0)}, budynki na siatce: ${nb}, szczyty: ${peaks.length}.`);

@@ -26,7 +26,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   const city = areaCity(area, def);
   // plansza z własnym światem (bez działek) ma własną instancję silnika i własny rozmiar płótna
-  const make = def.world ? engine({ side: def.world.side, origin: 0, plots: false, top: def.world.top }).createBoard : createBoard;
+  const make = def.world ? engine({ side: def.world.side, origin: def.world.origin ?? 0, plots: false, top: def.world.top }).createBoard : createBoard;
   const size: [number, number] | undefined = def.world ? [def.world.side * 4 + 16, def.world.side * 2 + (def.world.top ?? 44) + 20] : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend'), building = $<HTMLElement>('.cp-building');
