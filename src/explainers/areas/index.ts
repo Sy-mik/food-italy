@@ -4,7 +4,7 @@
 // na telefonie (węższa niż 700 px) plansza w przyklejonym oknie, pod nią karty miejsc kierujące kamerą, jak w miastach.
 import '../capitals/capitals.css';
 import type { MountExplainer } from '../index';
-import { createBoard, type Board } from '../capitals/engine';
+import { createBoard, engine, type Board } from '../capitals/engine';
 import { boardLayout, createBoardView } from '../capitals/board-view';
 import { areaById, KIND_LABEL, type AreaEntry } from '../../areas';
 import { BOARDS, areaCity } from './boards';
@@ -13,7 +13,9 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 export const mount: MountExplainer = (root, close, ctx) => {
   const [areaId, spotId] = (ctx.dishId ?? '').split('/');
-  const area = areaById(areaId), def = area?.board ? BOARDS[area.board] : undefined;
+  // ?board=<id>: inna plansza tej samej okolicy (pilot z danych OSM obok wersji 1)
+  const alt = BOARDS[new URLSearchParams(location.search).get('board') ?? ''];
+  const area = areaById(areaId), def = area && alt?.area === area.id ? alt : area?.board ? BOARDS[area.board] : undefined;
   root.innerHTML = boardLayout('Places', 'Building the area…');
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   $<HTMLButtonElement>('[data-close]').onclick = close;
@@ -23,6 +25,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     return () => {};
   }
   const city = areaCity(area, def);
+  // plansza z własnym światem (bez działek) ma własną instancję silnika i własny rozmiar płótna
+  const make = def.world ? engine({ side: def.world.side, origin: 0, plots: false, top: def.world.top }).createBoard : createBoard;
+  const size: [number, number] | undefined = def.world ? [def.world.side * 4 + 16, def.world.side * 2 + (def.world.top ?? 44) + 20] : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend'), building = $<HTMLElement>('.cp-building');
   const cp = $<HTMLElement>('.cp');
@@ -36,7 +41,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
 
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false;
   const view = createBoardView({
-    root, full: false, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
+    root, full: false, cards, winH: WIN_H, size, board: () => board, pinned: () => pinned,
     onRotate: () => { hover = 0; board?.rotate(); show(); },
     onNight: () => {},
     pin: (tag) => { pinned = tag; hover = 0; show(); },
@@ -106,7 +111,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
 
   function build() {
     const q = new URLSearchParams(location.search);
-    board = createBoard(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    board = make(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
     building.hidden = true;
     board.tags.forEach((t, i) => {
       if (!t) return;

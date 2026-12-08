@@ -12,4 +12,7 @@ export interface AreaBoard {
   alt: string;
   build: City['build'];
   north?: City['north'];
+  /** własny świat zamiast standardowej planszy z działkami: kwadrat o boku `side` voxeli, bez działek (engine() w capitals/engine.ts);
+   *  `top`: margines nad tylnym rogiem w pikselach */
+  world?: { side: number; top?: number };
 }

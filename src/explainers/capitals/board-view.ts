@@ -3,7 +3,7 @@
 // (plansza w przyklejonym oknie, przewijanie kart kieruje kamerę). Używają jej plansze stolic (capitals/index.ts)
 // i plansze okolic warstwy Places (areas/index.ts). Moduł nie wie nic o daniach ani o tym, co opisują tagi.
 // Układ HTML: boardLayout() (klasy .cp z capitals.css).
-import { W, H, type Board } from './engine';
+import { W as STD_W, H as STD_H, type Board } from './engine';
 
 /** Szkielet nakładki z planszą: nagłówek, zakładki, płótno z przyciskami, legenda i opis (style: capitals.css). */
 export function boardLayout(kicker: string, building: string) {
@@ -52,6 +52,8 @@ export interface BoardViewOpts {
   pin: (tag: number) => void;
   /** telefon z kartami: elementy, które przy przewijaniu decydują o kadrze (karty z data-tag; bez data-tag = całe miasto) */
   cardSel?: string;
+  /** rozmiar płótna planszy, gdy inny niż standardowe 912×512 (plansze okolic z własnym światem) */
+  size?: [number, number];
 }
 
 export function createBoardView(o: BoardViewOpts) {
@@ -59,6 +61,9 @@ export function createBoardView(o: BoardViewOpts) {
   const cp = $<HTMLElement>('.cp'), stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), wrap = $<HTMLElement>('.cp-stagewrap');
   const info = $<HTMLElement>('.cp-info'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
   const { full, cards } = o;
+  const [W, H] = o.size ?? [STD_W, STD_H];
+  // proporcje okna planszy w arkuszu stylów są standardowe; inne płótno ustawia własne
+  if (o.size && !full && !cards) stage.style.aspectRatio = `${W} / ${H}`;
   const WIN_H = o.winH;
   if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
 

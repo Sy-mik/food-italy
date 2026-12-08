@@ -3,14 +3,16 @@
 // dwa wiersze ścian (lewa = ściana +y, prawa = ściana +x). Statyczny świat renderuje się raz do buforów
 // kolor + głębia + tag; ruchome obiekty („aktorzy”) są dorysowywane co klatkę z testem głębi.
 // Świat to plansza 3×3: kafel główny 120×120 w środku i do ośmiu działek 40×40 dookoła.
+// Plansze okolic warstwy Places mogą mieć inny świat: kwadrat o dowolnym boku, bez działek (engine({ side, plots: false })).
+// Geometria (bok świata, rozmiar płótna) należy do instancji silnika, więc dwie plansze różnej wielkości mogą żyć naraz.
 // Miasto = obiekt City z funkcją build(w), która stawia voxele przez API World (patrz cities/milano.ts).
 import { COATS, M, MATS, h3 } from './materials';
 
+/** rozmiar płótna standardowej planszy stolicy */
 export const W = 912, H = 512;
-const OX = 456, OY = 44;
 /** N: kafel główny, SAT: działka, GAP: odstęp, MO: początek kafla głównego w świecie, WN: bok świata. */
 export const N = 120, SAT = 40, GAP = 12, MO = SAT + GAP, WN = MO * 2 + N, ZMIN = -12, ZMAX = 84;
-const NZ = ZMAX - ZMIN, NN = WN * WN;
+const NZ = ZMAX - ZMIN, STD_N = N;
 /** Początek działki w świecie dla kolumny/wiersza 0, 1, 2 (środkowa działka stoi na osi kafla głównego). */
 export const SLOT = [0, MO + SAT, MO + N + GAP];
 
@@ -72,6 +74,8 @@ export interface City {
   build(w: World): CityActors;
 }
 export interface Board {
+  /** rozmiar płótna w pikselach planszy [szerokość, wysokość] (zależy od geometrii silnika) */
+  size: [number, number];
   tags: (TagInfo | null)[];
   T: Record<string, number>;
   destroy(): void;
@@ -103,6 +107,23 @@ const hexc = (s: string) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5)
 const cl = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
 const pk = (r: number, g: number, b: number) => (255 << 24) | (cl(b) << 16) | (cl(g) << 8) | cl(r);
 const pkh = (s: string) => { const c = hexc(s); return pk(c[0], c[1], c[2]); };
+export interface List {
+  n: number; key: Int32Array; X: Int16Array; Y: Int16Array; z: Int8Array; sum: Int16Array; tag: Uint8Array;
+  col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
+}
+const SUN = [-0.256, 0.427, 0.626];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const T_FLOOR = 1.1, T_BUILT = 5.2;
+
+/** Geometria świata jednej instancji silnika. `side`: bok kwadratowego świata w voxelach, `origin`: przesunięcie współrzędnych
+ *  budowania względem rogu świata (w planszach stolic to początek kafla głównego), `plots`: układ kafel + działki 40×40,
+ *  `top`: margines nad tylnym rogiem świata w pikselach (miejsce na wysokie budowle i góry). */
+export interface Geo { side: number; origin: number; plots: boolean; top?: number }
+
+/** Silnik dla danej geometrii. Plansze stolic używają instancji standardowej (eksporty na końcu pliku). */
+export function engine(geo: Geo) {
+const WN = geo.side, MO = geo.origin, N = geo.plots ? STD_N : WN - MO, NN = WN * WN;
+const OY = geo.top ?? 44, W = WN * 4 + 16, H = WN * 2 + OY + 20, OX = W / 2;
 const I = (x: number, y: number, z: number) => (z - ZMIN) * NN + y * WN + x;
 const inb = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < WN && y < WN && z >= ZMIN && z < ZMAX;
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
@@ -111,7 +132,7 @@ function rot(x: number, y: number, r: number): [number, number] {
 }
 
 /* ---------- świat w bazowej orientacji ---------- */
-export function createWorld(tags: (TagInfo | null)[]) {
+function createWorld(tags: (TagInfo | null)[]) {
   const vox = new Uint16Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
   const lights: Light[] = [], chimneys: number[][] = [], bulbs: number[][] = [];
   const known: Record<string, number> = {};
@@ -190,6 +211,7 @@ export function createWorld(tags: (TagInfo | null)[]) {
   }
 
   function plot(i: number, j: number, tag: number, top: (x: number, y: number) => Mat, fn?: () => void) {
+    if (!geo.plots) throw new Error('capitals: this world has no plots');
     ox = SLOT[i]; oy = SLOT[j]; curTag = tag;
     for (let y = 0; y < SAT; y++) for (let x = 0; x < SAT; x++) {
       set(x, y, 0, top(x, y));
@@ -210,12 +232,7 @@ export function createWorld(tags: (TagInfo | null)[]) {
 }
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
-export interface List {
-  n: number; key: Int32Array; X: Int16Array; Y: Int16Array; z: Int8Array; sum: Int16Array; tag: Uint8Array;
-  col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
-}
-const SUN = [-0.256, 0.427, 0.626];
-export function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
+function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
   const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ);
   for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
     const i = I(x, y, z), m = vox[i]; if (!m) continue;
@@ -326,7 +343,6 @@ function cached(L: List, mode: number) {
 }
 
 /* ---------- niebo ---------- */
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function makeSky(stops: string[]) {
   const out = new Uint32Array(W * H), c = stops.map(pkh), n = c.length - 1;
   for (let y = 0; y < H; y++) { const f = (y / (H - 1)) * n, i = Math.min(n - 1, Math.floor(f)), fr = f - i; for (let x = 0; x < W; x++) out[y * W + x] = fr > (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 ? c[i + 1] : c[i]; }
@@ -348,10 +364,8 @@ function makeClouds() {
 }
 
 /* ---------- plansza na canvasie ---------- */
-const T_FLOOR = 1.1, T_BUILT = 5.2;
-
 /** Buduje miasto i rysuje je na canvasie 912×512. `opts.t`: sekunda animacji budowy, od której zacząć (zrzuty ekranu). */
-export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number } = {}): Board {
+function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number } = {}): Board {
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d')!;
   const img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
@@ -518,6 +532,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   const CH = 12, plotLbl: { tag: number; text: string; x: number; y: number }[][] = [];
   function plotLabels(r: number) {
     if (plotLbl[r]) return plotLbl[r];
+    if (!geo.plots) return (plotLbl[r] = []);
     const out: { tag: number; text: string; x: number; y: number }[] = [];
     const mc = rot(MO + N / 2, MO + N / 2, r), midY = OY + mc[0] + mc[1];
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
@@ -620,7 +635,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   kick();
 
   return {
-    tags: TAGS, T: world.T,
+    size: [W, H], tags: TAGS, T: world.T,
     destroy() { dead = true; if (raf) cancelAnimationFrame(raf); },
     // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy); budowę powtarza REPLAY
     // płynnie tylko po zbudowaniu i bez ograniczonego ruchu; lista docelowa liczy się od razu (przed animacją, nie w jej środku)
@@ -689,9 +704,15 @@ function spritesFrom(L: List, TAGS: (TagInfo | null)[]): Record<string, HTMLCanv
   return out;
 }
 /** Buduje miasto bez planszy i zwraca obrazki działek według id (kilkaset ms: wołać leniwie, trzymać wynik). */
-export function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasElement> {
+function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasElement> {
   const TAGS: (TagInfo | null)[] = [null, ...city.tags];
   const world = createWorld(TAGS);
   city.build(world.w);
   return spritesFrom(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
+return { createWorld, buildList, createBoard, renderPlotSprites };
+}
+
+/* ---------- standardowa plansza stolicy: kafel 120×120 i działki, płótno 912×512 ---------- */
+const STD = engine({ side: WN, origin: MO, plots: true });
+export const createWorld = STD.createWorld, buildList = STD.buildList, createBoard = STD.createBoard, renderPlotSprites = STD.renderPlotSprites;

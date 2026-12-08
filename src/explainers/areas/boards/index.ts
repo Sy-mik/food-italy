@@ -3,9 +3,11 @@ import type { City, TagInfo } from '../../capitals/engine';
 import type { Area } from '../../../schema';
 import type { AreaBoard } from './types';
 import { mondello } from './mondello';
+import { mondelloOsm } from './mondello-osm';
 
 export type { AreaBoard };
-export const BOARDS: Record<string, AreaBoard> = { mondello };
+// mondello-osm: pilot z danych OSM, do porównania z wersją 1 (?board=mondello-osm)
+export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm };
 
 /** Krótki podpis źródła: „Wikipedia (IT) · Mondello” albo nazwa strony. */
 export function sourceName(url: string) {
