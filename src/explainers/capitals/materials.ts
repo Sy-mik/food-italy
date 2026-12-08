@@ -218,3 +218,15 @@ mat('cbBrd', '#cc5a2c', { noise: 0.05 }); mat('cbPepR', '#d8301e', { noise: 0.04
 mat('cbTruf', '#e2d2a4', { noise: 0.05 }); mat('cbTruf2', '#c4ae78', { noise: 0.06 });
 mat('cbBeech', '#5d8f3c', { noise: 0.1 }); mat('cbBeech2', '#78a64a', { noise: 0.1 }); mat('cbBeech3', '#4a7632', { noise: 0.1 });
 mat('cbDog', '#5e4028', { noise: 0.05 }); mat('cbBell', '#a87c38', { noise: 0.05 });
+// L'Aquila (przedrostek aq): biały i różowy kamień (Fontana delle 99 cannelle, fasada Collemaggio), kamień fortu i domów,
+// maccheroni alla chitarra z pallottine, pallotte, mortadella z Campotosto, scrippelle w rosole i timballo, arrosticini, trawa płaskowyżu,
+// parrozzo w środku, kwiaty i znamiona szafranu, confetti w kolorach okazji.
+mat('aqSt', '#ece4d4', { noise: 0.05 }); mat('aqSt2', '#d8ccb6', { noise: 0.07 }); mat('aqSt3', '#c9bba0', { noise: 0.08 }); mat('aqPk', '#dcaaa0', { noise: 0.05 });
+mat('aqMask', '#9c8f80', { noise: 0.06 }); mat('aqFor', '#bdb096', { noise: 0.08 }); mat('aqFor2', '#aa9d82', { noise: 0.08 });
+mat('aqChi', '#ecc65e', { noise: 0.04 }); mat('aqPall', '#7a3a26', { noise: 0.06 }); mat('aqPal', '#d9a24a', { noise: 0.05 });
+mat('aqMor', '#b0695a', { noise: 0.05 }); mat('aqMorI', '#e6a39a', { noise: 0.04 }); mat('aqLard', '#f6efe6', { noise: 0.02 });
+mat('aqScr', '#f0dc9a', { noise: 0.04 }); mat('aqScr2', '#d9b25e', { noise: 0.05 }); mat('aqBro', '#e0b04a', { noise: 0.04 }); mat('aqFill', '#b8452e', { noise: 0.05 });
+mat('aqArr', '#7e3a2a', { noise: 0.06 }); mat('aqSkw', '#dcc49a', { noise: 0.04 }); mat('aqPas', '#a9b86a', { noise: 0.08 }); mat('aqPas2', '#97a65a', { noise: 0.08 });
+mat('aqDome', '#f2f2ee', { noise: 0.02 }); mat('aqParY', '#f0c850', { noise: 0.04 });
+mat('aqSaf', '#9a72c4', { noise: 0.06 }); mat('aqSaf2', '#b48fdc', { noise: 0.06 }); mat('aqStig', '#cc2a1e', { noise: 0.05 }); mat('aqLeafS', '#6e8e46', { noise: 0.08 });
+mat('aqCW', '#faf6ec', { noise: 0.02 }); mat('aqCP', '#f4b6c8', { noise: 0.03 }); mat('aqCB', '#a8d4ee', { noise: 0.03 }); mat('aqCY', '#f2dc7c', { noise: 0.03 }); mat('aqCR', '#d8423a', { noise: 0.03 });

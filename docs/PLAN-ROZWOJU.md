@@ -855,7 +855,7 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 
 **Zrobione (7 grudnia 2026):** plansza w Campobasso, szczegóły w sekcji 26. Zmiany względem planu: Agnone i Capracotta dzielą działkę północno-zachodnią, San Pietro Avellana stoi z Conca Casale na zachodniej, a Termoli z San Martino in Pensilis na północno-wschodniej. Caciocavallo nie dojrzewa w grotach: hasło mówi o przewiewnym pomieszczeniu.
 
-### Abruzja: L'Aquila, motyw „Gran Sasso i szafran” (propozycja z 8 grudnia 2026, czeka na akceptację)
+### Abruzja: L'Aquila, motyw „Gran Sasso i szafran” (propozycja z 8 grudnia 2026; zbudowane tego samego dnia, opis w §27)
 
 Kierunki policzone ze współrzędnych miejsc z `data/regions/13-abruzzo.json` i z gmin: prawie cała kuchnia Abruzji leży na wschód od L'Aquili, więc widz stoi na wschodzie (osie jak w Palermo: +x północny wschód, +y południowy wschód, `north: [1, -1]`), a działki zajmują przednie sloty.
 
@@ -866,7 +866,7 @@ Kierunki policzone ze współrzędnych miejsc z `data/regions/13-abruzzo.json` i
 - (1, 2) południowy wschód, Navelli (114°, 30 km) i Sulmona (128°, 55 km): fioletowe pola krokusów szafranu, pracownia confetti.
 - Wolne: tylne sloty (zachód i południe).
 
-Decyzje do potwierdzenia: (1) motyw i osie jak wyżej; (2) trzy tagi na wybrzeżu (Pescara, trabocchi, Vasto) czy tylko Vasto z trabocchi; (3) czy tratturo na kafelku głównym, skoro jest już w Campobasso.
+Decyzje (użytkownik napisał „ok kontynuujmy”, rozstrzygnięcia moje): (1) motyw i osie jak wyżej; (2) na wybrzeżu dwa tagi: Pescara z parrozzo oraz Vasto z ventricina i trabocco; (3) tratturo na kafelku głównym tylko jako krótki początek szlaku przy Collemaggio. Teramo trafiło na działkę północną razem z Campotosto (zob. §27).
 
 ### Basilicata: Matera, motyw „miasto w skale”
 
@@ -1097,3 +1097,39 @@ Plik: `src/explainers/capitals/cities/campobasso.ts`. Molise (`'14'`) prowadzi t
 **Obejrzane:** widok podstawowy, trzy obrócone, nocny i telefon (390 px), każde miejsce w powiększeniu; wszystkie 11 tagów widać w każdym obrocie, nic nie wychodzi poza płótno (policzone z listy voxeli).
 
 **Dalej:** wolne tylne sloty (0, 0) na południu (Sepino i Saepinum na tratturo Pescasseroli–Candela), (0, 1) na południowym wschodzie (Gildone z sagrą torcinelli) i (1, 0) na południowym zachodzie. Słabe miejsca: centrum murattiano zajmuje ok. 40% kafla; signore (już w kształcie ula) wiszą na tle ściany domu, więc słabiej odcinają się od tła.
+
+## 27. Plansze stolic: L'Aquila (8 grudnia 2026)
+
+Plansza Abruzji, `src/explainers/capitals/cities/laquila.ts`, materiały z przedrostkiem `aq`. Propozycja w §21.
+
+**Osie i położenie.** Jak w Palermo: +x to północny wschód, +y to południowy wschód, widz stoi na wschodzie (`north: [1, -1]`). Kierunki z L'Aquili policzone ze współrzędnych gmin: Campotosto −6°, Teramo 36°, Campo Imperatore 56°, Pescara 80°, Navelli 114°, Vasto 104°, Sulmona 128°. Wszystkie działki są więc w przednich slotach, tylne zostają wolne.
+
+**Kafel główny** (położenie zabytków ze współrzędnych na it.wikipedia):
+- Miasto na niskim wzgórzu w środku kotliny. W środku dzwonnica (scenografia).
+- Na tarasie na skraju miasta trattoria (tag `trattoria`): stół z chitarrą i makaronem, talerze maccheroni z pallottine, gliniany tegame z pallotte cacio e ova.
+- Wzdłuż tylnej krawędzi (południowy zachód) rzeka Aterno z topolami. Przy niej Fontana delle 99 cannelle: mur z białego i różowego kamienia z maskami i korytkami, plan trapezu. Scenografia, bez tagu.
+- Z przodu Forte spagnolo: kwadrat z czterema lancetowatymi bastionami skierowanymi na cztery strony świata, sucha fosa, most, park. Scenografia.
+- Po lewej bazylika Collemaggio z fasadą w biało-różową szachownicę i trzema rozetami. Z jej placu rusza tratturo L'Aquila–Foggia ze stadem (tag `tratturo`, bez dań). To ten sam szlak, który przechodzi przez działkę Montenero na planszy Campobasso.
+- Pola uprawne w kotlinie wokół miasta.
+
+**Działki:**
+- (2, 0) północ: jezioro Campotosto (sztuczne, trzy zapory, lungolago) z zaporą od wschodu, wieś ze stołem mortadel (całe rzędami, jedna przekrojona: różowa z białą sztabką słoniny) i drewniane koryto (scifone). Mortadele leżą, bo wieszania nie ma w źródle. W przednim rogu Teramo (tag `teramo`, 36°, więc według kierunku pasowałoby do slotu północno-wschodniego, ale tam stoi Campo Imperatore, a Teramo leży za Gran Sasso na północny wschód od Campotosto). W Teramo domy między rzekami Vezzola i Tordino, katedra, stół ze scrippelle 'mbusse w rosole i timballo z warstw scrippelle.
+- (2, 1) północny wschód: Campo Imperatore. Płaskowyż z owcami, Gran Sasso na zewnętrznej krawędzi, hotel, kopuły obserwatorium, kolejka linowa (wagonik jeździ), Fonte Vetica z kioskiem, dwiema fornacelle z arrosticini i stołem z chlebem.
+- (2, 2) wschód: po prawej Pescara (tag `pescara`): ujście rzeki, piaszczysta plaża, cukiernia z ladą kopuł parrozzo, jedna przekrojona. Po lewej Vasto (tag `vasto`): domy na cyplu, żerdź z ventricinami; w morzu trabocco: kładka z desek prostopadle do brzegu, platforma na palach z chatką i kołowrotem, trzy antenny i sieć.
+- (1, 2) południowy wschód: Navelli (tag `navelli`) na południowym stoku wzgórza z kościołem na szczycie, fioletowe pola szafranu ze zbieraczami, sito ze znamionami nad żarem. W lewym rogu Sulmona (tag `sulmona`): sklep z bukietami confetti na ladzie i miedziane misy z migdałami w cukrze. Gór Maiella i Morrone nie ma na działce (jako mała góra wyglądały źle), są tylko w tekście.
+
+**Źródła.** Wszystkie teksty tagów z it.wikipedia czytanej dosłownie: Spaghetti alla chitarra (pod adresem Maccheroni alla chitarra), Pallotte cacio e ova, Arrosticini, Mortadella di Campotosto, Parrozzo, Zafferano dell'Aquila, Confetto di Sulmona, Ventricina, Scrippelle 'mbusse, Timballo alla teramana, Lago di Campotosto, Campo Imperatore, Trabucco (pesca), Costa dei Trabocchi, Navelli, Tratturo L'Aquila-Foggia, Teramo, Pescara, Vasto, Sulmona, L'Aquila, Fontana delle 99 cannelle, Basilica di Santa Maria di Collemaggio, Forte spagnolo, Stemma dell'Aquila. Herb: srebrne pole, czarny orzeł ze skrzydłami opuszczonymi, złota korona; bez liter P.H.S. i dewizy IMMOTA MANET.
+
+**Rozbieżności z `data/regions/13-abruzzo.json`** (zapisane, niepoprawione):
+1. `pallotte-cacio-e-ova`: JSON pisze „a meatless shepherd dish”. it.wikipedia mówi o daniu z resztek, żeby nic nie zmarnować, prawdopodobnie z okolic Chieti; o pasterzach nic.
+2. `mortadella-di-campotosto`: „hung in pairs”. Strona przeszukana pod tym kątem: słów appese, a coppie, in coppia na niej nie ma.
+
+Sprawdzone i zgodne: D'Annunzio przy parrozzo (pierwszy go spróbował i napisał madrygał), XIII wiek przy szafranie (przywiózł go z Hiszpanii dominikanin z rodziny Santucci z Navelli), nadzienie timballo (strona Timballo alla teramana: sos z pallottine i ser, zwykle mozzarella). Trzy rozety Collemaggio potwierdzone dosłownym tekstem strony.
+
+**Co sprawdzone.** Zrzuty w czterech obrotach i w nocy, przybliżenia działek, widok strony z kliknięciem tagu Trattoria, widok na telefonie (390 px). Wszystkie 9 tagów widoczne w każdym obrocie, nic poza płótnem. `npx tsc` i `npm run check` przechodzą.
+
+**Ruch.** Spacerowicze chodzą po wolnych pasach (sprawdzone próbkowaniem `actors(t)`: wszyscy czterej widoczni przez cały cykl), stado idzie tylko po pasie tratturo, stojące owce są na placu. Wagonik kolejki nie wjeżdża w stacje; mija tylko szczyty dwóch słupów.
+
+**Słabe miejsca.** Chitarra stoi już na osobnym stole z dala od ściany (rama 6×4), ale w pełnym widoku nadal jest drobna. Trabocco jest gęste i mało czytelne w małej skali. Gran Sasso to kopuła z jednym grzbietem, nie prawdziwy masyw. Wzgórze miasta jest okrągłym talerzem z szarym brzegiem, tak samo jak w Campobasso.
+
+**Równoległa sesja.** Inna sesja przez pomyłkę nadpisała na dwie minuty niezacommitowany `laquila.ts` własnym szkicem i sama przywróciła moją wersję. Sprawdziłem, że nic nie zginęło.

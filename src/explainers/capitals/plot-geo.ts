@@ -109,4 +109,14 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     sanmartino: [14.97, 41.87],
     // tratturo bez punktu: pas, a nie miejsce (Taverna del Cortile leży tuż przy Campobasso)
   },
+  laquila: {
+    campotosto: [13.37, 42.56],
+    teramo: [13.704, 42.659],
+    imperatore: [13.558, 42.444], // Campo Imperatore
+    pescara: [14.21, 42.46],
+    vasto: [14.708, 42.111],
+    navelli: [13.729, 42.239],
+    sulmona: [13.926, 42.048],
+    // tratturo bez punktu: rusza z placu przed Collemaggio, na kafelku głównym
+  },
 };

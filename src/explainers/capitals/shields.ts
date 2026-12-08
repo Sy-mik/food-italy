@@ -118,6 +118,21 @@ function cagliari(x: number, y: number) {
 /** Campobasso: na czerwieni sześć srebrnych wież w dwóch rzędach po trzy, nad nimi złota korona (10×9 pikseli od góry pola). */
 const TORRI = ['.Y..YY..Y.', '.YYYYYYYY.', '..........', '.WW.WW.WW.', '.WW.WW.WW.', '.WW.WW.WW.', '..........', '.WW.WW.WW.', '.WW.WW.WW.'];
 
+/** L'Aquila: czarny orzeł ze skrzydłami opuszczonymi, złota korona, dziób i szpony (10×11 pikseli od góry pola). */
+const AQUILA_AQ = [
+  '....YY....',
+  '....KK....',
+  '...KKY....',
+  '.K.KKK..K.',
+  'KK.KKKK.KK',
+  'KKKKKKKKKK',
+  'KK.KKKK.KK',
+  'K..KKKK..K',
+  '....KK....',
+  '...KKKK...',
+  '...Y..Y...',
+];
+
 /** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
 const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) => string }> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
@@ -146,6 +161,8 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   cagliari: { alt: 'Coat of arms of Cagliari: white crosses on red and a castle on a rock in the sea, quartered', field: cagliari },
   // sześć blankowanych srebrnych wież (trzy i trzy) na czerwieni, w głowicy złota korona; bez korony nad tarczą
   campobasso: { alt: 'Coat of arms of Campobasso: six silver towers on red under a gold crown', field: (x, y) => { const c = TORRI[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#b8321f'; } },
+  // srebrne pole, czarny orzeł ze skrzydłami opuszczonymi, w złotej koronie (bez liter P.H.S. i dewizy IMMOTA MANET: za małe na 10 pikseli)
+  laquila: { alt: "Coat of arms of L'Aquila: a black crowned eagle on silver", field: (x, y) => { const c = AQUILA_AQ[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'K' ? '#2a2420' : '#f4efe4'; } },
   palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };

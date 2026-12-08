@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera', 'cagliari', 'campobasso'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera', 'cagliari', 'campobasso', 'laquila'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera', cagliari: 'Cagliari', campobasso: 'Campobasso' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera', cagliari: 'Cagliari', campobasso: 'Campobasso', laquila: "L'Aquila" };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -146,6 +146,16 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'ventricina-di-montenero': 'campobasso',
   'brodetto-alla-termolese': 'campobasso',
   'pampanella': 'campobasso',
+  'spaghetti-alla-chitarra': 'laquila',
+  'pallotte-cacio-e-ova': 'laquila',
+  'arrosticini': 'laquila',
+  'mortadella-di-campotosto': 'laquila',
+  'scrippelle-mbusse': 'laquila',
+  'timballo-teramano': 'laquila',
+  'parrozzo': 'laquila',
+  'ventricina-vastese': 'laquila',
+  'zafferano-dell-aquila': 'laquila',
+  'confetti-di-sulmona': 'laquila',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera', '20': 'cagliari', '14': 'campobasso' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera', '20': 'cagliari', '14': 'campobasso', '13': 'laquila' };
