@@ -1,0 +1,18 @@
+{
+  "region": "07",
+  "staples": [
+    { "name": { "en": "Wild and garden herbs, basil first", "pl": "Zioła dzikie i z ogrodu, przede wszystkim bazylia" }, "link": "dish:pesto-genovese", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Olive oil", "pl": "Oliwa" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Focaccia and farinata", "pl": "Focaccia i farinata" }, "link": "dish:focaccia-genovese", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Savoury vegetable pies", "pl": "Wytrawne tarty z warzywami" }, "link": "dish:torta-pasqualina", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Fresh and dried pasta", "pl": "Makaron świeży i suchy" }, "link": "dish:pansoti", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Anchovies and other seafood", "pl": "Anchois i inne owoce morza" }, "link": "dish:cappon-magro", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "name": { "en": "Rabbit and game", "pl": "Królik i dziczyzna" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" }
+  ],
+  "summary": [
+    { "en": "With little pasture for cattle, Ligurians turned to fish and herbs, and later to game. Rabbit matters too, kept in the narrow spaces between the terraces.", "pl": "Przy niewielu pastwiskach dla bydła Liguryjczycy sięgnęli po ryby i zioła, a później po dziczyznę. Ważny jest też królik, trzymany w ciasnych miejscach między tarasami.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "en": "Herbs become sauces, pesto first of all, for pasta and for autumn minestrone, alongside savoury vegetable pies and focaccia.", "pl": "Zioła stają się sosami, przede wszystkim pesto, do makaronu i jesiennego minestrone, obok wytrawnych tart z warzywami i focacci.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" },
+    { "en": "It is a cuisine of humble food from the countryside, the mountains and the sea, with spices and goods that came in through the port of Genoa.", "pl": "To kuchnia skromnego jedzenia ze wsi, z gór i z morza, z przyprawami i towarami, które napływały przez port w Genui.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_ligure" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

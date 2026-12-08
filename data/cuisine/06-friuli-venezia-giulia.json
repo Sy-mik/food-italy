@@ -1,0 +1,18 @@
+{
+  "region": "06",
+  "staples": [
+    { "name": { "en": "Prosciutto", "pl": "Prosciutto" }, "link": "dish:prosciutto-san-daniele", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Montasio and other cheeses", "pl": "Montasio i inne sery" }, "link": "dish:montasio", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Maize for polenta", "pl": "Kukurydza na polentę" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Potatoes", "pl": "Ziemniaki" }, "link": "dish:frico", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Turnips", "pl": "Rzepa" }, "link": "dish:brovada-e-muset", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Barley", "pl": "Jęczmień" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "name": { "en": "Adriatic fish", "pl": "Ryby z Adriatyku" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" }
+  ],
+  "summary": [
+    { "en": "The cooking follows the land from the mountains to the sea, and the many peoples and cultures that have lived here.", "pl": "Ta kuchnia idzie za ukształtowaniem regionu, od gór do morza, i za wieloma ludami i kulturami, które tu mieszkały.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "en": "It rests on cheeses, cured meats and meat, and on crops of the land: maize, potatoes, turnips and barley, with forays into fish on the Adriatic coast.", "pl": "Opiera się na serach, wędlinach i mięsie oraz na płodach ziemi: kukurydzy, ziemniakach, rzepie i jęczmieniu, z wypadami do kuchni rybnej na wybrzeżu Adriatyku.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" },
+    { "en": "Venice brought salt cod and spread maize. Potatoes came only in 1765, and in Carnia they arrived from Germany and Austria.", "pl": "Wenecja przywiozła sztokfisz i rozpowszechniła kukurydzę. Ziemniaki przyszły dopiero w 1765 roku, a do Karnii dotarły z Niemiec i Austrii.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_friulana" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

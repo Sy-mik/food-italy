@@ -1,0 +1,18 @@
+{
+  "region": "04",
+  "staples": [
+    { "name": { "en": "Stale bread for canederli", "pl": "Czerstwy chleb na knedle" }, "link": "dish:canederli", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" },
+    { "name": { "en": "Potatoes", "pl": "Ziemniaki" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" },
+    { "name": { "en": "Barley soup", "pl": "Zupa jęczmienna" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" },
+    { "name": { "en": "Speck and smoked meats", "pl": "Speck i wędzone mięsa" }, "link": "dish:speck-alto-adige", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_altoatesina" },
+    { "name": { "en": "Rye black bread", "pl": "Żytni czarny chleb" }, "link": "dish:schuttelbrot", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_altoatesina" },
+    { "name": { "en": "Sauerkraut", "pl": "Kiszona kapusta" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" },
+    { "name": { "en": "Local cheeses", "pl": "Sery lokalne" }, "link": "dish:puzzone-di-moena", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" }
+  ],
+  "summary": [
+    { "en": "There was no traditional pasta: it spread only after the Second World War. First courses are soups, gnocchi and bread dumplings, the canederli.", "pl": "Nie było tu tradycyjnego makaronu, rozpowszechnił się dopiero po drugiej wojnie światowej. Pierwsze dania to zupy, gnocchi i knedle z chleba, czyli canederli.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" },
+    { "en": "In the province of Bolzano, Tyrolean cooking meets Italian cooking, with a touch of Vienna. Many of these dishes are also cooked in Trentino, joined to South Tyrol for centuries under the Habsburgs.", "pl": "W prowincji Bolzano kuchnia tyrolska spotyka się z włoską, z domieszką wiedeńskiej. Wiele tych potraw gotuje się też w Trydencie, przez wieki połączonym z Południowym Tyrolem pod panowaniem Habsburgów.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_altoatesina" },
+    { "en": "The traditional dishes are poor ones, shaped by the isolation of the Alpine valleys.", "pl": "Tradycyjne potrawy są ubogie, ukształtowane przez odosobnienie alpejskich dolin.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_trentina" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

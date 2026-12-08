@@ -1,0 +1,19 @@
+{
+  "region": "01",
+  "staples": [
+    { "name": { "en": "Veal", "pl": "Cielęcina" }, "link": "dish:vitello-tonnato", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Wine, also in the pot", "pl": "Wino, także do garnka" }, "link": "dish:brasato-al-barolo", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Butter", "pl": "Masło" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Truffles", "pl": "Trufle" }, "link": "dish:tartufo-bianco-alba", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Game and freshwater fish", "pl": "Dziczyzna i ryby słodkowodne" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Rice", "pl": "Ryż" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Peppers, cardoons and leeks", "pl": "Papryka, karczochy kardy i pory" }, "link": "dish:bagna-cauda", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "name": { "en": "Hazelnuts and cocoa", "pl": "Orzechy laskowe i kakao" }, "link": "dish:gianduiotto", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" }
+  ],
+  "summary": [
+    { "en": "Butter softens the strong flavours of many dishes, and wine often goes into the cooking as well as the glass.", "pl": "Masło łagodzi ostre smaki wielu potraw, a wino często trafia nie tylko do kieliszka, lecz także do garnka.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "en": "French cooking left its mark, most of all in the long run of antipasti served before the first course.", "pl": "Kuchnia francuska zostawiła tu ślad, najbardziej w długim szeregu przystawek podawanych przed pierwszym daniem.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" },
+    { "en": "Olive oil and anchovies come from Liguria, for dishes such as bagna càuda, and sweets lean on hazelnuts and cocoa.", "pl": "Oliwa i anchois przychodzą z Ligurii, do takich potraw jak bagna càuda, a słodycze opierają się na orzechach laskowych i kakao.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_piemontese" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

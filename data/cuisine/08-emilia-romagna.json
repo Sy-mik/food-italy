@@ -1,0 +1,19 @@
+{
+  "region": "08",
+  "staples": [
+    { "name": { "en": "Egg pasta of soft wheat, rolled by hand", "pl": "Makaron jajeczny z miękkiej pszenicy, wałkowany ręcznie" }, "link": "dish:tagliatelle-al-ragu", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Stuffed pasta", "pl": "Makaron nadziewany" }, "link": "dish:tortellini", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Cured pork", "pl": "Wędliny wieprzowe" }, "link": "dish:prosciutto-di-parma", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Parmigiano Reggiano", "pl": "Parmigiano Reggiano" }, "link": "dish:parmigiano-reggiano", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Meat and dairy", "pl": "Mięso i nabiał" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Traditional balsamic vinegar", "pl": "Tradycyjny ocet balsamiczny" }, "link": "dish:aceto-balsamico-tradizionale", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "name": { "en": "Piadina", "pl": "Piadina" }, "link": "dish:piadina-romagnola", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romagnola" },
+    { "name": { "en": "Adriatic fish", "pl": "Ryby z Adriatyku" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romagnola" }
+  ],
+  "summary": [
+    { "en": "Less one cuisine than a constellation of city cuisines, shaped by centuries of independent cities and courts. Its richness earned Bologna the name “the Fat”.", "pl": "To raczej konstelacja kuchni miast niż jedna kuchnia, ukształtowana przez wieki niezależnych miast i dworów. Jej obfitość dała Bolonii przydomek „Tłusta”.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "en": "First courses are the heart of it: fresh egg pasta of soft wheat, without water, made into tagliatelle, lasagne and stuffed pasta.", "pl": "Jej sercem są pierwsze dania: świeży makaron z miękkiej pszenicy i jajek, bez wody, z którego robi się tagliatelle, lasagne i makaron nadziewany.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_emiliana" },
+    { "en": "Romagna cooks its own way, from a farming tradition with fishing on the coast: piadina from the rolling pin, fish stew and fish grilled on skewers.", "pl": "Romania gotuje po swojemu, z tradycji chłopskiej z rybołówstwem na wybrzeżu: piadina spod wałka, zupa rybna i ryby grillowane na szpikulcach.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_romagnola" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

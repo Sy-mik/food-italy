@@ -1,0 +1,17 @@
+{
+  "region": "02",
+  "staples": [
+    { "name": { "en": "Fontina", "pl": "Fontina" }, "link": "dish:fontina", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "name": { "en": "Game", "pl": "Dziczyzna" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "name": { "en": "Maize for polenta", "pl": "Kukurydza na polentę" }, "link": "dish:polenta-concia", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "name": { "en": "Rye for black bread", "pl": "Żyto na czarny chleb" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "name": { "en": "Butter instead of oil", "pl": "Masło zamiast oliwy" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "name": { "en": "Cured meats with mountain herbs", "pl": "Wędliny z górskimi ziołami" }, "link": "dish:lardo-di-arnad", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" }
+  ],
+  "summary": [
+    { "en": "Traditional dishes are rich and filling, built on game and fontina.", "pl": "Tradycyjne potrawy są sycące i kaloryczne, oparte na dziczyźnie i fontinie.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "en": "Wheat is almost absent: maize goes into polenta and rye into bread, and butter and other fats take the place of oil.", "pl": "Pszenicy prawie nie ma: kukurydza idzie na polentę, a żyto na chleb, a masło i inne tłuszcze zastępują oliwę.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" },
+    { "en": "The cooking is close to that of its neighbours across the Alps: Savoy, Haute-Savoie and Valais.", "pl": "Ta kuchnia jest bliska kuchniom sąsiadów zza Alp: Sabaudii, Górnej Sabaudii i Valais.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_valdostana" }
+  ],
+  "verifiedAt": "2026-12-08"
+}

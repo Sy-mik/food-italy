@@ -1,0 +1,19 @@
+{
+  "region": "05",
+  "staples": [
+    { "name": { "en": "Maize for polenta", "pl": "Kukurydza na polentę" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Rice", "pl": "Ryż" }, "link": "dish:risi-e-bisi", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Beans", "pl": "Fasola" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Lagoon and freshwater fish", "pl": "Ryby z laguny i słodkowodne" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Pork", "pl": "Wieprzowina" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Duck and goose", "pl": "Kaczka i gęś" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Radicchio", "pl": "Radicchio" }, "link": "dish:radicchio-di-treviso", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "name": { "en": "Asiago and other cheeses", "pl": "Asiago i inne sery" }, "link": "dish:asiago", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" }
+  ],
+  "summary": [
+    { "en": "Set between the sea and the mountains, it favours long cooking and, with few exceptions, no strong or hot flavours.", "pl": "Położona między morzem a górami, stawia na długie gotowanie i, poza wyjątkami, unika mocnych i ostrych smaków.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "en": "Veneto has more rice recipes than any other Italian region, and maize, as polenta, often takes the place of pasta and bread.", "pl": "Veneto ma najwięcej przepisów z ryżem ze wszystkich włoskich regionów, a kukurydza w postaci polenty często zastępuje makaron i chleb.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" },
+    { "en": "Pasta dishes are relatively few, and liver has a place of its own: calf’s liver with onions, alla veneziana, is now cooked all over Italy.", "pl": "Potraw z makaronem jest stosunkowo mało, za to wątróbka ma własne miejsce: cielęca wątróbka z cebulą, alla veneziana, jest dziś gotowana w całych Włoszech.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_veneta" }
+  ],
+  "verifiedAt": "2026-12-08"
+}
