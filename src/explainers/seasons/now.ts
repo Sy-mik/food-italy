@@ -18,7 +18,7 @@ export function today(): Date {
 
 /** Sagra na liście „This month”:
  *  - `on`: trwa (start ≤ dziś ≤ end, oba znane),
- *  - `dated`: potwierdzona edycja jeszcze przed nami albo w toku bez znanego startu (pokazujemy jej tekst `d2026`),
+ *  - `dated`: potwierdzona edycja jeszcze przed nami albo w toku bez znanego startu (pokazujemy jej tekst `dates`),
  *  - `usual`: bez potwierdzonej daty albo po minionej edycji, tylko zwyczajowy termin. Nie wymyślamy dat. */
 export type SagraPick = { s: Sagra; status: 'on' | 'dated' | 'usual' };
 export interface SeasonNow {

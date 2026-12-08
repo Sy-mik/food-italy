@@ -24,8 +24,8 @@ function dishLinks(ids: (string | null | undefined)[], max = 3) {
 }
 const shortDay = (iso: string) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1].slice(0, 3)}`;
 function sagraWhen({ s, status }: SagraPick) {
-  if (status === 'on') return `<span class="now-badge on">On now</span> until ${shortDay(s.end!)}${s.d2026 && /weekend|sunday/i.test(s.d2026) ? ', weekends' : ''}`;
-  if (status === 'dated') return esc(s.d2026!);
+  if (status === 'on') return `<span class="now-badge on">On now</span> until ${shortDay(s.end!)}${s.dates && /weekend|sunday/i.test(s.dates) ? ', weekends' : ''}`;
+  if (status === 'dated') return esc(s.dates!);
   return `<span class="now-badge">usually</span> ${esc(s.usual.replace(/^Usually /, '').replace(/^\w/, (c) => c.toLowerCase()))}`;
 }
 

@@ -250,7 +250,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function li(it: Item) {
     let sub = '';
     if (it.t === 'produce') sub = (it.o.peak.includes(state.m) ? '<span class="ss-badge peak">peak</span>' : '') + esc(it.o.place);
-    else if (it.t === 'sagra') { const st = sagraStatus(it.o); sub = `<span class="ss-badge ${st.cls}">${st.label}</span>${esc(it.o.town)} · ${esc(it.o.confirmed ? it.o.d2026! : it.o.usual)}`; }
+    else if (it.t === 'sagra') { const st = sagraStatus(it.o); sub = `<span class="ss-badge ${st.cls}">${st.label}</span>${esc(it.o.town)} · ${esc(it.o.confirmed ? it.o.dates! : it.o.usual)}`; }
     else sub = esc(it.o.when);
     return `<li><button type="button" class="ss-item" data-k="${keyOf(it)}">${iconSvg(it)}<span><span class="ss-nm">${esc(it.o.name)}</span><span class="ss-sub">${sub}</span></span></button></li>`;
   }
@@ -297,7 +297,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const o = it.o, st = sagraStatus(o);
       h += `<h2>${esc(o.name)}</h2><p class="ss-where"><i>${esc(o.it)}</i> · ${esc(o.town)}, ${esc(o.region)}</p><dl class="ss-facts">`;
       if (o.confirmed) {
-        h += `<dt>${o.next ? 'Next edition' : `${o.end!.slice(0, 4)} edition`}</dt><dd><span class="ss-badge ${st.cls}">${st.label}</span><br>${esc(o.d2026!)}${o.edition ? ` · ${esc(o.edition)}` : ''}</dd>`;
+        h += `<dt>${o.next ? 'Next edition' : `${o.end!.slice(0, 4)} edition`}</dt><dd><span class="ss-badge ${st.cls}">${st.label}</span><br>${esc(o.dates!)}${o.edition ? ` · ${esc(o.edition)}` : ''}</dd>`;
         if (o.end! < isoToday()) h += `<dt>Next edition</dt><dd>Dates not announced yet.</dd>`;
       } else h += `<dt>Dates</dt><dd><span class="ss-badge usual">not checked</span> We have no confirmed date for this year.</dd>`;
       h += `<dt>Usual timing</dt><dd>${esc(o.usual)}</dd>`;

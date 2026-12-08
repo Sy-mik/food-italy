@@ -62,7 +62,7 @@ function produceRow({ p, peak, starts, ends }: ProduceRow, m: number) {
 const shortDay = (iso: string) => `${+iso.slice(8, 10)} ${MSHORT[+iso.slice(5, 7) - 1]}`;
 function sagraWhen({ s, status }: SagraPick) {
   if (status === 'on') return `<span class="sp-badge on">On now</span> until ${shortDay(s.end!)}`;
-  if (status === 'dated') return `<span class="sp-badge pk">confirmed</span> ${esc(s.d2026!)}`;
+  if (status === 'dated') return `<span class="sp-badge pk">confirmed</span> ${esc(s.dates!)}`;
   return `<span class="sp-badge">usually</span> ${esc(s.usual.replace(/^Usually /, '').replace(/^\w/, (c) => c.toLowerCase()))}`;
 }
 const sagraRow = (x: SagraPick) => `<li class="sp-row">${disc('flag', SAGRA_RED)}<span class="sp-text"><b>${esc(x.s.name)}</b>
@@ -294,7 +294,7 @@ function renderProduct(p: Produce, dish?: string, season = false) {
             <small>${esc(regionName(byDish.get(id)!.region))}${id === dish ? ' · you came from this dish' : ''}</small></li>`).join('')}</ul>`
             : '<p class="sp-empty">No dish on the map is linked to it yet.</p>'}</section>
         ${fests.length ? `<section class="sp-card"><h3>Festivals for it</h3><ul class="sp-list">${fests.map((s) => `<li class="sp-row">${disc('flag', SAGRA_RED)}<span class="sp-text"><b>${esc(s.name)}</b>
-          <small>${esc(s.town)} · ${s.confirmed && s.d2026 && s.end && s.end >= isoDate(now) ? `<span class="sp-badge pk">confirmed</span> ${esc(s.d2026)}` : `<span class="sp-badge">usually</span> ${esc(s.usual)}`}</small></span></li>`).join('')}</ul></section>` : ''}
+          <small>${esc(s.town)} · ${s.confirmed && s.dates && s.end && s.end >= isoDate(now) ? `<span class="sp-badge pk">confirmed</span> ${esc(s.dates)}` : `<span class="sp-badge">usually</span> ${esc(s.usual)}`}</small></span></li>`).join('')}</ul></section>` : ''}
       </div>
     </div>
   </div>`;

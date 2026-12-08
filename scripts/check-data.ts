@@ -146,7 +146,7 @@ for (const f of FEASTS) for (const id of f.dishes) if (!ids.has(id)) errors.push
 for (const s of SAGRE) {
   if (s.dish && !ids.has(s.dish)) errors.push(`seasons ${s.id}: danie "${s.dish}" nie istnieje w bazie`);
   if (s.product && !PRODUCE.some((p) => p.id === s.product)) errors.push(`seasons ${s.id}: brak produktu "${s.product}"`);
-  if (s.confirmed && !(s.d2026 && s.end)) errors.push(`seasons ${s.id}: confirmed wymaga d2026 i end`);
+  if (s.confirmed && !(s.dates && s.end)) errors.push(`seasons ${s.id}: confirmed wymaga dates i end`);
   if (!s.src.length) errors.push(`seasons ${s.id}: sagra bez źródła`);
 }
 // sagry do odświeżenia: ostatnia edycja skończyła się ponad 30 dni temu, a jej miesiąc wraca w ciągu 2 miesięcy

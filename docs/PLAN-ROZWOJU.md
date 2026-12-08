@@ -617,7 +617,7 @@ Poza zakresem: powiadomienia, kalendarz `.ics`, scrapowanie stron z sagrami (zas
 - Logika: `src/explainers/seasons/now.ts`, czyli `seasonNow(date)` i `today()` z przełącznikiem `?today=RRRR-MM-DD`. Przełącznik jest tutaj, a nie w `demo-flags.ts`, bo moduł musi się wczytać w `npm run check`. Daty porównujemy jako lokalne RRRR-MM-DD, ostatni dzień sagry się liczy.
 - Sagry dzielą się na trzy rodzaje:
   - **on now:** znany start i koniec;
-  - **z datą:** potwierdzona edycja w tym miesiącu albo w ciągu ~2 miesięcy, pokazujemy tekst `d2026`;
+  - **z datą:** potwierdzona edycja w tym miesiącu albo w ciągu ~2 miesięcy, pokazujemy tekst `dates`;
   - **usually:** reszta, tylko zwyczajowy termin.
   Gdy w miesiącu nic nie ma, sekcja bierze zwyczajowe terminy z najbliższego miesiąca, który je ma.
 - Wygląd: `src/now-ui.ts` i `src/now.css`, trzy warianty z tych samych danych:
