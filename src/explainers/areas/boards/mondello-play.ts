@@ -10,9 +10,13 @@ import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
 
 const N = 120;
-const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N;
 /** linia brzegu plaży: dla wiersza y pole x, od którego zaczyna się woda */
-const xs = (y: number) => 70 - 36 * Math.pow(Math.max(0, Math.min(1, (y - 34) / 85)), 0.85);
+export const xsPlay = (y: number) => 70 - 36 * Math.pow(Math.max(0, Math.min(1, (y - 34) / 85)), 0.85);
+
+/** Budowa planszy o szerokości N i długości NY pól wzdłuż plaży (y), z linią brzegu `xs`. Borgo, port i zakład kąpielowy
+ *  stoją zawsze w tych samych polach; dłuższa plansza dostaje dalszy ciąg plaży, promenady i domów. */
+export function makeBuild(NY: number, xs: (y: number) => number) {
+const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < NY;
 const sea = (x: number, y: number) => y >= 34 && x > xs(y);
 const sand = (x: number, y: number) => !sea(x, y) && y >= 31 && x >= xs(Math.max(y, 34)) - 7 && x <= 73;
 /** mola portu: długie z ramieniem zamykającym basen i krótsze */
@@ -24,8 +28,8 @@ const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], NB8 = [...NB4, [1, 1], [1, -1], 
 
 /** odległość (4 kierunki) od pól `seed` po polach `pass` */
 function spread(seed: (x: number, y: number) => boolean, pass: (x: number, y: number) => boolean) {
-  const d = new Int16Array(N * N).fill(999), q: number[] = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (seed(x, y)) { d[y * N + x] = 0; q.push(y * N + x); }
+  const d = new Int16Array(N * NY).fill(999), q: number[] = [];
+  for (let y = 0; y < NY; y++) for (let x = 0; x < N; x++) if (seed(x, y)) { d[y * N + x] = 0; q.push(y * N + x); }
   for (let k = 0; k < q.length; k++) {
     const x = q[k] % N, y = (q[k] / N) | 0;
     for (const [dx, dy] of NB4) { const nx = x + dx, ny = y + dy, i = ny * N + nx; if (inside(nx, ny) && pass(nx, ny) && d[i] > d[q[k]] + 1) { d[i] = d[q[k]] + 1; q.push(i); } }
@@ -43,7 +47,7 @@ function build(w: World): CityActors {
   const lotOk = (x: number, y: number) => inside(x, y) && land(x, y) && dL(x, y) >= 9 && !piazza(x, y, 2);
 
   /* ---------- teren ---------- */
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  for (let y = 0; y < NY; y++) for (let x = 0; x < N; x++) {
     const k = h3(x, y, 0);
     if (sea(x, y)) {
       tag(0);
@@ -81,7 +85,7 @@ function build(w: World): CityActors {
 
   /* ---------- domy na działkach: przy promenadzie ze sklepami i markizami ---------- */
   w.seed(11);
-  for (let gy = 2; gy + 9 < N; gy += PITCH) for (let gx = 2; gx + 10 < N; gx += PITCH) {
+  for (let gy = 2; gy + 9 < NY; gy += PITCH) for (let gx = 2; gx + 10 < N; gx += PITCH) {
     if (h3(gx, gy, 3) < 0.16) continue;                           // pusta działka: ogród
     const ix = (h3(gx, gy, 1) * 3) | 0, iy = (h3(gx, gy, 2) * 3) | 0;
     const x0 = gx + 2 + (ix === 2 ? 1 : 0), x1 = gx + 10 - ix, y0 = gy + 2 + (iy === 2 ? 1 : 0), y1 = gy + 9 - iy;
@@ -92,14 +96,14 @@ function build(w: World): CityActors {
     palazzo({ x0, x1, y0, y1, h: front ? 11 : k < 0.45 ? 6 : k < 0.9 ? 11 : 16, wall: WALLS[(h3(gx, gy, 7) * WALLS.length) | 0], trim: 'trimW', per: 3, R: 3, chim: 1, shut: k < 0.5 ? 'shutG' : 'shutB', shops: front });
   }
   // ogrody: pinie i palmy tam, gdzie nie stanął dom
-  for (let y = 2; y < N - 2; y += 2) for (let x = 2; x < N - 2; x += 2) {
+  for (let y = 2; y < NY - 2; y += 2) for (let x = 2; x < N - 2; x += 2) {
     if (!lotOk(x, y) || (x - 2) % PITCH < 2 || (y - 2) % PITCH < 2) continue;
     let free = true; for (let dy = -2; dy <= 2 && free; dy++) for (let dx = -2; dx <= 2; dx++) if (get(x + dx, y + dy, 1) || get(x + dx, y + dy, 4)) { free = false; break; }
     const k = h3(x, y, 43);
     if (free && k < 0.3) (k < 0.08 ? palm : pine)(x, y);
   }
   // palmy wzdłuż promenady
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (land(x, y) && dL(x, y) === 2 && !piazza(x, y) && (x * 3 + y * 5) % 23 === 0 && !get(x - 1, y, 6) && !get(x, y - 1, 6) && !get(x + 2, y, 5) && !get(x, y + 2, 5)) palm(x, y, 6);
+  for (let y = 0; y < NY; y++) for (let x = 0; x < N; x++) if (land(x, y) && dL(x, y) === 2 && !piazza(x, y) && (x * 3 + y * 5) % 23 === 0 && !get(x - 1, y, 6) && !get(x, y - 1, 6) && !get(x + 2, y, 5) && !get(x, y + 2, 5)) palm(x, y, 6);
 
   /* ---------- plac z wieżą (pole z OSM, przeskalowane) i stolikami ---------- */
   for (let z = 1; z <= 18; z++) {
@@ -147,13 +151,13 @@ function build(w: World): CityActors {
   const sx = (y: number) => Math.floor(xs(Math.max(y, 34)));       // ostatnie pole piasku przed wodą
   const bridge = (y: number) => y >= 94 && y <= 101, guard = (y: number) => y >= 68 && y <= 74, kiosk = (y: number) => y >= 50 && y <= 55;
   const CAB = ['cBlue', 'cWhite', 'cYel', 'cWhite', 'cRed', 'cWhite', 'cTeal', 'cWhite'];
-  for (let y = 38, i = 0; y <= 114; y += 3, i++) {
+  for (let y = 38, i = 0; y <= NY - 6; y += 3, i++) {
     if (bridge(y) || bridge(y + 1) || kiosk(y) || kiosk(y + 1)) continue;
     const x = sx(y) - 6;
     B(x - 1, x, y, y + 1, 1, 3, (xx, yy, z) => (z === 3 || (xx + yy) % 2 ? CAB[i % CAB.length] : 'cWhite'));
     B(x - 1, x, y, y + 1, 4, 4, 'trimW'); set(x, y, 1, 'door');
   }
-  for (let y = 37, i = 0; y <= 115; y += 4, i++) {
+  for (let y = 37, i = 0; y <= NY - 5; y += 4, i++) {
     if (bridge(y) || guard(y)) continue;
     const x = sx(y) - 3, c = AWN[i % 3];
     set(x, y, 1, 'wood'); set(x, y, 2, 'wood'); set(x, y, 4, 'awnW');
@@ -212,11 +216,11 @@ function build(w: World): CityActors {
   const m = (n: string) => { const v = M[n]; if (!v) throw new Error(`mondello-play: brak materiału ${n}`); return v; };
   const SKIN = [m('skin'), m('skin2')], COAT = COATS.map(m), LEGS = [m('jeans'), m('pInk')], HULL = [m('boatR'), m('boatB'), m('boatG')];
   const BW = m('boatW'), WHITE = m('cWhite'), BUS = m('busR'), GLASS = m('tramWin'), GREY = m('cGrey'), RED = m('cRed'), YEL = m('cYel'), PINK = m('cPink'), TEAL = m('cTeal'), WOOD = m('wood');
-  const mask = (f: (x: number, y: number) => boolean) => { const a = new Uint8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (f(x, y)) a[y * N + x] = 1; return a; };
+  const mask = (f: (x: number, y: number) => boolean) => { const a = new Uint8Array(N * NY); for (let y = 0; y < NY; y++) for (let x = 0; x < N; x++) if (f(x, y)) a[y * N + x] = 1; return a; };
   /** trasa po polach maski: najkrótsza droga (8 kierunków), wygładzona średnią ruchomą, bez powtórzeń */
   const route = (ok: Uint8Array, from: number, to: number) => {
     if (from < 0 || to < 0) return [];
-    const prev = new Int32Array(N * N).fill(-1), q = [from]; prev[from] = from;
+    const prev = new Int32Array(N * NY).fill(-1), q = [from]; prev[from] = from;
     for (let k = 0; k < q.length && prev[to] < 0; k++) {
       const x = q[k] % N, y = (q[k] / N) | 0;
       for (const [dx, dy] of NB8) { const nx = x + dx, ny = y + dy, i = ny * N + nx; if (inside(nx, ny) && ok[i] && prev[i] < 0) { prev[i] = q[k]; q.push(i); } }
@@ -232,23 +236,23 @@ function build(w: World): CityActors {
     }
     return out;
   };
-  const near = (ok: Uint8Array, x0: number, y0: number) => { let best = -1, bd = 1e9; for (let i = 0; i < N * N; i++) if (ok[i]) { const d = Math.hypot((i % N) - x0, ((i / N) | 0) - y0); if (d < bd) { bd = d; best = i; } } return best; };
+  const near = (ok: Uint8Array, x0: number, y0: number) => { let best = -1, bd = 1e9; for (let i = 0; i < N * NY; i++) if (ok[i]) { const d = Math.hypot((i % N) - x0, ((i / N) | 0) - y0); if (d < bd) { bd = d; best = i; } } return best; };
   const freeW = mask((x, y) => sea(x, y) && !get(x, y, 0) && !get(x, y, 1) && !get(x, y, 2));
   const lane = mask((x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!inside(x + dx, y + dy) || !freeW[(y + dy) * N + x + dx]) return false; return true; });
   const wide = mask((x, y) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (!inside(x + dx, y + dy) || !freeW[(y + dy) * N + x + dx]) return false; return true; });
   const swim: number[][] = [], foam: number[][] = [];
-  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+  for (let y = 1; y < NY - 1; y++) for (let x = 1; x < N - 1; x++) {
     if (!freeW[y * N + x]) continue;
     const d = dSand(x, y);
     if (d <= 2) foam.push([x, y, d]);
     if (d >= 2 && d <= 8 && h3(x, y, 71) < 0.11) swim.push([x, y, h3(x, y, 72) * 40]);
   }
-  const shore: number[][] = []; for (let y = 36; y <= 116; y++) if (!get(sx(y), y, 1)) shore.push([sx(y), y]);
+  const shore: number[][] = []; for (let y = 36; y <= NY - 4; y++) if (!get(sx(y), y, 1)) shore.push([sx(y), y]);
   const prom = mask((x, y) => land(x, y) && dL(x, y) <= 3 && !get(x, y, 1));
   const road = mask((x, y) => land(x, y) && (dL(x, y) === 4 || dL(x, y) === 5));
   const edgeCell = (ok: Uint8Array, f: (i: number) => number) => { for (let i = 0; i < N; i++) if (ok[f(i)]) return f(i); return -1; };
-  const walk = route(prom, edgeCell(prom, (i) => (N - 1) * N + i), edgeCell(prom, (i) => i * N + N - 1));
-  const drive = route(road, edgeCell(road, (i) => (N - 1) * N + i), edgeCell(road, (i) => i * N + N - 1));
+  const walk = route(prom, edgeCell(prom, (i) => (NY - 1) * N + i), edgeCell(prom, (i) => i * N + N - 1));
+  const drive = route(road, edgeCell(road, (i) => (NY - 1) * N + i), edgeCell(road, (i) => i * N + N - 1));
   const cutter = route(lane, near(lane, 93, 40), near(wide, 96, 106));
   const sail = route(wide, near(wide, 62, 112), near(wide, 112, 76));
   const surf = [route(wide, near(wide, 60, 70), near(wide, 108, 100)), route(wide, near(wide, 70, 50), near(wide, 58, 112))];
@@ -351,6 +355,10 @@ function build(w: World): CityActors {
   }
   return { actors };
 }
+return build;
+}
+
+const build = makeBuild(N, xsPlay);
 
 export const mondelloPlay: AreaBoard = {
   id: 'mondello-play',

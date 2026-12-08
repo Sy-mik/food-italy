@@ -10,7 +10,7 @@ import './capitals.css';
 import type { MountExplainer } from '../index';
 import { dishes, ICONS, iconFor, catVars } from '../../data';
 import { markOf } from '../../progress';
-import { createBoard, SIGN_ICON, type Board, type Sign } from './engine';
+import { engineFor, SIGN_ICON, type Board, type Sign } from './engine';
 import { boardLayout, createBoardView } from './board-view';
 import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
@@ -365,7 +365,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // parametry do zrzutów ekranu: ?cpt=<sekunda animacji>&cprot=<0..3>
     const q = new URLSearchParams(location.search);
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
-    board = createBoard(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    board = engineFor(city).createBoard(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    view.setSize(board.size);
     building.hidden = true;
     board.tags.forEach((t, i) => {
       if (!t || t.chip === false) return;

@@ -61,9 +61,14 @@ export function createBoardView(o: BoardViewOpts) {
   const cp = $<HTMLElement>('.cp'), stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), wrap = $<HTMLElement>('.cp-stagewrap');
   const info = $<HTMLElement>('.cp-info'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
   const { full, cards } = o;
-  const [W, H] = o.size ?? [STD_W, STD_H];
+  let [W, H] = o.size ?? [STD_W, STD_H];
   // proporcje okna planszy w arkuszu stylów są standardowe; inne płótno ustawia własne
-  if (o.size && !full && !cards) stage.style.aspectRatio = `${W} / ${H}`;
+  /** Rozmiar płótna bieżącej planszy (miasta z własnym światem mają inne niż standardowe); wołać przed start(). */
+  function setSize(size: [number, number]) {
+    [W, H] = size;
+    if (!full && !cards) stage.style.aspectRatio = W === STD_W && H === STD_H ? '' : `${W} / ${H}`;
+  }
+  if (o.size) setSize(o.size);
   const WIN_H = o.winH;
   if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
 
@@ -222,7 +227,7 @@ export function createBoardView(o: BoardViewOpts) {
   }
 
   return {
-    setZoom, zoomTo, fitLevels, refit,
+    setZoom, zoomTo, fitLevels, refit, setSize,
     /** Po zbudowaniu planszy: skale i widok startowy. */
     start() { if (full) { fitLevels(); setZoom(0); } else { baseLevels(); lastW = stage.clientWidth; setZoom(0); } },
     /** Nowa plansza (inne miasto): bez przybliżonego miejsca. */

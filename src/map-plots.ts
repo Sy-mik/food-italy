@@ -40,10 +40,10 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
   /** Działki miasta z obrazkami (liczone przy pierwszym użyciu). */
   function plotsOf(cityId: string) {
     if (!sprites.has(cityId)) sprites.set(cityId, (async () => {
-      const [{ renderPlotSprites }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
+      const [{ engineFor }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
       const city = CITIES[cityId as keyof typeof CITIES], where = PLOT_WHERE[cityId];
       if (!city || !where) return [];
-      const imgs = renderPlotSprites(city);
+      const imgs = engineFor(city).renderPlotSprites(city);
       return city.tags.flatMap((t) => {
         const ll = where[t.id], img = imgs[t.id];
         if (!ll || !img) return [];
