@@ -4,10 +4,12 @@ import type { Area } from '../../../schema';
 import type { AreaBoard } from './types';
 import { mondello } from './mondello';
 import { mondelloOsm } from './mondello-osm';
+import { mondelloBorgo } from './mondello-borgo';
 
 export type { AreaBoard };
 // mondello-osm: pilot z danych OSM, do porównania z wersją 1 (?board=mondello-osm)
-export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm };
+// mondello-borgo: pilot zbliżenia w skali 2,5 m na voxel (?board=mondello-borgo)
+export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm, 'mondello-borgo': mondelloBorgo };
 
 /** Krótki podpis źródła: „Wikipedia (IT) · Mondello” albo nazwa strony. */
 export function sourceName(url: string) {

@@ -17,6 +17,13 @@ const outDir = join(root, 'src', 'explainers', 'areas', 'boards', 'data');
  *  więc pola wpisane w plikach plansz zostają ważne (Mondello: od Capo Gallo po Arenellę, z całym Monte Pellegrino).
  *  check: punkty z nagłówka planszy v1 (lat, lon → oczekiwane pole) do samokontroli projekcji. points: budowle stawiane ręcznie. */
 const AREAS = {
+  // Zbliżenie: borgo Mondello z portem, placem i wieżą, północna część plaży i Antico Stabilimento Balneare.
+  // 400 voxeli na km (pole to 2,5 m), tryb `detail`: obrysy budynków, wszystkie ulice, mola i drzewa zamiast liczby budynków na pole.
+  'mondello-borgo': {
+    origin: [38.2051, 13.3268], at: [145, 145], scale: 400, north: [1, -1], x0: 0, y0: 0, nx: 260, ny: 260, detail: true,
+    check: [],
+    points: { tower: [38.2076, 13.3264], stabilimento: [38.2026, 13.3272] },
+  },
   mondello: {
     origin: [38.2015, 13.3273], at: [60.5, 60.6], scale: 22, north: [1, -1], x0: -24, y0: 0, nx: 144, ny: 232,
     check: [
@@ -67,8 +74,13 @@ const query = `[out:json][timeout:120];
  way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]${bb};
  way["highway"]["name"="Salita Santa Rosalia"]${bb};
  node["natural"="peak"]${bb};
-);out geom;
-way["building"]${bb};out center qt;`;
+${A.detail ? ` way["building"]${bb}; relation["building"]${bb};
+ way["highway"]${bb};
+ way["man_made"~"^(pier|breakwater|groyne)$"]${bb};
+ way["leisure"~"^(pitch|swimming_pool)$"]${bb};
+ node["natural"="tree"]${bb};
+);out geom;` : `);out geom;
+way["building"]${bb};out center qt;`}`;
 mkdirSync(cache, { recursive: true });
 const cacheFile = join(cache, `area-${id}.json`);
 if (refresh || !existsSync(cacheFile)) {
@@ -228,6 +240,62 @@ for (const e of els) {
   const [x, y] = proj(e.center.lat, e.center.lon).map(Math.floor);
   if (x >= 0 && y >= 0 && x < NX && y < NY) { built[y * NX + x] = Math.min(9, built[y * NX + x] + 1); nb++; }
 }
+
+/* ---------- tryb szczegółowy: obrysy budynków, ulice z szerokością, mola, drzewa ---------- */
+const bld = new Uint16Array(NX * NY), lev = new Uint8Array(NX * NY), named = {}, trees = [];
+if (A.detail) {
+  const fill = (r, f) => {
+    const x0 = Math.max(0, Math.floor(Math.min(...r.map((q) => q[0])))), x1 = Math.min(NX - 1, Math.ceil(Math.max(...r.map((q) => q[0]))));
+    const y0 = Math.max(0, Math.floor(Math.min(...r.map((q) => q[1])))), y1 = Math.min(NY - 1, Math.ceil(Math.max(...r.map((q) => q[1]))));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inRing(r, x + 0.5, y + 0.5)) f(y * NX + x);
+  };
+  const disc = (l, rad, f) => {
+    for (let i = 1; i < l.length; i++) {
+      const [ax, ay] = l[i - 1], [bx, by] = l[i], steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 2));
+      for (let k = 0; k <= steps; k++) {
+        const px = ax + ((bx - ax) * k) / steps, py = ay + ((by - ay) * k) / steps;
+        for (let y = Math.floor(py - rad); y <= Math.ceil(py + rad); y++) for (let x = Math.floor(px - rad); x <= Math.ceil(px + rad); x++) if (x >= 0 && y >= 0 && x < NX && y < NY && Math.hypot(x + 0.5 - px, y + 0.5 - py) <= rad) f(y * NX + x);
+      }
+    }
+  };
+  const closed = (g) => g.length >= 4 && g[0].lat === g[g.length - 1].lat && g[0].lon === g[g.length - 1].lon;
+  // ulice: 3 główna, 2 zwykła, 1 piesza (deptak, ścieżka, schody); place piesze jako wielokąty
+  roads.fill(0);
+  const CLS = { motorway: 3, trunk: 3, primary: 3, secondary: 3, tertiary: 3, residential: 2, unclassified: 2, living_street: 2, service: 2, pedestrian: 1, footway: 1, path: 1, steps: 1, cycleway: 1, track: 1 };
+  const RAD = [0, 0.7, 1.2, 1.7];
+  for (const e of els) {
+    if (e.type !== 'way' || !e.geometry || !e.tags?.highway || e.tags.tunnel === 'yes') continue;
+    const c = CLS[e.tags.highway]; if (!c) continue;
+    const put = (i) => { if (land[i] && roads[i] < c) roads[i] = c; };
+    if (e.tags.area === 'yes' && closed(e.geometry)) fill(line(e.geometry), put); else disc(line(e.geometry), RAD[c], put);
+  }
+  // mola i falochrony: pole „m” także na morzu
+  for (const e of els) {
+    if (e.type !== 'way' || !e.geometry || !e.tags?.man_made) continue;
+    const put = (i) => { cover[i] = 'm'; };
+    if (closed(e.geometry)) fill(line(e.geometry), put); else disc(line(e.geometry), 0.9, put);
+  }
+  // budynki: numer budynku na pole (większe najpierw, żeby małe nie zginęły pod dużymi) i liczba kondygnacji
+  const bs = [];
+  for (const e of els) {
+    if (!e.tags?.building) continue;
+    const rs = e.type === 'way' && e.geometry && closed(e.geometry) ? [line(e.geometry)]
+      : e.type === 'relation' ? rings(e.members.filter((m) => m.type === 'way' && m.geometry && (m.role || 'outer') === 'outer').map((m) => m.geometry.map((p) => [p.lat, p.lon]))).map((r) => r.map(([la, lo]) => proj(la, lo))) : [];
+    if (!rs.length) continue;
+    const area = rs.reduce((a, r) => a + Math.abs(r.reduce((t, q, i) => t + q[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * q[1], 0)) / 2, 0);
+    const small = /^(garage|garages|shed|hut|roof|kiosk|carport|service)$/.test(e.tags.building);
+    bs.push({ rs, area, name: e.tags.name, levels: Math.max(1, Math.min(9, Math.round(+e.tags['building:levels'] || (+e.tags.height || 0) / 3 || (small ? 1 : 2)))) });
+  }
+  bs.sort((a, b) => b.area - a.area);
+  bs.forEach((b, k) => {
+    const n = (k % 1295) + 1; let cells = 0;
+    for (const r of b.rs) fill(r, (i) => { bld[i] = n; lev[i] = b.levels; roads[i] = 0; cells++; });
+    if (b.name && cells) named[b.name] = n;
+  });
+  for (const e of els) if (e.type === 'node' && e.tags?.natural === 'tree') { const [x, y] = proj(e.lat, e.lon).map(Math.floor); if (x >= 0 && y >= 0 && x < NX && y < NY) trees.push([x + A.x0, y + A.y0]); }
+  console.log(`Tryb szczegółowy: budynki ${bs.length}, z nazwą ${Object.keys(named).length}, drzewa ${trees.length}.`);
+}
+
 const peaks = els.filter((e) => e.type === 'node' && e.tags?.natural === 'peak' && e.tags.ele).map((e) => {
   const [x, y] = proj(e.lat, e.lon);
   return { name: e.tags.name ?? '', ele: +e.tags.ele, x: +(x + A.x0).toFixed(1), y: +(y + A.y0).toFixed(1) };
@@ -294,6 +362,7 @@ const out = {
   // wysokość pola w metrach: dwa znaki w systemie 36 na pole
   ele: rows((i) => ele[i].toString(36).padStart(2, '0')),
   points, peaks,
+  ...(A.detail ? { bld: rows((i) => bld[i].toString(36).padStart(2, '0')), lev: rows((i) => lev[i]), named, trees } : {}),
 };
 mkdirSync(outDir, { recursive: true });
 const file = join(outDir, `${id}.osm.json`);
