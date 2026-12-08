@@ -361,7 +361,7 @@ return build;
 const build = makeBuild(N, xsPlay);
 
 export const mondelloPlay: AreaBoard = {
-  id: 'mondello-play',
+  id: 'mondello-play', credit: 'osm',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach'],
   alt: 'Playful isometric model of the fishing village of Mondello seen from the sea: a curved sandy beach with striped cabins, umbrellas and a lifeguard hut, a bathing house on piles reached by a footbridge, a small harbour with moored boats and a striped beacon, and a square with a round watchtower and café tables. People swim and stroll, a bus and scooters run along the seafront, boats, windsurfers and dolphins cross the bay, and gulls circle above.',

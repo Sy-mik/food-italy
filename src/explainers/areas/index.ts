@@ -34,6 +34,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
   $<HTMLElement>('.cp-tabs').hidden = true;
   $<HTMLElement>('.cp-head h1').textContent = area.name.en;
   $<HTMLElement>('.cp-lede').textContent = area.lede.en;
+  if (def.credit) {
+    // podpisy wymagane przez licencje danych (ODbL dla OSM, warunki źródeł kafli wysokości)
+    const p = document.createElement('p');
+    p.className = 'cp-src cp-credit';
+    p.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL 1.0.'
+      + (def.credit === 'osm+terrain' ? ' Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.' : '');
+    $<HTMLElement>('.cp-card').append(p);
+  }
   cv.setAttribute('aria-label', city.alt);
   const touch = matchMedia('(hover: none)').matches;
   const cards = (root.getBoundingClientRect().width || innerWidth) < 700;

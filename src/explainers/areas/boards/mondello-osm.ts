@@ -200,7 +200,7 @@ function build(w: World): CityActors {
 }
 
 export const mondelloOsm: AreaBoard = {
-  ...mondello, id: 'mondello-osm', build,
+  ...mondello, id: 'mondello-osm', build, credit: 'osm+terrain',
   spots: ['mondello-beach', 'addaura', 'capo-gallo'],
   // świat: kwadrat, w którym mieści się siatka przesunięta o origin (pole projekcji 0, 0 stoi w voxelu origin, origin)
   world: { side: Math.max(X1, Y1) + ORIGIN, origin: ORIGIN, top: 70 },

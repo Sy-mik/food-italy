@@ -302,7 +302,7 @@ function build(w: World): CityActors {
 }
 
 export const mondelloBorgo: AreaBoard = {
-  id: 'mondello-borgo',
+  id: 'mondello-borgo', credit: 'osm+terrain',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach'],
   alt: 'Isometric close-up of the old fishing village of Mondello seen from the sea: a small harbour with pontoons and boats, the round watchtower on the square, low houses along narrow streets, and the sandy beach with rows of umbrellas running to a bathing house built on piles in the water. People swim in the shallows and walk along the shore, buses pass on the main street, and a fishing boat and a sailing boat cross the bay.',

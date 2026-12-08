@@ -52,6 +52,8 @@
 .cp-dishes button:hover { background: var(--cp-ink); color: var(--cp-light) !important; }
 .cp-hint, .cp-src { color: var(--cp-muted); font-size: 13px; }
 .cp-src { margin-top: 12px !important; }
+.cp-card > .cp-credit { margin: 0 !important; padding: 8px 14px 10px; border-top: 1px solid var(--cp-ink); font-size: 11.5px; line-height: 1.45; }
+.cp-credit a { color: inherit; }
 
 @container xp (max-width: 1100px) {
   .cp-wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }

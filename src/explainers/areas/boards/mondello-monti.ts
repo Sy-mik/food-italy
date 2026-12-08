@@ -224,7 +224,7 @@ function build(w: World): CityActors {
 }
 
 export const mondelloMonti: AreaBoard = {
-  id: 'mondello-monti',
+  id: 'mondello-monti', credit: 'osm',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
   alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a sheer pale cliff with scrub on its flat top. To the left, past the end of the beach, Monte Pellegrino stands even higher, with a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
