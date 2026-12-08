@@ -524,17 +524,21 @@ Miejsca z opisami na kaflu głównym: salumeria w Quadrilatero (mortadella, tort
 
 |                | wschód (j=0)                        | środek (j=1)                          | zachód (j=2)                                     |
 | -------------- | ----------------------------------- | ------------------------------------- | ------------------------------------------------ |
-| północ (0,·)   | Ferrara: cappellacci di zucca       | (wolne: równina, konopie)             | Zibello nad Padem: culatello                     |
+| północ (0,·)   | Ferrara: cappellacci di zucca ✓     | (wolne: równina, konopie)             | Zibello nad Padem: culatello ✓                   |
 | środek (1,·)   | Imola / Romania (wolne)             | [ PIAZZA MAGGIORE ]                   | Modena i Reggio: parmigiano, acetaia ✓           |
-| południe (2,·) | Rimini: piadina ✓                   | Apeniny: crescentine, tigelle (wolne) | Langhirano: prosciutto di Parma                  |
+| południe (2,·) | Rimini: piadina ✓                   | Apeniny: crescentine, tigelle (wolne) | Langhirano: prosciutto di Parma ✓                |
 
 ### Działki
 
 1. **Modena i Reggio (1,2). Zrobione 5 grudnia 2026.** Caseificio z otwartą ścianą od zachodu: dwa miedziane kotły w kształcie dzwonu, serowarzy, formy z serem. Z tyłu magazyn z kołami parmigiano na regałach aż pod dach, otwarty od południa. Pastwisko z krowami, topole przy drodze, cysterna z mlekiem. Dom z acetaią: otwarty strych z dwiema bateriami beczek coraz mniejszych, z różnych drewien. Dania: parmigiano-reggiano, aceto-balsamico-tradizionale.
 2. **Rimini (2,0). Zrobione 5 grudnia 2026.** Morze od wschodu, plaża z parasolami w trzech kolorowych rzędach, leżaki, kabiny w pasy, wieżyczka ratownika, palmy na promenadzie, kiosk z piadiną w zielono-białe pasy, dwa pastelowe hotele, żaglówka. Danie: piadina-romagnola.
-3. **Zibello (0,2).** Mgła nad Padem, wał, ceglany dom, w przekroju podstawy piwnica z culatelli na sznurkach. Danie: culatello-di-zibello. Tylna działka: wysokie rzeczy przy tylnej krawędzi, przekrój od strony widza.
-4. **Langhirano (2,2).** Pagórki i wysokie, wąskie prosciuttifici z rzędami okien do suszenia, szynki w środku. Danie: prosciutto-di-parma.
-5. **Ferrara (0,0).** Castello Estense z fosą (nisko, bo to tylny róg i płótno ucina wysokie voxele), pole dyni, sfoglina składająca cappellacci. Danie: cappellacci-di-zucca.
+3. **Zibello (0,2). Zrobione 7 grudnia 2026.** Pad od północy, wał ze ścieżką na koronie, topole, łódka, zagroda ze świniami, ściernisko. Ceglany dom z otwartą ścianą od zachodu: culatelli wiszą rzędami pod belkami. Pod podwórzem, w przekroju lewej krawędzi (y = 39), ceglana piwnica z culatelli na sznurkach i lampami. Pasma mgły suną znad rzeki (ruch w `plotActors`). Danie: culatello-di-zibello.
+4. **Langhirano (2,2). Zrobione 7 grudnia 2026.** Dwa niskie wzgórza z tyłu (winnica w rzędach, drzewa), wysoka dojrzewalnia z wąskimi oknami na każdym piętrze i otwartą ścianą od zachodu: trzy piętra stojaków z szynkami. Nad bramą złota korona książęca z pięcioma szpicami. Druga, niższa dojrzewalnia i stół z degustacją na podwórzu. Danie: prosciutto-di-parma.
+5. **Ferrara (0,0). Zrobione 7 grudnia 2026.** Castello Estense: niski ceglany czworobok z czterema wieżami, fosa i most. Pole dyni violina w rzędach. Z boku (małe y) dom i stół sfogliny: sfoglia, rząd cappellacci, dynie na taczce. Wieża Asinelli zasłania w widoku podstawowym pas wzdłuż przekątnej działki (front zamku i most), dlatego stół stoi z boku. Danie: cappellacci-di-zucca.
+
+**Źródła i rozbieżności (7 grudnia 2026).** EUR-Lex nie odpowiadał przy pobieraniu, więc numer rozporządzenia jest tylko przy culatello (1263/96, za it.wikipedia). Karta szynki nie podaje minimalnego czasu dojrzewania: Visit Emilia-Romagna i it.wikipedia piszą o 12 miesiącach, strona konsorcjum nie podaje liczby, do sprawdzenia w aktualnym disciplinare. Visit Emilia-Romagna dopuszcza „sól i pieprz”, konsorcjum tylko wieprzowinę i sól: karta idzie za konsorcjum. Opis cappellacci w `data/regions/08-emilia-romagna.json` mówi o parmigiano, it.wikipedia o „formaggio grana”: karta pisze „grana”, JSON bez zmian.
+
+Wolne pola: (0,1), (1,0), (2,1). Ich dań (crescentine, tigelle i inne) nie ma w kanonie.
 
 Przy każdej działce: dania dopisane w `members.ts` (CAPITAL_OF), wpis w `tags` z kartą faktów i źródłami, zrzuty widoku podstawowego, trzech obrotów i nocy.
 
@@ -849,6 +853,21 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 - San Martino in Pensilis (E): pampanella.
 - Na kafel główny lub wolne działki: cavatelli, fiadone, torcinelli.
 
+**Zrobione (7 grudnia 2026):** plansza w Campobasso, szczegóły w sekcji 26. Zmiany względem planu: Agnone i Capracotta dzielą działkę północno-zachodnią, San Pietro Avellana stoi z Conca Casale na zachodniej, a Termoli z San Martino in Pensilis na północno-wschodniej. Caciocavallo nie dojrzewa w grotach: hasło mówi o przewiewnym pomieszczeniu.
+
+### Abruzja: L'Aquila, motyw „Gran Sasso i szafran” (propozycja z 8 grudnia 2026, czeka na akceptację)
+
+Kierunki policzone ze współrzędnych miejsc z `data/regions/13-abruzzo.json` i z gmin: prawie cała kuchnia Abruzji leży na wschód od L'Aquili, więc widz stoi na wschodzie (osie jak w Palermo: +x północny wschód, +y południowy wschód, `north: [1, -1]`), a działki zajmują przednie sloty.
+
+- Kafel główny: L'Aquila w kotlinie pod Gran Sasso; trattoria ze spaghetti alla chitarra (rama ze strunami na stole) i pallotte cacio e ova. Scenografia do sprawdzenia w źródłach: Fontana delle 99 cannelle, bazylika Collemaggio, forteca hiszpańska. Tu zaczyna się tratturo L'Aquila–Foggia, ten sam pas, który jest na planszy Campobasso (Montenero), więc z przodu znów stado, tym razem na starcie.
+- (2, 0) północ, Campotosto (−6°, 24 km): jezioro, mortadella di Campotosto.
+- (2, 1) północny wschód, Campo Imperatore (56°, 18 km) i Teramo (36°, 42 km): płaskowyż z owcami i rożnami arrosticini; osobny tag Teramo ze scrippelle 'mbusse i timballo teramano.
+- (2, 2) wschód, wybrzeże: Pescara (80°) z parrozzo, trabocchi koło San Vito Chietino (94°), Vasto (104°) z ventricina vastese.
+- (1, 2) południowy wschód, Navelli (114°, 30 km) i Sulmona (128°, 55 km): fioletowe pola krokusów szafranu, pracownia confetti.
+- Wolne: tylne sloty (zachód i południe).
+
+Decyzje do potwierdzenia: (1) motyw i osie jak wyżej; (2) trzy tagi na wybrzeżu (Pescara, trabocchi, Vasto) czy tylko Vasto z trabocchi; (3) czy tratturo na kafelku głównym, skoro jest już w Campobasso.
+
 ### Basilicata: Matera, motyw „miasto w skale”
 
 - Kafel główny: Sassi jako amfiteatr na zboczu (stromy teren czyta się dobrze, patrz Genua), piekarnia z pane di Matera, wnętrza w skale.
@@ -864,7 +883,7 @@ Każdy region dostaje planszę z tą samą siatką 3×3 (kafel główny i dział
 ### Motywy pozostałych mniejszych regionów (do rozpisania)
 
 - Valle d'Aosta: alpejskie hale z fontiną, lardo z Arnad, mocetta.
-- Abruzja: L'Aquila; Campo Imperatore z arrosticini, szafran z Navelli, confetti z Sulmony, mortadella z Campotosto, trabocchi i ventricina z Vasto.
+- Abruzja: L'Aquila; propozycja układu niżej.
 - Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno.
 - Marche: Ancona; oliwki z Ascoli, makaron z Campofilone.
 
@@ -1001,3 +1020,80 @@ Plik: `src/explainers/capitals/cities/matera.ts`. Basilicata (`'17'`) prowadzi t
 **Obejrzane:** widok podstawowy, dwa obrócone i nocny (zrzuty z playwright-core).
 
 **Dalej:** wolne sloty (0, 0) na północy, (1, 0) na północnym wschodzie, (2, 0) na wschodzie (Murgia, Montescaglioso) i (2, 1) na południowym wschodzie (wybrzeże jońskie, Metaponto). Ser na żerdzi na pastwiskach jest mały i słabo widoczny.
+
+## 25. Plansze stolic: Cagliari (7 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/cagliari.ts`. Jedna plansza na całą Sardynię (`'20'`); wszystkie 10 dań regionu ma przycisk „Food capital”. Plansza jest wpisana w `members.ts`, `cities/index.ts`, `plot-geo.ts`, `shields.ts` (tarcza czwarta: srebrny krzyż na czerwieni i zamek o trzech wieżach na skale nad morzem; bez palm, trytonów i korony) i `materials.ts` (materiały `ca…`).
+
+**Osie.** Jak w Bari: +x to północ, +y to wschód, `north: [1, 0]`. Widz stoi na północnym wschodzie, w głębi wyspy, a morze jest z tyłu. Cała reszta Sardynii leży na północ od Cagliari, więc działki z jedzeniem zajmują trzy przednie sloty. Wschód jest po lewej stronie ekranu, zachód po prawej (kompas to pokazuje).
+
+**Kafel główny:**
+- pośrodku Castello na wapiennym płaskowyżu (z = 14) z murami, katedrą z kopułą i dzwonnicą, Palazzo Regio, wieżami San Pancrazio i dell'Elefante oraz bastionem Saint Remy (scenografia);
+- z tyłu Marina i port: nabrzeże z palmami, dwa mola, prom, łodzie; w zatoce pływa łódź rybacka;
+- na zachodzie (prawa strona ekranu) laguna Santa Gilla z trzcinami, pomostem i flamingami, przed nią mierzeja La Playa; dalej Stampace i rzymski amfiteatr wykuty w skale;
+- na wschodzie (lewa strona) Monte Urpinu z piniami, saliny Molentargius z hałdami soli i flamingami (flamingi też latają nad salinami), staw Bellarosa, plaża Poetto z parasolami i Sella del Diavolo;
+- na północnym brzegu pas pszenicy Campidano.
+
+**Jedzenie** (na zewnątrz, twarzą do widza):
+- pasticceria w Villanovie, pod wschodnim murem Castello: schodkowa lada z tacami pardulas;
+- trattoria obok: stoły z talerzami malloreddus, kobieta odciska kluski na koszu;
+- hala targowa San Benedetto: stragany z rybami, arselle i bottargą, misa z terakoty z fregolą, stół z miskami fregoli z arselle.
+
+**Działki:**
+- (2, 0) Cabras na północnym zachodzie: laguna z łodziami (jedna pływa), wieś rybaków, bottarga na dwóch stojakach, stół solenia, skrzynki cefali;
+- (2, 1) Barbagia na północy, trzy tagi: piekarnia z piecem i stosami pane carasau; Gavoi z okrągłym szałasem pasterza, półkami fiore sardo i owcami; ognisko pasterzy z prosiętami na rożnach i krzakami mirtu. Działka stoi przed północnym brzegiem kafla, więc przy tylnej krawędzi nic nie jest wyższe niż ok. 12;
+- (2, 2) Ogliastra i Gallura na północnym wschodzie, dwa tagi: grządki ziemniaków i mięty, stół z culurgiones, patelnia seadas z garnkiem miodu; dalej na północ granitowe głazy, dęby korkowe, stazzo z piecem i weselny stół z zuppą gallurese.
+
+**Fakty** w opisach pochodzą tylko z haseł it.wikipedia podanych w źródłach tagów (hasła dań oraz Cagliari, Cabras, Stagno di Cabras, Cucina sarda). Decyzje i rozbieżności:
+- seadas stoją w Ogliastrze, bo hasło Seada podaje pochodzenie z gór północnej Ogliastry i Barbagii di Ollolai (Dorgali, Urzulei);
+- porceddu nie ma punktu na mapie (`plot-geo.ts`): hasło wiąże je z pasterzami, nie z miejscem;
+- punkt „Barbagia” stoi w Nuoro i jest przybliżony: carasau piecze się w całej Barbagii i na całej wyspie;
+- laguna Santa Gilla jest tylko scenografią: według hasła Stagno di Cagliari rybołówstwo tam zanikło, więc opis nie mówi, skąd są arselle;
+- fiore sardo: w danych (`20-sardegna.json`) „lightly smoked”, w haśle Fiore Sardo nie ma wędzenia; opis na planszy go nie wspomina (do decyzji, dane nie poprawione);
+- zuppa gallurese: w danych „fresh cheese and pecorino”, w haśle ser krowi i ewentualnie dojrzały pecorino;
+- do sprawdzenia w źródle: barwy krzyża w herbie. Hasło Simboli di Cagliari mówi tylko „croce di San Giovanni Battista”; przyjęty srebrny krzyż na czerwieni (jak w herbie Sabaudii).
+
+**Obejrzane:** widok podstawowy, trzy obrócone i nocny (zrzuty z playwright-core).
+
+**Dalej:** wolne sloty (1, 0) na zachodzie (Carloforte i Sulcis: tuńczyk, cassulli; tych dań nie ma jeszcze w bazie) i (1, 2) na wschodzie. Słabe miejsca: patelnia seadas i piec chlebowy w Barbagii są małe; pasticceria jest mniejsza niż trattoria; Sella del Diavolo wygląda bardziej jak stożek niż siodło. Następna plansza z gotowym planem: Campobasso (sekcja 21).
+
+## 26. Plansze stolic: Campobasso (7 grudnia 2026)
+
+Plik: `src/explainers/capitals/cities/campobasso.ts`. Molise (`'14'`) prowadzi teraz do Campobasso, a wszystkie 10 dań regionu ma przycisk „Food capital”. Plansza jest wpisana w `members.ts`, `cities/index.ts`, `plot-geo.ts`, `shields.ts` (sześć srebrnych wież, trzy i trzy, na czerwieni, w głowicy złota korona; herb z sekcji „Simboli” hasła Campobasso, bo strona „Stemma di Campobasso” zwraca 404) i `materials.ts` (materiały `cb…`). Motyw: „transumanza i trufle”.
+
+**Osie.** Obrócone o 45°: +x to północny zachód, +y to północny wschód, `north: [1, 1]`. Widz stoi na północy. Według współrzędnych z it.wikipedia zamek Monforte stoi na północny zachód od miasta: San Bartolomeo, katedra i dworzec schodzą od niego kolejno na południowy wschód. Prawie cały Molise leży na północ od Campobasso, więc działki zajmują cztery przednie sloty, a tylne zostają wolne.
+
+**Kafel główny:**
+- po prawej wzgórze z zamkiem Monforte: czworobok z gwelfowymi blankami, cztery okrągłe ścięte wieże w narożach, wysoka prostokątna wieża w środku (dziś stacja meteo, maszt na szczycie), brama od strony kościoła Santa Maria Maggiore, nad nią krzyż z różami;
+- stare miasto wachlarzem na stokach od strony miasta, kamienne domy na tarasach, San Bartolomeo z okrągłą Torre Terzano; na stoku zachodnim park z drzewami i ścieżką zakosami (Via Matris);
+- w głębi centrum murattiano w prostopadłej siatce: trzy bloki ogrodów z fontannami, aleja z dwoma rzędami drzew („città giardino”) i neoklasyczna katedra z kolumnami (scenografia);
+- z przodu, z zachodu na wschód, tratturo: szeroki pas trawy ze stadem (stoi i idzie), pasterz z psem, kamienne słupki; za nim ściernisko.
+
+**Jedzenie** (plac przed centrum, na zewnątrz, twarzą do widza):
+- trattoria: stoły z cavatelli z żeberkami w sosie (wariant z Campobasso z hasła Cavatelli), stół z semolą i rządkami makaronu;
+- cukiernia: schodkowa lada z tacami casciatelli, okrągłych i półksiężyców (tak hasło Fiadone nazywa wersję z Molise);
+- sagra: długie palenisko z żarem, torcinelli na ruszcie, lada, stoły, sznury lampek.
+
+**Działki:**
+- (2, 1) północny zachód: Agnone (kamienne domy, mleczarnia, cynowany miedziany kocioł na ogniu, żerdź z parami gruszek caciocavallo, dzwon z odlewni jako scenografia) i osobny tag Capracotta (łąka Prato Gentile, owce, dwa kotły z gotującą się owcą, długi stół);
+- (2, 0) zachód: San Pietro Avellana (las bukowo-dębowy, wieś w lesie, trufiarz z psem, stół z truflami) i osobny tag Conca Casale (Monte Corno, wieś w niecce, belka z trzema dużymi signore); punkt pośredni: San Pietro Avellana leży na zachód-północny zachód (ok. 57° od północy), Conca Casale prawie dokładnie na zachodzie;
+- (2, 2) północ: Montenero di Bisaccia (miasteczko na wzgórzu z wieżą, żerdź z ventricinami, stół z cavatelli i ventricina, pas tratturo Magno z owcami, plaża z parasolami, Trigno i morze z przodu);
+- (1, 2) północny wschód: Termoli (borgo w murach na cyplu, kościół, molo z łodziami, kocioł brodetto i kosze świeżej papryki na nabrzeżu, nieużywany trabucco) i osobny tag San Martino in Pensilis (miasteczko na wzgórzu, ceglany piec, blacha pampanelli na liściach winorośli).
+
+**Fakty** w opisach pochodzą tylko z dosłownie przeczytanych haseł it.wikipedia podanych w źródłach tagów. Pominięte, bo były tylko w streszczeniu narzędzia: kształt Castello Svevo i katedry w Termoli, data corsa dei carri w San Martino, mleczarnie rodzinne w Agnone, Misteri w Campobasso. UNESCO bez roku (infobox hasła Transumanza podaje 2023, prawdopodobnie rozszerzenie wpisu). Pies trufiarza jest tylko na rysunku, hasło Tuber magnatum go nie wspomina.
+
+**Rozbieżności z opisami dań w `data/regions/14-molise.json`** (do decyzji, dane nie poprawione):
+- caciocavallo di Agnone: w danych „aged hanging in pairs”, w haśle pary wiszą po ok. 20 dniach suszenia, a dojrzewanie (3 miesiące do 2 lat) odbywa się w przewiewnym pomieszczeniu;
+- pezzata: w danych „mutton… potatoes, tomatoes and herbs in a copper pot”, w haśle Capracotta tylko „pecora bollita”, bez dodatków i bez kotła;
+- tartufo bianco: w danych „one of Italy's largest producers… woods of Upper Molise”, w haśle „una delle prime regioni” i miejsca Frosolone, Spinete, San Pietro Avellana;
+- brodetto alla termolese: w danych garnek gliniany, pomidory, czosnek, zielona papryka i „never stirred, only shaken”; hasło Brodetto podaje tylko świeżą paprykę (dlatego garnek na planszy jest żelazny, nie gliniany);
+- ventricina di Montenero: w danych pęcherz i kostki; hasło nie ma przepisu z Montenero (kostki i dojrzewanie dotyczą wersji z Vasto), nazwa pochodzi od żołądka;
+- pampanella: w danych ocet, słodka papryka i piec opalany drewnem; w haśle czosnek, peperoncino i piec;
+- signora di Conca Casale: „made only in one small village” tylko częściowo (strefa produkcji to gmina Conca Casale, ale tekst mówi o górach koło Venafro);
+- cavatelli: „shaped with the fingers” nie ma w haśle;
+- fiadone: w haśle sery także dojrzałe, wersja z Molise to casciatello z nadzieniem od serów i kiełbasy po rodzynki;
+- torcinelli: „sold at village feasts” nie ma w haśle (są sagry); hasło samo sobie przeczy co do nadzienia (grasica albo wątroba i flaki).
+
+**Obejrzane:** widok podstawowy, trzy obrócone, nocny i telefon (390 px), każde miejsce w powiększeniu; wszystkie 11 tagów widać w każdym obrocie, nic nie wychodzi poza płótno (policzone z listy voxeli).
+
+**Dalej:** wolne tylne sloty (0, 0) na południu (Sepino i Saepinum na tratturo Pescasseroli–Candela), (0, 1) na południowym wschodzie (Gildone z sagrą torcinelli) i (1, 0) na południowym zachodzie. Słabe miejsca: centrum murattiano zajmuje ok. 40% kafla; signore (już w kształcie ula) wiszą na tle ściany domu, więc słabiej odcinają się od tła.

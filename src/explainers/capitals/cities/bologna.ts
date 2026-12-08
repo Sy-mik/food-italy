@@ -7,7 +7,9 @@
 // W przekroju podstawy od zachodu (y = N - 1) ukryty kanał pod miastem. Opisy mają tylko miejsca związane z jedzeniem;
 // kościół, pałac, fontanna i wieże to scenografia bez tagów.
 // Działki: (1, 2) Modena i Reggio na zachodzie (caseificio z kotłami, magazyn z kołami parmigiano, acetaia na strychu),
-// (2, 0) Rimini na południowym wschodzie (plaża z parasolami, kiosk z piadiną).
+// (2, 0) Rimini na południowym wschodzie (plaża z parasolami, kiosk z piadiną),
+// (0, 2) Zibello nad Padem (wał, mgła, dom i piwnica z culatelli), (2, 2) Langhirano (wzgórza, dojrzewalnie szynek),
+// (0, 0) Ferrara (Castello Estense z fosą, pole dyni, stół sfogliny z cappellacci).
 import { COATS, M, h3 } from '../materials';
 import { N, SLOT, type City, type CityActors, type Mat, type World } from '../engine';
 
@@ -360,6 +362,139 @@ function build(w: World): CityActors {
     });
   }
 
+  /* ---------- Zibello: Pad, wał, pole we mgle, dom z culatelli pod stropem i piwnica w przekroju (działka (0, 2), na północny zachód) ---------- */
+  // Lokalnie: x na południe, y na zachód. Pad płynie od północy (małe x), za wałem. Dom ma otwartą ścianę od zachodu (y = 37),
+  // a pod podwórzem, w przekroju krawędzi y = 39, jest piwnica: to lewa krawędź planszy, nic jej nie zasłania.
+  function buildZibello() {
+    const yard = (x: number, y: number) => x >= 20 && x <= 37 && y >= 23;
+    plot(0, 2, T.culatello, (x, y) => {
+      if (x <= 5) return h3(x, y, 1) < 0.5 ? 'water' : 'water2';
+      if (x === 6) return 'mud';
+      if (x <= 13) return grass(x, y);
+      if (yard(x, y)) return (x + y) % 2 ? 'aia' : 'paveL';
+      if (x >= 16 && x <= 24 && y >= 3 && y <= 15) return h3(x, y, 5) < 0.5 ? 'mud' : 'mud2';
+      return y % 4 === 0 ? 'stubble2' : h3(x, y, 4) < 0.55 ? 'stubble' : 'levee';
+    }, () => {
+      // wał przeciwpowodziowy ze ścieżką na koronie
+      for (let y = 0; y < 40; y++) for (let x = 8; x <= 12; x++) {
+        const h = 3 - Math.abs(x - 10);
+        for (let z = 1; z <= h; z++) set(x, y, z, z < h ? 'soil' : x === 10 ? 'levee' : grass(x, y));
+      }
+      // łódka przy brzegu i topole pod wałem
+      B(3, 4, 9, 13, 1, 1, (x, y) => (y === 9 || y === 13 ? 'wood2' : x === 3 ? 'wood2' : 'wood'));
+      for (let y = 2; y <= 38; y += 4) { set(14, y, 1, 'trunk'); for (let z = 2; z <= 10; z++) set(14, y, z, z % 2 ? 'pop1' : 'pop2'); }
+      // zagroda ze świniami
+      for (let x = 16; x <= 24; x++) for (const y of [3, 15]) { set(x, y, 1, 'wood'); if (x % 3 === 0) set(x, y, 2, 'wood2'); }
+      for (let y = 3; y <= 15; y++) for (const x of [16, 24]) { set(x, y, 1, 'wood'); if (y % 3 === 0) set(x, y, 2, 'wood2'); }
+      for (const [x, y, d] of [[18, 6, 0], [21, 10, 1], [19, 12, 0], [22, 5, 1]]) { set(x, y, 1, 'pigP'); set(x + (d ? 0 : 1), y + (d ? 1 : 0), 1, 'pigP'); set(x, y, 2, 'pigP'); }
+      B(27, 31, 6, 9, 1, 3, (x, y, z) => (z === 3 ? 'terra' : 'cBrick2'));
+      // ceglany dom: w otwartej izbie culatelli wiszą rzędami pod belkami
+      palazzo({ x0: 22, x1: 35, y0: 25, y1: 37, h: 9, wall: 'cBrick', trim: 'trimW', shut: 'shutG', R: 3, chim: 1 });
+      for (let x = 23; x <= 34; x++) for (let y = 33; y <= 37; y++) {
+        for (let z = 1; z <= 8; z++) set(x, y, z, y === 33 ? 'napW' : z === 8 ? 'wood2' : 0);
+        set(x, y, 0, (x + y) & 1 ? 'tile' : 'tile2');
+      }
+      for (let x = 23; x <= 33; x += 3) for (const y of [34, 36]) { set(x, y, 7, 'rope'); set(x, y, 6, 'boCul'); B(x, x + 1, y, y, 4, 5, 'boCul'); }
+      B(24, 27, 37, 37, 1, 1, 'wood'); set(25, 37, 2, 'boCul'); set(27, 37, 2, 'rope');
+      seed(61); person(29, 37, 1, 'cWhite'); person(33, 39, 1);
+      light({ x: 29, y: 38, z: 4, r: 12, c: WARM, p: 1 });
+      // piwnica w przekroju: ceglane sklepienie, culatelli na sznurkach, lampy
+      for (let x = 20; x <= 37; x++) for (let z = -6; z <= -1; z++) {
+        let m: Mat = 'celB';
+        if (x >= 21 && x <= 36 && z >= -5 && z <= -2) m = x % 3 === 1 ? (z === -2 ? 'rope' : z >= -4 ? 'boCulU' : 'tunD') : x % 3 === 2 && z === -4 ? 'boCulU' : x % 6 === 3 && z === -2 ? 'tunLight' : 'tunD';
+        set(x, 39, z, m);
+      }
+    });
+  }
+
+  /* ---------- Langhirano: wzgórza z winnicą, wysokie prosciuttificio z wąskimi oknami, szynki na stojakach (działka (2, 2), na południowy zachód) ---------- */
+  // Przedni róg planszy: wzgórza są z tyłu i niskie, a budynki dalej od tylnego rogu (z < 13 + max(x, y), inaczej zasłonią róg kafla głównego).
+  // Dojrzewalnia ma otwartą ścianę od zachodu (y = 31): trzy piętra stojaków z szynkami.
+  function buildLanghirano() {
+    const lev = (x: number, y: number) => Math.max(0, Math.round(5 - Math.hypot(x - 6, y - 8) / 2.4), Math.round(4 - Math.hypot(x - 31, y - 4) / 2.6));
+    const windows = (wall: string) => (a: number, z: number): Mat => (z % 5 === 0 ? 'trimG' : z <= 1 ? wall : a === 1 ? 'slit' : wall);
+    plot(2, 2, T.prosciutto, (x, y) => {
+      if (lev(x, y) > 0) return grass(x, y);
+      if (y === 17 || y === 18) return 'aia';
+      if (y >= 19 && x >= 3) return (x + y) % 2 ? 'aia' : 'paveL';
+      return grass(x, y);
+    }, () => {
+      // wzgórza: winnica w rzędach na pierwszym, drzewa na drugim
+      for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+        const h = lev(x, y); if (!h) continue;
+        for (let z = 1; z <= h; z++) set(x, y, z, z < h ? 'soil' : grass(x, y));
+        if (x < 20 && y % 3 === 1 && h >= 2) set(x, y, h + 1, (x + y) % 2 ? 'vine1' : 'vine2');
+      }
+      for (const [x, y] of [[29, 3], [33, 5], [31, 8], [36, 2]]) { const z = lev(x, y); set(x, y, z + 1, 'trunk'); B(x - 1, x + 1, y - 1, y + 1, z + 2, z + 3, (a, b, c) => (h3(a, b, c) < 0.5 ? 'tree1' : 'tree3')); set(x, y, z + 4, 'tree2'); }
+      // dojrzewalnia: wysoki budynek, okna wąskie i wysokie na każdym piętrze
+      palazzo({ x0: 22, x1: 36, y0: 21, y1: 31, h: 16, wall: 'stC', trim: 'trimW', per: 2, R: 2, chim: 0, face: windows('stC') });
+      for (let x = 23; x <= 35; x++) for (let y = 28; y <= 31; y++) {
+        for (let z = 1; z <= 15; z++) set(x, y, z, y === 28 ? 'napW' : z % 5 === 0 ? 'wood2' : 0);
+        set(x, y, 0, (x + y) & 1 ? 'tile' : 'tile2');
+      }
+      for (let x = 23; x <= 35; x++) for (const y of [29, 30]) for (let f = 0; f < 3; f++) {
+        if ((x + y) % 2) { set(x, y, f * 5 + 4, 'rope'); set(x, y, f * 5 + 3, 'prosc'); set(x, y, f * 5 + 2, 'prosc'); }
+        else if (y === 30 && x % 4 === 0) for (let z = f * 5 + 1; z <= f * 5 + 4; z++) set(x, y, z, 'wood');
+      }
+      for (const z of [3, 8, 13]) light({ x: 29, y: 32, z, r: 9, c: WARM, p: 0.9 });
+      // korona książęca nad bramą: pięć szpiców
+      for (let y = 24; y <= 28; y++) { set(37, y, 12, 'gold'); if (y % 2 === 0) set(37, y, 13, 'gold'); }
+      for (let z = 1; z <= 4; z++) for (const y of [25, 26, 27]) set(36, y, z, 'door');
+      // druga, niższa dojrzewalnia
+      palazzo({ x0: 5, x1: 17, y0: 24, y1: 35, h: 11, wall: 'stO', trim: 'trimW', per: 2, R: 2, chim: 0, face: windows('stO') });
+      // degustacja na podwórzu: szynka na stojaku, deski z plastrami
+      B(8, 13, 38, 38, 1, 1, 'wood'); set(9, 38, 2, 'prosc'); set(9, 38, 3, 'prosc'); set(11, 38, 2, 'morta'); set(13, 38, 2, 'morta');
+      seed(77); person(7, 38, 1, 'cWhite'); person(11, 39, 1); person(14, 39, 1); person(26, 33, 1, 'cWhite'); person(20, 36, 1); person(38, 34, 1);
+      light({ x: 11, y: 38, z: 3, r: 9, c: WARM, p: 0.9 });
+    });
+  }
+
+  /* ---------- Ferrara: Castello Estense z fosą, pole dyni violina, stół sfogliny z cappellacci (działka (0, 0), na północny wschód) ---------- */
+  // Tylny róg: zamek jest niski (płótno ucina voxele nad z ≈ 21 + (x + y) / 2). Wieża Asinelli zasłania pas wzdłuż przekątnej
+  // (x ≈ y, od 20 w górę), a domy w tylnym rogu kafla głównego wszystko, gdzie min(x, y) > 33: stół stoi z boku, przy małym y.
+  function buildFerrara() {
+    const moat = (x: number, y: number) => x >= 1 && x <= 24 && y >= 1 && y <= 24 && !(x >= 4 && x <= 21 && y >= 4 && y <= 21);
+    const yard = (x: number, y: number) => x >= 27 && y >= 2 && y <= 14;
+    plot(0, 0, T.cappellacci, (x, y) => {
+      if (moat(x, y)) return h3(x, y, 1) < 0.5 ? 'water' : 'water2';
+      if (x <= 25 && y <= 25) return x >= 4 && x <= 21 && y >= 4 && y <= 21 ? 'paveL' : 'kerb';
+      if (yard(x, y)) return (x + y) % 2 ? 'aia' : 'paveL';
+      return (x >= 27 ? y : x) % 3 === 0 ? 'soil' : h3(x, y, 7) < 0.6 ? 'boLeaf' : 'vine2';
+    }, () => {
+      // zamek: ceglany czworobok, biała balustrada, cztery wieże w rogach
+      B(6, 19, 6, 19, 1, 10, (x, y, z) => {
+        const e = x === 6 || x === 19 || y === 6 || y === 19, a = (x === 6 || x === 19 ? y : x) % 3;
+        if (z === 10) return e ? 'stoneL' : (x + y) & 1 ? 'terra' : 'terra2';
+        if (e && z === 1) return 'stoneS';
+        return e && a === 1 && (z === 4 || z === 5 || z === 8) ? 'winD' : h3(x + y, z, 2) < 0.5 ? 'bolB' : 'bolB2';
+      });
+      for (const tx of [4, 17]) for (const ty of [4, 17]) {
+        B(tx, tx + 4, ty, ty + 4, 1, 12, (x, y, z) => (z === 1 ? 'stoneS' : (x === tx + 2 || y === ty + 2) && (z === 6 || z === 10) ? 'winD' : h3(x + y, z, 3) < 0.5 ? 'bolB' : 'bolB2'));
+        B(tx, tx + 4, ty, ty + 4, 13, 13, 'stoneL');
+        B(tx + 1, tx + 3, ty + 1, ty + 3, 14, 15, (x, y) => (x === tx + 2 || y === ty + 2 ? 'winD' : 'bolB'));
+        B(tx + 1, tx + 3, ty + 1, ty + 3, 16, 16, 'terra'); set(tx + 2, ty + 2, 17, 'terra2');
+      }
+      // brama i most przez fosę
+      for (const y of [12, 13]) { for (let z = 1; z <= 3; z++) set(19, y, z, 'door'); for (let x = 20; x <= 25; x++) set(x, y, 0, 'wood'); }
+      for (let x = 20; x <= 25; x += 5) for (const y of [11, 14]) set(x, y, 1, 'wood2');
+      // dynie violina (podłużne, płowe) między liśćmi
+      for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+        if ((x <= 25 && y <= 25) || yard(x, y)) continue;
+        const r = x >= 27 ? y : x, u = x >= 27 ? x : y;
+        if (r % 3 === 1 && h3(x, y, 9) < 0.22) { set(x, y, 1, u % 2 ? 'boZuc' : 'boZuc2'); if (h3(x, y, 11) < 0.5) set(x, y, 2, 'boZuc'); }
+      }
+      // dom i stół sfogliny na podwórzu: sfoglia, rząd cappellacci, dynie na taczce
+      palazzo({ x0: 27, x1: 33, y0: 3, y1: 9, h: 6, wall: 'bolO', trim: 'trimW', shut: 'shutG', R: 2, chim: 1 });
+      B(36, 37, 3, 12, 1, 1, 'wood');
+      B(36, 37, 3, 6, 2, 2, 'sfog');
+      for (let y = 8; y <= 12; y++) for (const x of [36, 37]) set(x, y, 2, (x + y) % 2 ? 'boCap' : 'trimW');
+      seed(83); person(35, 5, 1, 'cWhite'); person(35, 10, 1, 'cWhite'); person(38, 14, 1);
+      B(34, 35, 12, 13, 1, 1, 'wood2'); B(34, 35, 12, 13, 2, 2, (x, y) => ((x + y) % 2 ? 'boZuc' : 'boZuc2')); set(34, 12, 3, 'boZuc');
+      light({ x: 37, y: 8, z: 4, r: 10, c: WARM, p: 0.9 });
+      for (const [x, y] of [[23, 23], [23, 2], [2, 23]]) light({ x, y, z: 3, r: 12, c: WHITE, p: 0.4 });
+    });
+  }
+
   /* ---------- ruch (współrzędne kafla głównego) ---------- */
   const WALK = [
     [44, 96 - 2, 98, 94, 3.4], [46, 26, 96, 26, 3], [60, 38, 60, 82, 2.8], [82, 82, 82, 38, 3.2], [96, 30, 96, 92, 3.6], [45, 44, 45, 80, 2.6],
@@ -405,21 +540,27 @@ function build(w: World): CityActors {
     for (let z = 2; z <= 5; z++) o.push(rx + bx + 2, ry + 3, z, z === 2 ? M.iron : M.boatW);
     o.push(rx + bx + 1, ry + 3, 3, M.boatW, rx + bx + 1, ry + 3, 4, M.boatW);
     for (let i = 0; i < 5; i++) { const x = rx + 5 + i * 7, y = ry + 6 + (i % 2), b = Math.sin(t * 2 + i) > 0 ? 1 : 0; o.push(x, y, b, M.skin); }
+    // Zibello: pasma mgły suną znad Padu nad wałem i polem
+    const zx = SLOT[0], zy = SLOT[2];
+    for (let i = 0; i < 7; i++) {
+      const y0 = Math.floor((t * (0.5 + (i % 3) * 0.15) + i * 9) % 46) - 5, x = 1 + i * 3, z = 5 + (i % 3);
+      for (let k = 0; k < 5; k++) { const y = y0 + k; if (y >= 0 && y < 40) o.push(zx + x, zy + y, z, M.boFog); }
+    }
     // Modena: cysterna z mlekiem jedzie drogą do caseificio
     const mx = SLOT[1], my = SLOT[2], u = (t * 2.2) % 70, fwd = u < 35, px = Math.round(fwd ? -2 + u : 68 - u), cab = fwd ? px + 3 : px;
     for (let i = 0; i < 4; i++) { const x = px + i; if (x < 0 || x > 39) continue; for (const y of [21, 22]) o.push(mx + x, my + y, 1, M.iron, mx + x, my + y, 2, x === cab ? M.cBlue : M.silo); }
   }
 
   buildGround(); buildPetronio(); buildAccursio(); buildNeptune(); buildTowers(); buildCity(); buildFood(); buildPeople();
-  buildEmilia(); buildRimini();
+  buildEmilia(); buildRimini(); buildZibello(); buildLanghirano(); buildFerrara();
   return { actors, plotActors };
 }
 
 export const BOLOGNA: City = {
   id: 'bologna', name: 'Bologna', label: 'BOLOGNA',
-  lede: 'The board puts Piazza Maggiore in the middle, with the unfinished front of San Petronio, the Neptune fountain and the Two Towers. Under the porticoes are a salumeria and an old osteria in the Quadrilatero market streets, a sfoglina’s pasta workshop and a trattoria. Two plots are built: a dairy and a vinegar attic between Modena and Reggio to the west, and Rimini’s beach with a piadina kiosk to the south-east.',
-  alt: 'Isometric pixel-art model of Bologna: the basilica of San Petronio with a marble lower front and bare brick above, the crenellated brick town hall with a clock tower, the bronze Neptune fountain, the tall Asinelli tower and the leaning Garisenda, and red and ochre houses with long porticoes. In the market lane behind, a salumeria with hams and mortadella hanging under a green awning, fruit, vegetable and fish stalls, and an osteria with a sun sign. Under the southern portico, a pasta workshop with a yellow sheet of dough on the table, and trattoria tables in the street. Below ground, a hidden canal and a wine cellar. Next to it, a dairy farm with copper vats, a warehouse of cheese wheels stacked to the roof, cows in a pasture and a farmhouse attic full of vinegar barrels of shrinking size; and a beach with rows of coloured umbrellas, striped cabins, palms and a green-and-white piadina kiosk.',
-  dishes: ['tortellini', 'tagliatelle-al-ragu', 'lasagne-alla-bolognese', 'mortadella-bologna', 'parmigiano-reggiano', 'aceto-balsamico-tradizionale', 'piadina-romagnola'],
+  lede: 'The board puts Piazza Maggiore in the middle, with the unfinished front of San Petronio, the Neptune fountain and the Two Towers. Under the porticoes are a salumeria and an old osteria in the Quadrilatero market streets, a sfoglina’s pasta workshop and a trattoria. Five plots surround it: a dairy and a vinegar attic between Modena and Reggio to the west, Rimini’s beach with a piadina kiosk to the south-east, a culatello house behind the Po levee at Zibello, the ham curing houses of Langhirano, and a pumpkin field under the castle of Ferrara.',
+  alt: 'Isometric pixel-art model of Bologna: the basilica of San Petronio with a marble lower front and bare brick above, the crenellated brick town hall with a clock tower, the bronze Neptune fountain, the tall Asinelli tower and the leaning Garisenda, and red and ochre houses with long porticoes. In the market lane behind, a salumeria with hams and mortadella hanging under a green awning, fruit, vegetable and fish stalls, and an osteria with a sun sign. Under the southern portico, a pasta workshop with a yellow sheet of dough on the table, and trattoria tables in the street. Below ground, a hidden canal and a wine cellar. Next to it, a dairy farm with copper vats, a warehouse of cheese wheels stacked to the roof, cows in a pasture and a farmhouse attic full of vinegar barrels of shrinking size; and a beach with rows of coloured umbrellas, striped cabins, palms and a green-and-white piadina kiosk. In the far left corner, a river behind a grassy levee, poplars, a pig pen and a brick farmhouse where dark culatelli hang from the beams, with more hanging in a brick cellar cut open below. In the front corner, two low hills with vines and trees and a tall pale curing house with narrow windows, cut open to show three floors of hams on racks. In the back corner, a squat brick castle with four towers in a moat, rows of tan pumpkins, and a table with a yellow sheet of pasta and a row of filled cappellacci.',
+  dishes: ['tortellini', 'tagliatelle-al-ragu', 'lasagne-alla-bolognese', 'mortadella-bologna', 'parmigiano-reggiano', 'aceto-balsamico-tradizionale', 'piadina-romagnola', 'culatello-di-zibello', 'prosciutto-di-parma', 'cappellacci-di-zucca'],
   sparkle: [51, 32, 13],
   // Tylko miejsca związane z jedzeniem. San Petronio, Palazzo d'Accursio, Neptun i wieże są scenografią: bez tagów, bez opisów.
   tags: [
@@ -451,6 +592,25 @@ export const BOLOGNA: City = {
     { id: 'piadina', name: 'Rimini · piadina', text: 'A striped kiosk on the seafront, cooking piadina: a thin flatbread from Romagna, folded around ham, cheese or greens.', dishes: ['piadina-romagnola'], more: [
       ['The label', 'Piadina Romagnola, or Piada Romagnola, has been a PGI since 2014 (Regulation (EU) No 1174/2014). It may only be made in Romagna, by hand or industrially.']],
       src: [['Regulation (EU) 1174/2014', 'https://eur-lex.europa.eu/eli/reg_impl/2014/1174/oj/eng'], ['ANSA (2014)', 'https://www.ansa.it/english/news/2014/11/04/romagnas-piadina-stretches-italys-quality-food-lead_0182f639-8c97-4e43-a583-f244b7fcfe8c.html']] },
+    { id: 'culatello', name: 'Zibello · culatello', text: 'A brick farmhouse behind the Po levee. Culatello is the best part of the pork thigh, packed into a pig’s bladder, tied with string and hung to age. The cut edge of the plot shows the cellar below.', dishes: ['culatello-di-zibello'], more: [
+      ['The cut', 'The most prized part of the thigh of an adult pig goes into the pig’s bladder and is tied with string. After ageing the string hangs in a loose, irregular net.'],
+      ['The season', 'It is made only between October and February, and aged for at least 10 months.'],
+      ['The fog', 'The land by the Po is often wrapped in thick fog: cold, damp winters, then hot, sultry summers. In the cellar the culatello goes through both.'],
+      ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96). It may be made in seven places in the province of Parma: Busseto, Colorno, Polesine Zibello, Roccabianca, San Secondo, Sissa Trecasali and Soragna.']],
+      src: [['Wikipedia (it): Culatello di Zibello', 'https://it.wikipedia.org/wiki/Culatello_di_Zibello'], ['Visit Emilia-Romagna: PDO Culatello di Zibello', 'https://www.visitemiliaromagna.com/en/things-to-do/pdo-pgi-products/pdo-culatello-di-zibello']] },
+    { id: 'prosciutto', name: 'Langhirano · Prosciutto di Parma', text: 'Langhirano, in the hills south of Parma, is the capital of Prosciutto di Parma. The curing house on the plot is cut open: hams hang on racks, floor after floor.', dishes: ['prosciutto-di-parma'], more: [
+      ['Two ingredients', 'Pork and sea salt. No colourings and no preservatives such as nitrites or nitrates.'],
+      ['The area', 'Hams are cured only in the province of Parma, at least 5 km south of the Via Emilia and no higher than 900 m, between the river Enza in the east and the Stirone stream in the west.'],
+      ['The crown', 'Only a ham that bears the five-point Ducal Crown, branded at the end of ageing, may be called Parma Ham. A PDO since 1996.'],
+      ['The museum', 'The Museo del Prosciutto di Parma is in Langhirano, in the former Foro Boario, a rural building of 1928. The Parma Ham Festival has been held since 1997.']],
+      src: [['Consorzio del Prosciutto di Parma: territory', 'https://www.prosciuttodiparma.com/en/territory-and-culture/'], ['Consorzio del Prosciutto di Parma: preparation', 'https://www.prosciuttodiparma.com/en/preparation-of-parma-ham/'], ['Visit Emilia-Romagna: PDO Prosciutto di Parma', 'https://www.visitemiliaromagna.com/en/things-to-do/pdo-pgi-products/pdo-prosciutto-di-parma']] },
+    { id: 'cappellacci', name: 'Ferrara · cappellacci di zucca', text: 'A pumpkin field beside the moated Este castle. At the table a sfoglina folds cappellacci: squares of egg pasta filled with baked pumpkin, grated grana, nutmeg and salt.', dishes: ['cappellacci-di-zucca'], more: [
+      ['The pumpkin', 'Traditionally zucca violina, baked in the oven before it goes into the filling.'],
+      ['The name', 'Cappellaccio, caplàz in the Ferrara dialect, comes from the peasants’ straw hat that the shape recalls. Closed, each one is about 7 cm across.'],
+      ['1584', 'The first written record is in the recipe book of Giovan Battista Rossetti, steward of the Este court under Duke Alfonso II. He called them tortelli di zucca, with butter.'],
+      ['On the plate', 'Ferrara prefers meat ragù. The other classic is melted butter and sage with grated grana.'],
+      ['The label', 'A PGI since 2016. The production area is the province of Ferrara.']],
+      src: [['Wikipedia (it): Cappellacci di zucca', 'https://it.wikipedia.org/wiki/Cappellacci_di_zucca']] },
   ],
   build,
 };

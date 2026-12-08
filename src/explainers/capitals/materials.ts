@@ -108,6 +108,8 @@ mat('choc', '#5b3220', { noise: 0.04 }); mat('choc2', '#8a5a34', { noise: 0.03 }
 // Bologna: cegła i tynki (czerwień, ochra, żółć), mortadela, szynka, sfoglia, parmigiano, miedź kotłów, beczki, piadina
 mat('bolB', '#a4523a', { noise: 0.09 }); mat('bolB2', '#8f4430', { noise: 0.09 }); mat('bolR', '#b85a3c'); mat('bolO', '#cf7f45'); mat('bolY', '#dcaa5c');
 mat('morta', '#e9a3a0', { noise: 0.04 }); mat('prosc', '#b9473f', { noise: 0.06 }); mat('sfog', '#f2cf6a', { noise: 0.03 }); mat('parmR', '#d39a3e', { noise: 0.05 }); mat('parmI', '#f0d996', { noise: 0.04 });
+// Bolonia, działki Zibello, Langhirano i Ferrara: culatello, mgła nad Padem, dynia violina i jej liście, cappellacci
+mat('boCul', '#8f3f3a', { noise: 0.07 }); mat('boCulU', '#b25a4c', { unlit: 1, noise: 0.06 }); mat('boFog', '#eef0ee', { noise: 0 }); mat('boZuc', '#dfa55c', { noise: 0.05 }); mat('boZuc2', '#c98a45', { noise: 0.05 }); mat('boLeaf', '#4f7f3a', { noise: 0.1 }); mat('boCap', '#f3c552', { noise: 0.03 });
 mat('copper', '#c4683a', { noise: 0.04 }); mat('whey', '#e9e6c9', { noise: 0.02 }); mat('barr1', '#6b3a20', { noise: 0.06 }); mat('barr2', '#94562e', { noise: 0.06 }); mat('piadW', '#efd49a', { noise: 0.05 });
 // Genova: pasy San Lorenzo, tynki Genui, Lanterna, port, focaccia, farinata, pesto, szklarnie z bazylią w Pra'
 mat('genBk', '#2e2d33', { noise: 0.04 }); mat('genWh', '#ece6d8', { noise: 0.03 }); mat('genY', '#e3b25a'); mat('genO', '#d6904f'); mat('genP', '#dc9a8c');
@@ -191,3 +193,28 @@ mat('mtLuc', '#8b2f22', { noise: 0.06 }); mat('mtLuc2', '#a6402d', { noise: 0.06
 mat('mtCacio', '#e9cf85', { noise: 0.04 }); mat('mtBean', '#efe6cf', { noise: 0.04 }); mat('mtBean2', '#b8452f', { noise: 0.05 }); mat('mtBeanL', '#4f8b3b', { noise: 0.1 }); mat('mtBeanL2', '#63a046', { noise: 0.1 });
 mat('mtCrus', '#a81d18', { noise: 0.05 }); mat('mtCrus2', '#cf3a22', { noise: 0.05 }); mat('mtMel', '#d9542b', { noise: 0.05 }); mat('mtMel2', '#e8743a', { noise: 0.05 }); mat('mtMelL', '#3f6f35', { noise: 0.1 });
 mat('mtCan', '#e3ca8b', { noise: 0.04 }); mat('mtCan2', '#c8a765', { noise: 0.05 }); mat('mtSheep', '#ece6d6', { noise: 0.04 }); mat('mtGoat', '#5a4232', { noise: 0.05 });
+// Cagliari (przedrostek ca): wapień Castello (pietra forte), flamingi, trzcina lagun, granit i dąb korkowy Gallury, mirt, mięta,
+// bottarga, pane carasau, fiore sardo, fregola i arselle, malloreddus z szafranem, culurgiones, seadas z miodem, pardulas, zuppa gallurese.
+mat('caLime', '#e6dcc0', { noise: 0.06 }); mat('caLime2', '#d6cba9', { noise: 0.06 }); mat('caLime3', '#f1ead6', { noise: 0.04 });
+mat('caFlam', '#f2a3b3', { noise: 0.03 }); mat('caFlam2', '#e0708c', { noise: 0.03 }); mat('caReed', '#a8a25a', { noise: 0.1 });
+mat('caGran', '#c9b8a8', { noise: 0.08 }); mat('caGran2', '#b3a292', { noise: 0.08 }); mat('caCork', '#8c4a2c', { noise: 0.06 }); mat('caCorkL', '#4f6f3a', { noise: 0.1 });
+mat('caMyrt', '#3d5f3a', { noise: 0.1 }); mat('caMint', '#5fae5c', { noise: 0.08 });
+mat('caBott', '#d98f2b', { noise: 0.05 }); mat('caBott2', '#b8701f', { noise: 0.05 }); mat('caCar', '#ecd9a0', { noise: 0.04 }); mat('caCar2', '#d9bd78', { noise: 0.04 });
+mat('caFiore', '#c9963e', { noise: 0.06 }); mat('caFiore2', '#e6cf8a', { noise: 0.04 }); mat('caFreg', '#d9a94e', { noise: 0.08 }); mat('caArs', '#d8d2c0', { noise: 0.06 });
+mat('caMal', '#e9c350', { noise: 0.05 }); mat('caCul', '#f1e6c4', { noise: 0.03 }); mat('caSea', '#e2b04a', { noise: 0.05 }); mat('caHoney', '#c98a1e', { noise: 0.04 });
+mat('caPard', '#f0c24a', { noise: 0.05 }); mat('caPard2', '#c98f3a', { noise: 0.05 }); mat('caZup', '#d9a85a', { noise: 0.06 }); mat('caZup2', '#f0dc9a', { noise: 0.05 });
+// Campobasso (przedrostek cb): kamień domów i zamku Monforte, trawa tratturo, cavatelli z sosem i żeberkami, casciatelli (fiadone),
+// torcinelli, caciocavallo, cyna kotła, pezzata, signora, ventricina, pampanella na liściach winorośli, brodetto i papryka, trufla, buki, pies, dzwon.
+mat('cbSt', '#cbbd9c', { noise: 0.08 }); mat('cbSt2', '#b8a988', { noise: 0.08 }); mat('cbSt3', '#ddd1b6', { noise: 0.06 });
+mat('cbCa', '#a89c84', { noise: 0.09 }); mat('cbCa2', '#978b74', { noise: 0.09 }); mat('cbTr', '#8db35a', { noise: 0.07 }); mat('cbTr2', '#9ec068', { noise: 0.07 });
+mat('cbCav', '#f0e2b4', { noise: 0.04 }); mat('cbRag', '#b0321e', { noise: 0.05 }); mat('cbRib', '#6e3420', { noise: 0.06 });
+mat('cbCas', '#dcab50', { noise: 0.05 }); mat('cbCas2', '#f4dc94', { noise: 0.04 }); mat('cbCas3', '#b9803a', { noise: 0.05 });
+mat('cbTor', '#8e5230', { noise: 0.07 }); mat('cbTor2', '#dca46a', { noise: 0.06 });
+mat('cbCac', '#f0c460', { noise: 0.04 }); mat('cbCac2', '#a8763c', { noise: 0.05 }); mat('cbTin', '#d9d9d2', { noise: 0.03 });
+mat('cbPec', '#e6d6bb', { noise: 0.05 }); mat('cbBro', '#cfae6a', { noise: 0.05 });
+mat('cbSig', '#eab994', { noise: 0.05 }); mat('cbSig2', '#c98a5e', { noise: 0.05 }); mat('cbVen', '#c4503a', { noise: 0.05 }); mat('cbVen2', '#93352a', { noise: 0.05 });
+mat('cbPam', '#e0301a', { noise: 0.05 }); mat('cbPam2', '#b52414', { noise: 0.05 }); mat('cbLeaf', '#5a8a36', { noise: 0.08 });
+mat('cbBrd', '#cc5a2c', { noise: 0.05 }); mat('cbPepR', '#d8301e', { noise: 0.04 }); mat('cbPepG', '#4f9a34', { noise: 0.05 });
+mat('cbTruf', '#e2d2a4', { noise: 0.05 }); mat('cbTruf2', '#c4ae78', { noise: 0.06 });
+mat('cbBeech', '#5d8f3c', { noise: 0.1 }); mat('cbBeech2', '#78a64a', { noise: 0.1 }); mat('cbBeech3', '#4a7632', { noise: 0.1 });
+mat('cbDog', '#5e4028', { noise: 0.05 }); mat('cbBell', '#a87c38', { noise: 0.05 });

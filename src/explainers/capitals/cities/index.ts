@@ -12,6 +12,8 @@ import { PALERMO } from './palermo';
 import { CATANZARO } from './catanzaro';
 import { BARI } from './bari';
 import { MATERA } from './matera';
+import { CAGLIARI } from './cagliari';
+import { CAMPOBASSO } from './campobasso';
 
 /** Wszystkie zbudowane stolice. Nowe miasto: plik obok, wpis tutaj i w ../members.ts. */
-export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO, bari: BARI, matera: MATERA };
+export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO, bari: BARI, matera: MATERA, cagliari: CAGLIARI, campobasso: CAMPOBASSO };

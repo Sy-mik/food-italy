@@ -1,9 +1,9 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera', 'cagliari', 'campobasso'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera', cagliari: 'Cagliari', campobasso: 'Campobasso' };
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -53,6 +53,9 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'parmigiano-reggiano': 'bologna',
   'aceto-balsamico-tradizionale': 'bologna',
   'piadina-romagnola': 'bologna',
+  'culatello-di-zibello': 'bologna',
+  'prosciutto-di-parma': 'bologna',
+  'cappellacci-di-zucca': 'bologna',
   'pesto-genovese': 'genova',
   'focaccia-genovese': 'genova',
   'focaccia-di-recco': 'genova',
@@ -123,6 +126,26 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'fagioli-di-sarconi': 'matera',
   'peperoni-cruschi': 'matera',
   'melanzana-rossa-di-rotonda': 'matera',
+  'fregola-con-arselle': 'cagliari',
+  'malloreddus': 'cagliari',
+  'pardulas': 'cagliari',
+  'bottarga-di-cabras': 'cagliari',
+  'pane-carasau': 'cagliari',
+  'fiore-sardo': 'cagliari',
+  'porceddu': 'cagliari',
+  'culurgiones': 'cagliari',
+  'seadas': 'cagliari',
+  'zuppa-gallurese': 'cagliari',
+  'cavatelli': 'campobasso',
+  'fiadone': 'campobasso',
+  'torcinelli': 'campobasso',
+  'caciocavallo-agnone': 'campobasso',
+  'pezzata': 'campobasso',
+  'tartufo-bianco-molise': 'campobasso',
+  'signora-di-conca-casale': 'campobasso',
+  'ventricina-di-montenero': 'campobasso',
+  'brodetto-alla-termolese': 'campobasso',
+  'pampanella': 'campobasso',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera', '20': 'cagliari', '14': 'campobasso' };

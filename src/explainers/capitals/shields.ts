@@ -106,6 +106,18 @@ function bologna(x: number, y: number) {
   return u + v === 6 ? G : B;
 }
 
+/** Cagliari: tarcza czwarta, w polach 1 i 4 srebrny krzyż na czerwieni, w polach 2 i 3 zamek o trzech wieżach na skale wychodzącej z morza. */
+const CASTEDDU = ['..C..', 'C.C.C', 'CCCCC', '.KKK.', 'SSSSS', 'SSSSS'];
+function cagliari(x: number, y: number) {
+  const W = '#f4efe4', left = x <= 5, top = y <= 6;
+  if (left === top) { const cx = left ? 3 : 8, cy = top ? 3 : 9; return x === cx || y === cy ? W : '#b8321f'; }
+  const c = CASTEDDU[(top ? y : y - 6) - 1]?.[(left ? x : x - 5) - 1];
+  return c === 'C' ? '#b79d76' : c === 'K' ? '#8a7a5c' : c === 'S' ? '#2f5aa8' : W;
+}
+
+/** Campobasso: na czerwieni sześć srebrnych wież w dwóch rzędach po trzy, nad nimi złota korona (10×9 pikseli od góry pola). */
+const TORRI = ['.Y..YY..Y.', '.YYYYYYYY.', '..........', '.WW.WW.WW.', '.WW.WW.WW.', '.WW.WW.WW.', '..........', '.WW.WW.WW.', '.WW.WW.WW.'];
+
 /** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
 const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) => string }> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
@@ -130,6 +142,10 @@ const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) =>
   bari: { alt: 'Coat of arms of Bari: white and red halves', field: (x) => (x <= 5 ? '#f4efe4' : '#b8321f') },
   // błękitne pole, srebrny wół z kłosami w pysku, w głowicy złota litera M (herb z 1939 r.; korony na rogach i dewizy nie rysujemy)
   matera: { alt: 'Coat of arms of Matera: a silver ox under a gold letter M on blue', field: (x, y) => { const c = BUE[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#2f5aa8'; } },
+  // tarcza czwarta: krzyż św. Jana Chrzciciela i zamek na skale nad morzem (bez palm, trytonów i korony markiza)
+  cagliari: { alt: 'Coat of arms of Cagliari: white crosses on red and a castle on a rock in the sea, quartered', field: cagliari },
+  // sześć blankowanych srebrnych wież (trzy i trzy) na czerwieni, w głowicy złota korona; bez korony nad tarczą
+  campobasso: { alt: 'Coat of arms of Campobasso: six silver towers on red under a gold crown', field: (x, y) => { const c = TORRI[y - 1]?.[x - 1]; return c === 'Y' ? '#e0a21a' : c === 'W' ? '#f4efe4' : '#b8321f'; } },
   palermo: { alt: 'Coat of arms of Palermo: a gold eagle on red', field: (x, y) => (AQUILA[y - 1]?.[x - 1] === 'Y' ? '#e0a21a' : '#b8321f') },
   roma: { alt: 'Coat of arms of Roma: a gold cross and the letters SPQR on dark red', field: (x, y) => ((x === 3 && y >= 2 && y <= 4) || (y === 3 && x >= 2 && x <= 4) || (x === y - 1 && y >= 6 && y <= 9) ? '#e0a21a' : '#8e1b2f') },
 };

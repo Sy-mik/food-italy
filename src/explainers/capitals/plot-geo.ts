@@ -35,6 +35,9 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     parmigiano: [10.78, 44.62], // między Modeną a Reggio
     acetaia: [10.93, 44.55], // Modena
     piadina: [12.57, 44.06], // Rimini
+    culatello: [10.13, 45.02], // Zibello
+    prosciutto: [10.27, 44.61], // Langhirano
+    cappellacci: [11.62, 44.84], // Ferrara
   },
   genova: {
     recco: [9.14, 44.36],
@@ -87,5 +90,23 @@ export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
     moliterno: [15.87, 40.24],
     senise: [16.29, 40.15],
     rotonda: [16.04, 39.95],
+  },
+  cagliari: {
+    cabras: [8.53, 39.93],
+    barbagia: [9.33, 40.32], // Nuoro: przybliżone, carasau piecze się w całej Barbagii (i na całej wyspie)
+    gavoi: [9.19, 40.16],
+    ogliastra: [9.54, 39.88], // Lanusei
+    gallura: [9.1, 40.9], // Tempio Pausania
+    // „pastori” (porceddu) bez punktu: źródło nie wiąże dania z żadnym miejscem
+  },
+  campobasso: {
+    agnone: [14.375, 41.811],
+    capracotta: [14.27, 41.83],
+    tartufo: [14.18, 41.79], // San Pietro Avellana
+    conca: [14.01, 41.49], // Conca Casale
+    montenero: [14.78, 41.96],
+    termoli: [14.99, 42.0],
+    sanmartino: [14.97, 41.87],
+    // tratturo bez punktu: pas, a nie miejsce (Taverna del Cortile leży tuż przy Campobasso)
   },
 };
