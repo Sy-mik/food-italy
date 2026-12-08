@@ -190,6 +190,35 @@ Krok z limitem. Pliki miast mają 450–1050 linii, więc łatwo tu utonąć.
 
 **Gotowe, gdy:** Szymon rozpoznaje okolicę bez podpisów, każde miejsce z danych ma swój tag na planszy, plansza działa na telefonie, a czas jest zapisany.
 
+**Stan (8 grudnia 2026): wersja 1 zbudowana, czeka na ocenę Szymona.**
+- Opis planszy przyjęty („kontynuujmy” po propozycji). **Zbudowana bez zdjęć referencyjnych**, bo ich nie było: układ z OpenStreetMap, budowle tylko te, które opisują źródła miejsc (it.wikipedia). Zdjęcia nadal się przydadzą do drugiej rundy.
+- Widz stoi na morzu na wschód od zatoki i patrzy na zachód (północ w prawo, `north: [1, -1]`). Punkty z OSM (Piazza Mondello, Antico Stabilimento Balneare, Valdesi, Faro di Capo Gallo, Addaura) są przeliczone na kafel w skali ok. 22 voxeli na km. Przeliczenie jest w nagłówku `boards/mondello.ts`.
+- Kafel główny:
+  - łuk plaży z parasolami i Antico Stabilimento Balneare na palach (tag `mondello-beach`);
+  - borgo z Torre della Tonnara na Piazza Mondello: cylinder na ściętym stożku z wieńcem u góry, według it.wikipedia;
+  - wille w ogrodach na równinie („miasto-ogród” ze źródła);
+  - Monte Gallo i cypel z latarnią (tag `capo-gallo`);
+  - zbocze Monte Pellegrino i niski skalisty brzeg Addaury z nadmorską drogą i kilkoma domami (tag `addaura`).
+- Działki:
+  - (1, 0) na północny zachód: wioska Sferracavallo z portem i falochronem (tag `sferracavallo`) i skały Barcarello pod zboczem cypla (tag `barcarello`);
+  - (0, 0) na zachód: Isola delle Femmine z wysepką i ruiną wieży (tag `isola-delle-femmine`).
+- Wszystkie sześć miejsc ma tag, więc ostrzeżenie walidatora zniknęło. Bez postaci i bez własnych animacji. Nowych materiałów nie było trzeba, wszystkie pochodzą z zacommitowanego `materials.ts`. Plik ma 256 linii.
+- Wysokość gór jest przycięta do `min(x, y) + 10`, żeby kafel główny nie zasłaniał tylnych działek. Sprawdzone na zrzutach we wszystkich czterech obrotach.
+- Sprawdzone na desktopie i telefonie:
+  - każde z sześciu miejsc otwiera się z adresu `#explainer/areas/mondello-capo-gallo/<miejsce>`, na desktopie da się je wskazać kursorem, a stuknięcie w planszę na telefonie przewija do karty;
+  - tryb nocny działa, latarnia świeci;
+  - każda karta na telefonie ma obrazek z planszy;
+  - konsola jest bez błędów.
+- Zrzuty: `docs/ux-handoff/screens/after/places-board-*.png`, zastępują zrzuty planszy testowej z kroku 3.
+- Słabe miejsca do oceny:
+  - kształt brzegu jest uproszczony z punktów OSM (Overpass był przeciążony, linii brzegu nie pobrałem);
+  - wygląd Stabilimento i ruiny wieży jest umowny, poza tym, co mówią źródła;
+  - cypel jest niższy niż w rzeczywistości, przez przycięcie wysokości;
+  - Addaura to wąski pas pod Pellegrino z trzema domami, a jej obrazek na karcie telefonu jest prawie pusty;
+  - falochron portu, kwadratowa ruina wieży na wysepce i wygląd latarni są umowne: źródła i OSM mówią tylko, że są;
+  - port ma tag `barcarello`, bo opis Barcarello w danych mówi o małym porcie.
+- **Czas:** sesja Claude Code 09:24–09:42 (8 grudnia 2026), rundy poprawek Szymona: 0 (do uzupełnienia po ocenie).
+
 ## Krok 5. Eksport slajdów do karuzeli
 
 W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `dev/story-kit.ts` (PNG 1080×1920, kontrola strefy bezpiecznej i fontów). Karuzela kanału ma inny format: 3:4, 1080×1440 (`kanal.md`).
