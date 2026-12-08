@@ -7,6 +7,8 @@
 // jej bryła jak na planszy okolicy (it.wikipedia: Mondello).
 // Ruch jest scenografią, nie danymi: pływacy na płyciźnie, spacerowicze przy wodzie, dwa autobusy na głównej ulicy
 // (klasa 3 z OSM; kolory umowne, bez numeru linii), kuter wypływający z portu i żaglówka w zatoce.
+// Wersja „na wesoło”: postacie i autobusy większe niż w skali, do tego koła do pływania, piana, piłki plażowe,
+// windsurferzy, delfiny, mewy i latawiec.
 // Do obejrzenia: #explainer/areas/mondello-capo-gallo z ?board=mondello-borgo.
 // Dane © OpenStreetMap contributors, ODbL 1.0; wysokości: Tilezen Terrain Tiles (EU-DEM z danych Copernicus, SRTM z USGS).
 import { COATS, M, h3 } from '../../capitals/materials';
@@ -148,6 +150,7 @@ function build(w: World): CityActors {
   const m = (n: string) => { const v = M[n]; if (!v) throw new Error(`mondello-borgo: brak materiału ${n}`); return v; };
   const SKIN = [m('skin'), m('skin2')], COAT = COATS.map(m), HULL = [m('boatR'), m('boatB'), m('boatG')];
   const BW = m('boatW'), WHITE = m('cWhite'), BUS = m('cOrange'), GLASS = m('winD');
+  const GREY = m('cGrey'), RED = m('cRed'), YEL = m('cYel'), PINK = m('cPink'), LEGS = [m('jeans'), m('pInk')];
   /** trasa po polach maski: najkrótsza droga (8 kierunków), wygładzona średnią ruchomą, bez powtórzeń */
   const route = (ok: Uint8Array, from: number, to: number) => {
     const prev = new Int32Array(NX * NY).fill(-1), qq = [from]; prev[from] = from;
@@ -184,6 +187,10 @@ function build(w: World): CityActors {
   const swim: number[][] = [];
   for (let y = 1; y < NY - 1; y++) for (let x = 1; x < NX - 1; x++) { const d = dS[y * NX + x]; if (freeW[y * NX + x] && d >= 2 && d <= 9 && h3(x, y, 71) < 0.028) swim.push([x, y, h3(x, y, 72) * 40]); }
 
+  // piana: woda tuż przy piasku, fala przesuwa się wzdłuż brzegu
+  const foam: number[][] = [];
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const d = dS[y * NX + x]; if (freeW[y * NX + x] && d <= 2) foam.push([x, y, d]); }
+
   // spacerowicze: linia piasku tuż przy wodzie, po jednym polu na wiersz, najdłuższy ciągły odcinek
   let shore: number[][] = [], run: number[][] = [];
   for (let y = 0; y < NY; y++) {
@@ -201,6 +208,7 @@ function build(w: World): CityActors {
   const busPath = b0 >= 0 && b1 !== b0 ? route(main, b0, b1) : [];
 
   // łodzie: kuter z portu na zatokę i z powrotem, żaglówka wzdłuż plaży dalej od brzegu
+  const surf = [route(lane, near(lane, 120, 205), near(lane, 235, 235)), route(lane, near(lane, 110, 150), near(lane, 170, 250))];
   const seaA = near(lane, 150, 225), cutter = route(lane, near(lane, 200, 104), seaA), sail = route(lane, near(lane, 96, 236), near(lane, 250, 170));
 
   const tri = (v: number, len: number) => { const s = ((v % (len * 2)) + len * 2) % (len * 2); return s < len ? s : len * 2 - s; };
@@ -212,22 +220,36 @@ function build(w: World): CityActors {
       let x = ax + Math.round(Math.sin(t * 0.45 + ph) * 1.6), y = ay + Math.round(Math.cos(t * 0.37 + ph) * 1.6);
       if (!freeW[y * NX + x] || dS[y * NX + x] < 2) { x = ax; y = ay; }
       o.push(x, y, 0, SKIN[i & 1]);
+      // co piąty pływa w kolorowym kole
+      if (i % 5 === 0) { const c = [PINK, YEL, RED][(i / 5) % 3 | 0]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (freeW[(y + dy) * NX + x + dx]) o.push(x + dx, y + dy, 0, c); }
     }
+    // piana przy brzegu
+    for (let i = 0; i < foam.length; i++) { const f = foam[i]; if (Math.sin(t * 1.6 - f[2] * 1.4 + f[1] * 0.21 + f[0] * 0.13) > 0.72) o.push(f[0], f[1], -1, WHITE); }
     // spacerowicze przy wodzie
     if (shore.length > 12) for (let i = 0; i < 12; i++) {
       const p = shore[Math.round(tri(t * (1.1 + (i % 4) * 0.25) + i * shore.length / 6.3, shore.length - 1))];
       if (get(p[0], p[1], 1)) continue;
-      o.push(p[0], p[1], 1, COAT[(i * 3) % COAT.length], p[0], p[1], 2, SKIN[i % 3 ? 0 : 1]);
+      o.push(p[0], p[1], 1, LEGS[i & 1], p[0], p[1], 2, COAT[(i * 3) % COAT.length], p[0], p[1], 3, SKIN[i % 3 ? 0 : 1]);
+    }
+    // piłka plażowa lata łukiem między dwojgiem stojących na piasku
+    if (shore.length > 60) for (let i = 0; i < 3; i++) {
+      const a = shore[Math.round(shore.length * (0.2 + i * 0.27))], b = shore[Math.round(shore.length * (0.2 + i * 0.27)) + 9];
+      for (const q of [a, b]) if (!get(q[0], q[1], 1)) o.push(q[0], q[1], 1, LEGS[i & 1], q[0], q[1], 2, COAT[(i * 4 + (q === a ? 1 : 6)) % COAT.length], q[0], q[1], 3, SKIN[0]);
+      const u = tri(t * 0.7 + i * 0.4, 1);
+      o.push(Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), 4 + Math.round(Math.sin(u * Math.PI) * 5), i & 1 ? YEL : RED);
     }
     // autobusy: 6 pól wzdłuż trasy, dół w kolorze, pas okien, biały dach; drugi jedzie w przeciwną stronę
-    const L = busPath.length, LEN = 6;
+    const L = busPath.length, LEN = 8;
     if (L > 40) for (let b = 0; b < 2; b++) {
       const head = Math.floor((t * 9 + b * L * 0.55) % (L + LEN));
       for (let k = 0; k < LEN; k++) {
-        const j = head - k; if (j < 0 || j >= L) continue;
-        const [x, y] = busPath[b ? L - 1 - j : j], z = height(x, y) + 1;
-        if (get(x, y, z)) continue;
-        o.push(x, y, z, BUS, x, y, z + 1, k === 0 || k === LEN - 1 ? BUS : GLASS, x, y, z + 2, WHITE);
+        const j = head - k; if (j < 1 || j >= L) continue;
+        const i = b ? L - 1 - j : j, [x, y] = busPath[i], q = busPath[Math.max(0, i - 1)], side = [x - (y - q[1]), y + (x - q[0])];
+        for (const [cx, cy] of [[x, y], side]) {
+          const z = height(cx, cy) + 1; if (!inside(cx, cy) || get(cx, cy, z)) continue;
+          const end = k === 0 || k === LEN - 1;
+          o.push(cx, cy, z, BUS, cx, cy, z + 1, end || k % 3 === 0 ? BUS : GLASS, cx, cy, z + 2, end || k % 3 === 0 ? BUS : GLASS, cx, cy, z + 3, WHITE);
+        }
       }
     }
     // kuter: kadłub 4 pola, rybak na środku
@@ -243,6 +265,36 @@ function build(w: World): CityActors {
       const a = sail[h + 2], b = sail[h + 3];
       for (let z = 1; z <= 6; z++) o.push(a[0], a[1], z, WHITE);
       for (let z = 1; z <= 3; z++) o.push(b[0], b[1], z, WHITE);
+    }
+    // windsurferzy: deska i kolorowy żagiel
+    surf.forEach((r, i) => {
+      if (r.length < 10) return;
+      const h = Math.round(tri(t * (3.2 + i) + i * 40, r.length - 3)), a = r[h], b = r[h + 1], c = r[h + 2], col = i ? YEL : PINK;
+      o.push(a[0], a[1], 0, WHITE, b[0], b[1], 0, WHITE, c[0], c[1], 0, WHITE, a[0], a[1], 1, SKIN[i], a[0], a[1], 2, SKIN[i]);
+      for (let z = 1; z <= 5; z++) o.push(b[0], b[1], z, col); for (let z = 2; z <= 3; z++) o.push(c[0], c[1], z, col);
+    });
+    // delfiny: trzy skaczą łukiem na otwartej wodzie
+    for (let i = 0; i < 3; i++) {
+      const u = (t * 0.22 + i * 0.37) % 1; if (u > 0.35) continue;
+      const v = u / 0.35, lap = Math.floor(t * 0.22 + i * 0.37), bx = 150 + Math.floor(h3(lap, i, 81) * 70), by = 185 + Math.floor(h3(lap, i, 82) * 50);
+      for (let k = 0; k < 3; k++) {
+        const w = Math.min(1, Math.max(0, v - k * 0.07)), x = bx + Math.round(w * 14), z = Math.round(Math.sin(w * Math.PI) * 6);
+        if (inside(x, by) && freeW[by * NX + x] && w > 0 && w < 1) o.push(x, by, z, GREY);
+      }
+      if (v < 0.15 || v > 0.85) { const x = bx + (v < 0.5 ? 0 : 14); if (inside(x + 1, by + 1) && freeW[by * NX + x]) o.push(x, by, 0, WHITE, x + 1, by, 0, WHITE, x, by + 1, 0, WHITE); }
+    }
+    // mewy krążą nad portem i nad plażą, machają skrzydłami
+    for (let i = 0; i < 10; i++) {
+      const a = t * (0.5 + (i % 3) * 0.12) + i * 1.9, cx = i < 6 ? 205 : 120, cy = i < 6 ? 108 : 185, r = 12 + (i % 4) * 5;
+      const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r * 0.8), z = 16 + (i % 5) * 2, up = Math.sin(t * 7 + i) > 0 ? 1 : 0;
+      if (!inside(x - 1, y - 1) || !inside(x + 1, y + 1)) continue;
+      o.push(x, y, z, WHITE, x + 1, y, z + up, WHITE, x - 1, y, z + up, WHITE);
+    }
+    // latawiec nad plażą
+    if (shore.length > 60) {
+      const k = shore[Math.round(shore.length * 0.6)], x = k[0] - 6 + Math.round(Math.sin(t * 0.6) * 3), y = k[1] + Math.round(Math.cos(t * 0.45) * 3), z = 22 + Math.round(Math.sin(t * 0.9) * 2);
+      o.push(x, y, z, RED, x, y, z + 1, YEL, x, y, z + 2, RED, x + 1, y, z + 1, RED, x - 1, y, z + 1, RED);
+      for (let j = 1; j <= 4; j++) o.push(x - j, y, z - j + Math.round(Math.sin(t * 3 + j)), j & 1 ? YEL : RED);
     }
     return o;
   }
