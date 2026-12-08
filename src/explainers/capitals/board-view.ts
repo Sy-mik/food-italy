@@ -3,7 +3,7 @@
 // (plansza w przyklejonym oknie, przewijanie kart kieruje kamerę). Używają jej plansze stolic (capitals/index.ts)
 // i plansze okolic warstwy Places (areas/index.ts). Moduł nie wie nic o daniach ani o tym, co opisują tagi.
 // Układ HTML: boardLayout() (klasy .cp z capitals.css).
-import { W, H, type Board } from './engine';
+import { W as STD_W, H as STD_H, type Board } from './engine';
 
 /** Szkielet nakładki z planszą: nagłówek, zakładki, płótno z przyciskami, legenda i opis (style: capitals.css). */
 export function boardLayout(kicker: string, building: string) {
@@ -52,6 +52,8 @@ export interface BoardViewOpts {
   pin: (tag: number) => void;
   /** telefon z kartami: elementy, które przy przewijaniu decydują o kadrze (karty z data-tag; bez data-tag = całe miasto) */
   cardSel?: string;
+  /** rozmiar płótna planszy, gdy inny niż standardowe 912×512 (plansze okolic z własnym światem) */
+  size?: [number, number];
 }
 
 export function createBoardView(o: BoardViewOpts) {
@@ -59,6 +61,14 @@ export function createBoardView(o: BoardViewOpts) {
   const cp = $<HTMLElement>('.cp'), stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), wrap = $<HTMLElement>('.cp-stagewrap');
   const info = $<HTMLElement>('.cp-info'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
   const { full, cards } = o;
+  let [W, H] = o.size ?? [STD_W, STD_H];
+  // proporcje okna planszy w arkuszu stylów są standardowe; inne płótno ustawia własne
+  /** Rozmiar płótna bieżącej planszy (miasta z własnym światem mają inne niż standardowe); wołać przed start(). */
+  function setSize(size: [number, number]) {
+    [W, H] = size;
+    if (!full && !cards) stage.style.aspectRatio = W === STD_W && H === STD_H ? '' : `${W} / ${H}`;
+  }
+  if (o.size) setSize(o.size);
   const WIN_H = o.winH;
   if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
 
@@ -217,7 +227,7 @@ export function createBoardView(o: BoardViewOpts) {
   }
 
   return {
-    setZoom, zoomTo, fitLevels, refit,
+    setZoom, zoomTo, fitLevels, refit, setSize,
     /** Po zbudowaniu planszy: skale i widok startowy. */
     start() { if (full) { fitLevels(); setZoom(0); } else { baseLevels(); lastW = stage.clientWidth; setZoom(0); } },
     /** Nowa plansza (inne miasto): bez przybliżonego miejsca. */

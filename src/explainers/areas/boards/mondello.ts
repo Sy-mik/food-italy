@@ -32,11 +32,11 @@ const segD = (x: number, y: number, ax: number, ay: number, bx: number, by: numb
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 };
 /** przycięcie wysokości, żeby kafel główny nie zasłaniał tylnych działek */
-const cap = (x: number, y: number, h: number) => Math.min(h, Math.min(x, y) + 10);
+export const cap = (x: number, y: number, h: number) => Math.min(h, Math.min(x, y) + 10);
 /** Monte Gallo i cypel Capo Gallo: grzbiet od lądu do latarni */
-const gallo = (x: number, y: number) => { const d = segD(x, y, 38, 10, 84, 8) / 24; return d >= 1 ? 0 : Math.round(34 * Math.pow(1 - d, 1.1) + 2 * h3(x, y, 9)); };
+export const gallo = (x: number, y: number) => { const d = segD(x, y, 38, 10, 84, 8) / 24; return d >= 1 ? 0 : Math.round(34 * Math.pow(1 - d, 1.1) + 2 * h3(x, y, 9)); };
 /** Monte Pellegrino: szczyt poza kaflem na południu, na kaflu jego północne zbocze aż do Addaury */
-const pellegrino = (x: number, y: number) => { const d = Math.hypot(x - 18, y - 152) / 72; return d >= 1 ? 0 : Math.round(52 * Math.pow(1 - d, 1.25)); };
+export const pellegrino = (x: number, y: number) => { const d = Math.hypot(x - 18, y - 152) / 72; return d >= 1 ? 0 : Math.round(52 * Math.pow(1 - d, 1.25)); };
 
 const TOWER: [number, number] = [65, 45], LIGHTHOUSE: [number, number] = [84, 9];
 
@@ -169,6 +169,13 @@ function build(w: World): CityActors {
     light({ x: lx + 0.5, y: ly + 0.5, z: g + 6, r: 20, c: [1, 0.96, 0.88], p: 0.9 });
   }
   tag(0);
+  backPlots(w);
+  return {};
+}
+
+/** Tylne działki (kierunek, nie odległość); wspólne dla wersji 1 i wariantu z danych OSM (mondello-osm.ts). */
+export function backPlots(w: World) {
+  const { T, tag, set, B, grass, plot } = w;
 
   /* ---------- działka (1, 0): Barcarello i Sferracavallo, za cyplem na północny zachód ---------- */
   // Lokalnie jak w kaflu: północ w prawo. Morze z tyłu po prawej (zatoka Sferracavallo otwarta na północ), wioska po lewej,
@@ -244,8 +251,6 @@ function build(w: World): CityActors {
       for (let i = 0; i < 4; i++) set(bx + i, by - i, 0, i === 0 || i === 3 ? 'boatW' : c);
     }
   });
-
-  return {};
 }
 
 export const mondello: AreaBoard = {

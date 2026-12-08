@@ -4,14 +4,20 @@
 // Osie kafla: +x to południe, +y to zachód. Skala jest umowna: odległości są ściśnięte, a zamki, plac i wulkan
 // powiększone, żeby dało się je rozpoznać. Zespół placu jest odbity lustrzanie (bazylika od wschodu), bo inaczej
 // kolumnada stałaby tyłem do widza. Opisy mają tylko miejsca związane z jedzeniem (pizzeria, Caffè Gambrinus,
-// zatoka, Wezuwiusz z polami pomidorów); reszta to scenografia bez tagów.
-// Działka (2, 2): tarasy z pomidorami na dolnym zboczu wulkanu. Działka (0, 2): bawoły i caseificio pod Castel Volturno. Działka (2, 1): cytryny w Sorrento.
+// zatoka, Wezuwiusz z tarasami pomidorów na zboczu); reszta to scenografia bez tagów.
+// Działka (0, 2): bawoły i caseificio pod Castel Volturno. Działka (2, 1): cytryny w Sorrento.
 // Działka (2, 0): makaron w Gragnano. Działka (1, 2): port, targ rybny, małże i Macellum w Pozzuoli. Mural z Maradoną (easter egg) jest na tylnej
 // ścianie kamienicy przy północnej krawędzi kafla (buildMural). Poprzednie plansze leżą w
 // /mnt/project-files/food-italy/app-capitals-archive/.
 import { M, h3 } from '../materials';
-import { N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
+import { MO, N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } from '../engine';
 
+// Pola wokół miasta stoją w prawdziwych kierunkach od Neapolu, nie w slotach siatki 3×3 (zasady: docs/ZASADY-PLANSZ.md).
+// Współrzędne świata w układzie SLOT (kafel główny zajmuje 52..171), +x południe, +y zachód; kierunki z plot-geo.ts:
+// Wezuwiusz na wschód (14 km), tarasy pomidorów na jego południowym podnóżu, Gragnano dalej na południowy wschód (28 km),
+// Sorrento na południe z odchyleniem na wschód (26 km, za zatoką). Pozzuoli (zachód) i Castel Volturno (północny zachód)
+// zostały w slotach (1, 2) i (0, 2), bo te wypadają we właściwych kierunkach. Odległości są ściśnięte.
+const P_VOL = [120, -24], P_GRA = [220, -52], P_LIM = [200, 52];
 const RAD = Math.PI / 180, SCX = 128, SCY = 112;   // środek łuku zatoki leży poza kaflem
 const gs = (t: number) => Math.exp(-t * t);
 /** kąt punktu widziany ze środka zatoki, w stopniach (176 = Chiaia, 204 = cypel, 225 = port, 255 = pod Wezuwiuszem) */
@@ -29,15 +35,10 @@ const cone = (x: number, y: number, cx: number, cy: number, r: number, h: number
 // przekątnej (x + y), bo w rzucie izometrycznym to, co dalej, wypada wyżej na ekranie i Somma przerastałaby stożek.
 const VX = 78, VY = 19, GX = 80, GY = 17, SX = 63, SY = 28, VCITY = 6.5;   // do VCITY miasto wchodzi na dolne zbocza
 const VBARE = 24, VSCRUB = 15;   // od VBARE goła skała, od VSCRUB zarośla, niżej las
-function vesu(x: number, y: number) {
-  const d0 = Math.hypot(x - VX, y - VY);
-  if (d0 >= 49) return 0;
-  const base = 22 * Math.pow(Math.max(0, 1 - d0 / 48), 1.4), dg = Math.hypot(x - GX, y - GY);
-  let a = cone(x, y, GX, GY, 21, 33, 1.5); if (dg < 5) a = cone(GX + 5, GY, GX, GY, 21, 33, 1.5) - (dg < 3.2 ? 1 + (3.2 - dg) * 1.6 : 0);
-  const v = base + Math.max(a, cone(x, y, SX, SY, 14, 24, 1.25));
-  // nierówności tylko na dolnych zboczach: wyżej sylwetka ma być czysta
-  return v + (h3(x >> 1, y >> 1, 4) - 0.5) * 1.4 * Math.min(1, base / 6) * Math.max(0, Math.min(1, (VSCRUB + 3 - v) / 6));
-}
+// Próba z 8 grudnia 2026: wulkan nie stoi już na kaflu, tylko w tle na własnym, dużym polu (buildVolcano, World.field).
+// Na kaflu jego wysokość jest zerowa, więc wschodni brzeg zajmują przedmieścia, pola i miasteczka; gałęzie kodu
+// dla zboczy na kaflu zostały, ale nic nie rysują. Jeśli próba zostaje, trzeba je usunąć.
+function vesu(_x: number, _y: number) { return 0; }
 /** strugi zastygłej lawy schodzące ze stożka */
 const flow = (x: number, y: number) => { const a = Math.atan2(y - GY, x - GX), d = Math.hypot(x - GX, y - GY); return d < 30 && h3(Math.round(a * 8 + Math.sin(d / 5) * 0.8), 5, 5) < 0.22; };
 // wzgórza: Vomero i Capodimonte
@@ -132,8 +133,6 @@ function build(w: World): CityActors {
         set(x, y, z, z === -1 ? 'bed' : z >= -9 ? (k < 0.05 ? 'stoneS' : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
       }
     }
-    // smużka dymu nad kraterem
-    tag(T.vesuvio); chimney(GX, GY, H(GX, GY) + 1, true); tag(0);
     // białe głazy falochronu wzdłuż promenady
     for (let a = 175; a <= 199; a += 0.7) { const [x, y] = at(a, -1.6 + h3(Math.round(a * 3), 2, 2)); if (H(x, y) < 0 && h3(x, y, 5) < 0.75) { set(x, y, -1, 'stoneL'); if (h3(x, y, 6) < 0.4) set(x, y, 0, 'gran1'); } }
   }
@@ -383,34 +382,133 @@ function build(w: World): CityActors {
     tag(0);
   }
 
-  /* ---------- działka: tarasy z pomidorami na dolnym zboczu wulkanu, dom z pękami piennolo ---------- */
-  function buildFields() {
-    const house2 = (x: number, y: number) => x >= 29 && x <= 38 && y >= 24 && y <= 35;
-    const wall = (y: number) => lev(y + 1) < lev(y);
-    const field = (x: number, y: number) => !house2(x, y) && !wall(y) && x >= 1 && x <= 38 && y >= 3 && y <= 34;
-    plot(2, 2, T.vesuvio, (x, y) => (house2(x, y) ? 'aia' : y >= 36 && y <= 38 ? 'levee' : field(x, y) ? (x % 2 ? 'soil' : 'soil2') : grass(x, y)), () => {
-      // tarasy z murkami z ciemnego kamienia, u góry pas zarośli i lawy
-      for (let y = 0; y < 23; y++) for (let x = 0; x < 40; x++) {
-        const h = lev(y) + (y < 3 && h3(x >> 1, y, 4) < 0.4 ? 1 : 0);
-        for (let z = 1; z <= h; z++) { const n = h3(x, y, z); set(x, y, z, wall(y) ? (n < 0.5 ? 'bas1' : 'lava3') : z < h ? 'soil2' : y < 3 ? (n < 0.35 ? 'lava3' : n < 0.75 ? 'scrub1' : n < 0.93 ? 'scrub2' : 'broom') : x % 2 ? 'soil' : 'soil2'); }
+  /* ---------- pole w tle: Wezuwiusz. Szeroki masyw za miastem, poza siatką działek ---------- */
+  // Wzór: widok z zatoki (zdjęcie od Szymona, 8 grudnia 2026): masyw kilka razy szerszy niż wyższy, dwa łagodne szczyty
+  // daleko od siebie (Somma z lewej, Gran Cono z prawej), płytkie siodło, długie zbocza i miasteczka u podnóża.
+  // Pole to elipsa wyciągnięta wzdłuż przekątnej planszy, więc na ekranie leży poziomo. Stoi na wschód od kafla
+  // (P_VOL), jak naprawdę: z miejsca widza w tle po prawej. Proporcja szczytów z danych (1281 m i 1132 m).
+  // Na zboczach (dawniej osobna działka i osobna plansza, połączone 8 grudnia 2026): od zachodu obserwatorium
+  // (Osservatorio Vesuviano, 1841, najstarsze obserwatorium wulkanologiczne na świecie) i ścieżka zakosami na krawędź
+  // krateru z turystami; od południa, u podnóża, tarasy pomidorów z murkami z lawy i dom z pękami piennolo pod portykiem.
+  // Umowne: kształt, jęzor lawy, dym (dziś z krateru unoszą się tylko słabe opary), ptaki, pinie, domy, kolor obserwatorium.
+  let crater = [0, 0, 0], vo = [0, 0], vh: (x: number, y: number) => number = () => 0, trailAt: (p: number) => [number, number] = () => [0, 0];
+  function buildVolcano() {
+    const FS = 125, FC = 62, AU = 80, AV = 38, UG = 22, US = -26, CR = 3.5, Q = Math.SQRT1_2;
+    const ss = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+    /** u: wzdłuż masywu (w prawo na ekranie), v: w stronę widza */
+    const uv = (x: number, y: number): [number, number] => [((x - FC) - (y - FC)) * Q, ((x - FC) + (y - FC)) * Q];
+    const xy = (u: number, v: number): [number, number] => [Math.round(FC + (u + v) * Q), Math.round(FC + (v - u) * Q)];
+    const dG = (u: number, v: number) => Math.hypot((u - UG) / 1.6, v), dS = (u: number, v: number) => Math.hypot((u - US) / 1.8, v);
+    const aG = (u: number, v: number) => Math.atan2(v, (u - UG) / 1.6) / RAD;
+    const hump = (d: number, h: number) => (d >= 24 ? 0 : h * Math.pow(1 - d / 24, 1.2));
+    const raw = (x: number, y: number) => {
+      const [u, v] = uv(x, y), e = Math.hypot(u / AU, v / AV);
+      if (e > 1) return -1;
+      const base = 30 * Math.pow(1 - e, 1.1), d = dG(u, v);
+      let c = hump(Math.max(d, CR), 52);
+      if (d < CR) c -= 6 * (1 - (d / CR) * (d / CR)); else c *= 1 - 0.08 * Math.pow(Math.abs(Math.sin(Math.atan2(v, u - UG) * 7)), 2) * ss((d - 5) / 4);
+      return Math.max(0, Math.round(base + Math.max(c, hump(dS(u, v), 37)) + (h3(x >> 1, y >> 1, 4) - 0.5) * 1.6 * ss((14 - c) / 8)));
+    };
+    // tarasy pomidorów u południowego podnóża (prostokąt w układzie pola), dom z portykiem przy ich dolnym brzegu
+    const TER = [94, 112, 36, 50], HOUSE = [100, 107, 45, 48], PORCH = [100, 107, 49, 50];
+    // obserwatorium na zachodnim zboczu; oba budynki są wcięte w stok (teren wyrównany do najniższego pola pod nimi,
+    // murek oporowy wypada za budynkiem, od strony góry), bo na stromym zboczu stałyby na wysokim cokole
+    const [ox, oy] = xy(UG - 19, 13), OBS = [ox - 3, ox + 2, oy - 2, oy + 1];
+    const inR = (x: number, y: number, r: number[]) => x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3];
+    let HP = 99, OP = 99;
+    for (let y = HOUSE[2]; y <= PORCH[3]; y++) for (let x = HOUSE[0]; x <= HOUSE[1]; x++) HP = Math.min(HP, raw(x, y));
+    for (let y = OBS[2]; y <= OBS[3]; y++) for (let x = OBS[0]; x <= OBS[1]; x++) OP = Math.min(OP, raw(x, y));
+    const inTer = (x: number, y: number) => inR(x, y, TER) && !inR(x, y, HOUSE) && !inR(x, y, PORCH);
+    const hv = (x: number, y: number) => {
+      const r = raw(x, y); if (r < 0) return r;
+      if (inR(x, y, HOUSE) || inR(x, y, PORCH)) return HP;
+      if (inR(x, y, OBS)) return OP;
+      if (inTer(x, y)) return (r >> 1) << 1;
+      return r;
+    };
+    /** ścieżka na krater: zakosy na zachodnim zboczu stożka, od obserwatorium do krawędzi */
+    const TR0 = 13, TR1 = CR + 0.8, tri = (r: number) => { const p = (r / 3) % 1; return p < 0.5 ? p * 2 : 2 - p * 2; };
+    const tAng = (r: number) => 118 + 22 * tri(r);
+    const trail = (x: number, y: number) => { const [u, v] = uv(x, y), r = dG(u, v); if (r < TR1 || r > TR0) return false; const da = Math.abs(((aG(u, v) - tAng(r) + 540) % 360) - 180); return da * RAD * r < 0.9; };
+    const lava = (x: number, y: number) => { const [u, v] = uv(x, y), d = dG(u, v); return d > 4 && v > 0 && v < 26 && Math.abs(u - UG + 6 * Math.sin(v / 5) + v * 0.35) < 1.2 + v * 0.1; };
+    const kind = (x: number, y: number) => h3(x >> 3, y >> 3, 21);
+    const town = (x: number, y: number) => { const [, v] = uv(x, y); return v > 12 && !inR(x, y, [TER[0] - 3, TER[1] + 3, TER[2] - 3, TER[3] + 3]) && h3(x >> 2, y >> 2, 31) < 0.42; };
+    const surface = (x: number, y: number, h: number, steep: number): Mat => {
+      const n = h3(x, y, 7), [u, v] = uv(x, y), onS = hump(dS(u, v), 37) > hump(dG(u, v), 52) + 1;
+      if (inR(x, y, OBS)) return (x + y) % 2 ? 'paveL' : 'trav';
+      if (inR(x, y, HOUSE) || inR(x, y, PORCH)) return 'aia';
+      if (inTer(x, y)) return x % 2 ? 'soil' : 'soil2';
+      if (trail(x, y)) return n < 0.6 ? 'aia' : 'vesB';
+      if (dG(u, v) < CR - 0.5) return n < 0.5 ? 'vesC' : 'lava2';
+      if (lava(x, y)) return n < 0.4 ? 'lava1' : n < 0.8 ? 'lava2' : 'lava3';
+      if (steep >= 4) return n < 0.5 ? 'vesC' : 'lava3';
+      if (h >= (onS ? 50 : 45)) return n < 0.45 ? 'vesA' : n < 0.8 ? 'vesB' : 'vesC';
+      if (h >= (onS ? 42 : 32)) return n < 0.3 ? 'vesB' : n < 0.68 ? 'scrub1' : n < 0.94 ? 'scrub2' : 'broom';
+      if (h >= 9) return n < 0.42 ? 'pop2' : n < 0.78 ? 'tree2' : 'scrub2';
+      if (town(x, y)) return n < 0.5 ? 'side1' : 'side2';
+      const k = kind(x, y);
+      return k < 0.35 ? (x % 3 ? 'soil' : 'soil2') : k < 0.6 ? (x % 2 ? 'soil' : 'tomG') : grass(x, y);
+    };
+    const HOUSE_M: Mat[] = ['napP', 'napO', 'napW', 'tuff1', 'napR'];
+    w.field(P_VOL[0] - FC, P_VOL[1] - FC, FS, FS, T.vesuvio, (x, y) => { const h = hv(x, y); return h < 0 ? 0 : h === 0 ? surface(x, y, 0, 0) : 'soil2'; }, () => {
+      for (let y = 0; y < FS; y++) for (let x = 0; x < FS; x++) {
+        const h = hv(x, y); if (h < 0) continue;
+        const nb = [hv(x + 1, y), hv(x - 1, y), hv(x, y + 1), hv(x, y - 1)], edge = nb.some((v) => v < 0);
+        const steep = Math.max(...nb.map((v) => (v < 0 ? 0 : Math.abs(h - v)))), ter = inTer(x, y) || inR(x, y, HOUSE) || inR(x, y, PORCH) || inR(x, y, OBS);
+        if (h > 0) {
+          const low = edge ? 1 : Math.max(1, Math.min(h, ...nb) - 1);
+          // murki tarasów z ciemnego kamienia lawowego
+          for (let z = low; z < h; z++) set(x, y, z, ter ? (h3(x, y, z) < 0.5 ? 'bas1' : 'lava3') : h >= 38 ? (h3(x, y, z) < 0.5 ? 'vesC' : 'lava1') : h3(x, y, z) < 0.5 ? 'lava2' : 'soil2');
+          set(x, y, h, surface(x, y, h, steep));
+        }
+        const n = h3(x, y, 9);
+        if (lava(x, y) || trail(x, y) || inR(x, y, OBS) || inR(x, y, HOUSE) || inR(x, y, PORCH)) continue;
+        if (inTer(x, y)) {
+          // rzędy pomidorów co drugie pole, tyczki co kilka pól, czerwone owoce
+          if (x % 2) continue;
+          set(x, y, h + 1, h3(x, y, 6) < 0.5 ? 'tomG' : 'tomG2');
+          if (y % 5 === 2) { set(x, y, h + 2, 'stake'); set(x, y, h + 3, 'stake'); } else if (h3(x, y, 8) < 0.45) set(x, y, h + 2, 'tomR');
+        } else if (h < 9 && town(x, y)) {
+          // miasteczka u podnóża: mały dom na polu siatki 4 × 4
+          const gx = x & ~3, gy = y & ~3, k = h3(gx, gy, 32);
+          if (x - gx < 3 && y - gy < 3 && k < 0.8 && Math.abs(hv(gx, gy) - hv(gx + 2, gy + 2)) <= 1 && hv(gx, gy) >= 0) {
+            const g = Math.max(hv(gx, gy), hv(gx + 2, gy + 2)), hh = k < 0.3 ? 3 : 2;
+            for (let z = h + 1; z <= g + hh; z++) set(x, y, z, z === g + 2 && (x + y) % 2 === 0 ? 'winD' : HOUSE_M[(k * 40 | 0) % HOUSE_M.length]);
+            set(x, y, g + hh + 1, k < 0.5 ? 'terra' : 'roofM');
+          }
+        } else if (h < 9) {
+          const k = kind(x, y);
+          if (k < 0.35 && x % 3 === 0) set(x, y, h + 1, n < 0.5 ? 'vine1' : 'vine2');
+          else if (k >= 0.35 && k < 0.6 && x % 2 === 0 && n < 0.35) set(x, y, h + 1, 'tomR');
+          else if (k >= 0.6 && n < 0.06) { set(x, y, h + 1, 'trunk'); set(x, y, h + 2, 'tree2'); }
+        } else if (h < 34 && steep < 3 && n < 0.22) { set(x, y, h + 1, n < 0.1 ? 'tree2' : 'pop2'); if (n < 0.04) set(x, y, h + 2, 'tree2'); }
       }
-      for (let y = 3; y <= 34; y++) for (let x = 1; x <= 38; x += 2) {
-        if (!field(x, y)) continue;
-        const n = h3(x, y, 6), z = lev(y) + 1;
-        set(x, y, z, n < 0.5 ? 'tomG' : 'tomG2');
-        if (y % 6 === 4) set(x, y, z + 1, 'stake'); else if (n < 0.4) set(x, y, z + 1, 'tomR');
+      // pinie parasolowate u podnóża
+      for (let y = 4; y < FS - 4; y += 3) for (let x = 4; x < FS - 4; x += 3) {
+        const h = hv(x, y); if (h < 0 || h > 7 || h3(x, y, 45) > 0.09 || town(x, y) || inR(x, y, [TER[0] - 2, TER[1] + 2, TER[2] - 2, TER[3] + 2]) || get(x, y, h + 1)) continue;
+        if ([[2, 2], [-2, -2], [2, -2], [-2, 2]].some(([dx, dy]) => hv(x + dx, y + dy) < 0 || get(x + dx, y + dy, h + 3))) continue;
+        for (let z = 1; z <= 4; z++) set(x, y, h + z, 'trunk');
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) set(x + dx, y + dy, h + 5, (dx + dy) & 1 ? 'pine1' : 'pine2');
+        for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) set(x + dx, y + dy, h + 5, 'pine2');
+        set(x, y, h + 6, 'pine2');
       }
-      // dom; pod portykiem wiszą pęki pomidorów
-      B(30, 37, 25, 32, 1, 5, (x, y, z) => (y === 32 && (x === 33 || x === 34) && z <= 3 ? 'door' : (y === 32 && (x === 31 || x === 36) && z === 3) || (x === 37 && (y === 27 || y === 30) && z === 3) ? 'winL' : h3(x, y, z) < 0.5 ? 'tuff1' : 'tuff2'));
-      B(29, 38, 24, 33, 6, 6, (x, y) => ((x + y) % 2 ? 'terrF' : 'terrF2'));
-      for (const x of [30, 34, 37]) B(x, x, 35, 35, 1, 4, 'wood');
-      B(30, 37, 34, 35, 5, 5, 'wood2');
-      for (const x of [31, 32, 33, 35, 36]) { set(x, 35, 4, 'tomR'); if (x % 2) set(x, 35, 3, 'tomR'); }
-      for (const x of [26, 27]) { set(x, 34, 1, 'wood2'); set(x, 34, 2, 'tomR'); }
-      set(25, 35, 1, 'jeans'); set(25, 35, 2, 'cBlue'); set(25, 35, 3, 'skin');
-      // pinie przy drodze
-      for (const x of [4, 13, 21]) { B(x, x, 35, 35, 1, 5, 'trunk'); B(x - 2, x + 2, 34, 36, 6, 6, (a, b) => (Math.abs(a - x) === 2 && b !== 35 ? 0 : 'tree2')); B(x - 1, x + 1, 35, 35, 7, 7, 'tree3'); }
-      light({ x: 33, y: 36, z: 3, r: 10, c: WARM, p: 0.9 });
+      // dom przy tarasach: tufowe ściany, płaski taras na dachu, z przodu drewniany portyk, pod nim pęki piennolo
+      const [h0, h1, h2, h3_] = HOUSE, z0 = HP;
+      B(h0, h1, h2, h3_, z0 + 1, z0 + 5, (x, y, z) => (y === h3_ && (x === h0 + 3 || x === h0 + 4) && z <= z0 + 3 ? 'door' : (y === h3_ && (x === h0 + 1 || x === h1 - 1) && z === z0 + 3) || (x === h1 && (y === h2 + 1 || y === h3_ - 1) && z === z0 + 3) ? 'winL' : h3(x, y, z) < 0.5 ? 'tuff1' : 'tuff2'));
+      B(h0 - 1, h1 + 1, h2 - 1, h3_ + 1, z0 + 6, z0 + 6, (x, y) => ((x + y) % 2 ? 'terrF' : 'terrF2'));
+      for (const x of [h0, h0 + 4, h1]) B(x, x, PORCH[3], PORCH[3], z0 + 1, z0 + 4, 'wood');
+      B(h0, h1, PORCH[2], PORCH[3], z0 + 5, z0 + 5, 'wood2');
+      for (let x = h0 + 1; x < h1; x++) if (x !== h0 + 4) { set(x, PORCH[3], z0 + 4, 'tomR'); if (x % 2) set(x, PORCH[3], z0 + 3, 'tomR'); }
+      light({ x: h0 + 3, y: PORCH[3] + 1, z: z0 + 3, r: 10, c: WARM, p: 0.9 });
+      // obserwatorium: pompejańsko-czerwony budynek z białym gzymsem i małą kopułą
+      const [o0, o1, o2, o3] = OBS;
+      for (let y = o2; y <= o3; y++) for (let x = o0; x <= o1; x++) for (let z = OP + 1; z <= OP + 5; z++) set(x, y, z, z === OP + 5 ? 'napW' : z === OP + 3 && (x + y) % 2 === 0 ? 'winL' : 'napR');
+      B(o0, o1, o2, o3, OP + 6, OP + 6, 'terra');
+      B(ox - 1, ox, oy - 1, oy, OP + 7, OP + 8, 'napW'); set(ox, oy, OP + 9, 'napW');
+      // krater i ścieżka we współrzędnych świata (układ SLOT) dla dymu i turystów w plotActors
+      const gx = Math.round(FC + UG * Q), gy = Math.round(FC - UG * Q), [fx, fy] = w.origin();
+      crater = [fx + gx, fy + gy, hv(gx, gy) + 2]; vo = [fx, fy]; vh = hv;
+      trailAt = (p: number) => { const r = TR0 - p * (TR0 - TR1), a = tAng(r) * RAD; return xy(UG + 1.6 * r * Math.cos(a), r * Math.sin(a)); };
     });
   }
 
@@ -497,7 +595,7 @@ function build(w: World): CityActors {
     const beach = (x: number, y: number) => x >= 3 && x <= 5 && y >= 31;
     const house = (x: number, y: number) => x >= 25 && x <= 36 && y >= 31 && y <= 38;
     const riser = (y: number) => y < 39 && terr(y) > terr(y + 1);
-    plot(2, 1, T.limoni, (x, y) => (beach(x, y) ? (h3(x, y, 2) < 0.5 ? 'sand' : 'sand2') : x <= 5 ? (h3(x, y, 3) < 0.6 ? 'sea1' : 'sea3') : 'tuff1'), () => {
+    w.field(P_LIM[0], P_LIM[1], 40, 40, T.limoni, (x, y) => (beach(x, y) ? (h3(x, y, 2) < 0.5 ? 'sand' : 'sand2') : x <= 5 ? (h3(x, y, 3) < 0.6 ? 'sea1' : 'sea3') : 'tuff1'), () => {
       // klif, tarasy i mury oporowe
       for (let y = 0; y < 40; y++) for (let x = 6; x < 40; x++) {
         const h = ll(x, y), flat = h === terr(y);
@@ -564,7 +662,7 @@ function build(w: World): CityActors {
     const stream = (y: number) => y === 10 || y === 11;
     const street = (y: number) => y >= STREET[0] && y <= STREET[1];
     const garden = (x: number, y: number) => y >= 35 && x >= 12 && x <= 28;
-    plot(2, 0, T.gragnano, (x, y) => {
+    w.field(P_GRA[0], P_GRA[1], 40, 40, T.gragnano, (x, y) => {
       if (stream(y) || (x === 39 && y >= 10 && y <= 18)) return h3(x, y, 2) < 0.75 ? 'water' : 'water2';
       if (street(y)) return (x + y) % 2 ? 'bas1' : 'bas2';
       if (garden(x, y)) return x % 2 ? 'soil' : 'soil2';
@@ -809,18 +907,36 @@ function build(w: World): CityActors {
 
   // ruch na działce (współrzędne świata)
   function plotActors(t: number, o: number[]) {
-    const rx = SLOT[2], ry = SLOT[2];
-    // trójkołowiec ze skrzynkami na drodze
-    const u = (t * 3) % 66, fwd = u < 33, px = Math.round(fwd ? 2 + u : 68 - u), cab = fwd ? px + 2 : px;
-    for (let i = 0; i < 3; i++) { const x = rx + px + i; o.push(x, ry + 37, 1, M.cTeal, x, ry + 37, 2, px + i === cab ? M.shop : M.tomR); }
-    o.push(rx + cab, ry + 37, 3, M.cTeal);
-    // rolnik między rzędami
-    const v = (t * 1.2) % 28, fy = Math.round(v < 14 ? 4 + v : 32 - v), fz = lev(fy);
-    o.push(rx + 26, ry + fy, fz + 1, M.jeans, rx + 26, ry + fy, fz + 2, M.cWhite, rx + 26, ry + fy, fz + 3, M.cYel);
-    // ptaki nad zboczem
-    for (let i = 0; i < 4; i++) { const a = t * (0.5 + i * 0.1) + i * 1.6; o.push(Math.round(rx + 12 + Math.cos(a) * (6 + i * 2)), Math.round(ry + 12 + Math.sin(a) * (6 + i * 2)), 15 + i, M.pig1); }
+    // kłąb dymu nad kraterem Wezuwiusza: obłoczki rosną, wznoszą się i znosi je wiatr; nad nim krążą ptaki
+    {
+      const [vx, vy, vz] = crater;
+      for (let i = 0; i < 12; i++) {
+        const p = (t * 0.08 + i / 12) % 1, rad = 1 + Math.round(p * 2.5), c = i & 1 ? M.smoke2 : M.smoke1;
+        const cx = vx + Math.round(p * p * 14 + Math.sin(t * 0.6 + i * 2.1) * (1 + p * 2)), cy = vy - Math.round(p * p * 9 + Math.cos(t * 0.5 + i * 1.3) * (1 + p * 2)), cz = vz + Math.round(p * 30);
+        for (let dz = -1; dz <= 1; dz++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+          if (dx * dx + dy * dy + dz * dz * 4 > rad * rad + 1 || h3(cx + dx + i, cy + dy, cz + dz) < 0.25 + p * 0.45) continue;
+          o.push(cx + dx, cy + dy, cz + dz, c);
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = t * (0.35 + (i % 3) * 0.1) + i * 1.7, rr = 9 + (i % 3) * 5, bx = Math.round(vx - (i > 2 ? 12 : 0) + Math.cos(a) * rr), by = Math.round(vy + (i > 2 ? 12 : 0) + Math.sin(a) * rr * 0.8), bz = vz + 6 + (i % 4) * 3, up = Math.sin(t * 6 + i) > 0 ? 1 : 0;
+        o.push(bx, by, bz, M.pInk, bx + 1, by, bz + up, M.pInk, bx - 1, by, bz + up, M.pInk);
+      }
+    }
+    // turyści idą zakosami na krawędź krateru i schodzą z powrotem
+    for (let i = 0; i < 4; i++) {
+      const q = (t * 0.025 + i / 4) % 1, [lx, ly] = trailAt(q < 0.5 ? q * 2 : 2 - q * 2), z = vh(lx, ly);
+      if (z < 0) continue;
+      const x = vo[0] + lx, y = vo[1] + ly;
+      o.push(x, y, z + 1, i % 2 ? M.jeans : M.cBlue, x, y, z + 2, [M.cYel, M.cWhite, M.shop, M.cTeal][i], x, y, z + 3, M.skin);
+    }
+    // rolnik między rzędami pomidorów na tarasach
+    {
+      const v = (t * 1.2) % 24, ly = Math.round(v < 12 ? 37 + v : 61 - v), lx = 99, z = vh(lx, ly);
+      if (z >= 0) o.push(vo[0] + lx, vo[1] + ly, z + 1, M.jeans, vo[0] + lx, vo[1] + ly, z + 2, M.cWhite, vo[0] + lx, vo[1] + ly, z + 3, M.cYel);
+    }
     // Sorrento: gozzo płynie wzdłuż klifu
-    const lx = SLOT[2], ly = SLOT[1], gu = (t * 1.4) % 64, gy = Math.round(gu < 32 ? 2 + gu : 66 - gu);
+    const [lx, ly] = P_LIM, gu = (t * 1.4) % 64, gy = Math.round(gu < 32 ? 2 + gu : 66 - gu);
     for (let i = 0; i < 4; i++) { const y = gy + i; if (y < 0 || y > 39) continue; o.push(lx + 2, ly + y, 1, i === 0 || i === 3 ? M.boatW : M.boatG); }
     o.push(lx + 2, ly + gy + 1, 2, M.cWhite, lx + 2, ly + gy + 1, 3, M.skin);
     // Castel Volturno: cysterna z mlekiem jedzie drogą do caseificio
@@ -831,22 +947,24 @@ function build(w: World): CityActors {
     for (let i = 0; i < 3; i++) if (ky + i <= 39) o.push(zx + kx, zy + ky + i, 1, i === 1 ? M.boatW : M.boatB);
     if (ky + 1 <= 39) o.push(zx + kx, zy + ky + 1, 2, M.boatW);
     // Gragnano: koło młyna się obraca, Ape z workami semoliny jedzie via Roma
-    const qx = SLOT[2], qy = SLOT[0], [wx, wy, wz] = WHEEL, wa = t * 1.2;
+    const [qx, qy] = P_GRA, [wx, wy, wz] = WHEEL, wa = t * 1.2;
     for (let k = 0; k < 4; k++) for (const r of [1, 2]) { const a = wa + (k * Math.PI) / 2; o.push(qx + wx, qy + wy + Math.round(Math.cos(a) * r), wz + Math.round(Math.sin(a) * r), M.wood); }
     const au = (t * 2.6) % 72, af = au < 36, ax = Math.round(af ? -2 + au : 70 - au), acab = af ? ax + 2 : ax;
     for (let i = 0; i < 3; i++) { const x = ax + i; if (x < 0 || x > 39) continue; o.push(qx + x, qy + 31, 1, M.iron, qx + x, qy + 31, 2, x === acab ? M.cBlue : M.semola); if (x === acab) o.push(qx + x, qy + 31, 3, M.cBlue); }
   }
 
   buildGround(); buildWaterfront(); buildPiazza(); buildHills(); buildFood(); buildCity();
-  buildFields(); buildBufala(); buildLimoni(); buildPasta(); buildPozzuoli();
+  buildVolcano(); buildBufala(); buildLimoni(); buildPasta(); buildPozzuoli();
   buildMural();
   return { actors, plotActors };
 }
 
 export const NAPOLI: City = {
   id: 'napoli', name: 'Napoli', label: 'NAPOLI',
-  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. Five plots are built: tomato terraces on the volcano’s lower slope, a buffalo farm with a dairy on the plain to the north-west, lemon groves on the cliffs of Sorrento across the gulf, the pasta town of Gragnano in the hills to the south-east, and the port of Pozzuoli to the west, with its fish market, mussel lines and the Roman food market.',
-  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right. Next to it, a plot with tomato terraces and a farmhouse on the volcano’s lower slope; and a farm on the plain with dark water buffalo in a mud pond and in a pasture, white egrets, a shed with hay, and a white dairy open on one side, with a whey cauldron, a cheesemaker stretching curd in a wooden tub and a brine tank full of mozzarella balls; and yellow tuff cliffs above the sea with terraces of lemon trees under wooden pergolas, some covered with straw mats, a picker on a ladder, boats on a small beach and an ochre house with a counter of limoncello bottles and lemons growing over its roof; and a small hill town with long pasta hanging to dry on wooden frames along its main street, a white pasta factory open on one side with a press, a bronze die, sacks of semolina and racks of drying pasta, and the ruins of old mills with a turning water wheel on a stream below a wooded slope; and a small port with a covered fish market selling crates of fish and black mussels, rows of buoys holding mussel lines in the sea, fishing boats, a Roman market ruin with a sunken courtyard and three tall marble columns marked with a dark band, a promontory with a white cathedral, and a pale volcanic crater with steaming fumaroles.',
+  // Wezuwiusz i pola na wschód od miasta stoją poza siatką działek: świat większy o 88 pól od wschodu, wyższy sufit
+  world: { pad: [0, 88], zmax: 112, top: 72 },
+  lede: 'The board shows Naples from the sea: the waterfront with its castles, the old town climbing the hill, and Vesuvius above the gulf. Tomatoes grow on terraces on the volcano’s lower slope. Four plots are built: a buffalo farm with a dairy on the plain to the north-west, lemon groves on the cliffs of Sorrento across the gulf, the pasta town of Gragnano in the hills to the south-east, and the port of Pozzuoli to the west, with its fish market, mussel lines and the Roman food market.',
+  alt: 'Isometric pixel-art model of Naples seen from the sea: blue water in front with ferries and fishing boats, a yellow castle on a small island, a castle with dark round towers by the port, a square with a domed church and a curved colonnade, dense yellow, red and pink houses with flat roofs, a hill with a fortress on the left, and broad Mount Vesuvius with its two peaks on the right: smoke above the crater, a zigzag path with walkers up the cone, a red observatory on the western slope, towns, vineyards and umbrella pines at the foot, and tomato terraces with dark stone walls and a farmhouse with bunches of tomatoes hanging under its porch. Next to it, a farm on the plain with dark water buffalo in a mud pond and in a pasture, white egrets, a shed with hay, and a white dairy open on one side, with a whey cauldron, a cheesemaker stretching curd in a wooden tub and a brine tank full of mozzarella balls; and yellow tuff cliffs above the sea with terraces of lemon trees under wooden pergolas, some covered with straw mats, a picker on a ladder, boats on a small beach and an ochre house with a counter of limoncello bottles and lemons growing over its roof; and a small hill town with long pasta hanging to dry on wooden frames along its main street, a white pasta factory open on one side with a press, a bronze die, sacks of semolina and racks of drying pasta, and the ruins of old mills with a turning water wheel on a stream below a wooded slope; and a small port with a covered fish market selling crates of fish and black mussels, rows of buoys holding mussel lines in the sea, fishing boats, a Roman market ruin with a sunken courtyard and three tall marble columns marked with a dark band, a promontory with a white cathedral, and a pale volcanic crater with steaming fumaroles.',
   dishes: ['pizza-napoletana', 'pizza-fritta', 'ragu-napoletano', 'spaghetti-alle-vongole', 'sfogliatella', 'baba', 'pastiera', 'mozzarella-di-bufala', 'limone-di-sorrento', 'pasta-di-gragnano'],
   // Tylko miejsca związane z jedzeniem. Zamki, port, plac z kopułą i domy są scenografią: bez tagów, bez opisów.
   tags: [
@@ -854,11 +972,13 @@ export const NAPOLI: City = {
     { id: 'gambrinus', name: 'Caffè Gambrinus', text: 'A café that opened in 1860: espresso at the counter, with a sfogliatella or a babà next to it.', dishes: ['sfogliatella', 'baba'],
       src: [['Gran Caffè Gambrinus', 'https://grancaffegambrinus.com/en/'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Caff%C3%A8_Gambrinus']] },
     { id: 'sea', name: 'The gulf', text: 'Fishing boats on the gulf, and clams for spaghetti alle vongole.', dishes: ['spaghetti-alle-vongole'] },
-    { id: 'vesuvio', name: 'Vesuvio · tomato fields', text: 'The volcano above the gulf. Its soil is where the tomatoes of Neapolitan cooking come from.', dishes: ['pomodoro-san-marzano', 'pizza-napoletana', 'ragu-napoletano'], more: [
-      ['Piennolo', 'Pomodorino del Piennolo del Vesuvio has been a PDO since 2009. It is grown in 18 municipalities around the volcano, inside the national park, and kept hanging in bunches (under the portico on the plot).'],
+    { id: 'vesuvio', name: 'Vesuvio · tomatoes on the volcano', text: 'The volcano behind the city: the main cone with its crater on the right and the ridge of Monte Somma on the left. Its soil is where the tomatoes of Neapolitan cooking come from: terraces on the lower slope, and bunches of piennolo hanging under the farmhouse porch.', dishes: ['pomodoro-san-marzano', 'pizza-napoletana', 'ragu-napoletano'], more: [
+      ['Height', 'The summit of the main cone is 1,281 m above sea level. The ridge of Monte Somma reaches 1,132 m.'],
+      ['Last eruption', '17–23 March 1944. There have been no eruptions since.'],
+      ['Piennolo', 'Pomodorino del Piennolo del Vesuvio has been a PDO since 2009. It is grown in 18 municipalities around the volcano, inside the national park, and kept hanging in bunches.'],
       ['San Marzano', 'The long plum tomato of the Sarno valley, on the plain behind Vesuvius, in the provinces of Salerno, Naples and Avellino. A PDO since 1996.'],
       ['On the plate', 'San Marzano is the classic tomato for pizza napoletana and for a slow ragù.']],
-      src: [['Wikipedia: Piennolo', 'https://en.wikipedia.org/wiki/Pomodorino_del_Piennolo_del_Vesuvio'], ['Google Arts & Culture: San Marzano', 'https://artsandculture.google.com/story/pomodoro-s-marzano-dell-agro-sarnese-nocerino/ngVxg9E9qgAA8A'], ['Wikipedia: San Marzano', 'https://en.wikipedia.org/wiki/San_Marzano_tomato']] },
+      src: [['Wikipedia: Mount Vesuvius', 'https://en.wikipedia.org/wiki/Mount_Vesuvius'], ['Wikipedia: Piennolo', 'https://en.wikipedia.org/wiki/Pomodorino_del_Piennolo_del_Vesuvio'], ['Google Arts & Culture: San Marzano', 'https://artsandculture.google.com/story/pomodoro-s-marzano-dell-agro-sarnese-nocerino/ngVxg9E9qgAA8A'], ['Wikipedia: San Marzano', 'https://en.wikipedia.org/wiki/San_Marzano_tomato']] },
     { id: 'bufala', name: 'Castel Volturno · buffalo mozzarella', text: 'Water buffalo cool off in a mud pond on the plain north-west of Naples. In the dairy next door the curd is stretched by hand in hot water and pinched off into balls: mozzare means to cut off.', dishes: ['mozzarella-di-bufala', 'pastiera', 'sfogliatella'], more: [
       ['The PDO', 'Mozzarella di Bufala Campana has been a PDO since 1996. Its area covers the provinces of Caserta and Salerno, parts of the provinces of Naples and Benevento, and smaller areas of Lazio, Puglia and Molise.'],
       ['Ricotta', 'The whey left after the mozzarella is heated again to make ricotta. Ricotta di Bufala Campana has been a PDO since 2010 (Regulation (EU) No 634/2010). Ricotta is the filling of pastiera and sfogliatella.']],
