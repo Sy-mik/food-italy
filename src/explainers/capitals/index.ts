@@ -104,6 +104,30 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** moduł makiet regionów (?region): undefined = nieładowany, null = w trakcie ładowania */
   let regionMod: typeof import('./regions') | null | undefined;
+  /* Makieta regionu: wskazane miejsce nie przybliża kamery, tylko otwiera nad makietą swoją szczegółową wersję z planszy
+     miasta (regions/closeup). Powrót: przycisk z nazwą regionu, kliknięcie tła albo ponowne kliknięcie miejsca. */
+  let regActive = false;
+  const closeEl = document.createElement('div');
+  closeEl.className = 'cp-closeup'; closeEl.hidden = true;
+  closeEl.innerHTML = '<div class="cp-closeup-box"><p class="cp-closeup-h"><button type="button" class="cp-px" data-back></button><b></b></p><canvas role="img"></canvas></div>';
+  $<HTMLElement>('.cp-stagewrap').append(closeEl);
+  const unpin = () => { pinned = 0; hover = 0; show(); zoom(0); };
+  closeEl.querySelector<HTMLButtonElement>('[data-back]')!.onclick = unpin;
+  closeEl.onclick = (e) => { if (e.target === closeEl) unpin(); };
+  function zoom(tag: number, animate = true) {
+    if (!regActive) { view.zoomTo(tag, animate); return; }
+    const t = tag ? board?.tags[tag] : null, img = t && regionMod ? regionMod.closeup(cityId, t.id, view.night) : null;
+    closeEl.hidden = !img;
+    if (!img || !t) return;
+    const cv2 = closeEl.querySelector('canvas')!, box = closeEl.parentElement!.getBoundingClientRect();
+    cv2.width = img.width; cv2.height = img.height; cv2.getContext('2d')!.drawImage(img, 0, 0);
+    cv2.setAttribute('aria-label', `${t.name}, close up`);
+    // całkowita skala, żeby piksele zostały ostre; obrazek mieści się w oknie planszy z miejscem na nagłówek
+    const k = Math.max(1, Math.min(6, Math.floor(Math.min((box.width - 48) / img.width, (box.height - 90) / img.height))));
+    cv2.style.width = `${img.width * k}px`; cv2.style.height = `${img.height * k}px`;
+    closeEl.querySelector('b')!.textContent = t.name;
+    closeEl.querySelector<HTMLButtonElement>('[data-back]')!.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
+  }
   /** opis makiety regionu, gdy jest pokazana zamiast planszy miasta (w kartach i w domyślnej karcie zamiast opisu miasta) */
   let regLede = '';
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
@@ -295,7 +319,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
-    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); view.zoomTo(pinned);
+    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoom(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     revealInfo();
@@ -346,7 +370,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         const i = +b.dataset.tag!;
         b.onmouseenter = b.onfocus = () => { hover = i; show(); };
         b.onmouseleave = b.onblur = () => { hover = 0; show(); };
-        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); view.zoomTo(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoom(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       });
       sideBox.querySelector('.cp-side-lede')!.textContent = city.lede;
     }
@@ -377,6 +401,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       return;
     }
     const reg = q.has('region') ? regionMod?.regionModel(city.id) : undefined;
+    regActive = !!reg; closeEl.hidden = true;
     if (reg) {
       regLede = reg.city.lede;
       $<HTMLElement>('.cp-lede').textContent = reg.city.lede;
@@ -399,13 +424,13 @@ export const mount: MountExplainer = (root, close, ctx) => {
       b.onfocus = () => { if (b.matches(':focus-visible')) peek(true); };
       b.onblur = () => peek(false);
       // na dotyku po stuknięciu zostaje fokus (i „hover”), więc kliknięcie go zeruje: drugie stuknięcie odpina miejsce
-      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); view.zoomTo(pinned); revealInfo(); };
+      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoom(pinned); revealInfo(); };
       legend.append(b);
     });
     if (cards) fillThumbs();
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
-    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); view.zoomTo(i); revealInfo(); });
+    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     view.start();

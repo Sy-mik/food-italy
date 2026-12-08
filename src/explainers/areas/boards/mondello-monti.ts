@@ -37,7 +37,8 @@ const PS = c.ps, PH = c.ph, SIDE = Math.round(108 * PS);
 const GS = c.gs, GH = c.gh, BACK = Math.floor(45.5 * GS), DB = BACK - 50;
 /** początek klocka Monte Gallo: plac z wieżą (pole 99 kafla, pole 69 projekcji) leży pod właściwym miejscem masywu */
 const GX0 = Math.round(99 * BS - 60 * GS);
-const ORIGIN = 122 + DB;
+/** początek kafla w świecie: osobno wzdłuż x (zachodni brzeg sięga do x = WX0) i wzdłuż y (morze za Monte Gallo) */
+const ORIGIN = 122 + DB, ORIGIN_X = 46 + 14 - GX0;
 
 /* Rzeźba z modelu wysokości (data/mondello-monti.osm.json, npm run area:osm -- mondello-monti): pola w projekcji planszy
    `mondello` (22 voxele na km, północ [1, -1]), wysokość w metrach. Jedno przeliczenie metrów na voxele dla obu gór (vox). */
@@ -351,12 +352,11 @@ return {
   alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
   north: [1, -1],
   // kafel stoi w voxelu (ORIGIN, ORIGIN); świat to kwadrat, w którym mieści się cały nieregularny obrys
-  world: { side: Math.max(NY + SIDE, N) + ORIGIN, origin: ORIGIN, top: 220, zmax: c.zmax },
+  world: { side: N + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
   build,
 };
 }
 
-// Dwa warianty do porównania (8 grudnia 2026, noc). A: mniejsze góry w jednej skali (44 i 33 voxele na km), borgo bez zmian.
-// B: borgo powiększone 2 razy (domy, ludzie, plaża), Monte Gallo w skali 66 voxeli na km, Monte Pellegrino 33.
-export const mondelloMonti = make('mondello-monti', { bs: 1, ny: 230, gs: 2, gh: 1.25, ps: 1.5, ph: 1.3, zmax: 160 });
-export const mondelloMonti2x = make('mondello-monti-2x', { bs: 2, ny: 190, gs: 3, gh: 1.5, ps: 1.5, ph: 1.6, zmax: 180 });
+// Borgo powiększone 2 razy (domy, ludzie, plaża), Monte Gallo w skali 66 voxeli na km, Monte Pellegrino 33 (wybór Szymona
+// z 8 grudnia 2026 po porównaniu z wariantem mniejszych gór przy borgo bez zmian).
+export const mondelloMonti = make('mondello-monti', { bs: 2, ny: 190, gs: 3, gh: 1.5, ps: 1.5, ph: 1.6, zmax: 180 });

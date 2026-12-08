@@ -26,8 +26,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   const city = areaCity(area, def);
   // plansza z własnym światem (bez działek) ma własną instancję silnika i własny rozmiar płótna
-  const make = def.world ? engine({ side: def.world.side, origin: def.world.origin ?? 0, plots: false, top: def.world.top, zmax: def.world.zmax }).createBoard : createBoard;
-  const size: [number, number] | undefined = def.world ? [def.world.side * 4 + 16, def.world.side * 2 + (def.world.top ?? 44) + 20] : undefined;
+  const wd = def.world, og = wd?.origin ?? 0, sy = wd?.sideY ?? wd?.side ?? 0;
+  // początek kafla podany jako para (osobno x i y) idzie do silnika jako dopłata pól przed kaflem
+  const make = wd ? engine({ side: wd.side, sideY: wd.sideY, origin: typeof og === 'number' ? og : 0, pad: typeof og === 'number' ? undefined : og, plots: false, top: wd.top, zmax: wd.zmax }).createBoard : createBoard;
+  const size: [number, number] | undefined = wd ? [(wd.side + sy) * 2 + 16, wd.side + sy + (wd.top ?? 44) + 20] : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend'), building = $<HTMLElement>('.cp-building');
   const cp = $<HTMLElement>('.cp');

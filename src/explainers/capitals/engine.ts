@@ -119,6 +119,8 @@ const cl = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
 const pk = (r: number, g: number, b: number) => (255 << 24) | (cl(b) << 16) | (cl(g) << 8) | cl(r);
 const pkh = (s: string) => { const c = hexc(s); return pk(c[0], c[1], c[2]); };
 export interface List {
+  /** obrót, dla którego lista powstała */
+  r: number;
   n: number; key: Int32Array; X: Int16Array; Y: Int16Array; z: Int16Array; sum: Int16Array; tag: Uint8Array;
   col: [Uint32Array, Uint32Array]; cache: [Uint32Array | null, Uint32Array | null]; depth: Int32Array | null; tagb: Uint8Array | null;
 }
@@ -132,6 +134,8 @@ const T_FLOOR = 1.1, T_BUILT = 5.2;
  *  `zmax`: sufit świata w voxelach (domyślnie 84); wyższy pozwala na góry i wulkany, kosztem pamięci (bok² × wysokość). */
 export interface Geo {
   side: number; origin: number; plots: boolean; top?: number; zmax?: number;
+  /** świat prostokątny: `side` to wtedy wymiar wzdłuż x, `sideY` wzdłuż y (domyślnie kwadrat o boku `side`) */
+  sideY?: number;
   /** dodatkowe pola świata przed standardowym układem (od strony małego x i małego y): miejsce na duże pola poza siatką 3×3.
    *  Współrzędne budowania się nie zmieniają: pola dopłaty mają współrzędne ujemne. `side` ma już zawierać dopłatę. */
   pad?: [number, number];
@@ -139,15 +143,17 @@ export interface Geo {
 
 /** Silnik dla danej geometrii. Plansze stolic używają instancji standardowej (eksporty na końcu pliku). */
 export function engine(geo: Geo) {
-const WN = geo.side, MO = geo.origin, N = geo.plots ? STD_N : WN - MO, NN = WN * WN;
+const WN = geo.side, WY = geo.sideY ?? WN, MO = geo.origin, N = geo.plots ? STD_N : WN - MO, NN = WN * WY;
 const ZMAX = geo.zmax ?? STD_ZMAX, NZ = ZMAX - ZMIN;
 const PX = geo.pad?.[0] ?? 0, PY = geo.pad?.[1] ?? 0, MOX = MO + PX, MOY = MO + PY;
-const OY = geo.top ?? 44, W = WN * 4 + 16, H = WN * 2 + OY + 20, OX = W / 2;
+const OY = geo.top ?? 44, W = (WN + WY) * 2 + 16, H = WN + WY + OY + 20;
+/** wymiary siatki po obrocie r i kolumna ekranu jej pola (0, 0); dla kwadratu to zawsze środek płótna */
+const RXD = (r: number) => (r & 1 ? WY : WN), RYD = (r: number) => (r & 1 ? WN : WY), OXR = (r: number) => RYD(r) * 2 + 8;
 const I = (x: number, y: number, z: number) => (z - ZMIN) * NN + y * WN + x;
-const inb = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < WN && y < WN && z >= ZMIN && z < ZMAX;
+const inb = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < WN && y < WY && z >= ZMIN && z < ZMAX;
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 function rot(x: number, y: number, r: number): [number, number] {
-  switch (r & 3) { case 0: return [x, y]; case 1: return [WN - 1 - y, x]; case 2: return [WN - 1 - x, WN - 1 - y]; default: return [y, WN - 1 - x]; }
+  switch (r & 3) { case 0: return [x, y]; case 1: return [WY - 1 - y, x]; case 2: return [WN - 1 - x, WY - 1 - y]; default: return [y, WN - 1 - x]; }
 }
 
 /* ---------- świat w bazowej orientacji ---------- */
@@ -270,30 +276,30 @@ function createWorld(tags: (TagInfo | null)[]) {
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
 function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
-  const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ);
-  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
+  const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ), RX = RXD(r), RY = RYD(r), OX = OXR(r);
+  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WY; y++) for (let x = 0; x < WN; x++) {
     const i = I(x, y, z), m = vox[i]; if (!m) continue;
-    const p = rot(x, y, r), j = I(p[0], p[1], z); g[j] = m; tg[j] = tagG[i];
+    const p = rot(x, y, r), j = (z - ZMIN) * NN + p[1] * RX + p[0]; g[j] = m; tg[j] = tagG[i];
   }
-  const G = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= WN || y >= WN || z < ZMIN || z >= ZMAX ? 0 : g[(z - ZMIN) * NN + y * WN + x]);
+  const G = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= RX || y >= RY || z < ZMIN || z >= ZMAX ? 0 : g[(z - ZMIN) * NN + y * RX + x]);
   const shaded = (px: number, py: number, pz: number) => {
     for (let k = 0; k < 240; k++) {
       px += SUN[0]; py += SUN[1]; pz += SUN[2];
-      if (px < 0 || py >= WN || pz >= ZMAX) return false;
-      if (g[(Math.floor(pz) - ZMIN) * NN + (py | 0) * WN + (px | 0)]) return true;
+      if (px < 0 || py >= RY || pz >= ZMAX) return false;
+      if (g[(Math.floor(pz) - ZMIN) * NN + (py | 0) * RX + (px | 0)]) return true;
     }
     return false;
   };
   const src = lights.map((l) => { const p = rot(l.x, l.y, r); return { x: p[0], y: p[1], z: l.z, r: l.r, c: l.c, p: l.p }; });
   const keys: number[] = [], xs: number[] = [], ys: number[] = [], zs: number[] = [], sums: number[] = [], tags: number[] = [], day: number[] = [], night: number[] = [];
   const SH = [0.64, 0.68, 0.82];
-  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WN; y++) for (let x = 0; x < WN; x++) {
-    const m = g[(z - ZMIN) * NN + y * WN + x]; if (!m) continue;
+  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < RY; y++) for (let x = 0; x < RX; x++) {
+    const m = g[(z - ZMIN) * NN + y * RX + x]; if (!m) continue;
     const eT = !G(x, y, z + 1), eL = !G(x, y + 1, z), eR = !G(x + 1, y, z);
     if (!eT && !eL && !eR && z !== 0) continue;
     const mt = MATS[m]!, nz = 1 + (h3(x * 1.3 + r, y * 0.7, z) - 0.5) * 2 * mt.noise;
     const b0 = mt.c[0] * nz, b1 = mt.c[1] * nz, b2 = mt.c[2] * nz;
-    keys.push((x + y + z) * 256 + z + 16); xs.push(OX + (x - y) * 2); ys.push(OY + (x + y) - 2 * (z + 1)); zs.push(z); sums.push(x + y); tags.push(tg[(z - ZMIN) * NN + y * WN + x]);
+    keys.push((x + y + z) * 256 + z + 16); xs.push(OX + (x - y) * 2); ys.push(OY + (x + y) - 2 * (z + 1)); zs.push(z); sums.push(x + y); tags.push(tg[(z - ZMIN) * NN + y * RX + x]);
     if (mt.unlit) { for (const a of [day, night]) a.push(pk(b0, b1, b2), pk(b0 * 0.9, b1 * 0.9, b2 * 0.9), pk(b0 * 0.86, b1 * 0.86, b2 * 0.86), pk(b0 * 0.7, b1 * 0.7, b2 * 0.7), pk(b0 * 0.66, b1 * 0.66, b2 * 0.66)); continue; }
     // cieniowanie kontaktowe
     let aT = 1, aL = 1, aR = 1;
@@ -320,7 +326,7 @@ function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: numbe
   }
   const n = keys.length, order = new Uint32Array(n); for (let i = 0; i < n; i++) order[i] = i;
   const K = Int32Array.from(keys); order.sort((a, b) => K[a] - K[b]);
-  const L: List = { n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int16Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
+  const L: List = { r: r & 3, n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int16Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
   for (let i = 0; i < n; i++) {
     const o = order[i]; L.key[i] = K[o]; L.X[i] = xs[o]; L.Y[i] = ys[o]; L.z[i] = zs[o]; L.sum[i] = sums[o]; L.tag[i] = tags[o];
     for (let c = 0; c < 5; c++) { L.col[0][i * 5 + c] = day[o * 5 + c]; L.col[1][i * 5 + c] = night[o * 5 + c]; }
@@ -344,18 +350,20 @@ function paint(L: List, mode: number, out: Uint32Array, level: number, sweep: nu
 }
 /** Klatka płynnego obrotu: voxele gotowej listy obrócone o kąt `phi` (radiany) wokół środka świata, rzucone na nowo
  *  i posortowane kubełkowo po głębokości. Kolory ścian zostają z listy (to tylko ułamek sekundy przejścia). */
-const TB = (WN * 2 + ZMAX - ZMIN + 8) * 4;
+const TB = (WN + WY + ZMAX - ZMIN + 8) * 4;
 let tOrd = new Uint32Array(0), tX = new Int16Array(0), tY = new Int16Array(0), tK = new Uint16Array(0);
 const tCnt = new Uint32Array(TB + 1);
 function turntable(L: List, mode: number, out: Uint32Array, phi: number) {
-  const n = L.n, co = Math.cos(phi), si = Math.sin(phi), C = (WN - 1) / 2, col = L.col[mode];
+  const n = L.n, co = Math.cos(phi), si = Math.sin(phi), col = L.col[mode];
+  // środek siatki tego obrotu; na ekranie leży zawsze w kolumnie W / 2
+  const OX = OXR(L.r), CX = (RXD(L.r) - 1) / 2, CY = (RYD(L.r) - 1) / 2, CM = (CX + CY) / 2;
   if (tOrd.length < n) { tOrd = new Uint32Array(n); tX = new Int16Array(n); tY = new Int16Array(n); tK = new Uint16Array(n); }
   tCnt.fill(0);
   for (let i = 0; i < n; i++) {
     // współrzędne voxela w siatce tego obrotu odzyskane z rzutu: x - y z kolumny ekranu, x + y z L.sum
-    const d = (L.X[i] - OX) / 2, sm = L.sum[i], x = (sm + d) / 2 - C, y = (sm - d) / 2 - C, z = L.z[i];
-    const xr = co * x - si * y + C, yr = si * x + co * y + C;
-    tX[i] = Math.round(OX + (xr - yr) * 2); tY[i] = Math.round(OY + xr + yr - 2 * (z + 1));
+    const d = (L.X[i] - OX) / 2, sm = L.sum[i], x = (sm + d) / 2 - CX, y = (sm - d) / 2 - CY, z = L.z[i];
+    const xr = co * x - si * y + CM, yr = si * x + co * y + CM;
+    tX[i] = Math.round(W / 2 + (xr - yr) * 2); tY[i] = Math.round(OY + xr + yr - 2 * (z + 1));
     const k = Math.max(0, Math.min(TB, ((xr + yr + z - ZMIN + 4) * 4) | 0)); tK[i] = k; tCnt[k]++;
   }
   for (let k = 0, acc = 0; k <= TB; k++) { const c = tCnt[k]; tCnt[k] = acc; acc += c; }
@@ -458,7 +466,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = c.m[y * c.w + x], xx = x0 + x; if (v && xx >= 0 && xx < W) buf[(c.y + y) * W + xx] = CC[mode][v - 1]; }
     }
     if (t < T_BUILT) {
-      const sweep = Math.min(1, t / T_FLOOR) * (WN * 2 + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
+      const sweep = Math.min(1, t / T_FLOOR) * (WN + WY + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
       paint(L, mode, buf, level, sweep, null, null);
     } else if (turn && now - turn.t0 < TURN_MS) {
       // pierwsza połowa: lista obrotu wyjściowego obrócona o φ, druga: docelowa obrócona o φ − 90°, więc na końcu obraz
@@ -474,7 +482,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       else for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = v; }
       // aktorzy z testem głębi względem statycznej sceny
       const a = dynamic(now / 1000), n = a.length / 4, items: number[][] = new Array(n);
-      for (let i = 0; i < n; i++) { const p = rot(a[i * 4], a[i * 4 + 1], rotation), z = a[i * 4 + 2]; items[i] = [(p[0] + p[1] + z) * 256 + z + 16, OX + (p[0] - p[1]) * 2, OY + p[0] + p[1] - 2 * (z + 1), a[i * 4 + 3]]; }
+      for (let i = 0; i < n; i++) { const p = rot(a[i * 4], a[i * 4 + 1], rotation), z = a[i * 4 + 2]; items[i] = [(p[0] + p[1] + z) * 256 + z + 16, OXR(rotation) + (p[0] - p[1]) * 2, OY + p[0] + p[1] - 2 * (z + 1), a[i * 4 + 3]]; }
       items.sort((p, q) => p[0] - q[0]);
       for (let i = 0; i < n; i++) {
         const it = items[i], k = it[0], dyn = DYN[it[3]];
@@ -487,7 +495,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       }
       // iskra na szczycie
       if (city.sparkle) {
-        const s = city.sparkle, p = rot(s[0] + MOX, s[1] + MOY, rotation), sx = OX + (p[0] - p[1]) * 2 - 1, sy = OY + p[0] + p[1] - 2 * (s[2] + 1) - 2, f = ((now / 90) | 0) % 10, w = pkh(night ? '#fff6a0' : '#ffffff');
+        const s = city.sparkle, p = rot(s[0] + MOX, s[1] + MOY, rotation), sx = OXR(rotation) + (p[0] - p[1]) * 2 - 1, sy = OY + p[0] + p[1] - 2 * (s[2] + 1) - 2, f = ((now / 90) | 0) % 10, w = pkh(night ? '#fff6a0' : '#ffffff');
         if (f < 5 && sy > 4) { buf[sy * W + sx] = w; if (f > 0) { buf[sy * W + sx - 1] = w; buf[sy * W + sx + 1] = w; buf[(sy - 1) * W + sx] = w; buf[(sy + 1) * W + sx] = w; } if (f === 2 || f === 3) { buf[sy * W + sx - 2] = w; buf[sy * W + sx + 2] = w; buf[(sy - 2) * W + sx] = w; buf[(sy + 2) * W + sx] = w; } }
       }
     }
@@ -556,9 +564,9 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   function mainBox(r: number) {
     if (!mainBoxes[r]) {
       let x0 = W, y0 = H, x1 = 0, y1 = 0;
-      for (let z = ZMIN; z < ZMAX; z++) for (let y = MOY; y < MOY + N; y++) for (let x = MOX; x < MOX + N; x++) {
+      for (let z = ZMIN; z < ZMAX; z++) for (let y = MOY; y < Math.min(WY, MOY + N); y++) for (let x = MOX; x < Math.min(WN, MOX + N); x++) {
         if (!vox[I(x, y, z)]) continue;
-        const p = rot(x, y, r), sx = OX + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
+        const p = rot(x, y, r), sx = OXR(r) + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
         if (sx - 2 < x0) x0 = sx - 2; if (sx + 2 > x1) x1 = sx + 2; if (sy < y0) y0 = sy; if (sy + 4 > y1) y1 = sy + 4;
       }
       mainBoxes[r] = x1 > x0 ? [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)] : cityBox(r);
@@ -576,11 +584,11 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = OY + mc[0] + mc[1];
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
     for (const [rx0, ry0, rwx, rwy] of world.regions) {
-      const x0 = Math.max(0, rx0), y0 = Math.max(0, ry0), x1 = Math.min(WN, rx0 + rwx), y1 = Math.min(WN, ry0 + rwy), cnt = new Map<number, number>(); let top = H, bot = -1, left = W, right = -1;
+      const x0 = Math.max(0, rx0), y0 = Math.max(0, ry0), x1 = Math.min(WN, rx0 + rwx), y1 = Math.min(WY, ry0 + rwy), cnt = new Map<number, number>(); let top = H, bot = -1, left = W, right = -1;
       for (let z = ZMIN; z < ZMAX; z++) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const k = I(x, y, z); if (!vox[k]) continue;
         const tg = tagG[k]; if (tg) cnt.set(tg, (cnt.get(tg) ?? 0) + 1);
-        const p = rot(x, y, r), sx = OX + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
+        const p = rot(x, y, r), sx = OXR(r) + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
         if (sy < top) top = sy; if (sy + 4 > bot) bot = sy + 4; if (sx - 2 < left) left = sx - 2; if (sx + 2 > right) right = sx + 2;
       }
       let best = 0, bn = 0; cnt.forEach((n, tg) => { if (n > bn) { bn = n; best = tg; } });
@@ -748,7 +756,17 @@ function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasE
   city.build(world.w);
   return spritesFrom(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
-return { createWorld, buildList, createBoard, renderPlotSprites };
+/** Cała statyczna scena miasta (bez nieba i aktorów) jako piksele i bufor tagów, raz zbudowana: z niej makieta regionu
+ *  (capitals/regions) wycina zbliżenie wskazanego miejsca. `sprites`: działki osobno, jak w renderPlotSprites. */
+function renderScene(city: City, rotation = 0) {
+  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
+  const world = createWorld(TAGS);
+  city.build(world.w);
+  const L = buildList(world.vox, world.tagG, world.lights, rotation & 3);
+  const out = [0, 1].map((mode) => { const buf = new Uint32Array(W * H), tb = new Uint8Array(W * H); paint(L, mode, buf, ZMAX + 1, 1e9, new Int32Array(W * H), tb); return { buf, tb }; });
+  return { w: W, h: H, day: out[0].buf, night: out[1].buf, tags: out[0].tb, T: world.T, TAGS, sprites: spritesFrom(L, TAGS) };
+}
+return { createWorld, buildList, createBoard, renderPlotSprites, renderScene };
 }
 
 /* ---------- standardowa plansza stolicy: kafel 120×120 i działki, płótno 912×512 ---------- */
