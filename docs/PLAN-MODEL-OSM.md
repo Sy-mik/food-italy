@@ -50,7 +50,9 @@ Gęstsza siatka dla całej okolicy nie ma sensu: przy 2,5 m obszar Mondello–Ar
 Każdy krok to osobny commit; po każdym przegląd.
 
 1. **Klocki na zachód.** Rozszerzyć siatkę mapy okolicy o Sferracavallo z Barcarello i Isola delle Femmine z wysepką (cały obszar to ok. 180 × 305 pól, świat o boku ok. 330). Dodać tagi trzech brakujących miejsc. Gotowe, gdy plansza ma wszystkie sześć miejsc z danych.
-2. **Podmiana planszy w danych.** Pole `board` okolicy wskazuje mapę z OSM; wersja 1 i `backPlots` znikają. Gotowe, gdy `npm run check` i `npm run build` przechodzą, a link `#explainer/areas/mondello-capo-gallo/<miejsce>` działa dla każdego miejsca.
+   **Zrobione 8 grudnia 2026, ale na planszy `mondello-monti`, nie na mapie z OSM** (wybór Szymona). Za Monte Gallo i na lewo od niego doszedł klocek z zatoką Sferracavallo i portem, skałami Barcarello pod tylną ścianą góry i brzegiem do Isola delle Femmine z wysepką i ruiną wieży. Kierunki są z OSM, odległości jak na reszcie planszy, a wszystkie sześć miejsc ma tag. Commit 2c54e49. Ocena Szymona: Mondello i Capo Gallo „wyglądają wstępnie ok”.
+   **Na przyszłość (życzenie Szymona):** lepsze odwzorowanie gór (Monte Gallo i Monte Pellegrino są dziś umowne: ściana, płaskowyż, garby) i, być może, dodatkowo Capo Gallo widziane od strony Mondello.
+2. **Podmiana planszy w danych.** Pole `board` okolicy wskazuje `mondello-monti` (po kroku 1 to ona ma wszystkie miejsca, nie mapa z OSM); wersja 1 i `backPlots` znikają. Gotowe, gdy `npm run check` i `npm run build` przechodzą, a link `#explainer/areas/mondello-capo-gallo/<miejsce>` działa dla każdego miejsca.
 3. **Przejście do zbliżenia.** Miejsce na mapie okolicy, które ma zbliżenie, otwiera je (pole w danych miejsca albo w pliku planszy; do ustalenia). Pierwsze: plaża Mondello → `mondello-borgo`.
 4. **Wygląd zbliżenia borgo** na podstawie zdjęć: kolory domów, zakład kąpielowy, plac z wieżą, duże szare bloki przy placu (sprawdzić, czy to jeden budynek, czy rząd domów).
 5. **Zabudowa na mapie okolicy.** Zamiast klocka na każde pole z budynkami: domy stawiane regułą w strefach zabudowy, jak wille w wersji 1.
