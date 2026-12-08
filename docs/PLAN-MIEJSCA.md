@@ -180,6 +180,8 @@ W obu wariantach:
 
 ## Krok 4. Plansza „Mondello”, wersja 1
 
+> 8 grudnia 2026: sposób budowania plansz okolic zmienia `docs/PLAN-MODEL-OSM.md` (mapa okolicy z OpenStreetMap bez działek „w kierunku” i zbliżenia miejsc). Wersja 1 opisana niżej zostaje planszą wskazaną w danych do czasu podmiany.
+
 Krok z limitem. Pliki miast mają 450–1050 linii, więc łatwo tu utonąć.
 
 - Przed budową: krótki opis planszy do akceptacji (5–10 zdań, jak nagłówek w `cities/palermo.ts`): skąd patrzy widz, co jest na kaflu głównym, które miejsca są działkami. Propozycja wyjściowa: widz na morzu, zatoka na kaflu głównym, Monte Gallo po jednej stronie i Monte Pellegrino po drugiej. Sprawdź układ na OpenStreetMap i poproś Szymona o 3–5 zdjęć referencyjnych z archiwum.
