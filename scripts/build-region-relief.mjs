@@ -1,7 +1,7 @@
 // Rzeźba całego regionu dla makiety regionu (plansza „cały region w uproszczeniu” zamiast kafla miasta z działkami 3×3).
 // Tylko kafle wysokości (Tilezen Terrain Tiles, kodowanie terrarium), bez OpenStreetMap: przy ok. 1 km na pole ląd i morze
 // wynikają ze znaku wysokości, a wyspy obok (Korsyka) odcina granica `cut`.
-// Siatka to kwadrat świata planszy (bok `side`), północ w górę ekranu (wektor [-1, -1] w osiach świata), środek regionu w środku.
+// Siatka to kwadrat świata planszy (bok `side`), domyślnie północ w górę ekranu (wektor [-1, -1] w osiach świata), środek regionu w środku.
 // Wynik: src/explainers/capitals/regions/data/<region>.relief.json; pliki .png kafli leżą w .geo-cache.
 // Użycie: npm run region:relief [-- <region>] [--refresh]
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,12 +13,24 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cache = join(root, '.geo-cache');
 const outDir = join(root, 'src', 'explainers', 'capitals', 'regions', 'data');
 
-/** center: [lat, lon] środka siatki; scale: pola na km; side: bok kwadratu w polach; cut: (lat, lon) → false poza regionem */
+/** center: [lat, lon] środka siatki; scale: pola na km; side: bok kwadratu w polach; cut: (lat, lon) → false poza regionem;
+ *  unit: metry na jednostkę zapisu wysokości (domyślnie 2); north: północ w osiach świata (domyślnie [-1, -1], w górę ekranu) */
 const REGIONS = {
   sardegna: {
     center: [40.09, 9.03], scale: 1.2, side: 372,
     // Korsyka: wszystko na północ od Cieśniny Bonifacio (Punta Falcone 41.257, Lavezzi 41.33)
     cut: (lat) => lat < 41.31,
+  },
+  // Sycylia z Egadami, Ustiką i Wyspami Liparyjskimi; środek i bok dobrane tak, żeby obrócony kwadrat objął skrajne
+  // przylądki i wyspy z zapasem na pas morza. Etna ma ponad 3300 m, więc wysokość zapisana co 3 m (`unit`).
+  sicilia: {
+    // widz od wschodu, od morza, jak na planszy Palermo (północ po prawej): Etna i Katania z przodu, Palermo po prawej
+    center: [37.95, 14.37], scale: 1.2, side: 392, unit: 3, north: [1, -1],
+    // Kalabria za Cieśniną Mesyńską: na południe od Punta Pezzo (38.231, 15.636) granica wzdłuż 15.60 (brzeg Mesyny
+    // nie sięga dalej na wschód, Reggio leży na 15.64), dalej skośnie przez środek cieśniny obok Capo Peloro (38.268, 15.653),
+    // a na północ od cieśniny 15.4 (Stromboli 15.21; wybrzeże Kalabrii przy Palmi już za nią). Pantelleria (11.95, 36.8)
+    // i Malta (na południe od 36.3) odcięte.
+    cut: (lat, lon) => lon < (lat < 38.23 ? 15.6 : lat < 38.29 ? 15.618 + (lat - 38.23) * 1.24 : 15.4) && (lat > 37.2 || lon > 12.3) && lat > 36.3,
   },
 };
 
@@ -28,7 +40,7 @@ const R = REGIONS[id];
 if (!R) throw new Error(`Nie ma regionu ${id}. Znane: ${Object.keys(REGIONS).join(', ')}`);
 
 /* ---------- projekcja: (km na wschód, km na północ) → pole świata ---------- */
-const NORTH = [-1, -1], nl = Math.hypot(...NORTH), nv = [NORTH[0] / nl, NORTH[1] / nl], ev = [-nv[1], nv[0]];
+const NORTH = R.north ?? [-1, -1], nl = Math.hypot(...NORTH), nv = [NORTH[0] / nl, NORTH[1] / nl], ev = [-nv[1], nv[0]];
 const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((R.center[0] * Math.PI) / 180), C = R.side / 2;
 const unproj = (x, y) => {
   const u = (x - C) / R.scale, v = (y - C) / R.scale;
@@ -82,8 +94,8 @@ const eleAt = (lat, lon) => {
 };
 
 /* ---------- siatka: średnia z 3 × 3 próbek na pole ---------- */
-// ląd: wysokość w metrach (0..2590, zapis co 2 m); morze: głębokość w klasach 0..3 (do 20, 100, 500 m i głębiej)
-const N = R.side, land = [], sea = [];
+// ląd: wysokość w metrach (zapis co `unit` m, domyślnie 2, czyli do 2590 m); morze: głębokość w klasach 0..3 (do 20, 100, 500 m i głębiej)
+const N = R.side, U = R.unit ?? 2, land = [], sea = [];
 let peak = 0, peakAt = [0, 0], nLand = 0;
 for (let y = 0; y < N; y++) {
   let rl = '', rs = '';
@@ -94,7 +106,7 @@ for (let y = 0; y < N; y++) {
     inside = R.cut(la, lo);
     if (m > 0.5 && inside) {
       nLand++; if (m > peak) { peak = m; peakAt = [x, y]; }
-      rl += Math.min(1295, Math.round(m / 2)).toString(36).padStart(2, '0'); rs += '.';
+      rl += Math.min(1295, Math.round(m / U)).toString(36).padStart(2, '0'); rs += '.';
     } else {
       rl += '00'; rs += !inside ? '3' : m > -20 ? '0' : m > -100 ? '1' : m > -500 ? '2' : '3';
     }
@@ -105,11 +117,12 @@ for (let y = 0; y < N; y++) {
 const out = {
   attribution: 'Elevation: Tilezen Terrain Tiles (EU-DEM from Copernicus data, SRTM courtesy of the U.S. Geological Survey, ETOPO1 from NOAA)',
   proj: { center: R.center, scale: R.scale, side: N, north: NORTH },
-  // wysokość lądu: dwa znaki w systemie 36 na pole, w jednostkach 2 m (00 = morze)
+  ...(U !== 2 ? { unit: U } : {}),
+  // wysokość lądu: dwa znaki w systemie 36 na pole, w jednostkach `unit` m (domyślnie 2; 00 = morze)
   ele: land,
   // '.' ląd, cyfra: klasa głębokości morza
   sea,
 };
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, `${id}.relief.json`), JSON.stringify(out) + '\n');
-console.log(`${id}: siatka ${N} × ${N}, pola lądu ${nLand}, najwyższe pole ${Math.round(peak)} m w (${peakAt.join(', ')}).`);
+console.log(`${id}: siatka ${N} × ${N}, pola lądu ${nLand}, najwyższe pole ${Math.round(peak)} m w (${peakAt.join(', ')}) = ${unproj(peakAt[0] + 0.5, peakAt[1] + 0.5).map((v) => v.toFixed(3)).join(', ')}.`);

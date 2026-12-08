@@ -54,13 +54,16 @@ export interface BoardViewOpts {
   cardSel?: string;
   /** rozmiar płótna planszy, gdy inny niż standardowe 912×512 (plansze okolic z własnym światem) */
   size?: [number, number];
+  /** telefon z kartami, duża plansza: okno planszy przesuwa się palcem (z bezwładnością) i powiększa płynnie dwoma palcami;
+   *  start pokazuje więcej niż 1:1. Bez tego okno przewija tylko wybór karty (plansze stolic). */
+  pan?: boolean;
 }
 
 export function createBoardView(o: BoardViewOpts) {
   const $ = <T extends Element>(s: string) => o.root.querySelector<T>(s)!;
   const cp = $<HTMLElement>('.cp'), stage = $<HTMLElement>('.cp-stage'), cv = $<HTMLCanvasElement>('canvas'), wrap = $<HTMLElement>('.cp-stagewrap');
   const info = $<HTMLElement>('.cp-info'), btnZoom = $<HTMLButtonElement>('[data-zoom]'), btnNight = $<HTMLButtonElement>('[data-night]');
-  const { full, cards } = o;
+  const { full, cards } = o, pan = cards && !!o.pan;
   let [W, H] = o.size ?? [STD_W, STD_H];
   // proporcje okna planszy w arkuszu stylów są standardowe; inne płótno ustawia własne
   /** Rozmiar płótna bieżącej planszy (miasta z własnym światem mają inne niż standardowe); wołać przed start(). */
@@ -71,6 +74,8 @@ export function createBoardView(o: BoardViewOpts) {
   if (o.size) setSize(o.size);
   const WIN_H = o.winH;
   if (cards) { cp.classList.add('cp-cards'); stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
+  // gesty na oknie obsługujemy sami: palec na planszy przesuwa planszę, a nie stronę z kartami
+  if (pan) stage.style.touchAction = 'none';
 
   /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
   let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
@@ -139,7 +144,12 @@ export function createBoardView(o: BoardViewOpts) {
     const board = o.board()!;
     // telefon z kartami: miasto 1:1 w oknie o stałej wysokości, przybliżenie do miejsca najwyżej 2×
     // środek okna na kafelku głównym, nie na środku całej planszy (działki bywają rozłożone nierówno, więc tamten się rozjeżdżał)
-    if (cards) { const b = board.mainBounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; levels = [1, 2]; baseH = WIN_H; return; }
+    if (cards) {
+      const b = board.mainBounds(); narrow = true; cfx = (b[0] + b[2]) / 2 / W; cfy = (b[1] + b[3]) / 2 / H; baseH = WIN_H;
+      // duża plansza: na starcie pomniejszona tak, żeby było widać okolicę, nie wycinek 1:1
+      levels = pan ? [Math.min(1, Math.max(0.45, stage.clientWidth / Math.max(1, b[2] - b[0]))), 2] : [1, 2];
+      return;
+    }
     const sw = stage.clientWidth;
     narrow = sw < 700;
     if (!narrow) { levels = [0, 2]; return; }
@@ -163,26 +173,61 @@ export function createBoardView(o: BoardViewOpts) {
   ro.observe(stage);
   cv.ondblclick = (e) => { if (narrow) return; const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
 
-  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie)
-  let pinch: { d: number } | null = null;
+  /** Duża plansza na telefonie: skala dowolna, punkt pod palcami (cx, cy w pikselach ekranu) zostaje na miejscu. */
+  function freeZoom(z: number, cx: number, cy: number) {
+    const r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+    const zmin = Math.min(1, Math.max(stage.clientWidth / W, stage.clientHeight / H));
+    cancelAnimationFrame(zanim);
+    cv.style.width = `${W * Math.max(zmin, Math.min(3, z))}px`; cv.style.maxWidth = 'none';
+    stage.scrollLeft = cv.clientWidth * fx - (cx - sr.left); stage.scrollTop = cv.clientHeight * fy - (cy - sr.top);
+  }
+  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie); na dużej planszy skala płynna
+  let pinch: { d: number; z: number } | null = null;
   const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  stage.addEventListener('touchstart', (e) => { if (cards) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches) }; moved = true; } }, { passive: true });
+  stage.addEventListener('touchstart', (e) => { if (cards && !pan) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches), z: cv.getBoundingClientRect().width / W }; moved = true; drag = null; cancelAnimationFrame(coast); } }, { passive: true });
   stage.addEventListener('touchmove', (e) => {
     if (!pinch || e.touches.length !== 2) return;
     e.preventDefault();
     const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
+    if (pan) { freeZoom(pinch.z * k, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); return; }
     const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
     if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
     else if (k < 0.75 && zi > 0) { if (zoomed) zoomTo(0); else setZoom(zi - 1, fx, fy); pinch.d = d; }
   }, { passive: false });
   stage.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
 
-  // przeciąganie myszą po powiększeniu (dotyk przewija natywnie)
-  let drag: number[] | null = null, moved = false;
-  stage.onpointerdown = (e) => { if (!pinch) moved = false; if (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY]; };
-  const onMove = (e: PointerEvent) => { if (!drag) return; if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > 4) moved = true; stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY; };
-  const onUp = () => { drag = null; };
-  window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+  // przeciąganie: myszą po powiększeniu (dotyk przewija natywnie), a na dużej planszy na telefonie także palcem, z bezwładnością
+  let drag: number[] | null = null, moved = false, coast = 0, vel = [0, 0], last = [0, 0, 0];
+  stage.onpointerdown = (e) => {
+    if (!pinch) moved = false;
+    cancelAnimationFrame(coast);
+    const touch = pan && e.pointerType === 'touch' && !pinch;
+    if (touch) cancelAnimationFrame(zanim);
+    if (touch || (e.pointerType === 'mouse' && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight))) { drag = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop, e.clientX, e.clientY, touch ? 1 : 0]; vel = [0, 0]; last = [e.clientX, e.clientY, performance.now()]; }
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag || pinch) return;
+    if (Math.abs(e.clientX - drag[2]) + Math.abs(e.clientY - drag[3]) > (drag[4] ? 8 : 4)) moved = true;
+    if (drag[4] && !moved) return;
+    stage.scrollLeft = drag[0] - e.clientX; stage.scrollTop = drag[1] - e.clientY;
+    const now = performance.now(), dt = Math.max(1, now - last[2]);
+    vel = [0.6 * vel[0] + 0.4 * ((e.clientX - last[0]) / dt), 0.6 * vel[1] + 0.4 * ((e.clientY - last[1]) / dt)]; last = [e.clientX, e.clientY, now];
+  };
+  const onUp = () => {
+    const d = drag; drag = null;
+    if (!d || !d[4] || !moved || performance.now() - last[2] > 80 || Math.hypot(vel[0], vel[1]) < 0.15 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // bezwładność: prędkość w pikselach na milisekundę gaśnie w ok. pół sekundy
+    let t = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(40, now - t); t = now;
+      stage.scrollLeft -= vel[0] * dt; stage.scrollTop -= vel[1] * dt;
+      vel = [vel[0] * Math.pow(0.994, dt), vel[1] * Math.pow(0.994, dt)];
+      if (Math.hypot(vel[0], vel[1]) > 0.02) coast = requestAnimationFrame(step);
+    };
+    coast = requestAnimationFrame(step);
+  };
+  window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
 
   // obrót wokół zaznaczonego miejsca: po obrocie jego działka zostaje na środku kadru (bez zaznaczenia: środek miasta)
   $<HTMLButtonElement>('[data-rot]').onclick = () => {
@@ -237,7 +282,7 @@ export function createBoardView(o: BoardViewOpts) {
     /** Czy ostatni gest był przeciąganiem albo dwoma palcami (wtedy kliknięcie nie wskazuje miejsca). */
     get moved() { return moved; },
     scrollToCard,
-    destroy() { ro.disconnect(); cancelAnimationFrame(zanim); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); },
+    destroy() { ro.disconnect(); cancelAnimationFrame(zanim); cancelAnimationFrame(coast); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); },
   };
 }
 export type BoardView = ReturnType<typeof createBoardView>;

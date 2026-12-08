@@ -102,39 +102,78 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
-  /** moduł makiet regionów (?region): undefined = nieładowany, null = w trakcie ładowania */
+  /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
+  const REGION_CITIES = new Set(['cagliari']);
+  /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */
   let regionMod: typeof import('./regions') | null | undefined;
-  /* Makieta regionu: wskazane miejsce nie przybliża kamery, tylko otwiera nad makietą swoją szczegółową wersję z planszy
-     miasta (regions/closeup). Powrót: przycisk z nazwą regionu, kliknięcie tła albo ponowne kliknięcie miejsca. */
-  let regActive = false;
-  const closeEl = document.createElement('div');
-  closeEl.className = 'cp-closeup'; closeEl.hidden = true;
-  closeEl.innerHTML = '<div class="cp-closeup-box"><p class="cp-closeup-h"><button type="button" class="cp-px" data-back></button><b></b></p><canvas role="img"></canvas></div>';
-  $<HTMLElement>('.cp-stagewrap').append(closeEl);
-  const unpin = () => { pinned = 0; hover = 0; show(); zoom(0); };
-  closeEl.querySelector<HTMLButtonElement>('[data-back]')!.onclick = unpin;
-  closeEl.onclick = (e) => { if (e.target === closeEl) unpin(); };
+  /* Makieta regionu: wskazane miejsce przybliża kamerę na wyspie jak zwykle, a gdy ma szczegółową scenę (regions/scenes),
+     ta pojawia się w tym samym miejscu mapy: na przezroczystym tle, w obrocie wyspy, przyklejona do niej przy przewijaniu
+     i przybliżaniu, z brzegiem rozmytym w teren. Powrót: przycisk z nazwą regionu albo ponowne kliknięcie miejsca. */
+  let regActive = false, cBoard: Board | null = null, cKey = '', insetTag = 0, insetTags: number[] = [], cTags: number[] = [], insetRaf = 0, insetT = 0;
+  /** wspólny prostokąt kilku miejsc na płótnie planszy */
+  const unionBounds = (b: Board, tags: number[]) => {
+    let r: [number, number, number, number] | null = null;
+    for (const t of tags) { const q = b.tagBounds(t); if (q) r = r ? [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.max(r[2], q[2]), Math.max(r[3], q[3])] : q; }
+    return r;
+  };
+  const stageEl = $<HTMLElement>('.cp-stage');
+  const inset = document.createElement('div');
+  inset.className = 'cp-inset'; inset.hidden = true; inset.innerHTML = '<canvas role="img"></canvas>';
+  stageEl.append(inset);
+  const iCv = inset.querySelector('canvas')!;
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button'; backBtn.className = 'cp-px cp-inset-back'; backBtn.hidden = true;
+  $<HTMLElement>('.cp-stagewrap').append(backBtn);
+  backBtn.onclick = () => { pinned = 0; hover = 0; show(); zoom(0); };
+  /** voxel sceny to pół voxela makiety (scena ma skalę dwa razy drobniejszą), więc jest stałej wielkości względem wyspy */
+  const INSET_SCALE = 0.5;
+  /** co klatkę: scena nad winietą miejsca, w skali bieżącego przybliżenia wyspy (kamera płynnie się przesuwa) */
+  function placeInset() {
+    insetRaf = 0;
+    if (!cBoard || !board || !insetTag) return;
+    // punkt zaczepienia: środek miejsc sceny na makiecie i w scenie (scena bez tagów: cała)
+    const r = unionBounds(board, insetTags), sb = unionBounds(cBoard, cTags) ?? cBoard.bounds(), main = stageEl.querySelector('canvas')!;
+    if (r) {
+      const z = main.clientWidth / board.size[0], k = z * INSET_SCALE, [W1, H1] = cBoard.size;
+      const cx = main.offsetLeft + ((r[0] + r[2]) / 2) * z, cy = main.offsetTop + ((r[1] + r[3]) / 2) * z;
+      const scx = ((sb[0] + sb[2]) / 2) * k, scy = ((sb[1] + sb[3]) / 2) * k;
+      inset.style.width = `${W1 * k}px`; inset.style.height = `${H1 * k}px`;
+      inset.style.left = `${cx - scx}px`; inset.style.top = `${cy - scy}px`;
+      // rozmyty brzeg: elipsa wokół rombu sceny, poza nią scena przechodzi w teren wyspy
+      const fb = cBoard.bounds(), fx = ((fb[0] + fb[2]) / 2) * k, fy = ((fb[1] + fb[3]) / 2) * k;
+      const m = `radial-gradient(ellipse ${((fb[2] - fb[0]) / 2) * k * 1.02}px ${((fb[3] - fb[1]) / 2) * k * 1.05}px at ${fx}px ${fy}px, #000 72%, transparent 100%)`;
+      inset.style.maskImage = m; inset.style.webkitMaskImage = m;
+      if (inset.style.opacity !== '1' && performance.now() - insetT > 380) inset.style.opacity = '1';
+    }
+    insetRaf = requestAnimationFrame(placeInset);
+  }
   function zoom(tag: number, animate = true) {
-    if (!regActive) { view.zoomTo(tag, animate); return; }
-    const t = tag ? board?.tags[tag] : null, img = t && regionMod ? regionMod.closeup(cityId, t.id, view.night) : null;
-    closeEl.hidden = !img;
-    if (!img || !t) return;
-    const cv2 = closeEl.querySelector('canvas')!, box = closeEl.parentElement!.getBoundingClientRect();
-    cv2.width = img.width; cv2.height = img.height; cv2.getContext('2d')!.drawImage(img, 0, 0);
-    cv2.setAttribute('aria-label', `${t.name}, close up`);
-    // całkowita skala, żeby piksele zostały ostre; obrazek mieści się w oknie planszy z miejscem na nagłówek
-    const k = Math.max(1, Math.min(6, Math.floor(Math.min((box.width - 48) / img.width, (box.height - 90) / img.height))));
-    cv2.style.width = `${img.width * k}px`; cv2.style.height = `${img.height * k}px`;
-    closeEl.querySelector('b')!.textContent = t.name;
-    closeEl.querySelector<HTMLButtonElement>('[data-back]')!.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
+    view.zoomTo(tag, animate);
+    if (!regActive) return;
+    const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id) : null;
+    backBtn.hidden = !tag;
+    backBtn.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
+    // inne miejsce tej samej sceny (np. ognisko obok Gavoi): scena zostaje, przesuwa się tylko kamera
+    if (c && cBoard && c.key === cKey) { insetTag = tag; return; }
+    cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; cancelAnimationFrame(insetRaf); insetRaf = 0;
+    inset.hidden = true; inset.style.opacity = '0';
+    if (!c || !t || !board) return;
+    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, t: 0, noLabel: true, clear: true, rotation: board.rot() });
+    cBoard.setQuiet(true);
+    cKey = c.key;
+    cTags = c.city.tags.map((x) => cBoard!.T[x.id]).filter(Boolean);
+    insetTags = c.city.tags.map((x) => board!.T[x.id]).filter(Boolean);
+    iCv.setAttribute('aria-label', `${c.city.name}, close up. ${c.city.alt}`);
+    insetTag = tag; insetT = animate ? performance.now() : 0; inset.hidden = false;
+    placeInset();
   }
   /** opis makiety regionu, gdy jest pokazana zamiast planszy miasta (w kartach i w domyślnej karcie zamiast opisu miasta) */
   let regLede = '';
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
   const view = createBoardView({
     root, full, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
-    onRotate: () => { hover = 0; board?.rotate(); show(); },
-    onNight: () => {},
+    onRotate: () => { hover = 0; board?.rotate(); cBoard?.rotate(); show(); },
+    onNight: (n) => { cBoard?.setNight(n); },
     pin: (tag) => { pinned = tag; hover = 0; show(); },
     // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
     cardSel: '.cuisine, .cp-pc:not([hidden])',
@@ -394,14 +433,18 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // parametry do zrzutów ekranu: ?cpt=<sekunda animacji>&cprot=<0..3>
     const q = new URLSearchParams(location.search);
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
-    // ?region: makieta całego regionu zamiast kafla miasta z działkami (pilot, regions/); moduł z danymi ładuje się dopiero tu
-    if (q.has('region') && regionMod === undefined) {
+    // makieta całego regionu zamiast kafla miasta z działkami (regions/), domyślnie dla stolic z REGION_CITIES; ?board3x3
+    // przywraca dawną planszę. Moduł z danymi ładuje się dopiero tu.
+    // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (próbne makiety, np. Sycylia na planszy Palermo)
+    const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && !q.has('board3x3');
+    if (useRegion && regionMod === undefined) {
       regionMod = null;
       void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
       return;
     }
-    const reg = q.has('region') ? regionMod?.regionModel(city.id) : undefined;
-    regActive = !!reg; closeEl.hidden = true;
+    const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
+    regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
+    cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; inset.hidden = true; backBtn.hidden = true;
     if (reg) {
       regLede = reg.city.lede;
       $<HTMLElement>('.cp-lede').textContent = reg.city.lede;
@@ -446,6 +489,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
     disposed = true; cancelAnimationFrame(raf); view.destroy();
     // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
     if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
-    board?.destroy(); minimap?.destroy();
+    board?.destroy(); minimap?.destroy(); cBoard?.destroy(); cancelAnimationFrame(insetRaf);
   };
 };

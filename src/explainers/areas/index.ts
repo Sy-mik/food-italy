@@ -47,11 +47,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
   cv.setAttribute('aria-label', city.alt);
   const touch = matchMedia('(hover: none)').matches;
   const cards = (root.getBoundingClientRect().width || innerWidth) < 700;
-  const WIN_H = Math.max(200, Math.min(280, Math.round(innerHeight * 0.38)));
+  // plansza z własnym światem jest duża i przesuwana palcem, więc dostaje wyższe okno niż plansze stolic
+  const WIN_H = def.world ? Math.max(260, Math.round(innerHeight * 0.52)) : Math.max(200, Math.min(280, Math.round(innerHeight * 0.38)));
 
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false;
   const view = createBoardView({
-    root, full: false, cards, winH: WIN_H, size, board: () => board, pinned: () => pinned,
+    root, full: false, cards, winH: WIN_H, size, pan: !!def.world, board: () => board, pinned: () => pinned,
     onRotate: () => { hover = 0; board?.rotate(); show(); },
     onNight: () => {},
     pin: (tag) => { pinned = tag; hover = 0; show(); },

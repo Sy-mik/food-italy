@@ -109,6 +109,8 @@ export interface Board {
   signAt(clientX: number, clientY: number): Sign | null;
   /** Prostokąt miejsca (tagu) na płótnie [x0, y0, x1, y1] w bieżącym obrocie, null gdy go nie widać. */
   tagBounds(tag: number): [number, number, number, number] | null;
+  /** bieżący obrót 0–3 (docelowy, także w trakcie płynnego obrotu) */
+  rot(): number;
 }
 /** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold`, gdy danie jest oznaczone „Tried it” (src/progress.ts). */
 export interface Sign { tag: number; dish: string; img: CanvasImageSource; gold: boolean }
@@ -409,8 +411,10 @@ function makeClouds() {
 }
 
 /* ---------- plansza na canvasie ---------- */
-/** Buduje miasto i rysuje je na canvasie 912×512. `opts.t`: sekunda animacji budowy, od której zacząć (zrzuty ekranu). */
-function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number } = {}): Board {
+/** Buduje miasto i rysuje je na canvasie 912×512. `opts.t`: sekunda animacji budowy, od której zacząć (zrzuty ekranu).
+ *  `opts.noLabel`: bez nazwy miasta w rogu. `opts.clear`: przezroczyste tło zamiast nieba i chmur (scena położona na makiecie
+ *  regionu, capitals/regions). */
+function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean } = {}): Board {
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d')!;
   const img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
@@ -460,8 +464,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     let t = ((now - t0) / 1000) * speed;
     if (reduced) t = 60;
     const mode = night ? 1 : 0, L = list(rotation);
-    buf.set(SKY[mode]);
-    for (const c of CLOUDS) {
+    if (opts.clear) buf.fill(0); else buf.set(SKY[mode]);
+    if (!opts.clear) for (const c of CLOUDS) {
       const x0 = Math.floor((((now / 1000) * c.sp + c.off) % (W + 100)) - 80);
       for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = c.m[y * c.w + x], xx = x0 + x; if (v && xx >= 0 && xx < W) buf[(c.y + y) * W + xx] = CC[mode][v - 1]; }
     }
@@ -520,7 +524,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     // szyldy dań tylko we wskazanej działce, w jej etykiecie (przy małej skali planszy nie dałoby się w nie trafić)
     const own = cv.getBoundingClientRect().width / W >= 0.7 ? signs.filter((g) => g.tag === hoverTag) : [];
     if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2), own);
-    if (t >= T_BUILT) {
+    if (t >= T_BUILT && !opts.noLabel) {
       ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
       ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
       ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, H - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, H - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, H - 12, 16, 2);
@@ -705,6 +709,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     setQuiet(v) { quiet = v; kick(); },
     bounds() { const b = cityBox(rotation); return [b[0], b[1], b[2], b[3]]; },
     mainBounds() { const b = mainBox(rotation); return [b[0], b[1], b[2], b[3]]; },
+    rot: () => rotation,
     tagBounds(tag) { const b = tag ? bbox(rotation, tag) : null; return b ? [b[0], b[1], b[2], b[3]] : null; },
     tagAt(clientX, clientY) {
       const L = lists[rotation]; if (!L || !L.tagb) return 0;
@@ -756,17 +761,7 @@ function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasE
   city.build(world.w);
   return spritesFrom(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
-/** Cała statyczna scena miasta (bez nieba i aktorów) jako piksele i bufor tagów, raz zbudowana: z niej makieta regionu
- *  (capitals/regions) wycina zbliżenie wskazanego miejsca. `sprites`: działki osobno, jak w renderPlotSprites. */
-function renderScene(city: City, rotation = 0) {
-  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
-  const world = createWorld(TAGS);
-  city.build(world.w);
-  const L = buildList(world.vox, world.tagG, world.lights, rotation & 3);
-  const out = [0, 1].map((mode) => { const buf = new Uint32Array(W * H), tb = new Uint8Array(W * H); paint(L, mode, buf, ZMAX + 1, 1e9, new Int32Array(W * H), tb); return { buf, tb }; });
-  return { w: W, h: H, day: out[0].buf, night: out[1].buf, tags: out[0].tb, T: world.T, TAGS, sprites: spritesFrom(L, TAGS) };
-}
-return { createWorld, buildList, createBoard, renderPlotSprites, renderScene };
+return { createWorld, buildList, createBoard, renderPlotSprites };
 }
 
 /* ---------- standardowa plansza stolicy: kafel 120×120 i działki, płótno 912×512 ---------- */

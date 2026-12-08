@@ -38,7 +38,9 @@ const GS = c.gs, GH = c.gh, BACK = Math.floor(45.5 * GS), DB = BACK - 50;
 /** początek klocka Monte Gallo: plac z wieżą (pole 99 kafla, pole 69 projekcji) leży pod właściwym miejscem masywu */
 const GX0 = Math.round(99 * BS - 60 * GS);
 /** początek kafla w świecie: osobno wzdłuż x (zachodni brzeg sięga do x = WX0) i wzdłuż y (morze za Monte Gallo) */
-const ORIGIN = 122 + DB, ORIGIN_X = 46 + 14 - GX0;
+/** BK: głębokość pasa willi za borgo, w polach kafla (na planszy BS razy więcej) */
+const BK = 50;
+const ORIGIN = 122 + DB, ORIGIN_X = Math.max(46 + 14 - GX0, BK * BS + 4);
 
 /* Rzeźba z modelu wysokości (data/mondello-monti.osm.json, npm run area:osm -- mondello-monti): pola w projekcji planszy
    `mondello` (22 voxele na km, północ [1, -1]), wysokość w metrach. Jedno przeliczenie metrów na voxele dla obu gór (vox). */
@@ -86,7 +88,9 @@ const ppy = (y: number) => P0 + (y + 0.5 - NY) / PS;
 const coast = (y: number) => CX + (realCoast(ppy(y)) - PX0) * PS;
 /** pola Addaury: odcinek brzegu wokół punktu Addaura z OSM (pole projekcji (71, 115)) */
 const addauraY = (y: number) => { const py = ppy(y); return py >= 100 && py <= 134; };
-const inPell = (x: number, y: number) => y >= NY && y < PY1 && x >= 0 && x <= coast(y) + 26;
+/** PXMIN: zachodnia krawędź klocka (równo z pasem willi za borgo); TW: szerokość płaskiego tarasu przy brzegu */
+const PXMIN = -BK * BS, TW = Math.round(7 * PS);
+const inPell = (x: number, y: number) => y >= NY && y < PY1 && x >= PXMIN && x <= coast(y) + 26;
 const pellSea = (x: number, y: number) => x > coast(y);
 function pell(x: number, y: number) {
   if (!inPell(x, y) || pellSea(x, y)) return 0;
@@ -94,7 +98,7 @@ function pell(x: number, y: number) {
   if (e < 3) return 1;
   const h = PH * vox(metres(PX0 + (x + 0.5 - CX) / PS, ppy(y))) * ss((y - NY - 1) / 6);
   // taras u stóp: do 13 pól od brzegu teren zostaje płaski, dalej ściana może rosnąć najwyżej o 7 voxeli na pole
-  return Math.max(2, Math.round(Math.min(h, e <= 13 ? 2 : 2 + (e - 13) * 7)));
+  return Math.max(2, Math.round(Math.min(h, e <= TW ? 2 : 2 + (e - TW) * 7)));
 }
 
 /* Zachód: klocek za Monte Gallo i na lewo od niego. Zatoka Sferracavallo z portem, skały Barcarello pod tylną ścianą
@@ -146,7 +150,7 @@ function build(w: World): CityActors {
     const steep = Math.max(Math.abs(h - hf(x + 1, y)), Math.abs(h - hf(x - 1, y)), Math.abs(h - hf(x, y + 1)), Math.abs(h - hf(x, y - 1)));
     // pod spodem wystarczy tyle skały, ile odsłaniają niższe sąsiednie pola
     const low = Math.max(1, Math.min(hf(x + 1, y) || 1, hf(x - 1, y) || 1, hf(x, y + 1) || 1, hf(x, y - 1) || 1, h) - 1);
-    const edge = x === N - 1 || x === 0 || y === -BACK || y === PY1 - 1 || x === GX0;
+    const edge = x === N - 1 || x === 0 || x === PXMIN || y === -BACK || y === PY1 - 1 || x === GX0;
     for (let z = edge ? 1 : low; z < h; z++) set(x, y, z, rock(x, y, z));
     const k = h3(x, y, 5);
     set(x, y, h, steep >= 3 ? rock(x, y, h) : k < 0.42 ? 'scrub1' : k < 0.8 ? 'scrub2' : k < 0.87 ? 'broom' : 'siRock');
@@ -157,6 +161,70 @@ function build(w: World): CityActors {
     for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set(x + dx, y + dy, g + 3, (dx + dy) & 1 ? 'pine2' : 'pine1');
     set(x, y, g + 4, 'pine1');
   }
+
+  /* ---------- tył Mondello i sprzedawcy ryb: w polach kafla borgo, w jego skali ---------- */
+  // Pas willi za borgo (x od -BK do -1): aleja wzdłuż miasteczka, przecznice, działki z willami w ogrodach, dalej mniejsze
+  // domy i gaje cytrusowe. Wszystko umowne (scenografia w stylu kafla): wille z wieżyczką nawiązują do secesyjnej zabudowy
+  // Mondello, ale żadna nie odwzorowuje konkretnego budynku. Sprzedawcy ryb przy nabrzeżu i na placu to też scenografia.
+  w.scale(BS);
+  w.seed(51);
+  const VW = ['palT1', 'palP', 'palO', 'palT2', 'napP', 'napO', 'siTurq', 'napW'];
+  const palm = (x: number, y: number) => { for (let z = 1; z <= 5; z++) set(x, y, z, 'palmT'); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) set(x + dx, y + dy, Math.abs(dx) + Math.abs(dy) === 2 ? 5 : 6, (dx + dy) & 1 ? 'palmL2' : 'palmL'); };
+  const lane = (x: number, y: number) => x === -3 || x === -2 || x === -27 || x === -28 || ((y + 14) % 26 < 2 && x <= -2);
+  tag(0);
+  for (let y = 0; y < NT; y++) for (let x = -BK; x < 0; x++) {
+    set(x, y, 0, lane(x, y) ? (x >= -3 ? 'cobble' : 'side1') : grass(x, y)); strata(x, y);
+  }
+  for (let ly = -14; ly < NT; ly += 26) for (const [lx0, lx1, row] of [[-25, -5, 0], [-48, -30, 1]]) {
+    const y0 = ly + 3, y1 = ly + 23; if (y0 < 1 || y1 > NT - 2) continue;
+    const k = h3(lx0, ly, 61), kind = row === 0 ? (k < 0.85 ? 'villa' : 'garden') : k < 0.4 ? 'house' : k < 0.85 ? 'grove' : 'garden';
+    // żywopłot wokół działki, brama od strony alei
+    for (let y = y0; y <= y1; y++) for (let x = lx0; x <= lx1; x++) if ((x === lx0 || x === lx1 || y === y0 || y === y1) && !(x === lx1 && Math.abs(y - (y0 + y1) / 2) < 2)) set(x, y, 1, kind === 'grove' ? 'stoneL' : 'scrub1');
+    const cx = (lx0 + lx1) >> 1, cy = (y0 + y1) >> 1;
+    if (kind === 'villa') {
+      const wall = VW[(h3(lx0, ly, 62) * VW.length) | 0], tall = h3(lx0, ly, 63) < 0.5, bx0 = cx - 5, bx1 = cx + 4, by0 = cy - 4, by1 = cy + 4;
+      palazzo({ x0: bx0, x1: bx1, y0: by0, y1: by1, h: tall ? 11 : 6, wall, trim: 'trimW', per: 3, R: 3, chim: 1, shut: h3(lx0, ly, 64) < 0.5 ? 'shutG' : 'shutB' });
+      // wieżyczka w narożniku od strony alei, z dachem namiotowym
+      const tx = bx1 - 1, ty = h3(lx0, ly, 65) < 0.5 ? by0 - 1 : by1 - 2, th = (tall ? 11 : 6) + 6;
+      for (let z = 1; z <= th; z++) for (let y = ty; y <= ty + 3; y++) for (let x = tx; x <= tx + 3; x++) {
+        const edge = x === tx || x === tx + 3 || y === ty || y === ty + 3, mid = (x === tx + 1 || x === tx + 2) !== (y === ty + 1 || y === ty + 2);
+        if (edge || z === th) set(x, y, z, z === th ? 'trimW' : edge && mid && z >= th - 4 && z <= th - 2 ? 'winD' : wall);
+      }
+      for (let y = ty; y <= ty + 3; y++) for (let x = tx; x <= tx + 3; x++) set(x, y, th + 1, 'terra');
+      for (let y = ty + 1; y <= ty + 2; y++) for (let x = tx + 1; x <= tx + 2; x++) set(x, y, th + 2, 'terra2');
+      // ogród: palmy przy bramie, pinia z tyłu, rabata
+      palm(lx1 - 3, y0 + 3); palm(lx1 - 3, y1 - 3); pine(lx0 + 3, y0 + 3, 0); if (h3(lx0, ly, 66) < 0.6) pine(lx0 + 3, y1 - 3, 0);
+      for (let x = bx0; x <= bx1; x += 2) set(x, by1 + 2, 1, h3(x, ly, 67) < 0.5 ? 'flowY' : 'flowW');
+    } else if (kind === 'house') {
+      palazzo({ x0: cx - 4, x1: cx + 3, y0: cy - 3, y1: cy + 3, h: 6, wall: VW[(h3(lx0, ly, 62) * VW.length) | 0], trim: 'trimW', per: 3, R: 2, chim: 1, shut: 'shutG' });
+      pine(lx0 + 3, y1 - 3, 0); palm(lx1 - 3, y0 + 3);
+    } else if (kind === 'grove') {
+      // gaj cytrusowy: rzędy niskich drzewek
+      for (let y = y0 + 3; y <= y1 - 2; y += 4) for (let x = lx0 + 3; x <= lx1 - 2; x += 4) { set(x, y, 1, 'trunk'); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set(x + dx, y + dy, 2, (dx + dy) & 1 ? 'pine2' : 'scrub2'); set(x, y, 3, h3(x, y, 68) < 0.5 ? 'broom' : 'scrub2'); }
+    } else {
+      for (let y = y0 + 3; y <= y1 - 3; y += 5) for (let x = lx0 + 3; x <= lx1 - 3; x += 5) { if (h3(x, y, 69) < 0.5) pine(x, y, 0); else palm(x, y); }
+    }
+  }
+  // spacerowicze na alei
+  for (let y = 9, i = 0; y < NT - 4; y += 23, i++) person(-2 - (i & 1), y, 1);
+  // sprzedawcy ryb: stragany pod markizą tam, gdzie przy nabrzeżu i na placu jest wolne miejsce
+  tag(T['mondello-beach']);
+  const free = (x0: number, y0: number) => { for (let y = y0 - 2; y <= y0 + 2; y++) for (let x = x0 - 1; x <= x0 + 8; x++) { if (!get(x, y, 0)) return false; for (let z = 1; z <= 6; z++) if (get(x, y, z)) return false; } return true; };
+  const stalls: number[][] = [];
+  for (let y = 28; y <= 40 && stalls.length < 4; y += 1) for (let x = 40; x <= 108 && stalls.length < 4; x += 1) {
+    if (Math.abs(x - 78) < 14 && Math.abs(y - 33) < 6) continue;
+    if (stalls.some(([sx, sy]) => Math.abs(sx - x) < 13 && Math.abs(sy - y) < 7) || !free(x, y)) continue;
+    stalls.push([x, y]);
+  }
+  stalls.forEach(([x, y], i) => {
+    B(x, x + 6, y, y, 1, 1, 'wood'); B(x, x + 6, y, y, 2, 2, (xx) => ((xx + i) % 3 === 0 ? 'cWhite' : xx % 2 ? 'fishS' : 'fishR'));
+    for (const px of [x - 1, x + 7]) B(px, px, y, y, 1, 4, 'wood2');
+    B(x - 1, x + 7, y - 1, y, 5, 5, (xx) => (xx % 2 ? (i % 2 ? 'awnR' : 'awnB') : 'awnW'));
+    person(x + 2, y - 1, 1, 'cWhite'); if (i % 2 === 0) person(x + 5, y - 1, 1, 'cWhite');
+    person(x + 3, y + 2, 1); if (i % 2) person(x + 1, y + 2, 1);
+  });
+  tag(0);
+  w.scale(1);
 
   /* ---------- Monte Gallo ---------- */
   for (let y = -BACK; y < 0; y++) for (let x = GX0; x < N; x++) {
@@ -230,23 +298,51 @@ function build(w: World): CityActors {
   w.seed(31);
   for (let i = 40; i < axis.length; i += 97) { const [x, y, h] = axis[i]; if (roadTop.get(rk(x, y)) === h && !get(x, y, h + 1)) person(x, y, h + 1, ['cRed', 'cBlue', 'cYel', 'cTeal'][(i / 97) & 3]); }
   /* ---------- Monte Pellegrino i Addaura ---------- */
-  for (let y = NY; y < PY1; y++) for (let x = 0; x <= coast(y) + 26 && x < N; x++) {
+  for (let y = NY; y < PY1; y++) for (let x = PXMIN; x <= coast(y) + 26 && x < N; x++) {
     if (pellSea(x, y)) {
       tag(0);
       const near = x - coast(y) <= 3, k = h3(x, y, 0);
       for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
       continue;
     }
-    const h = pell(x, y), e = coast(y) - x, terrace = e >= 3 && e <= 13 && h <= 2;
-    tag(e <= 14 && addauraY(y) ? T.addaura : 0);
+    const h = pell(x, y), e = coast(y) - x, terrace = e >= 3 && e <= TW && h <= 2;
+    tag(e <= TW + 1 && addauraY(y) ? T.addaura : 0);
     set(x, y, 0, 'siRock'); strata(x, y);
     if (terrace) {
       set(x, y, 1, 'siRock2');
       set(x, y, 2, e >= 5 && e <= 7 ? (e === 6 ? 'side1' : 'kerb') : h3(x, y, 5) < 0.5 ? 'scrub2' : 'grass2');
     } else {
       const steep = column(x, y, h, pell);
-      if (h <= 16 && h > 2 && steep < 2 && h3(x, y, 12) < 0.12 && x > 1) pine(x, y, h);
+      // stara droga pielgrzymów (Salita Santa Rosalia, pola z OSM): jasny bruk na wierzchu zbocza
+      const qx = Math.floor(PX0 + (x + 0.5 - CX) / PS) - OX0, qy = Math.floor(ppy(y)) - OY0;
+      if (osm.roads[qy]?.[qx] === '4') set(x, y, h, 'kerb');
+      else if (h <= 16 && h > 2 && steep < 2 && h3(x, y, 12) < 0.12 && x > PXMIN + 1) pine(x, y, h);
     }
+  }
+  /* Budowle na Monte Pellegrino: sanktuarium Santa Rosalia i Castello Utveggio stoją w polach z OSM (data/mondello.osm.json,
+     `points`). Bryły i kolory są umowne (bez zdjęć) i większe niż w skali; nie mają tagów miejsc ani opisów. */
+  const pbx = (px: number) => Math.round(CX + (px + 0.5 - PX0) * PS), pby = (py: number) => Math.round(NY + (py + 0.5 - P0) * PS);
+  const PTS = osm.points as Record<string, number[]>;
+  const platform = (x0: number, x1: number, y0: number, y1: number) => { let b = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) b = Math.max(b, pell(x, y)); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { for (let z = pell(x, y) + 1; z <= b; z++) set(x, y, z, z === b ? 'side1' : rock(x, y, z)); for (let z = b + 1; z <= b + 8; z++) if (get(x, y, z)) set(x, y, z, 0); } return b; };
+  tag(0);
+  if (PTS.utveggio && inPell(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]))) {
+    // zamek: korpus z czterema narożnymi wieżami z blankami
+    const cx = pbx(PTS.utveggio[0]), cy = pby(PTS.utveggio[1]), x0 = cx - 8, x1 = cx + 8, y0 = cy - 6, y1 = cy + 6, b = platform(x0 - 1, x1 + 1, y0 - 1, y1 + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const ex = x === x0 || x === x1, ey = y === y0 || y === y1, tower = (x <= x0 + 3 || x >= x1 - 3) && (y <= y0 + 3 || y >= y1 - 3), top = b + (tower ? 18 : 12);
+      for (let z = b + 1; z <= top; z++) if (ex || ey || tower || z === top) set(x, y, z, z === top ? 'trimW' : (ex || ey) && !tower && (z - b) % 4 === 2 && (x + y) % 2 === 0 ? 'winD' : 'napR');
+      if ((tower || ex || ey) && (x + y) % 2 === 0) set(x, y, top + 1, 'trimW');
+    }
+  }
+  if (PTS.santuario && inPell(pbx(PTS.santuario[0]), pby(PTS.santuario[1]))) {
+    // sanktuarium: jasna fasada ze szczytem i dzwonnicą, za nią niski korpus przy skale
+    const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = platform(x0 - 3, x1 + 1, y0 - 1, y1 + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const front = x === x0, edge = front || x === x1 || y === y0 || y === y1, mid = Math.abs(y - cy), top = b + (front ? 13 - Math.max(0, mid - 2) : 8);
+      for (let z = b + 1; z <= top; z++) if (edge || z === top) set(x, y, z, front && mid <= 1 && z <= b + 4 ? 'winD' : front && mid <= 1 && z >= b + 8 && z <= b + 9 ? 'winL' : front ? 'trimW' : z === top ? 'terra' : 'stoneL');
+    }
+    for (let z = b + 14; z <= b + 17; z++) set(x0, cy, z, z === b + 17 ? 'terra2' : 'trimW');
+    person(x0 - 2, cy - 2, b + 1, 'cBlue'); person(x0 - 2, cy + 3, b + 1, 'cRed');
   }
   // domy Addaury między drogą a ścianą: niskie, z płaskim dachem
   tag(T.addaura);
@@ -359,4 +455,4 @@ return {
 
 // Borgo powiększone 2 razy (domy, ludzie, plaża), Monte Gallo w skali 66 voxeli na km, Monte Pellegrino 33 (wybór Szymona
 // z 8 grudnia 2026 po porównaniu z wariantem mniejszych gór przy borgo bez zmian).
-export const mondelloMonti = make('mondello-monti', { bs: 2, ny: 190, gs: 3, gh: 1.5, ps: 1.5, ph: 1.6, zmax: 180 });
+export const mondelloMonti = make('mondello-monti', { bs: 2, ny: 190, gs: 3, gh: 1.5, ps: 3, ph: 1.6, zmax: 180 });
