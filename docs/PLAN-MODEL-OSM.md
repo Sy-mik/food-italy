@@ -26,7 +26,8 @@ Gęstsza siatka dla całej okolicy nie ma sensu: przy 2,5 m obszar Mondello–Ar
 - **Silnik** (`capitals/engine.ts`): geometria należy do instancji (`engine({ side, origin, plots })`). Plansze stolic używają instancji standardowej i renderują się identycznie jak przed zmianą (porównane skróty list renderowania Mediolanu, Neapolu, Florencji i Mondello v1 w czterech obrotach).
 - **Plansza `mondello-osm`**: mapa okolicy 144 × 232 pola, od Capo Gallo po Arenellę, z całym Monte Pellegrino. Budowle: Torre della Tonnara, Antico Stabilimento Balneare, latarnia na Capo Gallo, sanktuarium Santa Rosalia, Castello Utveggio, pięć wejść do jaskiń, stara droga pielgrzymów. Tagi: plaża Mondello, Addaura, Capo Gallo.
 - **Plansza `mondello-borgo`**: zbliżenie 260 × 260 pól (kwadrat 650 m): port, plac z wieżą, ulice borgo, plaża z parasolami, zakład kąpielowy na palach. Ruch: pływacy na płyciźnie, spacerowicze przy wodzie, dwa autobusy na głównej ulicy (bez numeru linii, kolory umowne), kuter z portu i żaglówka w zatoce; trasy liczone z danych OSM przy budowie planszy.
-- **Podgląd:** `?demo=areas&board=mondello-osm` albo `&board=mondello-borgo` przy `#explainer/areas/mondello-capo-gallo`. Dane okolicy nadal wskazują planszę wersji 1.
+- **Plansza `mondello-play`** (próba z 8 grudnia 2026): borgo „na wesoło”, 120 × 120 pól, duże przerysowane budowle i postacie jak na planszach stolic. OSM jest tu tylko wzorem układu (zatoka, plaża, port, plac z wieżą, zakład kąpielowy); brzeg to gładka krzywa, domy stoją na regularnych działkach, a promenada, kabiny, parasole, budka ratownika, kiosk, stragan i cały ruch to scenografia. Jeśli ten kierunek zostaje, zbliżenia przestają być generowane 1:1 z OSM (zmienia wiersz „Zbliżenie miejsca” i krok 4).
+- **Podgląd:** `?demo=areas&board=mondello-osm` `&board=mondello-borgo` albo `&board=mondello-play` przy `#explainer/areas/mondello-capo-gallo`. Dane okolicy nadal wskazują planszę wersji 1.
 
 ## Decyzje
 
