@@ -13,7 +13,7 @@ Nowy sposób: teren, brzeg, drogi i zabudowa generują się z OpenStreetMap i mo
 | Poziom | Skala | Co pokazuje | Co jest umowne |
 |---|---|---|---|
 | Mapa okolicy | ok. 45 m na voxel (22 voxele na km) | brzeg, góry, lasy, główne drogi, strefy zabudowy, pozycje budowli | domy (klocek z dachem na pole), plaża poszerzona do 3 pól, budowle większe niż w skali, góry przewyższone ok. 2,5 raza |
-| Zbliżenie miejsca | 2,5 m na voxel (400 voxeli na km) | obrysy budynków z liczbą kondygnacji, wszystkie ulice, mola, plaża w prawdziwej szerokości, drzewa | kondygnacja 2 voxele (5 m), kolory ścian i rodzaj dachu losowane na budynek, parasole i łodzie dosypane regułą |
+| Zbliżenie miejsca | 2,5 m na voxel (400 voxeli na km) | obrysy budynków z liczbą kondygnacji, wszystkie ulice, mola, plaża w prawdziwej szerokości, drzewa | kondygnacja 2 voxele (5 m), kolory ścian i rodzaj dachu losowane na budynek, parasole i łodzie dosypane regułą, ruch (pływacy, spacerowicze, autobusy, kuter, żaglówka) jako scenografia |
 
 Gęstsza siatka dla całej okolicy nie ma sensu: przy 2,5 m obszar Mondello–Arenella miałby kilkaset razy więcej pól, a model wysokości ma i tak rozdzielczość ok. 30 m.
 
@@ -25,7 +25,7 @@ Gęstsza siatka dla całej okolicy nie ma sensu: przy 2,5 m obszar Mondello–Ar
   - Samokontrola: projekcja sprawdzana na pięciu punktach z nagłówka wersji 1 (różnica do 1,2 pola), wysokości na szczytach z OSM.
 - **Silnik** (`capitals/engine.ts`): geometria należy do instancji (`engine({ side, origin, plots })`). Plansze stolic używają instancji standardowej i renderują się identycznie jak przed zmianą (porównane skróty list renderowania Mediolanu, Neapolu, Florencji i Mondello v1 w czterech obrotach).
 - **Plansza `mondello-osm`**: mapa okolicy 144 × 232 pola, od Capo Gallo po Arenellę, z całym Monte Pellegrino. Budowle: Torre della Tonnara, Antico Stabilimento Balneare, latarnia na Capo Gallo, sanktuarium Santa Rosalia, Castello Utveggio, pięć wejść do jaskiń, stara droga pielgrzymów. Tagi: plaża Mondello, Addaura, Capo Gallo.
-- **Plansza `mondello-borgo`**: zbliżenie 260 × 260 pól (kwadrat 650 m): port, plac z wieżą, ulice borgo, plaża z parasolami, zakład kąpielowy na palach.
+- **Plansza `mondello-borgo`**: zbliżenie 260 × 260 pól (kwadrat 650 m): port, plac z wieżą, ulice borgo, plaża z parasolami, zakład kąpielowy na palach. Ruch: pływacy na płyciźnie, spacerowicze przy wodzie, dwa autobusy na głównej ulicy (bez numeru linii, kolory umowne), kuter z portu i żaglówka w zatoce; trasy liczone z danych OSM przy budowie planszy.
 - **Podgląd:** `?demo=areas&board=mondello-osm` albo `&board=mondello-borgo` przy `#explainer/areas/mondello-capo-gallo`. Dane okolicy nadal wskazują planszę wersji 1.
 
 ## Decyzje

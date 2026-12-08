@@ -5,9 +5,11 @@
 // Umowne: kondygnacja ma 2 voxele (5 m zamiast ok. 3 m), żeby zmieściły się okna; kolory ścian i rodzaj dachu są losowane
 // na budynek, bo OSM ich nie podaje; parasole, łodzie i drzewa w ogrodach są dosypane regułą. Wieża stoi w polu z OSM,
 // jej bryła jak na planszy okolicy (it.wikipedia: Mondello).
+// Ruch jest scenografią, nie danymi: pływacy na płyciźnie, spacerowicze przy wodzie, dwa autobusy na głównej ulicy
+// (klasa 3 z OSM; kolory umowne, bez numeru linii), kuter wypływający z portu i żaglówka w zatoce.
 // Do obejrzenia: #explainer/areas/mondello-capo-gallo z ?board=mondello-borgo.
 // Dane © OpenStreetMap contributors, ODbL 1.0; wysokości: Tilezen Terrain Tiles (EU-DEM z danych Copernicus, SRTM z USGS).
-import { h3 } from '../../capitals/materials';
+import { COATS, M, h3 } from '../../capitals/materials';
 import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
 import osm from './data/mondello-borgo.osm.json';
@@ -141,14 +143,117 @@ function build(w: World): CityActors {
     const c = BOATS[(h3(x, y, 62) * BOATS.length) | 0];
     set(x, y + 1, 0, 'boatW'); set(x, y + 2, 0, c); set(x, y + 3, 0, 'boatW');
   }
-  return {};
+
+  /* ---------- ruch: wszystko liczone raz, actors(t) tylko wybiera pola ---------- */
+  const m = (n: string) => { const v = M[n]; if (!v) throw new Error(`mondello-borgo: brak materiału ${n}`); return v; };
+  const SKIN = [m('skin'), m('skin2')], COAT = COATS.map(m), HULL = [m('boatR'), m('boatB'), m('boatG')];
+  const BW = m('boatW'), WHITE = m('cWhite'), BUS = m('cOrange'), GLASS = m('winD');
+  /** trasa po polach maski: najkrótsza droga (8 kierunków), wygładzona średnią ruchomą, bez powtórzeń */
+  const route = (ok: Uint8Array, from: number, to: number) => {
+    const prev = new Int32Array(NX * NY).fill(-1), qq = [from]; prev[from] = from;
+    for (let k = 0; k < qq.length && prev[to] < 0; k++) {
+      const x = qq[k] % NX, y = (qq[k] / NX) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy, i = ny * NX + nx; if (inside(nx, ny) && ok[i] && prev[i] < 0) { prev[i] = qq[k]; qq.push(i); } }
+    }
+    if (prev[to] < 0) return [];
+    const raw: number[] = []; for (let i = to; ; i = prev[i]) { raw.push(i); if (i === from) break; } raw.reverse();
+    const out: number[][] = [], R = 4;
+    for (let k = 0; k < raw.length; k++) {
+      let sx = 0, sy = 0, n = 0;
+      for (let j = Math.max(0, k - R); j <= Math.min(raw.length - 1, k + R); j++) { sx += raw[j] % NX; sy += (raw[j] / NX) | 0; n++; }
+      const x = Math.round(sx / n), y = Math.round(sy / n), l = out[out.length - 1];
+      if (!l || l[0] !== x || l[1] !== y) out.push([x, y]);
+    }
+    return out;
+  };
+  /** najbliższe pole maski */
+  const near = (ok: Uint8Array, x0: number, y0: number) => { let best = -1, bd = 1e9; for (let i = 0; i < NX * NY; i++) if (ok[i]) { const d = Math.hypot((i % NX) - x0, ((i / NX) | 0) - y0); if (d < bd) { bd = d; best = i; } } return best; };
+
+  // wolna woda (bez pomostów, łodzi i platformy zakładu) i woda z zapasem 2 pól dla łodzi
+  const freeW = new Uint8Array(NX * NY), lane = new Uint8Array(NX * NY);
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (water(x, y) && !get(x, y, 0)) freeW[y * NX + x] = 1;
+  for (let y = 2; y < NY - 2; y++) for (let x = 2; x < NX - 2; x++) { let ok = 1; for (let dy = -2; dy <= 2 && ok; dy++) for (let dx = -2; dx <= 2; dx++) if (!freeW[(y + dy) * NX + x + dx]) { ok = 0; break; } lane[y * NX + x] = ok; }
+
+  // pływacy: pola wody 2–9 pól od piasku
+  const dS = new Int16Array(NX * NY).fill(999), qs: number[] = [];
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (cover(x, y) === 's') { dS[y * NX + x] = 0; qs.push(y * NX + x); }
+  for (let k = 0; k < qs.length; k++) {
+    const x = qs[k] % NX, y = (qs[k] / NX) | 0; if (dS[qs[k]] >= 9) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, i = ny * NX + nx; if (inside(nx, ny) && freeW[i] && dS[i] > dS[qs[k]] + 1) { dS[i] = dS[qs[k]] + 1; qs.push(i); } }
+  }
+  const swim: number[][] = [];
+  for (let y = 1; y < NY - 1; y++) for (let x = 1; x < NX - 1; x++) { const d = dS[y * NX + x]; if (freeW[y * NX + x] && d >= 2 && d <= 9 && h3(x, y, 71) < 0.028) swim.push([x, y, h3(x, y, 72) * 40]); }
+
+  // spacerowicze: linia piasku tuż przy wodzie, po jednym polu na wiersz, najdłuższy ciągły odcinek
+  let shore: number[][] = [], run: number[][] = [];
+  for (let y = 0; y < NY; y++) {
+    let sx = -1; for (let x = NX - 1; x >= 0; x--) if (cover(x, y) === 's' && D(x, y) <= 2 && !get(x, y, 1)) { sx = x; break; }
+    const l = run[run.length - 1];
+    if (sx < 0 || (l && Math.abs(l[0] - sx) > 3)) { if (run.length > shore.length) shore = run; run = []; }
+    if (sx >= 0) run.push([sx, y]);
+  }
+  if (run.length > shore.length) shore = run;
+
+  // autobusy: główna ulica (klasa 3) wchodzi i wychodzi tylną krawędzią planszy, więc autobus przejeżdża i wraca od początku
+  const main = new Uint8Array(NX * NY); let b0 = -1, b1 = -1;
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (road(x, y) === 3) main[y * NX + x] = 1;
+  for (let y = 0; y < 230; y++) if (main[y * NX]) { if (b0 < 0) b0 = y * NX; b1 = y * NX; }
+  const busPath = b0 >= 0 && b1 !== b0 ? route(main, b0, b1) : [];
+
+  // łodzie: kuter z portu na zatokę i z powrotem, żaglówka wzdłuż plaży dalej od brzegu
+  const seaA = near(lane, 150, 225), cutter = route(lane, near(lane, 200, 104), seaA), sail = route(lane, near(lane, 96, 236), near(lane, 250, 170));
+
+  const tri = (v: number, len: number) => { const s = ((v % (len * 2)) + len * 2) % (len * 2); return s < len ? s : len * 2 - s; };
+  function actors(t: number) {
+    const o: number[] = [];
+    // pływacy: głowa nad wodą, lekko dryfuje, co jakiś czas nurkuje
+    for (let i = 0; i < swim.length; i++) {
+      const [ax, ay, ph] = swim[i]; if ((t * 0.11 + ph) % 1 < 0.14) continue;
+      let x = ax + Math.round(Math.sin(t * 0.45 + ph) * 1.6), y = ay + Math.round(Math.cos(t * 0.37 + ph) * 1.6);
+      if (!freeW[y * NX + x] || dS[y * NX + x] < 2) { x = ax; y = ay; }
+      o.push(x, y, 0, SKIN[i & 1]);
+    }
+    // spacerowicze przy wodzie
+    if (shore.length > 12) for (let i = 0; i < 12; i++) {
+      const p = shore[Math.round(tri(t * (1.1 + (i % 4) * 0.25) + i * shore.length / 6.3, shore.length - 1))];
+      if (get(p[0], p[1], 1)) continue;
+      o.push(p[0], p[1], 1, COAT[(i * 3) % COAT.length], p[0], p[1], 2, SKIN[i % 3 ? 0 : 1]);
+    }
+    // autobusy: 6 pól wzdłuż trasy, dół w kolorze, pas okien, biały dach; drugi jedzie w przeciwną stronę
+    const L = busPath.length, LEN = 6;
+    if (L > 40) for (let b = 0; b < 2; b++) {
+      const head = Math.floor((t * 9 + b * L * 0.55) % (L + LEN));
+      for (let k = 0; k < LEN; k++) {
+        const j = head - k; if (j < 0 || j >= L) continue;
+        const [x, y] = busPath[b ? L - 1 - j : j], z = height(x, y) + 1;
+        if (get(x, y, z)) continue;
+        o.push(x, y, z, BUS, x, y, z + 1, k === 0 || k === LEN - 1 ? BUS : GLASS, x, y, z + 2, WHITE);
+      }
+    }
+    // kuter: kadłub 4 pola, rybak na środku
+    if (cutter.length > 8) {
+      const h = Math.round(tri(t * 4, cutter.length - 4));
+      for (let k = 0; k < 4; k++) { const [x, y] = cutter[h + k]; o.push(x, y, 0, k === 0 || k === 3 ? BW : HULL[0]); }
+      const c = cutter[h + 2]; o.push(c[0], c[1], 1, WHITE, c[0], c[1], 2, SKIN[0]);
+    }
+    // żaglówka: kadłub 5 pól, maszt z trójkątnym żaglem
+    if (sail.length > 10) {
+      const h = Math.round(tri(t * 2.5 + 60, sail.length - 5));
+      for (let k = 0; k < 5; k++) { const [x, y] = sail[h + k]; o.push(x, y, 0, k === 0 || k === 4 ? BW : HULL[1]); }
+      const a = sail[h + 2], b = sail[h + 3];
+      for (let z = 1; z <= 6; z++) o.push(a[0], a[1], z, WHITE);
+      for (let z = 1; z <= 3; z++) o.push(b[0], b[1], z, WHITE);
+    }
+    return o;
+  }
+  return { actors };
 }
 
 export const mondelloBorgo: AreaBoard = {
   id: 'mondello-borgo',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach'],
-  alt: 'Isometric close-up of the old fishing village of Mondello seen from the sea: a small harbour with pontoons and boats, the round watchtower on the square, low houses along narrow streets, and the sandy beach with rows of umbrellas running to a bathing house built on piles in the water.',
+  alt: 'Isometric close-up of the old fishing village of Mondello seen from the sea: a small harbour with pontoons and boats, the round watchtower on the square, low houses along narrow streets, and the sandy beach with rows of umbrellas running to a bathing house built on piles in the water. People swim in the shallows and walk along the shore, buses pass on the main street, and a fishing boat and a sailing boat cross the bay.',
   north: [1, -1],
   world: { side: Math.max(NX, NY), top: 50 },
   build,
