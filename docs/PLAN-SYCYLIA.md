@@ -67,7 +67,7 @@ Dokładnie 2× gęściej: 2,4 pola na km, czyli pole ok. 415 m.
 
 - 9 grudnia, noc: krok 0 w toku. Sesja przerwana przez błąd API przed krokiem 3.
 - 9 grudnia, południe: kroki 0, 1, 3 i 4 zrobione, krok 2 odłożony, krok 5 częściowo. Szymon przyjął D1–D4 według propozycji („OK, kontynuujmy”), commit lokalny b10082f.
-- 9 grudnia, popołudnie: kroki 5 i 6 zrobione w tym, co się dało (niżej). Wszystko za flagą `?hd` na planszy Palermo; bez flagi makieta jest ta sama co rano (poza poprawką świateł niżej). Nic nie jest w commicie.
+- 9 grudnia, popołudnie: kroki 5 i 6 zrobione w tym, co się dało (niżej). Wszystko za flagą `?hd` na planszy Palermo; bez flagi makieta jest ta sama co rano (poza poprawką świateł i podpisów niżej). Wypchnięte i opublikowane 9 grudnia jako d3ba67c i d085aa5, razem z silnikiem z `perf-build` (faf98be, 31e6db1).
 
 ### Co jest zrobione
 
@@ -90,11 +90,11 @@ Dokładnie 2× gęściej: 2,4 pola na km, czyli pole ok. 415 m.
 | voxele | 117 tys. | 458 tys. |
 | model + budowa świata (Node) | 55 + 130 ms | 234 + 476 ms |
 | lista jednego obrotu, obecny silnik | ok. 0,5 s | 2,2–2,6 s |
-| lista jednego obrotu, silnik z `perf-build` | ok. 0,1 s | ok. 0,55 s |
+| lista jednego obrotu, silnik z `perf-build` (od 9 grudnia na main) | ok. 0,1 s | 0,4–0,55 s |
 | obrót w Chrome (klik → następna klatka) | — | ok. 2,9 s |
 | sterta JS w Chrome po odśmieceniu | — | ok. 460 MB |
 
-Gęste tablice świata przy K = 2 to ok. 254 MB, tyle co działająca już plansza `mondello-monti`. **Krok 2 (rzadki zapis voxeli) jest odłożony:** na komputerze makieta działa bez niego, a telefon zostaje przy K = 1 (D3). Wróci, jeśli `?hd` ma zostać domyślne. Lista bez obróconej kopii świata jest już w gałęzi `perf-build` innej sesji; rzadki zapis trzeba będzie budować na niej.
+Gęste tablice świata przy K = 2 to ok. 254 MB, tyle co działająca już plansza `mondello-monti`. **Krok 2 (rzadki zapis voxeli) jest odłożony:** na komputerze makieta działa bez niego, a telefon zostaje przy K = 1 (D3). Wróci, jeśli `?hd` ma zostać domyślne. Lista bez obróconej kopii świata jest od 9 grudnia na main (faf98be); rzadki zapis trzeba będzie budować na niej.
 
 ### Krok 5 i 6: wynik
 
@@ -108,7 +108,17 @@ Gęste tablice świata przy K = 2 to ok. 254 MB, tyle co działająca już plans
 
 ### Co zostało
 
-- **Decyzje D1–D4** czekają na Szymona; zrobione są według propozycji z tabeli. Przy D2 Etna z 90 voxelami wygląda w widoku całej wyspy wyraźnie płaściej niż dziś.
-- **Mory** na szachownicach pól przy dopasowaniu do ekranu: na zrzutach 1440 × 900 ich nie widać, do sprawdzenia na innych szerokościach.
-- **Winietki obok zbliżeń** (D4): przy przybliżeniu na działkę sąsiednie winietki w skali 2 są grube obok drobnego terenu. Możliwe: chować winietki pod zbliżeniem albo narysować je drobniej.
-- **Krok 7.** Przegląd z listy kontrolnej: każde miejsce przy K = 2, obrót, noc, telefon z `?hd`.
+Stan na 9 grudnia wieczorem. D1–D4 są przyjęte, kroki 0, 1 i 3–6 zrobione i opublikowane; wszystko poniżej dotyczy makiety za `?hd`, chyba że napisano inaczej.
+
+**Do zrobienia**
+
+1. **Winietki obok zbliżeń** (D4). Przy przybliżeniu na działkę sąsiednie winietki w skali 2 wyglądają grubo obok drobnego terenu i działki. Dwie możliwości: chować winietki, które leżą pod zbliżeniem albo tuż obok, albo budować je drobniej (druga wersja D4: ten sam rozmiar w km, voxele jak teren).
+2. **Krok 7, przegląd.** Każde miejsce przy K = 2 z bliska, obrót we wszystkich czterech stronach, noc, przejścia zbliżenie → wyspa → zbliżenie. Etna z 90 voxelami (D2) w widoku całej wyspy jest wyraźnie płaściejsza niż przy K = 1; do obejrzenia przy przeglądzie, czy to nie przeszkadza.
+3. **Pomiary w przeglądarce po zmianach silnika.** Obrót przy K = 2 w Chrome (przed zmianami ok. 2,9 s, lista w Node teraz 0,4–0,55 s), czas otwarcia planszy, sterta JS. Do tego Safari, które przy dużych płótnach nie było sprawdzane. Sesja silnika (food-italy-00) przygotowuje budowanie listy następnego obrotu w tle (`turns` w `createBoard`); wtedy trzeba dopilnować, żeby zbliżenie na makiecie (drugie `createBoard` w `capitals/index.ts`) obracało się razem z wyspą.
+4. **Telefon z `?hd`.** D3 mówi, że telefon zostaje przy K = 1, ale flaga działa też na telefonie: zmierzyć pamięć (ok. 460 MB sterty na komputerze) i zdecydować, czy na telefonie flagę ignorować.
+5. **Mory** na szachownicach pól przy dopasowaniu do ekranu: na zrzutach 1440 × 900 ich nie widać, do sprawdzenia na innych szerokościach okna.
+
+**Decyzje na później**
+
+6. **Czy `?hd` ma zostać domyślne na komputerze.** Wtedy wraca krok 2 (rzadki zapis voxeli, budowany na silniku z faf98be), bo gęste tablice to ok. 254 MB, a plik rzeźby `sicilia2` (1,85 MB) ładowałby się przy każdym wejściu na Palermo.
+7. **Okolica Palermo i morze.** Przy K = 2 kafel miasta ma ok. 50 km i przykrywa Conca d'Oro i Monte Pellegrino, a pasa morza nie da się poszerzyć w obecnym świecie (wyżej). Zostaje jak jest, chyba że Szymon zechce mniejszy kafel miasta albo większy świat z szerszym pasem.
