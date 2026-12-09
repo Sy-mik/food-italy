@@ -333,7 +333,8 @@ function build(w: World): CityActors {
     for (let oy = 0; oy <= 9 - D - 2; oy++) for (let ox = 0; ox <= 9 - W - 2; ox++) {
       const x0 = lx + 1 + ox, y0 = ly + 1 + oy; let base = 0, low = 999, clear = true;
       for (let y = y0 - 1; y <= y0 + D; y++) for (let x = x0 - 1; x <= x0 + W; x++) { const h = gallo(x, y); base = Math.max(base, h); low = Math.min(low, h); if (roadTop.has(rk(x, y)) || !inGallo(x, y) || y > -5 || x <= GX0 + 1 || x >= N - 2) clear = false; }
-      if (clear && (!best || base - low < best[3])) best = [x0, y0, base, base - low];
+      // na stromszych działkach dom zniknąłby w wykopie (ściana od strony góry wyższa niż dom), więc ich nie zabudowujemy
+      if (clear && base - low <= 16 && (!best || base - low < best[3])) best = [x0, y0, base, base - low];
     }
     if (!best) continue;
     const [x0, y0] = best, x1 = x0 + W - 1, y1 = y0 + D - 1, floors = 1 + (h3(lx, ly, 41) < 0.4 ? 1 : 0);
@@ -365,8 +366,8 @@ function build(w: World): CityActors {
   w.scale(1);
   /* Cypel Capo Gallo: latarnia w polu z OSM (data/mondello.osm.json, points.lighthouse) i ścieżka wzdłuż brzegu od strony
      Mondello do latarni (z opisu miejsca: ścieżka od Torre di Mondello do latarni). Umowne: bryła latarni i domu latarnika,
-     przebieg ścieżki (najniższe pola w pasie przy brzegu), turyści. Łodzi przy cyplu nie stawiamy: to strefa B obszaru
-     morskiego (kotwiczenie tylko przy bojach), a na zachód od cypla leży strefa A. */
+     turyści. Łodzi przy cyplu nie stawiamy: to strefa B obszaru
+     morskiego (OSM), a na zachód od cypla według it.wikipedia leży kawałek strefy A. */
   const LH = (osm.points as Record<string, number[]>).lighthouse;
   tag(T['capo-gallo']);
   if (LH) {
@@ -449,11 +450,10 @@ function build(w: World): CityActors {
      `points`). Bryły i kolory są umowne (bez zdjęć) i większe niż w skali; nie mają tagów miejsc ani opisów. */
   const pbx = (px: number) => Math.round(CX + (px + 0.5 - PX0) * PS), pby = (py: number) => Math.round(NY + (py + 0.5 - P0) * PS);
   const PTS = osm.points as Record<string, number[]>;
-  const platform = (x0: number, x1: number, y0: number, y1: number) => seat(x0, x1, y0, y1, pell);
   tag(0);
   if (PTS.utveggio && inPell(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]))) {
-    // zamek: korpus z czterema narożnymi wieżami z blankami. Stoi na szczycie ostrogi (ok. 346 m), a model wysokości ma w punkcie
-    // z OSM dołek (ok. 40 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól). Grań jest wąska i stroma:
+    // zamek: korpus z czterema narożnymi wieżami z blankami. W punkcie z OSM model wysokości ma dołek (ok. 40 m) tuż pod grzbietem
+    // (do ok. 300 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól), na grzbiecie. Grań jest wąska i stroma:
     // wierzch ścięty do połowy różnicy wysokości, od strony doliny bastion z kamienia. Bryła mniejsza niż dawniej (9 × 7 pól).
     const [cx, cy] = flattest(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]), [5, 5, 4, 4], 14, pell, 1), x0 = cx - 4, x1 = cx + 4, y0 = cy - 3, y1 = cy + 3;
     const b = seat(x0 - 1, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
@@ -464,8 +464,9 @@ function build(w: World): CityActors {
     }
   }
   if (PTS.santuario && inPell(pbx(PTS.santuario[0]), pby(PTS.santuario[1]))) {
-    // sanktuarium: jasna fasada ze szczytem i dzwonnicą, za nią niski korpus przy skale
-    const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = platform(x0 - 3, x1 + 1, y0 - 1, y1 + 1);
+    // sanktuarium: jasna fasada ze szczytem i dzwonnicą, za nią niski korpus przy skale. Stok pod nim ma ok. 20 voxeli różnicy:
+    // wcięte na 3 voxele nad najniższym polem znikało w wykopie od strony góry, więc wierzch w połowie, od doliny kamienny taras
+    const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = seat(x0 - 3, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const front = x === x0, edge = front || x === x1 || y === y0 || y === y1, mid = Math.abs(y - cy), top = b + (front ? 13 - Math.max(0, mid - 2) : 8);
       for (let z = b + 1; z <= top; z++) if (edge || z === top) set(x, y, z, front && mid <= 1 && z <= b + 4 ? 'winD' : front && mid <= 1 && z >= b + 8 && z <= b + 9 ? 'winL' : front ? 'trimW' : z === top ? 'terra' : 'stoneL');
