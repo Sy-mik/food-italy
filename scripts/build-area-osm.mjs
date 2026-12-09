@@ -26,6 +26,15 @@ const AREAS = {
     ways: [54171678, 54171680, 54171682, 54171683, 54171684, 54171691, 318116970, 318116971, 318116972, 318116974, 318116975, 318116976, 318116977, 318116978, 318116979, 318116980, 1447088101],
     check: [], points: {},
   },
+  // Kafel zachodu planszy mondello-monti: zatoka Sferracavallo od portu (mola z OSM) po Punta di Barcarello pod zachodnim
+  // zboczem Capo Gallo. Wzór układu dla kafla „na wesoło” (brzeg, mola, główne ulice, gdzie stoi zabudowa); 80 voxeli na km,
+  // czyli geografia ściśnięta względem borgo Mondello (ok. 115), a domy i postacie na planszy tej samej wielkości co tam.
+  // `lines`: ulice zapisane też jako łamane (pole `streets`), bo przy tej skali rastrowane pasy dróg zlewają się w plamy.
+  sferracavallo: {
+    origin: [38.2003574, 13.2754514], at: [16, 44], scale: 80, north: [1, -1], x0: 0, y0: 0, nx: 134, ny: 103, detail: true, lines: true,
+    check: [],
+    points: { barcarello: [38.2112446, 13.2812358], porto: [38.2006, 13.2751], centro: [38.198467, 13.2771519] },
+  },
   // Zbliżenie: borgo Mondello z portem, placem i wieżą, północna część plaży i Antico Stabilimento Balneare.
   // 400 voxeli na km (pole to 2,5 m), tryb `detail`: obrysy budynków, wszystkie ulice, mola i drzewa zamiast liczby budynków na pole.
   'mondello-borgo': {
@@ -252,6 +261,7 @@ for (const e of els) {
 
 /* ---------- tryb szczegółowy: obrysy budynków, ulice z szerokością, mola, drzewa ---------- */
 const bld = new Uint16Array(NX * NY), lev = new Uint8Array(NX * NY), named = {}, trees = [];
+const CLS = { motorway: 3, trunk: 3, primary: 3, secondary: 3, tertiary: 3, residential: 2, unclassified: 2, living_street: 2, service: 2, pedestrian: 1, footway: 1, path: 1, steps: 1, cycleway: 1, track: 1 };
 if (A.detail) {
   const fill = (r, f) => {
     const x0 = Math.max(0, Math.floor(Math.min(...r.map((q) => q[0])))), x1 = Math.min(NX - 1, Math.ceil(Math.max(...r.map((q) => q[0]))));
@@ -270,8 +280,8 @@ if (A.detail) {
   const closed = (g) => g.length >= 4 && g[0].lat === g[g.length - 1].lat && g[0].lon === g[g.length - 1].lon;
   // ulice: 3 główna, 2 zwykła, 1 piesza (deptak, ścieżka, schody); place piesze jako wielokąty
   roads.fill(0);
-  const CLS = { motorway: 3, trunk: 3, primary: 3, secondary: 3, tertiary: 3, residential: 2, unclassified: 2, living_street: 2, service: 2, pedestrian: 1, footway: 1, path: 1, steps: 1, cycleway: 1, track: 1 };
-  const RAD = [0, 0.7, 1.2, 1.7];
+  // szerokości dobrane dla 400 voxeli na km; w mniejszej skali węższe, ale co najmniej pół pola
+  const RAD = [0, 0.7, 1.2, 1.7].map((r) => Math.max(0.5, (r * Math.min(400, A.scale)) / 400));
   for (const e of els) {
     if (e.type !== 'way' || !e.geometry || !e.tags?.highway || e.tags.tunnel === 'yes') continue;
     const c = CLS[e.tags.highway]; if (!c) continue;
@@ -379,6 +389,9 @@ const out = A.eleOnly ? {
   ele: rows((i) => ele[i].toString(36).padStart(2, '0')),
   points, peaks,
   ...(A.detail ? { bld: rows((i) => bld[i].toString(36).padStart(2, '0')), lev: rows((i) => lev[i]), named, trees } : {}),
+  // ulice jako łamane: [klasa, x0, y0, x1, y1, …] w polach projekcji (klasy jak wyżej: 3 główna, 2 zwykła, 1 piesza)
+  ...(A.lines ? { streets: els.filter((e) => e.type === 'way' && e.geometry && e.tags?.highway && e.tags.tunnel !== 'yes' && CLS[e.tags.highway] && !(e.tags.area === 'yes'))
+    .map((e) => [CLS[e.tags.highway], ...line(e.geometry).flatMap(([x, y]) => [+(x + A.x0).toFixed(1), +(y + A.y0).toFixed(1)])]) } : {}),
 };
 mkdirSync(outDir, { recursive: true });
 const file = join(outDir, `${id}.osm.json`);

@@ -6,18 +6,21 @@
 // - Monte Gallo za borgo (y < 0) i Monte Pellegrino za końcem plaży (y ≥ NY): rzeźba z modelu wysokości
 //   (data/mondello-monti.osm.json, npm run area:osm -- mondello-monti) w skali 66 voxeli na km, jedno przeliczenie
 //   metrów na voxele dla obu gór (krzywa vox niżej) i mnożniki wysokości GH, PH; sufit świata 180;
-// - zachód za Monte Gallo: zatoka Sferracavallo z portem, skały Barcarello i brzeg do Isola delle Femmine z wysepką.
+// - zachód: kafel Sferracavallo i Barcarello (sferracavallo.ts) w skali 2 jak borgo, na zachód od Monte Gallo i za jego
+//   tylną ścianą, a dalej klocek Isola delle Femmine z wysepką w skali gór;
 // Z danych OSM: linia brzegu pod Monte Pellegrino (data/mondello.osm.json), serpentyna Via Grotte Partanna z odnogami
 // na Pizzo Sella (pole `paths`) i domy tam, gdzie OSM ma zabudowę powyżej 80 m, stara droga pielgrzymów, położenie
 // sanktuarium Santa Rosalia i Castello Utveggio, kierunki do miejsc na zachodzie.
 // Umowne: przewyższenie (ok. 8 razy) i krzywa wysokości, odległości między klockami (borgo jest w większej skali niż góry),
 // zejście Monte Gallo do poziomu ulic przed borgo, taras z drogą pod Pellegrino, domy Addaury, wille, bryły i kolory
-// budowli, roślinność, cały ruch (postacie, łodzie) i zachód w starej, mniejszej skali (do przebudowy w krokach 6–7 planu).
+// budowli, roślinność, cały ruch (postacie, łodzie); na zachodzie położenie kafla Sferracavallo względem Monte Gallo i brzeg
+// Isola delle Femmine (szczegóły przy stałych TX0, SX0, SY0 i w sferracavallo.ts).
 // Wysokości: Tilezen Terrain Tiles (SRTM z USGS, EU-DEM z danych Copernicus); brzeg © OpenStreetMap contributors, ODbL 1.0.
 import { M, h3 } from '../../capitals/materials';
 import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
 import { makeBuild, xsPlay } from './mondello-play';
+import { sferraBuild, sfFirstLand, SFX } from './sferracavallo';
 import relief from './data/mondello-monti.osm.json';
 import osm from './data/mondello.osm.json';
 
@@ -35,10 +38,18 @@ const PS = c.ps, PH = c.ph, SIDE = Math.round(108 * PS);
 const GS = c.gs, GH = c.gh, BACK = Math.floor(45.5 * GS), DB = BACK - 50;
 /** początek klocka Monte Gallo: plac z wieżą (pole 99 kafla, pole 69 projekcji) leży pod właściwym miejscem masywu */
 const GX0 = Math.round(99 * BS - 60 * GS);
-/** początek kafla w świecie: osobno wzdłuż x (zachodni brzeg sięga do x = WX0) i wzdłuż y (morze za Monte Gallo) */
 /** BK: głębokość pasa willi za borgo, w polach kafla (na planszy BS razy więcej) */
 const BK = 50;
-const ORIGIN = 122 + DB, ORIGIN_X = Math.max(46 + 14 - GX0, BK * BS + 4);
+/* Zachód: kafel Sferracavallo i Barcarello (sferracavallo.ts, skala 2 jak borgo) i klocek Isola delle Femmine (skala gór).
+   Pole kafla (tx, ty) zajmuje pola planszy od (2 (SX0 + tx), 2 (SY0 + ty)), 2 × 2. Położenie: południowy brzeg zatoczki Barcarello
+   (wiersz 35 kafla) leży przy tylnej ścianie Monte Gallo (y = -BACK), a cypel (kolumny 105–118) przy zachodnim końcu tej ściany,
+   mniej więcej tam, gdzie Punta di Barcarello wypada w odwzorowaniu Monte Gallo (x ≈ 34); kafel kończy się na y = 0, przy pasie
+   willi. Kolumny kafla przed TX0 (sam skraj zatoki na zachód od portu) są ucięte. Klocek Isola delle Femmine: x od IX0 do IX1,
+   y od IY0 do IY1. */
+const TX0 = 8, SX0 = Math.floor((GX0 - 2 * 105) / 2), SY0 = Math.floor((-BACK - 2 * 35) / 2);
+const IDW = 64, IX1 = 2 * (SX0 + TX0), IX0 = IX1 - IDW, IY0 = 2 * SY0, IY1 = -40;
+/** początek kafla borgo w świecie: osobno wzdłuż x (zachód sięga do x = IX0) i wzdłuż y (morze za Monte Gallo i za kaflem) */
+const ORIGIN = Math.max(122 + DB, -IY0), ORIGIN_X = Math.max(46 + 14 - GX0, BK * BS + 4, -IX0);
 
 /* Rzeźba z modelu wysokości (data/mondello-monti.osm.json, npm run area:osm -- mondello-monti): pola w projekcji planszy
    `mondello` (22 voxele na km, północ [1, -1]), wysokość w metrach. Jedno przeliczenie metrów na voxele dla obu gór (vox). */
@@ -63,8 +74,6 @@ const buildPlay = makeBuild(NT, xs);
    projekcji (GPX + (x - GX0) / GS, GPY + (y + BACK) / GS): północny brzeg masywu leży na tylnej krawędzi klocka.
    Umowne: skala pozioma, ostatnie pola przed kaflem borgo (góra schodzi do poziomu ulic) i wschodni koniec ucięty krawędzią planszy. */
 const GPX = 9, GPY = -9.5;
-/** DX: o ile klocek Monte Gallo zaczyna się dalej na zachód niż w pierwszej wersji (x = 14); o tyle przesunięte są pola zachodu */
-const DX = GX0 - 14;
 const inGallo = (x: number, y: number) => y < 0 && y >= -BACK && x >= GX0 && x < N;
 function gallo(x: number, y: number) {
   if (!inGallo(x, y)) return 0;
@@ -99,29 +108,29 @@ function pell(x: number, y: number) {
   return Math.max(2, Math.round(Math.min(h, e <= TW ? 2 : 2 + (e - TW) * 7)));
 }
 
-/* Zachód: klocek za Monte Gallo i na lewo od niego. Zatoka Sferracavallo z portem, skały Barcarello pod tylną ścianą
-   Monte Gallo, dalej brzeg do Isola delle Femmine z wysepką. Pola z OSM (8 grudnia 2026) w projekcji wersji 1 (mondello.ts),
-   przesunięte o (+30, -33), żeby plac z wieżą (38.2076, 13.3264) trafił w (99, 15) jak tutaj; latarnia (38.2235, 13.3166)
-   wypada wtedy w (114, -25). Uwaga: rzeźba Monte Gallo ma własne odwzorowanie (skala GS, patrz wyżej), a pola zachodu
-   z y < -50 są przesunięte o DB w głąb, bo klocek góry jest głębszy; liczby niżej to pola sprzed tego przesunięcia. Z danych: Barcarello (38.2112, 13.2812) → (44, -52),
-   Porto di Sferracavallo (38.2006, 13.2751) → (18, -42), Sferracavallo (38.1985, 13.2772) → (17, -35),
-   Isola delle Femmine (38.1983, 13.2473) → (-24, -76), Punta dell'Isola (38.2074, 13.2379) → (-21, -104).
-   Wioska i port są przesunięte o kilka pól na zachód, bo w (17, -35) stoi podnóże Monte Gallo; wysepka jest bliżej brzegu
-   niż w danych (ściśnięta odległość). Umowne: kształt brzegu (prosta z zębami), zabudowa, falochron, ruina wieży, łodzie. */
-const WX0 = -44 + DX, SEA_W = 28;
-/** brzeg na zachodzie: pole y, od którego (w stronę +y) zaczyna się ląd; za Monte Gallo brzegiem jest jego tylna ściana */
-const wcoast = (x: number) => (x >= GX0 ? -BACK : Math.round(-BACK + (x - GX0) * 0.7 + 1.6 * Math.sin(x * 0.55) + (h3(x, 0, 21) < 0.3 ? 1 : 0)));
-/** ląd zachodu: pas o głębokości ok. 30 pól od brzegu; przy Sferracavallo sięga do kafla (y = -1), żeby klocek się z nim łączył */
-const inWest = (x: number, y: number) => x >= WX0 && x < GX0 && y < 0 && y >= wcoast(x) && (x >= -6 + DX || y - wcoast(x) <= 30 + Math.round(3 * Math.sin(x * 0.3)));
-const inWSea = (x: number, y: number) => x >= WX0 && x < N && y < wcoast(x) && y >= wcoast(x) - SEA_W;
-/** wysepka Isola delle Femmine */
-const IX = -13 + DX, IY = -90 - DB;
-const isletR = (x: number, y: number) => Math.hypot((x - IX) / 7, (y - IY) / 5);
+/* Isola delle Femmine: klocek na zachód od kafla Sferracavallo, w skali gór. Od zatoki Sferracavallo dzieli go skalisty
+   cypel (w stronę Punta Matese), dalej brzeg biegnie na zachód do miasteczka, a wysepka z ruiną wieży strażniczej leży na
+   północ od cypla Punta dell'Isola. Z OSM i opisu miejsca: kierunki (miasteczko na zachód od Sferracavallo, wysepka na północ
+   od Punta dell'Isola), niski skalisty brzeg, łodzie rybackie, wysepka z ruiną wieży. Odległości mocno ściśnięte (wysepka
+   ok. 6 pól od brzegu, w skali gór byłoby to ok. 20). Umowne: kształt brzegu, zabudowa, molo, łodzie, ruina. */
+/** wiersz planszy, od którego zachodnia kolumna kafla jest lądem: dalej na południe cypel łączy się z wioską */
+const YT = 2 * (SY0 + sfFirstLand(TX0));
+/** Punta dell'Isola: krótki cypel w brzegu miasteczka */
+const IPX = IX0 + 22;
+/** północny brzeg klocka: pole y, od którego (w stronę +y) zaczyna się ląd */
+const icoast = (x: number) => Math.round(-180 + 2.2 * Math.sin(x * 0.41) + 1.3 * Math.sin(x * 1.07) + (h3(x, 0, 21) < 0.3 ? 1 : 0) - Math.max(0, 6 - 2 * Math.abs(x - IPX)));
+/** wschodni brzeg cypla od strony zatoki Sferracavallo; od wiersza YT ląd sięga do kafla */
+const ishore = (y: number) => (y >= YT ? IX1 : IX1 - 8 + Math.round(1.5 * Math.sin(y * 0.5) + (h3(0, y, 26) < 0.3 ? 1 : 0)));
+const inIdf = (x: number, y: number) => x >= IX0 && x < IX1 && y >= IY0 && y < IY1;
+const idfLand = (x: number, y: number) => inIdf(x, y) && y >= icoast(x) && x < ishore(y);
+/** miasteczko: zachodnia część klocka przy brzegu */
+const idfTown = (x: number, y: number) => x < IX0 + 46 && y < icoast(x) + 31;
+/** wysepka */
+const ICX = IPX + 8, ICY = -198;
+const isletR = (x: number, y: number) => Math.hypot((x - ICX) / 8, (y - ICY) / 4.5);
 const islet = (x: number, y: number) => isletR(x, y) <= 1 + 0.2 * (h3(x, y, 22) - 0.5);
-/** port Sferracavallo: molo wzdłuż końca Monte Gallo i ramię zamykające basen */
-const mole = (x: number, y: number) => ((x === GX0 || x === GX0 + 1) && y <= -51 - DB && y >= -65 - DB) || ((y === -64 - DB || y === -65 - DB) && x >= GX0 - 10 && x <= GX0 + 1);
-/** skały Barcarello: półka w wodzie pod tylną ścianą Monte Gallo */
-const shelf = (x: number, y: number) => x >= GX0 + 3 && x <= GX0 + Math.round(37 * GS) && y <= -51 - DB && y >= -51 - DB - (1 + Math.round(2.5 * h3(x, 0, 23) + (x > GX0 + 20 * GS ? 1.5 : 0)));
+/** molo miasteczka: od brzegu w morze */
+const idfMole = (x: number, y: number) => (x === IX0 + 40 || x === IX0 + 41) && y < icoast(x) && y >= icoast(IX0 + 40) - 5;
 
 function build(w: World): CityActors {
   w.scale(BS);
@@ -353,86 +362,89 @@ function build(w: World): CityActors {
       set(xx, yy, 6 + (i & 1), 'stoneL');
     }
   }
-  /* ---------- zachód: ląd ---------- */
-  const SFE = T.sferracavallo, BAR = T.barcarello, IDF = T['isola-delle-femmine'];
-  const townOf = (x: number) => (x >= -6 + DX ? SFE : x <= -14 + DX ? IDF : 0);
-  for (let y = -BACK - 2 * SEA_W - 20; y < 0; y++) for (let x = WX0; x < GX0; x++) {
-    if (!inWest(x, y)) continue;
-    const c = y - wcoast(x), k = h3(x, y, 31);
-    tag(c <= 26 ? townOf(x) : 0);
-    // brzeg niski i skalisty, dalej ulice co 8 pól w miasteczkach, pola i zarośla na zapleczu
-    const street = c > 2 && c <= 26 && townOf(x) && ((x - DX + 64) % 6 === 0 || c % 6 === 2);
-    set(x, y, 0, c <= 2 ? (k < 0.5 ? 'siRock' : 'siRock2') : street ? 'cobble' : c <= 26 && townOf(x) ? 'side1' : k < 0.06 ? 'scrub1' : k < 0.1 ? 'flowY' : grass(x, y));
-    strata(x, y);
-    if (c <= 1 && k < 0.35) set(x, y, 1, 'siRock2');
+  /* ---------- zachód: Sferracavallo i Barcarello (kafel w skali 2) ---------- */
+  sferraBuild(w, { sx0: SX0, sy0: SY0, tx0: TX0, inGallo, gallo, gx0: GX0, hm: (m) => GH * vox(m), column, pine, walls: VW });
+  /* ---------- morze za Monte Gallo na wschód od kafla ---------- */
+  tag(0);
+  for (let x = 2 * (SX0 + SFX.nx); x < N; x++) for (let y = IY0; y < -BACK; y++) {
+    const k = h3(x, y, 0), near = y >= -BACK - 3;
+    for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
   }
-  // domy: niskie, kolorowe, dachy płaskie albo z dachówki
+  /* ---------- Isola delle Femmine ---------- */
+  const IDF = T['isola-delle-femmine'];
+  for (let y = IY0; y < IY1; y++) for (let x = IX0; x < IX1; x++) {
+    const k = h3(x, y, 31);
+    if (!idfLand(x, y)) {
+      if (islet(x, y)) {
+        tag(IDF);
+        const r = isletR(x, y), h = r > 0.8 ? 1 : r > 0.5 ? 2 : 3;
+        set(x, y, 0, 'siRock'); strata(x, y);
+        for (let z = 1; z < h; z++) set(x, y, z, k < 0.5 ? 'siRock' : 'siRock2');
+        set(x, y, h, r > 0.85 ? 'siRock2' : k < 0.45 ? 'scrub1' : k < 0.8 ? 'scrub2' : 'grass2');
+        continue;
+      }
+      if (y >= YT) continue;
+      tag(idfTown(x, y + 12) ? IDF : 0);
+      const near = idfLand(x, y + 1) || idfLand(x, y + 2) || idfLand(x - 1, y) || idfLand(x - 2, y) || isletR(x, y) < 1.3;
+      for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
+      if (idfMole(x, y)) { set(x, y, 0, k < 0.5 ? 'siRock' : 'siRock2'); set(x, y, 1, 'stoneL'); }
+      continue;
+    }
+    const cN = y - icoast(x), cE = ishore(y) - x, town = idfTown(x, y);
+    tag(town ? IDF : 0);
+    // brzeg niski i skalisty, ulice co 7 pól w miasteczku, pola i zarośla dalej; droga do Sferracavallo
+    const street = town && cN > 3 && ((x - IX0) % 7 === 0 || (cN - 3) % 7 === 0);
+    const shore = cN <= 1 || (y < YT && cE <= 1), road = y === YT + 4 || y === YT + 5;
+    set(x, y, 0, shore ? (k < 0.5 ? 'siRock' : 'siRock2') : street || road ? 'cobble' : town ? 'side1' : !town && cN > 34 && x < IX0 + 40 && (y >> 1) % 3 === 0 ? 'scrub2' : k < 0.06 ? 'scrub1' : k < 0.1 ? 'flowY' : grass(x, y));
+    strata(x, y);
+    if (shore && k < 0.35) set(x, y, 1, 'siRock2');
+  }
+  // domy miasteczka: niskie, kolorowe, dachy płaskie albo z dachówki
   w.seed(21);
-  for (let gx = -64 + DX; gx < GX0; gx += 6) for (let c0 = 3; c0 <= 21; c0 += 6) {
-    const t = townOf(gx + 3); if (!t || (c0 > 15 && h3(gx, c0, 6) < 0.5)) continue;
+  for (let gx = IX0; gx < IX0 + 42; gx += 7) for (let c0 = 4; c0 <= 25; c0 += 7) {
     const x0 = gx + 1, x1 = gx + 4 + ((h3(gx, c0, 2) * 2) | 0);
-    const y0 = Math.max(wcoast(x0), wcoast(x1)) + c0, y1 = y0 + 3 + ((h3(gx, c0, 3) * 2) | 0);
-    let ok = h3(gx, c0, 4) > 0.08;
-    for (let y = y0; y <= y1 && ok; y++) for (let x = x0; x <= x1; x++) if (!inWest(x, y)) { ok = false; break; }
+    const y0 = Math.max(icoast(x0), icoast(x1), icoast((x0 + x1) >> 1)) + c0, y1 = y0 + 3 + ((h3(gx, c0, 3) * 2) | 0);
+    let ok = h3(gx, c0, 4) > 0.1;
+    for (let y = y0; y <= y1 && ok; y++) for (let x = x0; x <= x1; x++) if (!idfLand(x, y) || !idfTown(x, y) || (x - IX0) % 7 === 0) { ok = false; break; }
     if (!ok) continue;
     const k = h3(gx, c0, 5);
-    palazzo({ x0, x1, y0, y1, h: k < 0.6 ? 6 : 11, wall: WALLS[(h3(gx, c0, 7) * WALLS.length) | 0], trim: 'trimW', per: 3, R: 2, chim: k < 0.3 ? 1 : 0, shut: k < 0.5 ? 'shutG' : 'shutB', tag: t, roof: k < 0.45 ? ['stoneL', 'stoneL'] : undefined, shops: c0 === 4 && k > 0.7 });
+    palazzo({ x0, x1, y0, y1, h: k < 0.6 ? 6 : 11, wall: WALLS[(h3(gx, c0, 7) * WALLS.length) | 0], trim: 'trimW', per: 3, R: 2, chim: k < 0.3 ? 1 : 0, shut: k < 0.5 ? 'shutG' : 'shutB', tag: IDF, roof: k < 0.45 ? ['stoneL', 'stoneL'] : undefined, shops: c0 === 4 && k > 0.7 });
   }
-  // oliwki i pinie na zapleczu
+  // oliwki i pinie na cyplu i na zapleczu
   tag(0);
-  for (let y = -110 - DB; y < -1; y += 3) for (let x = WX0 + 1; x < GX0 - 1; x += 3) {
-    if (!inWest(x, y) || (townOf(x) && y - wcoast(x) <= 27) || h3(x, y, 33) > 0.4 || get(x, y, 1)) continue;
+  for (let y = IY0; y < IY1 - 1; y += 3) for (let x = IX0 + 1; x < IX1 - 1; x += 3) {
+    if (!idfLand(x, y) || idfTown(x, y) || y - icoast(x) < 3 || ishore(y) - x < 3 || h3(x, y, 33) > 0.4 || get(x, y, 1) || y === YT + 4 || y === YT + 5) continue;
     if (h3(x, y, 34) < 0.3) pine(x, y, 0);
     else { set(x, y, 1, 'trunk'); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set(x + dx, y + dy, 2, 'scrub2'); set(x, y, 3, 'scrub1'); }
   }
-
-  /* ---------- zachód: morze, port, skały Barcarello, wysepka ---------- */
-  for (let x = WX0; x < N; x++) for (let y = wcoast(x) - SEA_W; y < wcoast(x); y++) {
-    if (!inWSea(x, y)) continue;
-    const k = h3(x, y, 0);
-    if (islet(x, y)) {
-      tag(IDF);
-      const r = isletR(x, y), h = r > 0.8 ? 1 : r > 0.5 ? 2 : 3;
-      set(x, y, 0, 'siRock'); strata(x, y);
-      for (let z = 1; z < h; z++) set(x, y, z, k < 0.5 ? 'siRock' : 'siRock2');
-      set(x, y, h, r > 0.85 ? 'siRock2' : k < 0.45 ? 'scrub1' : k < 0.8 ? 'scrub2' : 'grass2');
-      continue;
-    }
-    tag(shelf(x, y) || mole(x, y) || (x >= 2 + DX && x <= 15 + DX && y >= -65 - DB) ? BAR : 0);
-    const near = y >= wcoast(x) - 3;
-    for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
-    if (mole(x, y)) { set(x, y, 0, k < 0.5 ? 'siRock' : 'siRock2'); set(x, y, 1, 'stoneL'); }
-    else if (shelf(x, y)) { set(x, y, 0, k < 0.5 ? 'siRock' : 'siRock2'); if (h3(x, y, 24) < 0.4) set(x, y, 1, 'siRock2'); }
-  }
   // ruina wieży strażniczej na wysepce: kwadrat z wyszczerbionym wierzchem
   tag(IDF);
-  for (let z = 4; z <= 13; z++) for (let y = IY - 2; y <= IY + 2; y++) for (let x = IX - 2; x <= IX + 2; x++) {
-    const wall = x === IX - 2 || x === IX + 2 || y === IY - 2 || y === IY + 2;
+  for (let z = 4; z <= 13; z++) for (let y = ICY - 2; y <= ICY + 2; y++) for (let x = ICX - 2; x <= ICX + 2; x++) {
+    const wall = x === ICX - 2 || x === ICX + 2 || y === ICY - 2 || y === ICY + 2;
     if (!wall && z > 4) continue;
-    if (z > 9 + Math.round(4 * h3(x, y, 25)) - (x + y < IX + IY ? 0 : 3)) continue;
+    if (z > 9 + Math.round(4 * h3(x, y, 25)) - (x + y < ICX + ICY ? 0 : 3)) continue;
     set(x, y, z, h3(x, y, z) < 0.3 ? 'siRock2' : 'stoneL');
   }
-  // łodzie: w porcie Sferracavallo i przed Isola delle Femmine
+  // łodzie rybackie przy molo i przed miasteczkiem (od strony lądu, nie przy wysepce, gdzie jest strefa A)
   const HULLS = ['boatB', 'boatR', 'boatG', 'boatW'];
-  const boat = (x0: number, y: number, i: number, t: number) => {
-    for (let x = x0; x <= x0 + 3; x++) for (const yy of [y, y + 1]) if (!inWSea(x, yy) || mole(x, yy) || shelf(x, yy) || islet(x, yy)) return;
-    tag(t);
+  const boat = (x0: number, y: number, i: number) => {
+    for (let x = x0; x <= x0 + 3; x++) for (const yy of [y, y + 1]) if (idfLand(x, yy) || !inIdf(x, yy) || idfMole(x, yy) || isletR(x, yy) < 1.4 || y >= YT) return;
     B(x0, x0 + 3, y, y + 1, 0, 0, (x) => (x === x0 || x === x0 + 3 ? 'boatW' : HULLS[i % HULLS.length]));
     if (i % 2 === 0) B(x0 + 1, x0 + 2, y, y, 1, 1, 'cWhite'); else set(x0 + 2, y + 1, 1, 'wood');
   };
-  [[8, -58], [6, -61], [9, -62], [-28, -82], [-36, -88], [-20, -80]].forEach(([x, y], i) => boat(x + DX, y - DB, i, x > 0 ? BAR : IDF));
-  person(14 + DX, -55 - DB, 2, 'cYel');
-  // kąpiący się na skałach Barcarello
-  [[30, -52], [47, -53], [61, -54]].forEach(([x0, y0], i) => { const x = x0 + DX + 40 * i, y = y0 - DB, z = w.topZ(x, y) + 1; if (z > 0) person(x, y, z, ['cRed', 'cBlue', 'cTeal'][i]); });
+  [[34, -3], [34, -6], [28, -4], [12, -3], [5, -5]].forEach(([dx, dy], i) => { const x = IX0 + dx; boat(x, icoast(x) + dy - 1, i); });
+  person(IX0 + 40, icoast(IX0 + 40) - 3, 2, 'cYel');
+  for (let i = 0; i < 3; i++) { const x = IX0 + 7 * (i + 1) + 3, y = icoast(x) + 4 + 7 * i; if (idfLand(x, y) && !get(x, y, 1)) person(x, y, 1); }
   tag(0);
 
-  // łódź rybacka: płynie z portu Sferracavallo do Isola delle Femmine i z powrotem
+  // łódź rybacka: wypływa z zatoki Sferracavallo na północ wzdłuż cypla i płynie na zachód do mola Isola delle Femmine
   const base = acts.actors;
-  const HULL = M.boatB, BW = M.boatW, MAN = M.cYel;
+  const HULL = M.boatB, BWH = M.boatW, MAN = M.cYel;
+  const R1 = { x: IX1 - 5, y: -150 }, R2 = { x: IX1 - 5, y: -191 }, R3 = { x: IX0 + 32, y: -191 }, L1 = R1.y - R2.y, L2 = R2.x - R3.x;
   acts.actors = (t: number) => {
     const o = base ? base(t) : [];
-    const u = (Math.sin(t * 0.06) + 1) / 2, x = Math.round(4 + DX - 36 * u), y = Math.round(-70 - DB - 16 * u);
-    for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) o.push(x + dx, y + dy, 0, dx === 0 || dx === 3 ? BW : HULL);
+    const s = ((Math.sin(t * 0.05) + 1) / 2) * (L1 + L2), x = Math.round(s < L1 ? R1.x : R2.x - (s - L1)), y = Math.round(s < L1 ? R1.y - s : R2.y);
+    for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) o.push(x + dx, y + dy, 0, dx === 0 || dx === 3 ? BWH : HULL);
     o.push(x + 2, y, 1, MAN);
     return o;
   };
@@ -443,9 +455,9 @@ return {
   id, credit: 'osm+terrain',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
-  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
+  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. On the far side of Monte Gallo lies Sferracavallo: a dense village of low houses and a church along a small bay, a harbour with moles, moored boats and a little lighthouse, and to the north the rocky point of Barcarello with bathers on the rocks and a pebble cove under the cliffs. Further west, past a rocky headland, the small town of Isola delle Femmine with fishing boats and, offshore, an islet with a ruined tower.',
   north: [1, -1],
-  // zachód stoi za Monte Gallo, więc z widoku startowego go nie widać; po jednym obrocie leży z przodu planszy
+  // z widoku startowego zachód widać tylko z tyłu, za Monte Gallo; po jednym obrocie leży z boku, blisko widza
   views: { barcarello: 1, sferracavallo: 1, 'isola-delle-femmine': 1 },
   // świat prostokątny, w którym mieści się cały nieregularny obrys; kafel borgo zaczyna się w voxelu (ORIGIN_X, ORIGIN)
   world: { side: N + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
