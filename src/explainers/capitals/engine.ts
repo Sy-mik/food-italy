@@ -383,7 +383,8 @@ function cached(L: List, mode: number) {
   if (!L.cache[mode]) {
     const c = new Uint32Array(W * H), first = !L.depth;
     if (first) { L.depth = new Int32Array(W * H); L.tagb = new Uint8Array(W * H); }
-    paint(L, mode, c, 999, 999, first ? L.depth : null, first ? L.tagb : null);
+    // cała scena: sufit i zasięg gruntu z wymiarów świata (stałe 999 ucinały grunt na planszach, w których x + y > 999)
+    paint(L, mode, c, ZMAX + 1, WN + WY + 4, first ? L.depth : null, first ? L.tagb : null);
     L.cache[mode] = c;
   }
   return L.cache[mode]!;
