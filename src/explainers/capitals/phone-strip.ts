@@ -1,4 +1,5 @@
-// Telefon, próba „mapa na cały ekran + pasek kart” (?phone=strip, tylko makiety regionów, capitals/regions).
+// Telefon: „mapa na cały ekran + pasek kart”, domyślny widok makiet regionów (capitals/regions) od 2026-12-09;
+// ?phone=cards przywraca dawne okno z kartami pod spodem.
 // Makieta wypełnia ekran nad paskiem; w pasku karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta to cały
 // region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie przelatuje
 // kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); stuknięcie karty rozwija pasek w górę ze

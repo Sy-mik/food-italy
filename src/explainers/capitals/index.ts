@@ -109,9 +109,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
   const REGION_CITIES = new Set(['cagliari']);
-  // próba ?phone=strip (phone-strip.ts): makieta regionu na cały ekran, pod nią pasek kart przesuwanych w bok
+  // telefon z makietą regionu: domyślnie makieta na cały ekran, pod nią pasek kart przesuwanych w bok (phone-strip.ts);
+  // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
   const qs = new URLSearchParams(location.search);
-  const stripMode = phone && qs.get('phone') === 'strip' && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
+  const stripMode = phone && qs.get('phone') !== 'cards' && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
   const cards = phone && !stripMode;
   let strip: PhoneStrip | null = null;
   /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */

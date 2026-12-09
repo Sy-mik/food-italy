@@ -1,4 +1,4 @@
-/* Telefon, próba „mapa na cały ekran + pasek kart” (?phone=strip, phone-strip.ts). Układ bazowy to .cp-full
+/* Telefon: „mapa na cały ekran + pasek kart”, domyślny widok makiet regionów (phone-strip.ts; ?phone=cards: dawny widok). Układ bazowy to .cp-full
    (plansza na cały obszar, zamknięcie w rogu); tu makieta zajmuje wszystko nad paskiem, a pasek rośnie po stuknięciu karty. */
 .cp.cp-strip { display: flex; flex-direction: column; }
 .cp-strip .cp-wrap { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; height: auto; }
