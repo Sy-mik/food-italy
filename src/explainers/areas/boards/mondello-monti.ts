@@ -97,12 +97,21 @@ function gallo(x: number, y: number) {
    Umowne: pas przy brzegu spłaszczony na taras z drogą (wzdłuż całego brzegu) i domami Addaury, tył i bok ucięte krawędzią planszy. */
 const PY1 = NY + SIDE, P0 = 92, CX = xs(NT - 1) * BS;
 const OY0 = osm.proj.y0, OX0 = osm.proj.x0;
-/** brzeg w danych: ostatnie pole lądu w wierszu projekcji (pokrycie z OSM), wygładzone po 5 wierszach */
-const rawCoast = (py: number) => { const r = osm.cover[Math.max(0, Math.min(osm.proj.ny - 1, py - OY0))]; let x = r.length - 1; while (x > 0 && r[x] === '~') x--; return x + OX0 + 1; };
+/** brzeg w danych: ostatnie pole lądu w wierszu projekcji (pokrycie z OSM), wygładzone po 5 wierszach. Wynik zapamiętany
+ *  dla wiersza danych i (niżej, w coast) dla wiersza planszy: pell i column pytają o brzeg dla każdego pola i jego
+ *  sąsiadów, a jedno pytanie to przejście po 10 wierszach danych (bez pamięci ok. 3,8 s budowy planszy) */
+const rawMemo = new Map<number, number>();
+const rawCoast = (py: number) => {
+  const i = Math.max(0, Math.min(osm.proj.ny - 1, py - OY0));
+  let v = rawMemo.get(i);
+  if (v === undefined) { const r = osm.cover[i]; let x = r.length - 1; while (x > 0 && r[x] === '~') x--; v = x + OX0 + 1; rawMemo.set(i, v); }
+  return v;
+};
 const realCoast = (py: number) => { const j = Math.floor(py), a = py - j; const at = (k: number) => (rawCoast(k - 2) + rawCoast(k - 1) + rawCoast(k) + rawCoast(k + 1) + rawCoast(k + 2)) / 5; return at(j) * (1 - a) + at(j + 1) * a; };
 const PX0 = realCoast(P0);
 const ppy = (y: number) => P0 + (y + 0.5 - NY) / PS;
-const coast = (y: number) => CX + (realCoast(ppy(y)) - PX0) * PS;
+const coastMemo = new Map<number, number>();
+const coast = (y: number) => { let v = coastMemo.get(y); if (v === undefined) { v = CX + (realCoast(ppy(y)) - PX0) * PS; coastMemo.set(y, v); } return v; };
 /** pola Addaury: odcinek brzegu wokół punktu Addaura z OSM (pole projekcji (71, 115)) */
 const addauraY = (y: number) => { const py = ppy(y); return py >= 100 && py <= 134; };
 /** PXMIN: zachodnia krawędź klocka (równo z pasem willi za borgo); TW: szerokość płaskiego tarasu przy brzegu */
