@@ -151,6 +151,8 @@ const OY = geo.top ?? 44, W = (WN + WY) * 2 + 16, H = WN + WY + OY + 20;
 /** wymiary siatki po obrocie r i kolumna ekranu jej pola (0, 0); dla kwadratu to zawsze środek płótna */
 const RXD = (r: number) => (r & 1 ? WY : WN), RYD = (r: number) => (r & 1 ? WN : WY), OXR = (r: number) => RYD(r) * 2 + 8;
 const I = (x: number, y: number, z: number) => (z - ZMIN) * NN + y * WN + x;
+/** zakresy wysokości kolumn świata według jego tablicy voxeli (wypełnia createWorld, czyta buildList) */
+const COLS = new WeakMap<Uint16Array, { bot: Int16Array; top: Int16Array }>();
 const inb = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < WN && y < WY && z >= ZMIN && z < ZMAX;
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 function rot(x: number, y: number, r: number): [number, number] {
@@ -160,6 +162,10 @@ function rot(x: number, y: number, r: number): [number, number] {
 /* ---------- świat w bazowej orientacji ---------- */
 function createWorld(tags: (TagInfo | null)[]) {
   const vox = new Uint16Array(NN * NZ), tagG = new Uint8Array(NN * NZ);
+  // najniższe i najwyższe z postawionego voxela w każdej kolumnie (y * WN + x): buildList przegląda tylko ten zakres.
+  // Usunięcie voxela granic nie zawęża, więc zostają z zapasem, ale zawsze obejmują wszystkie voxele kolumny.
+  const colBot = new Int16Array(NN).fill(ZMAX), colTop = new Int16Array(NN).fill(ZMIN - 1);
+  COLS.set(vox, { bot: colBot, top: colTop });
   const lights: Light[] = [], chimneys: number[][] = [], bulbs: number[][] = [];
   const known: Record<string, number> = {};
   tags.forEach((t, i) => { if (t) known[t.id] = i; });
@@ -183,6 +189,9 @@ function createWorld(tags: (TagInfo | null)[]) {
     const id = typeof m === 'string' ? M[m] : m;
     if (!id) throw new Error('capitals: unknown material ' + m);
     vox[i] = id; tagG[i] = curTag;
+    const c = y * WN + x;
+    if (z < colBot[c]) colBot[c] = z;
+    if (z > colTop[c]) colTop[c] = z;
   }
   const get1 = (x: number, y: number, z: number) => (inb(x + ox, y + oy, z) ? vox[I(x + ox, y + oy, z)] : 0);
   const get = (x: number, y: number, z: number) => (sc > 1 ? get1(x * sc, y * sc, zs(z)) : get1(x, y, z));
@@ -277,59 +286,124 @@ function createWorld(tags: (TagInfo | null)[]) {
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
 function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
-  const g = new Uint16Array(NN * NZ), tg = new Uint8Array(NN * NZ), RX = RXD(r), RY = RYD(r), OX = OXR(r);
-  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < WY; y++) for (let x = 0; x < WN; x++) {
-    const i = I(x, y, z), m = vox[i]; if (!m) continue;
-    const p = rot(x, y, r), j = (z - ZMIN) * NN + p[1] * RX + p[0]; g[j] = m; tg[j] = tagG[i];
+  r &= 3;
+  const RX = RXD(r), RY = RYD(r), OX = OXR(r);
+  // Świat czytany wprost, bez obróconej kopii: pole (x, y) obrotu r to kolumna świata C0 + x * DX + y * DY
+  // (odwrotność rot()). Z zakresami wysokości kolumn pętle omijają powietrze.
+  const C0 = r === 0 ? 0 : r === 1 ? (WY - 1) * WN : r === 2 ? (WY - 1) * WN + WN - 1 : WN - 1;
+  const DX = r === 0 ? 1 : r === 1 ? -WN : r === 2 ? -1 : WN, DY = r === 0 ? WN : r === 1 ? 1 : r === 2 ? -WN : -1;
+  let cols = COLS.get(vox);
+  if (!cols) {
+    // świat spoza createWorld: zakresy liczone z voxeli
+    const bot = new Int16Array(NN).fill(ZMAX), top = new Int16Array(NN).fill(ZMIN - 1);
+    for (let zo = 0, z = ZMIN; z < ZMAX; zo += NN, z++) for (let c = 0; c < NN; c++) if (vox[zo + c]) { if (z < bot[c]) bot[c] = z; top[c] = z; }
+    COLS.set(vox, (cols = { bot, top }));
   }
-  const G = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= RX || y >= RY || z < ZMIN || z >= ZMAX ? 0 : g[(z - ZMIN) * NN + y * RX + x]);
+  const cBot = cols.bot, cTop = cols.top;
+  const G = (x: number, y: number, z: number) => (x < 0 || y < 0 || x >= RX || y >= RY || z < ZMIN || z >= ZMAX ? 0 : vox[(z - ZMIN) * NN + C0 + x * DX + y * DY]);
+  // AHEAD[y * RX + x]: najwyższe z voxela w ćwiartce x' ≤ x, y' ≥ y, czyli wszędzie, dokąd promień do słońca jeszcze dojdzie
+  // (SUN idzie w stronę mniejszego x i większego y). Promień ponad tą wysokością już niczego nie trafi: koniec marszu.
+  // TOP[y * RX + x]: najwyższe z w samej kolumnie (mała tablica w układzie obrotu: promień zagląda do wielkiej tablicy
+  // voxeli tylko wtedy, gdy jest nie wyżej niż szczyt kolumny, w której właśnie jest)
+  const AHEAD = new Int16Array(NN), TOP = new Int16Array(NN);
+  for (let y = RY - 1; y >= 0; y--) for (let x = 0; x < RX; x++) {
+    const c = y * RX + x; let v = (TOP[c] = cTop[C0 + x * DX + y * DY]);
+    if (x > 0 && AHEAD[c - 1] > v) v = AHEAD[c - 1];
+    if (y < RY - 1 && AHEAD[c + RX] > v) v = AHEAD[c + RX];
+    AHEAD[c] = v;
+  }
   const shaded = (px: number, py: number, pz: number) => {
     for (let k = 0; k < 240; k++) {
       px += SUN[0]; py += SUN[1]; pz += SUN[2];
       if (px < 0 || py >= RY || pz >= ZMAX) return false;
-      if (g[(Math.floor(pz) - ZMIN) * NN + (py | 0) * RX + (px | 0)]) return true;
+      const ix = px | 0, iy = py | 0, fz = Math.floor(pz), c = iy * RX + ix;
+      if (fz > AHEAD[c]) return false;
+      if (fz <= TOP[c] && vox[(fz - ZMIN) * NN + C0 + ix * DX + iy * DY]) return true;
     }
     return false;
   };
   const src = lights.map((l) => { const p = rot(l.x, l.y, r); return { x: p[0], y: p[1], z: l.z, r: l.r, c: l.c, p: l.p }; });
-  const keys: number[] = [], xs: number[] = [], ys: number[] = [], zs: number[] = [], sums: number[] = [], tags: number[] = [], day: number[] = [], night: number[] = [];
-  const SH = [0.64, 0.68, 0.82];
-  for (let z = ZMIN; z < ZMAX; z++) for (let y = 0; y < RY; y++) for (let x = 0; x < RX; x++) {
-    const m = g[(z - ZMIN) * NN + y * RX + x]; if (!m) continue;
+  // światła w kubełkach 16 × 16 pól: voxel sprawdza tylko te, których zasięg sięga jego kubełka, w tej samej kolejności
+  const LB = 16, LBX = Math.ceil(RX / LB), LBY = Math.ceil(RY / LB), LCELL: number[][] = Array.from({ length: LBX * LBY }, () => []);
+  src.forEach((q, s) => {
+    const x0 = Math.max(0, Math.floor((q.x - q.r) / LB)), x1 = Math.min(LBX - 1, Math.floor((q.x + q.r) / LB));
+    const y0 = Math.max(0, Math.floor((q.y - q.r) / LB)), y1 = Math.min(LBY - 1, Math.floor((q.y + q.r) / LB));
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) LCELL[cy * LBX + cx].push(s);
+  });
+  // wyniki w rosnących tablicach typowanych
+  let cap = 1 << 15, n = 0;
+  let keys = new Int32Array(cap), xs = new Int16Array(cap), ys = new Int16Array(cap), zs = new Int16Array(cap), sums = new Int16Array(cap), tags = new Uint8Array(cap), day = new Uint32Array(cap * 5), night = new Uint32Array(cap * 5);
+  const grow = () => {
+    cap *= 2;
+    const k2 = new Int32Array(cap); k2.set(keys); keys = k2;
+    const x2 = new Int16Array(cap); x2.set(xs); xs = x2; const y2 = new Int16Array(cap); y2.set(ys); ys = y2;
+    const z2 = new Int16Array(cap); z2.set(zs); zs = z2; const s2 = new Int16Array(cap); s2.set(sums); sums = s2;
+    const t2 = new Uint8Array(cap); t2.set(tags); tags = t2;
+    const d2 = new Uint32Array(cap * 5); d2.set(day); day = d2; const n2 = new Uint32Array(cap * 5); n2.set(night); night = n2;
+  };
+  const SH0 = 0.64, SH1 = 0.68, SH2 = 0.82;
+  // kolejność y, x, z (zamiast z, y, x): po stabilnym sortowaniu po kluczu wychodzi ta sama lista, bo równe klucze mają
+  // równe z i x + y, a takie voxele w obu kolejnościach powstają według rosnącego y
+  for (let y = 0; y < RY; y++) for (let x = 0; x < RX; x++) {
+  const oc = C0 + x * DX + y * DY, zHi = Math.min(ZMAX - 1, cTop[oc]);
+  for (let z = Math.max(ZMIN, cBot[oc]); z <= zHi; z++) {
+    const gi = (z - ZMIN) * NN + oc, m = vox[gi]; if (!m) continue;
     const eT = !G(x, y, z + 1), eL = !G(x, y + 1, z), eR = !G(x + 1, y, z);
     if (!eT && !eL && !eR && z !== 0) continue;
+    if (n === cap) grow();
     const mt = MATS[m]!, nz = 1 + (h3(x * 1.3 + r, y * 0.7, z) - 0.5) * 2 * mt.noise;
-    const b0 = mt.c[0] * nz, b1 = mt.c[1] * nz, b2 = mt.c[2] * nz;
-    keys.push((x + y + z) * 256 + z + 16); xs.push(OX + (x - y) * 2); ys.push(OY + (x + y) - 2 * (z + 1)); zs.push(z); sums.push(x + y); tags.push(tg[(z - ZMIN) * NN + y * RX + x]);
-    if (mt.unlit) { for (const a of [day, night]) a.push(pk(b0, b1, b2), pk(b0 * 0.9, b1 * 0.9, b2 * 0.9), pk(b0 * 0.86, b1 * 0.86, b2 * 0.86), pk(b0 * 0.7, b1 * 0.7, b2 * 0.7), pk(b0 * 0.66, b1 * 0.66, b2 * 0.66)); continue; }
+    const b0 = mt.c[0] * nz, b1 = mt.c[1] * nz, b2 = mt.c[2] * nz, o = n * 5;
+    keys[n] = (x + y + z) * 256 + z + 16; xs[n] = OX + (x - y) * 2; ys[n] = OY + (x + y) - 2 * (z + 1); zs[n] = z; sums[n] = x + y; tags[n] = tagG[gi];
+    n++;
+    if (mt.unlit) {
+      day[o] = night[o] = pk(b0, b1, b2); day[o + 1] = night[o + 1] = pk(b0 * 0.9, b1 * 0.9, b2 * 0.9); day[o + 2] = night[o + 2] = pk(b0 * 0.86, b1 * 0.86, b2 * 0.86);
+      day[o + 3] = night[o + 3] = pk(b0 * 0.7, b1 * 0.7, b2 * 0.7); day[o + 4] = night[o + 4] = pk(b0 * 0.66, b1 * 0.66, b2 * 0.66);
+      continue;
+    }
     // cieniowanie kontaktowe
     let aT = 1, aL = 1, aR = 1;
     if (eT) aT -= 0.07 * ((G(x - 1, y, z + 1) ? 1 : 0) + (G(x + 1, y, z + 1) ? 1 : 0) + (G(x, y - 1, z + 1) ? 1 : 0) + (G(x, y + 1, z + 1) ? 1 : 0));
     if (eL) aL -= (G(x, y + 1, z - 1) ? 0.12 : 0) + (G(x - 1, y + 1, z) ? 0.08 : 0) + (G(x + 1, y + 1, z) ? 0.08 : 0);
     if (eR) aR -= (G(x + 1, y, z - 1) ? 0.12 : 0) + (G(x + 1, y - 1, z) ? 0.08 : 0) + (G(x + 1, y + 1, z) ? 0.08 : 0);
     const sT = eT && shaded(x + 0.5, y + 0.5, z + 1.02), sL = eL && shaded(x + 0.5, y + 1.02, z + 0.5);
-    const fT = sT ? [SH[0] * aT, SH[1] * aT, SH[2] * aT] : [1.02 * aT, aT, 0.97 * aT];
-    const fL = sL ? [((0.6 * SH[0]) / 0.64) * aL * 0.92, ((0.6 * SH[1]) / 0.64) * aL * 0.92, ((0.6 * SH[2]) / 0.64) * aL * 0.92] : [0.9 * aL, 0.885 * aL, 0.86 * aL];
-    const fR = [0.6 * aR, 0.62 * aR, 0.7 * aR];
+    const fT0 = sT ? SH0 * aT : 1.02 * aT, fT1 = sT ? SH1 * aT : aT, fT2 = sT ? SH2 * aT : 0.97 * aT;
+    const fL0 = sL ? ((0.6 * SH0) / 0.64) * aL * 0.92 : 0.9 * aL, fL1 = sL ? ((0.6 * SH1) / 0.64) * aL * 0.92 : 0.885 * aL, fL2 = sL ? ((0.6 * SH2) / 0.64) * aL * 0.92 : 0.86 * aL;
+    const fR0 = 0.6 * aR, fR1 = 0.62 * aR, fR2 = 0.7 * aR;
     const hi = eT ? 1.07 : 1, hiR = eT ? 1.12 : 1, lo = G(x, y, z - 1) ? 1 : 0.9;
-    day.push(pk(b0 * fT[0], b1 * fT[1], b2 * fT[2]), pk(b0 * fL[0] * hi, b1 * fL[1] * hi, b2 * fL[2] * hi), pk(b0 * fL[0] * lo, b1 * fL[1] * lo, b2 * fL[2] * lo),
-      pk(b0 * fR[0] * hiR, b1 * fR[1] * hiR, b2 * fR[2] * hiR), pk(b0 * fR[0] * lo, b1 * fR[1] * lo, b2 * fR[2] * lo));
-    if (mt.em) { const e = mt.em, n2 = 0.9 + h3(x, y, z) * 0.2; night.push(pk(e[0] * n2, e[1] * n2, e[2] * n2), pk(e[0] * n2, e[1] * n2 * 0.97, e[2] * n2 * 0.94), pk(e[0] * n2 * 0.95, e[1] * n2 * 0.92, e[2] * n2 * 0.88), pk(e[0] * 0.9, e[1] * 0.86, e[2] * 0.8), pk(e[0] * 0.85, e[1] * 0.8, e[2] * 0.74)); continue; }
+    day[o] = pk(b0 * fT0, b1 * fT1, b2 * fT2); day[o + 1] = pk(b0 * fL0 * hi, b1 * fL1 * hi, b2 * fL2 * hi); day[o + 2] = pk(b0 * fL0 * lo, b1 * fL1 * lo, b2 * fL2 * lo);
+    day[o + 3] = pk(b0 * fR0 * hiR, b1 * fR1 * hiR, b2 * fR2 * hiR); day[o + 4] = pk(b0 * fR0 * lo, b1 * fR1 * lo, b2 * fR2 * lo);
+    if (mt.em) {
+      const e = mt.em, n2 = 0.9 + h3(x, y, z) * 0.2;
+      night[o] = pk(e[0] * n2, e[1] * n2, e[2] * n2); night[o + 1] = pk(e[0] * n2, e[1] * n2 * 0.97, e[2] * n2 * 0.94); night[o + 2] = pk(e[0] * n2 * 0.95, e[1] * n2 * 0.92, e[2] * n2 * 0.88);
+      night[o + 3] = pk(e[0] * 0.9, e[1] * 0.86, e[2] * 0.8); night[o + 4] = pk(e[0] * 0.85, e[1] * 0.8, e[2] * 0.74);
+      continue;
+    }
     let l0 = 0, l1 = 0, l2 = 0;
-    if (z >= 0) for (let s = 0; s < src.length; s++) {
+    if (z >= 0) for (const s of LCELL[((y / LB) | 0) * LBX + ((x / LB) | 0)]) {
       const q = src[s], dx = x - q.x, dy = y - q.y, dz = z - q.z, d2 = dx * dx + dy * dy + dz * dz;
       if (d2 >= q.r * q.r) continue;
       let k = 1 - Math.sqrt(d2) / q.r; k = k * k * q.p; l0 += k * q.c[0]; l1 += k * q.c[1]; l2 += k * q.c[2];
     }
-    const nT = [(0.2 + l0) * aT, (0.24 + l1) * aT, (0.42 + l2) * aT], nL = [(0.17 + l0 * 0.95) * aL, (0.2 + l1 * 0.95) * aL, (0.36 + l2 * 0.95) * aL], nR = [(0.12 + l0 * 0.7) * aR, (0.15 + l1 * 0.7) * aR, (0.28 + l2 * 0.7) * aR];
-    night.push(pk(b0 * nT[0], b1 * nT[1], b2 * nT[2]), pk(b0 * nL[0] * hi, b1 * nL[1] * hi, b2 * nL[2] * hi), pk(b0 * nL[0] * lo, b1 * nL[1] * lo, b2 * nL[2] * lo),
-      pk(b0 * nR[0] * hiR, b1 * nR[1] * hiR, b2 * nR[2] * hiR), pk(b0 * nR[0] * lo, b1 * nR[1] * lo, b2 * nR[2] * lo));
+    const nT0 = (0.2 + l0) * aT, nT1 = (0.24 + l1) * aT, nT2 = (0.42 + l2) * aT;
+    const nL0 = (0.17 + l0 * 0.95) * aL, nL1 = (0.2 + l1 * 0.95) * aL, nL2 = (0.36 + l2 * 0.95) * aL;
+    const nR0 = (0.12 + l0 * 0.7) * aR, nR1 = (0.15 + l1 * 0.7) * aR, nR2 = (0.28 + l2 * 0.7) * aR;
+    night[o] = pk(b0 * nT0, b1 * nT1, b2 * nT2); night[o + 1] = pk(b0 * nL0 * hi, b1 * nL1 * hi, b2 * nL2 * hi); night[o + 2] = pk(b0 * nL0 * lo, b1 * nL1 * lo, b2 * nL2 * lo);
+    night[o + 3] = pk(b0 * nR0 * hiR, b1 * nR1 * hiR, b2 * nR2 * hiR); night[o + 4] = pk(b0 * nR0 * lo, b1 * nR1 * lo, b2 * nR2 * lo);
   }
-  const n = keys.length, order = new Uint32Array(n); for (let i = 0; i < n; i++) order[i] = i;
-  const K = Int32Array.from(keys); order.sort((a, b) => K[a] - K[b]);
-  const L: List = { r: r & 3, n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int16Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
+  }
+  // sortowanie po głębokości przez zliczanie (stabilne: równe klucze w kolejności powstania, jak przy sort)
+  let kmin = 0x7fffffff, kmax = -0x7fffffff;
+  for (let i = 0; i < n; i++) { const k = keys[i]; if (k < kmin) kmin = k; if (k > kmax) kmax = k; }
+  const order = new Uint32Array(n);
+  if (n) {
+    const C = new Int32Array(kmax - kmin + 2);
+    for (let i = 0; i < n; i++) C[keys[i] - kmin + 1]++;
+    for (let k = 1; k < C.length; k++) C[k] += C[k - 1];
+    for (let i = 0; i < n; i++) order[C[keys[i] - kmin]++] = i;
+  }
+  const L: List = { r, n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int16Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
   for (let i = 0; i < n; i++) {
-    const o = order[i]; L.key[i] = K[o]; L.X[i] = xs[o]; L.Y[i] = ys[o]; L.z[i] = zs[o]; L.sum[i] = sums[o]; L.tag[i] = tags[o];
+    const o = order[i]; L.key[i] = keys[o]; L.X[i] = xs[o]; L.Y[i] = ys[o]; L.z[i] = zs[o]; L.sum[i] = sums[o]; L.tag[i] = tags[o];
     for (let c = 0; c < 5; c++) { L.col[0][i * 5 + c] = day[o * 5 + c]; L.col[1][i * 5 + c] = night[o * 5 + c]; }
   }
   return L;
