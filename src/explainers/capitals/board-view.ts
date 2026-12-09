@@ -57,6 +57,10 @@ export interface BoardViewOpts {
   /** telefon z kartami, duża plansza: okno planszy przesuwa się palcem (z bezwładnością) i powiększa płynnie dwoma palcami;
    *  start pokazuje więcej niż 1:1. Bez tego okno przewija tylko wybór karty (plansze stolic). */
   pan?: boolean;
+  /** własny prostokąt miejsca na płótnie zamiast board.tagBounds (zbliżenie położone na makiecie regionu); null = zwykły */
+  bounds?: (tag: number) => number[] | null;
+  /** największe przybliżenie do miejsca jako krotność skali całej planszy (domyślnie 3) */
+  zoomMax?: (tag: number) => number;
 }
 
 export function createBoardView(o: BoardViewOpts) {
@@ -99,13 +103,13 @@ export function createBoardView(o: BoardViewOpts) {
   function zoomTo(tag: number, animate = true) {
     const board = o.board();
     if (!board) return;
-    const b = tag ? board.tagBounds(tag) : null;
+    const b = tag ? o.bounds?.(tag) ?? board.tagBounds(tag) : null;
     if (!full && !narrow) { if (b) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H); return; }
     baseLevels(); board.setQuiet(!!b);
     if (!b) { zoomed = 0; glide(0, levels[0], cfx, cfy, animate); return; }
     // na telefonie kadr jest mały, więc margines na etykietę działki węższy, a skala najwyżej 2× (piksele 1:2)
     const padX = full ? 56 : 20, padY = full ? 56 : 36, fit = levels[0];
-    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), ((full ? stage.clientHeight : baseH) - 2 * padY) / (b[3] - b[1] + 1), full ? fit * 3 : 2));
+    const z = Math.max(fit, Math.min((stage.clientWidth - 2 * padX) / (b[2] - b[0] + 1), ((full ? stage.clientHeight : baseH) - 2 * padY) / (b[3] - b[1] + 1), full ? fit * (o.zoomMax?.(tag) ?? 3) : 2));
     levels = [fit, z]; zoomed = tag;
     glide(1, z, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, animate);
   }

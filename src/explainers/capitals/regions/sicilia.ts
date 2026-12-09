@@ -18,7 +18,10 @@ import { M, h3 } from '../materials';
 import type { City, CityActors, Mat, World } from '../engine';
 import { PALERMO } from '../cities/palermo';
 import { PLOT_WHERE } from '../plot-geo';
-import relief from './data/sicilia.relief.json';
+import relief1 from './data/sicilia.relief.json';
+
+/** dane rzeźby z build-region-relief.mjs (sicilia: 1,2 pola na km; sicilia2: 2,4 pola na km, ładowane osobno) */
+export type Relief = typeof relief1;
 
 type Put = (x: number, y: number, z: number, m: Mat) => void;
 /** winietka: środek, promień, poziom terenu (0 = z terenu), flat: wyrównać teren w promieniu `lev` (domyślnie r) */
@@ -31,16 +34,34 @@ export interface IslandInfo {
   proj(lon: number, lat: number): [number, number];
   /** północ i wschód jako wektory jednostkowe w osiach świata */
   nv: number[]; ev: number[];
+  /** pola makiety na pole makiety podstawowej (1 albo 2, ?hd) */
+  k: number;
 }
-let made: { city: City; geo: { side: number; origin: number; plots: false; top: number; zmax: number }; info: IslandInfo } | null = null;
+type Model = { city: City; geo: { side: number; origin: number; plots: false; top: number; zmax: number; ui?: number }; info: IslandInfo };
+const made = new Map<number, Model>();
+let active: { k: number; relief: Relief } = { k: 1, relief: relief1 };
 
-/** model Sycylii (liczony raz) */
+/** Gęstsza makieta (?hd, docs/PLAN-SYCYLIA.md): K = 2, czyli 2,4 pola na km z danych sicilia2. Od tej chwili sicilia()
+ *  zwraca ją także zbliżeniom (old-plots.ts). */
+export function useSiciliaHd(relief: Relief) { active = { k: 2, relief }; }
+
+/** model Sycylii w bieżącej gęstości (liczony raz na gęstość) */
 export function sicilia() {
-  if (!made) made = make();
-  return made;
+  const { k, relief } = active;
+  if (!made.has(k)) made.set(k, make(k, relief));
+  return made.get(k)!;
 }
 
-function make() {
+/** K: pola tej makiety na pole makiety podstawowej (1,2 pola na km). Teren liczy się na gęstej siatce, a stałe w polach
+ *  (promienie, pas morza, zasięgi szukania, trasy łodzi, światła) są mnożone przez K. Winietki, świątynia w Agrigento
+ *  i łodzie są budowane w skali K (World.scale), czyli klocek winietki to K × K × K voxeli i winietki mają tę samą
+ *  wielkość co przy K = 1; ich kod widzi wyspę w polach makiety podstawowej (widok zgrubny, coarse()). Wzory pokrycia
+ *  terenu (łaty pól, rzędy winnic) też idą po polach podstawowych, więc mają tę samą wielkość w km. Przy K = 1 wynik
+ *  jest voxel w voxel ten sam co przed wprowadzeniem K. */
+function make(K: number, relief: Relief) {
+  /** przewyższenie: Etna w voxelach (D2 w planie: 90 przy K = 2, czyli trochę płasko względem winietek) i mnożnik progów
+   *  stromizny względem K = 1 */
+  const ETNA_H = K === 1 ? 58 : 90, VZ = ETNA_H / 58;
   /* ---------- projekcja jak w scripts/build-region-relief.mjs ---------- */
   const S = relief.proj.side, SC = relief.proj.scale, LAT0 = relief.proj.center[0], LON0 = relief.proj.center[1];
   const UNIT = (relief as { unit?: number }).unit ?? 2;
@@ -70,9 +91,9 @@ function make() {
 
   /* ---------- Salina powiększona do rozmiaru winietki: dwa garby (Monte Fossa delle Felci i Monte dei Porri) ---------- */
   const W_ = PLOT_WHERE.palermo;
-  const SALINA = proj(W_.eolie[0], W_.eolie[1]), SAL_R = 7;
-  for (let y = SALINA[1] - SAL_R - 1; y <= SALINA[1] + SAL_R + 1; y++) for (let x = SALINA[0] - SAL_R - 1; x <= SALINA[0] + SAL_R + 1; x++) {
-    const d = Math.hypot(x - SALINA[0], y - SALINA[1]) + (h3(x, y, 21) < 0.5 ? 0.4 : 0);
+  const SALINA = proj(W_.eolie[0], W_.eolie[1]), SAL_R = 7 * K;
+  for (let y = SALINA[1] - SAL_R - K; y <= SALINA[1] + SAL_R + K; y++) for (let x = SALINA[0] - SAL_R - K; x <= SALINA[0] + SAL_R + K; x++) {
+    const d = Math.hypot(x - SALINA[0], y - SALINA[1]) + (h3(x, y, 21) < 0.5 ? 0.4 * K : 0);
     if (!inGrid(x, y) || d > SAL_R) continue;
     DEEP[y * S + x] = 255;
     MET[y * S + x] = Math.max(MET[y * S + x], 30);
@@ -81,7 +102,7 @@ function make() {
 
   /** odległość od lądu w polach (chamfer 3-4, prawie euklidesowa, więc pas morza wokół małych wysp jest okrągły, nie kwadratowy):
    *  morze makiety to pas SEA_W pól wokół brzegu, dalej świat jest pusty */
-  const SEA_W = 16, DIST = new Uint8Array(S * S);
+  const SEA_W = 16 * K, DIST = new Uint8Array(S * S);
   {
     const D = new Uint16Array(S * S).fill(60000);
     for (let i = 0; i < S * S; i++) if (DEEP[i] === 255) D[i] = 0;
@@ -103,14 +124,14 @@ function make() {
       SM[y * S + x] = s / n;
     }
   }
-  /** metry → voxele: najwyższe pole po wygładzeniu (Etna) daje 58, Madonie (1979 m) ok. 38; wykładnik 0,9 trzyma
-   *  pagórki w głębi wyspy nisko, żeby Etna nad nimi górowała */
+  /** metry → voxele: najwyższe pole po wygładzeniu (Etna) daje ETNA_H (58 przy K = 1), Madonie (1979 m) ok. 2/3 tego;
+   *  wykładnik 0,9 trzyma pagórki w głębi wyspy nisko, żeby Etna nad nimi górowała */
   const PEAK = SM.reduce((a, b) => Math.max(a, b), 0);
-  const vox = (m: number) => Math.max(1, Math.round(58 * Math.pow(m / PEAK, 0.9)));
+  const vox = (m: number) => Math.max(1, Math.round(ETNA_H * Math.pow(m / PEAK, 0.9)));
   // Salina: dwa garby w skali winietki (prawdziwe szczyty mają po ok. 900 m, ale wyspa jest tu kilka razy większa)
   const salinaH = (x: number, y: number) => {
     const b = (cx: number, cy: number, r: number, h: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * (0.5 + 0.5 * Math.cos(Math.PI * d)); };
-    return Math.round(Math.max(b(SALINA[0] - 2, SALINA[1] - 2, 5.5, 11), b(SALINA[0] + 3, SALINA[1] - 1, 4.5, 9)));
+    return Math.round(Math.max(b(SALINA[0] - 2 * K, SALINA[1] - 2 * K, 5.5 * K, 11 * K), b(SALINA[0] + 3 * K, SALINA[1] - K, 4.5 * K, 9 * K)));
   };
 
   /** najbliższe pole lądu (gdy punkt z PLOT_WHERE wypadł w morzu) i przesunięcie w głąb lądu o `k` pól */
@@ -118,17 +139,19 @@ function make() {
     let [x, y] = p;
     if (!isLand(x, y)) {
       let best: [number, number] = p, bd = 1e9;
-      for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) if (isLand(x + dx, y + dy) && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = [x + dx, y + dy]; }
+      for (let dy = -8 * K; dy <= 8 * K; dy++) for (let dx = -8 * K; dx <= 8 * K; dx++) if (isLand(x + dx, y + dy) && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = [x + dx, y + dy]; }
       [x, y] = best;
     }
-    // kierunek od morza: średnia z wektorów do pól morza w promieniu 6
+    // kierunek od morza: średnia z wektorów do pól morza w promieniu 6 (pól podstawowych)
     let vx = 0, vy = 0;
-    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (!isLand(x + dx, y + dy)) { const d = Math.hypot(dx, dy) || 1; vx -= dx / d; vy -= dy / d; }
+    for (let dy = -6 * K; dy <= 6 * K; dy++) for (let dx = -6 * K; dx <= 6 * K; dx++) if (!isLand(x + dx, y + dy)) { const d = Math.hypot(dx, dy) || 1; vx -= dx / d; vy -= dy / d; }
     const l = Math.hypot(vx, vy);
-    return l ? [Math.round(x + (vx / l) * k), Math.round(y + (vy / l) * k)] : [x, y];
+    return l ? [Math.round(x + (vx / l) * k * K), Math.round(y + (vy / l) * k * K)] : [x, y];
   };
 
-  /* ---------- winietki: środek, promień wyrównanego terenu, wysokość (0 = z terenu), flat = wyrównać teren ---------- */
+  /* ---------- winietki: środek, promień wyrównanego terenu, wysokość (0 = z terenu), flat = wyrównać teren ----------
+     Środek `c` jest w polach tej makiety, a promienie `r`, `lev` i poziom `g` w polach i voxelach makiety podstawowej
+     (winietki są w skali K). */
   const at = (id: keyof typeof W_) => proj(W_[id][0], W_[id][1]);
   const OLD_TOWN = proj(13.361, 38.116); // Quattro Canti
   const VIG: Vig[] = [
@@ -150,7 +173,7 @@ function make() {
   ];
   const vig = (id: string) => VIG.find((v) => v.id === id)!;
   const ETNA = (() => { let b = 0, bi = 0; for (let i = 0; i < S * S; i++) if (SM[i] > b) { b = SM[i]; bi = i; } return [bi % S, (bi / S) | 0] as [number, number]; })();
-  const STROMBOLI = (() => { const [sx, sy] = proj(15.213, 38.79); let b = -1, p: [number, number] = [sx, sy]; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (isLand(sx + dx, sy + dy) && MET[(sy + dy) * S + sx + dx] > b) { b = MET[(sy + dy) * S + sx + dx]; p = [sx + dx, sy + dy]; } return p; })();
+  const STROMBOLI = (() => { const [sx, sy] = proj(15.213, 38.79); let b = -1, p: [number, number] = [sx, sy]; for (let dy = -4 * K; dy <= 4 * K; dy++) for (let dx = -4 * K; dx <= 4 * K; dx++) if (isLand(sx + dx, sy + dy) && MET[(sy + dy) * S + sx + dx] > b) { b = MET[(sy + dy) * S + sx + dx]; p = [sx + dx, sy + dy]; } return p; })();
   const dEtna = (x: number, y: number) => Math.hypot(x - ETNA[0], y - ETNA[1]);
 
   /* ---------- wysokość pól: model terenu, plaże na poziomie 0, wyrównane winietki ---------- */
@@ -158,22 +181,64 @@ function make() {
   const seaNear = (x: number, y: number) => !isLand(x + 1, y) || !isLand(x - 1, y) || !isLand(x, y + 1) || !isLand(x, y - 1);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x;
-    H[i] = !isLand(x, y) ? -1 : Math.hypot(x - SALINA[0], y - SALINA[1]) <= SAL_R + 0.5 ? (seaNear(x, y) ? 0 : 1 + salinaH(x, y)) : MET[i] < 12 && seaNear(x, y) ? 0 : vox(SM[i]);
+    H[i] = !isLand(x, y) ? -1 : Math.hypot(x - SALINA[0], y - SALINA[1]) <= SAL_R + 0.5 * K ? (seaNear(x, y) ? 0 : K + salinaH(x, y)) : MET[i] < 12 && seaNear(x, y) ? 0 : vox(SM[i]);
   }
+  /** środek winietki w polach tej makiety: środek jej pola zgrubnego (przy K = 1 to samo pole) */
+  const fc = (v: Vig): [number, number] => [Math.floor(v.c[0] / K) * K + (K - 1) / 2, Math.floor(v.c[1] / K) * K + (K - 1) / 2];
   for (const v of VIG) {
-    const [cx, cy] = v.c;
+    const [cx, cy] = fc(v);
     if (!v.flat) continue;
-    if (!v.g) v.g = Math.max(1, H[cy * S + cx]);
-    const R = v.lev ?? v.r;
-    for (let y = cy - R - 4; y <= cy + R + 4; y++) for (let x = cx - R - 4; x <= cx + R + 4; x++) {
+    if (!v.g) v.g = Math.max(1, Math.round(H[v.c[1] * S + v.c[0]] / K));
+    const R = (v.lev ?? v.r) * K, G = v.g * K, RR = 4 * K;
+    for (let y = Math.floor(cy - R - RR); y <= cy + R + RR; y++) for (let x = Math.floor(cx - R - RR); x <= cx + R + RR; x++) {
       if (!isLand(x, y)) continue;
       const d = Math.hypot(x - cx, y - cy), i = y * S + x;
-      if (d <= R) H[i] = v.g;
-      else if (d <= R + 4) { const k = (d - R) / 4; H[i] = Math.round(v.g * (1 - k) + H[i] * k); }
+      if (d <= R) H[i] = G;
+      else if (d <= R + RR) { const k = (d - R) / RR; H[i] = Math.round(G * (1 - k) + H[i] * k); }
+    }
+  }
+  // K > 1: teren w obrębie winietek ma schodki pól zgrubnych (wysokość pola zgrubnego = K × średnia / K), żeby klocki
+  // winietek, budowane w skali K, leżały równo na terenie, a nie między jego drobnymi stopniami
+  if (K > 1) for (const v of VIG) {
+    const ccx = Math.floor(v.c[0] / K), ccy = Math.floor(v.c[1] / K);
+    for (let y = ccy - v.r - 1; y <= ccy + v.r + 1; y++) for (let x = ccx - v.r - 1; x <= ccx + v.r + 1; x++) {
+      if (Math.hypot(x - ccx, y - ccy) > v.r + 1) continue;
+      let s = 0, n = 0;
+      for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (isLand(x * K + i, y * K + j)) { s += H[(y * K + j) * S + x * K + i]; n++; }
+      if (!n) continue;
+      const q = Math.round(s / n / K) * K;
+      for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (isLand(x * K + i, y * K + j)) H[(y * K + j) * S + x * K + i] = q;
     }
   }
   const hAt = (x: number, y: number) => (inGrid(x, y) ? H[y * S + x] : -1);
-  const inVig = (x: number, y: number, m = 1) => VIG.some((v) => Math.hypot(x - v.c[0], y - v.c[1]) <= v.r + m);
+  const inVig = (x: number, y: number, m = 1) => VIG.some((v) => { const [cx, cy] = fc(v); return Math.hypot(x - cx, y - cy) <= (v.r + m) * K; });
+
+  /** Wyspa widziana w polach makiety podstawowej (dla kodu winietek budowanych w skali K): pole zgrubne to K × K pól.
+   *  Ląd, gdy co najmniej połowa pól jest lądem; poziom to średnia wysokość lądu przez K; morze, gdy nie ląd i choć jedno
+   *  pole morza. Przy K = 1 to te same funkcje co dla terenu. */
+  const C = K === 1 ? { isLand, isSea, hAt, seaNear, dist: (x: number, y: number) => DIST[y * S + x] } : (() => {
+    const CS = Math.ceil(S / K), L = new Uint8Array(CS * CS), SE = new Uint8Array(CS * CS), HC = new Int16Array(CS * CS).fill(-1), DC = new Uint8Array(CS * CS);
+    for (let y = 0; y < CS; y++) for (let x = 0; x < CS; x++) {
+      let land = 0, sea = 0, hs = 0, dm = 255;
+      for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) {
+        const fx = x * K + i, fy = y * K + j;
+        if (isLand(fx, fy)) { land++; hs += H[fy * S + fx]; } else if (isSea(fx, fy)) sea++;
+        if (inGrid(fx, fy)) dm = Math.min(dm, DIST[fy * S + fx]);
+      }
+      const c = y * CS + x;
+      if (land * 2 >= K * K) { L[c] = 1; HC[c] = Math.round(hs / land / K); } else if (sea) SE[c] = 1;
+      DC[c] = Math.floor(dm / K);
+    }
+    const ok = (x: number, y: number) => x >= 0 && y >= 0 && x < CS && y < CS;
+    const isLandC = (x: number, y: number) => ok(x, y) && L[y * CS + x] === 1;
+    return {
+      isLand: isLandC, isSea: (x: number, y: number) => ok(x, y) && SE[y * CS + x] === 1, hAt: (x: number, y: number) => (ok(x, y) ? HC[y * CS + x] : -1),
+      seaNear: (x: number, y: number) => !isLandC(x + 1, y) || !isLandC(x - 1, y) || !isLandC(x, y + 1) || !isLandC(x, y - 1),
+      dist: (x: number, y: number) => (ok(x, y) ? DC[y * CS + x] : 0),
+    };
+  })();
+  /** winietka w polach zgrubnych (dla jej kodu) */
+  const vigC = (id: string): Vig => { const v = vig(id); return K === 1 ? v : { ...v, c: [Math.floor(v.c[0] / K), Math.floor(v.c[1] / K)] }; };
 
   /** dom: ściany z oknami od frontu (+x, +y), dach z dachówki ze szczytem albo płaski taras; `g`: poziom terenu */
   function house(put: Put, x0: number, y0: number, wx: number, wy: number, h: number, g: number, wall: Mat, roof: 'tile' | 'flat' = 'tile') {
@@ -212,11 +277,14 @@ function make() {
       if (!isLand(x, y)) continue;
       const h = H[y * S + x], m = SM[y * S + x], [lon, lat] = unproj(x, y), de = dEtna(x, y);
       const low = Math.min(h, hAt(x + 1, y), hAt(x - 1, y), hAt(x, y + 1), hAt(x, y - 1));
-      const steep = Math.max(h - hAt(x + 1, y), h - hAt(x - 1, y), h - hAt(x, y + 1), h - hAt(x, y - 1));
-      const k = h3(x, y, 5), p = h3(x >> 2, y >> 2, 6) * 0.7 + k * 0.3;
+      // stromizna w voxelach na pole; progi (4: skała, 2: drzewa i wierzch zbocza) są z K = 1, więc przeliczone na tę makietę
+      const steep = (Math.max(h - hAt(x + 1, y), h - hAt(x - 1, y), h - hAt(x, y + 1), h - hAt(x, y - 1)) * K) / VZ;
+      // px, py: pole makiety podstawowej, po nim idą wzory pokrycia (łaty, rzędy), żeby miały tę samą wielkość w km
+      const px = Math.floor(x / K), py = Math.floor(y / K);
+      const k = h3(x, y, 5), p = h3(px >> 2, py >> 2, 6) * 0.7 + k * 0.3;
       // strefy: Etna, wyspy wulkaniczne (Liparyjskie, Ustica), Równina Katańska i Conca d'Oro (cytrusy), zachód (winnice),
       // płaskowyż Iblei (murki), góry północy (lasy), szklarnie koło Vittorii, reszta to pszenica i pastwiska w głębi wyspy
-      const etna = de < 26 && m > 180 && lon > 14.7;
+      const etna = de < 26 * K && m > 180 && lon > 14.7;
       const volc = lat > 38.35;
       const citrus = m < 140 && ((lat > 37.3 && lat < 37.5 && lon > 14.72 && lon < 15.08) || (lat > 38.0 && lat < 38.16 && lon > 13.22 && lon < 13.48) || (etna && m < 500 && lon > 15.05));
       const west = lon < 12.95 && m < 350;
@@ -233,12 +301,13 @@ function make() {
       else if (volc) top = p < 0.4 ? 'lava3' : k < 0.6 ? 'scrub1' : 'scrub2';
       else if (steep >= 4) top = rockM(h);
       else if (citrus) top = k < 0.6 ? 'grass2' : 'soil';
-      else if (green) top = h3(x >> 1, y >> 1, 8) < 0.6 ? 'serra' : 'soil2';
-      else if (west) { const f = h3(Math.floor(x / 3), Math.floor(y / 3), 7); top = f < 0.55 ? ((x + y) & 1 ? 'vine1' : 'vine2') : f < 0.7 ? 'baWheat2' : f < 0.85 ? 'olive1' : 'grass2'; }
-      else if (iblei) top = (x % 7 === 0 || y % 6 === 0) && k < 0.8 ? 'stoneG' : p < 0.25 ? (k < 0.5 ? 'baWheat2' : 'stubble') : k < 0.6 ? 'grass2' : 'grass3';
+      else if (green) top = h3(px >> 1, py >> 1, 8) < 0.6 ? 'serra' : 'soil2';
+      else if (west) { const f = h3(Math.floor(px / 3), Math.floor(py / 3), 7); top = f < 0.55 ? ((px + py) & 1 ? 'vine1' : 'vine2') : f < 0.7 ? 'baWheat2' : f < 0.85 ? 'olive1' : 'grass2'; }
+      // murki: cienkie linie co 7 i 6 pól podstawowych
+      else if (iblei) top = (x % (7 * K) === 0 || y % (6 * K) === 0) && k < 0.8 ? 'stoneG' : p < 0.25 ? (k < 0.5 ? 'baWheat2' : 'stubble') : k < 0.6 ? 'grass2' : 'grass3';
       else if (north) top = p < 0.55 ? (k < 0.5 ? 'mtOak' : 'cbBeech') : p < 0.8 ? 'grass3' : 'mtScrub';
       else if (m > 1300) top = k < 0.4 ? 'mtScrub' : k < 0.7 ? 'grass3' : 'siRock';
-      else { const f = h3(Math.floor(x / 4), Math.floor(y / 3), 9); top = f < 0.5 ? (k < 0.5 ? 'baWheat' : 'baWheat2') : f < 0.65 ? 'stubble' : f < 0.75 ? 'soil2' : f < 0.88 ? (k < 0.5 ? 'olive1' : 'grass2') : 'broom'; }
+      else { const f = h3(Math.floor(px / 4), Math.floor(py / 3), 9); top = f < 0.5 ? (k < 0.5 ? 'baWheat' : 'baWheat2') : f < 0.65 ? 'stubble' : f < 0.75 ? 'soil2' : f < 0.88 ? (k < 0.5 ? 'olive1' : 'grass2') : 'broom'; }
       set(x, y, h, top);
       // zbocza: warstwa tuż pod wierzchem ma kolor powierzchni, niżej skała (na Etnie lawa)
       for (let z = Math.max(-1, low); z < h; z++) set(x, y, z, z <= 0 ? 'sand2' : z === h - 1 && steep <= 2 ? top : z < h - 2 || steep >= 4 ? rockM(z) : 'soil');
@@ -262,32 +331,40 @@ function make() {
       set(cx, cy, g, 'fire');
       if (r) for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) set(cx + dx, cy + dy, g + 1, 'lava1');
       chimney(cx, cy, g + 1, true);
-      light({ x: cx, y: cy, z: g + 1, r: r ? 12 : 7, c: [1, 0.45, 0.15], p: 0.9 });
+      light({ x: cx, y: cy, z: g + 1, r: (r ? 12 : 7) * K, c: [1, 0.45, 0.15], p: 0.9 });
     }
     // stada owiec na pastwiskach w głębi wyspy
     for (let i = 0; i < 26; i++) {
       const [fx, fy] = proj(13.3 + rnd() * 1.3, 37.35 + rnd() * 0.5);
       if (!isLand(fx, fy) || inVig(fx, fy, 3) || SM[fy * S + fx] > 1100) continue;
-      for (let j = 0; j < 5; j++) { const sx = fx + ((rnd() * 5) | 0) - 2, sy = fy + ((rnd() * 5) | 0) - 2; if (isLand(sx, sy) && !inVig(sx, sy, 2)) set(sx, sy, hAt(sx, sy) + 1, 'mtSheep'); }
+      for (let j = 0; j < 5; j++) { const sx = fx + ((rnd() * 5 * K) | 0) - 2 * K, sy = fy + ((rnd() * 5 * K) | 0) - 2 * K; if (isLand(sx, sy) && !inVig(sx, sy, 2)) set(sx, sy, hAt(sx, sy) + 1, 'mtSheep'); }
     }
     // Dolina Świątyń w Agrigento: kolumny świątyni Zgody na grzbiecie nad morzem (scenografia)
+    // (w skali winietek, jak one)
+    w.scale(K);
     {
-      const [ax, ay] = proj(13.592, 37.29), g = hAt(ax, ay);
+      const [fx, fy] = proj(13.592, 37.29), ax = Math.floor(fx / K), ay = Math.floor(fy / K), g = C.hAt(ax, ay);
       for (let y = ay - 1; y <= ay + 1; y++) for (let x = ax - 2; x <= ax + 2; x++) set(x, y, g + 1, 'palT2');
       for (let x = ax - 2; x <= ax + 2; x += 2) for (const y of [ay - 1, ay + 1]) { set(x, y, g + 2, 'palT1'); set(x, y, g + 3, 'palT1'); }
       for (let y = ay - 1; y <= ay + 1; y++) for (let x = ax - 2; x <= ax + 2; x++) set(x, y, g + 4, 'palT2');
       set(ax, ay, g + 5, 'palT2');
     }
 
-    /* ---------- winietki ---------- */
-    interface VPut extends Put { man(x: number, y: number, z: number, coat?: string): void; smoke(x: number, y: number, z: number): void }
+    /* ---------- winietki ----------
+       Budowane w skali K (w.scale już ustawione) i w polach makiety podstawowej: nazwy niżej przesłaniają funkcje terenu
+       ich widokiem zgrubnym (C), więc kod winietek jest ten sam dla każdego K. */
+    {
+    const { isLand, isSea, hAt, seaNear } = C, vig = vigC;
+    interface VPut extends Put { man(x: number, y: number, z: number, coat?: string): void; smoke(x: number, y: number, z: number): void; light(l: Parameters<World['light']>[0]): void }
     /** winietka jako pole silnika (podpis nad nią), budowana we współrzędnych świata */
     function vignette(id: string, tagId: number, fn: (v: Vig, put: VPut) => void) {
       const v = vig(id), x0 = v.c[0] - v.r - 2, y0 = v.c[1] - v.r - 2, n = v.r * 2 + 5;
       const put = ((x: number, y: number, z: number, m: Mat) => set(x - x0, y - y0, z, m)) as VPut;
       put.man = (x, y, z, coat) => person(x - x0, y - y0, z, coat);
       put.smoke = (x, y, z) => chimney(x - x0, y - y0, z, true);
-      field(x0, y0, n, n, tagId, () => 0, () => fn(v, put));
+      // światło we współrzędnych świata jak reszta winietki (w.light w polu dodaje początek pola, więc trzeba je odjąć)
+      put.light = (l) => light({ ...l, x: l.x - x0, y: l.y - y0 });
+      field(x0 * K, y0 * K, n * K, n * K, tagId, () => 0, () => fn(v, put));
     }
     /** polana winietki: wyrównany teren, na obwodzie murek z kamienia z przerwą od strony widza */
     function clearing(v: Vig, put: Put, ground: (x: number, y: number) => Mat, wall: Mat[] | null = ['stoneG', 'stoneS']) {
@@ -384,6 +461,8 @@ function make() {
       }
       for (let k = 0; k < 6; k++) { const x = cx - r + ((rnd() * r * 2) | 0), y = cy - r + ((rnd() * r * 2) | 0); if (!free(x, y, 1, 1)) continue; take(x, y, 1, 1); put(x, y, g + 1, 'palmT'); put(x, y, g + 2, 'palmT'); put(x, y, g + 3, 'palmL'); }
       w.light({ x: cx, y: cy, z: g + 5, r: 14, c: WARM, p: 0.9 });
+      // miasto ma pięć miejsc, więc żadne nie daje mu nazwy: podpis „Palermo” stawiamy osobno
+      w.caption((cx - r) * K, (cy - r) * K, (r * 2 + 1) * K, (r * 2 + 1) * K, 'Palermo');
     }
 
     /* Mondello: plaża w zatoce pod Monte Gallo i Pellegrino, kabiny w paski, pawilon kąpielowy na palach, budka z ośmiornicą */
@@ -415,7 +494,7 @@ function make() {
       const s = seaAround(cx, cy, v.r + 3);
       s.filter((_, i) => i % 11 === 0).slice(0, 3).forEach(([x, y]) => boat(put, x, y, 'pInk'));
       // faraglioni: dwie skały w wodzie
-      const far = s.filter(([x, y]) => DIST[y * S + x] >= 2).slice(0, 40);
+      const far = s.filter(([x, y]) => C.dist(x, y) >= 2).slice(0, 40);
       for (const [fx, fy, h] of [[...(far[3] ?? [cx, cy]), 6], [...(far[25] ?? [cx, cy]), 4]] as [number, number, number][]) if (isSea(fx, fy)) for (let z = 0; z <= h; z++) { put(fx, fy, z, z === h ? 'scrub2' : 'siRock'); if (z < h - 2) put(fx + 1, fy, z, 'siRock2'); }
       put.man(cx + 1, cy + 1, g + 1, 'cWhite'); put.man(cx - 1, cy + 3, g + 1);
     });
@@ -490,7 +569,7 @@ function make() {
       // pole bakłażanów z rzędami krzaków
       for (let y = cy + 1; y <= cy + 6; y++) for (let x = cx - 7; x <= cx - 4; x += 2) if (isLand(x, y) && Math.hypot(x - cx, y - cy) < v.r - 0.5) put(x, y, g + 1, y % 2 ? 'melan' : 'tomG');
       put.man(cx + 3, cy + 4, g + 1, 'cWhite'); put.man(cx, cy + 6, g + 1); put.man(cx - 5, cy + 3, g + 1, 'cWhite');
-      w.light({ x: v.c[0], y: v.c[1], z: g + 4, r: 10, c: WARM, p: 0.9 });
+      put.light({ x: v.c[0], y: v.c[1], z: g + 4, r: 10, c: WARM, p: 0.9 });
     });
 
     /* Acireale: kiosk z granitą i brioszkami pod zielono-białą markizą, nad morzem pod Etną */
@@ -503,7 +582,7 @@ function make() {
       // limony z cytrynami dookoła
       for (const [x, y] of [[cx - 3, cy - 2], [cx + 3, cy - 3], [cx - 3, cy + 2]]) { put(x, y, g + 1, 'trunk'); put(x, y, g + 2, 'lemL'); put(x, y, g + 3, 'lemY'); }
       put.man(cx + 2, cy + 2, g + 1); put.man(cx + 1, cy + 3, g + 1, 'cWhite'); put.man(cx + 3, cy + 1, g + 1);
-      w.light({ x: cx, y: cy, z: g + 3, r: 7, c: WARM, p: 0.95 });
+      put.light({ x: cx, y: cy, z: g + 3, r: 7, c: WARM, p: 0.95 });
     });
 
     /* Bronte: pistacje na czarnej lawie zachodniego zbocza Etny, bez wyrównania; murki z lawy, zbieracze */
@@ -557,7 +636,7 @@ function make() {
       house(put, cx + 2, cy + 2, 3, 2, 2, g, 'palT1', 'flat');
       for (let x = cx + 2; x <= cx + 4; x++) { put(x, cy + 4, g + 1, 'wood'); put(x, cy + 4, g + 2, x % 3 === 0 ? 'cacao' : x % 3 === 1 ? 'choc' : 'choc2'); put(x, cy + 3, g + 3, x % 2 ? 'choc2' : 'awnW'); }
       put.man(cx + 3, cy + 5, g + 1, 'cWhite'); put.man(cx + 5, cy + 4, g + 1);
-      w.light({ x: cx + 3, y: cy + 4, z: g + 3, r: 8, c: WARM, p: 0.95 });
+      put.light({ x: cx + 3, y: cy + 4, z: g + 3, r: 8, c: WARM, p: 0.95 });
     });
 
     /* Ragusa: murki z kamienia, krowy rasy modicana, chleb świętojański, sery ragusano powieszone parami na belce */
@@ -574,23 +653,31 @@ function make() {
       put.man(cx + 3, cy + 5, g + 1, 'cWhite');
     });
 
+    }
+    w.scale(1);
+
     /* ---------- noc: ciepłe światło w winietkach ---------- */
-    for (const v of VIG) if (v.id !== 'city' && v.id !== 'catania' && v.id !== 'granita' && v.id !== 'modica') w.light({ x: v.c[0], y: v.c[1], z: hAt(v.c[0], v.c[1]) + 4, r: 8, c: WARM, p: 0.9 });
+    for (const v of VIG) if (v.id !== 'city' && v.id !== 'catania' && v.id !== 'granita' && v.id !== 'modica') w.light({ x: v.c[0], y: v.c[1], z: hAt(v.c[0], v.c[1]) + 4 * K, r: 8 * K, c: WARM, p: 0.9 });
 
     /* ---------- ruch: prom w Cieśninie Mesyńskiej, wodolot między Wyspami Liparyjskimi, kuter pod Katanią ---------- */
     const CAT = vig('catania').c;
     const routes: ((t: number) => [number, number])[] = [
       (t) => { const p = (Math.sin(t * 0.25) + 1) / 2; return proj(15.62 + p * 0.02, 38.02 + p * 0.2); },
-      (t) => { const a = t * 0.12; return [SALINA[0] + Math.round(14 * Math.cos(a)), SALINA[1] + Math.round(9 * Math.sin(a))]; },
-      (t) => { const a = t * 0.08 + 1; return [CAT[0] + 14 + Math.round(5 * Math.cos(a)), CAT[1] + 4 + Math.round(8 * Math.sin(a))]; },
+      (t) => { const a = t * 0.12; return [SALINA[0] + Math.round(14 * K * Math.cos(a)), SALINA[1] + Math.round(9 * K * Math.sin(a))]; },
+      (t) => { const a = t * 0.08 + 1; return [CAT[0] + 14 * K + Math.round(5 * K * Math.cos(a)), CAT[1] + 4 * K + Math.round(8 * K * Math.sin(a))]; },
     ];
     return {
       actors(t) {
         const a: number[] = [];
         routes.forEach((r, k) => {
           const [x, y] = r(t);
-          if (!isSea(x, y) || !isSea(x + 1, y) || !isSea(x + 2, y)) return;
-          a.push(x, y, 0, M.boatW, x + 1, y, 0, M.boatW, x + 2, y, 0, M.boatW, x + 1, y, 1, k === 0 ? M.boatB : M.boatR);
+          // cały kadłub na morzu (3K × K pól)
+          for (let j = 0; j < K; j++) for (let i = 0; i < 3 * K; i++) if (!isSea(x + i, y + j)) return;
+          const hull = k === 0 ? M.boatB : M.boatR;
+          if (K === 1) { a.push(x, y, 0, M.boatW, x + 1, y, 0, M.boatW, x + 2, y, 0, M.boatW, x + 1, y, 1, hull); return; }
+          // łódź w skali winietek: kadłub 3K × K na wodzie, nadbudówka K × K × K
+          for (let j = 0; j < K; j++) for (let i = 0; i < 3 * K; i++) a.push(x + i, y + j, 0, M.boatW);
+          for (let z = 1; z <= K; z++) for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) a.push(x + K + i, y + j, z, hull);
         });
         return a;
       },
@@ -608,6 +695,9 @@ function make() {
     build,
   };
   /** geometria świata makiety: kwadrat bez działek, początek budowania w rogu świata; Etna potrzebuje wyższego sufitu */
-  const info: IslandInfo = { isLand, isSea, hAt, vig: (id) => vig(id), proj, nv, ev };
-  return { city, geo: { side: S, origin: 0, plots: false as const, top: 130, zmax: 76 }, info };
+  // vig dla zbliżeń: środek, promień i poziom w polach i voxelach tej makiety
+  const info: IslandInfo = { isLand, isSea, hAt, vig: (id) => { const v = vig(id); return { ...v, r: v.r * K, g: v.g * K }; }, proj, nv, ev, k: K };
+  // sufit: Etna i 18 voxeli winietek nad nią (dym, budynki na zboczach); przy K > 1 płótno jest K razy większe, a na ekranie
+  // pomniejszone, więc podpisy i kompas też są K razy większe (Geo.ui)
+  return { city, geo: { side: S, origin: 0, plots: false as const, top: 130 * K, zmax: ETNA_H + 18 * K, ...(K > 1 ? { ui: K } : {}) }, info };
 }

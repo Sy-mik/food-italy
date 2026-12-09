@@ -108,7 +108,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
-  const REGION_CITIES = new Set(['cagliari']);
+  const REGION_CITIES = new Set(['cagliari', 'palermo']);
   // telefon z makietą regionu: domyślnie makieta na cały ekran, pod nią pasek kart przesuwanych w bok (phone-strip.ts);
   // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
   const qs = new URLSearchParams(location.search);
@@ -138,14 +138,35 @@ export const mount: MountExplainer = (root, close, ctx) => {
   backBtn.onclick = () => { if (strip?.select(0)) return; pinned = 0; hover = 0; show(); zoom(0); };
   /** voxel sceny to pół voxela makiety (scena ma skalę dwa razy drobniejszą), więc jest stałej wielkości względem wyspy */
   const INSET_SCALE = 0.5;
+  let cScale = INSET_SCALE, cZoom = 0, cPin: (() => { isl: [number, number, number]; scn: [number, number, number] } | null) | undefined, cByTag = false;
+  /** ?scenes: zbliżenia ze scen także tam, gdzie domyślnie pochodzą z dawnej planszy 3×3 (Sycylia, regions/old-plots.ts) */
+  const scenesOnly = new URLSearchParams(location.search).has('scenes');
+  /** Zbliżenie przypięte do makiety co do pola: prostokąt wskazanego miejsca (albo całego zbliżenia) w pikselach płótna
+   *  makiety, żeby kamera kadrowała to, co widać w zbliżeniu, a nie małą winietkę pod nim. */
+  function insetBounds(tag: number): number[] | null {
+    const pin = cPin?.(), t = board?.tags[tag];
+    if (!pin || !cBoard || !board || !t || regionMod?.closeup(cityId, t.id, scenesOnly)?.key !== cKey) return null;
+    // miasto z kilkoma miejscami: na szerokim ekranie w kadrze jest cały kafel (obrys wskazuje miejsce, kamera nie skacze
+    // między miejscami), na telefonie kadr idzie na samo miejsce, bo cały kafel byłby za mały
+    const b = (cByTag && phone ? cBoard.tagBounds(cBoard.T[t.id]) : null) ?? cBoard.bounds(), A = board.project(...pin.isl), B = cBoard.project(...pin.scn);
+    return [A[0] + (b[0] - B[0]) * cScale, A[1] + (b[1] - B[1]) * cScale, A[0] + (b[2] - B[0]) * cScale, A[1] + (b[3] - B[1]) * cScale];
+  }
   /** co klatkę: scena nad winietą miejsca, w skali bieżącego przybliżenia wyspy (kamera płynnie się przesuwa) */
   function placeInset() {
     insetRaf = 0;
     if (!cBoard || !board || !insetTag) return;
     // punkt zaczepienia: środek miejsc sceny na makiecie i w scenie (scena bez tagów: cała)
-    const r = unionBounds(board, insetTags), sb = unionBounds(cBoard, cTags) ?? cBoard.bounds(), main = stageEl.querySelector('canvas')!;
-    if (r) {
-      const z = main.clientWidth / board.size[0], k = z * INSET_SCALE, [W1, H1] = cBoard.size;
+    const pin = cPin?.(), main = stageEl.querySelector('canvas')!;
+    const r = pin ? null : unionBounds(board, insetTags), sb = pin ? null : unionBounds(cBoard, cTags) ?? cBoard.bounds();
+    if (pin) {
+      // zbliżenie z dawnej planszy: przypięte co do pola, z ostrym brzegiem (jest przycięte do terenu makiety)
+      const z = main.clientWidth / board.size[0], k = z * cScale, [W1, H1] = cBoard.size, a = board.project(...pin.isl), b = cBoard.project(...pin.scn);
+      inset.style.width = `${W1 * k}px`; inset.style.height = `${H1 * k}px`;
+      inset.style.left = `${main.offsetLeft + a[0] * z - b[0] * k}px`; inset.style.top = `${main.offsetTop + a[1] * z - b[1] * k}px`;
+      inset.style.maskImage = 'none'; inset.style.webkitMaskImage = 'none';
+      if (inset.style.opacity !== '1' && performance.now() - insetT > 380) inset.style.opacity = '1';
+    } else if (r && sb) {
+      const z = main.clientWidth / board.size[0], k = z * cScale, [W1, H1] = cBoard.size;
       const cx = main.offsetLeft + ((r[0] + r[2]) / 2) * z, cy = main.offsetTop + ((r[1] + r[3]) / 2) * z;
       const scx = ((sb[0] + sb[2]) / 2) * k, scy = ((sb[1] + sb[3]) / 2) * k;
       inset.style.width = `${W1 * k}px`; inset.style.height = `${H1 * k}px`;
@@ -159,24 +180,27 @@ export const mount: MountExplainer = (root, close, ctx) => {
     insetRaf = requestAnimationFrame(placeInset);
   }
   function zoom(tag: number, animate = true) {
-    view.zoomTo(tag, animate);
-    if (!regActive) return;
-    const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id) : null;
+    if (!regActive) { view.zoomTo(tag, animate); return; }
+    const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id, scenesOnly) : null;
     backBtn.hidden = !tag;
     backBtn.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
     // inne miejsce tej samej sceny (np. ognisko obok Gavoi): scena zostaje, przesuwa się tylko kamera
-    if (c && cBoard && c.key === cKey) { insetTag = tag; return; }
+    if (c && cBoard && c.key === cKey) { insetTag = tag; view.zoomTo(tag, animate); return; }
     cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; cancelAnimationFrame(insetRaf); insetRaf = 0;
-    inset.hidden = true; inset.style.opacity = '0';
-    if (!c || !t || !board) return;
-    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot() });
+    inset.hidden = true; inset.style.opacity = '0'; cPin = undefined;
+    // kamera rusza po zbudowaniu zbliżenia: przypięte zbliżenie samo podaje jej kadr (insetBounds)
+    if (!c || !t || !board) { view.zoomTo(tag, animate); return; }
+    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot(), only: c.only });
     cBoard.setQuiet(true);
     cKey = c.key;
+    cScale = c.scale ?? INSET_SCALE; cZoom = c.zoomMax ?? (cScale < 1 ? 4.5 : 3); cPin = c.pin; cByTag = !!c.byTag;
     cTags = c.city.tags.map((x) => cBoard!.T[x.id]).filter(Boolean);
     insetTags = c.city.tags.map((x) => board!.T[x.id]).filter(Boolean);
     iCv.setAttribute('aria-label', `${c.city.name}, close up. ${c.city.alt}`);
     insetTag = tag; insetT = animate ? performance.now() : 0; inset.hidden = false;
+    view.zoomTo(tag, animate);
     placeInset();
+    if (cPin) outline();
   }
   /** opis makiety regionu, gdy jest pokazana zamiast planszy miasta (w kartach i w domyślnej karcie zamiast opisu miasta) */
   let regLede = '';
@@ -188,6 +212,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     pin: (tag) => { pinned = tag; hover = 0; show(); },
     // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
     cardSel: '.cuisine, .cp-pc:not([hidden])',
+    bounds: (tag) => insetBounds(tag),
+    // zbliżenie w drobniejszej skali (miasto, Mondello: 0.5) dostaje większe przybliżenie, ale nie dwukrotne: przy 6× wyspa
+    // dookoła robiła się za gruba
+    zoomMax: (tag) => (insetBounds(tag) ? cZoom : 3),
   });
   if (stripMode) strip = createPhoneStrip({ cp, openDish, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
 
@@ -352,7 +380,24 @@ export const mount: MountExplainer = (root, close, ctx) => {
     pinned = tagOfDish(id); hover = 0; show();
   }
   ctx.focus = focus;
-  function show() { board?.highlight(hover || pinned); renderInfo(); minimap?.update(hover || pinned); }
+  /** miejsce do obrysowania na planszy; gdy leży na nim przypięte zbliżenie, obrysu nie ma (winietka pod spodem jest zakryta) */
+  const hlTag = () => { const t = hover || pinned; return t && insetBounds(t) ? 0 : t; };
+  /** obrys wskazanego miejsca: na planszy albo, gdy miejsce leży w przypiętym zbliżeniu, w samym zbliżeniu */
+  function outline() {
+    board?.highlight(hlTag());
+    if (cBoard && cPin) { const t = board?.tags[hover || pinned]; cBoard.highlight(t && insetBounds(hover || pinned) ? cBoard.T[t.id] : 0); }
+  }
+  /** Miejsce pod punktem ekranu. Przypięte zbliżenie leży na wierzchu planszy, więc w jego obrębie liczy się to, co widać
+   *  w zbliżeniu (0 = sceneria), a nie winietka zakryta pod spodem. */
+  function tagAtPoint(x: number, y: number): number {
+    if (!board) return 0;
+    if (cBoard && cPin?.() && !inset.hidden) {
+      const r = iCv.getBoundingClientRect(), b = cBoard.bounds(), k = r.width / cBoard.size[0];
+      if (x >= r.left + b[0] * k && x <= r.left + b[2] * k && y >= r.top + b[1] * k && y <= r.top + b[3] * k) { const t = cBoard.tags[cBoard.tagAt(x, y)]; return t ? board.T[t.id] ?? 0 : 0; }
+    }
+    return board.tagAt(x, y);
+  }
+  function show() { outline(); renderInfo(); minimap?.update(hover || pinned); }
   /** Demo mini-mapki regionu (demos.ts), tworzone po zbudowaniu planszy. */
   let minimap: ReturnType<typeof createMinimap> = null;
 
@@ -360,7 +405,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // szyld z daniem: kursor ręki, podświetla swoją działkę, kliknięcie otwiera kartę dania
   cv.onpointermove = (e) => {
     if (e.pointerType !== 'mouse' || !board) return;
-    const sign = board.signAt(e.clientX, e.clientY), id = sign?.tag ?? board.tagAt(e.clientX, e.clientY);
+    const sign = board.signAt(e.clientX, e.clientY), id = sign?.tag ?? tagAtPoint(e.clientX, e.clientY);
     cv.style.cursor = sign ? 'pointer' : '';
     if (id !== hover) { hover = id; show(); }
   };
@@ -372,8 +417,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
-    if (strip) { const t = board.tagAt(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } return; }
-    const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoom(pinned);
+    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } return; }
+    const id = tagAtPoint(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoom(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     revealInfo();
@@ -450,11 +495,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
     // makieta całego regionu zamiast kafla miasta z działkami (regions/), domyślnie dla stolic z REGION_CITIES; ?board3x3
     // przywraca dawną planszę. Moduł z danymi ładuje się dopiero tu.
-    // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (próbne makiety, np. Sycylia na planszy Palermo)
+    // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (próbne makiety kolejnych regionów)
     const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && !q.has('board3x3');
     if (useRegion && regionMod === undefined) {
       regionMod = null;
-      void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
+      // ?hd: gęstsza makieta Sycylii (próbna, osobne dane)
+      void import('./regions').then(async (m) => { if (q.has('hd')) await m.loadHd(); regionMod = m; if (!disposed && city.id === cityId) build(city); });
       return;
     }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;

@@ -14,7 +14,8 @@ const cache = join(root, '.geo-cache');
 const outDir = join(root, 'src', 'explainers', 'capitals', 'regions', 'data');
 
 /** center: [lat, lon] środka siatki; scale: pola na km; side: bok kwadratu w polach; cut: (lat, lon) → false poza regionem;
- *  unit: metry na jednostkę zapisu wysokości (domyślnie 2); north: północ w osiach świata (domyślnie [-1, -1], w górę ekranu) */
+ *  unit: metry na jednostkę zapisu wysokości (domyślnie 2); north: północ w osiach świata (domyślnie [-1, -1], w górę ekranu);
+ *  zoom: poziom kafli wysokości (domyślnie 9) */
 const REGIONS = {
   sardegna: {
     center: [40.09, 9.03], scale: 1.2, side: 372,
@@ -33,6 +34,9 @@ const REGIONS = {
     cut: (lat, lon) => lon < (lat < 38.23 ? 15.6 : lat < 38.29 ? 15.618 + (lat - 38.23) * 1.24 : 15.4) && (lat > 37.2 || lon > 12.3) && lat > 36.3,
   },
 };
+// Sycylia dwa razy gęściej (2,4 pola na km, pole ok. 415 m; docs/PLAN-SYCYLIA.md): ten sam środek, obrót i granica, bok
+// dwa razy większy; kafle zoom 10 (piksel ok. 120 m), bo przy zoom 9 próbki pola tylko interpolowałyby te same piksele
+REGIONS.sicilia2 = { ...REGIONS.sicilia, scale: 2.4, side: 784, zoom: 10 };
 
 const args = process.argv.slice(2), refresh = args.includes('--refresh');
 const id = args.find((a) => !a.startsWith('--')) ?? 'sardegna';
@@ -67,8 +71,8 @@ function png(buf) {
   }
   return { w, bpp, px };
 }
-// zoom 9: piksel ok. 230 m przy 40° szerokości, kilka próbek na pole
-const Z = 9, tiles = new Map();
+// zoom 9: piksel ok. 230 m przy 40° szerokości, kilka próbek na pole (gęstsze siatki biorą zoom 10)
+const Z = R.zoom ?? 9, tiles = new Map();
 const mercX = (lon) => ((lon + 180) / 360) * 2 ** Z, mercY = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** Z;
 const corners = [[0, 0], [R.side, 0], [0, R.side], [R.side, R.side]].map(([x, y]) => unproj(x, y));
 const lat0 = Math.min(...corners.map((c) => c[0])), lat1 = Math.max(...corners.map((c) => c[0]));

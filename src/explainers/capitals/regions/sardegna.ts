@@ -205,6 +205,8 @@ function build(w: World): CityActors {
   {
     const v = VIG[0], g = v.g, [kx, ky] = CASTELLO;
     tag(0);
+    // miasto ma trzy miejsca, więc żadne nie daje mu nazwy: podpis „Cagliari” stawiamy osobno (nad wzgórzem Castello)
+    w.caption(kx - 8, ky - 8, 17, 17, 'Cagliari');
     const along = (x: number, y: number) => (x - kx + (y - ky)) * R2, across = (x: number, y: number) => (x - kx - (y - ky)) * R2;
     const inCas = (x: number, y: number) => Math.hypot(along(x, y) / 6.5, across(x, y) / 3.6) <= 1;
     const CZ = g + 5;

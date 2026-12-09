@@ -3,6 +3,7 @@
 // wysokości mają kilkaset kB). Tagi makiety są te same co na planszy
 // miasta, więc panel z miejscami i daniami działa bez zmian.
 import { engine, type City } from '../engine';
+import { oldPlot } from './old-plots';
 import { CABRAS_SCENE, CABRAS_GEO } from './scenes/cabras';
 import { SCENE_GEO } from './scenes/kit';
 import { BARBAGIA_SCENE } from './scenes/barbagia';
@@ -11,7 +12,7 @@ import { OGLIASTRA_SCENE } from './scenes/ogliastra';
 import { GALLURA_SCENE } from './scenes/gallura';
 import { CAGLIARI_SCENE } from './scenes/cagliari';
 import { SARDEGNA, SARDEGNA_GEO } from './sardegna';
-import { sicilia } from './sicilia';
+import { sicilia, useSiciliaHd, type Relief } from './sicilia';
 import { CATANIA_SCENE } from './scenes-sicilia/catania';
 import { PALERMO_SCENE } from './scenes-sicilia/palermo';
 import { MODICA_SCENE } from './scenes-sicilia/modica';
@@ -21,9 +22,19 @@ const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/maste
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
   cagliari: () => ({ city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
-  // Sycylia (próbna, tylko z ?region): model liczy się dopiero tutaj, przy pierwszym otwarciu
+  // Sycylia: model liczy się dopiero tutaj, przy pierwszym otwarciu
   palermo: () => { const m = sicilia(); return { city: m.city, make: engine(m.geo), credit: TERRAIN }; },
 };
+/** ?hd: Sycylia dwa razy gęściej (2,4 pola na km, docs/PLAN-SYCYLIA.md), próbnie. Dane (1,8 MB) ładują się osobno, tylko
+ *  z tą flagą; wołać przed pierwszym regionModel('palermo'). */
+export async function loadHd() {
+  const r = (await import('./data/sicilia2.relief.json')).default as Relief;
+  useSiciliaHd(r);
+  cache.delete('palermo');
+  hdOn = true;
+}
+/** ?hd włączone: sceny Sycylii (?scenes) są pisane dla makiety podstawowej, więc przy niej zostają zbliżenia z dawnej planszy */
+let hdOn = false;
 /** makieta regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */
 export function regionModel(cityId: string) {
   if (!DEFS[cityId]) return undefined;
@@ -32,7 +43,20 @@ export function regionModel(cityId: string) {
 }
 
 /* ---------- zbliżenia: szczegółowa scena miejsca, kładziona na makiecie w miejscu jego winiety ---------- */
-export interface Closeup { key: string; city: City; make: ReturnType<typeof engine> }
+export interface Closeup {
+  key: string; city: City; make: ReturnType<typeof engine>;
+  /** zbliżenie z dawnej planszy 3×3 (old-plots.ts): które pola świata planszy zostają (createBoard `only`) */
+  only?: (x: number, y: number) => boolean;
+  /** przypięcie do makiety co do pola: punkt wyspy i punkt zbliżenia (współrzędne ciągłe świata); znane po zbudowaniu
+   *  planszy zbliżenia. Bez niego zbliżenie zaczepia się środkiem swoich miejsc, a brzeg ma rozmyty w teren. */
+  pin?: () => { isl: [number, number, number]; scn: [number, number, number] } | null;
+  /** voxele makiety na voxel zbliżenia (domyślnie 0.5) */
+  scale?: number;
+  /** true: kamera kadruje wskazane miejsce w zbliżeniu (miasto z kilkoma miejscami), nie całe zbliżenie */
+  byTag?: boolean;
+  /** największe przybliżenie kamery na to zbliżenie jako krotność skali całej makiety (domyślnie 4,5 przy skali < 1, inaczej 3) */
+  zoomMax?: number;
+}
 /** sceny według klucza; jedna scena może mieć kilka miejsc (Gavoi z ogniskiem pasterzy, trzy miejsca w Cagliari) */
 const SCENE_DEFS: Record<string, () => City> = {
   cabras: () => CABRAS_SCENE, barbagia: () => BARBAGIA_SCENE, gavoi: () => GAVOI_SCENE,
@@ -47,9 +71,13 @@ const SCENE_OF: Record<string, Record<string, string>> = {
     ballaro: 'sic-palermo', meusa: 'sic-palermo', friggitoria: 'sic-palermo', cala: 'sic-palermo', pasticceria: 'sic-palermo', mondello: 'sic-palermo',
   },
 };
+/** regiony, których zbliżenia pochodzą z dawnej planszy 3×3 (old-plots.ts) zamiast ze scen; ?scenes przywraca sceny */
+const OLD_PLOTS: Record<string, typeof oldPlot> = { palermo: oldPlot };
 const scenes = new Map<string, Closeup>();
-/** Scena miejsca `tagId` albo null, gdy jeszcze jej nie ma (wtedy zostaje samo przybliżenie kamery na makiecie). */
-export function closeup(cityId: string, tagId: string): Closeup | null {
+/** Zbliżenie miejsca `tagId` albo null, gdy go nie ma (wtedy zostaje samo przybliżenie kamery na makiecie).
+ *  `scenesOnly`: także tam, gdzie zbliżenia są z dawnej planszy, weź scenę (porównanie, ?scenes). */
+export function closeup(cityId: string, tagId: string, scenesOnly = false): Closeup | null {
+  if ((!scenesOnly || hdOn) && OLD_PLOTS[cityId]) return OLD_PLOTS[cityId](tagId);
   const key = SCENE_OF[cityId]?.[tagId];
   if (!key) return null;
   if (!scenes.has(key)) { const city = SCENE_DEFS[key](); scenes.set(key, { key, city, make: engine(key === 'cabras' ? CABRAS_GEO : SCENE_GEO) }); }

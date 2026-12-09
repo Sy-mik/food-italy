@@ -67,6 +67,9 @@ export interface World {
   field(x0: number, y0: number, wx: number, wy: number, tag: number, top: (x: number, y: number) => Mat | 0, fn?: () => void): void;
   /** początek bieżącego kafla we współrzędnych świata */
   origin(): [number, number];
+  /** podpis z własnym tekstem nad prostokątem świata (x0, y0, wx, wy), dla miejsca, które nie jest jednym polem z jednym
+   *  tagiem (np. miasto z kilkoma miejscami na makiecie regionu); stoi jak podpisy działek */
+  caption(x0: number, y0: number, wx: number, wy: number, text: string): void;
 }
 /** Ruch. `actors`: współrzędne kafla głównego, `plotActors`: współrzędne świata (SLOT). Płaska lista [x, y, z, materiał, …]. */
 export interface CityActors { actors?(t: number): number[]; plotActors?(t: number, o: number[]): void }
@@ -110,6 +113,9 @@ export interface Board {
   tagBounds(tag: number): [number, number, number, number] | null;
   /** bieżący obrót 0–3 (docelowy, także w trakcie płynnego obrotu) */
   rot(): number;
+  /** Punkt świata (współrzędne ciągłe: voxel (x, y, z) zajmuje [x, x+1] × [y, y+1] × [z, z+1]) na płótnie, w bieżącym
+   *  obrocie. Służy do przypięcia jednej planszy do drugiej co do pola (zbliżenie na makiecie regionu). */
+  project(x: number, y: number, z: number): [number, number];
 }
 /** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold`, gdy danie jest oznaczone „Tried it” (src/progress.ts). */
 export interface Sign { tag: number; dish: string; img: CanvasImageSource; gold: boolean }
@@ -140,6 +146,9 @@ export interface Geo {
   /** dodatkowe pola świata przed standardowym układem (od strony małego x i małego y): miejsce na duże pola poza siatką 3×3.
    *  Współrzędne budowania się nie zmieniają: pola dopłaty mają współrzędne ujemne. `side` ma już zawierać dopłatę. */
   pad?: [number, number];
+  /** skala nakładek (podpisy, kompas, etykieta z szyldami, nazwa w rogu): 2 = dwa razy większe w pikselach płótna. Dla
+   *  bardzo dużych płócien (makieta Sycylii ?hd), które na ekranie są pomniejszone, żeby podpisy dało się przeczytać. */
+  ui?: number;
 }
 
 /** Silnik dla danej geometrii. Plansze stolic używają instancji standardowej (eksporty na końcu pliku). */
@@ -148,6 +157,8 @@ const WN = geo.side, WY = geo.sideY ?? WN, MO = geo.origin, N = geo.plots ? STD_
 const ZMAX = geo.zmax ?? STD_ZMAX, NZ = ZMAX - ZMIN;
 const PX = geo.pad?.[0] ?? 0, PY = geo.pad?.[1] ?? 0, MOX = MO + PX, MOY = MO + PY;
 const OY = geo.top ?? 44, W = (WN + WY) * 2 + 16, H = WN + WY + OY + 20;
+/** nakładki rysują się w jednostkach U pikseli płótna (Geo.ui); WU × HU to płótno w tych jednostkach */
+const U = geo.ui ?? 1, WU = Math.floor(W / U), HU = Math.floor(H / U);
 /** wymiary siatki po obrocie r i kolumna ekranu jej pola (0, 0); dla kwadratu to zawsze środek płótna */
 const RXD = (r: number) => (r & 1 ? WY : WN), RYD = (r: number) => (r & 1 ? WN : WY), OXR = (r: number) => RYD(r) * 2 + 8;
 const I = (x: number, y: number, z: number) => (z - ZMIN) * NN + y * WN + x;
@@ -259,6 +270,8 @@ function createWorld(tags: (TagInfo | null)[]) {
   const fieldTags = new Set<number>();
   /** prostokąty zbudowanych działek i pól (współrzędne świata): z nich liczone są podpisy */
   const regions: number[][] = [];
+  /** podpisy z własnym tekstem (World.caption): numer prostokąta w `regions` → tekst */
+  const captions = new Map<number, string>();
   function field(x0: number, y0: number, wx: number, wy: number, tag: number, top: (x: number, y: number) => Mat | 0, fn?: () => void) { fieldTags.add(tag); place(x0, y0, wx, wy, tag, top, fn); }
   function place(x0: number, y0: number, wx: number, wy: number, tag: number, top: (x: number, y: number) => Mat | 0, fn?: () => void) {
     regions.push([x0 + PX, y0 + PY, wx, wy]);
@@ -275,13 +288,14 @@ function createWorld(tags: (TagInfo | null)[]) {
 
   const w: World = {
     T, tag: (i) => { curTag = i; }, set, get, B, topZ, strata, grass, person, palazzo, plot, field, chimney, rnd,
+    caption: (x0, y0, wx, wy, text) => { captions.set(regions.length, text); regions.push([x0 + PX, y0 + PY, wx, wy]); },
     light: (l) => { lights.push(sc > 1 ? { ...l, x: l.x * sc + ox, y: l.y * sc + oy, z: zs(l.z), r: l.r * sc } : { ...l, x: l.x + ox, y: l.y + oy }); },
     bulb: (x, y, z) => { bulbs.push([x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z]); },
     scale: (k) => { sc = Math.max(1, k | 0); },
     seed: (n) => { seed = n; },
     origin: () => [ox - PX, oy - PY],
   };
-  return { w, vox, tagG, lights, chimneys, bulbs, T, fieldTags, regions };
+  return { w, vox, tagG, lights, chimneys, bulbs, T, fieldTags, regions, captions };
 }
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
@@ -489,7 +503,7 @@ function makeClouds() {
  *  `opts.t`: sekunda animacji, od której zacząć, tylko do zrzutów ekranu (?cpt); domyślnie plansza jest już zbudowana.
  *  `opts.noLabel`: bez nazwy miasta w rogu. `opts.clear`: przezroczyste tło zamiast nieba i chmur (scena położona na makiecie
  *  regionu, capitals/regions). */
-function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean } = {}): Board {
+function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean; only?: (x: number, y: number) => boolean } = {}): Board {
   cv.width = W; cv.height = H;
   const screen = cv.getContext('2d')!;
   const img = screen.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
@@ -502,6 +516,14 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   const world = createWorld(TAGS);
   const acts = city.build(world.w);
   const { vox, tagG, lights, chimneys, bulbs } = world;
+  // opts.only(x, y): które pola świata zostają (bez dopłaty `pad`); z całej planszy zostaje jedna działka albo kafel główny,
+  // osadzane potem na makiecie regionu (capitals/regions/old-plots.ts). Reszta voxeli, świateł, kominów i aktorów znika.
+  const only = opts.only, inOnly = (x: number, y: number) => !only || only(x - PX, y - PY);
+  if (only) {
+    for (let z = 0; z < NZ; z++) for (let y = 0; y < WY; y++) for (let x = 0; x < WN; x++) if (!inOnly(x, y)) { const i = z * NN + y * WN + x; vox[i] = 0; tagG[i] = 0; }
+    const keep = <V,>(a: V[], f: (v: V) => boolean) => { let n = 0; for (const v of a) if (f(v)) a[n++] = v; a.length = n; };
+    keep(lights, (l) => inOnly(l.x, l.y)); keep(chimneys, (c) => inOnly(c[0], c[1])); keep(bulbs, (c) => inOnly(c[0], c[1]));
+  }
 
   // kolory aktorów: [dzień, noc] × [góra, lewa, prawa]
   const DYN = MATS.map((m) => m && [0, 1].map((mode) => {
@@ -528,6 +550,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     const n0 = a.length;
     acts.plotActors?.(t, a);
     if (PX || PY) for (let i = n0; i < a.length; i += 4) { a[i] += PX; a[i + 1] += PY; }
+    if (only) { let n = 0; for (let i = 0; i < a.length; i += 4) if (inOnly(a[i], a[i + 1])) { a[n] = a[i]; a[n + 1] = a[i + 1]; a[n + 2] = a[i + 2]; a[n + 3] = a[i + 3]; n += 4; } a.length = n; }
     // dym z kominów
     chimneys.forEach(([x, y, z, on], i) => { if (!on) return; for (let k = 0; k < 3; k++) { const p = (t * 0.35 + k / 3 + i * 0.17) % 1; a.push(x + Math.round(p * 3), y - Math.round(p * 2), z + Math.round(p * 8), p < 0.5 ? M.smoke2 : M.smoke1); } });
     // lampki
@@ -586,21 +609,27 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   }
   /** nakładki 2D na płótnie `ov` (`ctx`); przy okazji ustawia prostokąty szyldów i etykiety (do trafiania kursorem) */
   function drawOverlay(t: number, settled: boolean, box: number[] | null, own: Sign[], bob: number) {
+    if (U !== 1) ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    // od tu wszystko w jednostkach nakładek (U pikseli płótna); prostokąty do trafiania i odświeżania zostają w pikselach płótna
+    if (U !== 1) { ctx.setTransform(U, 0, 0, U, 0, 0); ctx.imageSmoothingEnabled = false; }
     signRects = []; labelRect = null; ovRects = [];
     if (settled && !quiet) {
       for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.y);
       compass(rotation);
     }
-    if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], bob, own);
+    if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4] / U, box[5] / U, bob, own);
     if (t >= T_BUILT && !opts.noLabel) {
       ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
-      ovRects.push(9, H - 23, Math.max(60, 13 + Math.ceil(ctx.measureText(city.label).width)), H - 9);
-      ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
-      ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, H - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, H - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, H - 12, 16, 2);
+      ovRect(9, HU - 23, Math.max(60, 13 + Math.ceil(ctx.measureText(city.label).width)), HU - 9);
+      ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, HU - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, HU - 22);
+      ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, HU - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, HU - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, HU - 12, 16, 2);
     }
   }
-  const markLabel = () => { const a = labelRect; if (a) mark(a[0] - 1, a[1] - 8, a[0] + a[2] + 3, a[1] + a[3] + 8); };
+  /** prostokąt nakładki (jednostki nakładek) do odświeżania, w pikselach płótna */
+  const ovRect = (x0: number, y0: number, x1: number, y1: number) => { ovRects.push(x0 * U, y0 * U, x1 * U, y1 * U); };
+  // zapas na cień, strzałkę i kołysanie etykiety, w jednostkach nakładek
+  const markLabel = () => { const a = labelRect; if (a) mark(a[0] - U, a[1] - 8 * U, a[0] + a[2] + 3 * U, a[1] + a[3] + 8 * U); };
 
   function frame(now: number) {
     raf = 0;
@@ -652,7 +681,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     vx = viewX();
     const box = hoverTag ? bbox(rotation, hoverTag) : null;
     // szyldy dań tylko we wskazanej działce, w jej etykiecie (przy małej skali planszy nie dałoby się w nie trafić)
-    const own = cv.getBoundingClientRect().width / W >= 0.7 ? signs.filter((g) => g.tag === hoverTag) : [];
+    const own = (cv.getBoundingClientRect().width / W) * U >= 0.7 ? signs.filter((g) => g.tag === hoverTag) : [];
     const bob = box && !quiet && !reduced ? Math.round(Math.sin(now / 260) * 2) : 0;
     const key = `s|${quiet}|${hoverTag}|${rotation}|${night}|${vx[0]}|${vx[1]}|${own.length}|${signsVer}`;
     if (key !== ovKey) { ovKey = key; ovBob = bob; needFull = true; drawOverlay(t, true, box, own, bob); }
@@ -780,15 +809,16 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   }
   /** Krótkie podpisy działek, widoczne zawsze po zbudowaniu: dla każdej zbudowanej działki tag, który ma w niej najwięcej
    *  voxeli (nazwa do „ · ”). Podpis stoi na zewnątrz planszy: działka w dolnej połowie ma go pod sobą, w górnej nad sobą,
-   *  a gdy przy brzegu płótna brak miejsca, z boku. Liczone raz na obrót. */
+   *  a gdy przy brzegu płótna brak miejsca, z boku. Liczone raz na obrót, w jednostkach nakładek (Geo.ui). */
   const CH = 12, plotLbl: { tag: number; text: string; x: number; y: number }[][] = [];
   function plotLabels(r: number) {
     if (plotLbl[r]) return plotLbl[r];
     if (!world.regions.length) return (plotLbl[r] = []);
     const out: { tag: number; text: string; x: number; y: number }[] = [];
-    const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = OY + mc[0] + mc[1];
+    const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = (OY + mc[0] + mc[1]) / U;
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
-    for (const [rx0, ry0, rwx, rwy] of world.regions) {
+    for (let ri = 0; ri < world.regions.length; ri++) {
+      const [rx0, ry0, rwx, rwy] = world.regions[ri], cap = world.captions.get(ri);
       const x0 = Math.max(0, rx0), y0 = Math.max(0, ry0), x1 = Math.min(WN, rx0 + rwx), y1 = Math.min(WY, ry0 + rwy), cnt = new Map<number, number>(); let top = H, bot = -1, left = W, right = -1;
       for (let z = ZMIN; z < ZMAX; z++) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const k = I(x, y, z); if (!vox[k]) continue;
@@ -796,14 +826,17 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
         const p = rot(x, y, r), sx = OXR(r) + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
         if (sy < top) top = sy; if (sy + 4 > bot) bot = sy + 4; if (sx - 2 < left) left = sx - 2; if (sx + 2 > right) right = sx + 2;
       }
+      if (U !== 1) { top /= U; bot /= U; left /= U; right /= U; }
       let best = 0, bn = 0; cnt.forEach((n, tg) => { if (n > bn) { bn = n; best = tg; } });
-      if (!best || !TAGS[best] || (world.fieldTags.has(best) && out.some((o) => o.tag === best))) continue;
-      const text = TAGS[best]!.name.split(' · ')[0], w = Math.ceil(ctx.measureText(text).width) + 8, cx = Math.round((left + right) / 2 - w / 2), my = Math.round((top + bot) / 2 - CH / 2);
+      // podpis z własnym tekstem: tag −1, więc nie znika przy wskazaniu żadnego z miejsc
+      if (cap !== undefined) { if (bot < 0) continue; best = -1; }
+      else if (!best || !TAGS[best] || (world.fieldTags.has(best) && out.some((o) => o.tag === best))) continue;
+      const text = cap ?? TAGS[best]!.name.split(' · ')[0], w = Math.ceil(ctx.measureText(text).width) + 8, cx = Math.round((left + right) / 2 - w / 2), my = Math.round((top + bot) / 2 - CH / 2);
       const above: [number, number] = [cx, top - CH - 5], below: [number, number] = [cx, bot + 5], side: [number, number] = left - w - 6 >= 2 ? [left - w - 6, my] : [right + 6, my];
-      const fits = (q: [number, number]) => q[1] >= 2 && q[1] + CH <= H - 2 && q[0] >= 2 && q[0] + w <= W - 2;
+      const fits = (q: [number, number]) => q[1] >= 2 && q[1] + CH <= HU - 2 && q[0] >= 2 && q[0] + w <= WU - 2;
       const order = (top + bot) / 2 > midY ? [below, side, above] : [above, side, below];
       const q = order.find(fits) ?? [cx, Math.max(2, top)];
-      out.push({ tag: best, text, x: Math.max(2, Math.min(W - w - 2, q[0])), y: q[1] });
+      out.push({ tag: best, text, x: Math.max(2, Math.min(WU - w - 2, q[0])), y: q[1] });
     }
     return (plotLbl[r] = out);
   }
@@ -816,7 +849,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     const h = host.getBoundingClientRect(), k = W / c.width;
     return [Math.max(0, (h.left - c.left) * k), Math.min(W, (h.right - c.left) * k)];
   }
-  const inView = (x: number, w: number, m: number) => Math.round(Math.max(vx[0] + m, Math.min(vx[1] - w - m, x)));
+  /** x (jednostki nakładek) przyciągnięte do widocznej części płótna */
+  const inView = (x: number, w: number, m: number) => Math.round(Math.max(vx[0] / U + m, Math.min(vx[1] / U - w - m, x)));
   // przy „ogranicz ruch” pętla nie kręci się sama: po przewinięciu kadru trzeba przerysować podpisy
   cv.parentElement?.addEventListener('scroll', () => kick(), { passive: true });
   /** Mały podpis działki w ramce. */
@@ -824,9 +858,9 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const w = Math.ceil(ctx.measureText(text).width) + 8, h = CH;
     // podpis działki całkiem poza kadrem pomijamy (inaczej wszystkie dalekie działki zbiłyby się przy krawędzi)
-    if (x0 + w <= vx[0] || x0 >= vx[1]) return;
+    if (x0 + w <= vx[0] / U || x0 >= vx[1] / U) return;
     const x = inView(x0, w, 2);
-    ovRects.push(x, y, x + w + 2, y + h + 2);
+    ovRect(x, y, x + w + 2, y + h + 2);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 1, y + 1, w + 1, h + 1);
     ctx.fillStyle = night ? '#f3e6c4' : '#fbf4e4'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
@@ -837,7 +871,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   function compass(r: number) {
     const b = cityBox(r); let [vx, vy] = city.north ?? [-1, 0];
     for (let k = 0; k < (r & 3); k++) [vx, vy] = [-vy, vx];
-    const sx = (vx - vy) * 2, sy = vx + vy, l = Math.hypot(sx, sy), ux = sx / l, uy = sy / l, RX = 17, RY = 9, cx = b[0] + 32, cy = b[3] - 24;
+    const sx = (vx - vy) * 2, sy = vx + vy, l = Math.hypot(sx, sy), ux = sx / l, uy = sy / l, RX = 17, RY = 9, cx = Math.round(b[0] / U) + 32, cy = Math.round(b[3] / U) - 24;
     const reach = 1 / Math.hypot(ux / RX, uy / RY), ink = '#2a1c12', red = '#b8321f', paper = night ? '#f3e6c4' : '#fbf4e4';
     const px = (x: number, y: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
     const e = (x: number, y: number) => (x / RX) ** 2 + (y / RY) ** 2;
@@ -848,7 +882,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     for (let k = -len; k <= len; k += 0.5) { const wdt = Math.max(0, 1.6 * (1 - Math.abs(k) / len)); for (let s2 = -wdt; s2 <= wdt; s2 += 0.5) px(cx + ux * k - uy * s2 * 2, cy + uy * k + ux * s2, k > 0 ? red : ink); }
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const nx = Math.round(cx + ux * (reach + 8)) - 4, ny = Math.round(cy + uy * (reach + 8)) - 4;
-    ovRects.push(Math.min(cx - RX - 2, nx - 1), Math.min(cy - RY - 2, ny - 1), Math.max(cx + RX + 3, nx + 11), Math.max(cy + RY + 5, ny + 11));
+    ovRect(Math.min(cx - RX - 2, nx - 1), Math.min(cy - RY - 2, ny - 1), Math.max(cx + RX + 3, nx + 11), Math.max(cy + RY + 5, ny + 11));
     ctx.fillStyle = night ? '#1b1410' : paper; ctx.fillText('N', nx + 1, ny + 1);
     ctx.fillStyle = night ? '#ffe08a' : ink; ctx.fillText('N', nx, ny);
   }
@@ -858,11 +892,11 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const S = SIGN_ICON + 4, GAP = 3, row = list.length ? list.length * S + (list.length - 1) * GAP : 0;
     const tw = Math.ceil(ctx.measureText(text).width), w = Math.max(tw, row) + 12, h = list.length ? 16 + S + 4 : 16;
-    const x = inView(Math.max(4, Math.min(W - w - 4, cx - (w >> 1))), w, 4);
+    const x = inView(Math.max(4, Math.min(WU - w - 4, cx - (w >> 1))), w, 4);
     let y = top - h - 9 + bob; const below = y < 4; if (below) y = top + 10 + bob;
     // etykieta: kursor nad nią (i w pasie między nią a działką) dalej wskazuje działkę, więc da się dojechać do szyldów
-    labelRect = [x, y, w, h, below ? 1 : 0];
-    ovRects.push(x - 1, y - 8, x + w + 3, y + h + 8);
+    labelRect = [x * U, y * U, w * U, h * U, below ? 1 : 0];
+    ovRect(x - 1, y - 8, x + w + 3, y + h + 8);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 2, y + 2, w, h);
     ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
@@ -875,7 +909,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       if (g.gold) { ctx.fillStyle = '#1b1410'; ctx.fillRect(sx, sy, S, 1); ctx.fillRect(sx, sy + S - 1, S, 1); ctx.fillRect(sx, sy, 1, S); ctx.fillRect(sx + S - 1, sy, 1, S); }
       ctx.fillStyle = '#fbf4e4'; ctx.fillRect(sx + 2, sy + 2, S - 4, S - 4);
       ctx.drawImage(g.img, sx + 2, sy + 2);
-      signRects.push([sx, sy, S, S, g]);
+      signRects.push([sx * U, sy * U, S * U, S * U, g]);
       sx += S + GAP;
     }
     // strzałka do działki
@@ -920,6 +954,10 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     mainBounds() { const b = mainBox(rotation); return [b[0], b[1], b[2], b[3]]; },
     rot: () => rotation,
     tagBounds(tag) { const b = tag ? bbox(rotation, tag) : null; return b ? [b[0], b[1], b[2], b[3]] : null; },
+    project(x, y, z) {
+      const r = rotation & 3, p = r === 0 ? [x, y] : r === 1 ? [WY - y, x] : r === 2 ? [WN - x, WY - y] : [y, WN - x];
+      return [OXR(r) + (p[0] - p[1]) * 2, OY + p[0] + p[1] - 2 * z];
+    },
     tagAt(clientX, clientY) {
       const L = lists[rotation]; if (!L || !L.tagb) return 0;
       const r = cv.getBoundingClientRect(), x = (((clientX - r.left) * W) / r.width) | 0, y = (((clientY - r.top) * H) / r.height) | 0;
