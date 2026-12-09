@@ -1,0 +1,49 @@
+/* Telefon, próba „mapa na cały ekran + pasek kart” (?phone=strip, phone-strip.ts). Układ bazowy to .cp-full
+   (plansza na cały obszar, zamknięcie w rogu); tu makieta zajmuje wszystko nad paskiem, a pasek rośnie po stuknięciu karty. */
+.cp.cp-strip { display: flex; flex-direction: column; }
+.cp-strip .cp-wrap { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; height: auto; }
+.cp-strip .cp-info, .cp-strip .cp-legend, .cp-strip [data-zoom], .cp-strip [data-replay] { display: none !important; }
+.cp-strip .cp-inset-back { left: 10px; bottom: 10px; }
+.cp-strip .cp-controls { right: 10px; bottom: 10px; }
+.cp-strip .cp-px { min-height: 36px; padding: 0 10px; }
+.cp-strip .cp-head { top: 10px; right: 10px; }
+
+.cps {
+  flex: none; min-width: 0; width: 100%; height: clamp(150px, 27%, 196px); box-sizing: border-box; background: var(--cp-paper);
+  border-top: 2px solid var(--cp-ink); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); transition: height 0.25s ease;
+}
+.cps.open { height: 64%; }
+@media (prefers-reduced-motion: reduce) { .cps { transition: none; } }
+.cps-row {
+  display: flex; gap: 10px; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  padding: 0 8%; scroll-padding: 0 8%; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.cps-row::-webkit-scrollbar { display: none; }
+.cps-card {
+  flex: 0 0 84%; box-sizing: border-box; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; min-height: 0;
+  background: var(--cp-light); border: 1.5px solid var(--cp-ink); border-radius: 4px; box-shadow: 3px 3px 0 var(--cp-ink); overflow: hidden;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.cps-card.on { border-color: var(--cp-accent); box-shadow: 3px 3px 0 var(--cp-accent); }
+.cps-h { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px 6px; flex: none; }
+.cps-n { font: 400 8px/1 var(--cp-pixel); color: var(--cp-accent); }
+.cps-h b { font: 700 19px/1.15 var(--cp-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cps-dir { font-size: 12.5px; color: var(--cp-muted); display: flex; gap: 6px; align-items: center; }
+.cps-body { flex: 1; min-height: 0; overflow: hidden; padding: 0 12px 10px; font-size: 13.5px; line-height: 1.45; }
+.cps-body p { margin: 0 0 8px; }
+.cps-body dl { margin: 8px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+.cps-body dt { font: 600 12px/1.6 var(--font-ui, system-ui, sans-serif); color: var(--cp-accent); white-space: nowrap; }
+.cps-body dd { margin: 0; }
+.cps-body .cp-pc-dishes { margin: 0 0 8px; }
+
+/* zwinięta karta: dwie linijki opisu i jeden rząd dań; reszta po rozwinięciu */
+.cps:not(.open) .cps-txt, .cps:not(.open) .cps-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cps:not(.open) .cp-pc-dishes, .cps:not(.open) .cuisine-staples { flex-wrap: nowrap; overflow: hidden; }
+.cps:not(.open) .cps-body dl, .cps:not(.open) .cps-body .cp-src,
+.cps:not(.open) .cuisine-h, .cps:not(.open) .cuisine-k, .cps:not(.open) .cuisine-src { display: none; }
+.cps:not(.open) .cuisine-about { display: none; }
+.cps.open .cps-body { overflow-y: auto; overscroll-behavior: contain; }
+.cps-region .cuisine { margin: 0; padding: 0; border: 0; background: none; }
+.cps-lede { color: var(--cp-muted); }
+.cps.open .cuisine + .cps-lede { border-top: 1.5px solid var(--cp-ink); padding-top: 8px; }
+.cps .cp-credit { font-size: 11.5px; }

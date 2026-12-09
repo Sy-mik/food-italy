@@ -23,6 +23,7 @@ import { applyThumbs, createMinimap, thumbImg } from './demos';
 import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
 import { cuisineHtml, wireCuisine } from '../../cuisine';
+import { createPhoneStrip, type PhoneStrip } from './phone-strip';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -75,7 +76,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // obok (jego dotychczasowa treść czeka i wraca przy zamknięciu). Na telefonie wszystko zostaje na planszy.
   const side = ctx.side, full = !!side;
   // telefon: okno z planszą + karty (szerokość 0 = nakładka jeszcze niewidoczna, wtedy liczy się szerokość ekranu)
-  const cards = !full && (root.getBoundingClientRect().width || innerWidth) < 700;
+  const phone = !full && (root.getBoundingClientRect().width || innerWidth) < 700;
   const WIN_H = Math.max(200, Math.min(280, Math.round(innerHeight * 0.38)));
   const cp = $<HTMLElement>('.cp');
   let sidePrev: Node[] = [];
@@ -104,6 +105,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
   const REGION_CITIES = new Set(['cagliari']);
+  // próba ?phone=strip (phone-strip.ts): makieta regionu na cały ekran, pod nią pasek kart przesuwanych w bok
+  const qs = new URLSearchParams(location.search);
+  const stripMode = phone && qs.get('phone') === 'strip' && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
+  const cards = phone && !stripMode;
+  let strip: PhoneStrip | null = null;
   /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */
   let regionMod: typeof import('./regions') | null | undefined;
   /* Makieta regionu: wskazane miejsce przybliża kamerę na wyspie jak zwykle, a gdy ma szczegółową scenę (regions/scenes),
@@ -124,7 +130,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const backBtn = document.createElement('button');
   backBtn.type = 'button'; backBtn.className = 'cp-px cp-inset-back'; backBtn.hidden = true;
   $<HTMLElement>('.cp-stagewrap').append(backBtn);
-  backBtn.onclick = () => { pinned = 0; hover = 0; show(); zoom(0); };
+  backBtn.onclick = () => { if (strip?.select(0)) return; pinned = 0; hover = 0; show(); zoom(0); };
   /** voxel sceny to pół voxela makiety (scena ma skalę dwa razy drobniejszą), więc jest stałej wielkości względem wyspy */
   const INSET_SCALE = 0.5;
   /** co klatkę: scena nad winietą miejsca, w skali bieżącego przybliżenia wyspy (kamera płynnie się przesuwa) */
@@ -171,13 +177,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let regLede = '';
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
   const view = createBoardView({
-    root, full, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
+    root, full: full || stripMode, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
     onRotate: () => { hover = 0; board?.rotate(); cBoard?.rotate(); show(); },
     onNight: (n) => { cBoard?.setNight(n); },
     pin: (tag) => { pinned = tag; hover = 0; show(); },
     // blok profilu kuchni nie ma data-tag, więc póki jest pod oknem, widać całe miasto (tag 0)
     cardSel: '.cuisine, .cp-pc:not([hidden])',
   });
+  if (stripMode) strip = createPhoneStrip({ cp, openDish, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
 
   const dishBtns = (ids: string[]) => ids.map((id) => dishes.find((d) => d.id === id)).filter((d) => !!d)
     .map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('');
@@ -186,6 +193,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // gdy legenda traci fokus w trakcie kliknięcia.
   let shown = '';
   function renderInfo() {
+    if (strip) return strip.sync(hover || pinned);
     if (full) return renderPlaces();
     if (cards) return renderCards();
     const city = CITIES[cityId], tag = board?.tags[hover || pinned] ?? null;
@@ -358,6 +366,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
+    // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
+    if (strip) { const t = board.tagAt(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } return; }
     const id = board.tagAt(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoom(pinned);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -373,7 +383,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
 
   const tabs = $<HTMLElement>('.cp-tabs');
   // w miejscu mapy między miastami przechodzi się przez mapę
-  tabs.hidden = full || CAPITAL_IDS.length < 2;
+  tabs.hidden = full || stripMode || CAPITAL_IDS.length < 2;
   tabs.innerHTML = CAPITAL_IDS.map((id) => `<button type="button" data-city="${id}">${esc(CITIES[id].name)}</button>`).join('');
   tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(null, '', `#explainer/capitals/${cityId}`); } }));
 
@@ -452,7 +462,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       sideBox.querySelector('.cp-side-lede')?.replaceChildren(reg.city.lede);
       cv.setAttribute('aria-label', reg.city.alt);
       // podpis źródeł wysokości (wymóg licencji): w panelu obok, gdy plansza stoi w miejscu mapy, inaczej pod planszą
-      if (!root.querySelector('.cp-credit') && !sideBox.querySelector('.cp-credit')) (side ? sideBox : $<HTMLElement>('.cp-card')).insertAdjacentHTML('beforeend', `<p class="cp-src cp-credit">${reg.credit}</p>`);
+      if (!stripMode && !root.querySelector('.cp-credit') && !sideBox.querySelector('.cp-credit')) (side ? sideBox : $<HTMLElement>('.cp-card')).insertAdjacentHTML('beforeend', `<p class="cp-src cp-credit">${reg.credit}</p>`);
     }
     board = (reg ? reg.make : engineFor(city)).createBoard(cv, reg ? reg.city : city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
     view.setSize(board.size);
@@ -471,15 +481,17 @@ export const mount: MountExplainer = (root, close, ctx) => {
       legend.append(b);
     });
     if (cards) fillThumbs();
+    strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '' });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
-    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
+    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { if (strip?.select(i)) return; pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     view.start();
     renderInfo();
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
     if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
+    if (strip && pinned) { const t = pinned; pinned = 0; strip.select(t, false); }
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
@@ -489,6 +501,6 @@ export const mount: MountExplainer = (root, close, ctx) => {
     disposed = true; cancelAnimationFrame(raf); view.destroy();
     // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
     if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
-    board?.destroy(); minimap?.destroy(); cBoard?.destroy(); cancelAnimationFrame(insetRaf);
+    board?.destroy(); minimap?.destroy(); cBoard?.destroy(); cancelAnimationFrame(insetRaf); strip?.destroy();
   };
 };

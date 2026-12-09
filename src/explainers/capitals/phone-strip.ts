@@ -1,0 +1,139 @@
+// Telefon, próba „mapa na cały ekran + pasek kart” (?phone=strip, tylko makiety regionów, capitals/regions).
+// Makieta wypełnia ekran nad paskiem; w pasku karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta to cały
+// region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie przelatuje
+// kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); stuknięcie karty rozwija pasek w górę ze
+// szczegółami i daniami, mapa zostaje nad nim. Stuknięcie miejsca na mapie przewija pasek do jego karty.
+import './phone-strip.css';
+import { dishes, ICONS, iconFor, catVars } from '../../data';
+import type { Board, TagInfo } from './engine';
+import { PLOT_WHERE } from './plot-geo';
+import { REGION_CAPITALS } from '../../region-capitals';
+import { regionName } from '../../strings';
+import { cuisineHtml, wireCuisine } from '../../cuisine';
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const byId = (id: string) => dishes.find((d) => d.id === id);
+/** Miejsca bez punktu w PLOT_WHERE, które na makiecie stoją przy innym miejscu (położenie umowne, plot-geo.ts):
+ *  w kolejności kart idą obok niego, a karta mówi tylko, gdzie stoją na mapie, bez kierunku i odległości. */
+const NEAR: Record<string, Record<string, string>> = { cagliari: { pastori: 'gavoi' } };
+const chip = (d: (typeof dishes)[number]) => `<button type="button" class="cp-pc-dish" data-dish="${esc(d.id)}" style="${catVars(d.category)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(iconFor(d)) ?? ''}</svg>${esc(d.name.en ?? d.name.it)}</button>`;
+
+export interface StripOpts {
+  /** element .cp nakładki */
+  cp: HTMLElement;
+  /** zatrzymanie na karcie: 0 = cały region */
+  onPick: (tag: number) => void;
+  openDish: (id: string) => void;
+}
+
+export function createPhoneStrip(o: StripOpts) {
+  const el = document.createElement('section');
+  el.className = 'cps'; el.setAttribute('aria-label', 'Places');
+  el.innerHTML = `<div class="cps-row"></div>`;
+  o.cp.append(el);
+  o.cp.classList.add('cp-full', 'cp-strip');
+  const row = el.querySelector<HTMLElement>('.cps-row')!;
+  /** lock: karta, do której pasek jedzie po select(); po drodze inne karty nie ruszają kamery. Dotyk paska albo 1,5 s ją zdejmuje. */
+  let cur = -1, settle = 0, lock = -1, lockUntil = 0;
+  const unlock = () => { lock = -1; };
+  row.addEventListener('pointerdown', unlock, { passive: true });
+  row.addEventListener('touchstart', unlock, { passive: true });
+
+  /** Kolejność kart: wokół środka miejsc zgodnie z ruchem wskazówek zegara, zaczynając od stolicy. */
+  function order(cityId: string, code: string | undefined, tags: { t: TagInfo; tag: number }[]) {
+    const home = code ? REGION_CAPITALS[code]?.coords : undefined, geo = PLOT_WHERE[cityId] ?? {};
+    const near = NEAR[cityId] ?? {}, at = (id: string) => geo[id] ?? geo[near[id]] ?? home ?? [0, 0];
+    const cx = tags.reduce((s, x) => s + at(x.t.id)[0], 0) / Math.max(1, tags.length), cy = tags.reduce((s, x) => s + at(x.t.id)[1], 0) / Math.max(1, tags.length);
+    const brg = (id: string) => { const p = at(id); return (Math.atan2(p[0] - cx, p[1] - cy) + 2 * Math.PI) % (2 * Math.PI); };
+    const sorted = [...tags].sort((a, b) => brg(a.t.id) - brg(b.t.id));
+    const first = sorted.findIndex((x) => !geo[x.t.id] && !near[x.t.id]);
+    return first > 0 ? [...sorted.slice(first), ...sorted.slice(0, first)] : sorted;
+  }
+  /** kierunek i odległość od stolicy (płasko, wystarcza w obrębie regionu) */
+  function where(cityId: string, code: string | undefined, id: string, capital: string, board: Board) {
+    const near = NEAR[cityId]?.[id];
+    if (near) return `On the map by ${esc(board.tags[board.T[near]]?.name.split(' · ')[0] ?? near)}`;
+    const home = code ? REGION_CAPITALS[code]?.coords : undefined, p = PLOT_WHERE[cityId]?.[id];
+    if (!home || !p) return `In ${esc(capital)}`;
+    const dx = (p[0] - home[0]) * 111.32 * Math.cos((home[1] * Math.PI) / 180), dy = (p[1] - home[1]) * 110.57;
+    const deg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+    return `<svg class="cp-pc-arrow" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7"/><path d="M0,-5.5 L3.2,3 L0,1.4 L-3.2,3Z" transform="rotate(${deg.toFixed(0)})"/></svg>${COMPASS[Math.round(deg / 45) % 8]} · ${Math.round(Math.hypot(dx, dy))} km from ${esc(capital)}`;
+  }
+
+  /** Karty z tagów gotowej makiety (te same co na planszy stolicy). */
+  function render(board: Board, a: { cityId: string; code: string | undefined; capital: string; lede: string; credit: string }) {
+    const places = order(a.cityId, a.code, board.tags.flatMap((t, tag) => (t && t.chip !== false ? [{ t, tag }] : [])));
+    const n = places.length, region = a.code ? regionName(a.code) : a.capital;
+    const head = `<section class="cps-card cps-region" data-tag="0">
+      <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${esc(region.toUpperCase())}</span><b>${n} places to eat your way around</b><span class="cps-dir">Swipe →  ·  tap a card to read more</span></button>
+      <div class="cps-body">${cuisineHtml(a.code, { city: true })}<p class="cps-lede">${esc(a.lede)}</p><p class="cp-src cp-credit">${a.credit}</p></div></section>`;
+    const cards = places.map(({ t, tag }, i) => {
+      const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
+      return `<section class="cps-card" data-tag="${tag}">
+        <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${i + 1} / ${n}</span><b>${esc(t.name.split(' · ')[0])}</b><span class="cps-dir">${where(a.cityId, a.code, t.id, a.capital, board)}</span></button>
+        <div class="cps-body"><p class="cps-txt">${esc(t.text)}</p>
+          ${ds.length ? `<div class="cp-pc-dishes">${ds.map(chip).join('')}</div>` : ''}
+          ${t.more ? `<dl>${t.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+          ${t.src ? `<p class="cp-src">Sources: ${t.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}</div></section>`;
+    }).join('');
+    row.innerHTML = head + cards;
+    row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
+    wireCuisine(row, o.openDish);
+    row.querySelectorAll<HTMLButtonElement>('.cps-h').forEach((b) => (b.onclick = () => {
+      const card = b.parentElement!;
+      // stuknięcie karty obok bieżącej najpierw ją przewija na środek, dopiero bieżąca się rozwija
+      if (+card.dataset.tag! !== cur) { select(+card.dataset.tag!); return; }
+      setOpen(!el.classList.contains('open'));
+    }));
+    row.scrollLeft = 0; cur = -1; mark(0);
+  }
+  function setOpen(open: boolean) {
+    el.classList.toggle('open', open); o.cp.classList.toggle('cps-open', open);
+    row.querySelectorAll('.cps-h').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (!open) row.querySelectorAll<HTMLElement>('.cps-body').forEach((b) => (b.scrollTop = 0));
+  }
+  const cardsEls = () => [...row.querySelectorAll<HTMLElement>('.cps-card')];
+  /** karta najbliżej środka paska */
+  function nearest() {
+    const r = row.getBoundingClientRect(), mid = r.left + r.width / 2;
+    let best: HTMLElement | null = null, bd = Infinity;
+    for (const c of cardsEls()) { const q = c.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - mid); if (d < bd) { bd = d; best = c; } }
+    return best;
+  }
+  function mark(tag: number) { cardsEls().forEach((c) => c.classList.toggle('on', +c.dataset.tag! === tag)); }
+  /** po zatrzymaniu przewijania: kamera na miejsce z karty na środku (w trakcie tylko podświetlenie, scena buduje się raz) */
+  function settled() {
+    settle = 0;
+    const c = nearest(); if (!c) return;
+    const tag = +c.dataset.tag!;
+    if (lock >= 0 && tag !== lock && performance.now() < lockUntil) return;
+    lock = -1;
+    if (tag === cur) return;
+    cur = tag; mark(tag); o.onPick(tag);
+  }
+  row.addEventListener('scroll', () => {
+    const c = nearest(); if (c && lock < 0) mark(+c.dataset.tag!);
+    clearTimeout(settle); settle = window.setTimeout(settled, 140);
+  }, { passive: true });
+  row.addEventListener('scrollend', () => { clearTimeout(settle); settled(); });
+
+  /** Przewija pasek do karty miejsca; false, gdy miejsce nie ma karty (ukryte). */
+  function select(tag: number, smooth = true) {
+    const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${tag}"]`);
+    if (!c) return false;
+    const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
+    if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) { cur = tag; mark(tag); o.onPick(tag); } return true; }
+    lock = tag; lockUntil = performance.now() + 1500; mark(tag);
+    row.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+    if (!smooth) { clearTimeout(settle); settled(); }
+    return true;
+  }
+  return {
+    render, select,
+    /** wskazanie spoza paska (np. ukryte miejsce): tylko podświetlenie */
+    sync(tag: number) { if (tag !== cur && !row.querySelector(`.cps-card[data-tag="${tag}"]`)) mark(-1); },
+    destroy() { clearTimeout(settle); el.remove(); },
+  };
+}
+export type PhoneStrip = ReturnType<typeof createPhoneStrip>;
