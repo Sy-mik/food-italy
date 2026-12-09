@@ -1,5 +1,6 @@
 // Wspólna obsługa widoku planszy z voxeli (docs/PLAN-MIEJSCA.md, krok 3): skale i przybliżenie do miejsca, płynne
-// przejścia, dwa palce, przeciąganie myszą, przyciski ZOOM / ROTATE / NIGHT i telefon z kartami
+// przejścia, swobodne przybliżanie (dwa palce, kółko i gładzik, klawisze + i −, dwa stuknięcia), przeciąganie myszą,
+// przyciski ZOOM / ROTATE / NIGHT i telefon z kartami
 // (plansza w przyklejonym oknie, przewijanie kart kieruje kamerę). Używają jej plansze stolic (capitals/index.ts)
 // i plansze okolic warstwy Places (areas/index.ts). Moduł nie wie nic o daniach ani o tym, co opisują tagi.
 // Układ HTML: boardLayout() (klasy .cp z capitals.css).
@@ -79,7 +80,7 @@ export function createBoardView(o: BoardViewOpts) {
   /* powiększenie: „fit” (cała plansza), 1:1 na wąskim ekranie, 2× */
   let levels: number[] = [0], zi = 0, cfx = 0.5, cfy = 0.5;
   function setZoom(i: number, fx = cfx, fy = cfy) {
-    zi = i; const z = levels[i];
+    zi = i; freeZ = 0; const z = levels[i];
     // telefon: cały kadr bez przewijania; okno rośnie tylko przy ręcznym powiększeniu (ZOOM IN, dwa palce), żeby było co przesuwać
     if (cards) { stage.style.height = `${WIN_H}px`; stage.style.overflow = 'hidden'; }
     else if (!full) {
@@ -124,8 +125,13 @@ export function createBoardView(o: BoardViewOpts) {
     };
     zanim = requestAnimationFrame(step);
   }
-  /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. */
-  function refit() { baseLevels(); if (zoomed && zi) zoomTo(zoomed, false); else setZoom(Math.min(zi, levels.length - 1)); }
+  /** Po obrocie albo zmianie okna: przelicz skale, a przybliżone miejsce zostaje w kadrze. Skala ustawiona ręcznie
+   *  (dwa palce, kółko, klawisze) zostaje taka sama, ze środkiem widoku w tym samym miejscu planszy. */
+  function refit() {
+    baseLevels();
+    if (freeZ) { const [a, b] = zoomRange(); setFree(Math.max(a, Math.min(b, freeZ)), cfrac[0], cfrac[1]); return; }
+    if (zoomed && zi) zoomTo(zoomed, false); else setZoom(Math.min(zi, levels.length - 1));
+  }
   /** W miejscu mapy: skala dopasowana do samego miasta (bez pustego nieba), z marginesem na przyciski i etykietę działki;
    *  nigdy mniejsza niż cała plansza. Środek widoku na środku miasta. Pasy nad i pod planszą mają kolory brzegów nieba
    *  (capitals.css, .cp-full .cp-stagewrap). */
@@ -172,16 +178,94 @@ export function createBoardView(o: BoardViewOpts) {
   ro.observe(stage);
   cv.ondblclick = (e) => { if (narrow) return; const r = cv.getBoundingClientRect(); setZoom((zi + 1) % levels.length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
 
-  /** Duża plansza na telefonie: skala dowolna, punkt pod palcami (cx, cy w pikselach ekranu) zostaje na miejscu. */
+  /* ---------- swobodne przybliżanie: dwa palce, kółko myszy i gładzik, klawisze + i −, dwa stuknięcia ----------
+     Plansza w miejscu mapy (także pasek kart na telefonie) i duża plansza okolicy na telefonie (pan) zmieniają skalę
+     płynnie; szeroka nakładka tylko szczypaniem na gładziku albo Ctrl + kółkiem (zwykłe kółko przewija stronę z opisem). */
+  /** Ręcznie ustawiona skala (0 = skala z poziomów albo przybliżenia do miejsca) i środek widoku jako ułamek płótna. */
+  let freeZ = 0, cfrac: [number, number] = [0.5, 0.5];
+  stage.addEventListener('scroll', () => { if (cv.clientWidth) cfrac = [(stage.scrollLeft + stage.clientWidth / 2) / cv.clientWidth, (stage.scrollTop + stage.clientHeight / 2) / cv.clientHeight]; }, { passive: true });
+  /** Granice skali: od całej planszy do ok. 4 pikseli ekranu na piksel planszy (w miejscu mapy), 3 gdzie indziej. */
+  function zoomRange(): [number, number] {
+    if (full) return [levels[0], Math.max(4, levels[levels.length - 1])];
+    if (pan) return [Math.min(1, Math.max(stage.clientWidth / W, stage.clientHeight / H)), 3];
+    return [Math.min(stage.clientWidth, 912) / W, 3];
+  }
+  const canFree = () => !!o.board() && (full || pan || (!cards && !narrow));
+  /** Skala z i środek widoku w ułamkach płótna (fx, fy), bez animacji. */
+  function setFree(z: number, fx: number, fy: number) {
+    cv.style.width = `${W * z}px`; cv.style.maxWidth = 'none';
+    stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
+    freeZ = z;
+    // przycisk ZOOM IN / OUT: po ręcznym przybliżeniu wraca do całej planszy (plansze z kartami go nie mają)
+    if (!cards) {
+      const [a] = zoomRange();
+      zi = z > a * 1.03 ? levels.length - 1 : 0;
+      const last = zi === levels.length - 1 && levels.length > 1;
+      btnZoom.textContent = last ? 'ZOOM OUT' : 'ZOOM IN'; btnZoom.setAttribute('aria-pressed', String(zi > 0));
+    }
+  }
+  /** Skala dowolna w granicach zoomRange; punkt pod palcami albo kursorem (cx, cy w pikselach ekranu) zostaje na miejscu. */
   function freeZoom(z: number, cx: number, cy: number) {
     const r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
     const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
-    const zmin = Math.min(1, Math.max(stage.clientWidth / W, stage.clientHeight / H));
+    const [a, b] = zoomRange(), zz = Math.max(a, Math.min(b, z));
     cancelAnimationFrame(zanim);
-    cv.style.width = `${W * Math.max(zmin, Math.min(3, z))}px`; cv.style.maxWidth = 'none';
+    cv.style.width = `${W * zz}px`; cv.style.maxWidth = 'none';
     stage.scrollLeft = cv.clientWidth * fx - (cx - sr.left); stage.scrollTop = cv.clientHeight * fy - (cy - sr.top);
+    setFree(zz, (stage.scrollLeft + stage.clientWidth / 2) / cv.clientWidth, (stage.scrollTop + stage.clientHeight / 2) / cv.clientHeight);
   }
-  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie); na dużej planszy skala płynna
+  /** Płynne przejście do skali z (ok. 0,25 s), punkt (cx, cy) zostaje na miejscu. */
+  function glideFree(z: number, cx: number, cy: number) {
+    const z0 = cv.getBoundingClientRect().width / W, [a, b] = zoomRange(), z1 = Math.max(a, Math.min(b, z));
+    cancelAnimationFrame(zanim);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { freeZoom(z1, cx, cy); return; }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / 250), e = 1 - (1 - u) ** 3;
+      freeZoom(z0 * Math.pow(z1 / z0, e), cx, cy);
+      if (u < 1) zanim = requestAnimationFrame(step);
+    };
+    zanim = requestAnimationFrame(step);
+  }
+  const curZ = () => cv.getBoundingClientRect().width / W;
+  // kółko: w miejscu mapy każde przybliża i oddala jak na mapie; szczypanie na gładziku przychodzi jako kółko z ctrlKey
+  stage.addEventListener('wheel', (e) => {
+    if (!canFree() || cards || !(full || e.ctrlKey)) return;
+    e.preventDefault();
+    let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    if (e.ctrlKey) dy *= 6; // szczypanie daje małe wartości
+    freeZoom(curZ() * Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0015), e.clientX, e.clientY);
+  }, { passive: false });
+  // klawisze + i − (bez Ctrl/Cmd, te zostają przeglądarce), nie w polach tekstowych: przybliżenie wokół środka widoku
+  const onKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !canFree() || cards || !cv.isConnected || !cv.offsetParent) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const k = e.key === '+' || e.key === '=' ? 1.5 : e.key === '-' || e.key === '_' ? 1 / 1.5 : 0;
+    if (!k) return;
+    e.preventDefault();
+    const sr = stage.getBoundingClientRect();
+    glideFree(curZ() * k, sr.left + stage.clientWidth / 2, sr.top + stage.clientHeight / 2);
+  };
+  window.addEventListener('keydown', onKey);
+  // dwa szybkie stuknięcia w miejscu mapy (telefon): przybliżenie 2× wokół palca, przy największej skali powrót do całej planszy
+  let tap: number[] | null = null, lastTap: number[] | null = null;
+  stage.addEventListener('touchstart', (e) => { tap = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const t = tap; tap = null;
+    if (!full || !t || e.touches.length || !o.board()) return;
+    const c = e.changedTouches[0], now = performance.now();
+    if (Math.hypot(c.clientX - t[0], c.clientY - t[1]) > 10 || now - t[2] > 300) { lastTap = null; return; }
+    if (lastTap && now - lastTap[2] < 350 && Math.hypot(c.clientX - lastTap[0], c.clientY - lastTap[1]) < 40) {
+      // drugie stuknięcie nie wskazuje miejsca (bez kliknięcia), tylko przybliża
+      e.preventDefault(); lastTap = null;
+      const [, b] = zoomRange(), z = curZ();
+      if (z >= b * 0.98) zoomTo(0); else glideFree(z * 2, c.clientX, c.clientY);
+      return;
+    }
+    lastTap = [c.clientX, c.clientY, now];
+  }, { passive: false });
+  // dwa palce: skok o poziom powiększenia wokół środka gestu (jeden palec przewija natywnie); w miejscu mapy i na dużej planszy skala płynna
   let pinch: { d: number; z: number } | null = null;
   const tdist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   stage.addEventListener('touchstart', (e) => { if (cards && !pan) return; if (e.touches.length === 2) { pinch = { d: tdist(e.touches), z: cv.getBoundingClientRect().width / W }; moved = true; drag = null; cancelAnimationFrame(coast); } }, { passive: true });
@@ -189,7 +273,7 @@ export function createBoardView(o: BoardViewOpts) {
     if (!pinch || e.touches.length !== 2) return;
     e.preventDefault();
     const d = tdist(e.touches), k = d / pinch.d, r = cv.getBoundingClientRect();
-    if (pan) { freeZoom(pinch.z * k, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); return; }
+    if (pan || full) { freeZoom(pinch.z * k, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); return; }
     const fx = ((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / r.width, fy = ((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / r.height;
     if (k > 1.3 && zi < levels.length - 1) { setZoom(zi + 1, fx, fy); pinch.d = d; }
     else if (k < 0.75 && zi > 0) { if (zoomed) zoomTo(0); else setZoom(zi - 1, fx, fy); pinch.d = d; }
@@ -280,7 +364,7 @@ export function createBoardView(o: BoardViewOpts) {
     /** Czy ostatni gest był przeciąganiem albo dwoma palcami (wtedy kliknięcie nie wskazuje miejsca). */
     get moved() { return moved; },
     scrollToCard,
-    destroy() { ro.disconnect(); cancelAnimationFrame(zanim); cancelAnimationFrame(coast); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); },
+    destroy() { ro.disconnect(); window.removeEventListener('keydown', onKey); cancelAnimationFrame(zanim); cancelAnimationFrame(coast); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); },
   };
 }
 export type BoardView = ReturnType<typeof createBoardView>;

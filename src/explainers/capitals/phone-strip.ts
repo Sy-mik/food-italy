@@ -14,6 +14,7 @@ import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
 import { regionName } from '../../strings';
 import { cuisineHtml, wireCuisine } from '../../cuisine';
+import { CITIES } from './cities';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -21,6 +22,8 @@ const byId = (id: string) => dishes.find((d) => d.id === id);
 /** Miejsca bez punktu w PLOT_WHERE, które na makiecie stoją przy innym miejscu (położenie umowne, plot-geo.ts):
  *  w kolejności kart idą obok niego, a karta mówi tylko, gdzie stoją na mapie, bez kierunku i odległości. */
 const NEAR: Record<string, Record<string, string>> = { cagliari: { pastori: 'gavoi' } };
+/** data-tag ostatniej karty „More from …” (dania regionu bez miejsca na mapie): kamera pokazuje wtedy cały region */
+const MORE = 9999;
 const chip = (d: (typeof dishes)[number]) => `<button type="button" class="cp-pc-dish" data-dish="${esc(d.id)}" style="${catVars(d.category)}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(iconFor(d)) ?? ''}</svg>${esc(d.name.en ?? d.name.it)}</button>`;
 
 export interface StripOpts {
@@ -84,7 +87,13 @@ export function createPhoneStrip(o: StripOpts) {
           ${t.more ? `<dl>${t.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
           ${t.src ? `<p class="cp-src">Sources: ${t.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}</div></section>`;
     }).join('');
-    row.innerHTML = head + cards;
+    // dania regionu, których nie ma na żadnym miejscu makiety (najpierw te z listy stolicy), jak „More dishes” na komputerze
+    const seen = new Set(places.flatMap(({ t }) => t.dishes ?? [])), own = new Set(CITIES[a.cityId as keyof typeof CITIES]?.dishes ?? []);
+    const rest = dishes.filter((d) => !seen.has(d.id) && (d.region === a.code || own.has(d.id))).sort((x, y) => +own.has(y.id) - +own.has(x.id));
+    const more = rest.length ? `<section class="cps-card cps-more" data-tag="${MORE}">
+      <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">MORE FROM ${esc(region.toUpperCase())}</span><b>${rest.length} more ${rest.length === 1 ? 'dish' : 'dishes'}</b><span class="cps-dir">Not on the map yet</span></button>
+      <div class="cps-body"><div class="cp-pc-dishes">${rest.map(chip).join('')}</div></div></section>` : '';
+    row.innerHTML = head + cards + more;
     row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
     wireCuisine(row, o.openDish);
     row.querySelectorAll<HTMLButtonElement>('.cps-h').forEach((b) => (b.onclick = () => {
@@ -132,8 +141,8 @@ export function createPhoneStrip(o: StripOpts) {
   }
   /** karta na środku staje się bieżąca: kamera, wysokość rozwiniętego paska i adres */
   function pick(tag: number) {
-    cur = tag; mark(tag); o.onPick(tag); fitOpen();
-    const id = tag ? bd?.tags[tag]?.id : '', h = `#explainer/capitals/${cityId}${id ? `/${encodeURIComponent(id)}` : ''}`;
+    cur = tag; mark(tag); o.onPick(tag === MORE ? 0 : tag); fitOpen();
+    const id = tag && tag !== MORE ? bd?.tags[tag]?.id : '', h = `#explainer/capitals/${cityId}${id ? `/${encodeURIComponent(id)}` : ''}`;
     if (cityId && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
   }
   row.addEventListener('scroll', () => {
@@ -149,6 +158,8 @@ export function createPhoneStrip(o: StripOpts) {
     const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
     if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) pick(tag); return true; }
     lock = tag; lockUntil = performance.now() + 1500; mark(tag);
+    // gdy przewijanie do karty przerwie coś innego niż dotyk, po wygaśnięciu blokady kamera bierze kartę ze środka
+    window.setTimeout(() => { if (lock === tag) { lock = -1; settled(); } }, 1600);
     row.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
     if (!smooth) { clearTimeout(settle); settled(); }
     return true;
