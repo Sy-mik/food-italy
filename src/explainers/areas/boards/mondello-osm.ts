@@ -1,10 +1,10 @@
-// Pilot: plansza „Mondello i Capo Gallo” z danych OpenStreetMap. Ta sama projekcja co wersja 1
-// (mondello.ts), ale brzeg, pokrycie terenu, główne drogi i zabudowa pochodzą z pliku data/mondello.osm.json
+// Pilot: plansza „Mondello i Capo Gallo” z danych OpenStreetMap. Ta sama projekcja co usunięta wersja 1
+// (mondello.ts, do 9 grudnia 2026), ale brzeg, pokrycie terenu, główne drogi i zabudowa pochodzą z pliku data/mondello.osm.json
 // (scripts/build-area-osm.mjs, npm run area:osm), a wieża, zakład kąpielowy i latarnia stoją w polach wyliczonych z OSM.
-// Do porównania z wersją 1: #explainer/areas/mondello-capo-gallo z ?board=mondello-osm.
+// Do obejrzenia: #explainer/areas/mondello-capo-gallo z ?board=mondello-osm.
 // Siatka ma 120 × 172 pola (od Capo Gallo po szczyt Monte Pellegrino) i stoi we własnym świecie silnika bez działek
 // (pole `world`): Sferracavallo, Barcarello i Isola delle Femmine nie mają tu jeszcze miejsca, wejdą jako kolejne klocki
-// na zachód, więc ta plansza ma tagi tylko trzech miejsc. Wersja 1 z działkami zostaje planszą wskazaną w danych.
+// na zachód, więc ta plansza ma tagi tylko trzech miejsc. W danych okolicy wskazana jest plansza mondello-monti.
 // Rzeźba terenu z modelu wysokości (pole `ele`, metry): wysokość w voxelach = (metry - 25) × 0,055, czyli ok. 2,5 raza
 // przewyższona względem skali poziomej (pole to ok. 45 m).
 // Celowe przesady: plaża poszerzona do 3 pól (w skali miałaby 1), budowle większe niż w skali.
@@ -12,7 +12,6 @@
 import { h3 } from '../../capitals/materials';
 import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
-import { mondello } from './mondello';
 import osm from './data/mondello.osm.json';
 
 // Pola liczymy w projekcji planszy (te same liczby co w wersji 1); siatka danych zaczyna się w polu (X0, Y0) i może rosnąć
@@ -200,7 +199,7 @@ function build(w: World): CityActors {
 }
 
 export const mondelloOsm: AreaBoard = {
-  ...mondello, id: 'mondello-osm', build, credit: 'osm+terrain',
+  id: 'mondello-osm', area: 'mondello-capo-gallo', north: [1, -1], build, credit: 'osm+terrain',
   spots: ['mondello-beach', 'addaura', 'capo-gallo'],
   // świat: kwadrat, w którym mieści się siatka przesunięta o origin (pole projekcji 0, 0 stoi w voxelu origin, origin)
   world: { side: Math.max(X1, Y1) + ORIGIN, origin: ORIGIN, top: 70 },

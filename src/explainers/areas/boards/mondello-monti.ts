@@ -1,21 +1,19 @@
-// Plansza okolicy „duże góry, nieregularny obrys”: borgo Mondello „na wesoło” (mondello-play, bez zmian) z dwiema górami,
-// które zamykają zatokę: Monte Gallo za borgo (y < 0) i Monte Pellegrino za końcem plaży (y ≥ 190), z pasem Addaury u stóp.
-// Plaża jest cała: kafel ma 120 × 190 pól (makeBuild z mondello-play), łuk plaży biegnie od portu do Valdesi pod Pellegrino.
-// Plansza nie jest kwadratem: kafel 120 × 190, za nim węższy klocek Monte Gallo, z boku klocek Pellegrino.
-// Świat ma sufit 128 voxeli zamiast 84 (pole `zmax`).
-// Z danych (8 grudnia 2026, noc): rzeźba obu gór z modelu wysokości (data/mondello-monti.osm.json, 22 voxele na km, czyli pole
-// to ok. 45 m) i linia brzegu pod Monte Pellegrino z OSM (data/mondello.osm.json). Obie góry mają jedno przeliczenie wysokości, więc proporcja szczytów wynika z modelu (zmierzone voxele w docs/PLAN-MODEL-OSM.md).
-// Umowne: przewyższenie (ok. 8 razy) i krzywa wysokości, odległość gór od borgo (borgo jest w dużo większej skali niż góry),
-// skala pozioma i mnożnik wysokości Monte Gallo oraz jego zejście do poziomu ulic tuż przed kaflem, taras z drogą wzdłuż brzegu Pellegrino, domy Addaury, roślinność.
-// Zachód (8 grudnia 2026, wieczorem): za Monte Gallo i na lewo od niego klocek z zatoką Sferracavallo (port z falochronem),
-// skałami Barcarello pod tylną ścianą góry i brzegiem do Isola delle Femmine z wysepką i ruiną wieży. Kierunki z OSM,
-// odległości jak na reszcie planszy, szczegóły przy stałych WX0 i wcoast niżej. Z tym klockiem plansza ma tagi wszystkich sześciu miejsc.
-// Próba większej skali (8 grudnia 2026, noc): Monte Gallo ma 66 voxeli na km (trzy razy więcej niż dane, połowa skali borgo)
-// i szczyt 150 voxeli; klocek sięga na zachód poza kafel (x od -81), zachód przesunął się razem z nim. Na zboczu Pizzo Sella
-// serpentyna Via Grotte Partanna z odnogami (przebieg z OSM) i domy tam, gdzie OSM ma zabudowę. Monte Pellegrino zostało
-// w skali 22 voxeli na km i ma 101 voxeli, więc na razie wygląda na mniejsze od Monte Gallo (naprawdę jest wyższe).
+// Duża plansza okolicy „Mondello i Capo Gallo” (wskazana w data/areas od 9 grudnia 2026). Widz stoi na morzu na wschód
+// od zatoki i patrzy na zachód (północ [1, -1]). Plan i stan: docs/PLAN-MODEL-OSM.md, sekcja „Duża plansza Mondello–Sferracavallo”.
+// Klocki (pola planszy; x rośnie w stronę morza, y od portu ku Valdesi):
+// - borgo „na wesoło” z mondello-play (makeBuild), w skali 2× (każdy voxel kafla jako 2 × 2 × 2, ok. 230 voxeli na km):
+//   kafel 120 × 190 własnych pól z całą plażą od portu do Valdesi; za nim pas willi i gajów (x < 0), stragany z rybami;
+// - Monte Gallo za borgo (y < 0) i Monte Pellegrino za końcem plaży (y ≥ NY): rzeźba z modelu wysokości
+//   (data/mondello-monti.osm.json, npm run area:osm -- mondello-monti) w skali 66 voxeli na km, jedno przeliczenie
+//   metrów na voxele dla obu gór (krzywa vox niżej) i mnożniki wysokości GH, PH; sufit świata 180;
+// - zachód za Monte Gallo: zatoka Sferracavallo z portem, skały Barcarello i brzeg do Isola delle Femmine z wysepką.
+// Z danych OSM: linia brzegu pod Monte Pellegrino (data/mondello.osm.json), serpentyna Via Grotte Partanna z odnogami
+// na Pizzo Sella (pole `paths`) i domy tam, gdzie OSM ma zabudowę powyżej 80 m, stara droga pielgrzymów, położenie
+// sanktuarium Santa Rosalia i Castello Utveggio, kierunki do miejsc na zachodzie.
+// Umowne: przewyższenie (ok. 8 razy) i krzywa wysokości, odległości między klockami (borgo jest w większej skali niż góry),
+// zejście Monte Gallo do poziomu ulic przed borgo, taras z drogą pod Pellegrino, domy Addaury, wille, bryły i kolory
+// budowli, roślinność, cały ruch (postacie, łodzie) i zachód w starej, mniejszej skali (do przebudowy w krokach 6–7 planu).
 // Wysokości: Tilezen Terrain Tiles (SRTM z USGS, EU-DEM z danych Copernicus); brzeg © OpenStreetMap contributors, ODbL 1.0.
-// Do obejrzenia: #explainer/areas/mondello-capo-gallo z ?board=mondello-monti.
 import { M, h3 } from '../../capitals/materials';
 import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
@@ -445,9 +443,9 @@ return {
   id, credit: 'osm+terrain',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
-  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
+  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
   north: [1, -1],
-  // kafel stoi w voxelu (ORIGIN, ORIGIN); świat to kwadrat, w którym mieści się cały nieregularny obrys
+  // świat prostokątny, w którym mieści się cały nieregularny obrys; kafel borgo zaczyna się w voxelu (ORIGIN_X, ORIGIN)
   world: { side: N + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
   build,
 };

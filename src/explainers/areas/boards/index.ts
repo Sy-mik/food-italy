@@ -2,18 +2,19 @@
 import type { City, TagInfo } from '../../capitals/engine';
 import type { Area } from '../../../schema';
 import type { AreaBoard } from './types';
-import { mondello } from './mondello';
 import { mondelloOsm } from './mondello-osm';
 import { mondelloBorgo } from './mondello-borgo';
 import { mondelloPlay } from './mondello-play';
 import { mondelloMonti } from './mondello-monti';
 
 export type { AreaBoard };
-// mondello-osm: pilot z danych OSM, do porównania z wersją 1 (?board=mondello-osm)
+// mondello-monti: duża plansza okolicy wskazana w data/areas (od 9 grudnia 2026; wersja 1 `mondello` usunięta).
+// Borgo „na wesoło” w skali 2×, Monte Gallo i Monte Pellegrino z modelu wysokości, zachód do Isola delle Femmine.
+// Piloty do porównania (?board=<id>):
+// mondello-osm: pilot z danych OSM (?board=mondello-osm)
 // mondello-borgo: pilot zbliżenia w skali 2,5 m na voxel (?board=mondello-borgo)
 // mondello-play: borgo „na wesoło”, mała plansza z przerysowanymi budowlami; OSM tylko jako wzór (?board=mondello-play)
-// mondello-monti: próba dużych gór i nieregularnego obrysu: mondello-play z Monte Gallo i Monte Pellegrino (?board=mondello-monti)
-export const BOARDS: Record<string, AreaBoard> = { mondello, 'mondello-osm': mondelloOsm, 'mondello-borgo': mondelloBorgo, 'mondello-play': mondelloPlay, 'mondello-monti': mondelloMonti };
+export const BOARDS: Record<string, AreaBoard> = { 'mondello-osm': mondelloOsm, 'mondello-borgo': mondelloBorgo, 'mondello-play': mondelloPlay, 'mondello-monti': mondelloMonti };
 
 /** Krótki podpis źródła: „Wikipedia (IT) · Mondello” albo nazwa strony. */
 export function sourceName(url: string) {
