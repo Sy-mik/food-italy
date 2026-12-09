@@ -6,7 +6,8 @@
 // - routes: po najechaniu na stolicę (na telefonie po wybraniu jej regionu) od miasta rozchodzą się przerywane
 //   „szlaki dostaw” do prawdziwych miejsc działek, na końcu mały klocek działki z nazwą;
 // - blocks: klocki działek stoją na mapie na stałe od poziomu prowincji (pierwsze demo, odłożone).
-// Kliknięcie klocka otwiera planszę miasta z tą działką. Obrazki działek liczy silnik plansz (renderPlotSprites), raz na miasto.
+// Kliknięcie klocka otwiera planszę miasta z tą działką. Obrazki działek liczy silnik plansz raz na miasto, w Web Workerze
+// (explainers/capitals/sprites.worker.ts); bez workera, jak dawniej, na głównym wątku (renderPlotSprites).
 import './map-plots.css';
 import { select, type Selection } from 'd3-selection';
 import type { GeoProjection } from 'd3-geo';
@@ -15,9 +16,12 @@ import { PLOT_WHERE } from './explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from './region-capitals';
 import { CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { catVars, dishes, iconFor } from './data';
+import type { SpriteMsg, SpritePlot, SpriteReply } from './explainers/capitals/sprites.worker';
 
 
-interface Plot { city: string; id: string; name: string; short: string; dish?: string; dishes: string[]; x: number; y: number; img: HTMLCanvasElement; href: string }
+interface Plot { city: string; id: string; name: string; short: string; dish?: string; dishes: string[]; x: number; y: number; w: number; h: number; href: string }
+/** Obrazek działki gotowy do mapy: z workera albo z głównego wątku. */
+interface Sprite { id: string; name: string; dishes: string[]; w: number; h: number; href: string }
 type Layer = Selection<SVGGElement, unknown, HTMLElement, unknown>;
 
 /** Szerokość klocka na ekranie (px): stały klocek (blocks) i znacznik na końcu szlaku (routes). */
@@ -37,30 +41,81 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
   const cityOfRegion = (code: string | null) => (code ? (CAPITAL_OF_REGION[code] as string | undefined) ?? null : null);
   const regionOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === city);
 
-  /** Działki miasta z obrazkami (liczone przy pierwszym użyciu). */
-  function plotsOf(cityId: string) {
-    if (!sprites.has(cityId)) sprites.set(cityId, (async () => {
-      const [{ engineFor }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
-      const city = CITIES[cityId as keyof typeof CITIES], where = PLOT_WHERE[cityId];
-      if (!city || !where) return [];
-      const imgs = engineFor(city).renderPlotSprites(city);
-      return city.tags.flatMap((t) => {
-        const ll = where[t.id], img = imgs[t.id];
-        if (!ll || !img) return [];
-        const [x, y] = projection(ll)!;
-        return [{ city: cityId, id: t.id, name: t.name, short: t.name.split(' · ')[0], dish: t.dishes?.[0], dishes: t.dishes ?? [], x, y, img, href: img.toDataURL() }];
-      });
-    })());
-    return sprites.get(cityId)!;
+  /* ---------- obrazki działek: Web Worker, a bez niego główny wątek ---------- */
+  /** undefined: jeszcze nie uruchomiony; null: brak (nie działa albo skończył pracę), liczy główny wątek. */
+  let worker: Worker | null | undefined;
+  /** miasta wysłane do workera, które czekają na odpowiedź; null w odpowiedzi znaczy „policz na głównym wątku” */
+  const pending = new Map<string, (list: SpritePlot[] | null) => void>();
+  function spriteWorker() {
+    if (worker !== undefined) return worker;
+    try {
+      const w = new Worker(new URL('./explainers/capitals/sprites.worker.ts', import.meta.url), { type: 'module' });
+      w.onmessage = (e: MessageEvent<SpriteReply>) => {
+        const r = e.data, done = pending.get(r.city);
+        pending.delete(r.city);
+        if ('error' in r) console.warn('map plots: worker failed for', r.city, r.error);
+        done?.('error' in r ? null : r.plots);
+        // wszystkie miasta gotowe: worker zwalnia pamięć (silnik i miasta), wyniki zostają w `sprites`
+        if (!pending.size && Object.keys(PLOT_WHERE).every((c) => sprites.has(c))) { w.terminate(); worker = null; }
+      };
+      // worker się nie wczytał albo padł: to, na co czekamy, liczy główny wątek
+      w.onerror = (e) => { e.preventDefault(); console.warn('map plots: worker unavailable', e.message || 'failed to load'); w.terminate(); worker = null; for (const done of pending.values()) done(null); pending.clear(); };
+      worker = w;
+    } catch { worker = null; }
+    return worker;
+  }
+  /** Dawna ścieżka, na głównym wątku: zamraża stronę na czas budowy miasta. */
+  async function onMainThread(cityId: string): Promise<Sprite[]> {
+    const [{ engineFor }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
+    const city = CITIES[cityId as keyof typeof CITIES];
+    if (!city) return [];
+    const imgs = engineFor(city).renderPlotSprites(city);
+    return city.tags.flatMap((t) => { const img = imgs[t.id]; return img ? [{ id: t.id, name: t.name, dishes: t.dishes ?? [], w: img.width, h: img.height, href: img.toDataURL() }] : []; });
+  }
+  function fromWorker(s: SpritePlot): Sprite {
+    let href = '';
+    if (s.png) href = URL.createObjectURL(s.png);
+    else if (s.px) {
+      const cv = document.createElement('canvas'); cv.width = s.w; cv.height = s.h;
+      const g = cv.getContext('2d')!, im = g.createImageData(s.w, s.h);
+      new Uint32Array(im.data.buffer).set(s.px); g.putImageData(im, 0, 0); href = cv.toDataURL();
+    }
+    return { id: s.id, name: s.name, dishes: s.dishes, w: s.w, h: s.h, href };
+  }
+  /** Działki miasta z obrazkami (liczone przy pierwszym użyciu). `urgent`: mapa potrzebuje ich teraz, więc w workerze
+   *  wskakują przed miasta liczone na zapas. */
+  function plotsOf(cityId: string, urgent = true) {
+    let p = sprites.get(cityId);
+    if (!p) {
+      const w = spriteWorker();
+      p = (w ? new Promise<SpritePlot[] | null>((res) => pending.set(cityId, res)) : Promise.resolve(null))
+        .then(async (list): Promise<Plot[]> => {
+          const where = PLOT_WHERE[cityId];
+          if (!where) return [];
+          return (list ? list.map(fromWorker) : await onMainThread(cityId)).flatMap((s) => {
+            const ll = where[s.id];
+            if (!ll || !s.href) return [];
+            const [x, y] = projection(ll)!;
+            return [{ city: cityId, id: s.id, name: s.name, short: s.name.split(' · ')[0], dish: s.dishes[0], dishes: s.dishes, x, y, w: s.w, h: s.h, href: s.href }];
+          });
+        });
+      sprites.set(cityId, p);
+      w?.postMessage({ city: cityId, urgent } satisfies SpriteMsg);
+    } else if (urgent && pending.has(cityId)) worker?.postMessage({ city: cityId, urgent: true } satisfies SpriteMsg);
+    return p;
   }
 
-  /** Obrazki wiosek liczą się w tle zaraz po starcie mapy, po jednym mieście w wolnej chwili przeglądarki, żeby pierwsze
-   *  przybliżenie do regionu nie zamrażało mapy (silnik plansz liczy całe miasto naraz). */
+  /** Obrazki wiosek liczą się w tle zaraz po starcie mapy, żeby pierwsze przybliżenie do regionu ich nie czekało. W workerze
+   *  wszystkie miasta naraz, w jego kolejce; bez workera po jednym mieście w wolnej chwili przeglądarki, bo silnik liczy
+   *  całe miasto naraz i zamraża stronę. */
   function prewarm() {
     const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 200));
-    const queue = Object.keys(PLOT_WHERE);
-    const next = () => { const c = queue.shift(); if (c) void plotsOf(c).then(() => idle(next)); };
-    idle(next);
+    idle(() => {
+      const queue = Object.keys(PLOT_WHERE);
+      if (spriteWorker()) { for (const c of queue) void plotsOf(c, false); return; }
+      const next = () => { const c = queue.shift(); if (c) void plotsOf(c).then(() => idle(next)); };
+      next();
+    });
   }
 
   /** Szerokość nazwy wioski w px ekranu; stała dla danego tekstu, więc mierzona raz (pomiar wymusza układ strony). */
@@ -87,7 +142,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     all.attr('aria-label', (p) => `${p.name}: open the ${p.city} board`);
     all.select('title').text((p) => p.name);
     all.select('image').each(function (p) {
-      const h = (w * p.img.height) / p.img.width;
+      const h = (w * p.h) / p.w;
       select(this).attr('href', p.href).attr('x', -w / 2).attr('y', -h + 3).attr('width', w).attr('height', h);
     });
     all.select('ellipse').attr('cx', 1).attr('cy', 2).attr('rx', w * 0.42).attr('ry', w * 0.12);
@@ -104,7 +159,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     gBlocks.attr('display', detail ? null : 'none');
     if (detail && !blocksLoaded) {
       blocksLoaded = true;
-      void Promise.all(Object.keys(PLOT_WHERE).map(plotsOf)).then((all) => { blocks(gBlocks, all.flat(), BLOCK_W, 'map-block'); place(); });
+      void Promise.all(Object.keys(PLOT_WHERE).map((c) => plotsOf(c))).then((all) => { blocks(gBlocks, all.flat(), BLOCK_W, 'map-block'); place(); });
     }
   }
 
@@ -123,7 +178,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     if (key === shown) return;
     shown = key;
     if (!cities.length) { gRoutes.selectAll('*').remove(); return; }
-    const lists = await Promise.all(cities.map(plotsOf));
+    const lists = await Promise.all(cities.map((c) => plotsOf(c)));
     if (shown !== key) return;
     gRoutes.selectAll('*').remove();
     gRoutes.classed('villages', detail);
@@ -186,7 +241,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     type Box = [number, number, number, number];
     const over = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const imgs = gRoutes.selectAll<SVGGElement, Plot>('g.map-route-mark').data().map((p): [Plot, Box] => {
-      const h = (ROUTE_W * p.img.height) / p.img.width, sx = p.x * k, sy = p.y * k;
+      const h = (ROUTE_W * p.h) / p.w, sx = p.x * k, sy = p.y * k;
       // z pieczątką przeszkoda sięga do jej dołu
       const bottom = detail && p.dish ? STAMP_Y + STAMP_PX / 2 : 3;
       return [p, [sx - ROUTE_W / 2, sy - h + 3, sx + ROUTE_W / 2, sy + bottom]];

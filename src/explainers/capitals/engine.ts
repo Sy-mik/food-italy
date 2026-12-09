@@ -936,31 +936,47 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   };
 }
 
-/* ---------- pojedyncze działki jako obrazki (dema prezentacji działek: src/demo-flags.ts) ---------- */
-/** Maluje każdą działkę osobno (bez kafla głównego i sąsiadów, więc nic jej nie zasłania) i przycina do jej pikseli. */
+/* ---------- pojedyncze działki jako obrazki (wioski na mapie: src/map-plots.ts) ---------- */
+/** Maluje każdą działkę osobno (bez kafla głównego i sąsiadów, więc nic jej nie zasłania), przyciętą do jej pikseli.
+ *  Bez DOM, więc działa też w Web Workerze (sprites.worker.ts). Dwa przejścia po liście: najpierw prostokąt każdej działki,
+ *  potem malowanie w kolejności listy do bufora wielkości tego prostokąta. */
+function spritePixels(L: List, TAGS: (TagInfo | null)[]): SpritePixels[] {
+  const nt = TAGS.length, x0 = new Int32Array(nt).fill(W), y0 = new Int32Array(nt).fill(H), x1 = new Int32Array(nt).fill(-1), y1 = new Int32Array(nt).fill(-1);
+  for (let i = 0; i < L.n; i++) {
+    const t = L.tag[i], X = L.X[i], Y = L.Y[i];
+    if (!TAGS[t]) continue;
+    if (X - 2 < x0[t]) x0[t] = X - 2; if (X + 1 > x1[t]) x1[t] = X + 1;
+    if (Y < y0[t]) y0[t] = Y; if (Y + 3 > y1[t]) y1[t] = Y + 3;
+  }
+  const bufs: (Uint32Array | null)[] = [], ws = new Int32Array(nt);
+  for (let t = 0; t < nt; t++) {
+    if (!TAGS[t] || x1[t] < 0) { bufs.push(null); continue; }
+    ws[t] = x1[t] - x0[t] + 1;
+    bufs.push(new Uint32Array(ws[t] * (y1[t] - y0[t] + 1)));
+  }
+  const col = L.col[0];
+  for (let i = 0; i < L.n; i++) {
+    const t = L.tag[i], buf = bufs[t];
+    if (!buf) continue;
+    const w = ws[t], c = i * 5, p0 = (L.Y[i] - y0[t]) * w + L.X[i] - x0[t], p1 = p0 + w, p2 = p1 + w, p3 = p2 + w;
+    buf[p0 - 1] = buf[p0] = buf[p1 - 2] = buf[p1 - 1] = buf[p1] = buf[p1 + 1] = col[c];
+    buf[p2 - 2] = buf[p2 - 1] = col[c + 1]; buf[p2] = buf[p2 + 1] = col[c + 3];
+    buf[p3 - 2] = buf[p3 - 1] = col[c + 2]; buf[p3] = buf[p3 + 1] = col[c + 4];
+  }
+  const out: SpritePixels[] = [];
+  TAGS.forEach((info, t) => { const px = bufs[t]; if (info && px) out.push({ id: info.id, w: ws[t], h: y1[t] - y0[t] + 1, px }); });
+  return out;
+}
 function spritesFrom(L: List, TAGS: (TagInfo | null)[]): Record<string, HTMLCanvasElement> {
   const out: Record<string, HTMLCanvasElement> = {};
-  TAGS.forEach((t, tag) => {
-    if (!t) return;
-    const buf = new Uint32Array(W * H), col = L.col[0];
-    let x0 = W, y0 = H, x1 = -1, y1 = -1;
-    for (let i = 0; i < L.n; i++) {
-      if (L.tag[i] !== tag) continue;
-      const c = i * 5, p0 = L.Y[i] * W + L.X[i], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
-      buf[p0 - 1] = buf[p0] = buf[p1 - 2] = buf[p1 - 1] = buf[p1] = buf[p1 + 1] = col[c];
-      buf[p2 - 2] = buf[p2 - 1] = col[c + 1]; buf[p2] = buf[p2 + 1] = col[c + 3];
-      buf[p3 - 2] = buf[p3 - 1] = col[c + 2]; buf[p3] = buf[p3 + 1] = col[c + 4];
-      if (L.X[i] - 2 < x0) x0 = L.X[i] - 2; if (L.X[i] + 1 > x1) x1 = L.X[i] + 1;
-      if (L.Y[i] < y0) y0 = L.Y[i]; if (L.Y[i] + 3 > y1) y1 = L.Y[i] + 3;
-    }
-    if (x1 < 0) return;
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const g = cv.getContext('2d')!, im = g.createImageData(w, h), dst = new Uint32Array(im.data.buffer);
-    for (let y = 0; y < h; y++) dst.set(buf.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + w), y * w);
+  for (const s of spritePixels(L, TAGS)) {
+    const cv = document.createElement('canvas');
+    cv.width = s.w; cv.height = s.h;
+    const g = cv.getContext('2d')!, im = g.createImageData(s.w, s.h);
+    new Uint32Array(im.data.buffer).set(s.px);
     g.putImageData(im, 0, 0);
-    out[t.id] = cv;
-  });
+    out[s.id] = cv;
+  }
   return out;
 }
 /** Buduje miasto bez planszy i zwraca obrazki działek według id (kilkaset ms: wołać leniwie, trzymać wynik). */
@@ -970,8 +986,18 @@ function renderPlotSprites(city: City, rotation = 0): Record<string, HTMLCanvasE
   city.build(world.w);
   return spritesFrom(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
-return { createWorld, buildList, createBoard, renderPlotSprites };
+/** To samo co renderPlotSprites, ale jako surowe piksele, bez DOM: liczy to Web Worker mapy (sprites.worker.ts). */
+function renderPlotPixels(city: City, rotation = 0): SpritePixels[] {
+  const TAGS: (TagInfo | null)[] = [null, ...city.tags];
+  const world = createWorld(TAGS);
+  city.build(world.w);
+  return spritePixels(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
+return { createWorld, buildList, createBoard, renderPlotSprites, renderPlotPixels };
+}
+
+/** Obrazek jednej działki jako piksele: `px` w układzie ImageData (RGBA w Uint32, wiersz po wierszu), w × h. */
+export interface SpritePixels { id: string; w: number; h: number; px: Uint32Array }
 
 /* ---------- standardowa plansza stolicy: kafel 120×120 i działki, płótno 912×512 ---------- */
 const STD = engine({ side: WN, origin: MO, plots: true });
