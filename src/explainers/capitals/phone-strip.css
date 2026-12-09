@@ -12,7 +12,7 @@
   flex: none; min-width: 0; width: 100%; height: clamp(150px, 27%, 196px); box-sizing: border-box; background: var(--cp-paper);
   border-top: 2px solid var(--cp-ink); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); transition: height 0.25s ease;
 }
-.cps.open { height: 64%; }
+.cps.open { height: 50%; }
 @media (prefers-reduced-motion: reduce) { .cps { transition: none; } }
 .cps-row {
   display: flex; gap: 10px; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;

@@ -92,6 +92,17 @@ export function createPhoneStrip(o: StripOpts) {
     el.classList.toggle('open', open); o.cp.classList.toggle('cps-open', open);
     row.querySelectorAll('.cps-h').forEach((b) => b.setAttribute('aria-expanded', String(open)));
     if (!open) row.querySelectorAll<HTMLElement>('.cps-body').forEach((b) => (b.scrollTop = 0));
+    fitOpen();
+  }
+  /** Rozwinięty pasek ma wysokość treści bieżącej karty, najwyżej połowę ekranu (reszta przewija się w karcie),
+   *  żeby krótki opis nie zostawiał pustej karty zamiast mapy. Zwinięty: wysokość z arkusza stylów. */
+  function fitOpen() {
+    if (!el.classList.contains('open')) { el.style.height = ''; return; }
+    const card = row.querySelector<HTMLElement>(`.cps-card[data-tag="${cur}"]`) ?? nearest();
+    if (!card) return;
+    const h = card.querySelector<HTMLElement>('.cps-h')!, body = card.querySelector<HTMLElement>('.cps-body')!, cs = getComputedStyle(el);
+    const need = h.offsetHeight + body.scrollHeight + card.offsetHeight - card.clientHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + 4;
+    el.style.height = `${Math.round(Math.min(need, o.cp.clientHeight * 0.5))}px`;
   }
   const cardsEls = () => [...row.querySelectorAll<HTMLElement>('.cps-card')];
   /** karta najbliżej środka paska */
@@ -110,7 +121,7 @@ export function createPhoneStrip(o: StripOpts) {
     if (lock >= 0 && tag !== lock && performance.now() < lockUntil) return;
     lock = -1;
     if (tag === cur) return;
-    cur = tag; mark(tag); o.onPick(tag);
+    cur = tag; mark(tag); o.onPick(tag); fitOpen();
   }
   row.addEventListener('scroll', () => {
     const c = nearest(); if (c && lock < 0) mark(+c.dataset.tag!);
@@ -123,7 +134,7 @@ export function createPhoneStrip(o: StripOpts) {
     const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${tag}"]`);
     if (!c) return false;
     const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
-    if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) { cur = tag; mark(tag); o.onPick(tag); } return true; }
+    if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) { cur = tag; mark(tag); o.onPick(tag); fitOpen(); } return true; }
     lock = tag; lockUntil = performance.now() + 1500; mark(tag);
     row.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
     if (!smooth) { clearTimeout(settle); settled(); }
