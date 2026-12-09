@@ -36,13 +36,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
   $<HTMLElement>('.cp-tabs').hidden = true;
   $<HTMLElement>('.cp-head h1').textContent = area.name.en;
   $<HTMLElement>('.cp-lede').textContent = area.lede.en;
+  let credit: HTMLParagraphElement | null = null;
   if (def.credit) {
-    // podpisy wymagane przez licencje danych (ODbL dla OSM, warunki źródeł kafli wysokości)
-    const p = document.createElement('p');
+    // podpisy wymagane przez licencje danych (ODbL dla OSM, warunki źródeł kafli wysokości); na telefonie pod kartami
+    // miejsc (dopinane niżej), bo nad planszą spychały okno w dół
+    const p = (credit = document.createElement('p'));
     p.className = 'cp-src cp-credit';
     p.innerHTML = 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL 1.0.'
       + (def.credit === 'osm+terrain' ? ' Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.' : '');
-    $<HTMLElement>('.cp-card').append(p);
   }
   cv.setAttribute('aria-label', city.alt);
   const touch = matchMedia('(hover: none)').matches;
@@ -93,8 +94,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
           <p><button type="button" class="cp-px cp-open-card" data-spot="${esc(t.id)}">OPEN THE CARD</button></p></div></section>`;
     }).join('') + `<p class="cp-hint">Tap a place on the board to jump to its card.</p><p class="cp-info-lede">${esc(area!.lede.en)}</p>`;
   }
+  if (credit && !cards) $<HTMLElement>('.cp-card').append(credit);
   if (cards) {
     info.innerHTML = cardsHtml();
+    if (credit) info.append(credit);
     wireSpotLinks(info);
     info.querySelectorAll<HTMLButtonElement>('.cp-pc-h').forEach((b) => (b.onclick = () => {
       const sec = b.parentElement!, open = !sec.classList.contains('open');
