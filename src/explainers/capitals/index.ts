@@ -169,7 +169,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; cancelAnimationFrame(insetRaf); insetRaf = 0;
     inset.hidden = true; inset.style.opacity = '0';
     if (!c || !t || !board) return;
-    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, t: 0, noLabel: true, clear: true, rotation: board.rot() });
+    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot() });
     cBoard.setQuiet(true);
     cKey = c.key;
     cTags = c.city.tags.map((x) => cBoard!.T[x.id]).filter(Boolean);

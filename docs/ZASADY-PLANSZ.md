@@ -16,6 +16,8 @@ Stan: kod, który to umożliwia, powstał na gałęzi `osm-pilot` i jest w `main
 
 8. **Pola wokół miasta stoją w prawdziwych kierunkach.** Skoro pole nie musi leżeć w slocie siatki, stawiamy je tam, gdzie wypada kierunek od miasta (współrzędne z `plot-geo.ts`), a miejsca leżące dalej w tym samym kierunku stoją dalej od kafla. Odległości wolno ścisnąć, kierunków nie zmieniamy. Przykład: w Neapolu Wezuwiusz stoi na wschód od miasta, pola pomidorów u jego południowego podnóża, Gragnano dalej na południowy wschód, Sorrento na południe.
 
+9. **Plansza jest od razu zbudowana, bez animacji budowy** (decyzja Szymona, 9 grudnia 2026). Dotyczy plansz stolic, makiet regionów, zbliżeń na makiecie, plansz okolic i stron w `dev/`. Silnik domyślnie rysuje gotową planszę (`createBoard` bez `t`), a przycisku REPLAY nie ma. Parametr `?cpt=<sekunda>` zostaje tylko do zrzutów ekranu. Ruch na gotowej planszy (rozdział 7: dym, zwierzęta, ludzie, płynny obrót) zostaje.
+
 ## Co z danych, a co umowne
 
 - Proporcje wysokości między szczytami bierzemy ze źródeł (Monte Gallo 562 m i Monte Pellegrino 606 m; Gran Cono 1281 m i Monte Somma 1132 m). Po zmianie kształtu mierzymy faktyczne szczyty w voxelach, bo mnożnik w funkcji wysokości to nie to samo co wysokość szczytu.

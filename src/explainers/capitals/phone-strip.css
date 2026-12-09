@@ -2,7 +2,7 @@
    (plansza na cały obszar, zamknięcie w rogu); tu makieta zajmuje wszystko nad paskiem, a pasek rośnie po stuknięciu karty. */
 .cp.cp-strip { display: flex; flex-direction: column; }
 .cp-strip .cp-wrap { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; height: auto; }
-.cp-strip .cp-info, .cp-strip .cp-legend, .cp-strip [data-zoom], .cp-strip [data-replay] { display: none !important; }
+.cp-strip .cp-info, .cp-strip .cp-legend, .cp-strip [data-zoom] { display: none !important; }
 .cp-strip .cp-inset-back { left: 10px; bottom: 10px; }
 .cp-strip .cp-controls { right: 10px; bottom: 10px; }
 .cp-strip .cp-px { min-height: 36px; padding: 0 10px; }

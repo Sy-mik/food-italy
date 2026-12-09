@@ -1,5 +1,5 @@
 // Wspólna obsługa widoku planszy z voxeli (docs/PLAN-MIEJSCA.md, krok 3): skale i przybliżenie do miejsca, płynne
-// przejścia, dwa palce, przeciąganie myszą, przyciski ZOOM / ROTATE / NIGHT / REPLAY i telefon z kartami
+// przejścia, dwa palce, przeciąganie myszą, przyciski ZOOM / ROTATE / NIGHT i telefon z kartami
 // (plansza w przyklejonym oknie, przewijanie kart kieruje kamerę). Używają jej plansze stolic (capitals/index.ts)
 // i plansze okolic warstwy Places (areas/index.ts). Moduł nie wie nic o daniach ani o tym, co opisują tagi.
 // Układ HTML: boardLayout() (klasy .cp z capitals.css).
@@ -23,7 +23,6 @@ export function boardLayout(kicker: string, building: string) {
           <button type="button" class="cp-px" data-zoom aria-pressed="false">ZOOM IN</button>
           <button type="button" class="cp-px" data-rot title="Rotate the board 90°">ROTATE</button>
           <button type="button" class="cp-px" data-night aria-pressed="false">NIGHT</button>
-          <button type="button" class="cp-px" data-replay>REPLAY</button>
         </div>
       </div>
       <div class="cp-legend" role="group" aria-label="On the board"></div>
@@ -238,7 +237,6 @@ export function createBoardView(o: BoardViewOpts) {
     const pinned = o.pinned(), b = pinned ? board.tagBounds(pinned) : null;
     if (b && !((full || narrow) && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
   };
-  $<HTMLButtonElement>('[data-replay]').onclick = () => o.board()?.replay();
   let night = false;
   btnNight.onclick = () => { night = !night; cp.classList.toggle('cp-is-night', night); btnNight.setAttribute('aria-pressed', String(night)); btnNight.textContent = night ? 'DAY' : 'NIGHT'; o.board()?.setNight(night); o.onNight(night); };
 

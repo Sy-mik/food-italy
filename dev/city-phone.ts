@@ -372,7 +372,7 @@ function openCity() {
   cz.hidden = false; zoom = 1; picked = 0; czSheet.hidden = true;
   $('cz-title').textContent = `${NAME} up close`;
   $('cz-building').hidden = false;
-  cboard = createBoard(czCv, city, { t: 2.5, night });
+  cboard = createBoard(czCv, city, { night });
   cboard.setQuiet(true);
   // ekran telefonu jest pionowy, miasto poziome: na start przybliżamy tak, żeby miasto wypełniło ok. 80% wysokości
   requestAnimationFrame(() => {

@@ -92,7 +92,6 @@ export interface Board {
   destroy(): void;
   rotate(): void;
   setNight(v: boolean): void;
-  replay(): void;
   highlight(tag: number): void;
   /** true: bez podpisów działek, etykiety wskazanego miejsca i kompasu (przybliżenie na jedno miejsce) */
   setQuiet(v: boolean): void;
@@ -412,7 +411,8 @@ function makeClouds() {
 }
 
 /* ---------- plansza na canvasie ---------- */
-/** Buduje miasto i rysuje je na canvasie 912×512. `opts.t`: sekunda animacji budowy, od której zacząć (zrzuty ekranu).
+/** Buduje miasto i rysuje je na canvasie 912×512, od razu gotowe (bez animacji budowy, decyzja Szymona 2026-12-09).
+ *  `opts.t`: sekunda animacji, od której zacząć, tylko do zrzutów ekranu (?cpt); domyślnie plansza jest już zbudowana.
  *  `opts.noLabel`: bez nazwy miasta w rogu. `opts.clear`: przezroczyste tło zamiast nieba i chmur (scena położona na makiecie
  *  regionu, capitals/regions). */
 function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean } = {}): Board {
@@ -443,7 +443,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   let sprites: Record<string, HTMLCanvasElement> | undefined;
   let signs: Sign[] = [], signRects: [number, number, number, number, Sign][] = [], labelRect: number[] | null = null;
   let rotation = (opts.rotation ?? 0) & 3, night = !!opts.night, speed = 1, hoverTag = 0, raf = 0, dead = false, quiet = false;
-  let t0 = performance.now() - (opts.t ?? 0) * 1000;
+  let t0 = performance.now() - (opts.t ?? T_BUILT) * 1000;
   // trwający płynny obrót: z którego obrotu i od kiedy (rotation to już obrót docelowy)
   const TURN_MS = 450;
   let turn: { from: number; t0: number } | null = null;
@@ -823,7 +823,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   return {
     size: [W, H], tags: TAGS, T: world.T,
     destroy() { dead = true; io?.disconnect(); document.fonts?.removeEventListener('loadingdone', onFonts); if (raf) cancelAnimationFrame(raf); },
-    // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy); budowę powtarza REPLAY
+    // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy)
     // płynnie tylko po zbudowaniu i bez ograniczonego ruchu; lista docelowa liczy się od razu (przed animacją, nie w jej środku)
     rotate() {
       const built = ((performance.now() - t0) / 1000) * speed >= T_BUILT;
@@ -833,7 +833,6 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       kick();
     },
     setNight(v) { night = v; kick(); },
-    replay() { speed = 1; t0 = performance.now(); kick(); },
     highlight(tag) { hoverTag = tag; kick(); },
     setSigns(list) { signs = list; signsVer++; kick(); },
     plotSprites() { return (sprites ??= spritesFrom(list(0), TAGS)); },
