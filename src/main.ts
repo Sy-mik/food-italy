@@ -585,6 +585,7 @@ function seasonsHref(dishId?: string) {
 }
 /** Miasto z planszą dla klucza z adresu: id miasta, danie miasta (capitals/members.ts) albo danie z regionu miasta. */
 function cityOf(key?: string): CapitalId | undefined {
+  key = key?.split('/')[0]; // capitals: „<miasto>/<miejsce>”
   if (CAPITAL_IDS.includes(key as CapitalId)) return key as CapitalId;
   const d = dishes.find((x) => x.id === key);
   return CAPITAL_OF[key ?? ''] ?? (d ? CAPITAL_OF_REGION[d.region] : undefined);
@@ -614,8 +615,9 @@ function route(hash = location.hash, boot = false) {
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
     // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
     // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano),
-    // areas: okolica i opcjonalnie miejsce (#explainer/areas/mondello-capo-gallo/capo-gallo)
-    const key = id === 'areas' && extra ? (vs ? `${extra}/${vs}` : extra) : undefined;
+    // areas: okolica i opcjonalnie miejsce (#explainer/areas/mondello-capo-gallo/capo-gallo), capitals tak samo: miasto
+    // i miejsce na jego planszy (#explainer/capitals/palermo/eolie, adres z paska kart na telefonie)
+    const key = (id === 'areas' || id === 'capitals') && extra ? (vs ? `${extra}/${vs}` : extra) : undefined;
     showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), boot);
   }
 }

@@ -64,7 +64,10 @@ const LAYOUT = boardLayout('Food capitals', 'Building the city…');
 export const mount: MountExplainer = (root, close, ctx) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-  const home = ctx.dishId ? dishes.find((d) => d.id === ctx.dishId) : undefined;
+  // #explainer/capitals/<miasto albo danie>[/<miejsce>]: miejsce w adresie zapisuje pasek kart na telefonie (phone-strip.ts)
+  const [ctxKey, placeKey] = (ctx.dishId ?? '').split('/');
+  let placeTodo = placeKey ?? '';
+  const home = ctxKey ? dishes.find((d) => d.id === ctxKey) : undefined;
   const go = (hash: string) => { close(); location.hash = hash; };
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building');
@@ -97,9 +100,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     side.scrollTop = 0;
   }
 
-  let cityId: CapitalId = isCapital(ctx.dishId) ? ctx.dishId : CAPITAL_OF[ctx.dishId ?? ''] ?? (home && CAPITAL_OF_REGION[home.region]) ?? CAPITAL_IDS[0];
+  let cityId: CapitalId = isCapital(ctxKey) ? ctxKey : CAPITAL_OF[ctxKey] ?? (home && CAPITAL_OF_REGION[home.region]) ?? CAPITAL_IDS[0];
   /** Danie otwarte w panelu obok: jego działka jest podświetlona (też gdy plansza jeszcze się buduje). */
-  let focusDish = '';
+  // telefon (bez panelu obok): wejście z dania od razu wskazuje jego miejsce (karta pod oknem albo w pasku)
+  let focusDish = phone && home ? home.id : '';
   const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
@@ -483,6 +487,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (cards) fillThumbs();
     strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '' });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
+    // miejsce z adresu (tylko przy pierwszym otwarciu): wskazane i przybliżone; telefon przewija do jego karty niżej
+    const fromUrl = !!placeTodo && !!board.T[placeTodo];
+    if (fromUrl) { pinned = board.T[placeTodo]; show(); }
+    placeTodo = '';
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
     if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { if (strip?.select(i)) return; pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
     const b = board;
@@ -492,6 +500,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
     if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
     if (strip && pinned) { const t = pinned; pinned = 0; strip.select(t, false); }
+    else if (fromUrl && !cards) zoom(pinned, false);
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok

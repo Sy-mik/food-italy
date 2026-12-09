@@ -3,6 +3,9 @@
 // region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie przelatuje
 // kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); stuknięcie karty rozwija pasek w górę ze
 // szczegółami i daniami, mapa zostaje nad nim. Stuknięcie miejsca na mapie przewija pasek do jego karty.
+// Gesty: pasek pociągnięty w górę się rozwija, w dół zwija; stuknięcie pustej mapy też go zwija.
+// Adres: bieżące miejsce trafia do adresu (#explainer/capitals/<miasto>/<miejsce>, replaceState, bez wpisów w historii),
+// więc link otwiera pasek od razu na tej karcie.
 import './phone-strip.css';
 import { dishes, ICONS, iconFor, catVars } from '../../data';
 import type { Board, TagInfo } from './engine';
@@ -36,6 +39,8 @@ export function createPhoneStrip(o: StripOpts) {
   const row = el.querySelector<HTMLElement>('.cps-row')!;
   /** lock: karta, do której pasek jedzie po select(); po drodze inne karty nie ruszają kamery. Dotyk paska albo 1,5 s ją zdejmuje. */
   let cur = -1, settle = 0, lock = -1, lockUntil = 0;
+  /** makieta i stolica z ostatniego render(): do adresu i do stuknięć w mapę */
+  let bd: Board | null = null, cityId = '';
   const unlock = () => { lock = -1; };
   row.addEventListener('pointerdown', unlock, { passive: true });
   row.addEventListener('touchstart', unlock, { passive: true });
@@ -63,10 +68,11 @@ export function createPhoneStrip(o: StripOpts) {
 
   /** Karty z tagów gotowej makiety (te same co na planszy stolicy). */
   function render(board: Board, a: { cityId: string; code: string | undefined; capital: string; lede: string; credit: string }) {
+    bd = board; cityId = a.cityId;
     const places = order(a.cityId, a.code, board.tags.flatMap((t, tag) => (t && t.chip !== false ? [{ t, tag }] : [])));
     const n = places.length, region = a.code ? regionName(a.code) : a.capital;
     const head = `<section class="cps-card cps-region" data-tag="0">
-      <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${esc(region.toUpperCase())}</span><b>${n} places to eat your way around</b><span class="cps-dir">Swipe →  ·  tap a card to read more</span></button>
+      <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${esc(region.toUpperCase())}</span><b>${n} places to eat your way around</b><span class="cps-dir">Swipe →  ·  pull up to read more</span></button>
       <div class="cps-body">${cuisineHtml(a.code, { city: true })}<p class="cps-lede">${esc(a.lede)}</p><p class="cp-src cp-credit">${a.credit}</p></div></section>`;
     const cards = places.map(({ t, tag }, i) => {
       const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
@@ -121,7 +127,13 @@ export function createPhoneStrip(o: StripOpts) {
     if (lock >= 0 && tag !== lock && performance.now() < lockUntil) return;
     lock = -1;
     if (tag === cur) return;
+    pick(tag);
+  }
+  /** karta na środku staje się bieżąca: kamera, wysokość rozwiniętego paska i adres */
+  function pick(tag: number) {
     cur = tag; mark(tag); o.onPick(tag); fitOpen();
+    const id = tag ? bd?.tags[tag]?.id : '', h = `#explainer/capitals/${cityId}${id ? `/${encodeURIComponent(id)}` : ''}`;
+    if (cityId && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
   }
   row.addEventListener('scroll', () => {
     const c = nearest(); if (c && lock < 0) mark(+c.dataset.tag!);
@@ -134,17 +146,60 @@ export function createPhoneStrip(o: StripOpts) {
     const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${tag}"]`);
     if (!c) return false;
     const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
-    if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) { cur = tag; mark(tag); o.onPick(tag); fitOpen(); } return true; }
+    if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) pick(tag); return true; }
     lock = tag; lockUntil = performance.now() + 1500; mark(tag);
     row.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
     if (!smooth) { clearTimeout(settle); settled(); }
     return true;
   }
+  /* ---------- gesty: pociągnięcie paska w górę i w dół, stuknięcie pustej mapy ---------- */
+  let drag: { x: number; y: number; h: number; v: boolean | null; body: HTMLElement | null } | null = null;
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { drag = null; return; }
+    const t = e.touches[0];
+    drag = { x: t.clientX, y: t.clientY, h: el.offsetHeight, v: null, body: (e.target as Element).closest<HTMLElement>('.cps-body') };
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (!drag || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y, open = el.classList.contains('open');
+    if (drag.v === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      // gest pionowy: zwinięty pasek w górę się rozwija; rozwinięty w dół się zwija, ale dopiero gdy jego treść
+      // jest przewinięta na samą górę (inaczej palec przewija tekst karty); poziomy zostaje przeglądarce (karty)
+      drag.v = Math.abs(dy) > Math.abs(dx) * 1.3 && (open ? dy > 0 && !(drag.body && drag.body.scrollTop > 0) : dy < 0);
+      if (drag.v) el.classList.add('cps-drag');
+    }
+    if (!drag.v) return;
+    e.preventDefault();
+    el.style.height = `${Math.round(Math.max(drag.h * 0.7, Math.min(o.cp.clientHeight * 0.5, drag.h - dy)))}px`;
+  }, { passive: false });
+  const endDrag = () => {
+    const d = drag; drag = null;
+    if (!d?.v) return;
+    el.classList.remove('cps-drag');
+    const open = el.classList.contains('open'), moved = el.offsetHeight - d.h;
+    const want = open ? moved > -40 : moved > 40;
+    if (want !== open) setOpen(want); else if (open) fitOpen(); else el.style.height = '';
+  };
+  el.addEventListener('touchend', endDrag);
+  el.addEventListener('touchcancel', endDrag);
+  // stuknięcie mapy poza miejscami zwija rozwinięty pasek (miejsca obsługuje index.ts: przewijają pasek do karty)
+  const mapCv = o.cp.querySelector<HTMLCanvasElement>('.cp-stage canvas');
+  let down: [number, number] | null = null;
+  const onDown = (e: PointerEvent) => { down = [e.clientX, e.clientY]; };
+  const onTap = (e: MouseEvent) => {
+    const d = down; down = null;
+    if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10 || !el.classList.contains('open') || !bd) return;
+    if (!bd.tagAt(e.clientX, e.clientY)) setOpen(false);
+  };
+  mapCv?.addEventListener('pointerdown', onDown);
+  mapCv?.addEventListener('click', onTap);
+
   return {
     render, select,
     /** wskazanie spoza paska (np. ukryte miejsce): tylko podświetlenie */
     sync(tag: number) { if (tag !== cur && !row.querySelector(`.cps-card[data-tag="${tag}"]`)) mark(-1); },
-    destroy() { clearTimeout(settle); el.remove(); },
+    destroy() { clearTimeout(settle); el.remove(); mapCv?.removeEventListener('pointerdown', onDown); mapCv?.removeEventListener('click', onTap); },
   };
 }
 export type PhoneStrip = ReturnType<typeof createPhoneStrip>;
