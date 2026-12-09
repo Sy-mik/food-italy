@@ -135,7 +135,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
 
   function build() {
     const q = new URLSearchParams(location.search);
-    board = make(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    board = make(cv, city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0, turns: true });
     building.hidden = true;
     board.tags.forEach((t, i) => {
       if (!t) return;

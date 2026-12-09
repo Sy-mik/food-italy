@@ -300,6 +300,15 @@ function createWorld(tags: (TagInfo | null)[]) {
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
 function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
+  const it = listSteps(vox, tagG, lights, r);
+  let s = it.next();
+  while (!s.done) s = it.next();
+  return s.value;
+}
+/** buildList w kawałkach: generator oddaje sterowanie co 32 kolumny i po każdym wierszu siatki, między dużymi przydziałami
+ *  pamięci i co 64k voxeli przy przepisywaniu posortowanej listy, a gotową listę zwraca na końcu. Plansza liczy tak listę następnego obrotu w wolnych chwilach
+ *  (createBoard, opts.turns); wynik jest ten sam co z buildList. */
+function* listSteps(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number, size = 0): Generator<void, List, void> {
   r &= 3;
   const RX = RXD(r), RY = RYD(r), OX = OXR(r);
   // Świat czytany wprost, bez obróconej kopii: pole (x, y) obrotu r to kolumna świata C0 + x * DX + y * DY
@@ -326,6 +335,7 @@ function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: numbe
     if (y < RY - 1 && AHEAD[c + RX] > v) v = AHEAD[c + RX];
     AHEAD[c] = v;
   }
+  yield;
   const shaded = (px: number, py: number, pz: number) => {
     for (let k = 0; k < 240; k++) {
       px += SUN[0]; py += SUN[1]; pz += SUN[2];
@@ -344,9 +354,15 @@ function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: numbe
     const y0 = Math.max(0, Math.floor((q.y - q.r) / LB)), y1 = Math.min(LBY - 1, Math.floor((q.y + q.r) / LB));
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) LCELL[cy * LBX + cx].push(s);
   });
-  // wyniki w rosnących tablicach typowanych
-  let cap = 1 << 15, n = 0;
-  let keys = new Int32Array(cap), xs = new Int16Array(cap), ys = new Int16Array(cap), zs = new Int16Array(cap), sums = new Int16Array(cap), tags = new Uint8Array(cap), day = new Uint32Array(cap * 5), night = new Uint32Array(cap * 5);
+  // wyniki w rosnących tablicach typowanych; `size`: spodziewana długość listy (np. z innego obrotu), żeby przy liczeniu
+  // w kawałkach tablice nie musiały rosnąć (każde podwojenie to jedno długie kopiowanie)
+  let cap = Math.max(1 << 15, size | 0), n = 0;
+  let keys = new Int32Array(cap), xs = new Int16Array(cap), ys = new Int16Array(cap), zs = new Int16Array(cap), sums = new Int16Array(cap), tags = new Uint8Array(cap);
+  yield;
+  let day = new Uint32Array(cap * 5);
+  yield;
+  let night = new Uint32Array(cap * 5);
+  yield;
   const grow = () => {
     cap *= 2;
     const k2 = new Int32Array(cap); k2.set(keys); keys = k2;
@@ -358,7 +374,8 @@ function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: numbe
   const SH0 = 0.64, SH1 = 0.68, SH2 = 0.82;
   // kolejność y, x, z (zamiast z, y, x): po stabilnym sortowaniu po kluczu wychodzi ta sama lista, bo równe klucze mają
   // równe z i x + y, a takie voxele w obu kolejnościach powstają według rosnącego y
-  for (let y = 0; y < RY; y++) for (let x = 0; x < RX; x++) {
+  for (let y = 0; y < RY; y++) {
+  for (let x = 0; x < RX; x++) {
   const oc = C0 + x * DX + y * DY, zHi = Math.min(ZMAX - 1, cTop[oc]);
   for (let z = Math.max(ZMIN, cBot[oc]); z <= zHi; z++) {
     const gi = (z - ZMIN) * NN + oc, m = vox[gi]; if (!m) continue;
@@ -404,21 +421,36 @@ function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: numbe
     night[o] = pk(b0 * nT0, b1 * nT1, b2 * nT2); night[o + 1] = pk(b0 * nL0 * hi, b1 * nL1 * hi, b2 * nL2 * hi); night[o + 2] = pk(b0 * nL0 * lo, b1 * nL1 * lo, b2 * nL2 * lo);
     night[o + 3] = pk(b0 * nR0 * hiR, b1 * nR1 * hiR, b2 * nR2 * hiR); night[o + 4] = pk(b0 * nR0 * lo, b1 * nR1 * lo, b2 * nR2 * lo);
   }
+  // w obróconych widokach dużych plansz jeden wiersz przez góry to kilkadziesiąt ms: krok co 32 kolumny
+  if ((x & 31) === 31) yield;
   }
-  // sortowanie po głębokości przez zliczanie (stabilne: równe klucze w kolejności powstania, jak przy sort)
+  yield;
+  }
+  // sortowanie po głębokości przez zliczanie (stabilne: równe klucze w kolejności powstania, jak przy sort); duże przydziały
+  // pamięci i przejścia po całej liście rozdzielone, żeby żaden kawałek nie był długi
   let kmin = 0x7fffffff, kmax = -0x7fffffff;
   for (let i = 0; i < n; i++) { const k = keys[i]; if (k < kmin) kmin = k; if (k > kmax) kmax = k; }
+  yield;
   const order = new Uint32Array(n);
   if (n) {
     const C = new Int32Array(kmax - kmin + 2);
     for (let i = 0; i < n; i++) C[keys[i] - kmin + 1]++;
     for (let k = 1; k < C.length; k++) C[k] += C[k - 1];
+    yield;
     for (let i = 0; i < n; i++) order[C[keys[i] - kmin]++] = i;
   }
-  const L: List = { r, n, key: new Int32Array(n), X: new Int16Array(n), Y: new Int16Array(n), z: new Int16Array(n), sum: new Int16Array(n), tag: new Uint8Array(n), col: [new Uint32Array(n * 5), new Uint32Array(n * 5)], cache: [null, null], depth: null, tagb: null };
+  yield;
+  const key = new Int32Array(n), X = new Int16Array(n), Y = new Int16Array(n), Z = new Int16Array(n), sum = new Int16Array(n), tag = new Uint8Array(n);
+  yield;
+  const day5 = new Uint32Array(n * 5);
+  yield;
+  const night5 = new Uint32Array(n * 5);
+  yield;
+  const L: List = { r, n, key, X, Y, z: Z, sum, tag, col: [day5, night5], cache: [null, null], depth: null, tagb: null };
   for (let i = 0; i < n; i++) {
     const o = order[i]; L.key[i] = keys[o]; L.X[i] = xs[o]; L.Y[i] = ys[o]; L.z[i] = zs[o]; L.sum[i] = sums[o]; L.tag[i] = tags[o];
     for (let c = 0; c < 5; c++) { L.col[0][i * 5 + c] = day[o * 5 + c]; L.col[1][i * 5 + c] = night[o * 5 + c]; }
+    if ((i & 0xffff) === 0xffff) yield;
   }
   return L;
 }
@@ -505,7 +537,7 @@ function makeClouds() {
  *  `opts.t`: sekunda animacji, od której zacząć, tylko do zrzutów ekranu (?cpt); domyślnie plansza jest już zbudowana.
  *  `opts.noLabel`: bez nazwy miasta w rogu. `opts.clear`: przezroczyste tło zamiast nieba i chmur (scena położona na makiecie
  *  regionu, capitals/regions). */
-function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean; only?: (x: number, y: number) => boolean } = {}): Board {
+function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean; only?: (x: number, y: number) => boolean; turns?: boolean } = {}): Board {
   cv.width = W; cv.height = H;
   const screen = cv.getContext('2d')!;
   const img = screen.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
@@ -536,7 +568,38 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   const SKY = makeSkies(), CLOUDS = makeClouds();
   const CC = [[pkh('#fffdf7'), pkh('#e4ddcb')], [pkh('#283364'), pkh('#1e2852')]];
   const lists: (List | undefined)[] = [];
-  const list = (r: number) => (lists[r] ??= buildList(vox, tagG, lights, r));
+  // opts.turns (plansza z przyciskiem ROTATE): lista następnego obrotu liczy się zawczasu, w kawałkach w wolnych chwilach,
+  // tylko gdy plansza jest widoczna i stoi (nie w trakcie obrotu), więc kliknięcie nie czeka na buildList (na dużych planszach
+  // ponad sekundę). Najwyżej jedna lista naprzód; niedokończona nie trafia do `lists`, kliknięcie wcześniej dokończy ją od razu.
+  let ahead: { r: number; it: Generator<void, List, void> } | null = null, aheadId = 0;
+  const list = (r: number) => {
+    if (!lists[r]) {
+      if (ahead && ahead.r === r) { let s = ahead.it.next(); while (!s.done) s = ahead.it.next(); lists[r] = s.value; ahead = null; }
+      else lists[r] = buildList(vox, tagG, lights, r);
+    }
+    return lists[r]!;
+  };
+  const ric = typeof requestIdleCallback === 'function';
+  function prepareNext() {
+    if (!opts.turns || dead || aheadId || lists[(rotation + 1) & 3]) return;
+    aheadId = ric ? requestIdleCallback(stepAhead) : window.setTimeout(stepAhead, 8);
+  }
+  function stepAhead(dl?: IdleDeadline) {
+    aheadId = 0;
+    if (dead || !visible) return; // wraca z następną klatką po pojawieniu się planszy
+    const r = (rotation + 1) & 3;
+    if (lists[r]) return;
+    if (turn) { prepareNext(); return; }
+    // tablice od razu na długość listy bieżącego obrotu z zapasem (listy obrotów różnią się o kilka procent)
+    if (!ahead || ahead.r !== r) ahead = { r, it: listSteps(vox, tagG, lights, r, ((lists[rotation]?.n ?? 0) * 1.1) | 0) };
+    // kawałek najwyżej 10 ms; bez requestIdleCallback (Safari) 8 ms z 8 ms przerwy, żeby nie opóźniać reakcji na kliknięcie
+    const end = performance.now() + (dl ? Math.min(10, dl.timeRemaining()) : 8);
+    do {
+      const s = ahead.it.next();
+      if (s.done) { lists[r] = s.value; ahead = null; return; }
+    } while (performance.now() < end);
+    prepareNext();
+  }
 
   let sprites: Record<string, HTMLCanvasElement> | undefined;
   let signs: Sign[] = [], signRects: [number, number, number, number, Sign][] = [], labelRect: number[] | null = null;
@@ -664,6 +727,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     } else {
       turn = null;
       settledFrame(now, t, mode, L);
+      prepareNext();
     }
     if (!reduced && visible) raf = requestAnimationFrame(frame);
   }
@@ -940,7 +1004,11 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
 
   return {
     size: [W, H], tags: TAGS, T: world.T,
-    destroy() { dead = true; io?.disconnect(); document.fonts?.removeEventListener('loadingdone', onFonts); if (raf) cancelAnimationFrame(raf); },
+    destroy() {
+      dead = true; ahead = null;
+      if (aheadId) { if (ric) cancelIdleCallback(aheadId); else clearTimeout(aheadId); }
+      io?.disconnect(); document.fonts?.removeEventListener('loadingdone', onFonts); if (raf) cancelAnimationFrame(raf);
+    },
     // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy)
     // płynnie tylko po zbudowaniu i bez ograniczonego ruchu; lista docelowa liczy się od razu (przed animacją, nie w jej środku)
     rotate() {
@@ -1041,7 +1109,7 @@ function renderPlotPixels(city: City, rotation = 0): SpritePixels[] {
   city.build(world.w);
   return spritePixels(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
-return { createWorld, buildList, createBoard, renderPlotSprites, renderPlotPixels };
+return { createWorld, buildList, listSteps, createBoard, renderPlotSprites, renderPlotPixels };
 }
 
 /** Obrazek jednej działki jako piksele: `px` w układzie ImageData (RGBA w Uint32, wiersz po wierszu), w × h. */

@@ -190,7 +190,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     inset.hidden = true; inset.style.opacity = '0'; cPin = undefined;
     // kamera rusza po zbudowaniu zbliżenia: przypięte zbliżenie samo podaje jej kadr (insetBounds)
     if (!c || !t || !board) { view.zoomTo(tag, animate); return; }
-    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot(), only: c.only });
+    cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot(), only: c.only, turns: true });
     cBoard.setQuiet(true);
     cKey = c.key;
     cScale = c.scale ?? INSET_SCALE; cZoom = c.zoomMax ?? (cScale < 1 ? 4.5 : 3); cPin = c.pin; cByTag = !!c.byTag;
@@ -515,7 +515,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       // podpis źródeł wysokości (wymóg licencji): w panelu obok, gdy plansza stoi w miejscu mapy, inaczej pod planszą
       if (!stripMode && !root.querySelector('.cp-credit') && !sideBox.querySelector('.cp-credit')) (side ? sideBox : $<HTMLElement>('.cp-card')).insertAdjacentHTML('beforeend', `<p class="cp-src cp-credit">${reg.credit}</p>`);
     }
-    board = (reg ? reg.make : engineFor(city)).createBoard(cv, reg ? reg.city : city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0 });
+    board = (reg ? reg.make : engineFor(city)).createBoard(cv, reg ? reg.city : city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0, turns: true });
     view.setSize(board.size);
     building.hidden = true;
     board.tags.forEach((t, i) => {
