@@ -10,9 +10,9 @@
 //   tylną ścianą, a dalej klocek Isola delle Femmine z wysepką w skali gór;
 // Z danych OSM: linia brzegu pod Monte Pellegrino (data/mondello.osm.json), serpentyna Via Grotte Partanna z odnogami
 // na Pizzo Sella (pole `paths`) i domy tam, gdzie OSM ma zabudowę powyżej 80 m, stara droga pielgrzymów, położenie
-// sanktuarium Santa Rosalia i Castello Utveggio, kierunki do miejsc na zachodzie.
+// sanktuarium Santa Rosalia i Castello Utveggio, jaskinie nad Addaurą, lasy na Monte Pellegrino, kierunki do miejsc na zachodzie.
 // Umowne: przewyższenie (ok. 8 razy) i krzywa wysokości, odległości między klockami (borgo jest w większej skali niż góry),
-// zejście Monte Gallo do poziomu ulic przed borgo, taras z drogą pod Pellegrino, domy Addaury, wille, bryły i kolory
+// zejście Monte Gallo do poziomu ulic przed borgo, taras z drogą pod Pellegrino, domy i zatoczki Addaury, wille, bryły i kolory
 // budowli, roślinność, cały ruch (postacie, łodzie); na zachodzie położenie kafla Sferracavallo względem Monte Gallo i brzeg
 // Isola delle Femmine (szczegóły przy stałych TX0, SX0, SY0 i w sferracavallo.ts).
 // Wysokości: Tilezen Terrain Tiles (SRTM z USGS, EU-DEM z danych Copernicus); brzeg © OpenStreetMap contributors, ODbL 1.0.
@@ -117,14 +117,29 @@ const addauraY = (y: number) => { const py = ppy(y); return py >= 100 && py <= 1
 /** PXMIN: zachodnia krawędź klocka (równo z pasem willi za borgo); TW: szerokość płaskiego tarasu przy brzegu */
 const PXMIN = -BK * BS, TW = Math.round(7 * PS);
 const inPell = (x: number, y: number) => y >= NY && y < PY1 && x >= PXMIN && x <= coast(y) + 26;
-const pellSea = (x: number, y: number) => x > coast(y);
+/** Zatoczki Addaury: z opisu miejsca niski skalisty brzeg z wieloma zatoczkami i piaszczystym dnem. Liczba, kształt
+ *  (półkole) i rozstaw umowne. [środek y, pół szerokości, głębokość w polach od brzegu] */
+const COVES: number[][] = [];
+for (let y = NY + 10, k = 0; y < PY1; y += 24 + ((k * 7) % 13), k++) if (addauraY(y - 6) && addauraY(y + 6)) COVES.push([y, 4 + (k % 3), 5 + (k & 1)]);
+/** pas od brzegu: obrzeże ze skał, droga, domy (tw: koniec płaskiego tarasu) */
+const RIM = 3, ROAD0 = 7, ROAD1 = 10, HOUSE0 = 12;
+/** szerokość tarasu: przy Addaurze o 10 pól szerszy (domy w skali borgo), z przejściem na 15 wierszach. Umowne */
+const ADY0 = Math.ceil(NY + (100 - P0) * PS), ADY1 = Math.floor(NY + (134 + 1 - P0) * PS);
+const twAt = (y: number) => TW + Math.round(10 * Math.max(0, Math.min(1, (y - ADY0) / 15, (ADY1 - y) / 15)));
+function cove(x: number, y: number) {
+  const e = coast(y) - x; if (e >= 6 || !addauraY(y)) return false;
+  for (const [yc, r, d] of COVES) { const u = (y - yc) / r; if (u * u < 1 && e < d * (1 - u * u)) return true; }
+  return false;
+}
+const pellSea = (x: number, y: number) => x > coast(y) || cove(x, y);
 function pell(x: number, y: number) {
   if (!inPell(x, y) || pellSea(x, y)) return 0;
   const e = coast(y) - x;
   if (e < 3) return 1;
   const h = PH * vox(metres(PX0 + (x + 0.5 - CX) / PS, ppy(y))) * ss((y - NY - 1) / 6);
   // taras u stóp: do 13 pól od brzegu teren zostaje płaski, dalej ściana może rosnąć najwyżej o 7 voxeli na pole
-  return Math.max(2, Math.round(Math.min(h, e <= TW ? 2 : 2 + (e - TW) * 7)));
+  const tw = twAt(y);
+  return Math.max(2, Math.round(Math.min(h, e <= tw ? 2 : 2 + (e - tw) * 7)));
 }
 
 /* Isola delle Femmine: klocek na zachód od kafla Sferracavallo, w skali gór. Od zatoki Sferracavallo dzieli go skalisty
@@ -436,64 +451,100 @@ function build(w: World): CityActors {
   /* ---------- Monte Pellegrino i Addaura ---------- */
   for (let y = NY; y < PY1; y++) for (let x = PXMIN; x <= coast(y) + 26 && x < N; x++) {
     if (pellSea(x, y)) {
-      tag(0);
+      tag(x <= coast(y) ? T.addaura : 0);
       const near = x - coast(y) <= 3, k = h3(x, y, 0);
       for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
       continue;
     }
-    const h = pell(x, y), e = coast(y) - x, terrace = e >= 3 && e <= TW && h <= 2;
-    tag(e <= TW + 1 && addauraY(y) ? T.addaura : 0);
+    const h = pell(x, y), e = coast(y) - x, tw = twAt(y), terrace = e >= RIM && e <= tw && h <= 2;
+    tag(e <= tw + 1 && addauraY(y) ? T.addaura : 0);
     set(x, y, 0, 'siRock'); strata(x, y);
     if (terrace) {
-      set(x, y, 1, 'siRock2');
-      set(x, y, 2, e >= 5 && e <= 7 ? (e === 6 ? 'side1' : 'kerb') : h3(x, y, 5) < 0.5 ? 'scrub2' : 'grass2');
+      // taras na poziomie borgo (wierzch w z = 0): droga wzdłuż brzegu z chodnikami, dalej ogrody
+      set(x, y, 0, e >= ROAD0 && e <= ROAD1 ? 'cobble' : e === ROAD0 - 1 || e === ROAD1 + 1 ? 'side1' : h3(x, y, 5) < 0.5 ? 'scrub2' : 'grass2');
+    } else if (e < RIM) {
+      // obrzeże: niskie skały nad wodą
+      set(x, y, 1, h3(x, y, 6) < 0.5 ? 'siRock' : 'siRock2');
     } else {
       const steep = column(x, y, h, pell);
-      // stara droga pielgrzymów (Salita Santa Rosalia, pola z OSM): jasny bruk na wierzchu zbocza
-      const qx = Math.floor(PX0 + (x + 0.5 - CX) / PS) - OX0, qy = Math.floor(ppy(y)) - OY0;
+      // stara droga pielgrzymów (Salita Santa Rosalia, pola z OSM): jasny bruk na wierzchu zbocza. Las tam, gdzie pokrycie
+      // z OSM to las (sosny gęściej), poza nim pojedyncze drzewa nisko
+      const qx = Math.floor(PX0 + (x + 0.5 - CX) / PS) - OX0, qy = Math.floor(ppy(y)) - OY0, wood = osm.cover[qy]?.[qx] === 'w';
       if (osm.roads[qy]?.[qx] === '4') set(x, y, h, 'kerb');
-      else if (h <= 16 && h > 2 && steep < 2 && h3(x, y, 12) < 0.12 && x > PXMIN + 1) pine(x, y, h);
+      else if (h > 2 && steep < 2 && x > PXMIN + 1 && (wood ? h3(x, y, 12) < 0.15 : h <= 16 && h3(x, y, 12) < 0.04)) pine(x, y, h);
     }
   }
   /* Budowle na Monte Pellegrino: sanktuarium Santa Rosalia i Castello Utveggio stoją w polach z OSM (data/mondello.osm.json,
-     `points`). Bryły i kolory są umowne (bez zdjęć) i większe niż w skali; nie mają tagów miejsc ani opisów. */
+     `points`), z tagami swoich miejsc. Z it.wikipedia: zamek w stylu neogotyckim, bladoróżowy, na ostrodze Monte Pellegrino
+     (346 m); sanktuarium w skalnej grocie prawie na szczycie (429 m). Bryły umowne (bez zdjęć) i większe niż w skali. */
   const pbx = (px: number) => Math.round(CX + (px + 0.5 - PX0) * PS), pby = (py: number) => Math.round(NY + (py + 0.5 - P0) * PS);
   const PTS = osm.points as Record<string, number[]>;
-  tag(0);
+  tag(T['castello-utveggio']);
   if (PTS.utveggio && inPell(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]))) {
-    // zamek: korpus z czterema narożnymi wieżami z blankami. W punkcie z OSM model wysokości ma dołek (ok. 40 m) tuż pod grzbietem
-    // (do ok. 300 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól), na grzbiecie. Grań jest wąska i stroma:
+    // zamek: korpus z czterema narożnymi wieżami z blankami. W punkcie z OSM model wysokości ma dołek (ok. 40 m zamiast 346 m)
+    // tuż pod grzbietem (do ok. 300 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól), na grzbiecie. Grań jest wąska i stroma:
     // wierzch ścięty do połowy różnicy wysokości, od strony doliny bastion z kamienia. Bryła mniejsza niż dawniej (9 × 7 pól).
     const [cx, cy] = flattest(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]), [5, 5, 4, 4], 14, pell, 1), x0 = cx - 4, x1 = cx + 4, y0 = cy - 3, y1 = cy + 3;
     const b = seat(x0 - 1, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const ex = x === x0 || x === x1, ey = y === y0 || y === y1, tower = (x <= x0 + 2 || x >= x1 - 2) && (y <= y0 + 2 || y >= y1 - 2), top = b + (tower ? 18 : 12);
-      for (let z = b + 1; z <= top; z++) if (ex || ey || tower || z === top) set(x, y, z, z === top ? 'trimW' : (ex || ey) && !tower && (z - b) % 4 === 2 && (x + y) % 2 === 0 ? 'winD' : 'napR');
+      for (let z = b + 1; z <= top; z++) if (ex || ey || tower || z === top) set(x, y, z, z === top ? 'trimW' : (ex || ey) && !tower && (z - b) % 4 === 2 && (x + y) % 2 === 0 ? 'winD' : 'napP');
       if ((tower || ex || ey) && (x + y) % 2 === 0) set(x, y, top + 1, 'trimW');
     }
   }
+  tag(T['santuario-santa-rosalia']);
   if (PTS.santuario && inPell(pbx(PTS.santuario[0]), pby(PTS.santuario[1]))) {
-    // sanktuarium: jasna fasada ze szczytem i dzwonnicą, za nią niski korpus przy skale. Stok pod nim ma ok. 20 voxeli różnicy:
+    // sanktuarium: jasna fasada ze szczytem i dzwonnicą (od strony morza, widoczna z widoku startowego), za nią niski korpus przy skale. Stok pod nim ma ok. 20 voxeli różnicy:
     // wcięte na 3 voxele nad najniższym polem znikało w wykopie od strony góry, więc wierzch w połowie, od doliny kamienny taras
-    const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = seat(x0 - 3, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
+    const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = seat(x0 - 1, x1 + 3, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const front = x === x0, edge = front || x === x1 || y === y0 || y === y1, mid = Math.abs(y - cy), top = b + (front ? 13 - Math.max(0, mid - 2) : 8);
+      const front = x === x1, edge = front || x === x0 || y === y0 || y === y1, mid = Math.abs(y - cy), top = b + (front ? 13 - Math.max(0, mid - 2) : 8);
       for (let z = b + 1; z <= top; z++) if (edge || z === top) set(x, y, z, front && mid <= 1 && z <= b + 4 ? 'winD' : front && mid <= 1 && z >= b + 8 && z <= b + 9 ? 'winL' : front ? 'trimW' : z === top ? 'terra' : 'stoneL');
     }
-    for (let z = b + 14; z <= b + 17; z++) set(x0, cy, z, z === b + 17 ? 'terra2' : 'trimW');
-    person(x0 - 2, cy - 2, b + 1, 'cBlue'); person(x0 - 2, cy + 3, b + 1, 'cRed');
+    for (let z = b + 14; z <= b + 17; z++) set(x1, cy, z, z === b + 17 ? 'terra2' : 'trimW');
+    person(x1 + 2, cy - 2, b + 1, 'cBlue'); person(x1 + 2, cy + 3, b + 1, 'cRed');
   }
-  // domy Addaury między drogą a ścianą: niskie, z płaskim dachem
+  /* Jaskinie nad Addaurą (punkty z OSM: Grotta dell'Addaura, della Caprara, Perciata): wejścia w pierwszej ścianie skały od
+     strony morza, ciemne otwory 2 × 5 z tagiem addaura. Umowne: wielkość i kształt otworów, wysokość na ścianie. */
   tag(T.addaura);
-  for (let y = NY + 14, i = 0; y < PY1 - 6; y += 9, i++) {
-    const x1 = Math.round(coast(y)) - 9, x0 = x1 - 3;
-    if (!addauraY(y) || !addauraY(y + 4) || pell(x0, y) > 2 || pell(x0, y + 4) > 2) continue;
-    for (let yy = y; yy <= y + 4; yy++) for (let xx = x0; xx <= x1; xx++) {
-      const wallCell = xx === x0 || xx === x1 || yy === y || yy === y + 4;
-      for (let z = 3; z <= 5 + (i & 1); z++) if (wallCell) set(xx, yy, z, z === 4 && (xx + yy) % 2 === 0 ? 'winD' : WALLS[i % WALLS.length]);
-      set(xx, yy, 6 + (i & 1), 'stoneL');
+  for (const k of ['caveAddaura', 'caveCaprara', 'cavePerciata']) {
+    const p = PTS[k]; if (!p) continue;
+    let x = pbx(p[0]); const y = pby(p[1]);
+    for (let i = 0; i < 12 && pell(x, y) - Math.max(pell(x + 1, y), pell(x + 1, y + 1)) < 5; i++) x++;
+    const lo = Math.max(pell(x + 1, y), pell(x + 1, y + 1)) + 1;
+    for (let dy = 0; dy <= 1; dy++) for (let z = lo; z <= lo + 4; z++) {
+      if (get(x, y + dy, z)) set(x, y + dy, z, 'mtCave');
+      if (get(x - 1, y + dy, z)) set(x - 1, y + dy, z, 'mtCave2');
     }
   }
+  /* Addaura w skali borgo (pola kafla, 2 × 2 pola planszy): domy i wille między drogą a ścianą góry, palmy, ludzie na drodze.
+     Z opisu miejsca: mała nadmorska dzielnica przy nadbrzeżnej drodze. Umowne: liczba, bryły i kolory domów, ogrody, ludzie. */
+  w.scale(BS);
+  w.seed(71);
+  tag(T.addaura);
+  const flat = (bx: number, by: number) => { const e = coast(by) - bx; return e >= HOUSE0 && e <= twAt(by) - 2 && !pellSea(bx, by) && addauraY(by); };
+  for (let ty = Math.ceil(NY / BS) + 3, i = 0; ty < PY1 / BS - 6; i++) {
+    const D = 4 + (h3(ty, i, 72) < 0.5 ? 1 : 0), y0 = ty, y1 = ty + D - 1;
+    let lo = -1e9, hi = 1e9;
+    for (let by = y0 * BS; by <= y1 * BS + 1; by++) { lo = Math.max(lo, coast(by) - (twAt(by) - 2)); hi = Math.min(hi, coast(by) - HOUSE0); }
+    const x0 = Math.ceil(lo / BS), x1 = Math.floor((hi - 1) / BS);
+    let ok = x1 - x0 >= 2;
+    for (let sy = y0; ok && sy <= y1; sy++) for (let sx = x0; sx <= x1; sx++) for (let j = 0; j < 4; j++) if (!flat(sx * BS + (j & 1), sy * BS + (j >> 1))) ok = false;
+    ty += D + 1 + (h3(ty, i, 73) < 0.4 ? 1 : 0);
+    if (!ok) continue;
+    const k = h3(x0, y0, 74);
+    palazzo({ x0, x1, y0, y1, h: k < 0.7 ? 6 : 11, wall: VW[(h3(x0, y0, 75) * VW.length) | 0], trim: 'trimW', per: 3, R: 2, chim: k < 0.4 ? 1 : 0, shut: k < 0.5 ? 'shutG' : 'shutB', roof: k < 0.45 ? ['stoneL', 'stoneL'] : undefined });
+    // palma w ogrodzie za domem, od strony góry
+    const gx = x0 - 1, gy = y0 + (D >> 1);
+    if (h3(gx, gy, 76) < 0.5 && flat(gx * BS, gy * BS)) palm(gx, gy);
+  }
+  // ludzie na chodniku przy morzu
+  for (let ty = Math.ceil(NY / BS) + 4, i = 0; ty < PY1 / BS - 4; ty += 11, i++) {
+    const by = ty * BS; if (!addauraY(by)) continue;
+    person(Math.floor((coast(by) - (ROAD0 - 1)) / BS), ty, 1, ['cRed', 'cBlue', 'cYel', 'cTeal', 'cPink'][i % 5]);
+  }
+  w.scale(1);
+  tag(0);
   /* ---------- zachód: Sferracavallo i Barcarello (kafel w skali 2) ---------- */
   sferraBuild(w, { sx0: SX0, sy0: SY0, tx0: TX0, inGallo, gallo, gx0: GX0, hm: (m) => GH * vox(m), column, pine, walls: VW });
   /* ---------- morze za Monte Gallo na wschód od kafla ---------- */
@@ -587,8 +638,8 @@ function build(w: World): CityActors {
 return {
   id, credit: 'osm+terrain',
   area: 'mondello-capo-gallo',
-  spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
-  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. At its far tip a white lighthouse stands above the sea, reached by a path along the shore. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. On the far side of Monte Gallo lies Sferracavallo: a dense village of low houses and a church along a small bay, a harbour with moles, moored boats and a little lighthouse, and to the north the rocky point of Barcarello with bathers on the rocks and a pebble cove under the cliffs. Further west, past a rocky headland, the small town of Isola delle Femmine with fishing boats and, offshore, an islet with a ruined tower.',
+  spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine', 'santuario-santa-rosalia', 'castello-utveggio'],
+  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. At its far tip a white lighthouse stands above the sea, reached by a path along the shore. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls and pine woods; near the top a pale sanctuary is set into the rock, and on a spur stands a pale pink castle with corner towers. At its foot runs the coast road of Addaura, lined with houses and palms, along a low rocky shore with small coves; dark cave mouths open in the cliff above. On the far side of Monte Gallo lies Sferracavallo: a dense village of low houses and a church along a small bay, a harbour with moles, moored boats and a little lighthouse, and to the north the rocky point of Barcarello with bathers on the rocks and a pebble cove under the cliffs. Further west, past a rocky headland, the small town of Isola delle Femmine with fishing boats and, offshore, an islet with a ruined tower.',
   north: [1, -1],
   // z widoku startowego zachód widać tylko z tyłu, za Monte Gallo; po jednym obrocie leży z boku, blisko widza
   views: { barcarello: 1, sferracavallo: 1, 'isola-delle-femmine': 1 },

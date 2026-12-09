@@ -142,6 +142,52 @@
             "https://it.wikipedia.org/wiki/Isola_delle_Femmine",
             "https://it.wikipedia.org/wiki/Riserva_naturale_orientata_Isola_delle_Femmine"
           ]
+        },
+        {
+          "id": "santuario-santa-rosalia",
+          "name": { "en": "Sanctuary of Santa Rosalia", "pl": "Sanktuarium Santa Rosalia" },
+          "kind": "sight",
+          "coords": [13.3518476, 38.1680065],
+          "text": {
+            "en": "A sanctuary set in a rock cleft almost at the top of Monte Pellegrino, at 429 m, reached by a long flight of steps. Built around the 17th century on earlier religious buildings, it is dedicated to Saint Rosalia, the patron saint of Palermo.",
+            "pl": "Sanktuarium w skalnej szczelinie prawie na szczycie Monte Pellegrino, na wysokości 429 m, do którego prowadzą długie schody. Zbudowane około XVII wieku na miejscu wcześniejszych budowli sakralnych, poświęcone świętej Rozalii, patronce Palermo."
+          },
+          "facts": [
+            {
+              "label": { "en": "The cave", "pl": "Grota" },
+              "value": { "en": "25 m deep and no more than 10 m wide; water collected from its ceiling is held to be holy", "pl": "Głęboka na 25 m i szeroka najwyżej na 10 m; wodę zbieraną ze sklepienia uważa się za świętą" }
+            },
+            {
+              "label": { "en": "Pilgrimage", "pl": "Pielgrzymka" },
+              "value": { "en": "On 4 September a procession through the old city ends with the climb on foot to the sanctuary, the “acchianata”", "pl": "4 września procesja ulicami starego miasta kończy się pieszym wejściem do sanktuarium, zwanym „acchianata”" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Santuario_di_Santa_Rosalia"]
+        },
+        {
+          "id": "castello-utveggio",
+          "name": { "en": "Castello Utveggio", "pl": "Castello Utveggio" },
+          "kind": "sight",
+          "coords": [13.3555436, 38.1519945],
+          "text": {
+            "en": "A pale pink neo-Gothic palace that looks like a castle, on a promontory of Monte Pellegrino at 346 m, overlooking Palermo. Built in 1928–1933 to a design by Giovan Battista Santangelo for Michele Utveggio, it opened as the Grand Hotel Utveggio.",
+            "pl": "Bladoróżowy neogotycki pałac przypominający zamek, na cyplu Monte Pellegrino na wysokości 346 m, z widokiem na Palermo. Zbudowany w latach 1928–1933 na zlecenie Michele Utveggio według projektu architekta Giovan Battista Santangelo, otwarty jako Grand Hotel Utveggio."
+          },
+          "facts": [
+            {
+              "label": { "en": "Not a fortress", "pl": "Nie twierdza" },
+              "value": { "en": "Despite its look, the palace never had a military function", "pl": "Mimo wyglądu pałac nigdy nie miał funkcji wojskowej" }
+            },
+            {
+              "label": { "en": "Owner", "pl": "Właściciel" },
+              "value": { "en": "The Regione Siciliana, which bought and restored it in 1984", "pl": "Region Sycylia, który kupił go i odrestaurował w 1984 roku" }
+            }
+          ],
+          "dishes": [],
+          "eat": [],
+          "sources": ["https://it.wikipedia.org/wiki/Castello_Utveggio"]
         }
       ]
     }
