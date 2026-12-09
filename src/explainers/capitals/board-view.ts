@@ -195,7 +195,8 @@ export function createBoardView(o: BoardViewOpts) {
   function setFree(z: number, fx: number, fy: number) {
     cv.style.width = `${W * z}px`; cv.style.maxWidth = 'none';
     stage.scrollLeft = cv.clientWidth * fx - stage.clientWidth / 2; stage.scrollTop = cv.clientHeight * fy - stage.clientHeight / 2;
-    freeZ = z;
+    // ściśnięte do całej planszy: to już nie skala ręczna, więc po zmianie okna widok wraca na środek planszy
+    freeZ = z > zoomRange()[0] * 1.001 ? z : 0;
     // przycisk ZOOM IN / OUT: po ręcznym przybliżeniu wraca do całej planszy (plansze z kartami go nie mają)
     if (!cards) {
       const [a] = zoomRange();
