@@ -22,6 +22,9 @@ export interface AreaBoard {
    *  Obrys planszy nie musi być kwadratem: pola świata, w których nic nie stoi, zostają puste */
   world?: { side: number; sideY?: number; origin?: number | [number, number]; top?: number; zmax?: number };
   // sideY: świat prostokątny (side wzdłuż x, sideY wzdłuż y); origin jako para: osobny początek kafla wzdłuż x i y
+  /** miejsca zasłonięte w widoku startowym: id miejsca → obrót 0–3 (liczba obrotów przyciskiem ROTATE od startu), w którym
+   *  je widać. Wybór takiego miejsca (adres, przycisk pod planszą, nagłówek karty na telefonie) najpierw obraca planszę */
+  views?: Record<string, number>;
   /** plansza zbudowana z danych OSM (`osm`) albo z OSM i kafli wysokości (`osm+terrain`): pod planszą pojawia się podpis źródeł */
   credit?: Credit;
 }

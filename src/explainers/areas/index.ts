@@ -100,11 +100,21 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const sec = b.parentElement!, open = !sec.classList.contains('open');
       sec.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
       sec.querySelector<HTMLElement>('.cp-pc-more')!.hidden = !open;
+      if (open) turnFor(+sec.dataset.tag!);
       view.scrollToCard(+sec.dataset.tag!);
     }));
   }
 
   function show() { board?.highlight(hover || pinned); renderInfo(); }
+  /** Miejsce zasłonięte w bieżącym obrocie (pole `views` planszy): przed przybliżeniem plansza obraca się do obrotu, w którym
+   *  je widać. Tylko po wyraźnym wyborze (adres, przycisk pod planszą, nagłówek karty), nie przy przewijaniu kart, bo każdy
+   *  nowy obrót dużej planszy liczy się kilka sekund. */
+  function turnFor(tag: number) {
+    const id = tag ? board?.tags[tag]?.id : undefined, r = id ? def!.views?.[id] : undefined;
+    if (!board || r === undefined) return;
+    for (let k = (r - board.rot() + 4) & 3; k > 0; k--) board.rotate();
+    hover = 0;
+  }
 
   // kursor: wskazane miejsce podświetla się i pokazuje kartę obok; kliknięcie je przypina i przybliża
   cv.onpointermove = (e) => {
@@ -132,7 +142,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       b.onpointerleave = (e) => { if (e.pointerType === 'mouse') peek(false); };
       b.onfocus = () => { if (b.matches(':focus-visible')) peek(true); };
       b.onblur = () => peek(false);
-      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); view.zoomTo(pinned); };
+      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; turnFor(pinned); show(); view.zoomTo(pinned); };
       legend.append(b);
     });
     if (cards) {
@@ -140,9 +150,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
       const sp = board.plotSprites();
       info.querySelectorAll<HTMLElement>('[data-pic]').forEach((el) => { const c = sp[el.dataset.pic!]; if (c) el.innerHTML = `<img src="${c.toDataURL()}" alt="">`; });
     }
-    view.start();
-    // miejsce z adresu (#explainer/areas/<okolica>/<miejsce>): podświetlone, a na telefonie od razu jego karta pod oknem
+    // miejsce z adresu (#explainer/areas/<okolica>/<miejsce>): podświetlone, a na telefonie od razu jego karta pod oknem;
+    // zasłonięte w widoku startowym obraca planszę jeszcze przed pierwszym kadrem
     const want = spotId ? board.T[spotId] ?? 0 : 0;
+    turnFor(want);
+    view.start();
     if (want) { if (cards) view.scrollToCard(want, false); else { pinned = want; show(); view.zoomTo(want, false); } }
     else show();
   }

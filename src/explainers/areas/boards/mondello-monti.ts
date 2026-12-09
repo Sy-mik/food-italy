@@ -445,6 +445,8 @@ return {
   spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
   alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. Behind Monte Gallo, on its far side, the rocks of Barcarello drop into the sea, followed by the small harbour and houses of Sferracavallo and, further along the coast, the town of Isola delle Femmine with its islet and a ruined tower.',
   north: [1, -1],
+  // zachód stoi za Monte Gallo, więc z widoku startowego go nie widać; po jednym obrocie leży z przodu planszy
+  views: { barcarello: 1, sferracavallo: 1, 'isola-delle-femmine': 1 },
   // świat prostokątny, w którym mieści się cały nieregularny obrys; kafel borgo zaczyna się w voxelu (ORIGIN_X, ORIGIN)
   world: { side: N + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
   build,
