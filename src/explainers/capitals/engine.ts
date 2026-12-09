@@ -416,8 +416,11 @@ function makeClouds() {
  *  regionu, capitals/regions). */
 function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean } = {}): Board {
   cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d')!;
-  const img = ctx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  const screen = cv.getContext('2d')!;
+  const img = screen.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+  // `ctx` to płótno nakładek poza ekranem (podpisy działek, kompas, etykieta, nazwa miasta), nakładane na `screen`: patrz „klatki”
+  const ov = document.createElement('canvas'); ov.width = W; ov.height = H;
+  const ctx = ov.getContext('2d')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TAGS: (TagInfo | null)[] = [null, ...city.tags];
@@ -458,78 +461,201 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     return a;
   }
 
+  // ---------- klatki ----------
+  // Gotowa plansza (po budowie, poza obrotem) nie maluje co klatkę całego płótna. Tło (niebo i scena, z podświetleniem
+  // wskazanej działki) leży w buforze `back` i wraca tylko w kafelkach TILE × TILE, w których coś się zmieniło: aktorzy,
+  // dym, lampki, chmury, iskra, pulsujący obrys, kołysząca się etykieta. putImageData wysyła tylko te prostokąty, więc koszt
+  // klatki zależy od tego, co się rusza, a nie od wielkości planszy. Nakładki 2D (podpisy działek, kompas, etykieta, nazwa
+  // miasta) leżą na płótnie `ov` (kontekst `ctx`) poza ekranem: rysowane tylko po zmianie, nakładane na każdy wysłany prostokąt.
+  // Ruch w gotowej planszy chodzi w 15 klatkach na sekundę (pikselowy ruch i tak skacze co voxel); budowa i obrót w pełnym
+  // tempie, a zmiana stanu (kursor, noc, szyldy, przewinięcie) rysuje się od razu. Gdy płótna nie widać, pętla stoi.
+  const AMBIENT_MS = 1000 / 15, TILE = 16, GAP_T = 4, TW = Math.ceil(W / TILE), TH = Math.ceil(H / TILE), dirty = new Uint8Array(TW * TH);
+  let back: Uint32Array | null = null, backKey = '', ovKey = '', ovBob = 0, signsVer = 0;
+  let needFull = true, urgent = true, lastDraw = 0, visible = true, prevPulse = -1;
+  let prevAct = new Set<number>(), prevCloud: number[] = [];
+  /** prostokąty narysowanych nakładek [x0, y0, x1, y1): płótno `ov` nakładamy tylko tam, gdzie wysłany prostokąt je przecina */
+  let ovRects: number[] = [];
+
+  /** zaznacza kafelki pod prostokątem pikseli [x0, x1] × [y0, y1] (włącznie) */
+  function mark(x0: number, y0: number, x1: number, y1: number) {
+    const a = Math.max(0, (x0 / TILE) | 0), b = Math.min(TW - 1, (x1 / TILE) | 0), c = Math.max(0, (y0 / TILE) | 0), d = Math.min(TH - 1, (y1 / TILE) | 0);
+    for (let ty = c; ty <= d; ty++) for (let tx = a; tx <= b; tx++) dirty[ty * TW + tx] = 1;
+  }
+  /** zaznaczone kafelki jako prostokąty pikseli [x0, y0, x1, y1) (ciągi w wierszu, sklejane w pionie, gdy się pokrywają) */
+  function runs(): number[] {
+    const out: number[] = []; let prevRow: number[] = [];
+    for (let ty = 0; ty < TH; ty++) {
+      const row: number[] = [];
+      for (let tx = 0; tx < TW;) {
+        if (!dirty[ty * TW + tx]) { tx++; continue; }
+        // ciąg zaznaczonych kafelków; przerwy do GAP kafelków wchodzą do niego (wysłanie paru zbędnych pikseli jest tańsze
+        // niż osobne wywołanie putImageData, a bufor poza zaznaczeniem i tak zgadza się z ekranem)
+        let e = tx + 1;
+        for (let k = e; k < TW && k <= e + GAP_T; k++) if (dirty[ty * TW + k]) e = k + 1;
+        const x0 = tx * TILE, x1 = Math.min(W, e * TILE), y1 = Math.min(H, (ty + 1) * TILE);
+        const j = prevRow.find((q) => out[q] === x0 && out[q + 2] === x1);
+        if (j !== undefined) { out[j + 3] = y1; row.push(j); } else { row.push(out.length); out.push(x0, ty * TILE, x1, y1); }
+        tx = e;
+      }
+      prevRow = row;
+    }
+    return out;
+  }
+  const cloudX = (c: (typeof CLOUDS)[number], now: number) => Math.floor((((now / 1000) * c.sp + c.off) % (W + 100)) - 80);
+  /** chmura na niebie; `scene`: tylko tam, gdzie nie ma sceny (chmura leży za miastem) */
+  function cloud(c: (typeof CLOUDS)[number], x0: number, mode: number, scene: Uint32Array | null) {
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+      const v = c.m[y * c.w + x], xx = x0 + x, i = (c.y + y) * W + xx;
+      if (v && xx >= 0 && xx < W && (!scene || !scene[i])) buf[i] = CC[mode][v - 1];
+    }
+  }
+  /** nakładki 2D na płótnie `ov` (`ctx`); przy okazji ustawia prostokąty szyldów i etykiety (do trafiania kursorem) */
+  function drawOverlay(t: number, settled: boolean, box: number[] | null, own: Sign[], bob: number) {
+    ctx.clearRect(0, 0, W, H);
+    signRects = []; labelRect = null; ovRects = [];
+    if (settled && !quiet) {
+      for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.y);
+      compass(rotation);
+    }
+    if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], bob, own);
+    if (t >= T_BUILT && !opts.noLabel) {
+      ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
+      ovRects.push(9, H - 23, Math.max(60, 13 + Math.ceil(ctx.measureText(city.label).width)), H - 9);
+      ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
+      ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, H - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, H - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, H - 12, 16, 2);
+    }
+  }
+  const markLabel = () => { const a = labelRect; if (a) mark(a[0] - 1, a[1] - 8, a[0] + a[2] + 3, a[1] + a[3] + 8); };
+
   function frame(now: number) {
     raf = 0;
     if (dead) return;
     let t = ((now - t0) / 1000) * speed;
     if (reduced) t = 60;
+    const settled = t >= T_BUILT && !(turn && now - turn.t0 < TURN_MS);
+    if (settled && !urgent && !needFull && now - lastDraw < AMBIENT_MS) { if (visible) raf = requestAnimationFrame(frame); return; }
+    urgent = false; lastDraw = now;
     const mode = night ? 1 : 0, L = list(rotation);
-    if (opts.clear) buf.fill(0); else buf.set(SKY[mode]);
-    if (!opts.clear) for (const c of CLOUDS) {
-      const x0 = Math.floor((((now / 1000) * c.sp + c.off) % (W + 100)) - 80);
-      for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = c.m[y * c.w + x], xx = x0 + x; if (v && xx >= 0 && xx < W) buf[(c.y + y) * W + xx] = CC[mode][v - 1]; }
-    }
-    if (t < T_BUILT) {
-      const sweep = Math.min(1, t / T_FLOOR) * (WN + WY + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
-      paint(L, mode, buf, level, sweep, null, null);
-    } else if (turn && now - turn.t0 < TURN_MS) {
-      // pierwsza połowa: lista obrotu wyjściowego obrócona o φ, druga: docelowa obrócona o φ − 90°, więc na końcu obraz
-      // zgadza się co do piksela ze zwykłym rzutem
-      const phi = ease((now - turn.t0) / TURN_MS) * (Math.PI / 2);
-      if (phi < Math.PI / 4) turntable(list(turn.from), mode, buf, phi);
-      else turntable(L, mode, buf, phi - Math.PI / 2);
+    if (!settled) {
+      // budowa i płynny obrót: całe płótno co klatkę, bez nakładek poza nazwą miasta
+      if (opts.clear) buf.fill(0); else buf.set(SKY[mode]);
+      if (!opts.clear) for (const c of CLOUDS) cloud(c, cloudX(c, now), mode, null);
+      if (t < T_BUILT) {
+        const sweep = Math.min(1, t / T_FLOOR) * (WN + WY + 4), level = t < T_FLOOR ? 0 : ease((t - T_FLOOR) / (T_BUILT - T_FLOOR)) * (ZMAX + 1);
+        paint(L, mode, buf, level, sweep, null, null);
+      } else {
+        // pierwsza połowa: lista obrotu wyjściowego obrócona o φ, druga: docelowa obrócona o φ − 90°, więc na końcu obraz
+        // zgadza się co do piksela ze zwykłym rzutem
+        const phi = ease((now - turn!.t0) / TURN_MS) * (Math.PI / 2);
+        if (phi < Math.PI / 4) turntable(list(turn!.from), mode, buf, phi);
+        else turntable(L, mode, buf, phi - Math.PI / 2);
+      }
+      const key = `b|${t >= T_BUILT}|${night}`;
+      if (key !== ovKey) { ovKey = key; drawOverlay(t, false, null, [], 0); }
+      screen.putImageData(img, 0, 0); screen.drawImage(ov, 0, 0);
+      needFull = true;
     } else {
       turn = null;
-      const c = cached(L, mode), dep = L.depth!, tb = L.tagb!;
-      // podświetlona działka: rozjaśniona, reszta przygaszona do ~60% (dawniej ~45%, działka ginęła w ciemności)
-      if (hoverTag) { for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000; } }
-      else for (let i = 0; i < W * H; i++) { const v = c[i]; if (v) buf[i] = v; }
-      // aktorzy z testem głębi względem statycznej sceny
-      const a = dynamic(now / 1000), n = a.length / 4, items: number[][] = new Array(n);
-      for (let i = 0; i < n; i++) { const p = rot(a[i * 4], a[i * 4 + 1], rotation), z = a[i * 4 + 2]; items[i] = [(p[0] + p[1] + z) * 256 + z + 16, OXR(rotation) + (p[0] - p[1]) * 2, OY + p[0] + p[1] - 2 * (z + 1), a[i * 4 + 3]]; }
-      items.sort((p, q) => p[0] - q[0]);
-      for (let i = 0; i < n; i++) {
-        const it = items[i], k = it[0], dyn = DYN[it[3]];
-        if (!dyn || it[2] < 0 || it[2] > H - 4 || it[1] < 2 || it[1] > W - 2) continue;
-        const col = dyn[mode], p0 = it[2] * W + it[1], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
-        if (k >= dep[p0 - 1]) buf[p0 - 1] = col[0]; if (k >= dep[p0]) buf[p0] = col[0];
-        if (k >= dep[p1 - 2]) buf[p1 - 2] = col[0]; if (k >= dep[p1 - 1]) buf[p1 - 1] = col[0]; if (k >= dep[p1]) buf[p1] = col[0]; if (k >= dep[p1 + 1]) buf[p1 + 1] = col[0];
-        if (k >= dep[p2 - 2]) buf[p2 - 2] = col[1]; if (k >= dep[p2 - 1]) buf[p2 - 1] = col[1]; if (k >= dep[p2]) buf[p2] = col[2]; if (k >= dep[p2 + 1]) buf[p2 + 1] = col[2];
-        if (k >= dep[p3 - 2]) buf[p3 - 2] = col[1]; if (k >= dep[p3 - 1]) buf[p3 - 1] = col[1]; if (k >= dep[p3]) buf[p3] = col[2]; if (k >= dep[p3 + 1]) buf[p3 + 1] = col[2];
-      }
-      // iskra na szczycie
-      if (city.sparkle) {
-        const s = city.sparkle, p = rot(s[0] + MOX, s[1] + MOY, rotation), sx = OXR(rotation) + (p[0] - p[1]) * 2 - 1, sy = OY + p[0] + p[1] - 2 * (s[2] + 1) - 2, f = ((now / 90) | 0) % 10, w = pkh(night ? '#fff6a0' : '#ffffff');
-        if (f < 5 && sy > 4) { buf[sy * W + sx] = w; if (f > 0) { buf[sy * W + sx - 1] = w; buf[sy * W + sx + 1] = w; buf[(sy - 1) * W + sx] = w; buf[(sy + 1) * W + sx] = w; } if (f === 2 || f === 3) { buf[sy * W + sx - 2] = w; buf[sy * W + sx + 2] = w; buf[(sy - 2) * W + sx] = w; buf[(sy + 2) * W + sx] = w; } }
+      settledFrame(now, t, mode, L);
+    }
+    if (!reduced && visible) raf = requestAnimationFrame(frame);
+  }
+
+  function settledFrame(now: number, t: number, mode: number, L: List) {
+    const c = cached(L, mode), dep = L.depth!, tb = L.tagb!;
+    // tło: niebo i scena; podświetlona działka rozjaśniona, reszta przygaszona do ~60%
+    const bk = `${rotation}|${mode}|${hoverTag}`;
+    if (bk !== backKey) {
+      backKey = bk; needFull = true;
+      const b = (back ??= new Uint32Array(W * H)), sky = SKY[mode];
+      for (let i = 0; i < W * H; i++) {
+        const v = c[i];
+        b[i] = !v ? (opts.clear ? 0 : sky[i]) : !hoverTag ? v : tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000;
       }
     }
-    // obrys działki: piksele tuż za jej brzegiem, pulsuje między czerwienią a kremem (po aktorach, żeby nic go nie zasłoniło)
-    // w trakcie obrotu bez nakładek (obrys, szyldy, podpisy, kompas): wracają w gotowym rzucie
-    const settled = t >= T_BUILT && !turn;
-    const box = settled && hoverTag ? bbox(rotation, hoverTag) : null;
+    // nakładki: przerysowane przy zmianie stanu (wtedy cała klatka), a przy samym kołysaniu etykiety tylko jej okolica
+    vx = viewX();
+    const box = hoverTag ? bbox(rotation, hoverTag) : null;
+    // szyldy dań tylko we wskazanej działce, w jej etykiecie (przy małej skali planszy nie dałoby się w nie trafić)
+    const own = cv.getBoundingClientRect().width / W >= 0.7 ? signs.filter((g) => g.tag === hoverTag) : [];
+    const bob = box && !quiet && !reduced ? Math.round(Math.sin(now / 260) * 2) : 0;
+    const key = `s|${quiet}|${hoverTag}|${rotation}|${night}|${vx[0]}|${vx[1]}|${own.length}|${signsVer}`;
+    if (key !== ovKey) { ovKey = key; ovBob = bob; needFull = true; drawOverlay(t, true, box, own, bob); }
+    else if (bob !== ovBob) { markLabel(); ovBob = bob; drawOverlay(t, true, box, own, bob); markLabel(); }
+    let full = needFull || reduced;
+    needFull = false;
+
+    // chmury: kafelki starego i nowego miejsca, gdy się przesunęła
+    const cx = opts.clear ? [] : CLOUDS.map((k) => cloudX(k, now));
+    if (!full) cx.forEach((x, i) => { if (x !== prevCloud[i]) { const k = CLOUDS[i]; mark(prevCloud[i] ?? x, k.y, (prevCloud[i] ?? x) + k.w - 1, k.y + k.h - 1); mark(x, k.y, x + k.w - 1, k.y + k.h - 1); } });
+    prevCloud = cx;
+    // aktorzy z testem głębi względem statycznej sceny; kafelki voxeli, które się pojawiły albo zniknęły od ostatniej klatki
+    const a = dynamic(now / 1000), n = a.length / 4, items: number[][] = [], cur = new Set<number>();
+    for (let i = 0; i < n; i++) {
+      const p = rot(a[i * 4], a[i * 4 + 1], rotation), z = a[i * 4 + 2], X = OXR(rotation) + (p[0] - p[1]) * 2, Y = OY + p[0] + p[1] - 2 * (z + 1), m = a[i * 4 + 3];
+      if (!DYN[m] || Y < 0 || Y > H - 4 || X < 2 || X > W - 2) continue;
+      items.push([(p[0] + p[1] + z) * 256 + z + 16, X, Y, m]);
+      cur.add(((m * 256 + z + 32) * 4096 + Y) * 8192 + X);
+    }
+    if (!full) {
+      for (const k of cur) if (!prevAct.has(k)) { const X = k % 8192, Y = Math.floor(k / 8192) % 4096; mark(X - 2, Y, X + 1, Y + 3); }
+      for (const k of prevAct) if (!cur.has(k)) { const X = k % 8192, Y = Math.floor(k / 8192) % 4096; mark(X - 2, Y, X + 1, Y + 3); }
+    }
+    prevAct = cur;
+    // iskra na szczycie
+    let spark: number[] | null = null;
+    if (city.sparkle) {
+      const s = city.sparkle, p = rot(s[0] + MOX, s[1] + MOY, rotation);
+      spark = [OXR(rotation) + (p[0] - p[1]) * 2 - 1, OY + p[0] + p[1] - 2 * (s[2] + 1) - 2];
+      if (!full) mark(spark[0] - 2, spark[1] - 2, spark[0] + 2, spark[1] + 2);
+    }
+    // obrys działki pulsuje między czerwienią a kremem
+    const ph = reduced ? 1 : ((now / 380) | 0) % 2;
+    if (box && !full && ph !== prevPulse) mark(box[0] - 3, box[1] - 3, box[2] + 3, box[3] + 3);
+    prevPulse = box ? ph : -1;
+
+    // przywrócenie tła: całe albo w zaznaczonych prostokątach (gdy zaznaczone ponad pół płótna, taniej całe)
+    let rects: number[] = [];
+    if (!full) {
+      rects = runs();
+      let area = 0; for (let i = 0; i < rects.length; i += 4) area += (rects[i + 2] - rects[i]) * (rects[i + 3] - rects[i + 1]);
+      if (area > (W * H) / 2) full = true;
+    }
+    dirty.fill(0);
+    if (full) buf.set(back!);
+    else for (let i = 0; i < rects.length; i += 4) { const x0 = rects[i], x1 = rects[i + 2]; for (let y = rects[i + 1]; y < rects[i + 3]; y++) buf.set(back!.subarray(y * W + x0, y * W + x1), y * W + x0); }
+
+    if (!opts.clear) CLOUDS.forEach((k, i) => cloud(k, cx[i], mode, c));
+    items.sort((p, q) => p[0] - q[0]);
+    for (const it of items) {
+      const k = it[0], col = DYN[it[3]]![mode], p0 = it[2] * W + it[1], p1 = p0 + W, p2 = p1 + W, p3 = p2 + W;
+      if (k >= dep[p0 - 1]) buf[p0 - 1] = col[0]; if (k >= dep[p0]) buf[p0] = col[0];
+      if (k >= dep[p1 - 2]) buf[p1 - 2] = col[0]; if (k >= dep[p1 - 1]) buf[p1 - 1] = col[0]; if (k >= dep[p1]) buf[p1] = col[0]; if (k >= dep[p1 + 1]) buf[p1 + 1] = col[0];
+      if (k >= dep[p2 - 2]) buf[p2 - 2] = col[1]; if (k >= dep[p2 - 1]) buf[p2 - 1] = col[1]; if (k >= dep[p2]) buf[p2] = col[2]; if (k >= dep[p2 + 1]) buf[p2 + 1] = col[2];
+      if (k >= dep[p3 - 2]) buf[p3 - 2] = col[1]; if (k >= dep[p3 - 1]) buf[p3 - 1] = col[1]; if (k >= dep[p3]) buf[p3] = col[2]; if (k >= dep[p3 + 1]) buf[p3 + 1] = col[2];
+    }
+    if (spark) {
+      const [sx, sy] = spark, f = ((now / 90) | 0) % 10, w = pkh(night ? '#fff6a0' : '#ffffff');
+      if (f < 5 && sy > 4) { buf[sy * W + sx] = w; if (f > 0) { buf[sy * W + sx - 1] = w; buf[sy * W + sx + 1] = w; buf[(sy - 1) * W + sx] = w; buf[(sy + 1) * W + sx] = w; } if (f === 2 || f === 3) { buf[sy * W + sx - 2] = w; buf[sy * W + sx + 2] = w; buf[(sy - 2) * W + sx] = w; buf[(sy + 2) * W + sx] = w; } }
+    }
+    // obrys: piksele tuż za brzegiem działki (po aktorach, żeby nic go nie zasłoniło)
     if (box) {
-      const tb = list(rotation).tagb!, pulse = reduced || ((now / 380) | 0) % 2 ? pkh('#fff1b8') : pkh('#cf3b22'), dark = pkh('#1b1410');
+      const pulse = ph ? pkh('#fff1b8') : pkh('#cf3b22'), dark = pkh('#1b1410');
       for (let y = Math.max(1, box[1] - 1); y <= Math.min(H - 2, box[3] + 1); y++) for (let x = Math.max(1, box[0] - 1); x <= Math.min(W - 2, box[2] + 1); x++) {
         const i = y * W + x; if (tb[i] === hoverTag) continue;
         if (tb[i - 1] === hoverTag || tb[i + 1] === hoverTag || tb[i - W] === hoverTag || tb[i + W] === hoverTag) buf[i] = pulse;
         else if (tb[i - 2] === hoverTag || tb[i + 2] === hoverTag || tb[i - 2 * W] === hoverTag || tb[i + 2 * W] === hoverTag) buf[i] = dark;
       }
     }
-    ctx.putImageData(img, 0, 0);
-    signRects = []; labelRect = null; vx = viewX();
-    if (settled && !quiet) {
-      for (const l of plotLabels(rotation)) if (l.tag !== hoverTag) chip(l.text, l.x, l.y);
-      compass(rotation);
+
+    if (full) { screen.putImageData(img, 0, 0); screen.drawImage(ov, 0, 0); }
+    else {
+      for (let i = 0; i < rects.length; i += 4) screen.putImageData(img, 0, 0, rects[i], rects[i + 1], rects[i + 2] - rects[i], rects[i + 3] - rects[i + 1]);
+      for (let i = 0; i < rects.length; i += 4) for (let j = 0; j < ovRects.length; j += 4) {
+        const x0 = Math.max(rects[i], ovRects[j]), y0 = Math.max(rects[i + 1], ovRects[j + 1]), x1 = Math.min(rects[i + 2], ovRects[j + 2], W), y1 = Math.min(rects[i + 3], ovRects[j + 3], H);
+        if (x1 > x0 && y1 > y0) screen.drawImage(ov, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+      }
     }
-    // szyldy dań tylko we wskazanej działce, w jej etykiecie (przy małej skali planszy nie dałoby się w nie trafić)
-    const own = cv.getBoundingClientRect().width / W >= 0.7 ? signs.filter((g) => g.tag === hoverTag) : [];
-    if (box && !quiet) label(TAGS[hoverTag]?.name ?? '', box[4], box[5], reduced ? 0 : Math.round(Math.sin(now / 260) * 2), own);
-    if (t >= T_BUILT && !opts.noLabel) {
-      ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
-      ctx.fillStyle = '#1b1410'; ctx.fillText(city.label, 11, H - 21); ctx.fillStyle = night ? '#ffe08a' : '#fff8e6'; ctx.fillText(city.label, 10, H - 22);
-      ctx.fillStyle = '#cf3b22'; ctx.fillRect(10, H - 12, 16, 2); ctx.fillStyle = '#fff8e6'; ctx.fillRect(26, H - 12, 16, 2); ctx.fillStyle = '#5b9a2e'; ctx.fillRect(42, H - 12, 16, 2);
-    }
-    if (!reduced) raf = requestAnimationFrame(frame);
   }
   /** Działka na ekranie dla danego obrotu, liczona raz: prostokąt [x0, y0, x1, y1] i kotwica etykiety [x, y]
    *  (środek ciężkości w poziomie, najwyższy piksel działki w pasie ±8 px wokół niego). */
@@ -625,6 +751,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     // podpis działki całkiem poza kadrem pomijamy (inaczej wszystkie dalekie działki zbiłyby się przy krawędzi)
     if (x0 + w <= vx[0] || x0 >= vx[1]) return;
     const x = inView(x0, w, 2);
+    ovRects.push(x, y, x + w + 2, y + h + 2);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 1, y + 1, w + 1, h + 1);
     ctx.fillStyle = night ? '#f3e6c4' : '#fbf4e4'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
@@ -646,6 +773,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     for (let k = -len; k <= len; k += 0.5) { const wdt = Math.max(0, 1.6 * (1 - Math.abs(k) / len)); for (let s2 = -wdt; s2 <= wdt; s2 += 0.5) px(cx + ux * k - uy * s2 * 2, cy + uy * k + ux * s2, k > 0 ? red : ink); }
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace'; ctx.textBaseline = 'top';
     const nx = Math.round(cx + ux * (reach + 8)) - 4, ny = Math.round(cy + uy * (reach + 8)) - 4;
+    ovRects.push(Math.min(cx - RX - 2, nx - 1), Math.min(cy - RY - 2, ny - 1), Math.max(cx + RX + 3, nx + 11), Math.max(cy + RY + 5, ny + 11));
     ctx.fillStyle = night ? '#1b1410' : paper; ctx.fillText('N', nx + 1, ny + 1);
     ctx.fillStyle = night ? '#ffe08a' : ink; ctx.fillText('N', nx, ny);
   }
@@ -659,6 +787,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     let y = top - h - 9 + bob; const below = y < 4; if (below) y = top + 10 + bob;
     // etykieta: kursor nad nią (i w pasie między nią a działką) dalej wskazuje działkę, więc da się dojechać do szyldów
     labelRect = [x, y, w, h, below ? 1 : 0];
+    ovRects.push(x - 1, y - 8, x + w + 3, y + h + 8);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x + 2, y + 2, w, h);
     ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
@@ -680,13 +809,19 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     if (below) for (let k = 0; k < 6; k++) ctx.fillRect(ax - k, y - 1 - (5 - k), 2 * k + 1, 1);
     else for (let k = 0; k < 6; k++) ctx.fillRect(ax - (5 - k), y + h + k, 2 * (5 - k) + 1, 1);
   }
-  // przy ograniczonym ruchu rysujemy tylko po zmianie
-  const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
+  // zmiana stanu: następna klatka od razu, bez czekania na takt ruchu tła
+  const kick = () => { urgent = true; if (!raf && !dead) raf = requestAnimationFrame(frame); };
+  // płótno poza ekranem (przewinięte, schowane): pętla staje, wraca po pojawieniu się
+  const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) kick(); });
+  io?.observe(cv);
+  // nakładki rysują się tylko po zmianie: gdy czcionka pikselowa dojdzie później, trzeba je przerysować
+  const onFonts = () => { ovKey = ''; kick(); };
+  document.fonts?.addEventListener('loadingdone', onFonts);
   kick();
 
   return {
     size: [W, H], tags: TAGS, T: world.T,
-    destroy() { dead = true; if (raf) cancelAnimationFrame(raf); },
+    destroy() { dead = true; io?.disconnect(); document.fonts?.removeEventListener('loadingdone', onFonts); if (raf) cancelAnimationFrame(raf); },
     // obrót tylko zmienia widok gotowej sceny (bez ponownej budowy); budowę powtarza REPLAY
     // płynnie tylko po zbudowaniu i bez ograniczonego ruchu; lista docelowa liczy się od razu (przed animacją, nie w jej środku)
     rotate() {
@@ -699,7 +834,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     setNight(v) { night = v; kick(); },
     replay() { speed = 1; t0 = performance.now(); kick(); },
     highlight(tag) { hoverTag = tag; kick(); },
-    setSigns(list) { signs = list; kick(); },
+    setSigns(list) { signs = list; signsVer++; kick(); },
     plotSprites() { return (sprites ??= spritesFrom(list(0), TAGS)); },
     signAt(clientX, clientY) {
       const r = cv.getBoundingClientRect(), x = ((clientX - r.left) * W) / r.width, y = ((clientY - r.top) * H) / r.height;
