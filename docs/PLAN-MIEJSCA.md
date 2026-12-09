@@ -10,7 +10,7 @@ Trzy zasady nadrzędne. Jeśli któryś krok z nimi koliduje, wygrywają zasady:
 
 1. **Post nie czeka na stronę.** Post powstaje ze zdjęć i tekstu w `sycylia-pipeline`. Plansza wchodzi do niego jako slajd, jeśli jest gotowa. Jeśli nie jest, post wychodzi bez niej.
 2. **Jedna plansza na okolicę, nie na miejsce.** Okolica Mondello i Capo Gallo to jedna plansza z kilkoma miejscami, która obsłuży kilka postów.
-3. **Tylko miejsca z postów.** Nie budujemy katalogu turystycznego. Miejsce trafia na mapę, gdy ma opublikowany albo zaplanowany post. To ta sama logika co zamknięty kanon dań.
+3. **Tylko miejsca z postów.** Nie budujemy katalogu turystycznego. Miejsce trafia na mapę, gdy ma opublikowany albo zaplanowany post. To ta sama logika co zamknięty kanon dań. *9 grudnia 2026, decyzja Szymona: zasada nie obowiązuje, plansze i miejsca rozwijamy niezależnie od postów (zob. D3 w `docs/PLAN-MODEL-OSM.md`, sekcja dużej planszy).*
 
 ## Decyzje do potwierdzenia przed startem
 

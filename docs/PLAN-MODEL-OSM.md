@@ -67,21 +67,84 @@ Każdy krok to osobny commit; po każdym przegląd.
    - **Prawdziwe wille Mondello (pytanie Szymona):** w OSM nazwę mają tylko Villa Irma (38.19656, 13.33210), Villino Maria (38.19895, 13.32881, jako teren) i hotel Villa Esperia (38.19333, 13.33206), wszystkie przy Valdesi. Do odwzorowania konkretnych willi potrzebna jest lista ze źródłem (nazwa, adres albo współrzędne) i zdjęcia fasad.
    - **Większa mapa i telefon (8 grudnia 2026, późna noc):** Monte Pellegrino w skali Monte Gallo (66 voxeli na km, `ps: 3`), z zachodnim zboczem (klocek sięga na zachód do krawędzi pasa willi), starą drogą pielgrzymów (pola `roads = 4` z OSM), sanktuarium Santa Rosalia i Castello Utveggio w polach z OSM (bryły i kolory umowne, bez zdjęć, bez tagów miejsc). Zmierzone: Monte Gallo 154 voxele, Monte Pellegrino 161 (169 z budowlą). Świat 344 × 912 pól. Pomiar orientacyjny (przeglądarka bez okna, komputer umiarkowanie obciążony): plansza gotowa po ok. 9 s, ok. 37 klatek na sekundę. Słabe punkty: zamek stoi na wysokim skalnym cokole, taras z drogą pod Pellegrino i domy Addaury zostały w starej wielkości, czas ładowania.
    - **Telefon, duże plansze** (`capitals/board-view.ts`, opcja `pan`, włączona dla plansz okolic z własnym światem): okno planszy przesuwa się jednym palcem z bezwładnością, dwa palce powiększają płynnie (od całej planszy do 3×), okno ma 52% wysokości ekranu, a start pokazuje planszę pomniejszoną (ok. 0,45–1) zamiast wycinka 1:1. Palec na oknie nie przewija strony z kartami; karty nadal kierują widok na miejsce. Plansze stolic na telefonie bez zmian. Sprawdzone tylko w emulacji dotyku w Chrome (przeciągnięcie, rozsunięcie palców), nie na prawdziwym telefonie.
-   - **Wnioski i stan na 9 grudnia 2026 (zmiany po commicie `57f422c` lokalnie, bez commita):**
+   - **Wnioski i stan na 9 grudnia 2026 (zmiany weszły do commitów `e8fd1ea` i `25c0fec` i są wypchnięte):**
      - Co się sprawdziło: rzeźba z modelu wysokości z krzywą 0,7 i liniowym dołem; dwie skale na jednej planszy (borgo ok. 230 voxeli na km, góry 66); świat prostokątny; plansza większa niż ekran, przewijana. Sama rzeźba w skali danych (22 voxele na km) dawała górę „wysoką i cienką”; dopiero większa skala pozioma to naprawiła.
      - Sprawdzone: skróty list renderowania stolic identyczne po każdej zmianie silnika; gesty na telefonie tylko w emulacji dotyku w Chrome. Niesprawdzone: prawdziwy telefon, tryb nocny po powiększeniu, wiarygodna płynność (pomiary robione na obciążonym komputerze).
      - Koszt: plansza 344 × 912 pól jest gotowa po ok. 9 s. Dalsze powiększanie wymaga przyspieszenia budowy albo ładowania klockami (zob. „Wielkość świata” niżej).
-     - `npm run build` nie przechodzi z powodu pracy innej sesji: `capitals/regions/index.ts` importuje brakujący `./scenes/cagliari`. Pliki tej planszy kompilują się czysto.
-     - Lista usterek, w kolejności proponowanej: (1) test na prawdziwym telefonie, (2) zamek i domy na zboczach stoją na wysokich skalnych cokołach, (3) taras z drogą pod Pellegrino i domy Addaury w starej wielkości, (4) koniec przylądka z latarnią ucięty krawędzią planszy, (5) miasteczka na zachodzie w starej skali, (6) regularna siatka willi za borgo, (7) czas ładowania, (8) lasy na Pellegrino z pokrycia OSM.
+     - Lista usterek przeniesiona do sekcji „Duża plansza Mondello–Sferracavallo: plan od 9 grudnia 2026” niżej, gdzie jest uzupełniona i ułożona w kroki.
      - Odłożone przez Szymona: prawdziwe budynki przy plaży i wille. Potrzebne jego zrzuty ekranu albo zdjęcia, albo lista ze źródłem; widoków Google Street View Claude nie pobiera (serwer odmawia).
-     - Przy commicie: w `capitals/engine.ts` są też niezacommitowane zmiany innej sesji; rozdzielić fragmenty. Plansza ma `credit: 'osm+terrain'`.
-2. **Podmiana planszy w danych.** Pole `board` okolicy wskazuje `mondello-monti` (po kroku 1 to ona ma wszystkie miejsca, nie mapa z OSM); wersja 1 i `backPlots` znikają. Gotowe, gdy `npm run check` i `npm run build` przechodzą, a link `#explainer/areas/mondello-capo-gallo/<miejsce>` działa dla każdego miejsca.
-3. **Przejście do zbliżenia.** Miejsce na mapie okolicy, które ma zbliżenie, otwiera je (pole w danych miejsca albo w pliku planszy; do ustalenia). Pierwsze: plaża Mondello → `mondello-borgo`.
+     - Plansza ma `credit: 'osm+terrain'`.
+2. **Podmiana planszy w danych.** *Przeniesione do kroku 5 planu dużej planszy (niżej).* Pole `board` okolicy wskazuje `mondello-monti` (po kroku 1 to ona ma wszystkie miejsca, nie mapa z OSM); wersja 1 i `backPlots` znikają. Gotowe, gdy `npm run check` i `npm run build` przechodzą, a link `#explainer/areas/mondello-capo-gallo/<miejsce>` działa dla każdego miejsca.
+3. **Przejście do zbliżenia.** *Kroki 3–6 są poza planem dużej planszy; czy i kiedy je robić, decyduje Szymon.* Miejsce na mapie okolicy, które ma zbliżenie, otwiera je (pole w danych miejsca albo w pliku planszy; do ustalenia). Pierwsze: plaża Mondello → `mondello-borgo`.
 4. **Wygląd zbliżenia borgo** na podstawie zdjęć: kolory domów, zakład kąpielowy, plac z wieżą, duże szare bloki przy placu (sprawdzić, czy to jeden budynek, czy rząd domów).
 5. **Zabudowa na mapie okolicy.** Zamiast klocka na każde pole z budynkami: domy stawiane regułą w strefach zabudowy, jak wille w wersji 1.
 6. **Drugie zbliżenie:** sanktuarium Santa Rosalia (fasada przy skale, grota). Wymaga zdjęć fasady i placu.
-7. **Telefon.** Pierwsza wersja zrobiona w kroku 1 (opcja `pan`: przesuwanie palcem, płynne powiększanie, start z planszą pomniejszoną). Zostaje test na prawdziwym telefonie i ewentualne poprawki kadru startowego.
-8. **Podpisy źródeł na stronie.** „© OpenStreetMap contributors” oraz źródła wysokości. Warunek wyjścia okolicy ze stanu draft.
+7. **Telefon.** Pierwsza wersja zrobiona w kroku 1 (opcja `pan`: przesuwanie palcem, płynne powiększanie, start z planszą pomniejszoną). Test na prawdziwym telefonie i poprawki przeszły do kroków 1 i 3 planu dużej planszy (niżej).
+8. **Podpisy źródeł na stronie.** „© OpenStreetMap contributors” oraz źródła wysokości. Warunek wyjścia okolicy ze stanu draft. **Zrobione w `43e54cd`** (podpis pod planszami z polem `credit`).
+
+## Duża plansza Mondello–Sferracavallo: plan od 9 grudnia 2026
+
+Dotyczy planszy `mondello-monti`. Zastępuje listę usterek z wpisu „Wnioski i stan na 9 grudnia 2026” w kroku 1 oraz dawne kroki 2 i 7 z listy „Kolejne kroki”. Jeden krok to jeden commit i przegląd Szymona.
+
+### Stan (pomiary z 9 grudnia 2026)
+
+- Plansza jest w `main` i na produkcji (`?demo=areas&board=mondello-monti`). Dane okolicy nadal wskazują wersję 1 (`"board": "mondello"`).
+- Świat: 344 × 912 pól, sufit 180 voxeli. Borgo w skali ok. 230 voxeli na km, Monte Gallo i Monte Pellegrino 66, zachód (Sferracavallo, Barcarello, Isola delle Femmine) w starej skali z pierwszej wersji.
+- Zmierzone na produkcji (Chrome na komputerze, który był obciążony innymi procesami, więc liczby są orientacyjne): pierwszy obraz po ok. 13 s, każdy obrót blokuje stronę na 2,6–3,8 s. Pamięć JS 310 MB po załadowaniu i 533 MB po czterech obrotach, odczytana bez wymuszonego odśmiecania, więc razem z pamięcią do zwolnienia. Na serwerze dev ok. 19 s i 8–11 s na obrót.
+- Policzone, nie zmierzone: same tablice świata (`createWorld`: 192 warstwy z × 2 bajty materiału i 1 bajt tagu na pole) zajmują ok. 181 MB, a `buildList` przy każdym nowym obrocie rezerwuje drugie tyle na chwilę. Świat większy o 70% to ok. 307 MB na same tablice.
+
+### Co widać na zrzutach
+
+1. **Brakujący grunt.** W obrocie o 180° domy Sferracavallo i Isola delle Femmine wiszą w powietrzu, bez gruntu i morza. W pozostałych obrotach przy przednim brzegu są białe ubytki. Przyczyna: `cached()` w `capitals/engine.ts` rysuje statyczną scenę z progiem `paint(L, mode, c, 999, 999, …)`, a próg 999 odcina pola gruntu, w których x + y > 999. Na tej planszy suma sięga 1254. Granica ubytków leży na płótnie tam, gdzie wypada z progu (y ≈ 1217 px). Inne światy mieszczą się pod progiem: Neapol do 622, makieta Sardynii do 742, makieta Sycylii do 782. Prawdopodobnie to też „biały ubytek przy styku kafla z klockiem Pellegrino” zapisany przy wariancie B.
+2. **Zachodu nie widać.** Z widoku startowego (widz na morzu na wschodzie) Monte Gallo zasłania cały zachód, tak jak w rzeczywistości. Linki do Sferracavallo, Barcarello i Isola delle Femmine przygaszają planszę, ale samego miejsca nie pokazują (sprawdzone na zrzutach wszystkich trzech). W innych obrotach zachód to wąski pas z domami o połowę mniejszymi niż w Mondello, brzegiem z prostej z zębami i portem w kształcie litery L.
+3. **Capo Gallo bez końca przylądka.** Klocek góry kończy się prostą ścianą i nie ma latarni. Opis miejsca mówi o klifach wysokich na setki metrów od strony morza i o ścieżce brzegiem od Torre di Mondello do latarni.
+4. **Cokoły.** Castello Utveggio, sanktuarium i domy przy serpentynie stoją na wysokich słupach skały.
+5. **Addaura.** Długi płaski pas trawy z drogą i małymi domami w starej skali. Jaskiń z opisu miejsca nie ma.
+6. **Morze z kawałków.** Prostokąt morza kafla i wąskie pasy przy klockach, ze schodkami na stykach.
+7. **Pas willi za borgo.** Regularna siatka działek z dużą ilością pustej trawy, ucięta prostą krawędzią.
+8. **Telefon (emulacja w Chrome).** Okno pokazuje wycinek borgo. Podpis źródeł stoi nad planszą i spycha ją w dół. Obrazki na kartach miejsc są cienkie (plaża to łuk w jednej linii). Na prawdziwym telefonie niesprawdzone.
+
+### Decyzje (Szymon, 9 grudnia 2026)
+
+| # | Decyzja | Ustalenie |
+|---|---|---|
+| D1 | Skala zachodu | Skalę można zwiększać: Sferracavallo z Barcarello w skali borgo (2×), jako drugi „bohater” planszy obok Mondello; Isola delle Femmine w skali gór, z wysepką i wieżą powiększonymi jak budowle. Zatoka od Barcarello do portu Sferracavallo ma w OSM ok. 1,3 km, czyli ok. 300 pól w skali borgo, więc świat urośnie o ok. 50–80% (policzone z grubsza). Wydajnością silnika zajmuje się osobna sesja (krok 2) |
+| D2 | Widok startowy i zasłonięte miejsca | Przyjęte. Widz zostaje na morzu na wschodzie, Mondello z przodu. Wybór miejsca (link, przycisk pod planszą, karta na telefonie) obraca planszę do obrotu, w którym to miejsce widać, i przybliża je. Widok startowy oceniamy jeszcze raz na zrzutach po krokach 6–8 |
+| D3 | Sanktuarium, Castello Utveggio, jaskinie Addaury | Bez warunku postów: plansze i miejsca rozwijamy niezależnie od kanału. Jaskinie dostają tag `addaura` (opis Addaury je wymienia). Sanktuarium i zamek mogą dostać własne miejsca w danych z tekstem i źródłami, a na planszy tagi |
+| D4 | Zdjęcia | Szymon ma zdjęcia w katalogu `SycyliaPipeline` i w projekcie `sycylia-pipeline`. Posłużą do wyglądu (port i nabrzeże Sferracavallo, skały Barcarello, wysepka, wille przy plaży); położenie dalej z OSM. Bez zdjęcia danego miejsca wygląd oznaczamy jako umowny |
+
+### Kroki
+
+`capitals/engine.ts` i `capitals/board-view.ts` (kroki 0, 2, 3 i 4) mają dziś niezacommitowane zmiany innej sesji: przed pracą w nich sprawdzić `git status`, a commitować tylko własne fragmenty.
+
+0. **Grunt na całej planszy.** Próg w `cached()` liczony z wymiarów świata zamiast stałej 999.
+   **Zrobione 9 grudnia 2026.** `paint` w `cached()` dostaje sufit `ZMAX + 1` i zasięg gruntu `WN + WY + 4` (ten sam, którym kończy się animacja budowy). Zrzuty czterech obrotów: grunt cały, domy zachodu nie wiszą, białe ubytki przy brzegach i przy styku kafla z klockiem Monte Gallo zniknęły. Inne plansze: warunek pomijania voxela w `paint` (`z <= 0 ? x + y > próg : z > sufit`) nie był spełniony dla żadnego ich voxela ani przy starych, ani przy nowych progach (największa suma 782, sufit najwyżej 112 < 113), więc rysują się identycznie; zrzutów co do piksela nie porównywałem. Sesja od wydajności (`food-italy-perf`) nie zmienia `cached()`.
+   **Gotowe, gdy** cztery obroty nie mają ubytków gruntu, a zrzuty jednej planszy stolicy i jednej makiety regionu są identyczne co do piksela jak przed zmianą (skrót listy renderowania tej zmiany nie zobaczy, bo `cached()` działa po zbudowaniu listy).
+1. **Prawdziwy telefon, sprawdzenie.** Plansza jest na produkcji, więc Szymon może ją otworzyć na swoim telefonie od razu, bez kodu i commita. Wynik (ładuje się czy nie, czas, czy obrót zawiesza stronę) ustala wielkość kroku 2.
+2. **Lżejszy silnik dla dużych plansz.** *Robi to osobna sesja (kopia `food-italy-perf`, gałąź `perf-boards`); cele niżej zostają jako miara.* Najpierw pomiar, gdzie idzie czas i pamięć (`createWorld`, `buildList` na obrót, `cached`, z wymuszonym odśmiecaniem), potem najtańsza zmiana, która osiąga cele. Kandydaci do sprawdzenia: pomijanie pustych kolumn i warstw z, trzymanie list tylko dwóch obrotów, budowa list kolejnych obrotów w wolnym czasie. Bez przepisywania całego magazynu voxeli, jeśli tańsza zmiana wystarczy.
+   **Gotowe, gdy** na produkcyjnym buildzie (`vite preview`) pierwszy obraz pojawia się do 6 s, a obrót trwa do 1 s bez zamrożenia strony, także na świecie powiększonym próbnie o 70%. Cel pamięci ustalamy po pomiarze z tego kroku i po wyniku z telefonu (dzisiejsze tablice świata po powiększeniu o 70% same przekroczyłyby 300 MB). Skróty list renderowania stolic identyczne.
+3. **Poprawki na telefonie.** Kadr startowy, podpis źródeł pod planszą zamiast nad nią, czytelniejsze obrazki na kartach miejsc.
+   **Gotowe, gdy** Szymon potwierdzi na swoim telefonie, że plansza ładuje się, przesuwa i obraca bez zawieszenia.
+4. **Dojście do zasłoniętych miejsc** (według D2). Wybór miejsca obraca planszę do obrotu, w którym widać najwięcej pól jego tagu, i przybliża je. Plansze stolic bez zmian.
+   **Gotowe, gdy** każdy z sześciu linków `#explainer/areas/mondello-capo-gallo/<miejsce>` pokazuje swoje miejsce bez ręcznego obracania, na desktopie i na telefonie.
+5. **Podmiana planszy w danych** (dawny krok 2 z listy „Kolejne kroki”). `"board": "mondello-monti"`, wersja 1 i `backPlots` znikają. Nagłówek pliku `mondello-monti.ts` opisuje stan obecny (dziś pisze m.in. o suficie 128 i Monte Pellegrino w skali 22). Pilotów `mondello-osm`, `mondello-borgo` i `mondello-play` nie usuwamy bez pytania (`mondello-play` jest potrzebny, bo z niego pochodzi kafel borgo).
+   **Gotowe, gdy** `npm run check` i `npm run build` przechodzą, a karta okolicy otwiera dużą planszę.
+6. **Sferracavallo i Barcarello w skali borgo** (według D1 i D4). Brzeg zatoki, port i układ ulic z OSM. Z opisów miejsc: rybacka wioska z łodziami w porcie; Barcarello jako skalisty brzeg pod zachodnim zboczem Capo Gallo z małym portem, a w jego północnej części Baia del Corallo ze skałami i naturalnymi zjeżdżalniami do morza. Kąpiący się to scenografia; przedtem sprawdzić granicę strefy A obszaru chronionego (opis Barcarello: w strefie A kąpiel jest zakazana), żeby nie stawiać kąpiących się tam, gdzie nie wolno. Nie stawiamy tonnary (opis mówi, że ją zbudowano w XV wieku, ale OSM nie ma jej budynku) ani ruin „Trulli di Barcarello” z OSM (nie ma ich w opisach miejsc). Domy, kolory i falochron umowne.
+   **Gotowe, gdy** Szymon rozpoznaje Sferracavallo bez podpisów, oba tagi działają, a wielkość świata i czasy są zapisane i mieszczą się w celach z kroku 2.
+7. **Isola delle Femmine.** Niski, skalisty brzeg w skali gór między Sferracavallo a miasteczkiem, miasteczko z łodziami rybackimi, wysepka ok. 300 m od brzegu z ruiną wieży strażniczej (wszystko z opisu miejsca). Kierunki z OSM, odległości ściśnięte.
+   **Gotowe, gdy** wysepka i wieża są widoczne w co najmniej dwóch obrotach.
+8. **Capo Gallo w całości.** Klocek Monte Gallo sięga w stronę morza po koniec przylądka z latarnią w punkcie z OSM. Klify od strony morza, ścieżka brzegiem od Torre di Mondello do latarni i krótka ścieżka od Barcarello (z opisu miejsca, przebieg z OSM), łodzie pod klifami (opis: do dużej części rezerwatu można dotrzeć tylko od morza). Latarnia świeci w nocy.
+   **Gotowe, gdy** przylądek nie jest ucięty krawędzią planszy w żadnym obrocie.
+9. **Budowle wcięte w zbocze.** Castello Utveggio, sanktuarium i domy przy serpentynie stoją na terenie wyrównanym w zboczu, jak budynki na Wezuwiuszu w `napoli.ts`, zamiast na słupach skały.
+   **Gotowe, gdy** żaden cokół nie wystaje wyżej niż ok. 3 voxele nad zbocze.
+10. **Addaura i Monte Pellegrino.** Droga i domy Addaury w nowej skali, niski skalisty brzeg z zatoczkami (opis miejsca), wejścia do jaskiń na zboczu nad dzielnicą (według D3; nie jako wieżyczki). Sanktuarium Santa Rosalia i Castello Utveggio jako nowe miejsca w danych (tekst `en` i `pl`, źródła) z tagami na planszy. Lasy na Pellegrino z pokrycia OSM.
+    **Gotowe, gdy** Addaura ma na karcie telefonu czytelny obrazek, jaskinie mają tag `addaura`, a sanktuarium i zamek otwierają swoje karty.
+11. **Jedno morze.** Wspólny obrys morza wokół całej planszy, bez schodków na stykach klocków, z pianą pod klifami.
+    **Gotowe, gdy** w czterech obrotach nie ma prostych krawędzi morza wewnątrz obrysu ani białych szczelin.
+12. **Pas willi.** Mniej regularny układ za borgo, ulice według OSM. Prawdziwe wille Liberty dopiero ze zdjęciami (D4).
+    **Gotowe, gdy** pas nie ma już regularnej siatki działek ani prostej krawędzi od strony lądu, a Szymon uzna, że tworzy jedno miasteczko z borgo.
+
+Po kroku 12: eksport slajdów do karuzeli (`PLAN-MIEJSCA.md`, krok 5). Długa plansza słabo mieści się w kadrze 3:4, więc slajd z całością trzeba będzie zaprojektować osobno, a zbliżenia miejsc pójdą łatwiej.
 
 ## Otwarte sprawy
 

@@ -2,7 +2,7 @@
 
 Zasady przyjęte 8 grudnia 2026 (decyzje Szymona po próbach `mondello-monti`, dużej planszy Wezuwiusza i Neapolu z wulkanem w tle). Dotyczą plansz stolic, plansz okolic warstwy Places i dużych plansz pojedynczych miejsc. Zastępują wcześniejsze założenie, że wszystko musi się zmieścić w kaflu 120 × 120 i działkach 40 × 40.
 
-Stan: kod, który to umożliwia, jest na gałęzi `osm-pilot` i nie trafił jeszcze na `main`.
+Stan: kod, który to umożliwia, powstał na gałęzi `osm-pilot` i jest w `main` od scalenia `9c6346a` (8 grudnia 2026).
 
 ## Zasady
 
