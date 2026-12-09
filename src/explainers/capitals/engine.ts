@@ -494,6 +494,8 @@ function makeClouds() {
     const w = 44 + ((h3(i, 7, 7) * 40) | 0), h = 16, m = new Uint8Array(w * h);
     for (let k = 0; k < 6; k++) { const cx = 8 + h3(i, k, 1) * (w - 16), cy = 9 + h3(i, k, 2) * 3, r = 4 + h3(i, k, 3) * 4; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.hypot(x - cx, (y - cy) * 1.5) <= r && y <= 12) m[y * w + x] = 1; }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] && (y + 2 >= h || !m[(y + 2) * w + x])) m[y * w + x] = 2;
+    // duże płótno (Geo.ui): chmura U razy większa i szybsza, żeby na ekranie wyglądała jak na zwykłej planszy
+    if (U !== 1) { const w2 = w * U, h2 = h * U, m2 = new Uint8Array(w2 * h2); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) m2[y * w2 + x] = m[((y / U) | 0) * w + ((x / U) | 0)]; return { w: w2, h: h2, m: m2, y: 10 + ((h3(i, 4, 4) * H * 0.55) | 0), sp: (1.5 + h3(i, 5, 5) * 2.5) * U, off: h3(i, 6, 6) * (W + 100) }; }
     return { w, h, m, y: 10 + ((h3(i, 4, 4) * H * 0.55) | 0), sp: 1.5 + h3(i, 5, 5) * 2.5, off: h3(i, 6, 6) * (W + 100) };
   });
 }
@@ -599,7 +601,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     }
     return out;
   }
-  const cloudX = (c: (typeof CLOUDS)[number], now: number) => Math.floor((((now / 1000) * c.sp + c.off) % (W + 100)) - 80);
+  // chmura wchodzi i schodzi za lewą krawędzią płótna (zapas w jednostkach nakładek, Geo.ui)
+  const cloudX = (c: (typeof CLOUDS)[number], now: number) => Math.floor((((now / 1000) * c.sp + c.off) % (W + 100 * U)) - 80 * U);
   /** chmura na niebie; `scene`: tylko tam, gdzie nie ma sceny (chmura leży za miastem) */
   function cloud(c: (typeof CLOUDS)[number], x0: number, mode: number, scene: Uint32Array | null) {
     for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
@@ -815,7 +818,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     if (plotLbl[r]) return plotLbl[r];
     if (!world.regions.length) return (plotLbl[r] = []);
     const out: { tag: number; text: string; x: number; y: number }[] = [];
-    const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = (OY + mc[0] + mc[1]) / U;
+    const mc = rot(MOX + N / 2, MOY + N / 2, r), midY = (OY + mc[0] + mc[1]) / U, placed: number[][] = [];
     ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
     for (let ri = 0; ri < world.regions.length; ri++) {
       const [rx0, ry0, rwx, rwy] = world.regions[ri], cap = world.captions.get(ri);
@@ -835,8 +838,15 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       const above: [number, number] = [cx, top - CH - 5], below: [number, number] = [cx, bot + 5], side: [number, number] = left - w - 6 >= 2 ? [left - w - 6, my] : [right + 6, my];
       const fits = (q: [number, number]) => q[1] >= 2 && q[1] + CH <= HU - 2 && q[0] >= 2 && q[0] + w <= WU - 2;
       const order = (top + bot) / 2 > midY ? [below, side, above] : [above, side, below];
-      const q = order.find(fits) ?? [cx, Math.max(2, top)];
-      out.push({ tag: best, text, x: Math.max(2, Math.min(WU - w - 2, q[0])), y: q[1] });
+      // podpis nie może zachodzić na wcześniejsze (dwa sąsiednie miejsca na makiecie regionu): najpierw zwykłe miejsca,
+      // potem te same przesunięte o wysokość podpisu w dół albo w górę; gdy nic nie pasuje, zostaje zwykłe miejsce
+      const at = (q: [number, number]): [number, number] => [Math.max(2, Math.min(WU - w - 2, q[0])), q[1]];
+      const clear = (q: [number, number]) => { const [x, y] = at(q); return !placed.some(([x0, y0, x1, y1]) => x < x1 + 2 && x + w > x0 - 2 && y < y1 + 1 && y + CH > y0 - 1); };
+      const more = order.flatMap((q): [number, number][] => [[q[0], q[1] + CH + 2], [q[0], q[1] - CH - 2]]);
+      const ok = (q: [number, number]) => fits(q) && clear(q);
+      const [qx, qy] = at(order.find(ok) ?? more.find(ok) ?? order.find(fits) ?? [cx, Math.max(2, top)]);
+      placed.push([qx, qy, qx + w, qy + CH]);
+      out.push({ tag: best, text, x: qx, y: qy });
     }
     return (plotLbl[r] = out);
   }

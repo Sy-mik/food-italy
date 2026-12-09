@@ -66,7 +66,8 @@ Dokładnie 2× gęściej: 2,4 pola na km, czyli pole ok. 415 m.
 ## Stan
 
 - 9 grudnia, noc: krok 0 w toku. Sesja przerwana przez błąd API przed krokiem 3.
-- 9 grudnia, południe: kroki 0, 1, 3 i 4 zrobione, krok 2 odłożony, krok 5 częściowo. Wszystko za flagą `?hd` na planszy Palermo; bez flagi makieta jest ta sama co rano (poza poprawką świateł niżej). Nic nie jest w commicie.
+- 9 grudnia, południe: kroki 0, 1, 3 i 4 zrobione, krok 2 odłożony, krok 5 częściowo. Szymon przyjął D1–D4 według propozycji („OK, kontynuujmy”), commit lokalny b10082f.
+- 9 grudnia, popołudnie: kroki 5 i 6 zrobione w tym, co się dało (niżej). Wszystko za flagą `?hd` na planszy Palermo; bez flagi makieta jest ta sama co rano (poza poprawką świateł niżej). Nic nie jest w commicie.
 
 ### Co jest zrobione
 
@@ -95,9 +96,19 @@ Dokładnie 2× gęściej: 2,4 pola na km, czyli pole ok. 415 m.
 
 Gęste tablice świata przy K = 2 to ok. 254 MB, tyle co działająca już plansza `mondello-monti`. **Krok 2 (rzadki zapis voxeli) jest odłożony:** na komputerze makieta działa bez niego, a telefon zostaje przy K = 1 (D3). Wróci, jeśli `?hd` ma zostać domyślne. Lista bez obróconej kopii świata jest już w gałęzi `perf-build` innej sesji; rzadki zapis trzeba będzie budować na niej.
 
+### Krok 5 i 6: wynik
+
+- **Podpisy nie zachodzą na siebie** (silnik, `plotLabels`): gdy zwykłe miejsce podpisu nachodzi na wcześniejszy, podpis idzie na następne miejsce z listy albo o wysokość podpisu niżej lub wyżej. Dotyczy wszystkich plansz, ale zmienia tylko te, gdzie podpisy nachodziły: na obecnej makiecie Sycylii rozchodzą się „Catania” i „Etna coast”, przy `?hd` także „Palermo” i „Mondello”, „Marsala” i „Belice valley”. Plansze 3×3 (Mediolan, Neapol) bez zmian.
+- **Chmury** przy `ui = 2` są dwa razy większe i szybsze, więc na ekranie wyglądają jak na zwykłych planszach.
+- **Teren przy K = 2:** granice stref (gaje cytrusowe, winnice, murki Iblei, lasy, szklarnie) falują o kilka km gładkim szumem, zamiast iść prostą linią po równoleżniku i południku. Monti di Palermo (wzgórza wokół Conca d'Oro powyżej 140 m) mają makię, trawy, sosny i wychodnie wapienia zamiast pól pszenicy.
+- **Okolica Palermo, ustalenia:**
+  - Kafel miasta przy K = 2 ma 120 pól, czyli ok. 50 km. Przykrywa całą Conca d'Oro i Monte Pellegrino, więc zabudowa równiny i Pellegrino z rzeźby nie byłyby widoczne. Na południe od kafla, ok. 25 km od miasta, pola pszenicy odpowiadają okolicy Corleone.
+  - Cokołu przy K = 2 nie ma: teren wyspy pod kaflem jest na poziomie jego gruntu. Szare ściany przy południowym brzegu kafla to strome wapienne zbocza z rzeźby.
+  - Pasa morza nie da się poszerzyć: najbliższe pole lądu leży 35 pól od brzegu świata, a pas ma już 32. Szerszy pas wymagałby większego świata albo pasa przyciętego prosto przy brzegu świata.
+
 ### Co zostało
 
 - **Decyzje D1–D4** czekają na Szymona; zrobione są według propozycji z tabeli. Przy D2 Etna z 90 voxelami wygląda w widoku całej wyspy wyraźnie płaściej niż dziś.
-- **Krok 5, reszta.** Chmury nieba są o połowę mniejsze przy K = 2. Trzeba też sprawdzić mory na szachownicach pól przy dopasowaniu do ekranu. Podpisy „Catania” i „Etna coast” wciąż zachodzą na siebie.
-- **Krok 6.** Kafel miasta wciąż stoi na skalnym cokole od strony lądu. Okolica Palermo i Monte Pellegrino nie są przerobione. Za pasem morza widać tło.
+- **Mory** na szachownicach pól przy dopasowaniu do ekranu: na zrzutach 1440 × 900 ich nie widać, do sprawdzenia na innych szerokościach.
+- **Winietki obok zbliżeń** (D4): przy przybliżeniu na działkę sąsiednie winietki w skali 2 są grube obok drobnego terenu. Możliwe: chować winietki pod zbliżeniem albo narysować je drobniej.
 - **Krok 7.** Przegląd z listy kontrolnej: każde miejsce przy K = 2, obrót, noc, telefon z `?hd`.

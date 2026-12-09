@@ -211,6 +211,12 @@ function make(K: number, relief: Relief) {
     }
   }
   const hAt = (x: number, y: number) => (inGrid(x, y) ? H[y * S + x] : -1);
+  /** gładki szum wartości 0–1 (siatka co `s` pól, interpolacja dwuliniowa z wygładzeniem) */
+  const vn = (x: number, y: number, s: number, seed: number) => {
+    const gx = x / s, gy = y / s, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = h3(x0, y0, seed), b = h3(x0 + 1, y0, seed), c = h3(x0, y0 + 1, seed), d = h3(x0 + 1, y0 + 1, seed);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
   const inVig = (x: number, y: number, m = 1) => VIG.some((v) => { const [cx, cy] = fc(v); return Math.hypot(x - cx, y - cy) <= (v.r + m) * K; });
 
   /** Wyspa widziana w polach makiety podstawowej (dla kodu winietek budowanych w skali K): pole zgrubne to K × K pól.
@@ -286,11 +292,17 @@ function make(K: number, relief: Relief) {
       // płaskowyż Iblei (murki), góry północy (lasy), szklarnie koło Vittorii, reszta to pszenica i pastwiska w głębi wyspy
       const etna = de < 26 * K && m > 180 && lon > 14.7;
       const volc = lat > 38.35;
-      const citrus = m < 140 && ((lat > 37.3 && lat < 37.5 && lon > 14.72 && lon < 15.08) || (lat > 38.0 && lat < 38.16 && lon > 13.22 && lon < 13.48) || (etna && m < 500 && lon > 15.05));
-      const west = lon < 12.95 && m < 350;
-      const iblei = lat < 37.15 && lon > 14.45 && m > 120;
-      const north = lat > 37.78 && m > 650 && lon > 13.75 && !etna;
-      const green = m < 110 && lat < 37.03 && lon > 14.33 && lon < 14.58;
+      // K > 1: granice stref (gaje, winnice, murki, lasy, szklarnie) falują o kilka km, zamiast iść prosto po równoleżniku
+      // i południku, co z bliska było widać jako prostą linię między polami
+      const nlon = K > 1 ? lon + (vn(x, y, 10 * K, 43) - 0.5) * 0.1 : lon, nlat = K > 1 ? lat + (vn(x, y, 10 * K, 44) - 0.5) * 0.07 : lat;
+      const citrus = m < 140 && ((nlat > 37.3 && nlat < 37.5 && nlon > 14.72 && nlon < 15.08) || (nlat > 38.0 && nlat < 38.16 && nlon > 13.22 && nlon < 13.48) || (etna && m < 500 && lon > 15.05));
+      const west = nlon < 12.95 && m < 350;
+      const iblei = nlat < 37.15 && nlon > 14.45 && m > 120;
+      const north = nlat > 37.78 && m > 650 && nlon > 13.75 && !etna;
+      const green = m < 110 && nlat < 37.03 && nlon > 14.33 && nlon < 14.58;
+      // K > 1: Monti di Palermo (wapienne góry wokół Conca d'Oro, od Monte Gallo po Monte Cuccio i Grifone) mają makię,
+      // trawy, sosny z zalesień i wychodnie wapienia zamiast pól pszenicy
+      const hills = K > 1 && nlat > 37.93 && nlon > 12.95 && nlon < 13.75 && m >= 140 && !citrus;
       const rockM = (z: number): Mat => (etna || volc ? (h3(x, y, z) < 0.5 ? 'lava2' : 'lava3') : lon < 13.6 ? (h3(x, y, z) < 0.6 ? 'caLime' : 'caLime2') : h3(x, y, z) < 0.5 ? 'siRock' : 'siRock2');
       let top: Mat;
       if (h === 0) top = volc ? (k < 0.5 ? 'pebl' : 'lava3') : h3(x, y, 1) < 0.5 ? 'sand' : 'sand2';
@@ -306,6 +318,7 @@ function make(K: number, relief: Relief) {
       // murki: cienkie linie co 7 i 6 pól podstawowych
       else if (iblei) top = (x % (7 * K) === 0 || y % (6 * K) === 0) && k < 0.8 ? 'stoneG' : p < 0.25 ? (k < 0.5 ? 'baWheat2' : 'stubble') : k < 0.6 ? 'grass2' : 'grass3';
       else if (north) top = p < 0.55 ? (k < 0.5 ? 'mtOak' : 'cbBeech') : p < 0.8 ? 'grass3' : 'mtScrub';
+      else if (hills) top = p < 0.3 ? (k < 0.5 ? 'mtScrub' : 'mtScrub2') : p < 0.55 ? (k < 0.5 ? 'scrub1' : 'scrub2') : p < 0.68 ? 'grass3' : p < 0.85 ? 'pine1' : k < 0.5 ? 'caLime' : 'caLime2';
       else if (m > 1300) top = k < 0.4 ? 'mtScrub' : k < 0.7 ? 'grass3' : 'siRock';
       else { const f = h3(Math.floor(px / 4), Math.floor(py / 3), 9); top = f < 0.5 ? (k < 0.5 ? 'baWheat' : 'baWheat2') : f < 0.65 ? 'stubble' : f < 0.75 ? 'soil2' : f < 0.88 ? (k < 0.5 ? 'olive1' : 'grass2') : 'broom'; }
       set(x, y, h, top);
@@ -318,7 +331,7 @@ function make(K: number, relief: Relief) {
         if (citrus && t < 0.5) { tr = 'trunk'; cr = t < 0.08 ? 'cOrange' : t < 0.3 ? 'lemL' : 'lemL2'; }
         else if (top === 'olive1' && t < 0.5) tr = 'trunk';
         else if (north && top !== 'grass3' && t < 0.35) { tr = 'trunk'; cr = top === 'cbBeech' ? 'cbBeech2' : t < 0.2 ? 'mtOak' : 'mtOak2'; }
-        else if (etna && top === 'pine1' && t < 0.5) { tr = 'trunk'; cr = 'pine2'; }
+        else if ((etna || hills) && top === 'pine1' && t < 0.5) { tr = 'trunk'; cr = 'pine2'; }
         else if (iblei && t < 0.025) { tr = 'trunk'; cr = 'tree1'; }
         if (tr) { set(x, y, h + 1, tr); set(x, y, h + 2, cr); }
       }
