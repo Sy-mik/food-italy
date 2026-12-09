@@ -74,9 +74,19 @@ const buildPlay = makeBuild(NT, xs);
    projekcji (GPX + (x - GX0) / GS, GPY + (y + BACK) / GS): północny brzeg masywu leży na tylnej krawędzi klocka.
    Umowne: skala pozioma, ostatnie pola przed kaflem borgo (góra schodzi do poziomu ulic) i wschodni koniec ucięty krawędzią planszy. */
 const GPX = 9, GPY = -9.5;
-const inGallo = (x: number, y: number) => y < 0 && y >= -BACK && x >= GX0 && x < N;
+/** GX1: wschodni koniec klocka. Sięga 3 pola danych za cypel z latarnią (pole 86), czyli poza kafel borgo (x < N) */
+const GX1 = Math.max(N, GX0 + Math.round((89 - GPX) * GS));
+const inGallo = (x: number, y: number) => y < 0 && y >= -BACK && x >= GX0 && x < GX1;
+/** morze w klocku Monte Gallo: tam, gdzie OSM ma morze (pokrycie z data/mondello.osm.json, od wiersza 0), a wyżej model wysokości
+ *  ma 0 m. Przy styku z kaflem borgo (y ≥ -24, x < N) zostaje ląd, bo kafel ma tam ląd aż do swojej krawędzi */
+function galloSea(x: number, y: number) {
+  if (x < N && y >= -24) return false;
+  const px = Math.floor(GPX + (x + 0.5 - GX0) / GS), py = Math.floor(GPY + (y + 0.5 + BACK) / GS);
+  const row = osm.cover[py - osm.proj.y0];
+  return row ? row[px - osm.proj.x0] === '~' : rcell(px - RX0, py - RY0) === 0;
+}
 function gallo(x: number, y: number) {
-  if (!inGallo(x, y)) return 0;
+  if (!inGallo(x, y) || galloSea(x, y)) return 0;
   const d = -y;
   const h = GH * vox(metres(GPX + (x + 0.5 - GX0) / GS, GPY + (y + 0.5 + BACK) / GS)) * ss((d - 2) / 7);
   return Math.max(d <= 5 ? 1 : 2, Math.round(h));
@@ -157,7 +167,7 @@ function build(w: World): CityActors {
     const steep = Math.max(Math.abs(h - hf(x + 1, y)), Math.abs(h - hf(x - 1, y)), Math.abs(h - hf(x, y + 1)), Math.abs(h - hf(x, y - 1)));
     // pod spodem wystarczy tyle skały, ile odsłaniają niższe sąsiednie pola
     const low = Math.max(1, Math.min(hf(x + 1, y) || 1, hf(x - 1, y) || 1, hf(x, y + 1) || 1, hf(x, y - 1) || 1, h) - 1);
-    const edge = x === N - 1 || x === 0 || x === PXMIN || y === -BACK || y === PY1 - 1 || x === GX0;
+    const edge = x === N - 1 || x === GX1 - 1 || x === 0 || x === PXMIN || y === -BACK || y === PY1 - 1 || x === GX0;
     for (let z = edge ? 1 : low; z < h; z++) set(x, y, z, rock(x, y, z));
     const k = h3(x, y, 5);
     set(x, y, h, steep >= 3 ? rock(x, y, h) : k < 0.42 ? 'scrub1' : k < 0.8 ? 'scrub2' : k < 0.87 ? 'broom' : 'siRock');
@@ -234,12 +244,19 @@ function build(w: World): CityActors {
   w.scale(1);
 
   /* ---------- Monte Gallo ---------- */
-  for (let y = -BACK; y < 0; y++) for (let x = GX0; x < N; x++) {
+  for (let y = -BACK; y < 0; y++) for (let x = GX0; x < GX1; x++) {
+    if (galloSea(x, y)) {
+      // morze pod klifami: przy brzegu jaśniejsze
+      tag(0);
+      const k = h3(x, y, 0), near = gallo(x - 1, y) || gallo(x + 1, y) || gallo(x, y - 1) || gallo(x, y + 1) || gallo(x - 2, y) || gallo(x, y + 2);
+      for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
+      continue;
+    }
     const h = gallo(x, y);
     tag(h > 6 ? T['capo-gallo'] : 0);
     set(x, y, 0, 'siRock'); strata(x, y);
     const steep = column(x, y, h, gallo);
-    if (h <= 14 && steep < 2 && h3(x, y, 11) < 0.1 && x > GX0 + 1 && x < N - 2) pine(x, y, h);
+    if (h <= 14 && steep < 2 && h3(x, y, 11) < 0.1 && x > GX0 + 1 && x < GX1 - 2) pine(x, y, h);
   }
   /* Pizzo Sella: serpentyna Via Grotte Partanna z odnogami (łamane z OSM, pole `paths`) i domy na zboczu. Domy stoją tam,
      gdzie OSM ma budynki powyżej 80 m (liczba budynków na pole z data/mondello.osm.json): jeden dom na kwadrat 4 × 4 pola
@@ -304,6 +321,76 @@ function build(w: World): CityActors {
   // ludzie na serpentynie
   w.seed(31);
   for (let i = 40; i < axis.length; i += 97) { const [x, y, h] = axis[i]; if (roadTop.get(rk(x, y)) === h && !get(x, y, h + 1)) person(x, y, h + 1, ['cRed', 'cBlue', 'cYel', 'cTeal'][(i / 97) & 3]); }
+  /* Morze na wschód od kafla borgo, do wschodniego końca klocka Monte Gallo (za cyplem): w skali kafla i jego wzorem wody,
+     żeby brzeg planszy przy cyplu nie miał schodka. Płycizna przy lądzie kafla. */
+  w.scale(BS);
+  tag(0);
+  for (let y = 0; y < NT; y++) for (let x = N / BS; x < GX1 / BS; x++) {
+    const k = h3(x, y, 0), near = x === N / BS && get(x - 1, y, 0) !== 0;
+    for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
+  }
+  w.scale(1);
+  /* Cypel Capo Gallo: latarnia w polu z OSM (data/mondello.osm.json, points.lighthouse) i ścieżka wzdłuż brzegu od strony
+     Mondello do latarni (z opisu miejsca: ścieżka od Torre di Mondello do latarni). Umowne: bryła latarni i domu latarnika,
+     przebieg ścieżki (najniższe pola w pasie przy brzegu), turyści. Łodzi przy cyplu nie stawiamy: to strefa B obszaru
+     morskiego (kotwiczenie tylko przy bojach), a na zachód od cypla leży strefa A. */
+  const LH = (osm.points as Record<string, number[]>).lighthouse;
+  tag(T['capo-gallo']);
+  if (LH) {
+    // najbliższe płaskie miejsce na lądzie przy punkcie z OSM: kwadrat 7 × 7 bez morza, z najmniejszą różnicą wysokości
+    const px0 = Math.round(gbx(LH[0] + 0.5)), py0 = Math.round(gby(LH[1] + 0.5));
+    let best: number[] | null = null;
+    for (let oy = -8; oy <= 8; oy++) for (let ox = -8; ox <= 8; ox++) {
+      const x0 = px0 + ox - 3, y0 = py0 + oy - 3; let lo = 999, hi = 0;
+      for (let y = y0; y <= y0 + 6; y++) for (let x = x0; x <= x0 + 6; x++) { const h = gallo(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      if (lo < 2) continue;
+      const score = hi - lo + 0.3 * Math.hypot(ox, oy);
+      if (!best || score < best[3]) best = [x0, y0, hi, score];
+    }
+    if (best) {
+      const [x0, y0, b] = best;
+      for (let y = y0; y <= y0 + 6; y++) for (let x = x0; x <= x0 + 6; x++) { for (let z = gallo(x, y) + 1; z <= b; z++) set(x, y, z, z === b ? 'side1' : rock(x, y, z)); for (let z = b + 1; z <= b + 8; z++) if (get(x, y, z)) set(x, y, z, 0); }
+      // dom latarnika: biały, z płaskim dachem
+      for (let y = y0 + 1; y <= y0 + 4; y++) for (let x = x0; x <= x0 + 4; x++) {
+        const edge = x === x0 || x === x0 + 4 || y === y0 + 1 || y === y0 + 4;
+        for (let z = b + 1; z <= b + 5; z++) if (edge || z === b + 5) set(x, y, z, z === b + 5 ? 'stoneL' : z === b + 3 && (x + y) % 2 === 0 ? 'winD' : 'napW');
+      }
+      // wieża z galerią i laterną
+      const tx = x0 + 4, ty = y0 + 4;
+      const TH = 20;
+      for (let z = b + 1; z <= b + TH; z++) for (let y = ty; y <= ty + 2; y++) for (let x = tx; x <= tx + 2; x++) set(x, y, z, (z === b + 9 || z === b + 15) && x === tx + 1 && y === ty ? 'winD' : 'trimW');
+      for (let y = ty - 1; y <= ty + 3; y++) for (let x = tx - 1; x <= tx + 3; x++) if (x === tx - 1 || x === tx + 3 || y === ty - 1 || y === ty + 3) set(x, y, b + TH + 1, 'iron');
+      for (let y = ty; y <= ty + 2; y++) for (let x = tx; x <= tx + 2; x++) { set(x, y, b + TH + 1, x === tx + 1 && y === ty + 1 ? 'bulbY' : 'iron'); set(x, y, b + TH + 3, 'iron'); }
+      set(tx + 1, ty + 1, b + TH + 2, 'bulbY'); set(tx + 1, ty + 1, b + TH + 4, 'iron');
+      w.bulb(tx + 1, ty + 1, b + TH + 5); w.light({ x: tx + 1, y: ty + 1, z: b + TH + 2, r: 18, c: [1, 0.92, 0.6], p: 1 });
+    }
+  }
+  /* Ścieżki z OSM (łamane w polach projekcji, rzut jak w scripts/build-area-osm.mjs): od strony Mondello droga
+     Via Gallo a Partanna Mondello (way 54173196) i dalej dróżka brzegiem do latarni (way 54173197); od strony Barcarello
+     „Accesso occidentale a Capo Gallo” (way 86494221) u północnej stopy góry. Umowne: szerokość (2 pola) i turyści. */
+  const TRAILS = [
+    [75.5,35.7,75.4,34.7,75.2,33.7,75.1,32.9,75.5,31.8,76.1,30.5,76.5,29.6,76.9,28.5,77.5,28,78.6,27.5,79.3,27,79.8,26.3,80.2,25.6,80.7,25.1,81.6,24.4,82.1,24,82.7,23,83,22.4,83.3,21.3,83.3,20.5,84,19.1,84.2,18.5,84.3,17.4,84.2,16.5,84.3,15.8,84.3,15.1,84.7,13.6,85,13,85.5,12.2,85.3,11.2,85,10.2,84.8,9.7,84.3,8.6],
+    [23.7,-8.8,24.4,-8.6,25.5,-8.2,26.4,-7.8,27.1,-7.6,27.9,-7.6,28.6,-7.7,29.5,-7.7,30.4,-7.6,31,-7.5,32.9,-7.6,34.1,-7.3,34.8,-7.2,36.1,-7.2,37,-7.3,38.5,-7.6,39.8,-8,41.3,-8.3,41.9,-8.5,41.7,-9.2],
+  ];
+  w.seed(33);
+  let hikers = 0;
+  for (const p of TRAILS) {
+    const cells: number[][] = [], seen = new Set<number>();
+    for (let i = 2; i < p.length; i += 2) {
+      const ax = gbx(p[i - 2]), ay = gby(p[i - 1]), bx = gbx(p[i]), by = gby(p[i + 1]), steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 2));
+      for (let k = 0; k <= steps; k++) {
+        const x = Math.floor(ax + ((bx - ax) * k) / steps), y = Math.floor(ay + ((by - ay) * k) / steps), key = rk(x, y);
+        if (seen.has(key) || !inGallo(x, y) || y > -2) continue;
+        seen.add(key); cells.push([x, y]);
+      }
+    }
+    for (const [x, y] of cells) for (const [dx, dy, m] of [[0, 0, 'kerb'], [1, 0, 'side1'], [0, 1, 'side1']] as [number, number, Mat][]) {
+      const h = gallo(x + dx, y + dy); if (h < 1 || (m !== 'kerb' && seen.has(rk(x + dx, y + dy)))) continue;
+      set(x + dx, y + dy, h, m); for (let z = h + 1; z <= h + 5; z++) if (get(x + dx, y + dy, z)) set(x + dx, y + dy, z, 0);
+    }
+    for (const f of [0.3, 0.7]) { const c = cells[Math.floor(cells.length * f)]; if (c) person(c[0], c[1], gallo(c[0], c[1]) + 1, ['cRed', 'cTeal', 'cYel', 'cBlue'][hikers++ % 4]); }
+  }
+  tag(0);
   /* ---------- Monte Pellegrino i Addaura ---------- */
   for (let y = NY; y < PY1; y++) for (let x = PXMIN; x <= coast(y) + 26 && x < N; x++) {
     if (pellSea(x, y)) {
@@ -366,8 +453,9 @@ function build(w: World): CityActors {
   sferraBuild(w, { sx0: SX0, sy0: SY0, tx0: TX0, inGallo, gallo, gx0: GX0, hm: (m) => GH * vox(m), column, pine, walls: VW });
   /* ---------- morze za Monte Gallo na wschód od kafla ---------- */
   tag(0);
-  for (let x = 2 * (SX0 + SFX.nx); x < N; x++) for (let y = IY0; y < -BACK; y++) {
-    const k = h3(x, y, 0), near = y >= -BACK - 3;
+  for (let x = 2 * (SX0 + SFX.nx); x < GX1; x++) for (let y = IY0; y < -BACK; y++) {
+    // płycizna tylko tam, gdzie tuż za krawędzią klocka Monte Gallo jest ląd (w jego pasie przy brzegu bywa też morze)
+    const k = h3(x, y, 0), near = y >= -BACK - 2 && (gallo(x, -BACK) > 0 || gallo(x, -BACK + 1) > 0);
     for (let z = -1; z >= -6; z--) set(x, y, z, z === -1 ? (near ? 'seaS' : k < 0.5 ? 'sea1' : 'sea3') : z >= -3 ? 'sea2' : 'sand2');
   }
   /* ---------- Isola delle Femmine ---------- */
@@ -455,12 +543,12 @@ return {
   id, credit: 'osm+terrain',
   area: 'mondello-capo-gallo',
   spots: ['mondello-beach', 'addaura', 'capo-gallo', 'barcarello', 'sferracavallo', 'isola-delle-femmine'],
-  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. On the far side of Monte Gallo lies Sferracavallo: a dense village of low houses and a church along a small bay, a harbour with moles, moored boats and a little lighthouse, and to the north the rocky point of Barcarello with bathers on the rocks and a pebble cove under the cliffs. Further west, past a rocky headland, the small town of Isola delle Femmine with fishing boats and, offshore, an islet with a ruined tower.',
+  alt: 'Playful isometric model of the bay of Mondello seen from the sea, closed by two tall limestone mountains. In the middle, a curved sandy beach with striped cabins and umbrellas, a bathing house on piles, a small harbour and a village square with a round tower. Behind the village rises Monte Gallo, a broad pale limestone massif with two summits and scrub on top; a road climbs one of its valleys in hairpin bends past a few houses. At its far tip a white lighthouse stands above the sea, reached by a path along the shore. Behind the village, villas with small towers stand in gardens among citrus groves. To the left, past the end of the beach, Monte Pellegrino stands a little higher, a long massif with a broad uneven top, sheer walls, a sanctuary and a small castle on its slopes, a narrow coast road and a few low houses of Addaura at its foot. On the far side of Monte Gallo lies Sferracavallo: a dense village of low houses and a church along a small bay, a harbour with moles, moored boats and a little lighthouse, and to the north the rocky point of Barcarello with bathers on the rocks and a pebble cove under the cliffs. Further west, past a rocky headland, the small town of Isola delle Femmine with fishing boats and, offshore, an islet with a ruined tower.',
   north: [1, -1],
   // z widoku startowego zachód widać tylko z tyłu, za Monte Gallo; po jednym obrocie leży z boku, blisko widza
   views: { barcarello: 1, sferracavallo: 1, 'isola-delle-femmine': 1 },
   // świat prostokątny, w którym mieści się cały nieregularny obrys; kafel borgo zaczyna się w voxelu (ORIGIN_X, ORIGIN)
-  world: { side: N + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
+  world: { side: GX1 + ORIGIN_X, sideY: NY + SIDE + ORIGIN, origin: [ORIGIN_X, ORIGIN], top: 220, zmax: c.zmax },
   build,
 };
 }
