@@ -173,6 +173,39 @@ function build(w: World): CityActors {
     set(x, y, h, steep >= 3 ? rock(x, y, h) : k < 0.42 ? 'scrub1' : k < 0.8 ? 'scrub2' : k < 0.87 ? 'broom' : 'siRock');
     return steep;
   }
+  /** Teren pod budowlą wcięty w zbocze (jak budynki na Wezuwiuszu w napoli.ts): wierzch wyrównany najwyżej 3 voxele nad
+   *  najniższym polem prostokąta, więc cokół od strony doliny jest niski, a od strony góry zostaje ściana skały (murek
+   *  oporowy). Z `mid` wierzch wypada w połowie między najniższym a najwyższym polem, a podsypka od strony doliny jest murem
+   *  `wall` (bastion pod budowlą na grani, gdzie płaskiego miejsca nie ma). Zwraca wysokość wierzchu. */
+  function seat(x0: number, x1: number, y0: number, y1: number, hf: (x: number, y: number) => number, o: { top?: Mat; mid?: boolean; wall?: Mat } = {}) {
+    let lo = 999, hi = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const h = hf(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    const b = o.mid ? Math.round((lo + hi) / 2) : Math.min(hi, lo + 3);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const h = hf(x, y);
+      for (let z = 1; z < b; z++) if (z > h && o.wall) set(x, y, z, o.wall); else if (!get(x, y, z)) set(x, y, z, rock(x, y, z));
+      set(x, y, b, o.top ?? 'side1');
+      for (let z = b + 1; z <= Math.max(h, b) + 8; z++) if (get(x, y, z)) set(x, y, z, 0);
+    }
+    // ściana od strony góry: pola wokół prostokąta pełne od wierzchu terasy do swojego wierzchu
+    for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1) continue;
+      const h = hf(x, y); for (let z = b + 1; z < h; z++) if (!get(x, y, z)) set(x, y, z, rock(x, y, z));
+    }
+    return b;
+  }
+  /** środek najpłaskiego prostokąta (od cx - a do cx + b, od cy - c do cy + d) w promieniu r od punktu; bliżej punktu lepiej,
+   *  z up > 0 także wyżej lepiej (budowla na szczycie grzbietu) */
+  function flattest(cx: number, cy: number, [a, b, c, d]: number[], r: number, hf: (x: number, y: number) => number, up = 0) {
+    let best = [cx, cy], bs = 1e9;
+    for (let oy = -r; oy <= r; oy++) for (let ox = -r; ox <= r; ox++) {
+      let lo = 999, hi = 0;
+      for (let y = cy + oy - c; y <= cy + oy + d; y++) for (let x = cx + ox - a; x <= cx + ox + b; x++) { const h = hf(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      const sc = hi - lo - up * lo + 0.25 * Math.hypot(ox, oy) + (lo < 3 ? 99 : 0);
+      if (sc < bs) { bs = sc; best = [cx + ox, cy + oy]; }
+    }
+    return best;
+  }
   function pine(x: number, y: number, g: number) {
     set(x, y, g + 1, 'trunk'); set(x, y, g + 2, 'trunk');
     for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set(x + dx, y + dy, g + 3, (dx + dy) & 1 ? 'pine2' : 'pine1');
@@ -300,14 +333,14 @@ function build(w: World): CityActors {
     for (let oy = 0; oy <= 9 - D - 2; oy++) for (let ox = 0; ox <= 9 - W - 2; ox++) {
       const x0 = lx + 1 + ox, y0 = ly + 1 + oy; let base = 0, low = 999, clear = true;
       for (let y = y0 - 1; y <= y0 + D; y++) for (let x = x0 - 1; x <= x0 + W; x++) { const h = gallo(x, y); base = Math.max(base, h); low = Math.min(low, h); if (roadTop.has(rk(x, y)) || !inGallo(x, y) || y > -5 || x <= GX0 + 1 || x >= N - 2) clear = false; }
-      if (clear && base - low <= 16 && (!best || base - low < best[3])) best = [x0, y0, base, base - low];
+      if (clear && (!best || base - low < best[3])) best = [x0, y0, base, base - low];
     }
     if (!best) continue;
-    const [x0, y0, base] = best, x1 = x0 + W - 1, y1 = y0 + D - 1, floors = 1 + (h3(lx, ly, 41) < 0.4 ? 1 : 0), top = base + 1 + floors * 4;
+    const [x0, y0] = best, x1 = x0 + W - 1, y1 = y0 + D - 1, floors = 1 + (h3(lx, ly, 41) < 0.4 ? 1 : 0);
     tag(T['capo-gallo']);
     const wall = WALLS[hi++ % WALLS.length];
-    // taras pod domem
-    for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { for (let z = gallo(x, y) + 1; z < base; z++) set(x, y, z, rock(x, y, z)); set(x, y, base, 'side1'); }
+    // taras pod domem, wcięty w zbocze
+    const base = seat(x0 - 1, x1 + 1, y0 - 1, y1 + 1, gallo), top = base + 1 + floors * 4;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const ex = x === x0 || x === x1, ey = y === y0 || y === y1, edge = ex || ey, corner = ex && ey;
       for (let z = base + 1; z <= top; z++) {
@@ -348,8 +381,7 @@ function build(w: World): CityActors {
       if (!best || score < best[3]) best = [x0, y0, hi, score];
     }
     if (best) {
-      const [x0, y0, b] = best;
-      for (let y = y0; y <= y0 + 6; y++) for (let x = x0; x <= x0 + 6; x++) { for (let z = gallo(x, y) + 1; z <= b; z++) set(x, y, z, z === b ? 'side1' : rock(x, y, z)); for (let z = b + 1; z <= b + 8; z++) if (get(x, y, z)) set(x, y, z, 0); }
+      const [x0, y0] = best, b = seat(x0, x0 + 6, y0, y0 + 6, gallo);
       // dom latarnika: biały, z płaskim dachem
       for (let y = y0 + 1; y <= y0 + 4; y++) for (let x = x0; x <= x0 + 4; x++) {
         const edge = x === x0 || x === x0 + 4 || y === y0 + 1 || y === y0 + 4;
@@ -417,13 +449,16 @@ function build(w: World): CityActors {
      `points`). Bryły i kolory są umowne (bez zdjęć) i większe niż w skali; nie mają tagów miejsc ani opisów. */
   const pbx = (px: number) => Math.round(CX + (px + 0.5 - PX0) * PS), pby = (py: number) => Math.round(NY + (py + 0.5 - P0) * PS);
   const PTS = osm.points as Record<string, number[]>;
-  const platform = (x0: number, x1: number, y0: number, y1: number) => { let b = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) b = Math.max(b, pell(x, y)); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { for (let z = pell(x, y) + 1; z <= b; z++) set(x, y, z, z === b ? 'side1' : rock(x, y, z)); for (let z = b + 1; z <= b + 8; z++) if (get(x, y, z)) set(x, y, z, 0); } return b; };
+  const platform = (x0: number, x1: number, y0: number, y1: number) => seat(x0, x1, y0, y1, pell);
   tag(0);
   if (PTS.utveggio && inPell(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]))) {
-    // zamek: korpus z czterema narożnymi wieżami z blankami
-    const cx = pbx(PTS.utveggio[0]), cy = pby(PTS.utveggio[1]), x0 = cx - 8, x1 = cx + 8, y0 = cy - 6, y1 = cy + 6, b = platform(x0 - 1, x1 + 1, y0 - 1, y1 + 1);
+    // zamek: korpus z czterema narożnymi wieżami z blankami. Stoi na szczycie ostrogi (ok. 346 m), a model wysokości ma w punkcie
+    // z OSM dołek (ok. 40 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól). Grań jest wąska i stroma:
+    // wierzch ścięty do połowy różnicy wysokości, od strony doliny bastion z kamienia. Bryła mniejsza niż dawniej (9 × 7 pól).
+    const [cx, cy] = flattest(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]), [5, 5, 4, 4], 14, pell, 1), x0 = cx - 4, x1 = cx + 4, y0 = cy - 3, y1 = cy + 3;
+    const b = seat(x0 - 1, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const ex = x === x0 || x === x1, ey = y === y0 || y === y1, tower = (x <= x0 + 3 || x >= x1 - 3) && (y <= y0 + 3 || y >= y1 - 3), top = b + (tower ? 18 : 12);
+      const ex = x === x0 || x === x1, ey = y === y0 || y === y1, tower = (x <= x0 + 2 || x >= x1 - 2) && (y <= y0 + 2 || y >= y1 - 2), top = b + (tower ? 18 : 12);
       for (let z = b + 1; z <= top; z++) if (ex || ey || tower || z === top) set(x, y, z, z === top ? 'trimW' : (ex || ey) && !tower && (z - b) % 4 === 2 && (x + y) % 2 === 0 ? 'winD' : 'napR');
       if ((tower || ex || ey) && (x + y) % 2 === 0) set(x, y, top + 1, 'trimW');
     }
