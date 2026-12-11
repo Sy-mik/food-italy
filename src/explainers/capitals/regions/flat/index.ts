@@ -1,8 +1,8 @@
 // Sardynia jako mapa z papieru (styl C prototypu prototypes/sardegna-2d.html) zamiast makiety 3D: rozmowa 11 grudnia
 // 2026, Szymon wybrał ten styl i poprosił, żeby zastąpił widok Sardynii. Wyspa z pasów wysokości wyciętych jak arkusze
 // papieru, miejsca to naklejki z ręcznie rysowanymi winietami, a na nich ruch (ogień, rożen, dym, łódź, owce, flaga).
-// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; scenę ma na razie ognisko pasterzy,
-// pozostałe miejsca pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D (regions/index.ts).
+// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; własne sceny mają ognisko pasterzy
+// i Cabras, pozostałe miejsca pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D (regions/index.ts).
 //
 // Mapa udaje Board silnika (engine.ts) jak regions/sicilia-2d.ts: płótno planszy jest puste i przezroczyste, a nad nim
 // leży SVG tej samej wielkości (pointer-events: none), więc przybliżanie, gesty, panel z miejscami, pasek kart na
@@ -22,6 +22,7 @@ import { dishRowsHtml } from '../../../../panel';
 import { PLOT_WHERE } from '../../plot-geo';
 import { REGION_CAPITALS } from '../../../../region-capitals';
 import { VIG, sticker, compass, scaleBar, boat, nuraghe, scenePastori, sceneVignette } from './art';
+import { sceneCabras } from './scenes/cabras';
 
 export const SARDEGNA_FLAT_LEDE = 'All of Sardinia as a paper map, north at the top: the island is cut from stacked sheets, one for each band of height, and the pictures of the places are drawn much larger than they really are. Cagliari is on the southern coast. The places in the countryside stand where they really are; the shepherds’ fire and the three places inside Cagliari are placed by eye. Pick a place to open its big card.';
 export const SARDEGNA_FLAT_ALT = 'Paper-cut map of Sardinia with north at the top and the sea around it. The island is cut from stacked sheets of coloured paper, one for each band of height, greener and darker towards the mountains in the centre and east. Paper stickers mark the food places: Cagliari’s walled hill and tower on the southern coast with three dish stamps in its gulf, a reed boat on the Cabras lagoon in the west, a bakery with stacks of flat bread near Nuoro, a stone hut with sheep and cheeses at Gavoi, a fire with a suckling pig on a turning spit beside it, a stone tower above the sea in Ogliastra and a granite farmhouse with cork oaks in Gallura.';
@@ -279,7 +280,8 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
     const vig = s.vig ?? 'castello';
-    const scene = t.id === 'pastori' ? scenePastori(u) : sceneVignette(VIG[vig], esc(name), u);
+    // własne sceny: ognisko pasterzy (art.ts) i laguna Cabras (scenes/cabras.ts, sesja food-italy-35, 12 grudnia 2026)
+    const scene = t.id === 'pastori' ? scenePastori(u) : t.id === 'cabras' ? sceneCabras(u) : sceneVignette(VIG[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
     // pasek na dole karty: poprzednie i następne miejsce z nazwami, w środku numer karty
