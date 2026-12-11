@@ -52,6 +52,9 @@ const DEFS: Record<string, Def> = {
 
 export interface OldPlot {
   key: string; city: City; make: ReturnType<typeof engineFor>; scale: number; byTag: boolean; tags: string[];
+  /** miejsca, których winietki wyspa chowa pod tym zbliżeniem (Board.hide): te same, które je otwierają; przy K = 2 winietki
+   *  są w skali 2 i wystawałyby spod zbliżenia jako grubsze duble */
+  hide: string[];
   /** największe przybliżenie kamery (krotność skali całej makiety): drobniejsze zbliżenia (miasto, Mondello) dostają więcej */
   zoomMax: number;
   /** pola świata planszy, które zostają (createBoard `only`) */
@@ -149,7 +152,7 @@ function ground(id: string, d: Def): OldPlot {
 
   const city: City = { ...PALERMO, id: `sic-old-${id}`, build };
   return {
-    key: `sic-old-${id}${K > 1 ? '-hd' : ''}`, city, make: engineFor(PALERMO), scale: s, byTag: !!d.byTag, tags: d.tags,
+    key: `sic-old-${id}${K > 1 ? '-hd' : ''}`, city, make: engineFor(PALERMO), scale: s, byTag: !!d.byTag, tags: d.tags, hide: d.tags,
     // względem skali całej makiety; przy K = 2 płótno makiety jest dwa razy większe, a zbliżenie voxel w voxel, więc mnożnik
     // (skala przy K = 1) × K / s trzyma voxel zbliżenia na ekranie tej samej wielkości co przy K = 1
     zoomMax: (((d.scale ?? 1) < 1 ? 4.5 : 3) * (d.scale ?? 1) * K) / s,

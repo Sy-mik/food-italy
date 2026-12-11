@@ -108,11 +108,17 @@ Gęste tablice świata przy K = 2 to ok. 254 MB, tyle co działająca już plans
 
 ### Co zostało
 
-Stan na 9 grudnia wieczorem. D1–D4 są przyjęte, kroki 0, 1 i 3–6 zrobione i opublikowane; wszystko poniżej dotyczy makiety za `?hd`, chyba że napisano inaczej.
+Stan na 9 grudnia wieczorem, punkt 1 zrobiony 11 grudnia. D1–D4 są przyjęte, kroki 0, 1 i 3–6 zrobione i opublikowane; wszystko poniżej dotyczy makiety za `?hd`, chyba że napisano inaczej.
 
 **Do zrobienia**
 
-1. **Winietki obok zbliżeń** (D4). Przy przybliżeniu na działkę sąsiednie winietki w skali 2 wyglądają grubo obok drobnego terenu i działki. Dwie możliwości: chować winietki, które leżą pod zbliżeniem albo tuż obok, albo budować je drobniej (druga wersja D4: ten sam rozmiar w km, voxele jak teren).
+1. ~~**Winietki obok zbliżeń** (D4).~~ Zrobione 11 grudnia. Okazało się, że głównym kłopotem nie były sąsiednie winietki, tylko własna winietka miejsca: przy K = 2 jest w skali 2, więc wystawała spod zbliżenia jako grubszy dubel (Katania, Marsala z doliną Belice, Modica, wieża w Mondello). Teraz wyspa chowa winietki miejsc, które zbliżenie zastępuje, i pokazuje teren, który był pod nimi przed ich budową:
+   - silnik: `World.remember(true)` zapisuje w dzienniku każdy zapis voxela w polu z tagiem (stara i nowa wartość) oraz światła, kominy i lampki pola; `Board.hide(tagi)` przywraca z dziennika voxele sprzed budowy (tylko tam, gdzie wciąż stoi to, co pole zostawiło), bez ich świateł, kominów i lampek; `hide([])` wraca do całej wyspy;
+   - listy rysowania są na wariant (cała wyspa i jeden wariant naraz); lista wariantu liczy się w tle w tych samych kawałkach co lista następnego obrotu, a do tego czasu widać poprzedni obraz (przy `?hd` ok. 1–3 s);
+   - `sicilia.ts` włącza dziennik tylko na czas budowy winietek; nocne światła winietek mają ich tag, żeby znikały razem z nimi; zbliżenie (`old-plots.ts`, `Closeup.hide`) chowa te same miejsca, które je otwierają; sąsiednie winietki zostają (np. miasto Palermo obok Mondello);
+   - plansze, które nie wołają `hide`, mają listy i światy bit w bit te same co przedtem (sumy list wszystkich plansz w czterech obrotach, świat `mondello-monti`, sumy makiety K = 1);
+   - koszt: przy otwartym zbliżeniu na `?hd` ok. 95 MB więcej sterty (lista wariantu z buforami dużego płótna), po powrocie do wyspy tyle co przedtem. Także obecna makieta (K = 1) na tym zyskuje: znikają drobne kawałki winietki Katanii wystające spod zbliżenia.
+   - Przy okazji widać, że każde otwarte zbliżenie zostawia ok. 27 MB sterty, także bez tej zmiany; do sprawdzenia w kroku 7.
 2. **Krok 7, przegląd.** Każde miejsce przy K = 2 z bliska, obrót we wszystkich czterech stronach, noc, przejścia zbliżenie → wyspa → zbliżenie. Etna z 90 voxelami (D2) w widoku całej wyspy jest wyraźnie płaściejsza niż przy K = 1; do obejrzenia przy przeglądzie, czy to nie przeszkadza.
 3. **Pomiary w przeglądarce po zmianach silnika.** Obrót przy K = 2 w Chrome (przed zmianami ok. 2,9 s, lista w Node teraz 0,4–0,55 s), czas otwarcia planszy, sterta JS. Do tego Safari, które przy dużych płótnach nie było sprawdzane. Sesja silnika (food-italy-00) przygotowuje budowanie listy następnego obrotu w tle (`turns` w `createBoard`); wtedy trzeba dopilnować, żeby zbliżenie na makiecie (drugie `createBoard` w `capitals/index.ts`) obracało się razem z wyspą.
 4. **Telefon z `?hd`.** D3 mówi, że telefon zostaje przy K = 1, ale flaga działa też na telefonie: zmierzyć pamięć (ok. 460 MB sterty na komputerze) i zdecydować, czy na telefonie flagę ignorować.

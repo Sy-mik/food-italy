@@ -70,6 +70,10 @@ export interface World {
   /** podpis z własnym tekstem nad prostokątem świata (x0, y0, wx, wy), dla miejsca, które nie jest jednym polem z jednym
    *  tagiem (np. miasto z kilkoma miejscami na makiecie regionu); stoi jak podpisy działek */
   caption(x0: number, y0: number, wx: number, wy: number, text: string): void;
+  /** true: od teraz zapisy w polach (field, plot, place: tag ≠ 0) idą też do dziennika tego tagu, razem ze światłami,
+   *  kominami i lampkami; false kończy. Z dziennika plansza może potem schować pole i pokazać to, co było pod nim przed
+   *  jego budową (Board.hide; zbliżenie na makiecie regionu zasłania swoją winietkę). */
+  remember(on: boolean): void;
 }
 /** Ruch. `actors`: współrzędne kafla głównego, `plotActors`: współrzędne świata (SLOT). Płaska lista [x, y, z, materiał, …]. */
 export interface CityActors { actors?(t: number): number[]; plotActors?(t: number, o: number[]): void }
@@ -116,6 +120,10 @@ export interface Board {
   /** Punkt świata (współrzędne ciągłe: voxel (x, y, z) zajmuje [x, x+1] × [y, y+1] × [z, z+1]) na płótnie, w bieżącym
    *  obrocie. Służy do przypięcia jednej planszy do drugiej co do pola (zbliżenie na makiecie regionu). */
   project(x: number, y: number, z: number): [number, number];
+  /** Chowa pola o podanych tagach, zbudowane przy World.remember(true): na ich miejscu jest to, co było pod nimi przed
+   *  budową, bez ich świateł, kominów i lampek. Lista rysowania nowego wariantu liczy się w tle, do tego czasu widać
+   *  poprzedni; [] przywraca całą planszę (jej listy zostają w pamięci, więc od razu). */
+  hide(tags: number[]): void;
 }
 /** Szyld dania: `img` to gotowy pikselowy obrazek SIGN_ICON×SIGN_ICON, `gold`, gdy danie jest oznaczone „Tried it” (src/progress.ts). */
 export interface Sign { tag: number; dish: string; img: CanvasImageSource; gold: boolean }
@@ -182,6 +190,16 @@ function createWorld(tags: (TagInfo | null)[]) {
   tags.forEach((t, i) => { if (t) known[t.id] = i; });
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
   let curTag = 0, ox = MOX, oy = MOY, seed = 7, chimCount = 0;
+  // World.remember: dziennik zapisów w polach, po tagu; trójki (indeks, stary voxel | stary tag << 16, nowy voxel)
+  let rec = false;
+  const journals = new Map<number, Journal>();
+  const jr = () => { let j = journals.get(curTag); if (!j) journals.set(curTag, (j = { a: new Int32Array(3 << 12), n: 0, lights: new Set(), marks: new Set() })); return j; };
+  function note(i: number, nv: number) {
+    if (!curTag) return;
+    const j = jr();
+    if (j.n + 3 > j.a.length) { const b = new Int32Array(j.a.length * 2); b.set(j.a); j.a = b; }
+    j.a[j.n++] = i; j.a[j.n++] = vox[i] | (tagG[i] << 16); j.a[j.n++] = nv;
+  }
 
   // skala budowania (World.scale): voxel budowany w (x, y, z) zajmuje sc × sc × sc voxeli świata; poziom 0 zostaje jedną warstwą
   let sc = 1;
@@ -196,9 +214,10 @@ function createWorld(tags: (TagInfo | null)[]) {
     x += ox; y += oy;
     if (!inb(x, y, z)) return;
     const i = I(x, y, z);
-    if (!m) { vox[i] = 0; return; }
+    if (!m) { if (rec) note(i, 0); vox[i] = 0; return; }
     const id = typeof m === 'string' ? M[m] : m;
     if (!id) throw new Error('capitals: unknown material ' + m);
+    if (rec) note(i, id);
     vox[i] = id; tagG[i] = curTag;
     const c = y * WN + x;
     if (z < colBot[c]) colBot[c] = z;
@@ -223,7 +242,7 @@ function createWorld(tags: (TagInfo | null)[]) {
   function person(x: number, y: number, z: number, coat?: string) {
     set(x, y, z, rnd() < 0.5 ? 'pInk' : 'jeans'); set(x, y, z + 1, coat || COATS[(rnd() * COATS.length) | 0]); set(x, y, z + 2, rnd() < 0.8 ? 'skin' : 'skin2');
   }
-  const chimney = (x: number, y: number, z: number, always = false) => { chimneys.push([x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z, always || chimCount++ % 2 === 0 ? 1 : 0]); };
+  const chimney = (x: number, y: number, z: number, always = false) => { const c = [x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z, always || chimCount++ % 2 === 0 ? 1 : 0]; chimneys.push(c); if (rec && curTag) jr().marks.add(c); };
 
   /* kamienica: ściany po obwodzie z oknami, okiennicami i sklepami, dach czterospadowy, kominy */
   function palazzo(o: PalazzoOpts) {
@@ -289,14 +308,17 @@ function createWorld(tags: (TagInfo | null)[]) {
   const w: World = {
     T, tag: (i) => { curTag = i; }, set, get, B, topZ, strata, grass, person, palazzo, plot, field, chimney, rnd,
     caption: (x0, y0, wx, wy, text) => { captions.set(regions.length, text); regions.push([x0 + PX, y0 + PY, wx, wy]); },
-    light: (l) => { lights.push(sc > 1 ? { ...l, x: l.x * sc + ox, y: l.y * sc + oy, z: zs(l.z), r: l.r * sc } : { ...l, x: l.x + ox, y: l.y + oy }); },
-    bulb: (x, y, z) => { bulbs.push([x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z]); },
+    light: (l) => { const o = sc > 1 ? { ...l, x: l.x * sc + ox, y: l.y * sc + oy, z: zs(l.z), r: l.r * sc } : { ...l, x: l.x + ox, y: l.y + oy }; lights.push(o); if (rec && curTag) jr().lights.add(o); },
+    bulb: (x, y, z) => { const b = [x * sc + ox, y * sc + oy, sc > 1 ? zs(z) : z]; bulbs.push(b); if (rec && curTag) jr().marks.add(b); },
+    remember: (on) => { rec = on; },
     scale: (k) => { sc = Math.max(1, k | 0); },
     seed: (n) => { seed = n; },
     origin: () => [ox - PX, oy - PY],
   };
-  return { w, vox, tagG, lights, chimneys, bulbs, T, fieldTags, regions, captions };
+  return { w, vox, tagG, lights, chimneys, bulbs, T, fieldTags, regions, captions, journals };
 }
+/** dziennik World.remember dla jednego tagu: zapisy voxeli (trójki w `a`, `n` liczb), światła oraz kominy i lampki pola */
+interface Journal { a: Int32Array; n: number; lights: Set<Light>; marks: Set<number[]> }
 
 /* ---------- oświetlenie i posortowana lista statycznych voxeli dla jednego obrotu ---------- */
 function buildList(vox: Uint16Array, tagG: Uint8Array, lights: Light[], r: number): List {
@@ -567,38 +589,93 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   }));
   const SKY = makeSkies(), CLOUDS = makeClouds();
   const CC = [[pkh('#fffdf7'), pkh('#e4ddcb')], [pkh('#283364'), pkh('#1e2852')]];
-  const lists: (List | undefined)[] = [];
+  // Board.hide: listy rysowania są na wariant planszy (klucz: schowane tagi po przecinku, '' = cała plansza). Zostają cała
+  // plansza i wariant pokazany; `lists` to listy wariantu pokazanego. Świat (vox, tagG) jest zawsze w stanie wariantu
+  // `voxKey`; gdy różni się od pokazanego, lista nowego wariantu liczy się w tle (`pending`), a do tego czasu widać stary.
+  const variants = new Map<string, (List | undefined)[]>([['', []]]);
+  let lists = variants.get('')!, shownKey = '', voxKey = '', vLights = lights, hidMarks: Set<number[]> | null = null;
+  let undo: { i: Int32Array; v: Int32Array } | null = null;
+  let pending: { key: string; r: number; it: Generator<void, List, void> | null } | null = null;
   // opts.turns (plansza z przyciskiem ROTATE): lista następnego obrotu liczy się zawczasu, w kawałkach w wolnych chwilach,
   // tylko gdy plansza jest widoczna i stoi (nie w trakcie obrotu), więc kliknięcie nie czeka na buildList (na dużych planszach
   // ponad sekundę). Najwyżej jedna lista naprzód; niedokończona nie trafia do `lists`, kliknięcie wcześniej dokończy ją od razu.
   let ahead: { r: number; it: Generator<void, List, void> } | null = null, aheadId = 0;
   const list = (r: number) => {
+    // świat jest już w stanie nowego wariantu: listy starego nie da się policzyć, więc najpierw nowy
+    if (!lists[r] && pending) settle();
     if (!lists[r]) {
       if (ahead && ahead.r === r) { let s = ahead.it.next(); while (!s.done) s = ahead.it.next(); lists[r] = s.value; ahead = null; }
-      else lists[r] = buildList(vox, tagG, lights, r);
+      else lists[r] = buildList(vox, tagG, vLights, r);
     }
     return lists[r]!;
   };
+  /** kończy od razu listę czekającego wariantu i go pokazuje */
+  function settle() {
+    const p = pending!, L = variants.get(p.key)!;
+    pending = null;
+    if (!L[p.r]) { if (p.it) { let s = p.it.next(); while (!s.done) s = p.it.next(); L[p.r] = s.value; } else L[p.r] = buildList(vox, tagG, vLights, p.r); }
+    show(p.key);
+  }
+  // tło sceny (`back`) jest zapamiętane pod obrotem i trybem, nie pod listą: po zmianie wariantu liczy się od nowa
+  // w pamięci zostają tylko cała plansza, wariant pokazany i czekający (lista wariantu z buforami płótna to przy ?hd ok. 95 MB)
+  function show(key: string) {
+    lists = variants.get(key)!; shownKey = key; boxes.clear(); backKey = ''; needFull = true; kick();
+    for (const k of [...variants.keys()]) if (k && k !== key && k !== voxKey) variants.delete(k);
+  }
   const ric = typeof requestIdleCallback === 'function';
   function prepareNext() {
-    if (!opts.turns || dead || aheadId || lists[(rotation + 1) & 3]) return;
+    if (dead || aheadId || (!pending && (!opts.turns || lists[(rotation + 1) & 3]))) return;
     aheadId = ric ? requestIdleCallback(stepAhead) : window.setTimeout(stepAhead, 8);
   }
   function stepAhead(dl?: IdleDeadline) {
     aheadId = 0;
     if (dead || !visible) return; // wraca z następną klatką po pojawieniu się planszy
+    // kawałek najwyżej 10 ms; bez requestIdleCallback (Safari) 8 ms z 8 ms przerwy, żeby nie opóźniać reakcji na kliknięcie
+    const end = performance.now() + (dl ? Math.min(10, dl.timeRemaining()) : 8);
+    if (pending) {
+      const p = pending;
+      p.it ??= listSteps(vox, tagG, vLights, p.r, ((lists[p.r]?.n ?? 0) * 1.1) | 0);
+      do {
+        const s = p.it.next();
+        if (s.done) { variants.get(p.key)![p.r] = s.value; pending = null; show(p.key); return; }
+      } while (performance.now() < end);
+      prepareNext();
+      return;
+    }
     const r = (rotation + 1) & 3;
     if (lists[r]) return;
     if (turn) { prepareNext(); return; }
     // tablice od razu na długość listy bieżącego obrotu z zapasem (listy obrotów różnią się o kilka procent)
-    if (!ahead || ahead.r !== r) ahead = { r, it: listSteps(vox, tagG, lights, r, ((lists[rotation]?.n ?? 0) * 1.1) | 0) };
-    // kawałek najwyżej 10 ms; bez requestIdleCallback (Safari) 8 ms z 8 ms przerwy, żeby nie opóźniać reakcji na kliknięcie
-    const end = performance.now() + (dl ? Math.min(10, dl.timeRemaining()) : 8);
+    if (!ahead || ahead.r !== r) ahead = { r, it: listSteps(vox, tagG, vLights, r, ((lists[rotation]?.n ?? 0) * 1.1) | 0) };
     do {
       const s = ahead.it.next();
       if (s.done) { lists[r] = s.value; ahead = null; return; }
     } while (performance.now() < end);
     prepareNext();
+  }
+  /** Świat w stan wariantu `tags`: najpierw cofa poprzedni, potem dla każdego tagu przywraca z dziennika voxele sprzed budowy
+   *  pola (tylko tam, gdzie wciąż stoi to, co pole zostawiło: późniejsze zapisy innych pól zostają). Każda przywracana
+   *  wartość przeszła kiedyś przez set1 w tym samym miejscu, więc zakresy kolumn (COLS) zostają ważne. */
+  function hideWorld(tags: number[]) {
+    if (undo) { for (let k = 0; k < undo.i.length; k++) { const i = undo.i[k], v = undo.v[k]; vox[i] = v & 0xffff; tagG[i] = v >>> 16; } undo = null; }
+    vLights = lights; hidMarks = null;
+    if (!tags.length) return;
+    const ui: number[] = [], uv: number[] = [], lt = new Set<Light>(); hidMarks = new Set();
+    for (const tag of tags) {
+      const j = world.journals.get(tag); if (!j) continue;
+      j.lights.forEach((l) => lt.add(l)); j.marks.forEach((m) => hidMarks!.add(m));
+      // od końca: pierwszy zapis danego voxela to ostatni (co pole zostawiło), ostatni to najwcześniejszy (co było przedtem)
+      const last = new Map<number, number>(), first = new Map<number, number>();
+      for (let k = j.n - 3; k >= 0; k -= 3) { const i = j.a[k]; if (!last.has(i)) last.set(i, j.a[k + 2]); first.set(i, j.a[k + 1]); }
+      for (const [i, nv] of last) {
+        if (vox[i] !== nv || (nv && tagG[i] !== tag)) continue;
+        const ov = first.get(i)!;
+        ui.push(i); uv.push(vox[i] | (tagG[i] << 16));
+        vox[i] = ov & 0xffff; tagG[i] = ov >>> 16;
+      }
+    }
+    undo = { i: Int32Array.from(ui), v: Int32Array.from(uv) };
+    vLights = lights.filter((l) => !lt.has(l));
   }
 
   let sprites: Record<string, HTMLCanvasElement> | undefined;
@@ -617,10 +694,10 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     if (PX || PY) for (let i = n0; i < a.length; i += 4) { a[i] += PX; a[i + 1] += PY; }
     if (only) { let n = 0; for (let i = 0; i < a.length; i += 4) if (inOnly(a[i], a[i + 1])) { a[n] = a[i]; a[n + 1] = a[i + 1]; a[n + 2] = a[i + 2]; a[n + 3] = a[i + 3]; n += 4; } a.length = n; }
     // dym z kominów
-    chimneys.forEach(([x, y, z, on], i) => { if (!on) return; for (let k = 0; k < 3; k++) { const p = (t * 0.35 + k / 3 + i * 0.17) % 1; a.push(x + Math.round(p * 3), y - Math.round(p * 2), z + Math.round(p * 8), p < 0.5 ? M.smoke2 : M.smoke1); } });
+    chimneys.forEach((c, i) => { const [x, y, z, on] = c; if (!on || hidMarks?.has(c)) return; for (let k = 0; k < 3; k++) { const p = (t * 0.35 + k / 3 + i * 0.17) % 1; a.push(x + Math.round(p * 3), y - Math.round(p * 2), z + Math.round(p * 8), p < 0.5 ? M.smoke2 : M.smoke1); } });
     // lampki
     const ph = (t * 2.2) | 0;
-    bulbs.forEach(([x, y, z], i) => { const k = (ph + i) % 4; if (k < 3) a.push(x, y, z, [M.bulbR, M.bulbY, M.bulbB][k]); });
+    bulbs.forEach((b, i) => { const [x, y, z] = b, k = (ph + i) % 4; if (k < 3 && !hidMarks?.has(b)) a.push(x, y, z, [M.bulbR, M.bulbY, M.bulbB][k]); });
     return a;
   }
 
@@ -863,16 +940,17 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   /** Prostokąt kafla głównego (voxele w jego kwadracie świata) dla obrotu, liczony raz. */
   const mainBoxes: number[][] = [];
   function mainBox(r: number) {
-    if (!mainBoxes[r]) {
-      let x0 = W, y0 = H, x1 = 0, y1 = 0;
-      for (let z = ZMIN; z < ZMAX; z++) for (let y = MOY; y < Math.min(WY, MOY + N); y++) for (let x = MOX; x < Math.min(WN, MOX + N); x++) {
-        if (!vox[I(x, y, z)]) continue;
-        const p = rot(x, y, r), sx = OXR(r) + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
-        if (sx - 2 < x0) x0 = sx - 2; if (sx + 2 > x1) x1 = sx + 2; if (sy < y0) y0 = sy; if (sy + 4 > y1) y1 = sy + 4;
-      }
-      mainBoxes[r] = x1 > x0 ? [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)] : cityBox(r);
+    if (mainBoxes[r]) return mainBoxes[r];
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let z = ZMIN; z < ZMAX; z++) for (let y = MOY; y < Math.min(WY, MOY + N); y++) for (let x = MOX; x < Math.min(WN, MOX + N); x++) {
+      if (!vox[I(x, y, z)]) continue;
+      const p = rot(x, y, r), sx = OXR(r) + (p[0] - p[1]) * 2, sy = OY + p[0] + p[1] - 2 * (z + 1);
+      if (sx - 2 < x0) x0 = sx - 2; if (sx + 2 > x1) x1 = sx + 2; if (sy < y0) y0 = sy; if (sy + 4 > y1) y1 = sy + 4;
     }
-    return mainBoxes[r];
+    const b = x1 > x0 ? [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)] : cityBox(r);
+    // przy schowanych polach (Board.hide) świat jest inny niż cała plansza: wtedy bez zapamiętywania
+    if (!voxKey) mainBoxes[r] = b;
+    return b;
   }
   /** Krótkie podpisy działek, widoczne zawsze po zbudowaniu: dla każdej zbudowanej działki tag, który ma w niej najwięcej
    *  voxeli (nazwa do „ · ”). Podpis stoi na zewnątrz planszy: działka w dolnej połowie ma go pod sobą, w górnej nad sobą,
@@ -912,6 +990,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       placed.push([qx, qy, qx + w, qy + CH]);
       out.push({ tag: best, text, x: qx, y: qy });
     }
+    // przy schowanych polach (Board.hide) podpisy liczone ze świata bez nich: bez zapamiętywania
+    if (voxKey) return out;
     return (plotLbl[r] = out);
   }
   /** Widoczna w oknie część płótna, poziomo, w pikselach planszy. Na telefonie płótno bywa szersze niż okno
@@ -1021,7 +1101,18 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     setNight(v) { night = v; kick(); },
     highlight(tag) { hoverTag = tag; kick(); },
     setSigns(list) { signs = list; signsVer++; kick(); },
-    plotSprites() { return (sprites ??= spritesFrom(list(0), TAGS)); },
+    // obrazki działek zawsze z całej planszy (bez pól schowanych przez hide)
+    plotSprites() { return (sprites ??= spritesFrom(voxKey ? variants.get('')![0] ?? list(0) : list(0), TAGS)); },
+    hide(tags) {
+      const ts = [...new Set(tags)].sort((a, b) => a - b), key = ts.join(',');
+      if (key === voxKey) return;
+      // generatory list czytają świat po kawałku: przed zmianą świata żaden nie może zostać w połowie
+      ahead = null; pending = null;
+      hideWorld(ts); voxKey = key;
+      if (!variants.has(key)) { for (const k of [...variants.keys()]) if (k && k !== shownKey) variants.delete(k); variants.set(key, []); }
+      if (variants.get(key)![rotation]) show(key);
+      else { pending = { key, r: rotation, it: null }; prepareNext(); }
+    },
     signAt(clientX, clientY) {
       const r = cv.getBoundingClientRect(), x = ((clientX - r.left) * W) / r.width, y = ((clientY - r.top) * H) / r.height;
       // margines 2 px: na dotyku łatwiej trafić

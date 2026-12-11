@@ -365,7 +365,10 @@ function make(K: number, relief: Relief) {
 
     /* ---------- winietki ----------
        Budowane w skali K (w.scale już ustawione) i w polach makiety podstawowej: nazwy niżej przesłaniają funkcje terenu
-       ich widokiem zgrubnym (C), więc kod winietek jest ten sam dla każdego K. */
+       ich widokiem zgrubnym (C), więc kod winietek jest ten sam dla każdego K.
+       World.remember: silnik zapamiętuje, co stało pod każdą winietką, bo zbliżenie z dawnej planszy (old-plots.ts) chowa
+       swoje winietki (Board.hide); przy K = 2 są w skali 2 i wystawałyby spod niego jako grubsze duble. */
+    w.remember(true);
     {
     const { isLand, isSea, hAt, seaNear } = C, vig = vigC;
     interface VPut extends Put { man(x: number, y: number, z: number, coat?: string): void; smoke(x: number, y: number, z: number): void; light(l: Parameters<World['light']>[0]): void }
@@ -670,7 +673,9 @@ function make(K: number, relief: Relief) {
     w.scale(1);
 
     /* ---------- noc: ciepłe światło w winietkach ---------- */
-    for (const v of VIG) if (v.id !== 'city' && v.id !== 'catania' && v.id !== 'granita' && v.id !== 'modica') w.light({ x: v.c[0], y: v.c[1], z: hAt(v.c[0], v.c[1]) + 4 * K, r: 8 * K, c: WARM, p: 0.9 });
+    // pod tagiem winietki, żeby jej światło znikało razem z nią (Board.hide)
+    for (const v of VIG) if (v.id !== 'city' && v.id !== 'catania' && v.id !== 'granita' && v.id !== 'modica') { tag(T[v.id]); w.light({ x: v.c[0], y: v.c[1], z: hAt(v.c[0], v.c[1]) + 4 * K, r: 8 * K, c: WARM, p: 0.9 }); }
+    tag(0); w.remember(false);
 
     /* ---------- ruch: prom w Cieśninie Mesyńskiej, wodolot między Wyspami Liparyjskimi, kuter pod Katanią ---------- */
     const CAT = vig('catania').c;

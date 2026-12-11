@@ -56,6 +56,8 @@ export interface Closeup {
   byTag?: boolean;
   /** największe przybliżenie kamery na to zbliżenie jako krotność skali całej makiety (domyślnie 4,5 przy skali < 1, inaczej 3) */
   zoomMax?: number;
+  /** miejsca makiety, których winietki zbliżenie zastępuje: makieta je chowa, dopóki zbliżenie jest otwarte (Board.hide) */
+  hide?: string[];
 }
 /** sceny według klucza; jedna scena może mieć kilka miejsc (Gavoi z ogniskiem pasterzy, trzy miejsca w Cagliari) */
 const SCENE_DEFS: Record<string, () => City> = {

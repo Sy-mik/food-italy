@@ -188,6 +188,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (c && cBoard && c.key === cKey) { insetTag = tag; view.zoomTo(tag, animate); return; }
     cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; cancelAnimationFrame(insetRaf); insetRaf = 0;
     inset.hidden = true; inset.style.opacity = '0'; cPin = undefined;
+    // makieta chowa winietki, które nowe zbliżenie zastępuje (bez zbliżenia: wszystkie wracają)
+    board?.hide(c?.hide?.map((id) => board!.T[id]).filter(Boolean) ?? []);
     // kamera rusza po zbudowaniu zbliżenia: przypięte zbliżenie samo podaje jej kadr (insetBounds)
     if (!c || !t || !board) { view.zoomTo(tag, animate); return; }
     cBoard = c.make.createBoard(iCv, c.city, { night: view.night, noLabel: true, clear: true, rotation: board.rot(), only: c.only, turns: true });
