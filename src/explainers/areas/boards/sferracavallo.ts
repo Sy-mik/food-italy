@@ -14,6 +14,7 @@
 import { h3 } from '../../capitals/materials';
 import type { Mat, World } from '../../capitals/engine';
 import d from './data/sferracavallo.osm.json';
+import { casaKit, type CasaKind, type Side } from './case';
 
 export interface SferraCtx {
   /** pole (0, 0) kafla w polach budowania w skali 2 (pola planszy podzielone przez 2) */
@@ -186,8 +187,33 @@ export function sferraBuild(w: World, c: SferraCtx) {
     }
   }
 
-  // domy: na płaskich polach z zabudową w OSM, poza ulicami, z odstępem jednego pola; przy głównej ulicy i nabrzeżu ze sklepami
+  // domy: na płaskich polach z zabudową w OSM, poza ulicami, z odstępem jednego pola; przy głównej ulicy i nabrzeżu ze sklepami.
+  // Bryły z zestawu case.ts (rodzaj, piętra, kolory z h3 pola działki; umowne). Strona od ulicy: ta, przy której jest najwięcej
+  // pól ulic, a bez ulic ta bliżej morza
   w.seed(41);
+  const { casa } = casaKit(w);
+  const WALLS: string[] = ['napW', 'arW', 'siLib', 'palT1', 'gsP', 'napP', 'siTurq', 'stO', 'palO', 'stY', 'palP', 'napO'];
+  const SHUT: string[] = ['shutG', 'shutG', 'shutG', 'shutB', 'awnB'];
+  const freeB = (bx: number, by: number) => {
+    const tx = bx - c.sx0, ty = by - c.sy0;
+    if (tx < c.tx0 || ty < 0 || tx >= NX || ty >= NY || !flat(tx, ty) || STR[ty * NX + tx] || used[ty * NX + tx]) return false;
+    for (let z = 1; z <= 6; z++) if (G(tx, ty, z)) return false;
+    return true;
+  };
+  const claimB = (bx: number, by: number) => mark(bx - c.sx0, bx - c.sx0, by - c.sy0, by - c.sy0, 2);
+  const sideOf = (tx: number, ty: number, W: number, D: number): Side => {
+    const sides: [Side, number[][]][] = [
+      [0, Array.from({ length: D }, (_, i) => [tx + W, ty + i])], [1, Array.from({ length: D }, (_, i) => [tx - 1, ty + i])],
+      [2, Array.from({ length: W }, (_, i) => [tx + i, ty + D])], [3, Array.from({ length: W }, (_, i) => [tx + i, ty - 1])],
+    ];
+    let best: Side = 0, bs = -1e9;
+    for (const [sd, cells] of sides) {
+      let sc = 0;
+      for (const [x, y] of cells) { const i = cl(y, NY) * NX + cl(x, NX); if (STR[i]) sc += 10; sc -= D_SEA[i] * 0.05; }
+      if (sc > bs) { bs = sc; best = sd; }
+    }
+    return best;
+  };
   const lotOk = (x: number, y: number) => flat(x, y) && !STR[y * NX + x] && !used[y * NX + x] && D_SEA[y * NX + x] >= 3 && cov(x, y) !== 's' && cov(x, y) !== 'p' && cov(x, y) !== 'c';
   for (let ty = 1; ty < NY - 6; ty++) for (let tx = c.tx0 + 1; tx < NX - 6; tx++) {
     if (h3(tx, ty, 70) < 0.1) continue;
@@ -200,10 +226,17 @@ export function sferraBuild(w: World, c: SferraCtx) {
       if (STR[cl(y, NY) * NX + cl(x, NX)] === 3 || D_SEA[cl(y, NY) * NX + cl(x, NX)] <= 2) front = true;
     }
     if (!ok) continue;
-    const k = h3(tx, ty, 73), hh = front ? 11 : k < 0.55 ? 6 : k < 0.95 ? 11 : 16;
-    palazzo({ x0: c.sx0 + tx, x1: c.sx0 + tx + W - 1, y0: c.sy0 + ty, y1: c.sy0 + ty + D - 1, h: hh, wall: c.walls[(h3(tx, ty, 74) * c.walls.length) | 0], trim: 'trimW', per: 3, R: 2,
-      chim: k < 0.3 ? 1 : 0, shut: k < 0.5 ? 'shutG' : 'shutB', shops: front, tag: tagOf(tx, ty), roof: h3(tx, ty, 75) < 0.45 ? ['stoneL', 'stoneL'] : undefined });
+    const k = h3(tx, ty, 73), q = h3(tx, ty, 75), big = W >= 5 && D >= 5;
+    const floors = front ? (k < 0.6 ? 2 : 3) : k < 0.3 ? 1 : k < 0.85 ? 2 : 3;
+    const kind: CasaKind = floors === 1 ? (q < 0.6 ? 'casetta' : 'terrazza')
+      : floors === 3 ? (q < 0.75 ? 'palazzina' : 'gradoni')
+      : front ? (q < 0.55 ? 'terrazza' : q < 0.8 ? 'gradoni' : 'tetto')
+      : q < 0.4 ? 'terrazza' : q < 0.62 ? 'gradoni' : q < 0.8 && big ? 'torretta' : q < 0.9 ? 'tetto' : 'terrazza';
+    const wall = WALLS[(h3(tx, ty, 74) * WALLS.length) | 0];
     mark(tx, tx + W - 1, ty, ty + D - 1, 1);
+    casa({ x0: c.sx0 + tx, x1: c.sx0 + tx + W - 1, y0: c.sy0 + ty, y1: c.sy0 + ty + D - 1, kind, floors, wall,
+      trim: wall === 'napW' && h3(tx, ty, 85) < 0.2 ? 'brickR' : 'trimW', shut: SHUT[(h3(tx, ty, 86) * SHUT.length) | 0], shops: front,
+      front: sideOf(tx, ty, W, D), tag: tagOf(tx, ty), salt: ty * NX + tx, free: freeB, claim: claimB });
   }
 
   // drzewa: z OSM (natural=tree) tam, gdzie jest miejsce, i w parkach; palmy wzdłuż nabrzeża
