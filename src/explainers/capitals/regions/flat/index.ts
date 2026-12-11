@@ -1,8 +1,8 @@
 // Sardynia jako mapa z papieru (styl C prototypu prototypes/sardegna-2d.html) zamiast makiety 3D: rozmowa 11 grudnia
 // 2026, Szymon wybrał ten styl i poprosił, żeby zastąpił widok Sardynii. Wyspa z pasów wysokości wyciętych jak arkusze
 // papieru, miejsca to naklejki z ręcznie rysowanymi winietami, a na nich ruch (ogień, rożen, dym, łódź, owce, flaga).
-// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; własne sceny mają ognisko pasterzy
-// i Cabras, pozostałe miejsca pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D (regions/index.ts).
+// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; własne sceny mają ognisko pasterzy,
+// Cabras i Gavoi, pozostałe miejsca pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D (regions/index.ts).
 //
 // Mapa udaje Board silnika (engine.ts) jak regions/sicilia-2d.ts: płótno planszy jest puste i przezroczyste, a nad nim
 // leży SVG tej samej wielkości (pointer-events: none), więc przybliżanie, gesty, panel z miejscami, pasek kart na
@@ -16,13 +16,19 @@
 import './flat.css';
 import GEO from '../data/sardegna.flat.json';
 import type { Board, City, TagInfo } from '../../engine';
-import { dishes, ICONS, iconFor } from '../../../../data';
+import { dishes, dishesByRegion, ICONS, iconFor, type DishEntry } from '../../../../data';
 import { illustrationFor } from '../../../../illustrations';
 import { dishRowsHtml } from '../../../../panel';
+import { markOf, onProgressChange, toggleMark, triedAt, type Mark } from '../../../../progress';
+import { canon, triedIn } from '../../../../passport/rules';
+import { regionStamp, stampDate, tiltFor } from '../../../../passport/pixelart';
+import { passportHref } from '../../../../passport/toast';
+import { regionName } from '../../../../strings';
 import { PLOT_WHERE } from '../../plot-geo';
 import { REGION_CAPITALS } from '../../../../region-capitals';
 import { VIG, sticker, compass, scaleBar, boat, nuraghe, scenePastori, sceneVignette } from './art';
 import { sceneCabras } from './scenes/cabras';
+import { sceneGavoi } from './scenes/gavoi';
 
 export const SARDEGNA_FLAT_LEDE = 'All of Sardinia as a paper map, north at the top: the island is cut from stacked sheets, one for each band of height, and the pictures of the places are drawn much larger than they really are. Cagliari is on the southern coast. The places in the countryside stand where they really are; the shepherds’ fire and the three places inside Cagliari are placed by eye. Pick a place to open its big card.';
 export const SARDEGNA_FLAT_ALT = 'Paper-cut map of Sardinia with north at the top and the sea around it. The island is cut from stacked sheets of coloured paper, one for each band of height, greener and darker towards the mountains in the centre and east. Paper stickers mark the food places: Cagliari’s walled hill and tower on the southern coast with three dish stamps in its gulf, a reed boat on the Cabras lagoon in the west, a bakery with stacks of flat bread near Nuoro, a stone hut with sheep and cheeses at Gavoi, a fire with a suckling pig on a turning spit beside it, a stone tower above the sea in Ogliastra and a granite farmhouse with cork oaks in Gallura.';
@@ -61,6 +67,37 @@ const ISLAND = [-92, -140, 88, 142];
 
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
 const byDish = (id: string) => dishes.find((d) => d.id === id);
+
+/* ---------- paszport w dużej karcie: „Tried it / Want to try” przy daniu i pieczątka regionu ----------
+   Ten sam magazyn co panel dania i paszport (src/progress.ts): oznaczenie tutaj liczy się wszędzie. Pieczątka to ta
+   sama pieczątka wjazdowa co w paszporcie (passport/pixelart.ts); pojawia się po pierwszym spróbowanym daniu regionu.
+   Rozmowa 11–12 grudnia 2026, punkt 6 listy ulepszeń karty. */
+function markRow(d: DishEntry) {
+  const m = markOf(d.id);
+  return `<div class="mark-row fm-mark" role="group" aria-label="${esc(d.name.it)}: your list" data-dish="${esc(d.id)}">
+    <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
+    <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button></div>`;
+}
+const passHtml = (code: string) => `<div class="fm-pp" data-region="${esc(code)}"><span class="fm-pp-stamp" data-on=""></span>
+  <p class="fm-pp-t"><b>${esc(regionName(code))}</b> in your passport<br><span class="fm-pp-n"></span></p>
+  <a class="fm-pp-a" href="${passportHref(code)}">Open your passport</a></div>`;
+/** Licznik i pieczątka regionu; `thud`: nowa pieczątka uderza w kartę (bez ruchu przy ograniczonym ruchu). */
+function passFill(box: HTMLElement, thud: boolean) {
+  const code = box.dataset.region!, all = canon(dishesByRegion(code)), tried = triedIn(code);
+  box.querySelector('.fm-pp-n')!.textContent = !tried.length ? `Try any of its ${all.length} dishes to get the stamp.`
+    : tried.length === all.length ? `All ${all.length} dishes tried: region complete.` : `${tried.length} of ${all.length} dishes tried.`;
+  const slot = box.querySelector<HTMLElement>('.fm-pp-stamp')!, on = tried.length > 0;
+  if (slot.dataset.on === (on ? '1' : '0')) return;
+  slot.dataset.on = on ? '1' : '0';
+  slot.classList.remove('fm-pp-thud');
+  if (!on) { slot.replaceChildren(); slot.removeAttribute('role'); slot.removeAttribute('aria-label'); return; }
+  const ts = tried.map((d) => triedAt(d.id)).filter((x): x is number => Number.isFinite(x));
+  const c = regionStamp(code, ts.length ? stampDate(Math.min(...ts)) : null);
+  slot.replaceChildren(c);
+  slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', `${regionName(code)} stamp`);
+  slot.style.setProperty('--tilt', `${tiltFor(Number(code) * 3)}deg`);
+  if (thud) { void slot.offsetWidth; slot.classList.add('fm-pp-thud'); }
+}
 
 /** Pieczątka dania na mapie: pierścień w kolorze kategorii, w środku ilustracja talerza albo ikona. */
 function stampSvg(id: string, x: number, y: number, r: number, uid: string) {
@@ -280,8 +317,8 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
     const vig = s.vig ?? 'castello';
-    // własne sceny: ognisko pasterzy (art.ts) i laguna Cabras (scenes/cabras.ts, sesja food-italy-35, 12 grudnia 2026)
-    const scene = t.id === 'pastori' ? scenePastori(u) : t.id === 'cabras' ? sceneCabras(u) : sceneVignette(VIG[vig], esc(name), u);
+    // własne sceny: ognisko pasterzy (art.ts), laguna Cabras i Gavoi (scenes/, sesja food-italy-35, 12 grudnia 2026)
+    const scene = t.id === 'pastori' ? scenePastori(u) : t.id === 'cabras' ? sceneCabras(u) : t.id === 'gavoi' ? sceneGavoi(u) : sceneVignette(VIG[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
     // pasek na dole karty: poprzednie i następne miejsce z nazwami, w środku numer karty
@@ -306,15 +343,18 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
       <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()})"></div></div>
         ${t.more?.length ? `<dl class="fm-card-facts">${t.more.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
       <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}">${esc(name)}</h2>
-        ${ds.length ? dishRowsHtml(ds) : ''}
+        ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
+        ${ds[0] ? passHtml(ds[0].region) : ''}
       </div></div>${nav}</div>`;
     (phone ? cp : document.body)?.append(cardEl);
     cp?.classList.add('fm-card-open');
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = closeCard;
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
-    cardEl.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(); openDish(id); }));
+    wireDishes(cardEl);
+    cardEl.querySelectorAll<HTMLButtonElement>('.fm-mark [data-mark]').forEach((b) => (b.onclick = () => toggleMark(b.closest<HTMLElement>('.fm-mark')!.dataset.dish!, b.dataset.mark as Mark)));
+    cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, false));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
     // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść)
@@ -334,6 +374,22 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     (navFocus ? cardEl.querySelector<HTMLElement>(`.fm-card-${navFocus}`) ?? inner : inner).focus({ preventScroll: true });
     navFocus = '';
   }
+  /** oznaczenie dania (tutaj, w panelu obok albo w innej karcie przeglądarki): przyciski, kropki przy daniach, pieczątka */
+  function refreshMarks() {
+    if (!cardEl) return;
+    cardEl.querySelectorAll<HTMLElement>('.fm-card-dish').forEach((g) => {
+      const d = byDish(g.dataset.dish!), m = d && markOf(d.id);
+      if (!d) return;
+      g.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mark === m)));
+      const list = g.querySelector('.dish-list');
+      if (list) { list.outerHTML = dishRowsHtml([d]); wireDishes(g); }
+    });
+    cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, true));
+  }
+  const offProgress = onProgressChange(refreshMarks);
+  function wireDishes(root: HTMLElement) {
+    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(); cardDish(id); }));
+  }
   const me = { openCard, syncCard: (tag: number) => { if (cardEl && tag !== cardTag) closeCard(); } };
   current = me;
 
@@ -341,7 +397,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   return {
     size: [W, H], tags: TAGS, T,
     destroy() {
-      closeCard(); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); cv.removeEventListener('pointermove', onMove);
+      closeCard(); offProgress(); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); cv.removeEventListener('pointermove', onMove);
       wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea'); cv.style.cursor = '';
       if (current === me) current = null;
     },

@@ -103,6 +103,16 @@ function markRowHtml(d: DishEntry) {
     <span class="mark-note"><a class="mark-region" data-route href="${passportHref(d.region)}" title="Open ${esc(regionName(d.region))} in your passport">${esc(regionName(d.region))}</a> · <span data-tally>${regionTally(d)}</span></span>
   </div>`;
 }
+/** Odświeża znaczki ✓ / ☆ przy daniach na listach (dishRowsHtml) bez przerysowania, np. w panelu stolicy, gdy danie
+ *  oznaczono w dużej karcie miejsca (main.ts, onProgressChange). */
+export function refreshMarkDots(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>('button.dish-row[data-id]').forEach((row) => {
+    const d = dishes.find((x) => x.id === row.dataset.id), text = row.querySelector('.dish-text');
+    if (!d || !text) return;
+    row.querySelector('.mark-dot')?.remove();
+    text.insertAdjacentHTML('beforebegin', markDot(d));
+  });
+}
 /** Odświeża przyciski w otwartej karcie bez przerysowania panelu (scena 8-bit gra dalej). */
 export function refreshMarks(el: HTMLElement) {
   el.querySelectorAll<HTMLElement>('.mark-row').forEach((row) => {

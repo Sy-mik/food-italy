@@ -10,7 +10,7 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { refreshMarks, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
+import { refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
@@ -496,6 +496,8 @@ document.addEventListener('keydown', (e) => {
 // #dish/<id> otwiera kartę dania, #explainer/<id>[/<dishId>] objaśnienie na pełnym ekranie.
 // Adres zmieniamy przez replaceState, więc nie powstają wpisy w historii przeglądarki.
 let explainerOpen = false;
+/** postęp zmienił się, gdy stolica w miejscu mapy zajmowała panel obok: po jej zamknięciu panel trzeba przerysować */
+let panelStale = false;
 /** Objaśnienie zajmuje obszar mapy (stolice na szerokim ekranie), a panel obok dalej działa. */
 let insetOpen = false;
 /** Otwarte miasto i kontekst objaśnienia w miejscu mapy (przez ctx.focus panel podświetla działkę dania). */
@@ -558,7 +560,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
-      if (fromCity && state.panel.kind === 'dish') setPanel(state.panel); else syncHash();
+      if ((fromCity && state.panel.kind === 'dish') || panelStale) setPanel(state.panel); else syncHash();
+      panelStale = false;
       const next = pendingExplainer;
       pendingExplainer = null;
       next?.();
@@ -638,6 +641,10 @@ onProgressChange(() => {
   drawCapitals();
   if (layers.layer === 'passport') layers.draw();
   if (state.panel.kind === 'dish') { refreshMarks(panelEl); renderListView(); }
+  // stolica w miejscu mapy ma panel obok dla siebie: setPanel zamknąłby ją razem z dużą kartą miejsca, w której właśnie
+  // oznaczono danie (mapa Sardynii, capitals/regions/flat; 12 grudnia 2026). Odświeżamy tylko znaczki przy daniach,
+  // a panel sprzed otwarcia stolicy (odłożony na bok) przerysuje się po jej zamknięciu (panelStale, onClose)
+  else if (insetOpen) { panelStale = true; refreshMarkDots(panelEl); renderListView(); }
   else { const top = panelEl.scrollTop; setPanel(state.panel); panelEl.scrollTop = top; }
 });
 

@@ -120,6 +120,25 @@
 .fm-card-text .dish-list { margin: 4px 0 0; }
 .fm-card-x { position: absolute; top: 12px; right: 12px; z-index: 2; font: 600 13px var(--font-ui, system-ui, sans-serif) !important; min-height: 40px; padding: 0 14px;
   border: 1.5px solid #2a1c12; border-radius: 4px; background: #fbf4e4; box-shadow: 3px 3px 0 #2a1c12; }
+/* paszport w karcie (index.ts, markRow i passFill): „Tried it / Want to try” pod daniem, pieczątka regionu z licznikiem */
+.fm-card-dish + .fm-card-dish { margin-top: 6px; }
+.fm-card .fm-mark { margin: 6px 0 2px; }
+.fm-card .fm-mark .mark-btn { font-family: var(--font-ui, system-ui, sans-serif) !important; }
+.fm-pp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; margin: 18px 0 0; padding: 12px 14px;
+  border: 1.5px dashed #2a1c1240; border-radius: 6px; background: #f6ead2; }
+.fm-pp-stamp { grid-row: span 2; display: grid; place-items: center; width: 108px; height: 72px; transform: rotate(var(--tilt, 0deg)); }
+.fm-pp-stamp canvas { display: block; width: 108px; height: 72px; }
+.fm-pp-stamp[data-on="0"] { border: 2px dashed #76604a88; border-radius: 8px; transform: none; }
+.fm-pp-stamp[data-on="0"]::after { content: 'No stamp yet'; font-size: 11.5px; color: #76604a; }
+.fm-pp-t { margin: 0; font-size: 14px; line-height: 1.35; }
+.fm-pp-n { color: #76604a; font-size: 13px; }
+.fm-pp-a { align-self: start; font-size: 13px; font-weight: 600; }
+/* nowa pieczątka uderza w kartę (przy ograniczonym ruchu stoi od razu: reguła reduced-motion wyżej) */
+@keyframes fm-thud { 0% { transform: scale(1.7) rotate(calc(var(--tilt, 0deg) - 10deg)); opacity: 0; } 60% { transform: scale(0.94) rotate(var(--tilt, 0deg)); opacity: 1; } 100% { transform: scale(1) rotate(var(--tilt, 0deg)); opacity: 1; } }
+.fm-card .fm-pp-thud { animation: fm-thud 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+/* powiadomienie „NEW STAMP” (passport/toast.ts, z-index 900) czekałoby przyciemnione pod oknem karty: karta ma własną pieczątkę */
+body:has(.fm-card) .pp-toast { visibility: hidden; }
+
 /* pasek przeglądania na dole karty: poprzednie i następne miejsce (strzałki ← → i przesunięcie palcem robią to samo) */
 .fm-card-nav { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1.5px solid #2a1c1222; background: #f6ead2; }
 .fm-card-nav button { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 42%; min-height: 40px; padding: 0 12px;
