@@ -104,10 +104,66 @@ const CITY: [number, number] = [13.361, 38.116];
 const ETNA: [number, number] = [14.995, 37.751];
 /** miejsca w mieście: jeden znak Palermo na mapie */
 const TOWN = ['ballaro', 'meusa', 'friggitoria', 'cala', 'pasticceria'];
-/** przesunięcie miniatury od punktu (punkty projektu): miniatura leży na morzu albo w pustym miejscu, kreska prowadzi do punktu */
-const OFF: Record<string, [number, number]> = {
-  mondello: [-6, -66], tonnara: [-10, -70], trapani: [-66, -30], marsala: [-66, 26], belice: [14, 74], bronte: [-72, -56],
-  eolie: [-74, -14], granita: [70, -34], catania: [74, 26], modica: [62, 50], ragusano: [-56, 62],
+/** Miejsca narysowane wprost na mapie, w punktach mapy, środkiem w prawdziwym punkcie miejsca (rysunek umowny, według
+ *  opisu działki). Znaki z, k (skały, łodzie) stają tylko na morzu, reszta tylko na lądzie, więc rysunek sam dopasowuje
+ *  się do brzegu. Miniatura z planszy pokazuje się dopiero przy wskazanym miejscu (prośba Szymona: mniej widoczne). */
+const VPAL: Record<string, string> = {
+  w: '#fbf4e4', r: '#c8392b', t: '#c9603a', T: '#9c4428', m: '#e8dcc0', j: '#cdb48a', h: '#ecd79a', d: '#d9a441', p: '#e9c9cf', q: '#b9e3e6',
+  x: '#2f6a2a', G: '#8fbf55', f: '#76a843', v: '#4f6f24', L: '#2e2a2a', l: '#55504c', n: '#9bd36a', i: '#9a8a74', K: '#1b130c', k: '#1b130c', z: '#7d6e60', b: '#3d7fd0',
+};
+/** znaki stojące na morzu (skały, łodzie); reszta na lądzie */
+const SEA_CH = 'zkb';
+/** budynki i rzeczy stojące: od południa rzucają cień piksel niżej */
+const TALL_CH = 'tTmjwrdlK';
+const VIG: Record<string, string[]> = {
+  // saliny: kopce soli pod dachówkami nad płytkimi basenami (wiatraki dorysowuje warstwa życia)
+  trapani: ['   t     t   ', '  twt   twt  ', ' wwwww wwwww ', 'pqpqpqpqpqpqp', 'qpqpqpqpqpqpq', 'pqpqpqpqpqpqp', 'qpqpqpqpqpqpq'],
+  // baglio: dziedziniec w murach wśród winnic
+  marsala: ['v v TttttT v v', ' v  jmmmmj  v ', 'v v jmhhmj v v', ' v  jmhhmj  v ', 'v v jjmmjj v v', ' v v v v v v v'],
+  // gaj oliwny z tłocznią
+  belice: ['x G x G x G x', ' G x G x G x ', 'x G TttT G x ', ' G x mmmm x G', 'x G mmmm G x ', ' G x G x G x '],
+  // tonnara nad zatoczką, skały w wodzie, czarne łodzie
+  tonnara: ['zz      TttT  ', 'zzz    mmmmmm ', ' zz    mmmmmm ', '   k k   hhh  ', '  zz   k      ', ' zzz          '],
+  // plaża w zatoce: piasek, parasole i budki z ośmiornicą, łodzie
+  mondello: [' rwr  rwr  rwr ', 'hhhhhhhhhhhhhhh', 'hrhhwhhrhhwhhrh', 'hhhhhhhhhhhhhhh', ' b   k   b   k '],
+  // pistacje na czarnej lawie
+  bronte: [' LxLLxLLx ', 'xLLxLLxLLx', 'LLxLLxLLxL', 'LxLLxLLxLL', ' LLxLLxLL '],
+  // tarasy z kaparami
+  eolie: ['xfxfx', 'fffff', 'fxfxf', 'fffff', 'xfxfx'],
+  // kiosk z granitą pod pasiastą markizą
+  granita: [' rwrwrw ', ' rwrwrw ', '  mmdm  ', '  mmmm  '],
+  // miasto z czarnego kamienia lawy, kopuła katedry, targ rybny przy brzegu
+  catania: ['      d      ', '     ddd     ', '  ll ldl  ll ', ' lmll lll lml', 'lllmllmlllmll', 'lmlllmllmllll', 'llllllllllll ', 'rwrw   bb  k '],
+  // barokowe miasto na zboczu, złoty kamień
+  modica: ['      d      ', '     ddd     ', '    jdjdj    ', '   jjjtjjj   ', '  tjjjjjjjt  ', ' jjtjjtjjtjj ', 'tjjjjjjjjjjjt'],
+  // płaskowyż: murki z kamienia, pastwiska, krowy
+  ragusano: ['iiiiiiiiiiii', 'ifffwfiffffi', 'iffffKiffwfi', 'iiiiiiiiiiii', 'ifwfffiffffi', 'iffffKifffwi', 'iiiiiiiiiiii'],
+};
+const vigMemo = new Map<string, Rect>();
+/** Prostokąt rysunku miejsca w punktach mapy [x0, y0, x1, y1] (x1, y1 wyłącznie). Rysunek dosuwa się do brzegu (do 9 punktów
+ *  od prawdziwego miejsca): jego ląd ma leżeć na lądzie, a skały i łodzie na morzu (punkty miejsc często leżą na samym brzegu). */
+function vigBox(id: string): Rect {
+  const hit = vigMemo.get(id); if (hit) return hit;
+  const { W, H, L } = raster(), rows = VIG[id], w = Math.max(...rows.map((r) => r.length)), h = rows.length, [cx, cy] = mp(...WHERE[id]);
+  const bx = Math.round(cx - w / 2), by = Math.round(cy - h / 2);
+  let best = 1e9, ox = bx, oy = by;
+  for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+    let cost = Math.hypot(dx, dy) * 0.35;
+    rows.forEach((row, v) => [...row].forEach((ch, u) => {
+      if (ch === ' ') return;
+      const x = bx + dx + u, y = by + dy + v, land = x >= 0 && y >= 0 && x < W && y < H && !!L[y * W + x];
+      if (SEA_CH.includes(ch) ? land : !land) cost += 1;
+      // nie na rysunku sąsiada (Katania i Acireale, Modica i Ragusa leżą blisko siebie)
+      for (const q of vigMemo.values()) if (x >= q[0] - 1 && x < q[2] + 1 && y >= q[1] - 1 && y < q[3] + 1) cost += 2;
+    }));
+    if (cost < best) { best = cost; ox = bx + dx; oy = by + dy; }
+  }
+  const r: Rect = [ox, oy, ox + w, oy + h]; vigMemo.set(id, r); return r;
+}
+/** podpis miejsca: przesunięcie środka podpisu od środka rysunku (punkty projektu), na morze albo w puste miejsce */
+const LAB: Record<string, [number, number]> = {
+  mondello: [0, -34], tonnara: [-6, -34], trapani: [-58, -14], marsala: [-60, 2], belice: [4, 26], bronte: [-44, -26],
+  eolie: [-54, 2], granita: [62, -16], catania: [56, 12], modica: [44, 22], ragusano: [-44, 22],
 };
 const SHORT: Record<string, string> = { mondello: 'Mondello', tonnara: 'Scopello', trapani: 'Trapani', marsala: 'Marsala', belice: 'Belice', bronte: 'Bronte', eolie: 'Salina', granita: 'Acireale', catania: 'Catania', modica: 'Modica', ragusano: 'Ragusa' };
 const SEAS: [string, number, number][] = [['Mar Tirreno', 13.95, 38.62], ['Canale di Sicilia', 12.75, 36.95], ['Mar Ionio', 15.5, 36.85]];
@@ -162,7 +218,7 @@ function sprite(name: string) {
 interface Prod { id: string; name: string; icon: string; lon: number; lat: number; months: number[]; tip: string; off?: [number, number] }
 const PRODS: Prod[] = (() => {
   const pick: Record<string, [string, [number, number]?]> = {
-    'blood-orange': ['orange', [2, 8]], 'siracusa-lemon': ['lemon'], 'ciaculli-mandarin': ['mandarin', [-1, 20]], 'prickly-pear': ['pear', [-4, 0]], swordfish: ['swordfish', [-6, -4]],
+    'blood-orange': ['orange', [-5, 11]], 'siracusa-lemon': ['lemon'], 'ciaculli-mandarin': ['mandarin', [-1, 20]], 'prickly-pear': ['pear', [-4, 0]], swordfish: ['swordfish', [-6, -4]],
   };
   const inBox = (lo: number, la: number) => lo > BOX.lon0 && lo < BOX.lon1 && la > BOX.lat0 && la < BOX.lat1;
   const out: Prod[] = PRODUCE.filter((p) => pick[p.id] && inBox(p.at[0], p.at[1])).map((p) => ({
@@ -251,20 +307,34 @@ function terrain(month: number) {
     roads.set(name, cells);
     for (const i of cells) put(i, hex('#6e6458'));
   }
+  for (const id of Object.keys(VIG)) {
+    const rows = VIG[id], [x0, y0] = vigBox(id);
+    rows.forEach((row, v) => [...row].forEach((ch, u) => {
+      const x = x0 + u, y = y0 + v, i = y * W + x;
+      if (ch === ' ' || x < 0 || y < 0 || x >= W || y >= H) return;
+      if (SEA_CH.includes(ch) ? L[i] : !L[i]) return;
+      put(i, hex(VPAL[ch]));
+      // cień od południa pod budynkiem, gdy niżej nie stoi już nic wysokiego
+      const below = rows[v + 1]?.[u] ?? ' ';
+      if (TALL_CH.includes(ch) && !TALL_CH.includes(below) && y + 1 < H && L[i + W]) put(i + W, [out[(i + W) * 3], out[(i + W) * 3 + 1], out[(i + W) * 3 + 2]].map((c) => c * 0.62));
+    }));
+  }
   for (let i = 0; i < W * H; i++) { px[i * 4] = out[i * 3]; px[i * 4 + 1] = out[i * 3 + 1]; px[i * 4 + 2] = out[i * 3 + 2]; px[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   return { cv, roads };
 }
 /** obrys sprite'a bez przezroczystych brzegów */
+const trimmed = new WeakMap<HTMLCanvasElement, number[]>();
 function trim(cv: HTMLCanvasElement) {
+  const hit = trimmed.get(cv); if (hit) return hit;
   const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
   let x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  const r = [x0, y0, x1 - x0 + 1, y1 - y0 + 1]; trimmed.set(cv, r); return r;
 }
 type Rect = [number, number, number, number];
 /** miniatury, podpisy, nazwy mórz i ramka sezonu; prostokąty miejsc (punkty projektu) do wskazywania i zbliżeń */
-function labels(sprites: Record<string, HTMLCanvasElement>, month: number) {
+function labels(month: number) {
   const cv = document.createElement('canvas'); cv.width = CW * U; cv.height = CH * U;
   const g = cv.getContext('2d')!; g.scale(U, U); g.imageSmoothingEnabled = false;
   const place: Record<string, Rect> = {}, anchor: Record<string, [number, number]> = {}, rects: { id: string; r: Rect }[] = [];
@@ -280,25 +350,21 @@ function labels(sprites: Record<string, HTMLCanvasElement>, month: number) {
     const r: Rect = [X - 1, Math.min(Y - 1, Y + 6 - (ih >> 1)), X + w + 1, Y - 1 + Math.max(14, ih)];
     rects.push({ id: s, r }); return r;
   };
-  for (const [id, off] of Object.entries(OFF)) {
-    const [p0x, p0y] = toCss(...WHERE[id]), sp = sprites[id];
-    const mx = Math.round(p0x + off[0] * 0.8), my = Math.round(p0y + off[1] * 0.8);
-    // kreska z pikseli do punktu
-    const n = Math.max(Math.abs(mx - p0x), Math.abs(my - p0y)) / 3;
-    g.fillStyle = '#1b130c';
-    for (let t = 0; t <= n; t++) if (t % 2 === 0) g.fillRect(Math.round((p0x + ((mx - p0x) * t) / n) / 3) * 3, Math.round((p0y + ((my - p0y) * t) / n) / 3) * 3, 3, 3);
-    g.fillStyle = '#b8321f'; g.fillRect(Math.round(p0x / 3) * 3 - 3, Math.round(p0y / 3) * 3 - 3, 6, 6);
-    let bottom = my + 10;
-    anchor[id] = [mx, my];
-    if (sp) {
-      const [sx, sy, sw, shh] = trim(sp), f = Math.max(...[1, 0.5, 1 / 3].filter((q) => sw * q <= 70 && shh * q <= 60), 1 / 3);
-      const dw = Math.round(sw * f), dh = Math.round(shh * f);
-      g.drawImage(sp, sx, sy, sw, shh, mx - (dw >> 1), my - (dh >> 1), dw, dh);
-      bottom = my + (dh >> 1) + 2;
-      const r: Rect = [mx - (dw >> 1), my - (dh >> 1), mx - (dw >> 1) + dw, my - (dh >> 1) + dh];
-      grow(id, r); rects.push({ id: id + ' sprite', r });
+  for (const id of Object.keys(VIG)) {
+    // rysunek miejsca jest w terenie (terrain()); tu podpis z piktogramem i, przy dalszym podpisie, kropkowana kreska do rysunku
+    const b = vigBox(id), r: Rect = [b[0] * PX, b[1] * PX, b[2] * PX, b[3] * PX], cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const [ox, oy] = LAB[id], lx = Math.round(cx + ox), ly = Math.round(cy + oy) - 6;
+    anchor[id] = [cx, cy];
+    if (Math.hypot(ox, oy) > 30) {
+      const n = Math.max(Math.abs(ox), Math.abs(oy)) / 3; g.fillStyle = '#1b130c';
+      for (let t = 0; t <= n; t++) if (t % 2 === 0) {
+        const x = cx + (ox * t) / n, y = cy + (oy * t) / n;
+        if (x > r[0] - 2 && x < r[2] + 2 && y > r[1] - 2 && y < r[3] + 2) continue;
+        g.fillRect(Math.round(x / 3) * 3, Math.round(y / 3) * 3, 3, 3);
+      }
     }
-    grow(id, label(SHORT[id].toUpperCase(), mx, bottom, PLACE_ICON[id]));
+    grow(id, [r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); rects.push({ id: id + ' sprite', r });
+    grow(id, label(SHORT[id].toUpperCase(), lx, ly, PLACE_ICON[id]));
   }
   { const [x, y] = toCss(...CITY); const X = Math.round(x / 3) * 3, Y = Math.round(y / 3) * 3;
     // mini miasto z pikseli: dachy i kopuła
@@ -462,7 +528,8 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   const ctx = cv.getContext('2d')!;
   const month = today().getMonth() + 1;
   const { W, H } = raster();
-  const base = terrain(month), top = labels(plotSprites(), month), lf = life(base.roads, month);
+  const base = terrain(month), lf = life(base.roads, month), sprites = plotSprites();
+  let top = labels(month);
   placeMemo = { place: top.place, anchor: top.anchor };
   const TAGS: (TagInfo | null)[] = [null, ...city.tags];
   const known: Record<string, number> = {};
@@ -493,6 +560,18 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x0 - a / 2, y0 - a / 2, x1 - x0 + a, a / 2); ctx.fillRect(x0 - a / 2, y1, x1 - x0 + a, a / 2); ctx.fillRect(x0 - a / 2, y0, a / 2, y1 - y0); ctx.fillRect(x1, y0, a / 2, y1 - y0);
       ctx.fillStyle = '#b8321f'; ctx.fillRect(x0, y0, x1 - x0, a / 2); ctx.fillRect(x0, y1 - a / 2, x1 - x0, a / 2); ctx.fillRect(x0, y0, a / 2, y1 - y0); ctx.fillRect(x1 - a / 2, y0, a / 2, y1 - y0);
     }
+    // miniatura działki z planszy nad wskazanym miejscem (na mapie miejsca są narysowane w terenie)
+    const tg = TAGS[hl], sp = tg && sprites[tg.id];
+    if (r && sp) {
+      const [sx, sy, sw, shh] = trim(sp), f = Math.max(...[1, 0.5, 1 / 3].filter((q) => sw * q <= 84 && shh * q <= 70), 1 / 3);
+      const dw = Math.round(sw * f), dh = Math.round(shh * f), pad = 4;
+      let x = Math.round((r[0] + r[2]) / 2 - dw / 2 - pad), y = Math.round(r[1] - dh - 2 * pad - 8);
+      if (y < 6) y = Math.round(r[3] + 8);
+      x = Math.max(6, Math.min(CW - dw - 2 * pad - 6, x));
+      ctx.fillStyle = '#1b130c'; ctx.fillRect((x - 1) * U, (y - 1) * U, (dw + 2 * pad + 2) * U, (dh + 2 * pad + 2) * U);
+      ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x * U, y * U, (dw + 2 * pad) * U, (dh + 2 * pad) * U);
+      ctx.drawImage(sp, sx, sy, sw, shh, (x + pad) * U, (y + pad) * U, dw * U, dh * U);
+    }
     // pomniejszona mapa wygładzana (ostrzejsze podpisy), przybliżona: piksele jak na planszach
     const ir = cv.clientWidth && cv.clientWidth < cv.width * 0.98 ? 'auto' : 'pixelated';
     if (cv.style.imageRendering !== ir) cv.style.imageRendering = ir;
@@ -501,6 +580,10 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   const redraw = () => { if (reduced) frame(); };
   frame();
   if (!reduced) raf = requestAnimationFrame(loop);
+  // podpisy pikselowym fontem (Press Start 2P z Google Fonts, passport.css): gdy dojdzie później, rysujemy je jeszcze raz
+  const onFonts = () => { if (dead) return; top = labels(month); placeMemo = { place: top.place, anchor: top.anchor }; frame(); };
+  document.fonts?.addEventListener('loadingdone', onFonts);
+  void document.fonts?.load('8px "Press Start 2P"').then((f) => { if (f.length) onFonts(); });
 
   // podpowiedź nad piktogramem produktu (miejsca opisuje panel obok)
   const tip = document.createElement('div');
@@ -521,7 +604,7 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
 
   return {
     size: [CW * U, CH * U], tags: TAGS, T,
-    destroy() { dead = true; cancelAnimationFrame(raf); cv.removeEventListener('pointermove', onMove); cv.removeEventListener('pointerleave', onLeave); tip.remove(); cv.style.imageRendering = ''; },
+    destroy() { dead = true; cancelAnimationFrame(raf); document.fonts?.removeEventListener('loadingdone', onFonts); cv.removeEventListener('pointermove', onMove); cv.removeEventListener('pointerleave', onLeave); tip.remove(); cv.style.imageRendering = ''; },
     rotate() {},
     setNight(v) { night = v; redraw(); },
     highlight(tag) { if (tag !== hl) { hl = tag; frame(); } },
