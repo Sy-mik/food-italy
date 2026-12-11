@@ -554,6 +554,32 @@ function makeClouds() {
   });
 }
 
+/** Board.hide na samym świecie: dla każdego tagu przywraca z dziennika World.remember voxele sprzed budowy pola, tylko tam,
+ *  gdzie wciąż stoi to, co pole zostawiło (późniejsze zapisy innych pól zostają). Każda przywracana wartość przeszła kiedyś
+ *  przez set1 w tym samym miejscu, więc zakresy kolumn (COLS) zostają ważne. Zwraca, czym to cofnąć (unhideFields), oraz
+ *  światła, kominy i lampki schowanych pól. */
+function hideFields(vox: Uint16Array, tagG: Uint8Array, journals: Map<number, Journal>, tags: number[]) {
+  const ui: number[] = [], uv: number[] = [], lights = new Set<Light>(), marks = new Set<number[]>();
+  for (const tag of tags) {
+    const j = journals.get(tag); if (!j) continue;
+    j.lights.forEach((l) => lights.add(l)); j.marks.forEach((m) => marks.add(m));
+    // od końca: pierwszy zapis danego voxela to ostatni (co pole zostawiło), ostatni to najwcześniejszy (co było przedtem)
+    const last = new Map<number, number>(), first = new Map<number, number>();
+    for (let k = j.n - 3; k >= 0; k -= 3) { const i = j.a[k]; if (!last.has(i)) last.set(i, j.a[k + 2]); first.set(i, j.a[k + 1]); }
+    for (const [i, nv] of last) {
+      if (vox[i] !== nv || (nv && tagG[i] !== tag)) continue;
+      const ov = first.get(i)!;
+      ui.push(i); uv.push(vox[i] | (tagG[i] << 16));
+      vox[i] = ov & 0xffff; tagG[i] = ov >>> 16;
+    }
+  }
+  return { undo: { i: Int32Array.from(ui), v: Int32Array.from(uv) }, lights, marks };
+}
+/** cofa hideFields; od końca, żeby voxel przywracany przez dwa pola wrócił do stanu sprzed pierwszego */
+function unhideFields(vox: Uint16Array, tagG: Uint8Array, undo: { i: Int32Array; v: Int32Array }) {
+  for (let k = undo.i.length - 1; k >= 0; k--) { const i = undo.i[k], v = undo.v[k]; vox[i] = v & 0xffff; tagG[i] = v >>> 16; }
+}
+
 /* ---------- plansza na canvasie ---------- */
 /** Buduje miasto i rysuje je na canvasie 912×512, od razu gotowe (bez animacji budowy, decyzja Szymona 2026-12-09).
  *  `opts.t`: sekunda animacji, od której zacząć, tylko do zrzutów ekranu (?cpt); domyślnie plansza jest już zbudowana.
@@ -653,29 +679,14 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     } while (performance.now() < end);
     prepareNext();
   }
-  /** Świat w stan wariantu `tags`: najpierw cofa poprzedni, potem dla każdego tagu przywraca z dziennika voxele sprzed budowy
-   *  pola (tylko tam, gdzie wciąż stoi to, co pole zostawiło: późniejsze zapisy innych pól zostają). Każda przywracana
-   *  wartość przeszła kiedyś przez set1 w tym samym miejscu, więc zakresy kolumn (COLS) zostają ważne. */
+  /** Świat w stan wariantu `tags`: cofa poprzedni wariant i chowa pola z dziennika (hideFields) */
   function hideWorld(tags: number[]) {
-    if (undo) { for (let k = 0; k < undo.i.length; k++) { const i = undo.i[k], v = undo.v[k]; vox[i] = v & 0xffff; tagG[i] = v >>> 16; } undo = null; }
+    if (undo) { unhideFields(vox, tagG, undo); undo = null; }
     vLights = lights; hidMarks = null;
     if (!tags.length) return;
-    const ui: number[] = [], uv: number[] = [], lt = new Set<Light>(); hidMarks = new Set();
-    for (const tag of tags) {
-      const j = world.journals.get(tag); if (!j) continue;
-      j.lights.forEach((l) => lt.add(l)); j.marks.forEach((m) => hidMarks!.add(m));
-      // od końca: pierwszy zapis danego voxela to ostatni (co pole zostawiło), ostatni to najwcześniejszy (co było przedtem)
-      const last = new Map<number, number>(), first = new Map<number, number>();
-      for (let k = j.n - 3; k >= 0; k -= 3) { const i = j.a[k]; if (!last.has(i)) last.set(i, j.a[k + 2]); first.set(i, j.a[k + 1]); }
-      for (const [i, nv] of last) {
-        if (vox[i] !== nv || (nv && tagG[i] !== tag)) continue;
-        const ov = first.get(i)!;
-        ui.push(i); uv.push(vox[i] | (tagG[i] << 16));
-        vox[i] = ov & 0xffff; tagG[i] = ov >>> 16;
-      }
-    }
-    undo = { i: Int32Array.from(ui), v: Int32Array.from(uv) };
-    vLights = lights.filter((l) => !lt.has(l));
+    const h = hideFields(vox, tagG, world.journals, tags);
+    undo = h.undo; hidMarks = h.marks;
+    vLights = lights.filter((l) => !h.lights.has(l));
   }
 
   let sprites: Record<string, HTMLCanvasElement> | undefined;
@@ -804,6 +815,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     } else {
       turn = null;
       settledFrame(now, t, mode, L);
+      // wariant (Board.hide) trzyma tylko obrót bieżący i przygotowany następny: lista z buforami płótna to przy ?hd ok. 80 MB
+      if (shownKey) for (let r = 0; r < 4; r++) if (r !== rotation && r !== ((rotation + 1) & 3)) lists[r] = undefined;
       prepareNext();
     }
     if (!reduced && visible) raf = requestAnimationFrame(frame);
@@ -1200,7 +1213,7 @@ function renderPlotPixels(city: City, rotation = 0): SpritePixels[] {
   city.build(world.w);
   return spritePixels(buildList(world.vox, world.tagG, world.lights, rotation & 3), TAGS);
 }
-return { createWorld, buildList, listSteps, createBoard, renderPlotSprites, renderPlotPixels };
+return { createWorld, buildList, listSteps, hideFields, unhideFields, createBoard, renderPlotSprites, renderPlotPixels };
 }
 
 /** Obrazek jednej działki jako piksele: `px` w układzie ImageData (RGBA w Uint32, wiersz po wierszu), w × h. */

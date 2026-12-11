@@ -323,7 +323,8 @@ export function createBoardView(o: BoardViewOpts) {
     const board = o.board();
     if (!board) return;
     if (full || narrow) refit();
-    const pinned = o.pinned(), b = pinned ? board.tagBounds(pinned) : null;
+    // jak w zoomTo: najpierw prostokąt zbliżenia (miejsce schowane na makiecie przez Board.hide nie ma własnego)
+    const pinned = o.pinned(), b = pinned ? o.bounds?.(pinned) ?? board.tagBounds(pinned) : null;
     if (b && !((full || narrow) && zoomed && zi)) setZoom(zi, (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H);
   };
   let night = false;
