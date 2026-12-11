@@ -479,24 +479,27 @@ function build(w: World): CityActors {
      (346 m); sanktuarium w skalnej grocie prawie na szczycie (429 m). Bryły umowne (bez zdjęć) i większe niż w skali. */
   const pbx = (px: number) => Math.round(CX + (px + 0.5 - PX0) * PS), pby = (py: number) => Math.round(NY + (py + 0.5 - P0) * PS);
   const PTS = osm.points as Record<string, number[]>;
-  tag(T['castello-utveggio']);
+  // tag tylko na budowli: skała wyrównana pod nią (`seat`) bez tagu, inaczej miniatura na karcie to słup od z = 0
+  tag(0);
   if (PTS.utveggio && inPell(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]))) {
     // zamek: korpus z czterema narożnymi wieżami z blankami. W punkcie z OSM model wysokości ma dołek (ok. 40 m zamiast 346 m)
     // tuż pod grzbietem (do ok. 300 m), więc zamek stoi na najwyższym w miarę płaskim miejscu obok (do 14 pól), na grzbiecie. Grań jest wąska i stroma:
     // wierzch ścięty do połowy różnicy wysokości, od strony doliny bastion z kamienia. Bryła mniejsza niż dawniej (9 × 7 pól).
     const [cx, cy] = flattest(pbx(PTS.utveggio[0]), pby(PTS.utveggio[1]), [5, 5, 4, 4], 14, pell, 1), x0 = cx - 4, x1 = cx + 4, y0 = cy - 3, y1 = cy + 3;
     const b = seat(x0 - 1, x1 + 1, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
+    tag(T['castello-utveggio']);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const ex = x === x0 || x === x1, ey = y === y0 || y === y1, tower = (x <= x0 + 2 || x >= x1 - 2) && (y <= y0 + 2 || y >= y1 - 2), top = b + (tower ? 18 : 12);
       for (let z = b + 1; z <= top; z++) if (ex || ey || tower || z === top) set(x, y, z, z === top ? 'trimW' : (ex || ey) && !tower && (z - b) % 4 === 2 && (x + y) % 2 === 0 ? 'winD' : 'napP');
       if ((tower || ex || ey) && (x + y) % 2 === 0) set(x, y, top + 1, 'trimW');
     }
   }
-  tag(T['santuario-santa-rosalia']);
+  tag(0);
   if (PTS.santuario && inPell(pbx(PTS.santuario[0]), pby(PTS.santuario[1]))) {
     // sanktuarium: jasna fasada ze szczytem i dzwonnicą (od strony morza, widoczna z widoku startowego), za nią niski korpus przy skale. Stok pod nim ma ok. 20 voxeli różnicy:
     // wcięte na 3 voxele nad najniższym polem znikało w wykopie od strony góry, więc wierzch w połowie, od doliny kamienny taras
     const cx = pbx(PTS.santuario[0]), cy = pby(PTS.santuario[1]), x0 = cx - 4, x1 = cx + 4, y0 = cy - 6, y1 = cy + 6, b = seat(x0 - 1, x1 + 3, y0 - 1, y1 + 1, pell, { mid: true, wall: 'stoneL' });
+    tag(T['santuario-santa-rosalia']);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const front = x === x1, edge = front || x === x0 || y === y0 || y === y1, mid = Math.abs(y - cy), top = b + (front ? 13 - Math.max(0, mid - 2) : 8);
       for (let z = b + 1; z <= top; z++) if (edge || z === top) set(x, y, z, front && mid <= 1 && z <= b + 4 ? 'winD' : front && mid <= 1 && z >= b + 8 && z <= b + 9 ? 'winL' : front ? 'trimW' : z === top ? 'terra' : 'stoneL');
@@ -504,16 +507,20 @@ function build(w: World): CityActors {
     for (let z = b + 14; z <= b + 17; z++) set(x1, cy, z, z === b + 17 ? 'terra2' : 'trimW');
     person(x1 + 2, cy - 2, b + 1, 'cBlue'); person(x1 + 2, cy + 3, b + 1, 'cRed');
   }
-  /* Jaskinie nad Addaurą (punkty z OSM: Grotta dell'Addaura, della Caprara, Perciata): wejścia w pierwszej ścianie skały od
-     strony morza, ciemne otwory 2 × 5 z tagiem addaura. Umowne: wielkość i kształt otworów, wysokość na ścianie. */
+  /* Jaskinie nad Addaurą (punkty z OSM: Grotta dell'Addaura, della Caprara, Perciata): wejście w punkcie z OSM, od strony
+     morza. Zbocze schodzi tam łagodnie (do 4 voxeli na pole), więc przed wejściem jest wycięty płaski przedsionek 6 voxeli
+     poniżej stoku, a w powstałej ścianie ciemny otwór 2 × 4 z tagiem addaura. Umowne: przedsionek, wielkość otworów. */
   tag(T.addaura);
   for (const k of ['caveAddaura', 'caveCaprara', 'cavePerciata']) {
     const p = PTS[k]; if (!p) continue;
-    let x = pbx(p[0]); const y = pby(p[1]);
-    for (let i = 0; i < 12 && pell(x, y) - Math.max(pell(x + 1, y), pell(x + 1, y + 1)) < 5; i++) x++;
-    const lo = Math.max(pell(x + 1, y), pell(x + 1, y + 1)) + 1;
-    for (let dy = 0; dy <= 1; dy++) for (let z = lo; z <= lo + 4; z++) {
-      if (get(x, y + dy, z)) set(x, y + dy, z, 'mtCave');
+    const x = pbx(p[0]), y = pby(p[1]), f = Math.min(pell(x, y), pell(x, y + 1)) - 6;
+    for (let dx = 1; dx <= 3; dx++) for (let dy = -1; dy <= 2; dy++) {
+      const g = pell(x + dx, y + dy);
+      for (let z = f + 1; z <= Math.max(g, f) + 5; z++) if (get(x + dx, y + dy, z)) set(x + dx, y + dy, z, 0);
+      if (g > f) set(x + dx, y + dy, f, 'siRock2');
+    }
+    for (let dy = 0; dy <= 1; dy++) for (let z = f + 1; z <= f + 4; z++) {
+      set(x, y + dy, z, 'mtCave');
       if (get(x - 1, y + dy, z)) set(x - 1, y + dy, z, 'mtCave2');
     }
   }
@@ -534,9 +541,9 @@ function build(w: World): CityActors {
     if (!ok) continue;
     const k = h3(x0, y0, 74);
     palazzo({ x0, x1, y0, y1, h: k < 0.7 ? 6 : 11, wall: VW[(h3(x0, y0, 75) * VW.length) | 0], trim: 'trimW', per: 3, R: 2, chim: k < 0.4 ? 1 : 0, shut: k < 0.5 ? 'shutG' : 'shutB', roof: k < 0.45 ? ['stoneL', 'stoneL'] : undefined });
-    // palma w ogrodzie za domem, od strony góry
-    const gx = x0 - 1, gy = y0 + (D >> 1);
-    if (h3(gx, gy, 76) < 0.5 && flat(gx * BS, gy * BS)) palm(gx, gy);
+    // palma w przerwie za domem, od strony drogi (dom zajmuje cały pas między drogą a ścianą)
+    const gx = x1, gy = y1 + 1;
+    if (h3(gx, gy, 76) < 0.6 && flat(gx * BS, gy * BS) && flat(gx * BS + 1, gy * BS + 1)) palm(gx, gy);
   }
   // ludzie na chodniku przy morzu
   for (let ty = Math.ceil(NY / BS) + 4, i = 0; ty < PY1 / BS - 4; ty += 11, i++) {
