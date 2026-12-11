@@ -159,9 +159,11 @@ interface Spit { el: SVGGElement; cx: number; cy: number; a: number; per: number
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** bieżąca mapa (najwyżej jedna naraz): przez nią openFlatCard otwiera kartę */
-let current: { openCard: (tag: number, openDish: (id: string) => void) => void; syncCard: (tag: number) => void } | null = null;
-/** Duża karta miejsca nad mapą (RegionModel.card w regions/index.ts, woła ją capitals/index.ts po kliknięciu miejsca). */
-export function openFlatCard(tag: number, openDish: (id: string) => void) { current?.openCard(tag, openDish); }
+type Go = (tag: number) => void;
+let current: { openCard: (tag: number, openDish: (id: string) => void, go?: Go) => void; syncCard: (tag: number) => void } | null = null;
+/** Duża karta miejsca nad mapą (RegionModel.card w regions/index.ts, woła ją capitals/index.ts po kliknięciu miejsca);
+ *  `go`: przejście do innego miejsca strzałkami karty (capitals/index.ts przypina je i przybliża, potem otwiera kartę). */
+export function openFlatCard(tag: number, openDish: (id: string) => void, go?: Go) { current?.openCard(tag, openDish, go); }
 /** Wskazano inne miejsce (np. w panelu obok, gdy karta jest otwarta): karta innego miejsca się zamyka (RegionModel.syncCard). */
 export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
@@ -236,9 +238,23 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   collect(); spin(0);
 
   /* ---------- duża karta miejsca ---------- */
+  // kolejność kart przy przeglądaniu (← →): jak lista miejsc w panelu obok, w kółko
+  const ORDER = TAGS.flatMap((t, i) => (t && t.chip !== false && SPOTS[t.id] ? [i] : []));
+  let cardDish: (id: string) => void = () => {}, cardGo: Go | undefined, navFocus: '' | 'prev' | 'next' = '';
+  /** następne albo poprzednie miejsce; `button`: po przejściu fokus na tym samym przycisku nowej karty */
+  function page(dir: 'prev' | 'next', button = false) {
+    const i = ORDER.indexOf(cardTag);
+    if (!cardEl || i < 0 || ORDER.length < 2) return;
+    const tag = ORDER[(i + (dir === 'next' ? 1 : ORDER.length - 1)) % ORDER.length];
+    navFocus = button ? dir : '';
+    if (cardGo) cardGo(tag); else openCard(tag, cardDish);
+  }
   const onKey = (e: KeyboardEvent) => {
     if (!cardEl) return;
     if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeCard(); return; }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.stopImmediatePropagation(); e.preventDefault(); page(e.key === 'ArrowLeft' ? 'prev' : 'next'); return;
+    }
     // Tab nie wychodzi z karty (okno modalne): z ostatniego elementu wraca do pierwszego i odwrotnie
     if (e.key !== 'Tab') return;
     const f = [...cardEl.querySelectorAll<HTMLElement>('button, a[href]')].filter((el) => el.offsetParent);
@@ -256,16 +272,24 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     if (!raf) spin(performance.now());
     if (cardFrom instanceof HTMLElement && cardFrom.isConnected) cardFrom.focus({ preventScroll: true });
   }
-  function openCard(tag: number, openDish: (id: string) => void) {
+  function openCard(tag: number, openDish: (id: string) => void, go?: Go) {
     const t = TAGS[tag], s = t && SPOTS[t.id];
     if (!t || !s) return;
     closeCard();
-    cardFrom = document.activeElement; cardTag = tag;
+    cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
     const vig = s.vig ?? 'castello';
     const scene = t.id === 'pastori' ? scenePastori(u) : sceneVignette(VIG[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
+    // pasek na dole karty: poprzednie i następne miejsce z nazwami, w środku numer karty
+    const at = ORDER.indexOf(tag), n = ORDER.length;
+    const navBtn = (dir: 'prev' | 'next') => {
+      const o = TAGS[ORDER[(at + (dir === 'next' ? 1 : n - 1)) % n]]!, os = SPOTS[o.id];
+      const lbl = `<span class="fm-card-nl">${esc(os?.short ?? shortName(o))}</span>`, arrow = `<span aria-hidden="true">${dir === 'next' ? '→' : '←'}</span>`;
+      return `<button type="button" class="fm-card-${dir}" aria-label="${dir === 'next' ? 'Next' : 'Previous'} place: ${esc(shortName(o))}">${dir === 'next' ? lbl + arrow : arrow + lbl}</button>`;
+    };
+    const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n">${at + 1} / ${n}</span>${navBtn('next')}</nav>` : '';
     // telefon (pasek kart): karta na całą nakładkę; inaczej okno nad całą stroną, także nad panelem obok, który
     // pokazuje ten sam opis miejsca (rozmowa 11 grudnia 2026: tekst był widać dwa razy)
     const phone = !!cv.closest('.cp-strip');
@@ -283,16 +307,30 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
         ${ds.length ? dishRowsHtml(ds) : ''}
         <p>${esc(t.text)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
-      </div></div></div>`;
+      </div></div>${nav}</div>`;
     (phone ? cp : document.body)?.append(cardEl);
     cp?.classList.add('fm-card-open');
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = closeCard;
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
     cardEl.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(); openDish(id); }));
+    cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
+    cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
+    // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść)
+    const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!;
+    let sw: number[] | null = null;
+    inner.addEventListener('touchstart', (e) => { sw = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null; }, { passive: true });
+    inner.addEventListener('touchend', (e) => {
+      const p = e.changedTouches[0];
+      if (!sw || !p) return;
+      const dx = p.clientX - sw[0], dy = p.clientY - sw[1], fast = performance.now() - sw[2] < 1000;
+      sw = null;
+      if (fast && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) page(dx < 0 ? 'next' : 'prev');
+    }, { passive: true });
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
-    cardEl.querySelector<HTMLElement>('.fm-card-in')!.focus({ preventScroll: true });
+    (navFocus ? cardEl.querySelector<HTMLElement>(`.fm-card-${navFocus}`) ?? inner : inner).focus({ preventScroll: true });
+    navFocus = '';
   }
   const me = { openCard, syncCard: (tag: number) => { if (cardEl && tag !== cardTag) closeCard(); } };
   current = me;

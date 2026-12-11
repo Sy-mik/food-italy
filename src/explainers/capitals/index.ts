@@ -210,7 +210,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let regLede = '';
   /** duża karta miejsca nad mapą regionu (Sardynia z papieru, regions/flat/): kliknięte miejsce ją otwiera */
   const regCard = () => (regActive ? regionMod?.regionModel(cityId)?.card : undefined);
-  const openCard = (tag: number) => regCard()?.(tag, openDish);
+  const openCard = (tag: number) => regCard()?.(tag, openDish, goPlace);
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
   const view = createBoardView({
     root, full: full || stripMode, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
@@ -444,6 +444,16 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     revealInfo();
   };
+  /** Duża karta: strzałki w niej przechodzą do innego miejsca jak kliknięcie na mapie (pinezka, przybliżenie, pasek kart
+   *  na telefonie), potem otwiera się jego karta. */
+  function goPlace(t: number) {
+    if (strip) { if (!strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } }
+    else {
+      pinned = t; hover = 0; show(); zoom(t);
+      if (full) dishList.querySelector(`.cp-place[data-tag="${t}"]`)?.scrollIntoView({ block: 'nearest' });
+    }
+    openCard(t);
+  }
   /** Na telefonie opis stoi pod planszą: po wskazaniu miejsca pokazujemy jego początek, jeśli jest poza ekranem. */
   function revealInfo() {
     if (full || !pinned) return;

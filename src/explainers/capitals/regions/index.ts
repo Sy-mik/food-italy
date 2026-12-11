@@ -22,9 +22,10 @@ import { createFlatBoard, openFlatCard, syncFlatCard, SARDEGNA_FLAT_LEDE, SARDEG
 import { CAGLIARI } from '../cities/cagliari';
 
 /** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia z papieru, flat/) zamiast makiety 3D: bez obrotu.
- *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty.
+ *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty, `go` przechodzi
+ *  do innego miejsca (strzałki w karcie) tak jak kliknięcie na mapie, a ono otwiera jego kartę.
  *  syncCard: wskazano miejsce (0 = cały region); karta innego miejsca się zamyka. */
-export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean; card?: (tag: number, openDish: (id: string) => void) => void; syncCard?: (tag: number) => void }
+export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean; card?: (tag: number, openDish: (id: string) => void, go?: (tag: number) => void) => void; syncCard?: (tag: number) => void }
 const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.';
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
