@@ -16,6 +16,9 @@ import type { Mat, World } from '../../capitals/engine';
 import d from './data/sferracavallo.osm.json';
 import { casaKit, type CasaKind, type Side } from './case';
 
+/** domy w wersji kreskówkowej (na próbę, do oceny Szymona): ?cartoon w adresie */
+const TOON = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cartoon');
+
 export interface SferraCtx {
   /** pole (0, 0) kafla w polach budowania w skali 2 (pola planszy podzielone przez 2) */
   sx0: number; sy0: number;
@@ -191,8 +194,10 @@ export function sferraBuild(w: World, c: SferraCtx) {
   // Bryły z zestawu case.ts (rodzaj, piętra, kolory z h3 pola działki; umowne). Strona od ulicy: ta, przy której jest najwięcej
   // pól ulic, a bez ulic ta bliżej morza
   w.seed(41);
-  const { casa } = casaKit(w);
-  const WALLS: string[] = ['napW', 'arW', 'siLib', 'palT1', 'gsP', 'napP', 'siTurq', 'stO', 'palO', 'stY', 'palP', 'napO'];
+  const { casa, lines } = casaKit(w, TOON);
+  const WALLS: string[] = TOON
+    ? ['caFlam2', 'siTurq', 'lemY', 'burO', 'murSky', 'granL', 'czCip2', 'stP', 'napW', 'siLib', 'burG', 'burV']
+    : ['napW', 'arW', 'siLib', 'palT1', 'gsP', 'napP', 'siTurq', 'stO', 'palO', 'stY', 'palP', 'napO'];
   const SHUT: string[] = ['shutG', 'shutG', 'shutG', 'shutB', 'awnB'];
   const freeB = (bx: number, by: number) => {
     const tx = bx - c.sx0, ty = by - c.sy0;
@@ -201,6 +206,11 @@ export function sferraBuild(w: World, c: SferraCtx) {
     return true;
   };
   const claimB = (bx: number, by: number) => mark(bx - c.sx0, bx - c.sx0, by - c.sy0, by - c.sy0, 2);
+  /** nad ziemią (okap, wykusz, balkon w wersji kreskówkowej) wystarczy pole kafla, którego nic jeszcze nie zajęło, także ulica */
+  const freeUpB = (bx: number, by: number) => {
+    const tx = bx - c.sx0, ty = by - c.sy0;
+    return tx >= c.tx0 && ty >= 0 && tx < NX && ty < NY && !used[ty * NX + tx] && !isSea(tx, ty);
+  };
   const sideOf = (tx: number, ty: number, W: number, D: number): Side => {
     const sides: [Side, number[][]][] = [
       [0, Array.from({ length: D }, (_, i) => [tx + W, ty + i])], [1, Array.from({ length: D }, (_, i) => [tx - 1, ty + i])],
@@ -235,9 +245,11 @@ export function sferraBuild(w: World, c: SferraCtx) {
     const wall = WALLS[(h3(tx, ty, 74) * WALLS.length) | 0];
     mark(tx, tx + W - 1, ty, ty + D - 1, 1);
     casa({ x0: c.sx0 + tx, x1: c.sx0 + tx + W - 1, y0: c.sy0 + ty, y1: c.sy0 + ty + D - 1, kind, floors, wall,
-      trim: wall === 'napW' && h3(tx, ty, 85) < 0.2 ? 'brickR' : 'trimW', shut: SHUT[(h3(tx, ty, 86) * SHUT.length) | 0], shops: front,
-      front: sideOf(tx, ty, W, D), tag: tagOf(tx, ty), salt: ty * NX + tx, free: freeB, claim: claimB });
+      trim: !TOON && wall === 'napW' && h3(tx, ty, 85) < 0.2 ? 'brickR' : 'trimW', shut: SHUT[(h3(tx, ty, 86) * SHUT.length) | 0], shops: front,
+      front: sideOf(tx, ty, W, D), tag: tagOf(tx, ty), salt: ty * NX + tx, free: freeB, claim: claimB,
+      ...(TOON ? { freeUp: freeUpB, wall2: WALLS[(h3(tx, ty, 87) * WALLS.length) | 0] } : {}) });
   }
+  if (TOON) lines();
 
   // drzewa: z OSM (natural=tree) tam, gdzie jest miejsce, i w parkach; palmy wzdłuż nabrzeża
   const palm = (x: number, y: number, h = 5) => {
