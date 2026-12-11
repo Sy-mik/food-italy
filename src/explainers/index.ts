@@ -74,6 +74,8 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
   // Faza przechwytywania na window: Escape zamyka objaśnienie i nie dociera do mapy (tam resetuje widok).
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
+    // okno otwarte w objaśnieniu (duża karta miejsca na mapie Sardynii, capitals/regions/flat) samo zamyka się Escape'em
+    if (root.querySelector('[data-own-escape]')) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     close();

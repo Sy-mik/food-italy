@@ -71,7 +71,8 @@ export function createPhoneStrip(o: StripOpts) {
   }
 
   /** Karty z tagów gotowej makiety (te same co na planszy stolicy). */
-  function render(board: Board, a: { cityId: string; code: string | undefined; capital: string; lede: string; credit: string }) {
+  /** `card`: mapa z dużą kartą miejsca (Sardynia z papieru, regions/flat/): rozwinięta karta miejsca ma przycisk, który ją otwiera */
+  function render(board: Board, a: { cityId: string; code: string | undefined; capital: string; lede: string; credit: string; card?: (tag: number) => void }) {
     bd = board; cityId = a.cityId;
     const places = order(a.cityId, a.code, board.tags.flatMap((t, tag) => (t && t.chip !== false ? [{ t, tag }] : [])));
     const n = places.length, region = a.code ? regionName(a.code) : a.capital;
@@ -82,7 +83,7 @@ export function createPhoneStrip(o: StripOpts) {
       const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
       return `<section class="cps-card" data-tag="${tag}">
         <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${i + 1} / ${n}</span><b>${esc(t.name.split(' · ')[0])}</b><span class="cps-dir">${where(a.cityId, a.code, t.id, a.capital, board)}</span></button>
-        <div class="cps-body"><p class="cps-txt">${esc(t.text)}</p>
+        <div class="cps-body">${a.card ? `<button type="button" class="cp-open-card" data-card="${tag}">Open the big card</button>` : ''}<p class="cps-txt">${esc(t.text)}</p>
           ${ds.length ? `<div class="cp-pc-dishes">${ds.map(chip).join('')}</div>` : ''}
           ${t.more ? `<dl>${t.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
           ${t.src ? `<p class="cp-src">Sources: ${t.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}</div></section>`;
@@ -96,6 +97,7 @@ export function createPhoneStrip(o: StripOpts) {
     row.innerHTML = head + cards + more;
     row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
     wireCuisine(row, o.openDish);
+    row.querySelectorAll<HTMLButtonElement>('[data-card]').forEach((b) => (b.onclick = () => a.card?.(+b.dataset.card!)));
     row.querySelectorAll<HTMLButtonElement>('.cps-h').forEach((b) => (b.onclick = () => {
       const card = b.parentElement!;
       // stuknięcie karty obok bieżącej najpierw ją przewija na środek, dopiero bieżąca się rozwija

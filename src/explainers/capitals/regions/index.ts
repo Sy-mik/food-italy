@@ -18,13 +18,20 @@ import { PALERMO_SCENE } from './scenes-sicilia/palermo';
 import { MODICA_SCENE } from './scenes-sicilia/modica';
 import { createBoard as createBoard2d, closeup2d, SICILIA_2D_LEDE, SICILIA_2D_ALT, OSM_CREDIT } from './sicilia-2d';
 import { PALERMO } from '../cities/palermo';
+import { createFlatBoard, openFlatCard, syncFlatCard, SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './flat';
+import { CAGLIARI } from '../cities/cagliari';
 
-/** map2d: płaska mapa pixel-art Sycylii (sicilia-2d.ts) zamiast makiety 3D: bez obrotu */
-export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean }
+/** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia z papieru, flat/) zamiast makiety 3D: bez obrotu.
+ *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty.
+ *  syncCard: wskazano miejsce (0 = cały region); karta innego miejsca się zamyka. */
+export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean; card?: (tag: number, openDish: (id: string) => void) => void; syncCard?: (tag: number) => void }
 const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.';
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
-  cagliari: () => ({ city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
+  // Sardynia: domyślnie mapa z papieru (flat/, 11 grudnia 2026); ?island3d: makieta 3D
+  cagliari: () => (island2d()
+    ? { city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: createFlatBoard }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }
+    : { city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
   // Sycylia: domyślnie płaska mapa 2D (sicilia-2d.ts, 11 grudnia 2026); ?island3d albo ?hd: makieta 3D, liczona dopiero tutaj
   palermo: () => {
     if (sicily2d()) return { city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true };
@@ -41,6 +48,8 @@ export async function loadHd() {
 }
 /** Sycylia jako mapa 2D: domyślnie; ?island3d (albo ?hd, gęstsza makieta 3D) przywraca makietę 3D */
 const sicily2d = () => { const q = new URLSearchParams(location.search); return !q.has('island3d') && !q.has('hd'); };
+/** Sardynia jako mapa z papieru: domyślnie; ?island3d przywraca makietę 3D */
+const island2d = () => !new URLSearchParams(location.search).has('island3d');
 /** ?hd włączone: sceny Sycylii (?scenes) są pisane dla makiety podstawowej, więc przy niej zostają zbliżenia z dawnej planszy */
 let hdOn = false;
 /** makieta regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */
@@ -88,6 +97,8 @@ const scenes = new Map<string, Closeup>();
  *  `scenesOnly`: także tam, gdzie zbliżenia są z dawnej planszy, weź scenę (porównanie, ?scenes). */
 export function closeup(cityId: string, tagId: string, scenesOnly = false): Closeup | null {
   if (cityId === 'palermo' && sicily2d()) return closeup2d(tagId);
+  // mapa z papieru nie kładzie zbliżeń: kliknięte miejsce otwiera dużą kartę (RegionModel.card)
+  if (cityId === 'cagliari' && island2d()) return null;
   if ((!scenesOnly || hdOn) && OLD_PLOTS[cityId]) return OLD_PLOTS[cityId](tagId);
   const key = SCENE_OF[cityId]?.[tagId];
   if (!key) return null;

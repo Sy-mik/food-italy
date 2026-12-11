@@ -181,6 +181,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   function zoom(tag: number, animate = true) {
     if (!regActive) { view.zoomTo(tag, animate); return; }
+    // duża karta innego miejsca (mapa Sardynii) zamyka się, gdy wskazano inne miejsce, np. w panelu obok
+    regionMod?.regionModel(cityId)?.syncCard?.(tag);
     const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id, scenesOnly) : null;
     backBtn.hidden = !tag;
     backBtn.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
@@ -206,6 +208,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   /** opis makiety regionu, gdy jest pokazana zamiast planszy miasta (w kartach i w domyślnej karcie zamiast opisu miasta) */
   let regLede = '';
+  /** duża karta miejsca nad mapą regionu (Sardynia z papieru, regions/flat/): kliknięte miejsce ją otwiera */
+  const regCard = () => (regActive ? regionMod?.regionModel(cityId)?.card : undefined);
+  const openCard = (tag: number) => regCard()?.(tag, openDish);
   // widok planszy: skale, przybliżenie, gesty, przyciski i karty na telefonie (board-view.ts)
   const view = createBoardView({
     root, full: full || stripMode, cards, winH: WIN_H, board: () => board, pinned: () => pinned,
@@ -295,9 +300,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!secret.hidden) secret.querySelector('h3')!.textContent = tag!.name;
     const body = secret.hidden ? dishList.querySelector<HTMLElement>(`.cp-place[data-tag="${pinned}"] .cp-place-body`) : secret.querySelector<HTMLElement>('.cp-place-body');
     if (!tag || !body) return;
-    body.innerHTML = `<p>${esc(tag.text)}</p>
+    body.innerHTML = `${regCard() ? '<button type="button" class="cp-open-card">Open the big card</button>' : ''}<p>${esc(tag.text)}</p>
       ${tag.more ? `<dl>${tag.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${tag.src ? `<p class="cp-src">Sources: ${tag.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}`;
+    const tagNow = pinned;
+    body.querySelector<HTMLButtonElement>('.cp-open-card')?.addEventListener('click', () => openCard(tagNow));
     body.hidden = false;
   }
   /* ---------- telefon: karty miejsc pod oknem z planszą ---------- */
@@ -419,8 +426,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
-    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } return; }
-    const id = tagAtPoint(e.clientX, e.clientY); pinned = id === pinned ? 0 : id; hover = 0; show(); zoom(pinned);
+    // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę
+    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); return; }
+    // z dużą kartą ponowne kliknięcie miejsca nie odpina go, tylko znów otwiera kartę
+    const id = tagAtPoint(e.clientX, e.clientY), card = !!id && !!regCard(); pinned = id === pinned && !card ? 0 : id; hover = 0; show(); zoom(pinned);
+    if (card) openCard(id);
     // w panelu obok opis stoi pod legendą: po kliknięciu na planszy przewijamy do niego
     if (full && pinned) dishList.querySelector(`.cp-place[data-tag="${pinned}"], .cp-secret:not([hidden])`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     revealInfo();
@@ -507,7 +517,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
-    // płaska mapa Sycylii (regions/sicilia-2d.ts): bez obrotu, wokół mapy morze zamiast nieba
+    // płaska mapa (Sycylia: regions/sicilia-2d.ts, Sardynia: regions/flat/): bez obrotu, wokół mapy morze zamiast nieba
     root.querySelector<HTMLElement>('[data-rot]')!.hidden = !!reg?.map2d;
     $<HTMLElement>('.cp-stagewrap').classList.toggle('cp-map2d', !!reg?.map2d);
     cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; inset.hidden = true; backBtn.hidden = true;
@@ -537,7 +547,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       legend.append(b);
     });
     if (cards) fillThumbs();
-    strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '' });
+    strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '', card: reg?.card ? openCard : undefined });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     // miejsce z adresu (tylko przy pierwszym otwarciu): wskazane i przybliżone; telefon przewija do jego karty niżej
     const fromUrl = !!placeTodo && !!board.T[placeTodo];
