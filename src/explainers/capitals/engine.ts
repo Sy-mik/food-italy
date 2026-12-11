@@ -585,7 +585,7 @@ function unhideFields(vox: Uint16Array, tagG: Uint8Array, undo: { i: Int32Array;
  *  `opts.t`: sekunda animacji, od której zacząć, tylko do zrzutów ekranu (?cpt); domyślnie plansza jest już zbudowana.
  *  `opts.noLabel`: bez nazwy miasta w rogu. `opts.clear`: przezroczyste tło zamiast nieba i chmur (scena położona na makiecie
  *  regionu, capitals/regions). */
-function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean; only?: (x: number, y: number) => boolean; turns?: boolean } = {}): Board {
+function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean; rotation?: number; t?: number; noLabel?: boolean; clear?: boolean; only?: (x: number, y: number) => boolean; turns?: boolean; noDim?: boolean } = {}): Board {
   cv.width = W; cv.height = H;
   const screen = cv.getContext('2d')!;
   const img = screen.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
@@ -831,7 +831,8 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
       const b = (back ??= new Uint32Array(W * H)), sky = SKY[mode];
       for (let i = 0; i < W * H; i++) {
         const v = c[i];
-        b[i] = !v ? (opts.clear ? 0 : sky[i]) : !hoverTag ? v : tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000;
+        // opts.noDim: reszta planszy bez przyciemnienia, samo rozjaśnienie i obrys miejsca (zbliżenie nad mapą 2D Sycylii)
+        b[i] = !v ? (opts.clear ? 0 : sky[i]) : !hoverTag ? v : tb[i] === hoverTag ? (v - ((v >>> 3) & 0x1f1f1f) + 0x1f1f1f) | 0xff000000 : opts.noDim ? v : (((v >>> 1) & 0x7f7f7f) + ((v >>> 3) & 0x1f1f1f)) | 0xff000000;
       }
     }
     // nakładki: przerysowane przy zmianie stanu (wtedy cała klatka), a przy samym kołysaniu etykiety tylko jej okolica

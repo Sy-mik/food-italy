@@ -262,20 +262,29 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   const byId = (id: string) => dishes.find((d) => d.id === id);
   /** Lista w panelu obok: miejsce → jego dania, potem reszta dań regionu (najpierw te z samego miasta). */
+  /** stolice, których miejsca w samym mieście stoją w panelu pod jednym nagłówkiem z herbem (bez miniatur każdego z nich:
+   *  na mapie 2D Sycylii miasto to jeden znak, a wycinki kafla miasta jako miniatury wyglądały słabo) */
+  const GROUP_TOWN = new Set(['palermo']);
   function placesHtml(id: CapitalId, code: string | undefined) {
     const city = CITIES[id], seen = new Set<string>();
     const groups = city.tags.map((t, i) => ({ t, i: i + 1 })).filter(({ t }) => t.chip !== false);
-    const html = groups.map(({ t, i }) => {
+    const grouped = GROUP_TOWN.has(id), inTown = (t: { id: string }) => grouped && !whereOf(id, t.id);
+    const place = ({ t, i }: (typeof groups)[number]) => {
       const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
       const fresh = ds.filter((d) => !seen.has(d.id)), again = ds.filter((d) => seen.has(d.id));
       fresh.forEach((d) => seen.add(d.id));
-      return `<section class="cp-place" data-tag="${i}">
-        <button type="button" class="cp-place-h" data-tag="${i}" aria-expanded="false"><span class="cp-place-pin" aria-hidden="true"></span><span class="cp-place-name">${esc(t.name)}</span><span class="cp-place-tog" aria-hidden="true">About</span></button>
+      return `<section class="cp-place${inTown(t) ? ' cp-place-in' : ''}" data-tag="${i}">
+        <button type="button" class="cp-place-h" data-tag="${i}" aria-expanded="false">${inTown(t) ? '' : '<span class="cp-place-pin" aria-hidden="true"></span>'}<span class="cp-place-name">${esc(t.name)}</span><span class="cp-place-tog" aria-hidden="true">About</span></button>
         <div class="cp-place-body" hidden></div>
         ${fresh.length ? dishRowsHtml(fresh) : ''}
         ${again.length ? `<p class="cp-also">Also from here: ${again.map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join(', ')}</p>` : ''}
       </section>`;
-    }).join('');
+    };
+    const town = groups.filter(({ t }) => inTown(t)), out = groups.filter(({ t }) => !inTown(t));
+    const html = town.length
+      ? `<div class="cp-town"><p class="cp-town-h">${hasShield(id) ? shieldSvg(id, 26) : ''}<span>In ${esc(city.name)}</span><small>${town.length} places</small></p>${town.map(place).join('')}</div>
+        ${out.length ? `<p class="cp-town-h cp-town-out"><span>Around ${esc(city.name)}</span><small>${out.length} places</small></p>` : ''}${out.map(place).join('')}`
+      : groups.map(place).join('');
     const own = new Set(city.dishes);
     const rest = dishes.filter((d) => !seen.has(d.id) && (d.region === code || own.has(d.id))).sort((a, b) => +own.has(b.id) - +own.has(a.id));
     // ukryte miejsca (chip: false, np. easter egg za obrotem) dostają opis tutaj, dopiero po kliknięciu na planszy

@@ -164,6 +164,13 @@
 /* miniatury działek: w panelu zamiast kwadracika, w legendzie i nad opisem miejsca */
 .cp-thumb { display: block; flex: none; width: 46px; height: auto; image-rendering: auto; filter: drop-shadow(1px 2px 0 #2a1c1230); }
 .cp-place-h .cp-thumb { width: 52px; margin: -4px 0; }
+/* miejsca w samym mieście pod jednym nagłówkiem z herbem (GROUP_TOWN w index.ts) */
+.cp-town-h { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; padding-top: 10px; border-top: 1.5px solid var(--cp-ink); font: 700 21px/1.15 var(--cp-serif); color: var(--cp-ink); }
+.cp-town-h svg { flex: none; }
+.cp-town-h small { margin-left: auto; font: 600 11px var(--font-body, 'Libre Franklin', sans-serif); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cp-muted, #7a6a5a); }
+.cp-town { border-left: 3px solid var(--cp-accent); padding-left: 12px; margin-bottom: 6px; }
+.cp-town .cp-place-in { border-top: 1px dashed var(--cp-ink); }
+.cp-town .cp-place-in:first-of-type { border-top: 0; }
 .cp-place:not(.on) .cp-place-h .cp-thumb { opacity: 0.92; }
 .cp-legend button { display: inline-flex; align-items: center; gap: 6px; }
 .cp-legend button .cp-thumb { width: 30px; margin: -4px 0; }

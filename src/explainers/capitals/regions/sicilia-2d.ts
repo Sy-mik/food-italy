@@ -163,7 +163,7 @@ function vigBox(id: string): Rect {
 /** podpis miejsca: przesunięcie środka podpisu od środka rysunku (punkty projektu), na morze albo w puste miejsce */
 const LAB: Record<string, [number, number]> = {
   mondello: [0, -34], tonnara: [-6, -34], trapani: [-58, -14], marsala: [-60, 2], belice: [4, 26], bronte: [-44, -26],
-  eolie: [-54, 2], granita: [62, -16], catania: [56, 12], modica: [44, 22], ragusano: [-44, 22],
+  eolie: [-54, 2], granita: [64, 0], catania: [56, 12], modica: [44, 22], ragusano: [-44, 22],
 };
 const SHORT: Record<string, string> = { mondello: 'Mondello', tonnara: 'Scopello', trapani: 'Trapani', marsala: 'Marsala', belice: 'Belice', bronte: 'Bronte', eolie: 'Salina', granita: 'Acireale', catania: 'Catania', modica: 'Modica', ragusano: 'Ragusa' };
 const SEAS: [string, number, number][] = [['Mar Tirreno', 13.95, 38.62], ['Canale di Sicilia', 12.75, 36.95], ['Mar Ionio', 15.5, 36.85]];
@@ -654,7 +654,8 @@ export function closeup2d(tagId: string): Closeup | null {
   const scale = () => (box ? d.w / (box[2] - box[0]) : 0.5);
   const c: Closeup = {
     key: `sic-2d-${id}`, city: PALERMO,
-    make: { ...eng, createBoard: (cv, city, o) => { const b = eng.createBoard(cv, city, o); box = b.bounds(); mid = b.project(...scn); return b; } },
+    make: { ...eng, // bez przyciemniania reszty działki przy wskazanym miejscu: zbliżenie stoi w pełnych kolorach nad pełną mapą
+    createBoard: (cv, city, o) => { const b = eng.createBoard(cv, city, { ...o, noDim: true }); box = b.bounds(); mid = b.project(...scn); return b; } },
     only: (x, y) => { const u = x - wx0, v = y - wy0; return u >= 0 && v >= 0 && u < n && v < n; },
     get scale() { return scale(); },
     byTag: !!d.byTag, zoomMax: 4.5, hide: [],
