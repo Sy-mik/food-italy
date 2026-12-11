@@ -206,10 +206,10 @@ export function sferraBuild(w: World, c: SferraCtx) {
     return true;
   };
   const claimB = (bx: number, by: number) => mark(bx - c.sx0, bx - c.sx0, by - c.sy0, by - c.sy0, 2);
-  /** nad ziemią (okap, wykusz, balkon w wersji kreskówkowej) wystarczy pole kafla, którego nic jeszcze nie zajęło, także ulica */
+  /** nad ziemią (okap, wykusz, balkon w wersji kreskówkowej) wystarczy płaskie pole kafla, którego nic jeszcze nie zajęło, także ulica */
   const freeUpB = (bx: number, by: number) => {
     const tx = bx - c.sx0, ty = by - c.sy0;
-    return tx >= c.tx0 && ty >= 0 && tx < NX && ty < NY && !used[ty * NX + tx] && !isSea(tx, ty);
+    return flat(tx, ty) && !used[ty * NX + tx];
   };
   const sideOf = (tx: number, ty: number, W: number, D: number): Side => {
     const sides: [Side, number[][]][] = [

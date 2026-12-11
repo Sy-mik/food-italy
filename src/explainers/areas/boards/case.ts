@@ -174,6 +174,7 @@ export function casaKit(w: World, toon = false) {
   const TROOF: string[][] = [['terra', 'terra2'], ['terra', 'terra2'], ['terra', 'terra2'], ['domeR', 'domeR2'], ['majG', 'cTeal']];
   const TAWN = ['awnR', 'awnG', 'awnB'];
   const FLOWER = ['cRed', 'cPink', 'czCip', 'cRed', 'cWhite'];
+  const TCLOTH = ['cRed', 'cBlue', 'cYel', 'cWhite', 'cPink', 'cTeal', 'cOrange'];
   type Rect = [number, number, number, number];
   const houses: { r: Rect; front: Side; tag: number }[] = [];
   const inLot = (o: CasaOpts, x: number, y: number) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1;
@@ -402,11 +403,11 @@ export function casaKit(w: World, toon = false) {
       const a1 = a0 + (j - j0) * k - 1, p = dx ? cy * k + (k >> 1) : cx * k + (k >> 1);
       for (let a = a0; a <= a1; a++) {
         const x = dx ? a : p, y = dx ? p : a;
-        set(x, y, zt, 'rope');
+        set(x, y, zt, 'cGrey');
         const u = a - a0 - 1;
-        if (u >= 0 && a < a1 - 1 && u % 3 !== 2 && h3(x, y, 128) < 0.8) {
-          const m = CLOTH[(((u / 3) | 0) + x + y) % CLOTH.length];
-          set(x, y, zt - 1, m); if (u % 3 === 0 || h3(x, y, 129) < 0.5) set(x, y, zt - 2, m);
+        if (u >= 0 && a < a1 - 1 && u % 3 !== 2 && h3(a - (u % 3), p, 128) < 0.85) {
+          const m = TCLOTH[(((u / 3) | 0) + x + y) % TCLOTH.length], n = u % 3 === 0 ? 3 : 2;
+          for (let i = 1; i <= n; i++) set(x, y, zt - i, m);
         }
       }
     }
