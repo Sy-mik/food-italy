@@ -2,7 +2,7 @@
 // w capitals/index.ts) otwiera ją domyślnie, ?board3x3 przywraca dawną planszę; moduł ładuje się dopiero wtedy (dane
 // wysokości mają kilkaset kB). Tagi makiety są te same co na planszy
 // miasta, więc panel z miejscami i daniami działa bez zmian.
-import { engine, type City } from '../engine';
+import { engine, engineFor, type City } from '../engine';
 import { oldPlot } from './old-plots';
 import { CABRAS_SCENE, CABRAS_GEO } from './scenes/cabras';
 import { SCENE_GEO } from './scenes/kit';
@@ -16,14 +16,20 @@ import { sicilia, useSiciliaHd, type Relief } from './sicilia';
 import { CATANIA_SCENE } from './scenes-sicilia/catania';
 import { PALERMO_SCENE } from './scenes-sicilia/palermo';
 import { MODICA_SCENE } from './scenes-sicilia/modica';
+import { createBoard as createBoard2d, closeup2d, SICILIA_2D_LEDE, SICILIA_2D_ALT, OSM_CREDIT } from './sicilia-2d';
+import { PALERMO } from '../cities/palermo';
 
-export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string }
+/** map2d: płaska mapa pixel-art Sycylii (sicilia-2d.ts) zamiast makiety 3D: bez obrotu */
+export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean }
 const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.';
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
   cagliari: () => ({ city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
-  // Sycylia: model liczy się dopiero tutaj, przy pierwszym otwarciu
-  palermo: () => { const m = sicilia(); return { city: m.city, make: engine(m.geo), credit: TERRAIN }; },
+  // Sycylia: domyślnie płaska mapa 2D (sicilia-2d.ts, 11 grudnia 2026); ?island3d albo ?hd: makieta 3D, liczona dopiero tutaj
+  palermo: () => {
+    if (sicily2d()) return { city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true };
+    const m = sicilia(); return { city: m.city, make: engine(m.geo), credit: TERRAIN };
+  },
 };
 /** ?hd: Sycylia dwa razy gęściej (2,4 pola na km, docs/PLAN-SYCYLIA.md), próbnie. Dane (1,8 MB) ładują się osobno, tylko
  *  z tą flagą; wołać przed pierwszym regionModel('palermo'). */
@@ -33,6 +39,8 @@ export async function loadHd() {
   cache.delete('palermo');
   hdOn = true;
 }
+/** Sycylia jako mapa 2D: domyślnie; ?island3d (albo ?hd, gęstsza makieta 3D) przywraca makietę 3D */
+const sicily2d = () => { const q = new URLSearchParams(location.search); return !q.has('island3d') && !q.has('hd'); };
 /** ?hd włączone: sceny Sycylii (?scenes) są pisane dla makiety podstawowej, więc przy niej zostają zbliżenia z dawnej planszy */
 let hdOn = false;
 /** makieta regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */
@@ -79,6 +87,7 @@ const scenes = new Map<string, Closeup>();
 /** Zbliżenie miejsca `tagId` albo null, gdy go nie ma (wtedy zostaje samo przybliżenie kamery na makiecie).
  *  `scenesOnly`: także tam, gdzie zbliżenia są z dawnej planszy, weź scenę (porównanie, ?scenes). */
 export function closeup(cityId: string, tagId: string, scenesOnly = false): Closeup | null {
+  if (cityId === 'palermo' && sicily2d()) return closeup2d(tagId);
   if ((!scenesOnly || hdOn) && OLD_PLOTS[cityId]) return OLD_PLOTS[cityId](tagId);
   const key = SCENE_OF[cityId]?.[tagId];
   if (!key) return null;

@@ -507,6 +507,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
+    // płaska mapa Sycylii (regions/sicilia-2d.ts): bez obrotu, wokół mapy morze zamiast nieba
+    root.querySelector<HTMLElement>('[data-rot]')!.hidden = !!reg?.map2d;
+    $<HTMLElement>('.cp-stagewrap').classList.toggle('cp-map2d', !!reg?.map2d);
     cBoard?.destroy(); cBoard = null; cKey = ''; insetTag = 0; inset.hidden = true; backBtn.hidden = true;
     if (reg) {
       regLede = reg.city.lede;
