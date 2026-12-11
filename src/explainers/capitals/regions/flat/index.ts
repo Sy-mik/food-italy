@@ -37,14 +37,14 @@ const add = (a: number[], b: number[]): [number, number] => [a[0] + b[0], a[1] +
 
 /** Miejsca na mapie, według id tagu: winieta przesunięta o `off` od swojego punktu (`near`: punkt innego miejsca, bez
  *  kropki), `sub`: miasto pod nazwą; miejsca w Cagliari to pieczątki przesunięte o `stamp` od miasta. */
-interface Spot { vig?: string; off?: number[]; near?: string; sub?: string; stamp?: number[]; short?: string; note?: string }
+interface Spot { vig?: string; off?: number[]; near?: string; sub?: string; stamp?: number[]; short?: string }
 const SPOTS: Record<string, Spot> = {
   gallura: { vig: 'gallura', off: [2, -2] },
   barbagia: { vig: 'carasau', off: [11, -11], sub: 'Nuoro' },
   gavoi: { vig: 'gavoi', off: [-1, 8] },
   ogliastra: { vig: 'ogliastra', off: [13, 9], sub: 'Lanusei' },
   cabras: { vig: 'cabras', off: [-11, 0] },
-  pastori: { vig: 'pastori', near: 'gavoi', off: [-35, -13], note: 'No single place: the sources tie porceddu to shepherds, not to a town, so the picture stands beside Gavoi without a dot.' },
+  pastori: { vig: 'pastori', near: 'gavoi', off: [-35, -13] },
   mercato: { stamp: [-12, 14], short: 'Market' },
   trattoria: { stamp: [0, 19], short: 'Trattoria' },
   pasticceria: { stamp: [12, 14], short: 'Pastry shop' },
@@ -237,8 +237,15 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
 
   /* ---------- duża karta miejsca ---------- */
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !cardEl) return;
-    e.stopImmediatePropagation(); e.preventDefault(); closeCard();
+    if (!cardEl) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeCard(); return; }
+    // Tab nie wychodzi z karty (okno modalne): z ostatniego elementu wraca do pierwszego i odwrotnie
+    if (e.key !== 'Tab') return;
+    const f = [...cardEl.querySelectorAll<HTMLElement>('button, a[href]')].filter((el) => el.offsetParent);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (e.shiftKey && (at === first || !cardEl.contains(at))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !cardEl.contains(at))) { e.preventDefault(); first.focus(); }
   };
   function closeCard() {
     if (!cardEl) return;
@@ -259,23 +266,25 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     const scene = t.id === 'pastori' ? scenePastori(u) : sceneVignette(VIG[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
-    // telefon (pasek kart): karta na całą nakładkę; inaczej nad samą mapą, panel obok zostaje
+    // telefon (pasek kart): karta na całą nakładkę; inaczej okno nad całą stroną, także nad panelem obok, który
+    // pokazuje ten sam opis miejsca (rozmowa 11 grudnia 2026: tekst był widać dwa razy)
     const phone = !!cv.closest('.cp-strip');
     cardEl = document.createElement('div');
     cardEl.className = `fm-card${phone ? ' fm-card-phone' : ''}`;
     cardEl.setAttribute('role', 'dialog'); cardEl.setAttribute('aria-modal', 'true'); cardEl.setAttribute('aria-labelledby', `fm-ct-${u}`);
     // Escape zamyka tylko kartę (explainers/index.ts pomija zamknięcie objaśnienia, gdy jest element z data-own-escape)
     cardEl.dataset.ownEscape = '';
-    cardEl.innerHTML = `<div class="fm-card-in">
-      <button type="button" class="fm-card-x">✕ Back to the map</button>
-      <div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()})"></div></div>
+    // fokus na treść karty, nie na przycisk (po kliknięciu myszą obwódka na przycisku wyglądała jak zaznaczenie);
+    // treść przewija się pod przyciskiem, który stoi w miejscu
+    cardEl.innerHTML = `<div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
+      <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()})"></div></div>
         ${t.more?.length ? `<dl class="fm-card-facts">${t.more.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
       <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}">${esc(name)}</h2>
         ${ds.length ? dishRowsHtml(ds) : ''}
-        <p>${esc(t.text)}</p>${s.note ? `<p class="fm-card-src">${esc(s.note)}</p>` : ''}
+        <p>${esc(t.text)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
-      </div></div>`;
-    (phone ? cp : stagewrap)?.append(cardEl);
+      </div></div></div>`;
+    (phone ? cp : document.body)?.append(cardEl);
     cp?.classList.add('fm-card-open');
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = closeCard;
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
@@ -283,7 +292,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
-    cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.focus({ preventScroll: true });
+    cardEl.querySelector<HTMLElement>('.fm-card-in')!.focus({ preventScroll: true });
   }
   const me = { openCard, syncCard: (tag: number) => { if (cardEl && tag !== cardTag) closeCard(); } };
   current = me;
