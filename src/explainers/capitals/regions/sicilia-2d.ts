@@ -4,19 +4,20 @@
 // Kliknięte miejsce otwiera swoją działkę z dawnej planszy Palermo 3×3 (bez osadzania w terenie wyspy: old-plots.ts liczy
 // do tego całą wyspę 3D), położoną nad mapą w miejscu miniatury. ?island3d przywraca makietę 3D (regions/index.ts).
 // Z danych: rzeźba terenu i linia brzegu z sicilia.relief.json (Tilezen Terrain Tiles / EU-DEM), położenia miejsc
-// z plot-geo.ts, miniatury z planszy Palermo, produkty i ich punkty z data/seasons/produce.json (tylko te z `at` w ramce),
+// z plot-geo.ts, miniatury z planszy Palermo (tylko nad wskazanym miejscem poza miastem), produkty i ich punkty z data/seasons/produce.json (tylko te z `at` w ramce),
 // migdały z sagry w Agrigento (SAGRE), produkt każdego miejsca z opisu jego działki, miesiące sezonu z produce.json,
 // przebieg autostrad A19, A29, A29dir, A20, A18 z OpenStreetMap (drogi highway=motorway, najkrótsza trasa po grafie bez
 // kierunków, luki w danych do 3 km zszyte prostym odcinkiem, uproszczona do ~0,6 km; pobrane 11 grudnia 2026).
-// Umowne: kolory pięter wysokości, zasięgi gajów, sadów, winnic i salin wokół punktu produktu, piktogramy, rozmieszczenie
-// miniatur i podpisów, liczba i rodzaj aut i statków, trasy statków (promy Palermo–Neapol, Milazzo–Lipari, Cieśnina
+// Umowne: kolory pięter wysokości, zasięgi gajów, sadów, winnic i salin wokół punktu produktu, piktogramy, rysunki miejsc
+// (sicilia-2d-marks.ts, narysowane od nowa, nie z plansz) i ich dosunięcie do brzegu, rozmieszczenie podpisów, liczba i rodzaj aut i statków, trasy statków (promy Palermo–Neapol, Milazzo–Lipari, Cieśnina
 // Mesyńska, Trapani–Favignana, Katania–Malta, kutry, łodzie tonnary, feluka na miecznika tylko w jego miesiącach), dym
-// z Etny, wiatraki salin, chmury. Owoce na drzewach i kwiat migdałów tylko w miesiącach z danych (dziś: seasons/now.ts).
+// z Etny, śmigła wiatraka w Trapani, chmury. Owoce na drzewach i kwiat migdałów tylko w miesiącach z danych (dziś: seasons/now.ts).
 // Szyldów z daniami (Board.setSigns) mapa nie rysuje.
 import relief from './data/sicilia.relief.json';
 import { engineFor, SLOT, SAT, MO, N, type Board, type City, type TagInfo } from '../engine';
 import { PALERMO } from '../cities/palermo';
 import { PLOT_WHERE } from '../plot-geo';
+import { MARKS, markCanvas } from './sicilia-2d-marks';
 import { PRODUCE, SAGRE } from '../../seasons/data';
 import { today } from '../../seasons/now';
 import type { Closeup } from './index';
@@ -104,68 +105,53 @@ const CITY: [number, number] = [13.361, 38.116];
 const ETNA: [number, number] = [14.995, 37.751];
 /** miejsca w mieście: jeden znak Palermo na mapie */
 const TOWN = ['ballaro', 'meusa', 'friggitoria', 'cala', 'pasticceria'];
-/** Miejsca narysowane wprost na mapie, w punktach mapy, środkiem w prawdziwym punkcie miejsca (rysunek umowny, według
- *  opisu działki). Znaki z, k (skały, łodzie) stają tylko na morzu, reszta tylko na lądzie, więc rysunek sam dopasowuje
- *  się do brzegu. Miniatura z planszy pokazuje się dopiero przy wskazanym miejscu (prośba Szymona: mniej widoczne). */
-const VPAL: Record<string, string> = {
-  w: '#fbf4e4', r: '#c8392b', t: '#c9603a', T: '#9c4428', m: '#e8dcc0', j: '#cdb48a', h: '#ecd79a', d: '#d9a441', p: '#e9c9cf', q: '#b9e3e6',
-  x: '#2f6a2a', G: '#8fbf55', f: '#76a843', v: '#4f6f24', L: '#2e2a2a', l: '#55504c', n: '#9bd36a', i: '#9a8a74', K: '#1b130c', k: '#1b130c', z: '#7d6e60', b: '#3d7fd0',
-};
-/** znaki stojące na morzu (skały, łodzie); reszta na lądzie */
-const SEA_CH = 'zkb';
-/** budynki i rzeczy stojące: od południa rzucają cień piksel niżej */
-const TALL_CH = 'tTmjwrdlK';
-const VIG: Record<string, string[]> = {
-  // saliny: kopce soli pod dachówkami nad płytkimi basenami (wiatraki dorysowuje warstwa życia)
-  trapani: ['   t     t   ', '  twt   twt  ', ' wwwww wwwww ', 'pqpqpqpqpqpqp', 'qpqpqpqpqpqpq', 'pqpqpqpqpqpqp', 'qpqpqpqpqpqpq'],
-  // baglio: dziedziniec w murach wśród winnic
-  marsala: ['v v TttttT v v', ' v  jmmmmj  v ', 'v v jmhhmj v v', ' v  jmhhmj  v ', 'v v jjmmjj v v', ' v v v v v v v'],
-  // gaj oliwny z tłocznią
-  belice: ['x G x G x G x', ' G x G x G x ', 'x G TttT G x ', ' G x mmmm x G', 'x G mmmm G x ', ' G x G x G x '],
-  // tonnara nad zatoczką, skały w wodzie, czarne łodzie
-  tonnara: ['zz      TttT  ', 'zzz    mmmmmm ', ' zz    mmmmmm ', '   k k   hhh  ', '  zz   k      ', ' zzz          '],
-  // plaża w zatoce: piasek, parasole i budki z ośmiornicą, łodzie
-  mondello: [' rwr  rwr  rwr ', 'hhhhhhhhhhhhhhh', 'hrhhwhhrhhwhhrh', 'hhhhhhhhhhhhhhh', ' b   k   b   k '],
-  // pistacje na czarnej lawie
-  bronte: [' LxLLxLLx ', 'xLLxLLxLLx', 'LLxLLxLLxL', 'LxLLxLLxLL', ' LLxLLxLL '],
-  // tarasy z kaparami
-  eolie: ['xfxfx', 'fffff', 'fxfxf', 'fffff', 'xfxfx'],
-  // kiosk z granitą pod pasiastą markizą
-  granita: [' rwrwrw ', ' rwrwrw ', '  mmdm  ', '  mmmm  '],
-  // miasto z czarnego kamienia lawy, kopuła katedry, targ rybny przy brzegu
-  catania: ['      d      ', '     ddd     ', '  ll ldl  ll ', ' lmll lll lml', 'lllmllmlllmll', 'lmlllmllmllll', 'llllllllllll ', 'rwrw   bb  k '],
-  // barokowe miasto na zboczu, złoty kamień
-  modica: ['      d      ', '     ddd     ', '    jdjdj    ', '   jjjtjjj   ', '  tjjjjjjjt  ', ' jjtjjtjjtjj ', 'tjjjjjjjjjjjt'],
-  // płaskowyż: murki z kamienia, pastwiska, krowy
-  ragusano: ['iiiiiiiiiiii', 'ifffwfiffffi', 'iffffKiffwfi', 'iiiiiiiiiiii', 'ifwfffiffffi', 'iffffKifffwi', 'iiiiiiiiiiii'],
-};
-const vigMemo = new Map<string, Rect>();
-/** Prostokąt rysunku miejsca w punktach mapy [x0, y0, x1, y1] (x1, y1 wyłącznie). Rysunek dosuwa się do brzegu (do 9 punktów
- *  od prawdziwego miejsca): jego ląd ma leżeć na lądzie, a skały i łodzie na morzu (punkty miejsc często leżą na samym brzegu). */
-function vigBox(id: string): Rect {
-  const hit = vigMemo.get(id); if (hit) return hit;
-  const { W, H, L } = raster(), rows = VIG[id], w = Math.max(...rows.map((r) => r.length)), h = rows.length, [cx, cy] = mp(...WHERE[id]);
-  const bx = Math.round(cx - w / 2), by = Math.round(cy - h / 2);
-  let best = 1e9, ox = bx, oy = by;
-  for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
-    let cost = Math.hypot(dx, dy) * 0.35;
-    rows.forEach((row, v) => [...row].forEach((ch, u) => {
-      if (ch === ' ') return;
-      const x = bx + dx + u, y = by + dy + v, land = x >= 0 && y >= 0 && x < W && y < H && !!L[y * W + x];
-      if (SEA_CH.includes(ch) ? land : !land) cost += 1;
-      // nie na rysunku sąsiada (Katania i Acireale, Modica i Ragusa leżą blisko siebie)
-      for (const q of vigMemo.values()) if (x >= q[0] - 1 && x < q[2] + 1 && y >= q[1] - 1 && y < q[3] + 1) cost += 2;
-    }));
-    if (cost < best) { best = cost; ox = bx + dx; oy = by + dy; }
+/** kolejność dosuwania rysunków: najpierw te z bliskim sąsiadem (Palermo i Mondello, Katania i Acireale, Modica i Ragusa) */
+/** piksel rysunku miejsca w punktach projektu: pół piksela mapy, 3 piksele płótna */
+const MS = 1.5;
+const MARK_ORDER = ['palermo', 'mondello', 'catania', 'granita', 'modica', 'ragusano', 'trapani', 'marsala', 'belice', 'tonnara', 'bronte', 'eolie'];
+const markAt = (id: string): [number, number] => (id === 'palermo' ? CITY : WHERE[id]);
+let markMemo: Record<string, Rect> | null = null;
+/** Prostokąty rysunków miejsc (sicilia-2d-marks.ts) w punktach projektu [x0, y0, x1, y1], bez obrysu i cienia. Rysunek stoi
+ *  środkiem w prawdziwym punkcie miejsca i dosuwa się do 30 punktów (10 pikseli mapy, skokiem piksela mapy): jego podstawa
+ *  ma leżeć na lądzie, wiersze morskie (pale, skały, łodzie) na morzu, z dala od już postawionych sąsiadów. */
+function markBoxes(): Record<string, Rect> {
+  if (markMemo) return markMemo;
+  const { W, H, L } = raster(), out: Record<string, Rect> = {};
+  const land = (x: number, y: number) => { const X = Math.floor(x / PX), Y = Math.floor(y / PX); return X >= 0 && Y >= 0 && X < W && Y < H && !!L[Y * W + X]; };
+  for (const id of MARK_ORDER) {
+    const { rows, sea = 0, base = Math.ceil(rows.length / 2) } = MARKS[id], n = rows.length, w = Math.max(...rows.map((r) => r.length)) * MS, h = n * MS;
+    const [cx, cy] = toCss(...markAt(id)), bx = Math.round((cx - w / 2) / PX) * PX, by = Math.round((cy - h / 2) / PX) * PX;
+    let best = 1e9, pos: [number, number] = [bx, by];
+    for (let dy = -30; dy <= 30; dy += PX) for (let dx = -30; dx <= 30; dx += PX) {
+      const X = bx + dx, Y = by + dy;
+      let cost = Math.hypot(dx, dy) * 0.15;
+      rows.forEach((row, v) => [...row].forEach((ch, u) => {
+        if (ch === ' ') return;
+        const x = X + (u + 0.5) * MS, y = Y + (v + 0.5) * MS;
+        if (v < sea) { if (land(x, y)) cost += 1; } else if (v >= n - base && !land(x, y)) cost += 1;
+        for (const q of Object.values(out)) if (x >= q[0] - 3 && x < q[2] + 3 && y >= q[1] - 3 && y < q[3] + 3) cost += 3;
+      }));
+      if (cost < best) { best = cost; pos = [X, Y]; }
+    }
+    out[id] = [pos[0], pos[1], pos[0] + w, pos[1] + h];
   }
-  const r: Rect = [ox, oy, ox + w, oy + h]; vigMemo.set(id, r); return r;
+  return (markMemo = out);
+}
+/** warstwa rysunków miejsc w pikselach płótna; nocą osobna, przyciemniona kopia (rysunki leżą nad ruchem aut i statków) */
+function marksLayer() {
+  const cv = document.createElement('canvas'); cv.width = CW * U; cv.height = CH * U;
+  const g = cv.getContext('2d')!; g.imageSmoothingEnabled = false;
+  for (const [id, r] of Object.entries(markBoxes())) { const m = markCanvas(id); g.drawImage(m.cv, (r[0] - 2 * MS) * U, (r[1] - 2 * MS) * U, m.w * MS * U, m.h * MS * U); }
+  const dark = document.createElement('canvas'); dark.width = cv.width; dark.height = cv.height;
+  const d = dark.getContext('2d')!; d.drawImage(cv, 0, 0); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(14,22,58,0.55)'; d.fillRect(0, 0, dark.width, dark.height);
+  return { day: cv, night: dark };
 }
 /** podpis miejsca: przesunięcie środka podpisu od środka rysunku (punkty projektu), na morze albo w puste miejsce */
 const LAB: Record<string, [number, number]> = {
-  mondello: [0, -34], tonnara: [-6, -34], trapani: [-58, -14], marsala: [-60, 2], belice: [4, 26], bronte: [-44, -26],
-  eolie: [-54, 2], granita: [64, 0], catania: [56, 12], modica: [44, 22], ragusano: [-44, 22],
+  palermo: [6, 16], mondello: [0, -25], tonnara: [-6, -34], trapani: [-66, -22], marsala: [-60, 2], belice: [4, 26], bronte: [-44, -26],
+  eolie: [-64, 0], granita: [64, 0], catania: [56, 12], modica: [44, 22], ragusano: [-44, 22],
 };
-const SHORT: Record<string, string> = { mondello: 'Mondello', tonnara: 'Scopello', trapani: 'Trapani', marsala: 'Marsala', belice: 'Belice', bronte: 'Bronte', eolie: 'Salina', granita: 'Acireale', catania: 'Catania', modica: 'Modica', ragusano: 'Ragusa' };
+const SHORT: Record<string, string> = { palermo: 'Palermo', mondello: 'Mondello', tonnara: 'Scopello', trapani: 'Trapani', marsala: 'Marsala', belice: 'Belice', bronte: 'Bronte', eolie: 'Salina', granita: 'Acireale', catania: 'Catania', modica: 'Modica', ragusano: 'Ragusa' };
 const SEAS: [string, number, number][] = [['Mar Tirreno', 13.95, 38.62], ['Canale di Sicilia', 12.75, 36.95], ['Mar Ionio', 15.5, 36.85]];
 /** produkt miejsca: z opisu jego działki na planszy Palermo */
 const PLACE_ICON: Record<string, string> = {
@@ -218,7 +204,7 @@ function sprite(name: string) {
 interface Prod { id: string; name: string; icon: string; lon: number; lat: number; months: number[]; tip: string; off?: [number, number] }
 const PRODS: Prod[] = (() => {
   const pick: Record<string, [string, [number, number]?]> = {
-    'blood-orange': ['orange', [-5, 11]], 'siracusa-lemon': ['lemon'], 'ciaculli-mandarin': ['mandarin', [-1, 20]], 'prickly-pear': ['pear', [-4, 0]], swordfish: ['swordfish', [-6, -4]],
+    'blood-orange': ['orange', [-8, 17]], 'siracusa-lemon': ['lemon'], 'ciaculli-mandarin': ['mandarin', [-1, 20]], 'prickly-pear': ['pear', [-4, 0]], swordfish: ['swordfish', [-6, -4]],
   };
   const inBox = (lo: number, la: number) => lo > BOX.lon0 && lo < BOX.lon1 && la > BOX.lat0 && la < BOX.lat1;
   const out: Prod[] = PRODUCE.filter((p) => pick[p.id] && inBox(p.at[0], p.at[1])).map((p) => ({
@@ -307,18 +293,6 @@ function terrain(month: number) {
     roads.set(name, cells);
     for (const i of cells) put(i, hex('#6e6458'));
   }
-  for (const id of Object.keys(VIG)) {
-    const rows = VIG[id], [x0, y0] = vigBox(id);
-    rows.forEach((row, v) => [...row].forEach((ch, u) => {
-      const x = x0 + u, y = y0 + v, i = y * W + x;
-      if (ch === ' ' || x < 0 || y < 0 || x >= W || y >= H) return;
-      if (SEA_CH.includes(ch) ? L[i] : !L[i]) return;
-      put(i, hex(VPAL[ch]));
-      // cień od południa pod budynkiem, gdy niżej nie stoi już nic wysokiego
-      const below = rows[v + 1]?.[u] ?? ' ';
-      if (TALL_CH.includes(ch) && !TALL_CH.includes(below) && y + 1 < H && L[i + W]) put(i + W, [out[(i + W) * 3], out[(i + W) * 3 + 1], out[(i + W) * 3 + 2]].map((c) => c * 0.62));
-    }));
-  }
   for (let i = 0; i < W * H; i++) { px[i * 4] = out[i * 3]; px[i * 4 + 1] = out[i * 3 + 1]; px[i * 4 + 2] = out[i * 3 + 2]; px[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   return { cv, roads };
@@ -350,11 +324,11 @@ function labels(month: number) {
     const r: Rect = [X - 1, Math.min(Y - 1, Y + 6 - (ih >> 1)), X + w + 1, Y - 1 + Math.max(14, ih)];
     rects.push({ id: s, r }); return r;
   };
-  for (const id of Object.keys(VIG)) {
-    // rysunek miejsca jest w terenie (terrain()); tu podpis z piktogramem i, przy dalszym podpisie, kropkowana kreska do rysunku
-    const b = vigBox(id), r: Rect = [b[0] * PX, b[1] * PX, b[2] * PX, b[3] * PX], cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  const boxes = markBoxes();
+  for (const id of MARK_ORDER) {
+    // rysunek miejsca jest na osobnej warstwie (marksLayer()); tu podpis z piktogramem i, przy dalszym podpisie, kropkowana kreska do rysunku
+    const r = boxes[id], cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
     const [ox, oy] = LAB[id], lx = Math.round(cx + ox), ly = Math.round(cy + oy) - 6;
-    anchor[id] = [cx, cy];
     if (Math.hypot(ox, oy) > 30) {
       const n = Math.max(Math.abs(ox), Math.abs(oy)) / 3; g.fillStyle = '#1b130c';
       for (let t = 0; t <= n; t++) if (t % 2 === 0) {
@@ -363,16 +337,11 @@ function labels(month: number) {
         g.fillRect(Math.round(x / 3) * 3, Math.round(y / 3) * 3, 3, 3);
       }
     }
-    grow(id, [r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); rects.push({ id: id + ' sprite', r });
-    grow(id, label(SHORT[id].toUpperCase(), lx, ly, PLACE_ICON[id]));
+    rects.push({ id: id + ' sprite', r });
+    const lr = label(SHORT[id].toUpperCase(), lx, ly, PLACE_ICON[id]);
+    // Palermo to jeden rysunek dla pięciu miejsc w mieście
+    for (const t of id === 'palermo' ? TOWN : [id]) { anchor[t] = [cx, cy]; grow(t, [r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2]); grow(t, lr); }
   }
-  { const [x, y] = toCss(...CITY); const X = Math.round(x / 3) * 3, Y = Math.round(y / 3) * 3;
-    // mini miasto z pikseli: dachy i kopuła
-    const B = [[0, 0, '#c9603a'], [3, 0, '#e8dcc0'], [6, 0, '#c9603a'], [-3, 3, '#e8dcc0'], [0, 3, '#c9603a'], [3, 3, '#e8dcc0'], [6, 3, '#e8dcc0'], [9, 3, '#c9603a'], [3, -3, '#d9a441']] as const;
-    for (const [dx, dy, c] of B) { g.fillStyle = c; g.fillRect(X + dx * 2, Y + dy * 2 - 6, 6, 6); }
-    g.fillStyle = '#1b130c'; g.fillRect(X - 6, Y + 12, 30, 3);
-    const r = label('PALERMO', X + 22, Y + 18);
-    for (const id of TOWN) { place[id] = [Math.min(X - 8, r[0]), Y - 14, r[2], r[3]]; anchor[id] = [X + 8, Y + 4]; } }
   // podpis pod szczytem, z prawej: nad szczytem idzie dym
   label('ETNA', toCss(...ETNA)[0] + 30, toCss(...ETNA)[1] + 4);
   g.textAlign = 'left'; g.fillStyle = '#fbf4e4'; g.font = '16px "Press Start 2P", ui-monospace, monospace'; g.fillText('SICILIA', 22, CH - 46);
@@ -446,7 +415,6 @@ function life(roads: Map<string, number[]>, month: number) {
     }
     return { ...s, P, cum, len };
   });
-  const mills = [mp(12.51, 37.955), mp(12.505, 37.925)];
   const etna = mp(...ETNA);
   const sparks: [number, number, number][] = [];
   for (let i = 0, n = 0; n < 70 && i < 5000; i++) { const x = Math.floor(rnd(i) * W), y = Math.floor(rnd(i + 5000) * H); if (!L[y * W + x] && dSea[y * W + x] > 4) { sparks.push([x, y, rnd(i + 9000)]); n++; } }
@@ -487,12 +455,6 @@ function life(roads: Map<string, number[]>, month: number) {
       else if (s.kind === 'feluca') { px(X, Y + bob, '#7a4a2a'); px(X + 1, Y + bob, '#7a4a2a'); px(X - 1, Y + bob, '#7a4a2a'); for (let m = 1; m <= 4; m++) px(X, Y - m + bob, '#3a2a1e'); px(X + 1, Y - 4 + bob, '#1b130c'); }
       else { px(X, Y + bob, '#7a4a2a'); px(X + 1, Y + bob, '#7a4a2a'); px(X, Y - 1 + bob, hull); px(X, Y - 2 + bob, hull); px(X + dx, Y - 1 + bob, hull); }
     }
-    // wiatraki salin: ciemne śmigła na zmianę + i x (białe znikały na jasnych salinach)
-    for (const [mx, my] of mills) {
-      const X = Math.round(mx), Y = Math.round(my) - 2, f = Math.floor(t * 3) % 2;
-      px(X, Y + 1, '#e8dcc0'); px(X, Y + 2, '#e8dcc0'); px(X, Y, '#7a4a2a');
-      for (const [a, b] of f ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[1, 1], [-1, -1], [1, -1], [-1, 1]]) if (!(a === 0 && b === 1)) px(X + a, Y + b, '#3a2a1e');
-    }
     // dym Etny: kłęby co 0,7 s, wiatr na wschód; nocą żar w kraterze
     if (night && Math.floor(t * 3) % 2) px(etna[0], etna[1] - 1, '#ff7a2a');
     for (let j = 0; j < 9; j++) {
@@ -528,7 +490,8 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
   const ctx = cv.getContext('2d')!;
   const month = today().getMonth() + 1;
   const { W, H } = raster();
-  const base = terrain(month), lf = life(base.roads, month), sprites = plotSprites();
+  const base = terrain(month), lf = life(base.roads, month), sprites = plotSprites(), mk = marksLayer();
+  const mill = (() => { const r = markBoxes().trapani, m = MARKS.trapani.mill!; return [r[0] / MS + m[0], r[1] / MS + m[1]]; })();
   let top = labels(month);
   placeMemo = { place: top.place, anchor: top.anchor };
   const TAGS: (TagInfo | null)[] = [null, ...city.tags];
@@ -552,6 +515,14 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
     if (night) { ctx.fillStyle = 'rgba(14,22,58,0.55)'; ctx.fillRect(0, 0, cv.width, cv.height); }
     lf.draw(t, night);
     ctx.drawImage(lf.cv, 0, 0, W * PX * U, H * PX * U);
+    ctx.drawImage(night ? mk.night : mk.day, 0, 0);
+    // śmigła wiatraka w Trapani: na zmianę + i x, co trzecią część sekundy
+    { const f = Math.floor(t * 3) % 2, [hx, hy] = mill, arms = f ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[1, 1], [-1, -1], [1, -1], [-1, 1]];
+      // siatka pikseli rysunku (MS punktu); hx, hy w pikselach rysunku
+      const q = MS * U, cell = (x: number, y: number, c: string, grow = 0) => { ctx.fillStyle = c; ctx.fillRect(x * q - grow, y * q - grow, q + 2 * grow, q + 2 * grow); };
+      for (const [a, b] of arms) for (let k = 1; k <= 5; k++) cell(hx + a * k, hy + b * k, '#1b130c', 1);
+      for (const [a, b] of arms) for (let k = 2; k <= 5; k++) cell(hx + a * k, hy + b * k, night ? '#8f8a80' : '#fbf4e4');
+      cell(hx, hy, '#7a4a2a', 1); }
     ctx.drawImage(top.cv, 0, 0);
     // wskazane miejsce: czerwona ramka w pikselach mapy
     const r = rectOf(hl);
@@ -560,8 +531,9 @@ export function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: b
       ctx.fillStyle = '#fbf4e4'; ctx.fillRect(x0 - a / 2, y0 - a / 2, x1 - x0 + a, a / 2); ctx.fillRect(x0 - a / 2, y1, x1 - x0 + a, a / 2); ctx.fillRect(x0 - a / 2, y0, a / 2, y1 - y0); ctx.fillRect(x1, y0, a / 2, y1 - y0);
       ctx.fillStyle = '#b8321f'; ctx.fillRect(x0, y0, x1 - x0, a / 2); ctx.fillRect(x0, y1 - a / 2, x1 - x0, a / 2); ctx.fillRect(x0, y0, a / 2, y1 - y0); ctx.fillRect(x1 - a / 2, y0, a / 2, y1 - y0);
     }
-    // miniatura działki z planszy nad wskazanym miejscem (na mapie miejsca są narysowane w terenie)
-    const tg = TAGS[hl], sp = tg && sprites[tg.id];
+    // miniatura działki z planszy nad wskazanym miejscem poza miastem (w Palermo wycinki kafla miasta wyglądały słabo,
+    // a rysunek miasta na mapie mówi dość)
+    const tg = TAGS[hl], sp = tg && !TOWN.includes(tg.id) && sprites[tg.id];
     if (r && sp) {
       const [sx, sy, sw, shh] = trim(sp), f = Math.max(...[1, 0.5, 1 / 3].filter((q) => sw * q <= 84 && shh * q <= 70), 1 / 3);
       const dw = Math.round(sw * f), dh = Math.round(shh * f), pad = 4;
@@ -674,5 +646,5 @@ export function closeup2d(tagId: string): Closeup | null {
 }
 
 export const SICILIA_2D_LEDE = 'All of Sicily as a flat pixel map, north at the top. Each place has its food beside its name, and groves, orchards, vineyards and salt pans show what grows where; the fruit on the trees follows the months. Cars run on the motorways, ferries and fishing boats cross the sea and Etna smokes. Places are drawn much larger than they really are. Pick one to see its plot up close.';
-export const SICILIA_2D_ALT = 'Pixel-art map of Sicily seen from above with north at the top: green coasts, golden wheat in the interior, forests in the northern mountains and dark Etna in the east with smoke drifting from the crater. Small models of the food places stand around the island on dotted leader lines, each with a label and a food pictogram; citrus groves near Catania and Siracusa, vineyards at Marsala and salt pans at Trapani. Tiny cars move along the grey motorways and ferries, hydrofoils and fishing boats cross the blue sea.';
+export const SICILIA_2D_ALT = 'Pixel-art map of Sicily seen from above with north at the top: green coasts, golden wheat in the interior, forests in the northern mountains and dark Etna in the east with smoke drifting from the crater. Small drawings mark the food places: the cathedral and red domes of Palermo, the bathing house on stilts at Mondello, a windmill and salt heaps at Trapani, the lava-stone elephant of Catania, the stepped church of Modica and more, each with a label and a food pictogram; citrus groves near Catania and Siracusa, vineyards at Marsala and salt pans at Trapani. Tiny cars move along the grey motorways and ferries, hydrofoils and fishing boats cross the blue sea.';
 export const OSM_CREDIT = 'Motorways: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL 1.0.';
