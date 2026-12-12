@@ -116,6 +116,18 @@ function label(x: number, y: number, text: string, sub?: string) {
   return { w, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${x - w / 2}" y="${y - 5.2}" width="${w}" height="${h}" rx="1"/><text class="lbl" x="${x}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${x}" y="${y + 3.9}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
 }
 
+/** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): ciekawostka (klucz z `more` tagu) → punkt
+ *  sceny w polu 320 × 200. Tylko tam, gdzie na rysunku jest coś, na co da się wskazać; ognisko odczytane z siatki
+ *  nałożonej na scenę (sceny Cabras i Gavoi rysuje sesja food-italy-35 w scenes/: przesunięty element = nowy punkt). */
+const HOTSPOTS: Record<string, Record<string, [number, number]>> = {
+  pastori: { 'The pig': [110, 136], 'The salt': [225, 134], Flavours: [24, 178], 'Other ways': [206, 178] },
+  // Cabras i Gavoi: punkty z kodu scen od food-italy-35 (12 grudnia 2026)
+  cabras: { 'What it is': [252, 160], 'The lagoon': [62, 125], 'At the table': [299, 177] },
+  gavoi: { 'The villages': [250, 95], 'The name': [154, 165], 'The cheese': [214, 177], History: [203, 143] },
+};
+/** sceny własne (nie powiększona winieta): tylko na nich są znaczniki */
+const OWN_SCENES = new Set(['pastori', 'cabras', 'gavoi']);
+
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
@@ -254,6 +266,8 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   /* ---------- ruch: rożen (pętla) i przerwa w animacjach, gdy otwarta jest duża karta ---------- */
   let spits: Spit[] = [], raf = 0;
   let cardEl: HTMLElement | null = null, cardFrom: Element | null = null, uid = 0, cardTag = 0;
+  /** znaczniki sceny otwartej karty: zamknięcie dymka (true, gdy był otwarty) i sprzątanie */
+  let hsTipClose: (() => boolean) | null = null, hsStop: (() => void) | null = null;
   function collect() {
     const els = [...wrap.querySelectorAll<SVGGElement>('[data-spit]'), ...(cardEl ? cardEl.querySelectorAll<SVGGElement>('[data-spit]') : [])];
     spits = els.map((el) => {
@@ -289,7 +303,8 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   }
   const onKey = (e: KeyboardEvent) => {
     if (!cardEl) return;
-    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeCard(); return; }
+    // Escape: najpierw dymek znacznika na scenie, potem karta
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (!hsTipClose?.()) closeCard(); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       e.stopImmediatePropagation(); e.preventDefault(); page(e.key === 'ArrowLeft' ? 'prev' : 'next'); return;
     }
@@ -303,6 +318,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   };
   function closeCard() {
     if (!cardEl) return;
+    hsStop?.(); hsStop = hsTipClose = null;
     cardEl.remove(); cardEl = null;
     cp?.classList.remove('fm-card-open');
     window.removeEventListener('keydown', onKey, true);
@@ -321,6 +337,10 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     const scene = t.id === 'pastori' ? scenePastori(u) : t.id === 'cabras' ? sceneCabras(u) : t.id === 'gavoi' ? sceneGavoi(u) : sceneVignette(VIG[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
+    // znaczniki na scenie: numer ciekawostki (1, 2, …) tylko dla tych, które mają punkt na rysunku
+    const hsAt = OWN_SCENES.has(t.id) ? HOTSPOTS[t.id] ?? {} : {}, hsN: number[] = [];
+    let hsCount = 0;
+    (t.more ?? []).forEach(([k], i) => { if (hsAt[k]) hsN[i] = ++hsCount; });
     // pasek na dole karty: poprzednie i następne miejsce z nazwami, w środku numer karty
     const at = ORDER.indexOf(tag), n = ORDER.length;
     const navBtn = (dir: 'prev' | 'next') => {
@@ -341,7 +361,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     // treść przewija się pod przyciskiem, który stoi w miejscu
     cardEl.innerHTML = `<div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
       <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()})"></div></div>
-        ${t.more?.length ? `<dl class="fm-card-facts">${t.more.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
+        ${t.more?.length ? `<dl class="fm-card-facts">${t.more.map(([k, v], i) => `<div data-fact="${i}"><dt>${hsN[i] ? `<span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>` : ''}${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
       <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}">${esc(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
@@ -355,6 +375,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     wireDishes(cardEl);
     cardEl.querySelectorAll<HTMLButtonElement>('.fm-mark [data-mark]').forEach((b) => (b.onclick = () => toggleMark(b.closest<HTMLElement>('.fm-mark')!.dataset.dish!, b.dataset.mark as Mark)));
     cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, false));
+    if (hsCount) wireHotspots(cardEl, t, hsAt, hsN);
     cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
     // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść)
@@ -373,6 +394,73 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     if (!raf) spin(performance.now());
     (navFocus ? cardEl.querySelector<HTMLElement>(`.fm-card-${navFocus}`) ?? inner : inner).focus({ preventScroll: true });
     navFocus = '';
+  }
+  /** Znaczniki na scenie: przyciski z numerami ciekawostek nad rysunkiem (położenie jak przycięcie sceny: slice), dymek
+   *  z ciekawostką po kliknięciu, a najechanie na znacznik albo na ciekawostkę na liście podświetla parę. */
+  function wireHotspots(card: HTMLElement, t: TagInfo, at: Record<string, [number, number]>, nums: number[]) {
+    const scene = card.querySelector<HTMLElement>('.fm-card-scene')!, facts = [...card.querySelectorAll<HTMLElement>('.fm-card-facts [data-fact]')];
+    const more = t.more ?? [];
+    const btns = more.flatMap(([k], i) => {
+      const p = at[k];
+      if (!p || !nums[i]) return [];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'fm-hs'; b.dataset.fact = String(i); b.textContent = String(nums[i]);
+      b.setAttribute('aria-label', `${nums[i]}: ${k}`); b.setAttribute('aria-expanded', 'false');
+      scene.append(b);
+      return [{ b, i, p }];
+    });
+    const tip = document.createElement('div');
+    tip.className = 'fm-hs-tip'; tip.setAttribute('role', 'status'); tip.hidden = true;
+    scene.append(tip);
+    let open = -1;
+    const box = () => { const W = scene.clientWidth, H = scene.clientHeight, k = Math.max(W / 320, H / 200); return { W, H, k, ox: (W - 320 * k) / 2, oy: (H - 200 * k) / 2 }; };
+    function place() {
+      const g = box();
+      for (const { b, p } of btns) { b.style.left = `${g.ox + p[0] * g.k}px`; b.style.top = `${g.oy + p[1] * g.k}px`; }
+      if (open >= 0) placeTip();
+    }
+    function placeTip() {
+      const it = btns.find((x) => x.i === open);
+      if (!it) return;
+      const g = box(), x = g.ox + it.p[0] * g.k, y = g.oy + it.p[1] * g.k, w = Math.min(290, g.W - 16);
+      tip.style.width = `${w}px`;
+      tip.style.left = `${Math.max(8, Math.min(g.W - w - 8, x - w / 2))}px`;
+      // nad znacznikiem, gdy jest w dolnej połowie sceny, inaczej pod nim
+      if (y > g.H / 2) { tip.style.top = ''; tip.style.bottom = `${g.H - y + 20}px`; } else { tip.style.bottom = ''; tip.style.top = `${y + 20}px`; }
+    }
+    const light = (i: number) => {
+      for (const { b, i: j } of btns) b.classList.toggle('on', j === i);
+      facts.forEach((f) => f.classList.toggle('on', +f.dataset.fact! === i));
+    };
+    function show(i: number) {
+      open = i;
+      const [k, v] = more[i];
+      tip.innerHTML = `<b>${esc(k)}</b> ${esc(v)}`;
+      tip.hidden = false;
+      for (const { b, i: j } of btns) b.setAttribute('aria-expanded', String(j === i));
+      light(i); placeTip();
+    }
+    function hide() {
+      if (open < 0) return false;
+      open = -1; tip.hidden = true;
+      for (const { b } of btns) b.setAttribute('aria-expanded', 'false');
+      light(-1);
+      return true;
+    }
+    for (const { b, i } of btns) {
+      b.onclick = (e) => { e.stopPropagation(); if (open === i) hide(); else show(i); };
+      b.onmouseenter = b.onfocus = () => light(i);
+      b.onmouseleave = b.onblur = () => light(open);
+    }
+    // podświetlają się tylko ciekawostki ze znacznikiem na scenie
+    facts.filter((f) => nums[+f.dataset.fact!]).forEach((f) => { f.onmouseenter = () => light(+f.dataset.fact!); f.onmouseleave = () => light(open); });
+    // stuknięcie w scenę poza znacznikiem zamyka dymek
+    scene.addEventListener('click', (e) => { if (!(e.target as Element).closest('.fm-hs, .fm-hs-tip')) hide(); });
+    const ro2 = new ResizeObserver(place);
+    ro2.observe(scene);
+    place();
+    hsTipClose = hide;
+    hsStop = () => ro2.disconnect();
   }
   /** oznaczenie dania (tutaj, w panelu obok albo w innej karcie przeglądarki): przyciski, kropki przy daniach, pieczątka */
   function refreshMarks() {

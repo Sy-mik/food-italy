@@ -112,6 +112,26 @@
 .fm-card-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 28px; margin: 0; padding: 14px 26px 22px; }
 .fm-card-facts dt { font: 700 17px/1.2 var(--font-display, 'Bodoni Moda', Georgia, serif); margin-top: 8px; }
 .fm-card-facts dd { margin: 2px 0 6px; font-size: 14.5px; }
+/* znaczniki na scenie (punkt 7, 12 grudnia 2026): numer ciekawostki nad rysunkiem, ten sam numer przy ciekawostce
+   na liście; najechanie na jedno podświetla drugie, kliknięcie otwiera dymek z ciekawostką */
+.fm-hs { position: absolute; z-index: 2; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 2px solid #2a1c12; border-radius: 50%;
+  background: #fbf3e2; color: #2a1c12; font: 700 14px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); cursor: pointer;
+  box-shadow: 0 2px 0 #2a1c12, 0 0 0 4px #fbf3e266; transition: transform .12s, background-color .12s; }
+.fm-hs::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; } /* większe pole do stuknięcia */
+.fm-hs:hover, .fm-hs.on { background: #c0392b; color: #fff; transform: scale(1.12); }
+.fm-hs[aria-expanded="true"] { background: #2a1c12; color: #fbf3e2; }
+.fm-hs:focus-visible { outline: 3px solid #f4c430; outline-offset: 3px; }
+.fm-hs-tip { position: absolute; z-index: 3; box-sizing: border-box; padding: 9px 12px; border: 2px solid #2a1c12; border-radius: 4px;
+  background: #fbf3e2; color: #2a1c12; font-size: 14px; line-height: 1.4; box-shadow: 3px 3px 0 #2a1c12; }
+.fm-hs-tip b { font-family: var(--font-display, 'Bodoni Moda', Georgia, serif); font-size: 15px; margin-right: 4px; }
+.fm-hs-n { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 7px; border: 1.5px solid #2a1c12; border-radius: 50%;
+  font: 700 12px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); vertical-align: 2px; transition: background-color .12s, color .12s; }
+.fm-card-facts [data-fact] { border-radius: 4px; transition: background-color .12s; }
+.fm-card-facts [data-fact].on { background: #f3dfb6; box-shadow: 0 0 0 6px #f3dfb6; }
+.fm-card-facts [data-fact].on .fm-hs-n { background: #c0392b; border-color: #c0392b; color: #fff; }
+.fm-card-phone .fm-hs-tip { font-size: 13px; line-height: 1.35; padding: 7px 10px; }
+.fm-card-phone .fm-hs-tip b { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .fm-hs, .fm-hs-n, .fm-card-facts [data-fact] { transition: none; } .fm-hs:hover, .fm-hs.on { transform: none; } }
 .fm-card-text { padding: 64px 26px 26px; }
 .fm-card-text h2 { font: 700 32px/1.08 var(--font-display, 'Bodoni Moda', Georgia, serif); margin: 0 0 14px; text-wrap: balance; }
 .fm-card-text > p { margin: 12px 0 0; }
