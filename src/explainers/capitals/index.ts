@@ -432,8 +432,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!board || view.moved) return;
     const sign = board.signAt(e.clientX, e.clientY);
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
-    // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie)
-    if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); return; }
+    // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
+    // miejsca (regCard, ?phone=cards na Sardynii) otwiera ją jak w pasku kart
+    if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
     // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę
     if (strip) { const t = tagAtPoint(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); return; }
@@ -447,7 +448,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** Duża karta: strzałki w niej przechodzą do innego miejsca jak kliknięcie na mapie (pinezka, przybliżenie, pasek kart
    *  na telefonie), potem otwiera się jego karta. */
   function goPlace(t: number) {
-    if (strip) { if (!strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } }
+    // telefon z kartami: lista przewija się do karty miejsca, a okno nad nią samo na nie najedzie
+    if (cards) view.scrollToCard(t, false);
+    else if (strip) { if (!strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } }
     else {
       pinned = t; hover = 0; show(); zoom(t);
       if (full) dishList.querySelector(`.cp-place[data-tag="${t}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -566,6 +569,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
       legend.append(b);
     });
     if (cards) fillThumbs();
+    // karty pod oknem przy mapie z dużą kartą miejsca: przycisk, który ją otwiera (jak w pasku kart i w panelu obok);
+    // lista najpierw dojeżdża do tej karty, więc po zamknięciu dużej okno pokazuje to miejsce
+    if (cards && reg?.card) info.querySelectorAll<HTMLElement>('.cp-pc[data-tag]').forEach((sec) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cp-open-card'; b.textContent = 'Open the big card';
+      b.onclick = () => goPlace(+sec.dataset.tag!);
+      sec.querySelector('.cp-pc-txt')?.before(b);
+    });
     strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '', card: reg?.card ? openCard : undefined });
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     // miejsce z adresu (tylko przy pierwszym otwarciu): wskazane i przybliżone; telefon przewija do jego karty niżej
