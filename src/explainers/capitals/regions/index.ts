@@ -18,10 +18,13 @@ import { PALERMO_SCENE } from './scenes-sicilia/palermo';
 import { MODICA_SCENE } from './scenes-sicilia/modica';
 import { createBoard as createBoard2d, closeup2d, SICILIA_2D_LEDE, SICILIA_2D_ALT, OSM_CREDIT } from './sicilia-2d';
 import { PALERMO } from '../cities/palermo';
-import { createFlatBoard, openFlatCard, syncFlatCard, SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './flat';
+import { flatBoard, openFlatCard, syncFlatCard, SARDEGNA_FLAT, SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT, CALABRIA, CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './flat';
 import { CAGLIARI } from '../cities/cagliari';
+import { CATANZARO } from '../cities/catanzaro';
+import { CITIES } from '../cities';
+import type { FlatRegion } from './flat/region';
 
-/** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia z papieru, flat/) zamiast makiety 3D: bez obrotu.
+/** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia i Kalabria z papieru, flat/) zamiast makiety 3D: bez obrotu.
  *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty, `go` przechodzi
  *  do innego miejsca (strzałki w karcie) tak jak kliknięcie na mapie, a ono otwiera jego kartę.
  *  syncCard: wskazano miejsce (0 = cały region); karta innego miejsca się zamyka. */
@@ -31,14 +34,49 @@ const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
   // Sardynia: domyślnie mapa z papieru (flat/, 11 grudnia 2026); ?island3d: makieta 3D
   cagliari: () => (island2d()
-    ? { city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: createFlatBoard }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }
+    ? { city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }
     : { city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
+  // Kalabria: mapa z papieru jak Sardynia (flat/calabria.ts, 12 grudnia 2026); ?board3x3 przywraca planszę Catanzaro
+  catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(CALABRIA) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Sycylia: domyślnie płaska mapa 2D (sicilia-2d.ts, 11 grudnia 2026); ?island3d albo ?hd: makieta 3D, liczona dopiero tutaj
   palermo: () => {
     if (sicily2d()) return { city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true };
     const m = sicilia(); return { city: m.city, make: engine(m.geo), credit: TERRAIN };
   },
 };
+/* Mapy z papieru kolejnych regionów (noc 12/13 grudnia 2026, Szymon: „alternatywa do obecnych widoków”): tylko pod
+   ?region, domyślnie zostaje plansza 3×3. Każda ładuje się osobno (dane ok. 250 kB): capitals/index.ts woła prepare()
+   przed regionModel(). */
+interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
+const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
+  bari: () => import('./flat/puglia'),
+  napoli: () => import('./flat/campania'),
+  firenze: () => import('./flat/toscana'),
+  milano: () => import('./flat/lombardia'),
+  torino: () => import('./flat/piemonte'),
+  bologna: () => import('./flat/emilia'),
+  venezia: () => import('./flat/veneto'),
+  roma: () => import('./flat/lazio'),
+  genova: () => import('./flat/liguria'),
+  laquila: () => import('./flat/abruzzo'),
+  campobasso: () => import('./flat/molise'),
+  perugia: () => import('./flat/umbria'),
+  matera: () => import('./flat/basilicata'),
+};
+const FLAT_CREDIT = 'Region borders: ISTAT via openpolis/geojson-italy (CC BY). Lakes: Natural Earth. Towns and peaks: © OpenStreetMap contributors (ODbL).';
+const flatLoaded = new Map<string, FlatMod | null>();
+/** dane regionu są gotowe (albo region ich nie potrzebuje) */
+export const ready = (cityId: string) => !FLAT_LAZY[cityId] || flatLoaded.has(cityId);
+/** ładuje mapę z papieru regionu stolicy; po błędzie zostaje zwykła plansza */
+export async function prepare(cityId: string) {
+  if (ready(cityId)) return;
+  try { flatLoaded.set(cityId, await FLAT_LAZY[cityId]()); } catch (e) { console.warn('regions: paper map failed to load for', cityId, e); flatLoaded.set(cityId, null); }
+}
+function lazyFlat(cityId: string): RegionModel | undefined {
+  const f = flatLoaded.get(cityId), base = (CITIES as Record<string, City>)[cityId];
+  if (!f || !base) return undefined;
+  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard };
+}
 /** ?hd: Sycylia dwa razy gęściej (2,4 pola na km, docs/PLAN-SYCYLIA.md), próbnie. Dane (1,8 MB) ładują się osobno, tylko
  *  z tą flagą; wołać przed pierwszym regionModel('palermo'). */
 export async function loadHd() {
@@ -55,7 +93,7 @@ const island2d = () => !new URLSearchParams(location.search).has('island3d');
 let hdOn = false;
 /** makieta regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */
 export function regionModel(cityId: string) {
-  if (!DEFS[cityId]) return undefined;
+  if (!DEFS[cityId]) { if (!cache.has(cityId)) { const m = lazyFlat(cityId); if (m) cache.set(cityId, m); } return cache.get(cityId); }
   if (!cache.has(cityId)) cache.set(cityId, DEFS[cityId]());
   return cache.get(cityId);
 }

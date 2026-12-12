@@ -34,6 +34,9 @@ const REGIONS = {
     cut: (lat, lon) => lon < (lat < 38.23 ? 15.6 : lat < 38.29 ? 15.618 + (lat - 38.23) * 1.24 : 15.4) && (lat > 37.2 || lon > 12.3) && lat > 36.3,
   },
 };
+// Kalabria do mapy z papieru (prototypes/calabria-2d.html): bez cięcia, bo sąsiedzi (Basilicata, czubek Sycylii) mają
+// zostać na mapie jako blade tło; granicę regionu rysuje dopiero generator mapy z granic ISTAT. Pollino ma 2267 m.
+REGIONS.calabria = { center: [39.0, 16.3], scale: 1.2, side: 720, unit: 2, north: [0, -1], cut: () => true };
 // Sycylia dwa razy gęściej (2,4 pola na km, pole ok. 415 m; docs/PLAN-SYCYLIA.md): ten sam środek, obrót i granica, bok
 // dwa razy większy; kafle zoom 10 (piksel ok. 120 m), bo przy zoom 9 próbki pola tylko interpolowałyby te same piksele
 REGIONS.sicilia2 = { ...REGIONS.sicilia, scale: 2.4, side: 784, zoom: 10 };

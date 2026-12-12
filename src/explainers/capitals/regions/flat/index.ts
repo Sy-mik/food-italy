@@ -1,20 +1,17 @@
-// Sardynia jako mapa z papieru (styl C prototypu prototypes/sardegna-2d.html) zamiast makiety 3D: rozmowa 11 grudnia
-// 2026, Szymon wybrał ten styl i poprosił, żeby zastąpił widok Sardynii. Wyspa z pasów wysokości wyciętych jak arkusze
+// Mapy regionów z papieru (styl C prototypu prototypes/sardegna-2d.html) zamiast makiety 3D: rozmowa 11 grudnia
+// 2026, Szymon wybrał ten styl dla Sardynii; 12 grudnia doszła Kalabria. Region z pasów wysokości wyciętych jak arkusze
 // papieru, miejsca to naklejki z ręcznie rysowanymi winietami, a na nich ruch (ogień, rożen, dym, łódź, owce, flaga).
-// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; własne sceny mają ognisko pasterzy,
-// Cabras i Gavoi, pozostałe miejsca pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D (regions/index.ts).
+// Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (openCard; własne sceny ma tylko część miejsc,
+// pozostałe pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D Sardynii (regions/index.ts).
+//
+// Wszystko, czym regiony się różnią, jest w ustawieniach regionu (region.ts; sardegna.ts, calabria.ts): geometria,
+// winiety, miejsca, podpisy, ozdoby, sceny. flatBoard(region) daje createBoard dla silnika.
 //
 // Mapa udaje Board silnika (engine.ts) jak regions/sicilia-2d.ts: płótno planszy jest puste i przezroczyste, a nad nim
 // leży SVG tej samej wielkości (pointer-events: none), więc przybliżanie, gesty, panel z miejscami, pasek kart na
 // telefonie i adresy miejsc działają jak przy makiecie. Miejsce pod kursorem liczy tagAt z prostokątów winiet.
 // Bez obrotu (mapa ma północ u góry); NIGHT kładzie na mapę granatową zasłonę.
-//
-// Z danych: wybrzeże i pasy wysokości z regions/data/sardegna.flat.json (z sardegna.relief.json, Tilezen Terrain Tiles,
-// generator w prototypes/sardegna-2d-src/: gen.mjs, potem flat.mjs), punkty miejsc z plot-geo.ts, Cagliari
-// z region-capitals.ts, treści miejsc z tagów planszy Cagliari (cities/cagliari.ts). Umowne: kolory arkuszy, rysunki,
-// przesunięcia winiet od punktów, położenie ogniska pasterzy (obok Gavoi) i trzech pieczątek w zatoce Cagliari.
 import './flat.css';
-import GEO from '../data/sardegna.flat.json';
 import type { Board, City, TagInfo } from '../../engine';
 import { dishes, dishesByRegion, ICONS, iconFor, type DishEntry } from '../../../../data';
 import { illustrationFor } from '../../../../illustrations';
@@ -26,44 +23,28 @@ import { passportHref } from '../../../../passport/toast';
 import { regionName } from '../../../../strings';
 import { PLOT_WHERE } from '../../plot-geo';
 import { REGION_CAPITALS } from '../../../../region-capitals';
-import { VIG, sticker, compass, scaleBar, boat, nuraghe, scenePastori, sceneVignette } from './art';
-import { sceneCabras } from './scenes/cabras';
-import { sceneGavoi } from './scenes/gavoi';
+import { sticker, sceneVignette } from './art';
+import type { FlatRegion } from './region';
+import { unfilter } from './unfilter';
+import { createBase } from './base';
 
-export const SARDEGNA_FLAT_LEDE = 'All of Sardinia as a paper map, north at the top: the island is cut from stacked sheets, one for each band of height, and the pictures of the places are drawn much larger than they really are. Cagliari is on the southern coast. The places in the countryside stand where they really are; the shepherds’ fire and the three places inside Cagliari are placed by eye. Pick a place to open its big card.';
-export const SARDEGNA_FLAT_ALT = 'Paper-cut map of Sardinia with north at the top and the sea around it. The island is cut from stacked sheets of coloured paper, one for each band of height, greener and darker towards the mountains in the centre and east. Paper stickers mark the food places: Cagliari’s walled hill and tower on the southern coast with three dish stamps in its gulf, a reed boat on the Cabras lagoon in the west, a bakery with stacks of flat bread near Nuoro, a stone hut with sheep and cheeses at Gavoi, a fire with a suckling pig on a turning spit beside it, a stone tower above the sea in Ogliastra and a granite farmhouse with cork oaks in Gallura.';
+export { SARDEGNA_FLAT, SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
+export { CALABRIA, CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './calabria';
+export type { FlatRegion } from './region';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const [VX, VY, VW, VH] = GEO.viewBox;
 /** piksele płótna planszy na kilometr (płótno jest puste, liczy się tylko jego rozmiar dla przybliżania) */
 const U = 4;
-const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((GEO.center[0] * Math.PI) / 180);
-/** punkt (długość, szerokość) na mapie: 1 jednostka = 1 km, północ u góry */
-const geo = (p: readonly number[]): [number, number] => [(p[0] - GEO.center[1]) * KM_LON, -(p[1] - GEO.center[0]) * KM_LAT];
 const add = (a: number[], b: number[]): [number, number] => [a[0] + b[0], a[1] + b[1]];
-
-/** Miejsca na mapie, według id tagu: winieta przesunięta o `off` od swojego punktu (`near`: punkt innego miejsca, bez
- *  kropki), `sub`: miasto pod nazwą; miejsca w Cagliari to pieczątki przesunięte o `stamp` od miasta. */
-interface Spot { vig?: string; off?: number[]; near?: string; sub?: string; stamp?: number[]; short?: string }
-const SPOTS: Record<string, Spot> = {
-  gallura: { vig: 'gallura', off: [2, -2] },
-  barbagia: { vig: 'carasau', off: [11, -11], sub: 'Nuoro' },
-  gavoi: { vig: 'gavoi', off: [-1, 8] },
-  ogliastra: { vig: 'ogliastra', off: [13, 9], sub: 'Lanusei' },
-  cabras: { vig: 'cabras', off: [-11, 0] },
-  pastori: { vig: 'pastori', near: 'gavoi', off: [-35, -13] },
-  mercato: { stamp: [-12, 14], short: 'Market' },
-  trattoria: { stamp: [0, 19], short: 'Trattoria' },
-  pasticceria: { stamp: [12, 14], short: 'Pastry shop' },
-};
-/** winieta samego miasta (bez tagu: miejsca w nim to pieczątki) */
-const CITY_OFF = [-2, -17];
-const AREAS_SHOWN = ['Nurra', 'Logudoro', 'Anglona', 'Baronia', 'Planargia', 'Marmilla', 'Campidano', 'Sulcis', 'Iglesiente', 'Sarrabus', 'Trexenta'];
-const TOWNS: Record<string, string> = { sassari: 'Sassari', olbia: 'Olbia', oristano: 'Oristano', alghero: 'Alghero', iglesias: 'Iglesias' };
-/** winieta: 26 km szerokości (ok. 18% szerokości wyspy), pole rysunku 100 × 80 */
-const VIG_W = 26, VS = VIG_W / 100, VH2 = VIG_W * 0.4;
-/** wyspa z winietami (do kadru całej mapy) */
-const ISLAND = [-92, -140, 88, 142];
+/** Kadr i miary mapy regionu: viewBox, punkt (długość, szerokość) → km mapy (północ u góry), wielkość winiety. */
+function metrics(R: FlatRegion) {
+  const [VX, VY, VW, VH] = R.geo.viewBox, c = R.geo.center;
+  const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
+  const geo = (p: readonly number[]): [number, number] => [(p[0] - c[1]) * KM_LON, -(p[1] - c[0]) * KM_LAT];
+  /** winieta: pole rysunku 100 × 80 o szerokości VIG_W km */
+  const VIG_W = R.vigW ?? 26;
+  return { VX, VY, VW, VH, geo, VIG_W, VS: VIG_W / 100, VH2: VIG_W * 0.4 };
+}
 
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
 const byDish = (id: string) => dishes.find((d) => d.id === id);
@@ -110,32 +91,29 @@ function stampSvg(id: string, x: number, y: number, r: number, uid: string) {
   return `<g filter="url(#fm-stickC)"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--cat-${d.category})"/>
     <clipPath id="fm-cp-${uid}"><circle cx="${x}" cy="${y}" r="${ri}"/></clipPath><circle cx="${x}" cy="${y}" r="${ri}" fill="#fbf4e4"/>${pic}</g>`;
 }
-/** Podpis miejsca na papierowej karteczce; zwraca też szerokość (pieczątki stoją na prawo od niej). */
-function label(x: number, y: number, text: string, sub?: string) {
-  const w = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0), h = sub ? 10.4 : 7.2;
-  return { w, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${x - w / 2}" y="${y - 5.2}" width="${w}" height="${h}" rx="1"/><text class="lbl" x="${x}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${x}" y="${y + 3.9}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
+/** Pieczątka miejsca bez dania (osteria, okienko z winem, tratturo): pierścień i rysunek `glyph` (SVG 20 × 20). */
+function glyphSvg(glyph: string, x: number, y: number, r: number) {
+  return `<g filter="url(#fm-stickC)"><circle cx="${x}" cy="${y}" r="${r}" fill="#76604a"/><circle cx="${x}" cy="${y}" r="${r * 0.74}" fill="#fbf4e4"/>
+    <svg class="vig" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" viewBox="0 0 20 20">${glyph}</svg></g>`;
 }
-
-/** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): ciekawostka (klucz z `more` tagu) → punkt
- *  sceny w polu 320 × 200. Tylko tam, gdzie na rysunku jest coś, na co da się wskazać; ognisko odczytane z siatki
- *  nałożonej na scenę (sceny Cabras i Gavoi rysuje sesja food-italy-35 w scenes/: przesunięty element = nowy punkt). */
-const HOTSPOTS: Record<string, Record<string, [number, number]>> = {
-  pastori: { 'The pig': [110, 136], 'The salt': [225, 134], Flavours: [24, 178], 'Other ways': [206, 178] },
-  // Cabras i Gavoi: punkty z kodu scen od food-italy-35 (12 grudnia 2026)
-  cabras: { 'What it is': [252, 160], 'The lagoon': [62, 125], 'At the table': [299, 177] },
-  gavoi: { 'The villages': [250, 95], 'The name': [154, 165], 'The cheese': [214, 177], History: [203, 143] },
-};
-/** sceny własne (nie powiększona winieta): tylko na nich są znaczniki */
-const OWN_SCENES = new Set(['pastori', 'cabras', 'gavoi']);
+/** Podpis miejsca na papierowej karteczce; zwraca też szerokość (pieczątki stoją na prawo od niej). */
+function label(x: number, y: number, text: string, sub?: string, k = 1) {
+  const w = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0) * k, h = (sub ? 10.4 : 7.2) * k;
+  return { w, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${x - w / 2}" y="${y - 5.2 * k}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${x}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${x}" y="${y + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
+}
 
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
-function buildMap(tags: (TagInfo | null)[], T: Record<string, number>) {
-  const where = PLOT_WHERE.cagliari ?? {}, cityPt = geo(REGION_CAPITALS['20'].coords);
+function buildMap(R: FlatRegion, tags: (TagInfo | null)[], T: Record<string, number>) {
+  const { VX, VY, VW, VH, geo, VIG_W, VS, VH2 } = metrics(R), SPOTS = R.spots, GEO = R.geo;
+  const where = PLOT_WHERE[R.city] ?? {}, cityPt = geo(REGION_CAPITALS[R.code].coords);
+  // k: skala podpisów i pieczątek na większych mapach (Kalabria i Sardynia: 1)
+  const k = R.ui ?? 1, sr = 4.3 * k, sd = 9.4 * k;
   const hits: Hit[] = [];
   let places = '';
-  const spotPt = (id: string) => (where[id] ? geo(where[id]) : null);
+  // `at`: własny punkt miejsca na tej mapie (PLOT_WHERE bywa celowo przesunięty dla innej mapy)
+  const spotPt = (id: string) => { const a = SPOTS[id]?.at ?? where[id]; return a ? geo(a) : null; };
   for (const t of tags) {
     if (!t || t.chip === false) continue;
     const s = SPOTS[t.id], tag = T[t.id];
@@ -145,50 +123,61 @@ function buildMap(tags: (TagInfo | null)[], T: Record<string, number>) {
     if (!base || !s.vig) { console.warn('regions/flat: no point for', t.id); continue; }
     const [ax, ay] = add(base, s.off ?? [0, 0]), top = ay - VH2, bottom = ay + VH2;
     let g = '';
-    if (pt && Math.hypot(pt[0] - ax, pt[1] - bottom) > 5) g += `<path class="lead" d="M${pt[0].toFixed(1)} ${pt[1].toFixed(1)}L${ax.toFixed(1)} ${bottom.toFixed(1)}"/>`;
-    if (pt) g += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="1.2" fill="#fbf4e4" stroke="#2a1c12" stroke-width=".4"/>`;
-    g += sticker(VIG[s.vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
-    const ly = bottom + 5.6, nearName = s.near ? shortName(tags[T[s.near]] ?? t) : '';
-    const { svg, w } = label(ax, ly, shortName(t), s.near ? `beside ${nearName}` : s.sub);
+    if (pt && Math.hypot(pt[0] - ax, pt[1] - bottom) > 5 * k) g += `<path class="lead" d="M${pt[0].toFixed(1)} ${pt[1].toFixed(1)}L${ax.toFixed(1)} ${bottom.toFixed(1)}"/>`;
+    if (pt) g += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${1.2 * k}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="${0.4 * k}"/>`;
+    g += sticker(R.vig[s.vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
+    const ly = bottom + 5.6 * k, nearName = s.near ? shortName(tags[T[s.near]] ?? t) : '';
+    const { svg, w } = label(ax, ly, s.name ?? shortName(t), s.near ? `beside ${nearName}` : s.sub, k);
     const ds = t.dishes ?? [];
-    const stamps = ds.map((d, i) => stampSvg(d, ax + w / 2 + 5.2 + i * 9.4, ly - 1.2, 4.3, `${t.id}-${i}`)).join('');
+    const stamps = ds.map((d, i) => stampSvg(d, ax + w / 2 + 5.2 * k + i * sd, ly - 1.2 * k, sr, `${t.id}-${i}`)).join('');
     places += `<g class="fm-pl" data-tag="${tag}">${g}${svg}${stamps}</g>`;
-    const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, ly + 5], rl = [ax - w / 2, ly - 6, ax + w / 2 + 10 + ds.length * 9.4, ly + 5];
+    const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, ly + 5 * k], rl = [ax - w / 2, ly - 6 * k, ax + w / 2 + 10 * k + ds.length * sd, ly + 5 * k];
     hits.push({ tag, rects: [rv, rl], box: [Math.min(rv[0], rl[0]), rv[1], Math.max(rv[2], rl[2]), rl[3]] });
   }
-  // Cagliari: winieta miasta (bez tagu) i trzy miejsca jako pieczątki w zatoce
-  const [cx, cy] = add(cityPt, CITY_OFF);
-  let city = sticker(VIG.castello, `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
-  city += `<circle cx="${cityPt[0].toFixed(1)}" cy="${cityPt[1].toFixed(1)}" r="1.2" fill="#fbf4e4" stroke="#2a1c12" stroke-width=".4"/>`;
-  city += label(cx, cy + VH2 + 5.6, 'Cagliari').svg;
+  // stolica: winieta miasta (bez tagu) i miejsca w niej jako pieczątki obok
+  const [cx, cy] = add(cityPt, R.cityOff);
+  let city = sticker(R.vig[R.cityVig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
+  city += `<circle cx="${cityPt[0].toFixed(1)}" cy="${cityPt[1].toFixed(1)}" r="${1.2 * k}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="${0.4 * k}"/>`;
+  city += label(cx, cy + VH2 + 5.6 * k, REGION_CAPITALS[R.code].name, undefined, k).svg;
   for (const t of tags) {
     const s = t && SPOTS[t.id];
     if (!t || !s?.stamp || t.chip === false) continue;
-    const tag = T[t.id], [sx, sy] = add(cityPt, s.stamp), d = t.dishes?.[0];
-    places += `<g class="fm-pl fm-st" data-tag="${tag}"><path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5).toFixed(1)}"/>
-      ${d ? stampSvg(d, sx, sy, 4.8, t.id) : ''}<text class="stl" x="${sx.toFixed(1)}" y="${(sy + 8.6).toFixed(1)}" text-anchor="middle">${esc(s.short ?? shortName(t))}</text></g>`;
-    hits.push({ tag, rects: [[sx - 7, sy + 5, sx + 7, sy + 10]], circle: [sx, sy, 6.5], box: [sx - 22, sy - 26, sx + 22, sy + 16] });
+    const tag = T[t.id], [sx, sy] = add(cityPt, s.stamp), d = s.dish ?? t.dishes?.[0];
+    places += `<g class="fm-pl fm-st" data-tag="${tag}"><path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>
+      ${s.glyph ? glyphSvg(s.glyph, sx, sy, 4.8 * k) : d ? stampSvg(d, sx, sy, 4.8 * k, t.id) : ''}<text class="stl" x="${sx.toFixed(1)}" y="${(sy + 8.6 * k).toFixed(1)}" text-anchor="middle">${esc(s.short ?? shortName(t))}</text></g>`;
+    hits.push({ tag, rects: [[sx - 7 * k, sy + 5 * k, sx + 7 * k, sy + 10 * k]], circle: [sx, sy, 6.5 * k], box: [sx - 22 * k, sy - 26 * k, sx + 22 * k, sy + 16 * k] });
   }
-  const area = AREAS_SHOWN.map((a) => { const p = (GEO.areas as Record<string, number[]>)[a]; return p ? `<text class="area" x="${p[0]}" y="${p[1]}" text-anchor="middle">${a}</text>` : ''; }).join('');
-  const marks = GEO.marks as Record<string, number[]>;
-  const towns = Object.entries(TOWNS).map(([k, n]) => { const [x, y] = marks[k]; const left = k === 'olbia';
-    return `<circle cx="${x}" cy="${y}" r=".75" fill="#2a1c12"/><text class="town" x="${x + (left ? -1.6 : 1.6)}" y="${y + 1.1}" text-anchor="${left ? 'end' : 'start'}">${n}</text>`; }).join('');
-  const bands = GEO.bands as Record<string, string>;
-  const svg = `<svg class="fm-map" viewBox="${VX} ${VY} ${VW} ${VH}" preserveAspectRatio="none" aria-hidden="true"><defs>
+  const A = GEO.areas, marks = GEO.marks;
+  const txt = (names: string[] | undefined, cls: string, up = false) => (names ?? []).map((a) => { const p = A[a];
+    return p ? `<text class="${cls}" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(up ? a.toUpperCase() : a)}</text>` : ''; }).join('');
+  const area = txt(R.areas, 'area') + txt(R.outAreas, 'area out') + txt(R.seas, 'area seaname', true);
+  const towns = Object.entries(R.towns).map(([key, n]) => { const p = marks[key]; if (!p) return ''; const [x, y] = p, left = R.townsLeft?.includes(key);
+    return `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/><text class="town" x="${x + (left ? -1.6 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text>`; }).join('');
+  const bands = GEO.bands;
+  // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
+  // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki); cień na grupie zewnętrznej, żeby maska go nie cięła
+  const reg = GEO.region, inReg = (el: string) => (reg ? `<g filter="url(#fm-paper)"><g mask="url(#fm-reg)">${el}</g></g>` : el.replace('/>', ' filter="url(#fm-paper)"/>'));
+  const bb = R.borderBox;
+  const regDefs = reg ? `<mask id="fm-reg" maskUnits="userSpaceOnUse" x="${VX - 100}" y="${VY - 100}" width="${VW + 200}" height="${VH + 200}"><path d="${reg}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></mask>
+    <clipPath id="fm-land"><path d="${GEO.coast}"/></clipPath>${R.borderClip ? `<clipPath id="fm-bb"><path d="${R.borderClip}"/></clipPath>` : bb ? `<clipPath id="fm-bb"><rect x="${bb[0]}" y="${bb[1]}" width="${bb[2] - bb[0]}" height="${bb[3] - bb[1]}"/></clipPath>` : ''}` : '';
+  const land = reg
+    ? `<path class="nb" d="${GEO.coast}" filter="url(#fm-paper)"/>${inReg(`<path class="p0" d="${GEO.coast}"/>`)}`
+    : `<path class="p0" d="${GEO.coast}" filter="url(#fm-paper)"/>`;
+  const border = reg && (bb || R.borderClip) ? `<g clip-path="url(#fm-land)"><path class="border" d="${reg}" clip-path="url(#fm-bb)"/></g>` : '';
+  const svg = `<svg class="fm-map" viewBox="${VX} ${VY} ${VW} ${VH}" preserveAspectRatio="none" overflow="visible" aria-hidden="true"${k !== 1 ? ` style="--fm-k:${k}"` : ''}><defs>
     <filter id="fm-paper" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx=".35" dy=".55" stdDeviation=".45" flood-color="#1d1208" flood-opacity=".45"/></filter>
     <filter id="fm-stickC" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".9" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
       <feDropShadow in="edge" dx=".3" dy=".5" stdDeviation=".35" flood-color="#1d1208" flood-opacity=".45" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="fm-stickV" x="-30%" y="-90%" width="160%" height="210%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
       <feDropShadow in="edge" dx="1.2" dy="2" stdDeviation="1.4" flood-color="#1d1208" flood-opacity=".5" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    ${regDefs}
   </defs>
-  <rect class="sea" x="${VX}" y="${VY}" width="${VW}" height="${VH}"/>
+  <g class="fm-base"><rect class="sea" x="${VX - 300}" y="${VY - 300}" width="${VW + 600}" height="${VH + 600}"/>
   <path class="shallow" d="${GEO.coast}" stroke-width="7" filter="url(#fm-paper)"/>
-  <path class="p0" d="${GEO.coast}" filter="url(#fm-paper)"/>
-  ${['200', '450', '750', '1100'].map((th, i) => `<path class="p${i + 1}" d="${bands[th]}" filter="url(#fm-paper)"/>`).join('')}
-  ${area}${towns}
-  <g filter="url(#fm-stickC)">${nuraghe(marks.barumini[0], marks.barumini[1], 0.32)}</g>
-  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(60, 136, '#fbf4e4')}
-  <g filter="url(#fm-stickC)">${boat(-90, 70, 0.34)}</g>
+  ${land}
+  ${R.bands.map((th, i) => inReg(`<path class="p${i + 1}" d="${bands[th]}"/>`)).join('')}
+  ${border}</g>${area}${towns}
+  ${R.decor}
   <g class="fm-city">${city}</g>${places}</svg>`;
   return { svg, hits };
 }
@@ -206,7 +195,12 @@ function grainUrl() {
 
 /** Rożen: obrót wokół osi to spłaszczanie w pionie, ze stroną skóry (spit-a) i mięsa (spit-b). */
 interface Spit { el: SVGGElement; cx: number; cy: number; a: number; per: number; ph: number; sa: HTMLElement | null; sb: HTMLElement | null; card: boolean }
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// TYMCZASOWE przełączniki (też ?nograin) do testu w Firefoksie (12 grudnia 2026, do usunięcia po teście): ?nofx: mapa bez filtrów SVG
+// (cieni arkuszy i obwódek naklejek), ?noanim: bez ruchu, ?noscale: przybliżanie bez skalowania obrazu w trakcie gestu,
+// ?oldfx: stare filtry SVG zamiast rysunku z unfilter.ts
+const TEST_Q = new URLSearchParams(location.search);
+const still = () => reduceMotion.matches || TEST_Q.has('noanim');
 
 /** bieżąca mapa (najwyżej jedna naraz): przez nią openFlatCard otwiera kartę */
 type Go = (tag: number) => void;
@@ -217,14 +211,18 @@ export function openFlatCard(tag: number, openDish: (id: string) => void, go?: G
 /** Wskazano inne miejsce (np. w panelu obok, gdy karta jest otwarta): karta innego miejsca się zamyka (RegionModel.syncCard). */
 export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
-export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}): Board {
+/** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts) */
+export const flatBoard = (R: FlatRegion) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts);
+
+function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}): Board {
+  const { VX, VY, VW, VH } = metrics(R), SPOTS = R.spots, frame = R.frame;
   const W = Math.round(VW * U), H = Math.round(VH * U);
   cv.width = W; cv.height = H;
   const TAGS: (TagInfo | null)[] = [null, ...city.tags];
   const known: Record<string, number> = {};
   TAGS.forEach((t, i) => { if (t) known[t.id] = i; });
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
-  const { svg, hits } = buildMap(TAGS, known);
+  const { svg, hits } = buildMap(R, TAGS, known);
 
   // nakładka nad płótnem: ta sama wielkość i położenie (płótno przybliża i przesuwa board-view.ts)
   const stage = cv.parentElement!, stagewrap = cv.closest<HTMLElement>('.cp-stagewrap'), cp = cv.closest<HTMLElement>('.cp');
@@ -232,15 +230,45 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   const wrap = document.createElement('div');
   wrap.className = 'fm';
   wrap.innerHTML = svg;
+  if (TEST_Q.has('nofx')) wrap.querySelectorAll('[filter]').forEach((e) => e.removeAttribute('filter'));
+  if (TEST_Q.has('noanim')) wrap.querySelectorAll<SVGElement>('*').forEach((e) => (e.style.animation = 'none'));
   stage.append(wrap);
+  // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts; ?oldfx: TYMCZASOWO stare filtry do porównania)
+  // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
+  const base = TEST_Q.has('oldfx') ? null : createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH]);
+  if (!TEST_Q.has('oldfx')) unfilter(wrap);
   // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
   const paper = document.createElement('div');
   paper.className = 'fm-paper';
   paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>`;
   stage.after(paper);
+  if (TEST_Q.has('nograin')) paper.querySelector<HTMLElement>('.fm-grain')!.style.display = 'none';
+  // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
+  // z filtrami od nowa w każdej klatce), tylko skaluje się transformacją jak gotowy obraz; ostro, w nowym rozmiarze,
+  // rysuje się dopiero, gdy płótno przez SETTLE ms stoi (pomiar 12 grudnia 2026: przy przybliżaniu kółkiem GPU
+  // 770–820 → ok. 165 ms na sekundę, płynność 45–54 → 60 klatek, wolne klatki 10–26% → 0).
+  // Pojedyncza zmiana (przycisk ZOOM IN / OUT skacze od razu do 2×, zmiana okna) rysuje się od razu: skalowanie
+  // obrazu dałoby tylko rozmycie i SETTLE ms czekania. Obraz skaluje się dopiero, gdy zmiany idą seriami (kółko,
+  // gładzik, dwa palce, płynne przybliżanie do miejsca), czyli następna przychodzi przed upływem BURST ms.
+  const SETTLE = 180, BURST = 120;
+  const liveSvg = wrap.querySelector<SVGSVGElement>('svg.fm-map')!;
+  let rw = 0, rh = 0, settle = 0, last = -Infinity;
+  const settleNow = () => {
+    settle = 0; rw = cv.offsetWidth; rh = cv.offsetHeight;
+    wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
+    if (TEST_Q.has('svghide')) liveSvg.style.visibility = '';
+  };
   const sync = () => {
     wrap.style.left = `${cv.offsetLeft}px`; wrap.style.top = `${cv.offsetTop}px`;
-    wrap.style.width = `${cv.offsetWidth}px`; wrap.style.height = `${cv.offsetHeight}px`;
+    const w = cv.offsetWidth, h = cv.offsetHeight, now = performance.now(), burst = now - last < BURST;
+    last = now;
+    if (!rw || !rh || !w || !h || (!burst && !settle) || TEST_Q.has('noscale')) { clearTimeout(settle); settleNow(); return; }
+    // własna warstwa tylko na czas gestu: na stałe trzymała rozmyte kafelki tam, gdzie winiety się ruszają
+    if (w !== rw || h !== rh) wrap.style.willChange = 'transform';
+    // TYMCZASOWE ?svghide: na czas gestu bez SVG (tylko obraz spodu), próba, czy to SVG spowalnia Firefoksa
+    if (TEST_Q.has('svghide') && (w !== rw || h !== rh)) liveSvg.style.visibility = 'hidden';
+    wrap.style.transform = w === rw && h === rh ? '' : `scale(${w / rw}, ${h / rh})`;
+    clearTimeout(settle); settle = window.setTimeout(settleNow, SETTLE);
   };
   const ro = new ResizeObserver(sync);
   ro.observe(cv); ro.observe(stage);
@@ -253,7 +281,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   function tagAt(x: number, y: number) {
     if (!cv.offsetWidth) return 0;
     const p = toMap(x, y);
-    // najpierw pieczątki Cagliari (małe, obok winiety miasta), potem winiety
+    // najpierw pieczątki stolicy (małe, obok winiety miasta), potem winiety
     for (const h of hits) if (h.circle && Math.hypot(p[0] - h.circle[0], p[1] - h.circle[1]) <= h.circle[2]) return h.tag;
     for (const h of hits) if (h.rects.some((r) => inR(p, r))) return h.tag;
     return 0;
@@ -332,13 +360,13 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     closeCard();
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
-    const vig = s.vig ?? 'castello';
-    // własne sceny: ognisko pasterzy (art.ts), laguna Cabras i Gavoi (scenes/, sesja food-italy-35, 12 grudnia 2026)
-    const scene = t.id === 'pastori' ? scenePastori(u) : t.id === 'cabras' ? sceneCabras(u) : t.id === 'gavoi' ? sceneGavoi(u) : sceneVignette(VIG[vig], esc(name), u);
-    const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? 'In Cagliari' : `${s.sub ? `${s.sub} · ` : ''}Sardegna`;
+    const vig = s.vig ?? R.cityVig, own = R.scenes?.[t.id];
+    // własne sceny regionu (R.scenes); inaczej winieta z mapy w powiększeniu
+    const scene = own ? own(u) : sceneVignette(R.vig[vig], esc(name), u);
+    const kicker = s.near ? `Beside ${shortName(TAGS[T[s.near]] ?? t)} · no single place` : s.stamp ? `In ${REGION_CAPITALS[R.code].name}` : `${s.sub ? `${s.sub} · ` : ''}${R.name}`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
     // znaczniki na scenie: numer ciekawostki (1, 2, …) tylko dla tych, które mają punkt na rysunku
-    const hsAt = OWN_SCENES.has(t.id) ? HOTSPOTS[t.id] ?? {} : {}, hsN: number[] = [];
+    const hsAt = own ? R.hotspots?.[t.id] ?? {} : {}, hsN: number[] = [];
     let hsCount = 0;
     (t.more ?? []).forEach(([k], i) => { if (hsAt[k]) hsN[i] = ++hsCount; });
     // pasek na dole karty: poprzednie i następne miejsce z nazwami, w środku numer karty
@@ -369,6 +397,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
         ${ds[0] ? passHtml(ds[0].region) : ''}
       </div></div>${nav}</div>`;
     (phone ? cp : document.body)?.append(cardEl);
+    if (!TEST_Q.has('oldfx')) unfilter(cardEl.querySelector('.fm-card-scene') ?? cardEl);
     cp?.classList.add('fm-card-open');
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = closeCard;
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
@@ -485,7 +514,7 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
   return {
     size: [W, H], tags: TAGS, T,
     destroy() {
-      closeCard(); offProgress(); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); cv.removeEventListener('pointermove', onMove);
+      closeCard(); offProgress(); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); clearTimeout(settle); base?.destroy(); cv.removeEventListener('pointermove', onMove);
       wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea'); cv.style.cursor = '';
       if (current === me) current = null;
     },
@@ -498,8 +527,8 @@ export function createFlatBoard(cv: HTMLCanvasElement, city: City, opts: { night
     },
     setQuiet() {},
     tagAt,
-    bounds: () => px(ISLAND),
-    mainBounds: () => px(ISLAND),
+    bounds: () => px(frame),
+    mainBounds: () => px(frame),
     setSigns() {},
     plotSprites: () => ({}),
     signAt: () => null,

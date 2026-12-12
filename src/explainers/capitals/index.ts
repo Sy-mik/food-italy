@@ -108,7 +108,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
-  const REGION_CITIES = new Set(['cagliari', 'palermo']);
+  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro']);
   // telefon z makietą regionu: domyślnie makieta na cały ekran, pod nią pasek kart przesuwanych w bok (phone-strip.ts);
   // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
   const qs = new URLSearchParams(location.search);
@@ -537,6 +537,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
       void import('./regions').then(async (m) => { if (q.has('hd')) await m.loadHd(); regionMod = m; if (!disposed && city.id === cityId) build(city); });
       return;
     }
+    // mapy z papieru kolejnych regionów (?region): dane każdej ładują się osobno, dopiero tutaj
+    if (useRegion && regionMod && !regionMod.ready(city.id)) { void regionMod.prepare(city.id).then(() => { if (!disposed && city.id === cityId) build(city); }); return; }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
     // płaska mapa (Sycylia: regions/sicilia-2d.ts, Sardynia: regions/flat/): bez obrotu, wokół mapy morze zamiast nieba

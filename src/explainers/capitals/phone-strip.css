@@ -46,6 +46,8 @@
 /* zwinięta karta: dwie linijki opisu i jeden rząd dań; reszta po rozwinięciu */
 .cps:not(.open) .cps-txt, .cps:not(.open) .cps-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cps:not(.open) .cp-pc-dishes, .cps:not(.open) .cuisine-staples { flex-wrap: nowrap; overflow: hidden; }
+/* w jednym rzędzie etykiety kuchni nie ściskają się (tekst łamał się w środku), tylko chowają za krawędzią */
+.cps:not(.open) .cuisine-staples > li { flex: none; } .cps:not(.open) .cuisine-chip { white-space: nowrap; }
 .cps:not(.open) .cps-body dl, .cps:not(.open) .cps-body .cp-src,
 .cps:not(.open) .cuisine-h, .cps:not(.open) .cuisine-k, .cps:not(.open) .cuisine-src { display: none; }
 .cps:not(.open) .cuisine-about { display: none; }

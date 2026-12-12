@@ -233,13 +233,22 @@ export function createBoardView(o: BoardViewOpts) {
     zanim = requestAnimationFrame(step);
   }
   const curZ = () => cv.getBoundingClientRect().width / W;
+  let wheelK = 1, wheelAt = [0, 0], wheelRaf = 0;
   // kółko: w miejscu mapy każde przybliża i oddala jak na mapie; szczypanie na gładziku przychodzi jako kółko z ctrlKey
   stage.addEventListener('wheel', (e) => {
     if (!canFree() || cards || !(full || e.ctrlKey)) return;
     e.preventDefault();
     let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
     if (e.ctrlKey) dy *= 6; // szczypanie daje małe wartości
-    freeZoom(curZ() * Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0015), e.clientX, e.clientY);
+    // Zdarzenia zbierane do jednej zmiany na klatkę: Firefox na Macu wysyła przy szczypaniu kilka na klatkę, a każde
+    // freeZoom to dwa przeliczenia układu całej strony (zmiana szerokości płótna i odczyt jego wymiarów).
+    wheelK *= Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0015);
+    wheelAt = [e.clientX, e.clientY];
+    if (!wheelRaf) wheelRaf = requestAnimationFrame(() => {
+      wheelRaf = 0;
+      const k = wheelK; wheelK = 1;
+      freeZoom(curZ() * k, wheelAt[0], wheelAt[1]);
+    });
   }, { passive: false });
   // klawisze + i − (bez Ctrl/Cmd, te zostają przeglądarce), nie w polach tekstowych: przybliżenie wokół środka widoku
   const onKey = (e: KeyboardEvent) => {
@@ -370,7 +379,7 @@ export function createBoardView(o: BoardViewOpts) {
     /** Czy ostatni gest był przeciąganiem albo dwoma palcami (wtedy kliknięcie nie wskazuje miejsca). */
     get moved() { return moved; },
     scrollToCard,
-    destroy() { ro.disconnect(); window.removeEventListener('keydown', onKey); cancelAnimationFrame(zanim); cancelAnimationFrame(coast); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); },
+    destroy() { ro.disconnect(); window.removeEventListener('keydown', onKey); cancelAnimationFrame(zanim); cancelAnimationFrame(coast); cancelAnimationFrame(wheelRaf); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); },
   };
 }
 export type BoardView = ReturnType<typeof createBoardView>;

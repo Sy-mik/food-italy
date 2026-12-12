@@ -4,11 +4,18 @@
 .fm-stage { position: relative; }
 .cp-stagewrap.fm-sea, .cp-full .cp-stagewrap.fm-sea { background: #3d7f95; }
 .fm { position: absolute; left: 0; top: 0; pointer-events: none; line-height: 0; }
-.fm-map { display: block; width: 100%; height: 100%; }
+.fm-map { position: relative; display: block; width: 100%; height: 100%; }
+/* spód mapy jako obraz pod SVG (base.ts); SVG ma position: relative, żeby leżało nad płótnami */
+/* max-*: ogólne style płócien strony (max-width: 100%) ściskały obraz szerszy od nakładki */
+.fm .fm-base-img { position: absolute; display: block; pointer-events: none; max-width: none; max-height: none; margin: 0; }
+/* przy przybliżaniu nakładka skaluje się transformacją (index.ts, sync; will-change ustawia sync na czas gestu) */
+.fm { transform-origin: 0 0; }
 .fm-paper { position: absolute; inset: 0; pointer-events: none; }
 .fm-grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5; }
-.fm-veil { position: absolute; inset: 0; pointer-events: none; background: #14204a; mix-blend-mode: multiply; opacity: 0; transition: opacity 0.4s; }
-.fm-night .fm-veil { opacity: 0.6; }
+/* visibility: w dzień zasłony nie ma wcale; z samym opacity: 0 przeglądarka i tak mieszała (multiply) całą mapę pod nią
+   w każdej klatce przybliżania */
+.fm-veil { position: absolute; inset: 0; pointer-events: none; background: #14204a; mix-blend-mode: multiply; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+.fm-night .fm-veil { opacity: 0.6; visibility: visible; transition: opacity 0.4s, visibility 0s; }
 
 /* ---------- mapa: arkusze papieru, podpisy, naklejki ---------- */
 .fm .sea { fill: #3d7f95; }
@@ -192,3 +199,52 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .cp-open-card { font: 600 14px var(--font-ui, system-ui, sans-serif) !important; min-height: 44px; padding: 0 16px; margin: 0 0 10px;
   border: 1.5px solid #2a1c12; border-radius: 4px; background: #fff3d4; box-shadow: 3px 3px 0 #2a1c12; }
 .cps:not(.open) .cp-open-card { display: none; }
+
+/* ---------- mapy z sąsiadami (Kalabria, 12 grudnia 2026): blady arkusz poza regionem, granica lądowa, podpisy ---------- */
+.fm .nb { fill: #e3dccb; }
+.fm .p5 { fill: #66753f; }
+.fm .border { fill: none; stroke: #2a1c12; stroke-width: 0.9px; stroke-dasharray: 4 2.5; opacity: 0.55; vector-effect: non-scaling-stroke; }
+.fm .area.out { fill: #8a8070; stroke: none; font-size: 5px; }
+.fm .area.seaname { fill: #d9ecf0; stroke: none; font-size: 5.4px; letter-spacing: 0.3em; opacity: 0.8; }
+.fm .peak { font: italic 500 3.3px var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #2a1c12; paint-order: stroke; stroke: #dcd59c; stroke-width: 0.9; stroke-linejoin: round; }
+/* winiety Kalabrii: kolory */
+:is(.fm, .fm-card) .c-pine { fill: #3e5232; } :is(.fm, .fm-card) .c-cow { fill: #efe6d4; } :is(.fm, .fm-card) .c-sand { fill: #f4ead0; }
+:is(.fm, .fm-card) .c-cliff { fill: #b98a5c; } :is(.fm, .fm-card) .c-cliff2 { fill: #93693f; }
+:is(.fm, .fm-card) .c-brick { fill: #b0573a; } :is(.fm, .fm-card) .c-brick2 { fill: #8e4029; } :is(.fm, .fm-card) .c-root { fill: #8a5a2e; }
+:is(.fm, .fm-card) .c-onion { fill: #8e2c55; } :is(.fm, .fm-card) .c-onion2 { fill: #b85583; } :is(.fm, .fm-card) .c-leaf { fill: #6f9a3a; }
+:is(.fm, .fm-card) .c-chili { fill: #c7271b; } :is(.fm, .fm-card) .c-nduja { fill: #a2311f; } :is(.fm, .fm-card) .c-pasta { fill: #ecd08a; }
+:is(.fm, .fm-card) .c-berg { fill: #d3cf43; } :is(.fm, .fm-card) .c-copper { fill: #c47a3c; } :is(.fm, .fm-card) .c-copper2 { fill: #9b5a2a; }
+:is(.fm, .fm-card) .c-choc { fill: #4a2a1a; } :is(.fm, .fm-card) .c-cream { fill: #f3e3c3; } :is(.fm, .fm-card) .c-glass { fill: #d8ecef; }
+:is(.fm, .fm-card) .c-sicily { fill: #d9d2c0; } :is(.fm, .fm-card) .c-concrete { fill: #b7b0a2; } :is(.fm, .fm-card) .c-concrete2 { fill: #8f887b; }
+/* ruch winiet Kalabrii: kołysanie na sznurku (caciocavallo, ’nduja, cebula), kapanie z alembiku, błysk miedzi */
+@keyframes fm-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes fm-drip { 0%, 60% { transform: translateY(0); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+@keyframes fm-glint { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+:is(.fm, .fm-card) .a-swing { transform-box: fill-box; transform-origin: 50% 0; animation: fm-swing 2.6s ease-in-out infinite; }
+:is(.fm, .fm-card) .a-drip { animation: fm-drip 2.4s ease-in infinite; }
+:is(.fm, .fm-card) .a-glint { animation: fm-glint 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :is(.fm, .fm-card) :is(.a-swing, .a-drip, .a-glint) { animation: none !important; } :is(.fm, .fm-card) .a-drip { opacity: 0; } }
+
+/* ---------- większe mapy (noc 12/13 grudnia 2026, kolejne regiony pod ?region): podpisy w skali --fm-k (FlatRegion.ui) ---------- */
+.fm-map[style*="--fm-k"] .area { font-size: calc(4.2px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .area.out { font-size: calc(5px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .area.seaname { font-size: calc(5.4px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .town { font-size: calc(3.3px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .lbl { font-size: calc(5px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .lbl2 { font-size: calc(3.1px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .stl { font-size: calc(3.1px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .peak { font-size: calc(3.3px * var(--fm-k)); stroke-width: calc(0.9px * var(--fm-k)); }
+.fm-map[style*="--fm-k"] .fm-cmp { font-size: calc(4px * var(--fm-k)); }
+.fm .lake { fill: #5c9db2; }
+:is(.fm, .fm-card) .c-cypress { fill: #3b4d2c; } :is(.fm, .fm-card) .c-olive { fill: #8a9a5b; } :is(.fm, .fm-card) .c-vine { fill: #6f8f3a; }
+:is(.fm, .fm-card) .c-grape { fill: #5a2d4a; } :is(.fm, .fm-card) .c-lemon { fill: #f1d443; } :is(.fm, .fm-card) .c-orange { fill: #e8892c; }
+:is(.fm, .fm-card) .c-brown { fill: #8a5a36; } :is(.fm, .fm-card) .c-grey { fill: #a8a296; } :is(.fm, .fm-card) .c-pig { fill: #e7b2a0; }
+:is(.fm, .fm-card) .c-buffalo { fill: #3b3431; } :is(.fm, .fm-card) .c-lime { fill: #f7f3ea; } :is(.fm, .fm-card) .c-trullo { fill: #9c978d; }
+:is(.fm, .fm-card) .c-salame { fill: #9c3a2e; } :is(.fm, .fm-card) .c-ham { fill: #c97f6c; } :is(.fm, .fm-card) .c-fat { fill: #f4e7dc; }
+:is(.fm, .fm-card) .c-snow { fill: #f8f8f4; } :is(.fm, .fm-card) .c-rockg { fill: #8f8a80; } :is(.fm, .fm-card) .c-wheat { fill: #e2c26a; }
+:is(.fm, .fm-card) .c-pumpkin { fill: #e0852c; } :is(.fm, .fm-card) .c-tomato { fill: #d23f2a; } :is(.fm, .fm-card) .c-marble { fill: #f1efe9; }
+:is(.fm, .fm-card) .c-mozz { fill: #fcfaf3; } :is(.fm, .fm-card) .c-redearth { fill: #b0553a; } :is(.fm, .fm-card) .c-honey { fill: #e6bf7a; }
+:is(.fm, .fm-card) .c-blue { fill: #5f8fb8; } :is(.fm, .fm-card) .c-yellow { fill: #e9b949; } :is(.fm, .fm-card) .c-pink { fill: #e39a93; }
+:is(.fm, .fm-card) .c-teal { fill: #6fa38f; } :is(.fm, .fm-card) .c-glassg { fill: #dfece4; } :is(.fm, .fm-card) .c-rice { fill: #8fb85e; }
+:is(.fm, .fm-card) .c-mud { fill: #7d6247; } :is(.fm, .fm-card) .c-ochre { fill: #d39b4a; } :is(.fm, .fm-card) .c-purple { fill: #7d4f86; }
+:is(.fm, .fm-card) .c-mustard { fill: #c9a23a; } :is(.fm, .fm-card) .c-sky { fill: #a9d0d8; } :is(.fm, .fm-card) .c-lava { fill: #4a4440; }
