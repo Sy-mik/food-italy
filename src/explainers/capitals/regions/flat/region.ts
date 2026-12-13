@@ -68,6 +68,9 @@ export interface FlatDio {
   boats?: number[][];
   /** małe rysunki z art.ts (SVG w km mapy, np. nuraghe()) i ich prostokąt [x, y, w, h] km: wypalane raz do warstwy podpisów */
   props?: { svg: string; box: number[] }[];
+  /** winiety w stylu dioramy (pole 100 × 80, kolory d-* z flat.css) zamiast `vig`, według klucza `vig`; brakujące z `vig`.
+   *  Duża karta (sceneVignette) i mapa SVG zostają przy `vig`. */
+  vig?: Record<string, string>;
 }
 
 /** Rozkład miejsc na mapie w km (index.ts, layoutOf): ten sam dla SVG i dla Canvas. */

@@ -4,7 +4,7 @@
 // Cagliari z region-capitals.ts, treści miejsc z tagów planszy Cagliari (cities/cagliari.ts). Umowne: kolory arkuszy,
 // rysunki, przesunięcia winiet od punktów, położenie ogniska pasterzy (obok Gavoi) i trzech pieczątek w zatoce Cagliari.
 import GEO from '../data/sardegna.flat.json';
-import { VIG, compass, scaleBar, boat, nuraghe, scenePastori } from './art';
+import { VIG, VIG_DIO, compass, scaleBar, boat, nuraghe, scenePastori } from './art';
 import { sceneCabras } from './scenes/cabras';
 import { sceneGavoi } from './scenes/gavoi';
 import type { FlatRegion } from './region';
@@ -44,6 +44,8 @@ export const SARDEGNA_FLAT: FlatRegion = {
   dio: {
     compass: [-96, 112], bar: [60, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] }],
+    // winiety w stylu dioramy (B-013); duża karta i mapa SVG zostają przy VIG
+    vig: VIG_DIO,
   },
   /** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): tylko tam, gdzie na rysunku jest coś, na co
    *  da się wskazać; ognisko odczytane z siatki nałożonej na scenę, Cabras i Gavoi z kodu scen od food-italy-35
