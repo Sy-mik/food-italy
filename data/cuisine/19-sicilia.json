@@ -1,0 +1,19 @@
+{
+  "region": "19",
+  "staples": [
+    { "name": { "en": "Oranges and lemons", "pl": "Pomarańcze i cytryny" }, "link": "produce:blood-orange", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Almonds and pistachios", "pl": "Migdały i pistacje" }, "link": "produce:pistachio", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Olives, and extra virgin olive oil for cooking and dressing", "pl": "Oliwki, a oliwa extra vergine do gotowania i przyprawiania" }, "link": "produce:new-oil", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Aubergines, peppers and tomatoes", "pl": "Bakłażany, papryka i pomidory" }, "link": "dish:pasta-alla-norma", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Fish: tuna, swordfish, oily fish, octopus", "pl": "Ryby: tuńczyk, miecznik, ryby niebieskie, ośmiornica" }, "link": "produce:swordfish", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Ricotta, traditionally from sheep's milk", "pl": "Ricotta, tradycyjnie z owczego mleka" }, "link": "dish:cannolo", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Bread from old local wheats", "pl": "Chleb z dawnych miejscowych odmian pszenicy" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "name": { "en": "Herbs: oregano, mint, rosemary, basil", "pl": "Zioła: oregano, mięta, rozmaryn, bazylia" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" }
+  ],
+  "summary": [
+    { "en": "A cuisine shaped by the peoples who crossed the island: Greek, Byzantine, Arab, Norman, Jewish, Spanish, French and Italian.", "pl": "Kuchnia ukształtowana przez ludy, które przewinęły się przez wyspę: Greków, Bizantyjczyków, Arabów, Normanów, Żydów, Hiszpanów, Francuzów i Włochów.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "en": "Arab rule brought citrus, sugar cane, rice, almonds, pistachios and saffron, and many of today's specialities are traced to that time: cannoli, cassata, pasta con le sarde, caponata.", "pl": "Panowanie arabskie przyniosło cytrusy, trzcinę cukrową, ryż, migdały, pistacje i szafran, a wiele dzisiejszych specjałów wywodzi się z tamtych czasów: cannoli, cassata, pasta con le sarde, caponata.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" },
+    { "en": "Ricotta, traditionally from sheep's milk, is the basis of its sweets and much of its cooking: it gives the cannolo and the cassata their flavour.", "pl": "Ricotta, tradycyjnie z owczego mleka, to podstawa jej słodyczy i dużej części kuchni: to od niej cannolo i cassata biorą swój smak.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_siciliana" }
+  ],
+  "verifiedAt": "2026-12-13"
+}
