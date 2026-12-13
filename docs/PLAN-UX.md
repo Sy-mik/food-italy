@@ -1,6 +1,6 @@
 # Plan UX: porządki po przeglądzie (do realizacji w Claude Code)
 
-> **Zamknięty 13 grudnia 2026** (zakończony, bez planu następcy): kroki 0–7 zrobione 5–6 grudnia 2026. Otwarte pytanie o wysokość karty na telefonie (krok 3) zostaje zapisane niżej.
+> **Zamknięty 13 grudnia 2026** (zakończony, bez planu następcy): kroki 0–7 zrobione 5–6 grudnia 2026. Jedyna otwarta sprawa zostaje zapisana niżej w kroku 6: na telefonie krążki „This month” na północy trochę na siebie zachodzą.
 
 *5 grudnia 2026 · Szymon. Źródła: `docs/ux-handoff/README.md` (zrzuty i opis problemów), `docs/ux-handoff/REVIEW-UX.md` (przegląd i kierunek). Ten plik jest listą zadań. Odhaczaj kroki i dopisuj „Stan” pod sekcją, tak jak w `PLAN-ROZWOJU.md`.*
 

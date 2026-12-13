@@ -56,7 +56,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Te liczby są w jednostkach pola 120 × 100 z próby; w polu 100 × 80 z repo wychodzą o 1/6 mniejsze.
    - **Cień u podstawy:** płaska elipsa `rgba(25,18,10,.22)` przesunięta lekko w prawo.
    - **Pochylenie:** figurka pochyla się zależnie od miejsca w kadrze; lewe w lewo, prawe w prawo, ze ścięciem do 0,11 przy brzegu kadru.
-   - **Wstawanie:** gdy winieta wchodzi w kadr, wstaje od podstawy. Skala w pionie rośnie od zera z lekkim przestrzeleniem przez 560 ms, kolejne winiety ruszają co 90 ms. Potem figurka lekko się kołysze (±0,012 rad).
+   - **Wstawanie:** gdy winieta wchodzi w kadr, wstaje od podstawy. Skala w pionie rośnie od zera z lekkim przestrzeleniem przez 560 ms, kolejne winiety ruszają co 90 ms. Potem figurka lekko się kołysze (±0,012 rad). Wstawanie i kołysanie to wyjątek od zasady 9 w `ZASADY-PLANSZ.md` („bez animacji budowy”), dopuszczony decyzją Szymona z 13 grudnia 2026 (D-010); przy `prefers-reduced-motion` figurki stoją od razu i się nie kołyszą, tak jak dziś ruch na mapie zatrzymuje `still()` w `src/explainers/capitals/regions/flat/index.ts`.
    - **Wielkość:** winiety rosną wolniej niż mapa (wykładnik 0,55), do 260 px, a na wąskim ekranie są o 30% mniejsze.
    - **Treść rysunku zostaje jak w standardzie z 12 grudnia:**
      - jeden prawdziwy, rozpoznawalny znak miejsca, czytelny przy około 70 px;
