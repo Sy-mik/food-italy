@@ -16,7 +16,8 @@
 //  - Winiety z art.ts wypalone raz do obrazków: biały brzeg i cień (sylwetka), a rysunek pocięty na kawałki w kolejności
 //    rysowania. Kawałki z ruchem (klasy a-* z flat.css, rożen z data-spit) to osobne obrazki, które w każdej klatce dostają
 //    przekształcenie z tych samych klatek kluczowych co w CSS; dlatego ogień, dym, łódki, owce i flaga ruszają się też
-//    w trakcie gestu (B-054). Nowy wygląd winiet to osobne zadanie (B-013).
+//    w trakcie gestu (B-054). Rysunki w stylu dioramy (B-013) bierze z R.dio.vig (art.ts, VIG_DIO), brakujące z R.vig;
+//    rożen ma biały brzeg i cień we własnych obrazkach (obie strony), poza sylwetką całej winiety.
 //  - Podpisy miejsc z taśmą i pieczątkami dań, pieczątki w stolicy, łódź i rama: obrazki rysowane raz.
 // W każdej klatce zostaje składanie bitmap, ruch, ton światła (złota godzina), zasłona nocy i rama.
 // ?bench: test 5 s jak w próbie (przybliżenie do Cabras, przejazd do Gallury), wynik w prawym górnym rogu i w window.__bench.

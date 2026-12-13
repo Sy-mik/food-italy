@@ -11,10 +11,10 @@ Pierwsza wersja z 12 grudnia 2026 opisywała naklejki (wzór: Pizzo i Tropea w `
 
 Liczby niżej pochodzą z tego kodu. Na mapie 1 jednostka = 1 km, jak w `regions/flat/`.
 
-**Stan kodu:** mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
+**Stan kodu:** domyślne mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
 
-- silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056);
-- potem winiety Sardynii w nowym stylu (B-013).
+- silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056): zrobione;
+- winiety Sardynii w nowym stylu (B-013): zrobione, tylko na Canvas (`VIG_DIO` w `art.ts`, `dio.vig` w `sardegna.ts`). Mapa SVG i duża karta zostają przy dawnych rysunkach (`VIG`).
 
 Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba używa pola 120 × 100 z ziemią na y ≈ 84. Duża karta pokazuje winietę w powiększeniu (`sceneVignette`), jeśli miejsce nie ma własnej sceny.
 
@@ -33,7 +33,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Pod spodem jest głębokie morze `#2d6676` z włóknami (nakładka 22%) i nadrukowanymi falami: podwójne łuki w kolorze `rgba(225,240,236,.55)`, kafel co 9 km, krycie 55%.
    - Na nim leżą dwie warstwy papieru wycięte wzdłuż wybrzeża: do 26 km od brzegu `#3a7a8b` i do 12 km `#4f92a1`. Każda ma miękki cień i postrzępiony brzeg. Fale widać więc tylko na najgłębszym morzu.
    - Przy samym brzegu jest płycizna: trzy pasy `#7fb3b8` sięgające 7, 4,5 i 2,5 km od brzegu (kreski grubości 14, 9 i 5 km na linii wybrzeża), z kryciem 18%, 30% i 45%.
-4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, warstw morza i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu. Cień winiet jest w próbie stały, niezależny od światła (zasada 6); czy ma iść za światłem, rozstrzygnie praca nad winietami (B-013).
+4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, warstw morza i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu. Cień winiet jest stały, niezależny od światła (zasada 6), tak jak w próbie: B-013 go tak zostawiło, bo na mapie jest na razie tylko złota godzina, a jej cień też pada w prawo i w dół. Do powrotu, gdy dojdzie przełącznik światła.
 
    | Światło | Cień (przesunięcie x, y; rozmycie) | Kolor cienia | Ton całego kadru |
    | --- | --- | --- | --- |
@@ -46,6 +46,8 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Arkusze od najniższego: `#efe2bd`, `#d3d39a`, `#aac27f`, `#86a565`, `#66854f`.
    - Płycizna: `#7fb3b8`. Morze bez warstw głębokości: `#3f7f90`. Przy włączonych warstwach morza głębokie morze i obie warstwy mają kolory wpisane wprost w `drawSea` (zasada 3), więc `seaDeep` (`#2f6878`) i `table` (`#cbb994`) nie są nigdzie używane.
    - Winiety: woda `#5d9fae`, jasna woda `#cfe6e4`, trzcina `#d9b25e`, zielona trzcina `#7d9a4f`, ściana `#efe1c4`, ciemny `#4a3a2c`, łódź `#a9643b`, skóra `#e2b48f`, koszula `#c2452f`, ziemia `#b8b37a`, kamień `#bdb3a2`, drewno `#8a5a36`, mięso `#c98352`, wełna `#f4efe4`, dachówka `#b4553a`, liście `#5f8a45`.
+   - Dopisane przy winietach Sardynii (B-013): ściana w cieniu `#d9c6a0`, kamień w cieniu `#9b9080`, trzcina w cieniu `#b38c3e`, ciemne liście `#476d38`, ciemna trawa `#959a5c`, ogień `#d9502f`, `#f29b38` i `#ffe08a` (z próby), chleb `#ecc983` i przypieczony `#c9944a`, skórka sera `#c4a15e`, granit `#d6ccbc` i w cieniu `#ac9f8c`, korek `#b4532a`, porfir `#b65a3c` i w cieniu `#8e4029`, ryba `#b9c4c2`, bottarga `#c8742a` i jej odblask `#e6a85a`, ciasto `#f3e6c2`, blacha `#a7a49b`, dym `#e6dfd2`.
+   - W kodzie to klasy `d-*` w `flat.css`.
    - Papier etykiet: `#fbf3df`. Tekst: `#3b2e22`, drugi wiersz `#7a6a58`.
 
    Nowe kolory dopisujemy do palety, a nie wprost do rysunku.
