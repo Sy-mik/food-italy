@@ -1,5 +1,7 @@
 # Plan UX: porządki po przeglądzie (do realizacji w Claude Code)
 
+> **Zamknięty 13 grudnia 2026** (zakończony, bez planu następcy): kroki 0–7 zrobione 5–6 grudnia 2026. Otwarte pytanie o wysokość karty na telefonie (krok 3) zostaje zapisane niżej.
+
 *5 grudnia 2026 · Szymon. Źródła: `docs/ux-handoff/README.md` (zrzuty i opis problemów), `docs/ux-handoff/REVIEW-UX.md` (przegląd i kierunek). Ten plik jest listą zadań. Odhaczaj kroki i dopisuj „Stan” pod sekcją, tak jak w `PLAN-ROZWOJU.md`.*
 
 ## Decyzje, na których stoi plan
@@ -216,6 +218,6 @@ Dolny pasek z 4 pozycjami: **Map · List · Explore · Passport**. W nagłówku 
 
 ## Poza zakresem tego planu
 
-- Nowe plansze stolic (Genua, Rzym, §18–19): wstrzymane do zakończenia kroków 0–4.
+- Nowe plansze stolic (Genua, Rzym, §18–19): wstrzymane do zakończenia kroków 0–4. *Stan 13 grudnia 2026: plansze Genui i Rzymu już są (`capitals/cities/genova.ts`, `roma.ts`, od e5f3439).*
 - Nowe mechaniki gry: żadnych, dopóki ten plan nie jest skończony.
 - Motyw „4X”: później, na tokenach z kroków 2–5.

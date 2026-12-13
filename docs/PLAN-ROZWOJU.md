@@ -12,6 +12,8 @@ Na końcu dokumentu jest lista decyzji do podjęcia.
 
 > **Miejsca z kanału (7 grudnia 2026):** okolice i miejsca z postów „Italia raccontata” (pierwsza: Zatoka Mondello) jako warstwa Places na mapie, karty i plansza okolicy. Plan, kroki i decyzje: `docs/PLAN-MIEJSCA.md`.
 
+> **Profil kuchni regionu i miasta (7 grudnia 2026):** blok „Cuisine profile” w panelu regionu i na planszy stolicy: na czym się gotuje, główne produkty i charakter kuchni. Plan, kroki i decyzje: `docs/PLAN-PROFIL.md`.
+
 ## 1. Stan projektu dziś
 
 | Obszar | Stan |

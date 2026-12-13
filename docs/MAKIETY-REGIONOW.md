@@ -1,5 +1,7 @@
 # Makiety regionów i sceny na mapie
 
+> **Zamknięty 13 grudnia 2026** (zastąpiony przez `PLAN-MAPY-PAPIER.md`). Od b2c240c (11 grudnia 2026) Sardynia otwiera się domyślnie jako mapa z papieru 2D; makieta 3D opisana niżej działa tylko pod `?island3d` i nie dostaje nowych prac.
+
 Zasady i wnioski z pilotażu Sardynii (8–9 grudnia 2026). Kod jest na `main` od commitu 25c0fec „Region maps”. Ta sama metoda jest w próbie dla Sycylii; jej stan opisuje `PLAN-MODEL-OSM.md`.
 
 ## Decyzje Szymona

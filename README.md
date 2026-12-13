@@ -90,9 +90,11 @@ Lokale są osobną kolekcją w `data/places/NN-nazwa.json` (jeden plik na region
 
 Link „Open in Maps” to wyszukiwanie w Mapach Google po nazwie i adresie, więc niczego z Google nie przechowujemy.
 
-## Warstwa Places: miejsca z kanału (w budowie)
+## Warstwa Places: miejsca z kanału
 
 Okolice i miejsca z postów kanału „Italia raccontata”, np. plaże przy Mondello. Na mapie to warstwa **Places** w przełączniku warstw. W kodzie i danych nazywają się `areas` (okolice) i `spots` (miejsca), bo słowo `places` zajmują już lokale „Where to eat it”.
+
+Stan na 13 grudnia 2026: jest jedna okolica, Zatoka Mondello (`mondello-capo-gallo` w `data/areas/19-sicilia.json`), z ośmioma miejscami, od plaży Mondello po sanktuarium Santa Rosalia i Castello Utveggio. Wskazuje dużą planszę `mondello-monti` (`src/explainers/areas/boards/`, opis w `docs/PLAN-MODEL-OSM.md`). Okolica ma stan `draft` i nie ma jeszcze posta, więc na mapie i w wyszukiwarce widać ją tylko z flagą `?demo=areas`.
 
 - Dane: `data/areas/NN-nazwa.json`, jeden plik na region, teksty w `en` i `pl`.
 - Miejsce trafia na mapę tylko wtedy, gdy ma opublikowany albo zaplanowany post. Okolica w stanie `draft` jest widoczna tylko z flagą demo, a stan `live` wymaga linku do posta.

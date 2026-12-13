@@ -1,5 +1,7 @@
 # Flavours of Italy — Seasons module plan
 
+> **Zamknięty 13 grudnia 2026** (zastąpiony przez `PLAN-SEZONY.md`). Closed on 13 December 2026, superseded by `PLAN-SEZONY.md`, which tracks the step status, decisions and open questions.
+
 Dec 6, 2026 · @Szymon
 
 ## Summary and decisions
@@ -174,10 +176,10 @@ Steps S0–S2 give a working module with no new data. S3–S6 add the new value,
 
 **Open questions:**
 
-- [ ] Do the BDA terms allow copying values with a citation?
+- [x] Do the BDA terms allow copying values with a citation? No for commercial use without written permission, so S5 uses the CREA tables (2019 update) with the source cited instead (3d4d1fe).
 - [ ] Should the Mediterranean-diet partner review nutrition texts before S8?
-- [ ] Should this plan also go into the repo as `docs/PLAN-SEZONY.md`, in Polish like the other plans?
-- [ ] Should new Sicilian products be added before the first Instagram series?
+- [x] Should this plan also go into the repo as `docs/PLAN-SEZONY.md`, in Polish like the other plans? Yes: `PLAN-SEZONY.md` holds the step status and decisions (ea81751).
+- [x] Should new Sicilian products be added before the first Instagram series? Yes: the Ciaculli mandarin and the Siracusa lemon were added on 7 December 2026 (634d0cf).
 
 ## Sources
 

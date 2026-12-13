@@ -181,6 +181,8 @@ W obu wariantach:
 ## Krok 4. Plansza „Mondello”, wersja 1
 
 > 8 grudnia 2026: sposób budowania plansz okolic zmienia `docs/PLAN-MODEL-OSM.md` (mapa okolicy z OpenStreetMap bez działek „w kierunku” i zbliżenia miejsc). Wersja 1 opisana niżej zostaje planszą wskazaną w danych do czasu podmiany.
+>
+> 9 grudnia 2026: wersja 1 (`boards/mondello.ts`) usunięta w 1734bcb. Okolica Mondello wskazuje teraz dużą planszę `mondello-monti` (`"board": "mondello-monti"` w `data/areas/19-sicilia.json`), opisaną w `docs/PLAN-MODEL-OSM.md`. Opis i stan wersji 1 niżej są historyczne.
 
 Krok z limitem. Pliki miast mają 450–1050 linii, więc łatwo tu utonąć.
 

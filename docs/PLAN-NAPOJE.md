@@ -110,7 +110,7 @@ Jak w `PLAN-WINA.md`: jeden krok to jeden commit, `npm run build` po każdym kro
 
 ### Plansza „Grappa” (`src/wine/explainers/grappa/`)
 
-**Stan (7 grudnia 2026): zrobione, czeka na commit.**
+**Stan (7 grudnia 2026): zrobione, w commicie 50bd9da.**
 
 - Adres `#explainer/grappa` (menu Explore) i `#explainer/grappa/<napój>` („Go deeper” przy 8 grappach z mapy; `members.ts` bierze każdy napój rodzaju `grappa`). To pierwsza plansza zakładki Drinks, która nie jest o winie.
 - Forma jak „Inside a cantina”: sześć stanowisk (wytłoczyny, kadź, alembik, woda, odpoczynek, butelka) i trzy rodzaje wytłoczyn (po winie czerwonym, po rosé albo słodkim, po białym). Suwak miesięcy w drewnie zmienia kolor destylatu i pokazuje słowo, które wolno dać na etykietę: giovane, brak słowa poniżej 12 miesięcy, vecchia/invecchiata od 12, riserva/stravecchia od 18, oraz połowę tego czasu w beczce, żeby wolno było ją nazwać (barrique, caratello, tonneau).
