@@ -1,36 +1,99 @@
-# Naklejki na mapach z papieru: standard
+# Diorama z papieru: standard map z papieru
 
-Ustalone 12 grudnia 2026. Szymon zauważył, że naklejki Pizzo i Tropea na mapie Kalabrii wyglądają prawie tak samo
-i mają za mało szczegółów. Standard dotyczy winiet w `regions/flat/` (`art.ts` dla Sardynii, `calabria.ts` i
-kolejnych regionów). Wzór zgodny ze standardem: Pizzo i Tropea w `calabria.ts`.
+Pierwsza wersja z 12 grudnia 2026 opisywała naklejki (wzór: Pizzo i Tropea w `calabria.ts`). 13 grudnia 2026 Szymon wybrał nowy styl po próbie czterech stylów na mapie Sardynii: dioramę z papieru. Ten plik opisuje ją zamiast naklejek. Standard dotyczy map z papieru w `regions/flat/` (mapa, winiety, etykiety, rama) i dużej karty miejsca.
 
-Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80. Na mapie ma szerokość `vigW` km, czyli około
-70 px przy podstawowym przybliżeniu na komputerze. Duża karta pokazuje ją w powiększeniu (`sceneVignette`), jeśli
-miejsce nie ma własnej sceny.
+**Wzór:** strona próby stylów `style-poc.html` z 13 grudnia 2026. Leży w folderze `poc/` produktu w fabryce projektów (repo `project-maker`), poza tym repo. Oglądać ją trzeba w zakładce „Diorama z papieru”, ze wszystkimi przełącznikami włączonymi i światłem „złota godzina”. Kod rysowania jest w `poc/src/template.html`:
+
+- `STYLES.diorama`: `drawSea`, `drawSheet`, `drawLabels`, `sprite`, `label`, `drawPlace` i paleta `pal`;
+- `LIGHT`: światło;
+- `OPT`: przełączniki;
+- `buildFrame`: rama.
+
+Liczby niżej pochodzą z tego kodu. Na mapie 1 jednostka = 1 km, jak w `regions/flat/`.
+
+**Stan kodu:** mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
+
+- silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056);
+- potem winiety Sardynii w nowym stylu (B-013).
+
+Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba używa pola 120 × 100 z ziemią na y ≈ 84. Duża karta pokazuje winietę w powiększeniu (`sceneVignette`), jeśli miejsce nie ma własnej sceny.
 
 ## Zasady
 
-1. **Jeden znak miejsca.** Każda winieta ma jeden prawdziwy, rozpoznawalny obiekt (budowlę, krajobraz) z własną
-   sylwetką, czytelną przy około 70 px. Nie ogólny „dom na klifie” ani „domek z czerwonym dachem”. Przykłady: zamek
-   Murata w Pizzo, Santa Maria dell'Isola na skale w Tropei, łuk wiaduktu w Catanzaro, Etna za Cieśniną Mesyńską
-   w Reggio.
-2. **Produkt duży i z przodu.** Danie albo produkt miejsca zajmuje 1/4–1/3 szerokości winiety i może być przesadzony
-   skalą (tartufo, warkocz cebuli, para caciocavallo).
-3. **Trzy plany.** W tle pejzaż (morze, góry, pole), w środku znak miejsca, z przodu produkt i jeden ślad człowieka
-   (stolik, stragan, łódź, stół).
-4. **Różne układy u sąsiadów.** Winiety bliżej siebie niż około 50 km mają różny zarys górnej krawędzi i nie
-   powtarzają układu, na przykład morza z tej samej strony i klifu.
-5. **Kolor przewodni.** Każda winieta ma dominantę inną niż jej sąsiedzi, na przykład Pizzo: kakao i żółty tuf,
-   Tropea: biel i fiolet cebuli.
-6. **Szczegół.** 10–20 kształtów. Najmniejszy szczegół ma co najmniej 2 jednostki, bo mniejszy znika na mapie. Okna,
-   dachówki i fakturę rysuje kreska `.l` (ciemna, półprzezroczysta) albo `.lw` (jasna).
-7. **Ruch.** Najwyżej 1–2 ruchome rzeczy (łódź, parasol, dym, kołyszący się produkt). Animacje SVG kosztują
-   odmalowanie mapy w każdej klatce, patrz pomiary wydajności mapy Sardynii.
-8. **Bez napisów w rysunku.** Napis na mapie jest za mały do przeczytania (dawny „GELATI” w Pizzo).
-9. **Fakty.** Znak i produkt zgadzają się z tekstem miejsca na planszy stolicy (`cities/<stolica>.ts`). To, co
-   rysunek dodaje spoza tekstu (budowle, krajobraz), jest wpisane w nagłówku pliku regionu.
+1. **Arkusze z grubością.** Każdy pas wysokości (wybrzeże i kolejne progi) to osobny arkusz kartonu.
+   - Grubość widać tylko po stronie cienia. Pod arkuszem leżą trzy kopie jego kształtu w kolorze arkusza przyciemnionym o 42%, przesunięte o 0,3, 0,6 i 0,9 km w kierunku cienia.
+   - Arkusz rzuca miękki cień na arkusz niżej (przy złotej godzinie: przesunięcie 2,3 km na wschód i 1 km na południe, rozmycie 3 km).
+   - Na arkuszu leży ziarno papieru (szum, mnożenie 16%) i włókna kartonu (nakładka 18%).
+   - Wyższe arkusze przy przybliżaniu lekko zbliżają się do oka (paralaksa: współczynnik `1 + h · 0,0026 · (skala / skala całości)^0,8` dla arkusza na wysokości h).
+2. **Postrzępiony brzeg.** Krawędź cięcia to białe włókna, a nie gładka linia.
+   - Wzór włókien (`FIBRES_W`) to 700 krótkich białych kresek (krycie 50–100%) na kaflu 256 px. Idzie wzdłuż brzegu pasem szerokości 0,7 km.
+   - Na wierzchu leży cienka jasna linia (`rgba(255,252,240,.6)`, 0,2 km).
+   - Tym samym brzegiem kończą się warstwy morza.
+3. **Morze z warstw głębokości.**
+   - Pod spodem jest głębokie morze `#2d6676` z włóknami (nakładka 22%) i nadrukowanymi falami: podwójne łuki w kolorze `rgba(225,240,236,.55)`, kafel co 9 km, krycie 55%.
+   - Na nim leżą dwie warstwy papieru wycięte wzdłuż wybrzeża: do 26 km od brzegu `#3a7a8b` i do 12 km `#4f92a1`. Każda ma miękki cień i postrzępiony brzeg. Fale widać więc tylko na najgłębszym morzu.
+   - Przy samym brzegu jest płycizna: trzy pasy `#7fb3b8` sięgające 7, 4,5 i 2,5 km od brzegu (kreski grubości 14, 9 i 5 km na linii wybrzeża), z kryciem 18%, 30% i 45%.
+4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, warstw morza i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu. Cień winiet jest w próbie stały, niezależny od światła (zasada 6); czy ma iść za światłem, rozstrzygnie praca nad winietami (B-013).
+
+   | Światło | Cień (przesunięcie x, y; rozmycie) | Kolor cienia | Ton całego kadru |
+   | --- | --- | --- | --- |
+   | złota godzina (domyślne) | 2,3; 1,0; 3,0 | `rgba(80,36,8,.42)` | mnożenie `#ffcf8f` 24%; od lewej rozjaśnienie `rgba(255,214,150,.22)`, które gaśnie ku prawej; jaśniejsza krawędź arkuszy od strony słońca (`rgba(255,226,170,.55)`) |
+   | dzień | 0,5; 1,3; 2,6 | `rgba(30,22,12,.38)` | brak |
+   | wieczór | 0,7; 1,0; 3,6 | `rgba(8,10,34,.5)` | mnożenie `#56619f` 52%; ciepłe plamy światła w miastach i przy miejscach, najmocniejsza przy ognisku |
+
+   Czy wieczór ma zastąpić dzisiejszą zasłonę trybu NIGHT, jest do decyzji.
+5. **Paleta** (`pal` w próbie).
+   - Arkusze od najniższego: `#efe2bd`, `#d3d39a`, `#aac27f`, `#86a565`, `#66854f`.
+   - Płycizna: `#7fb3b8`. Morze bez warstw głębokości: `#3f7f90`. Przy włączonych warstwach morza głębokie morze i obie warstwy mają kolory wpisane wprost w `drawSea` (zasada 3), więc `seaDeep` (`#2f6878`) i `table` (`#cbb994`) nie są nigdzie używane.
+   - Winiety: woda `#5d9fae`, jasna woda `#cfe6e4`, trzcina `#d9b25e`, zielona trzcina `#7d9a4f`, ściana `#efe1c4`, ciemny `#4a3a2c`, łódź `#a9643b`, skóra `#e2b48f`, koszula `#c2452f`, ziemia `#b8b37a`, kamień `#bdb3a2`, drewno `#8a5a36`, mięso `#c98352`, wełna `#f4efe4`, dachówka `#b4553a`, liście `#5f8a45`.
+   - Papier etykiet: `#fbf3df`. Tekst: `#3b2e22`, drugi wiersz `#7a6a58`.
+
+   Nowe kolory dopisujemy do palety, a nie wprost do rysunku.
+6. **Winiety jako stojące papierowe figurki.**
+   - **Wygląd:** bez czarnych konturów; szczegół robią plamy koloru, nie kreska. Postacie są smuklejsze niż dziś.
+   - **Biały brzeg:** sylwetka rysunku w kolorze `#fffaf0`, poszerzona o 3,2 jednostki pola, jak brzeg wycięcia nożyczkami.
+   - **Cień brzegu:** miękki, `rgba(25,18,10,.45)`, rozmycie 6, przesunięcie 2 i 3 jednostki.
+   - Te liczby są w jednostkach pola 120 × 100 z próby; w polu 100 × 80 z repo wychodzą o 1/6 mniejsze.
+   - **Cień u podstawy:** płaska elipsa `rgba(25,18,10,.22)` przesunięta lekko w prawo.
+   - **Pochylenie:** figurka pochyla się zależnie od miejsca w kadrze; lewe w lewo, prawe w prawo, ze ścięciem do 0,11 przy brzegu kadru.
+   - **Wstawanie:** gdy winieta wchodzi w kadr, wstaje od podstawy. Skala w pionie rośnie od zera z lekkim przestrzeleniem przez 560 ms, kolejne winiety ruszają co 90 ms. Potem figurka lekko się kołysze (±0,012 rad). Wstawanie i kołysanie to wyjątek od zasady 9 w `ZASADY-PLANSZ.md` („bez animacji budowy”), dopuszczony decyzją Szymona z 13 grudnia 2026 (D-010); przy `prefers-reduced-motion` figurki stoją od razu i się nie kołyszą, tak jak dziś ruch na mapie zatrzymuje `still()` w `src/explainers/capitals/regions/flat/index.ts`.
+   - **Wielkość:** winiety rosną wolniej niż mapa (wykładnik 0,55), do 260 px, a na wąskim ekranie są o 30% mniejsze.
+   - **Treść rysunku zostaje jak w standardzie z 12 grudnia:**
+     - jeden prawdziwy, rozpoznawalny znak miejsca, czytelny przy około 70 px;
+     - produkt miejsca duży i z przodu (1/4–1/3 szerokości);
+     - trzy plany;
+     - sąsiedzi bliżej niż około 50 km mają inny zarys i inny kolor przewodni;
+     - najmniejszy szczegół co najmniej 2 jednostki;
+     - najwyżej 1–2 ruchome rzeczy;
+     - żadnych napisów w rysunku.
+7. **Etykiety na skrawku papieru z taśmą.**
+   - Nazwa miejsca stoi pod figurką na skrawku `#fbf3df` o lekko krzywych bokach, z miękkim cieniem (`rgba(25,18,10,.35)`).
+   - Nazwa jest pisana szeryfową kursywą (pogrubioną), drugi wiersz mniejszym bezszeryfowym krojem.
+   - Skrawek trzymają dwa paski taśmy w rogach: `rgba(232,206,150,.78)` w poprzeczne paski `rgba(184,85,58,.35)`, przekrzywione w przeciwne strony.
+8. **Szpilki przy miastach.**
+   - Miasto oznacza łebek szpilki zamiast kropki: koło o promieniu 1,15 km w kolorze `#b8372a`, z cieniem `rgba(20,10,0,.45)` i jasnym odblaskiem u góry z lewej.
+   - Nazwa miasta stoi obok, bezszeryfowo.
+   - Nazwy krain są pisane szeryfową kursywą z jasnym odbiciem, jak wytłoczone.
+9. **Fakty.** Znak i produkt zgadzają się z tekstem miejsca na planszy stolicy (`cities/<stolica>.ts`). To, co rysunek dodaje spoza tekstu (budowle, krajobraz), jest wpisane w nagłówku pliku regionu.
+10. **Tytuł z wyciętych liter i zgięcia mapy.**
+    - Każda litera nazwy regionu stoi na własnym skrawku `#fbf3df` z cieniem i jest lekko obrócona (do ±0,07 rad). Litery są pisane szeryfową kursywą w kolorze `#b4553a`.
+    - Przez środek mapy biegną dwa zgięcia, pionowe i poziome. Każde to jasna linia `rgba(255,250,235,.22)` i obok niej ciemna `rgba(20,10,0,.16)`.
+11. **Rama z motywem tkackim.**
+    - Kadr mapy obejmuje pas szerokości 18 px w kolorze `#a8462f`, z ziarnem i miękkim cieniem padającym na mapę.
+    - Na pasie co 22 px powtarza się motyw `#f3e3c3`: romb z czerwonym kwadratem w środku i krótkimi kreskami po bokach.
+    - Od środka pas zamyka cienka jasna linia.
+    - Motyw jest ogólnym wzorem geometrycznym w duchu tkaniny, a nie kopią konkretnej tkaniny ani wzoru z regionu.
+    - Rama należy do kadru, nie do mapy, więc nie przesuwa się ani nie skaluje.
+12. **Wydajność przez wypalanie warstw do bitmap** (B-056). Diorama jest płynna tylko wtedy, gdy kosztowne rzeczy rysują się raz:
+    - morze, arkusze i podpisy to osobne bitmapy; na start rysuje się cała mapa w niższej rozdzielczości, a po zatrzymaniu (160 ms bez ruchu) ostry wycinek tego, co widać;
+    - winiety z brzegiem i cieniem oraz etykiety rysują się raz do obrazków;
+    - rama rysuje się raz na rozmiar kadru.
+
+    W każdej klatce zostaje tylko składanie bitmap, ruch, ton światła i rama. Rozmycia, cienie i filtry są dozwolone tylko w tym, co się wypala.
 
 ## Sprawdzenie
 
-Arkusz porównawczy: wszystkie winiety regionu obok siebie, raz w wielkości z mapy (78 px), raz powiększone. Każdą
-trzeba rozpoznać w małym rzędzie bez czytania podpisu, a dwie sąsiednie nie mogą wyglądać tak samo.
+- **Arkusz porównawczy:** wszystkie winiety regionu obok siebie, raz w wielkości z mapy (78 px), raz powiększone. Każdą trzeba rozpoznać w małym rzędzie bez czytania podpisu, a dwie sąsiednie nie mogą wyglądać tak samo.
+- **Porównanie z próbą:** mapa regionu w złotej godzinie obok `style-poc.html`. Na mapie mają być widoczne grubość arkuszy, postrzępiony brzeg, warstwy morza, szpilki, taśma, tytuł, zgięcia i rama.
+- **Przybliżanie i oddalanie:** winiety wstają przy wejściu w kadr, pochylają się zależnie od miejsca i nie migają, gdy dochodzi ostry wycinek.
+- **Test 5 s (`?bench`):** 95% klatek poniżej 20 ms w Firefoksie (gładzik) i w Safari. Gorszy wynik jest warunkiem powrotu do decyzji o stylu.

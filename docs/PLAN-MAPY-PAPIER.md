@@ -1,0 +1,158 @@
+# Plan: mapy regionów z papieru
+
+*13 grudnia 2026. Stan kodu na commit 90ca666. Zastępuje `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md`, które opisują makiety 3D. Zasady wyglądu winiet i mapy są w `NAKLEJKI.md`. Odhaczaj kroki i dopisuj „Stan” pod krokiem, tak jak w innych planach.*
+
+Numery B-… i D-… w nawiasach to pozycje i decyzje z backlogu produktu, który jest prowadzony poza tym repo.
+
+## Po co
+
+Od 11 grudnia 2026 płaskie mapy 2D zastępują makiety 3D: najpierw Sycylia w pixel-arcie (9df3280), tego samego dnia Sardynia z papieru (b2c240c), 13 grudnia Kalabria i mapy z papieru dla pozostałych stolic z planszą (90ca666). W tych dniach praca szła prawie wyłącznie w 2D: rysunki miejsc na Sycylii (8d57177, 9988119, 028c684), duża karta miejsca na Sardynii (d5bb865…89ecf60) i szybsze przybliżanie (90ca666). Do dziś ten wątek nie miał planu, a plany makiet opisywały stan sprzed zmiany.
+
+Ten plik zbiera stan map z papieru, decyzje, kolejne kroki i sprawy do rozstrzygnięcia.
+
+## Decyzje
+
+1. **Mapa z papieru 2D jest standardem map regionów** (Szymon, 13 grudnia 2026; D-001).
+   - Makiety 3D (`?island3d`, `?hd`) zostają w kodzie, ale nie dostają nowych prac.
+   - Plansze stolic 3×3 zostają, ale bez nowych plansz i działek.
+   - Warunek powrotu: decyzja Szymona o powrocie do 3D albo nowych plansz stolic.
+2. **Styl: diorama z papieru** (Szymon, 13 grudnia 2026, po próbie czterech stylów na mapie Sardynii; D-010).
+   - Arkusze mają grubość i postrzępiony brzeg, morze składa się z warstw głębokości, a mapę oświetla światło (domyślnie złota godzina).
+   - Do tego elementy rękodzieła: szpilki, taśma, wycięte litery i zgięcia mapy.
+   - Winiety stoją jak papierowe figurki i wstają, gdy wchodzą w kadr. Mapę otacza rama z motywem tkackim.
+   - Diorama zastępuje dotychczasowy wygląd winiet, czyli naklejki z białą obwódką i ciemną kreską. Zasady są w `NAKLEJKI.md`.
+   - Wzór to strona próby `poc/style-poc.html` w folderze produktu fabryki, poza tym repo (zakładka „Diorama z papieru”, wszystkie przełączniki włączone, światło: złota godzina). Kod rysowania jest w `poc/src/template.html` (`STYLES.diorama`).
+   - Odrzucone: druk risograph (zmienia charakter strony), atlas fantasy (wysokość tylko z symboli, winiety trzeba by przerysować na kreskę), obecny styl bez zmian.
+   - Warunek powrotu: wynik testu 5 s w Firefoksie (gładzik) albo w Safari gorszy niż 20 ms dla 95% klatek.
+3. **Silnik na Canvas to osobny krok, najpierw Sardynia** (Szymon, 13 grudnia 2026; D-012, B-056).
+   - Sardynia dostaje silnik za przełącznikiem `?render=canvas`, a domyślna mapa się nie zmienia.
+   - Silnik wypala warstwy do bitmap i rysuje ostry wycinek po zatrzymaniu, tak jak w próbie, gdzie w Chrome działało to płynnie.
+   - Winiety Sardynii w stylu dioramy (B-013) powstają dopiero po silniku.
+4. **Kolejność regionów jest do decyzji.** Propozycja jest w § Sprawy otwarte.
+
+## Stan
+
+### Które regiony i jak się je otwiera
+
+Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów są opisane w `DEFS` i `FLAT_LAZY` w `regions/index.ts`.
+
+| Region (stolica) | Domyślnie | Inne widoki |
+| --- | --- | --- |
+| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?island3d` albo `?hd`: makieta 3D; `?board3x3`: plansza 3×3 |
+| Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?island3d`: makieta 3D; `?board3x3`: plansza 3×3 |
+| Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
+| 13 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
+
+Mapy pod `?region` (`FLAT_LAZY`, dane każdej ok. 250 kB ładują się osobno): Apulia (Bari), Kampania (Neapol), Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila), Molise (Campobasso), Umbria (Perugia), Basilicata (Matera). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy.
+
+### Sycylia: pixel-art, nie papier
+
+Mapa Sycylii powstała przed mapami z papieru i ma inny styl:
+
+- 12 rysunków miejsc w pikselach (`sicilia-2d-marks.ts`);
+- ruch w 12 klatkach na sekundę: auta na autostradach, promy, łodzie i dym nad Etną;
+- produkty sezonowe jako piktogramy.
+
+Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeup2d`). Dużej karty Sycylia nie ma.
+
+### Mapy z papieru (`regions/flat/`)
+
+- **Jak działa:** `flatBoard(region)` w `index.ts` daje silnikowi planszę, która udaje zwykłą planszę (`Board`), tak jak mapa Sycylii. Płótno jest puste, a nad nim leży SVG tej samej wielkości. Dzięki temu przybliżanie, gesty, panel z miejscami, pasek kart na telefonie i adresy miejsc działają jak przy makiecie. Mapa nie ma obrotu, a NIGHT kładzie na nią granatową zasłonę.
+- **Ustawienia regionu:** typ `FlatRegion` (`region.ts`), po jednym pliku na region. W pliku są geometria, winiety, miejsca, podpisy, ozdoby i sceny.
+- **Rysunki:** wspólne klocki winiet są w `kit.ts`, winiety Sardynii, ozdoby i `sceneVignette` w `art.ts`, a kolory i ruch to klasy w `flat.css`.
+- **Geometria** (wybrzeże i arkusze wysokości z kafli Tilezen, granica ISTAT jako maska kolorowych arkuszy):
+  - Sardynia: `prototypes/sardegna-2d-src/` (`gen.mjs`, potem `flat.mjs`);
+  - Kalabria: `prototypes/calabria-2d-src/`, którego nie ma w repo;
+  - pozostałe regiony: `scripts/flat-map/build.mjs`, który wymaga `d3-contour` spoza `package.json`.
+- **Wydajność (90ca666, po testach Szymona w Firefoksie):**
+  - spód mapy (morze, arkusze z cieniami, granica) rysuje się raz do płótna, a po każdym zatrzymaniu dochodzi ostry wycinek (`base.ts`);
+  - filtry SVG naklejek i cieni są zamienione na zwykły rysunek (`unfilter.ts`);
+  - w trakcie gestu nakładka skaluje się jak obraz;
+  - zasłona nocy jest w dzień ukryta;
+  - zdarzenia kółka i szczypania łączą się w jeden krok przybliżenia na klatkę (`board-view.ts`).
+- **Winiety:** dziś wyglądają według standardu naklejek z 12 grudnia 2026 (wzór: Pizzo i Tropea w `calabria.ts`). Ten standard zastępuje diorama (decyzja 2), ale kod jeszcze się nie zmienił.
+
+### Duża karta miejsca
+
+Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFlatCard` w `flat/index.ts`, d5bb865…89ecf60). Na karcie są:
+
+- scena miejsca;
+- dania z przyciskami „Tried it / Want to try”;
+- dłuższe fakty i źródła;
+- pieczątka regionu z paszportu;
+- przejście do sąsiednich miejsc strzałkami w karcie, klawiszami ← → albo przesunięciem palcem.
+
+Karta otwiera się też w trybie `?phone=cards`.
+
+Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny i numerowane znaczniki na scenach (`hotspots`) ma jednak tylko Sardynia. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
+
+Sceny Sardynii (`scenes` w `sardegna.ts`):
+
+- **podłączone (3 z 9 miejsc):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
+- **narysowane, niepodłączone (6):** Barbagia, Gallura, Ogliastra, Mercato, Trattoria i Pasticceria w `flat/scenes/` (z 90ca666). Żaden plik ich nie importuje, więc ich karty pokazują winietę.
+
+### Tymczasowe flagi testowe (90ca666)
+
+Flagi są w `flat/index.ts` (`TEST_Q`) i mają zniknąć, gdy skończą się testy w Firefoksie:
+
+| Flaga | Co robi |
+| --- | --- |
+| `?nofx` | mapa bez filtrów SVG |
+| `?noanim` | bez ruchu |
+| `?noscale` | przybliżanie bez skalowania obrazu w trakcie gestu |
+| `?oldfx` | stare filtry SVG zamiast rysunku z `unfilter.ts` i bez obrazu spodu |
+| `?nograin` | bez ziarna papieru |
+| `?svghide` | na czas gestu bez SVG, widać tylko obraz spodu |
+
+### Makiety 3D
+
+Kod makiet zostaje: `regions/sardegna.ts`, `regions/sicilia.ts`, sceny w `regions/scenes/` i `regions/scenes-sicilia/`, `?hd` i `?scenes`. Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
+
+## Kroki
+
+Każdy krok to osobny commit, a po każdym jest przegląd.
+
+1. **Plan i uzgodnienie planów z kodem** (B-051, B-037). Ten plik, nagłówki zamkniętych planów i poprawki stanu w pozostałych planach.
+   **Stan (13 grudnia 2026): zrobione.**
+2. **Zasady dioramy w `NAKLEJKI.md`** (B-055). Opis stylu na podstawie próby.
+   **Stan (13 grudnia 2026): zrobione.** Kod map jeszcze się nie zmienił.
+3. **Silnik na Canvas, Sardynia za `?render=canvas`** (B-056).
+   - Warstwy (morze, arkusze, podpisy) są wypalone do bitmap, a po zatrzymaniu dochodzi ostry wycinek.
+   - Animacje rysują się na bieżąco, także w trakcie gestu (dziś ruszają dopiero, gdy mapa stoi, B-054).
+   - Przełącznik `?bench` uruchamia test 5 s.
+   - Pozostałe regiony i domyślna mapa Sardynii bez zmian.
+
+   **Gotowe, gdy:** mapa Sardynii pod `?render=canvas` ma te same miejsca, kartę, panel i adresy co dziś, a test 5 s daje 95% klatek poniżej 20 ms w Chrome, Firefoksie (gładzik) i Safari.
+4. **Winiety Sardynii w stylu dioramy** (B-013, po kroku 3). Winiety to figurki z białym brzegiem, cieniem u podstawy i wstawaniem. Etykiety stoją na skrawkach z taśmą, a do tego dochodzą szpilki miast, tytuł z wyciętych liter, rama i światło, według `NAKLEJKI.md`.
+   **Gotowe, gdy:** arkusz porównawczy z § Sprawdzenie w `NAKLEJKI.md` przechodzi, a Szymon zatwierdzi wygląd.
+5. **Diorama domyślna na Sardynii.** Decyzja Szymona po krokach 3–4. Potem trzeba usunąć tymczasowe flagi testowe i sprawdzić, czy `base.ts` i `unfilter.ts` są jeszcze potrzebne.
+6. **Kolejne regiony** w kolejności przyjętej w § Sprawy otwarte. Każdy region przechodzi tę samą drogę:
+   - winiety w stylu dioramy;
+   - sceny dużej karty, jeśli Szymon ich chce;
+   - przegląd.
+
+   Czy mapa z papieru regionu spod `?region` ma zastąpić domyślną planszę 3×3 (dopisanie stolicy do `REGION_CITIES`), decyduje Szymon dla każdego regionu osobno; decyzja z 13 grudnia mówi tylko, że plansze 3×3 zostają.
+
+**Kontrola przed oddaniem** (z `MAKIETY-REGIONOW.md`, dostosowana do map 2D):
+
+- każde miejsce regionu: wskazanie, przybliżenie i duża karta;
+- tryb nocny;
+- `?board3x3` i `?region`;
+- telefon: pasek kart i `?phone=cards`;
+- konsola bez błędów, `npm run build`.
+
+## Sprawy otwarte
+
+- **Kolejność regionów** (propozycja do decyzji Szymona, nie przesądzenie):
+  1. Sardynia jako wzór silnika i stylu (kroki 3–5).
+  2. Kalabria: jest już domyślna, a jej winiety powstały według standardu z 12 grudnia.
+  3. Sąsiedzi z południa, których już widać jako blady arkusz na mapie Kalabrii: Basilicata, Kampania, Apulia.
+  4. Środek: Lacjum, Toskania, Umbria, Abruzja, Molise.
+  5. Północ: Lombardia, Piemont, Emilia-Romania, Wenecja Euganejska, Liguria.
+
+  Inne możliwe kryteria: liczba miejsc na planszy stolicy, gotowość winiet albo to, które regiony pojawią się wkrótce w postach.
+- **Sycylia.** Zostaje w pixel-arcie czy przechodzi na papier w stylu dioramy? Dziś to jedyna domyślna mapa 2D w innym stylu i bez dużej karty.
+- **Sześć niepodłączonych scen Sardynii.** Nie ma zapisu, że Szymon je oglądał. Do decyzji: podłączyć je w obecnym stylu czy dopiero po przejściu na dioramę (próba ma scenę Cabras w stylu dioramy, więc sceny też mogą wymagać przerysowania).
+- **Generator Kalabrii poza repo.** `prototypes/calabria-2d-src/` i `prototypes/calabria-2d.html` leżą tylko w głównym katalogu roboczym, nieśledzone. `d3-contour` dla `scripts/flat-map/build.mjs` nie jest w `package.json`.
+- **Telefon:** oddalanie gestem czasem otwiera widok wszystkich kart (B-053).
+- **Licencja wysokości:** kafle Tilezen wymagają podpisu źródeł, a warunków użycia komercyjnego nie potwierdzono (jak w `PLAN-MODEL-OSM.md` § Otwarte sprawy).

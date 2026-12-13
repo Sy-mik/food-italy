@@ -1,5 +1,7 @@
 # Makieta Sycylii: poprawki i większa rozdzielczość
 
+> **Zamknięty 13 grudnia 2026** (zastąpiony przez `PLAN-MAPY-PAPIER.md`). Od 9df3280 (11 grudnia 2026) domyślna jest płaska mapa 2D Sycylii (`regions/sicilia-2d.ts`); makieta 3D z tego planu działa tylko pod `?island3d` i `?hd` i nie dostaje nowych prac. Sprawy z § Co zostało są odłożone.
+
 Plan od 9 grudnia 2026 (noc). Szymon poprosił o przegląd makiety Sycylii („Palermo wygląda dziwnie, czy możemy zrobić większą rozdzielczość całej wyspy?”), a potem o plan i początek pracy, gdy go nie ma. Zasady makiet regionów są w `MAKIETY-REGIONOW.md`.
 
 ## Co widać teraz

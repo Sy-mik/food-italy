@@ -189,10 +189,10 @@ Po kroku 12: eksport slajdów do karuzeli (`PLAN-MIEJSCA.md`, krok 5). Długa pl
 - **Licencja wysokości.** Kafle Tilezen Terrain Tiles wymagają podpisu źródeł (EU-DEM z danych Copernicus, SRTM z USGS). Warunków użycia komercyjnego nie potwierdziłem; sprawdzić przed publikacją.
 - **Wysokości na szczytach.** Model zaniża szczyty o 10–35 m (wygładzenie). Dwa punkty szczytów w OSM leżą obok grzbietu (Pizzo Sella, Monte Santa Margherita), a Pizzo Grattarola wypada w polu, które model ma na poziomie morza; linia brzegowa z OSM i model wysokości zgadzają się ze sobą.
 - **Klify** od strony morza wychodzą zbyt łagodnie, a wejścia do jaskiń na mapie okolicy wyglądają jak małe wieżyczki. Do poprawy po zdjęciach.
-- **Budowle bez źródła.** Sanktuarium, Castello Utveggio i jaskinie postawiłem z ogólnej wiedzy; nie mają tagów miejsc ani wpisów w danych. Zasada z `PLAN-MIEJSCA.md` („budowle tylko te, które opisują źródła miejsc”) wymaga decyzji: dopisać miejsca do danych ze źródłami albo zostawić jako scenografię.
+- ~~**Budowle bez źródła.**~~ Sanktuarium, Castello Utveggio i jaskinie postawiłem z ogólnej wiedzy; nie mają tagów miejsc ani wpisów w danych. Zasada z `PLAN-MIEJSCA.md` („budowle tylko te, które opisują źródła miejsc”) wymaga decyzji: dopisać miejsca do danych ze źródłami albo zostawić jako scenografię. *Rozstrzygnięte 9 grudnia 2026 (eec0476, krok 10): sanktuarium i zamek są miejscami w danych (`santuario-santa-rosalia`, `castello-utveggio`, źródła z it.wikipedia) z tagami na planszy; trzy wejścia do jaskiń stoją w punktach z OSM i mają tag `addaura`, bez własnych wpisów.*
 - **Overpass.** Publiczny serwer bywa przeciążony (kody 502); skrypt ponawia do ok. 10 minut. Publiczne kopie nie działały 8 grudnia 2026.
 - **Wielkość świata.** Bok do ok. 400–500 pól mieści się w obecnym silniku; czasu budowy nie mierzyłem. Większy obszar wymaga ładowania klockami.
-- **Scalenie z `main`.** Inne sesje mają niezacommitowane zmiany w `src/explainers/capitals/` (bez `engine.ts` i `board-view.ts` w chwili rozpoczęcia pilota). Przed scaleniem sprawdzić `git status` na `main`.
+- ~~**Scalenie z `main`.**~~ Inne sesje mają niezacommitowane zmiany w `src/explainers/capitals/` (bez `engine.ts` i `board-view.ts` w chwili rozpoczęcia pilota). Przed scaleniem sprawdzić `git status` na `main`. *Zrobione 8 grudnia 2026: gałąź `osm-pilot` scalona z `main` w 9c6346a.*
 
 ## Zasady pracy
 
