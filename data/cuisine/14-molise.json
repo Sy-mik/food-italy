@@ -1,0 +1,18 @@
+{
+  "region": "14",
+  "staples": [
+    { "name": { "en": "Extra virgin olive oil", "pl": "Oliwa extra vergine" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "Pasta: cavatelli and fusilli, made without eggs", "pl": "Makaron: cavatelli i fusilli, bez jajek" }, "link": "dish:cavatelli", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "Bread made with potatoes", "pl": "Chleb z ziemniakami" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "Caciocavallo, mozzarella and other dairy", "pl": "Caciocavallo, mozzarella i inny nabiał" }, "link": "dish:caciocavallo-agnone", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "Cured pork: soppressata, ventricina, fennel sausage", "pl": "Wędliny wieprzowe: soppressata, ventricina, kiełbasa z dzikim koprem włoskim" }, "link": "dish:ventricina-di-montenero", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "White and black truffles", "pl": "Trufle białe i czarne" }, "link": "dish:tartufo-bianco-molise", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "name": { "en": "Fish and seafood from Termoli", "pl": "Ryby i owoce morza z Termoli" }, "link": "dish:brodetto-alla-termolese", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" }
+  ],
+  "summary": [
+    { "en": "A very varied cuisine, with 159 traditional food products on the Italian ministry's list.", "pl": "Bardzo różnorodna kuchnia: 159 tradycyjnych produktów na liście włoskiego ministerstwa.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "en": "Pasta matters here, from Campobasso's factories to small workshops; the typical fresh pasta is cavatelli, made without eggs and most typically served with a pork sauce.", "pl": "Makaron ma tu duże znaczenie, od fabryk w Campobasso po małe wytwórnie; typowy świeży makaron to cavatelli, bez jajek, najtypowiej z sosem z wieprzowiny.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" },
+    { "en": "Upper Molise gives 40% of Italy's white truffles, and on the coast Termoli makes its brodetto with at least nine or ten kinds of fish and fresh peppers.", "pl": "Górne Molise daje 40% włoskich białych trufli, a na wybrzeżu Termoli gotuje swoje brodetto z co najmniej dziewięciu, dziesięciu gatunków ryb i świeżej papryki.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_molisana" }
+  ],
+  "verifiedAt": "2026-12-13"
+}

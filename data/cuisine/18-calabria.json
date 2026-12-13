@@ -1,0 +1,18 @@
+{
+  "region": "18",
+  "staples": [
+    { "name": { "en": "Chilli peppers, mild and hot", "pl": "Papryczki chili, łagodne i ostre" }, "link": "produce:chilli", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Cured pork: ’nduja and soppressata", "pl": "Wędliny wieprzowe: ’nduja i soppressata" }, "link": "dish:nduja", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Preserves: salted anchovies, vegetables in oil, dried tomatoes", "pl": "Przetwory: solone anchois, warzywa w oliwie, suszone pomidory" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Vegetables: aubergines above all, tomatoes, peppers, red onions", "pl": "Warzywa: przede wszystkim bakłażany, pomidory, papryka, czerwona cebula" }, "link": "dish:cipolla-tropea", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Legumes: beans, chickpeas, lentils, broad beans", "pl": "Strączki: fasola, ciecierzyca, soczewica, bób" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Durum-wheat bread and homemade pasta", "pl": "Chleb z pszenicy durum i domowy makaron" }, "link": "dish:fileja", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "name": { "en": "Swordfish", "pl": "Miecznik" }, "link": "produce:swordfish", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" }
+  ],
+  "summary": [
+    { "en": "A poor cuisine of peasant origin, with many dishes tied to religious feasts: thirteen courses at Christmas and Epiphany, roast lamb at Easter.", "pl": "Kuchnia uboga, chłopskiego pochodzenia, z wieloma daniami związanymi ze świętami: trzynaście potraw na Boże Narodzenie i Trzech Króli, pieczona jagnięcina na Wielkanoc.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "en": "Preserved foods matter: anchovies in oil with chilli, cured pork, cheeses, vegetables in oil and dried tomatoes saw people through famines and the long sieges of Saracen pirates.", "pl": "Ważne są przetwory: anchois w oliwie z chili, wędliny, sery, warzywa w oliwie i suszone pomidory pozwalały przetrwać głód i długie oblężenia saraceńskich piratów.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" },
+    { "en": "There is no single Calabrian cuisine: few dishes are found in all five provinces, and Reggio cooks differently, above all from Cosenza.", "pl": "Nie ma jednej kuchni kalabryjskiej: niewiele dań spotyka się we wszystkich pięciu prowincjach, a Reggio gotuje inaczej, zwłaszcza niż Cosenza.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_calabrese" }
+  ],
+  "verifiedAt": "2026-12-13"
+}

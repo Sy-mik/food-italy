@@ -1,0 +1,18 @@
+{
+  "region": "17",
+  "staples": [
+    { "name": { "en": "Pork and sheep's meat", "pl": "Wieprzowina i baranina" }, "link": "dish:lucanica", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Legumes: beans, chickpeas, chickling peas, broad beans", "pl": "Strączki: fasola, ciecierzyca, groszek siewny, bób" }, "link": "dish:fagioli-di-sarconi", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Cereals: barley and spelt", "pl": "Zboża: jęczmień i orkisz" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Pasta: strascinati, cavatelli, lagane", "pl": "Makaron: strascinati, cavatelli, lagane" }, "link": "dish:strascinati", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Bread, and breadcrumbs as the poor man's cheese", "pl": "Chleb, a okruchy chleba jako „ser biednych”" }, "link": "dish:pane-di-matera", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Peperone crusco, the crisp dried sweet pepper", "pl": "Peperone crusco, chrupiąca suszona słodka papryka" }, "link": "dish:peperoni-cruschi", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "name": { "en": "Chilli and horseradish", "pl": "Papryczka chili i chrzan" }, "link": "produce:chilli", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" }
+  ],
+  "summary": [
+    { "en": "A peasant cuisine of simple recipes and of reuse, especially of meat and bread: breadcrumbs were once the poor man's cheese, standing in for costly dairy.", "pl": "Kuchnia chłopska, prostych przepisów i wykorzystywania resztek, zwłaszcza mięsa i chleba: okruchy chleba były kiedyś „serem biednych”, zamiast drogiego nabiału.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "en": "Into the 20th century the diet was almost entirely vegetable, bread, dried peppers, potatoes and beans; meat, mostly sheep's, came only on feast days.", "pl": "Jeszcze w XIX i XX wieku jedzono prawie wyłącznie rośliny: chleb, suszoną paprykę, ziemniaki i fasolę; mięso, głównie baranina, było tylko na święta.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" },
+    { "en": "The peperone crusco, a sweet pepper dried until crisp, is a cornerstone of the cuisine, called the red gold of Basilicata; chilli and horseradish are the other common flavourings.", "pl": "Peperone crusco, słodka papryka suszona do chrupkości, to filar tej kuchni, nazywany czerwonym złotem Basilicaty; inne częste przyprawy to chili i chrzan.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_lucana" }
+  ],
+  "verifiedAt": "2026-12-13"
+}

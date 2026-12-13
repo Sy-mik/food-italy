@@ -1,0 +1,18 @@
+{
+  "region": "15",
+  "staples": [
+    { "name": { "en": "Dried durum-wheat pasta", "pl": "Suchy makaron z pszenicy durum" }, "link": "dish:pasta-di-gragnano", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Tomatoes: San Marzano and Vesuvian cherry tomatoes", "pl": "Pomidory: San Marzano i pomidorki spod Wezuwiusza" }, "link": "dish:pomodoro-san-marzano", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Buffalo mozzarella and other stretched-curd cheeses", "pl": "Mozzarella z bawolego mleka i inne sery typu pasta filata" }, "link": "dish:mozzarella-di-bufala", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Vegetables: aubergines, peppers, friarielli, escarole", "pl": "Warzywa: bakłażany, papryka, friarielli, endywia" }, "link": "dish:parmigiana-di-melanzane", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Legumes of every kind", "pl": "Strączki wszelkiego rodzaju" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Tyrrhenian fish and seafood, clams among them", "pl": "Ryby i owoce morza z Morza Tyrreńskiego, wśród nich małże" }, "link": "dish:spaghetti-alle-vongole", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" },
+    { "name": { "en": "Cheap cuts of pork, sausages and lard", "pl": "Tańsze części wieprzowiny, kiełbasy i smalec" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" }
+  ],
+  "summary": [
+    { "en": "One of the richest and most varied regional cuisines in Italy, from a land made fertile by its volcanoes: the home of pizza, pasta, tomato sauce and buffalo mozzarella.", "pl": "Jedna z najbogatszych i najbardziej różnorodnych kuchni regionalnych Włoch, z ziemi użyźnionej przez wulkany: ojczyzna pizzy, makaronu, sosu pomidorowego i mozzarelli z bawolego mleka.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_campana" },
+    { "en": "In the 17th century epidemics drove up the price of meat around Naples and people turned to cheap pasta; Campania is still Italy's first region for dried pasta.", "pl": "W XVII wieku epidemie wywindowały ceny mięsa w okolicach Neapolu i ludzie przerzucili się na tani makaron; Kampania wciąż produkuje najwięcej suchego makaronu we Włoszech.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_campana" },
+    { "en": "Naples, the seat of a court since the 13th century, has two cuisines: an elaborate aristocratic one of international inspiration and a popular one tied to local ingredients.", "pl": "Neapol, siedziba dworu od XIII wieku, ma dwie kuchnie: wyszukaną arystokratyczną, czerpiącą z zagranicy, i ludową, związaną z miejscowymi produktami.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_napoletana" }
+  ],
+  "verifiedAt": "2026-12-13"
+}
