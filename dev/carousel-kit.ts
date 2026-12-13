@@ -62,7 +62,8 @@ function shrink(src: HTMLCanvasElement, k: number) {
 /** Numery na planszy: krążki rozsunięte, gdy stoją za blisko; kreska od krążka do prawdziwego miejsca. */
 function marks(pts: { n: number; x: number; y: number; lift?: number }[], w: number, h: number) {
   // lift: krążek nad miejscem zamiast na nim (zbliżenie: nie zasłania budowli), z kreską w dół
-  const m = pts.map((p) => ({ ...p, mx: p.x, my: p.y - (p.lift ?? 0) }));
+  // przy górnej krawędzi kadru krążek idzie pod miejsce
+  const m = pts.map((p) => ({ ...p, mx: p.x, my: p.lift && p.y - p.lift < 30 ? p.y + p.lift : p.y - (p.lift ?? 0) }));
   for (let it = 0; it < 60; it++) for (let i = 0; i < m.length; i++) for (let j = 0; j < i; j++) {
     const a = m[i], b = m[j], dx = a.mx - b.mx, dy = a.my - b.my, d = Math.hypot(dx, dy) || 1;
     if (d >= MARK_GAP) continue;
@@ -87,7 +88,7 @@ function compass(north: [number, number], rot: number) {
 
 const CREDIT = {
   osm: 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0.',
-  'osm+terrain': 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0. Wysokości: Terrain Tiles (SRTM, U.S. Geological Survey; EU-DEM, Copernicus).',
+  'osm+terrain': 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0. Wysokości: Terrain Tiles (SRTM, U.S. Geological Survey; ETOPO1, NOAA; EU-DEM, Copernicus, Unia Europejska).',
 } as const;
 
 /** Buduje slajdy karuzeli okolicy `areaId` w #slides i ustawia body[data-ready] (albo body[data-error] z opisem błędu).
@@ -157,7 +158,9 @@ async function build(areaId: string, want?: number) {
     let z = ZOOM_MAX;
     while (z > 1 && (w * z > ZOOM_W || h * z > ZOOM_H)) z--;
     const cw = Math.floor(ZOOM_W / z), ch = Math.floor(ZOOM_H / z);
-    const cx = Math.round((x0 + x1) / 2 - cw / 2), cy = Math.round((y0 + y1) / 2 - ch / 2);
+    // kadr na środku miejsca, ale przesunięty do wnętrza planszy, gdy wychodziłby za nią (mniej pustego papieru)
+    const fit = (c: number, len: number, lo: number, hi: number) => (hi - lo <= len ? Math.round((lo + hi - len) / 2) : Math.max(lo, Math.min(hi - len, c)));
+    const cx = fit(Math.round((x0 + x1) / 2 - cw / 2), cw, bx0, bx1), cy = fit(Math.round((y0 + y1) / 2 - ch / 2), ch, by0, by1);
     const [px, py] = pts[i];
     return {
       z, cv: crop(snap, cx, cy, cw, ch),
