@@ -40,14 +40,14 @@ export const SARDEGNA_FLAT: FlatRegion = {
   frame: [-92, -140, 88, 142],
   // własne sceny: ognisko pasterzy (art.ts), laguna Cabras i Gavoi (scenes/, sesja food-italy-35, 12 grudnia 2026)
   scenes: { pastori: scenePastori, cabras: sceneCabras, gavoi: sceneGavoi },
-  /** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): tylko tam, gdzie na rysunku jest coś, na co
-   *  da się wskazać; ognisko odczytane z siatki nałożonej na scenę, Cabras i Gavoi z kodu scen od food-italy-35
-   *  (przesunięty element = nowy punkt). */
   /** mapa na Canvas (?render=canvas, canvas.ts): te same ozdoby co w `decor` (nuraghe w Barumini, kompas, podziałka, łódź) */
   dio: {
     compass: [-96, 112], bar: [60, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] }],
   },
+  /** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): tylko tam, gdzie na rysunku jest coś, na co
+   *  da się wskazać; ognisko odczytane z siatki nałożonej na scenę, Cabras i Gavoi z kodu scen od food-italy-35
+   *  (przesunięty element = nowy punkt). */
   hotspots: {
     pastori: { 'The pig': [110, 136], 'The salt': [225, 134], Flavours: [24, 178], 'Other ways': [206, 178] },
     cabras: { 'What it is': [252, 160], 'The lagoon': [62, 125], 'At the table': [299, 177] },

@@ -385,6 +385,8 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     // skala całej mapy zmieniła się mocno (np. obrót telefonu): nowa bitmapa całości, inaczej zostaje stara
     if (low.length && (nf / was > 1.4 || was / nf > 1.4)) void buildLow();
     free(frameImg); frameImg = null; dropHigh(); dirty = true;
+    // otwarta karta: pętla stoi, a zmiana rozmiaru wyczyściła płótno; jedna klatka, żeby mapa pod tłem karty nie znikła
+    if (paused && ready && !dead) { readCam(); frame(performance.now()); }
   }
 
   /* ---------- kamera z położenia płótna planszy ---------- */
@@ -640,33 +642,54 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   const cityStamps: { st: (typeof lay.stamps)[number]; img?: ReturnType<typeof bakeCityStamp>; hit: { c: number[]; r: number[] } | null }[] = lay.stamps.map((st) => ({ st, hit: null }));
   let boatImg: HTMLCanvasElement | null = null, frameImg: HTMLCanvasElement | null = null, ready = false;
 
+  /** Wypalanie trwa (bakeAll): destroy() nie odpina wtedy ukrytego elementu .fm, bo wypalana winieta jeszcze z niego
+   *  czyta (getBBox na odpiętym elemencie w Firefoksie rzuca wyjątek); robi to bakeAll po wyjściu. */
+  let baking = false;
+  const glyphs = new Map<string, HTMLCanvasElement>();
   async function bakeAll() {
+    baking = true;
+    try { await bakeSteps(); } finally {
+      baking = false;
+      // mapę zamknięto w trakcie: zwolnij też to, co powstało po destroy()
+      if (dead) { freeBaked(); host.remove(); }
+    }
+  }
+  async function bakeSteps() {
     const fontsOk = fonts(2500);
     await Promise.all([...lay.spots.flatMap((sp) => sp.dishes), ...lay.stamps.map((s) => s.dish ?? '')].filter(Boolean).map(stampPic));
-    const glyphs = new Map<string, HTMLCanvasElement>();
-    for (const st of lay.stamps) if (st.glyph) glyphs.set(st.id, await raster(st.glyph, [0, 0, 20, 20], S * 2));
+    if (dead) return;
+    for (const st of lay.stamps) {
+      if (!st.glyph) continue;
+      glyphs.set(st.id, await raster(st.glyph, [0, 0, 20, 20], S * 2));
+      if (dead) return;
+    }
     // winiety i małe rysunki po kolei: jeden ukryty element .fm
-    for (const [i, sp] of lay.spots.entries()) places[i].vig = await bakeVig(R.vig[sp.vig] ?? '', S, host);
-    places[places.length - 1].vig = await bakeVig(R.vig[lay.city.vig] ?? '', S, host);
+    const vigs: [Place, string][] = [...lay.spots.map((sp, i): [Place, string] => [places[i], sp.vig]), [places[places.length - 1], lay.city.vig]];
+    for (const [pl, v] of vigs) {
+      pl.vig = await bakeVig(R.vig[v] ?? '', S, host);
+      if (dead) return;
+    }
     for (const p of R.dio?.props ?? []) {
       host.innerHTML = `<svg xmlns="${NS}" viewBox="${p.box.join(' ')}" width="100" height="${(100 * p.box[3]) / p.box[2]}"><g class="vig still">${p.svg}</g></svg>`;
       const pk = 32 * Math.min(2, dpr), src = await raster(new XMLSerializer().serializeToString(inlineClone(host.querySelector('g')!)), p.box, pk);
+      if (dead) { free(src); return; }
       const e = edgeOf(src, 0.5 * pk, 0.8 * pk, 0.3 * pk, 0.5 * pk);
       ctx2d(e).drawImage(src, 0, 0); free(src);
       props.push({ img: e, box: p.box });
     }
     host.replaceChildren();
     await fontsOk;
-    bakeText(glyphs);
-    boatImg = bakeBoat(S * 1.6);
     if (dead) return;
+    bakeText();
+    boatImg = bakeBoat(S * 1.6);
     await buildLow();
+    if (dead) return;
     ready = true; dirty = true;
     // czcionki doszły później niż czekaliśmy: podpisy jeszcze raz, już właściwym krojem
-    if (!fontsLoaded()) void document.fonts.ready.then(() => { if (dead) return; bakeText(glyphs); void buildLow(); });
+    if (!fontsLoaded()) void document.fonts.ready.then(() => { if (dead) return; bakeText(); void buildLow(); });
     if (Q.has('bench')) setTimeout(startBench, 1200);
   }
-  function bakeText(glyphs: Map<string, HTMLCanvasElement>) {
+  function bakeText() {
     lay.spots.forEach((sp, i) => { free(places[i].label?.img); places[i].label = bakeTag(sp.name, sp.sub, sp.dishes, S); });
     const c = places[places.length - 1];
     free(c.label?.img); c.label = bakeTag(lay.city.name, undefined, [], S);
@@ -707,6 +730,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   const seaPat = ctx.createPattern(tex.sea, 'repeat')!;
   function frame(t: number) {
     const st = still();
+    warmUp();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     // głębokie morze z falami: kafel przypięty do mapy
     const k0 = cam.k * dpr * (SEA_TILE_KM / SEA_TILE_PX), [ox, oy] = toScreen(0, 0);
@@ -796,7 +820,21 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     const fb = Math.min(out.width / 2, out.height / 2, Math.ceil(40 * dpr)), W = out.width, H = out.height;
     for (const [x, y, w, h] of [[0, 0, W, fb], [0, H - fb, W, fb], [0, fb, fb, H - 2 * fb], [W - fb, fb, fb, H - 2 * fb]]) if (w > 0 && h > 0) ctx.drawImage(frameImg, x, y, w, h, x, y, w, h);
   }
-  let warm: CanvasGradient = ctx.createLinearGradient(0, 0, 1, 0);
+  let warm: CanvasGradient = ctx.createLinearGradient(0, 0, 1, 0), warmW = 0;
+  /** ciepło od zachodu (frame): gradient na szerokość płótna, nowy po zmianie rozmiaru */
+  function warmUp() {
+    if (warmW === out.width) return;
+    warmW = out.width; warm = ctx.createLinearGradient(0, 0, out.width, 0);
+    warm.addColorStop(0, 'rgba(255,214,150,.22)'); warm.addColorStop(1, 'rgba(255,214,150,0)');
+  }
+  /** zwolnienie wszystkich wypalonych obrazków (destroy i przerwane wypalanie); można wołać wiele razy */
+  function freeBaked() {
+    low.forEach((b) => free(b.c)); high.forEach((b) => free(b?.c)); low = []; high = [];
+    for (const p of places) { free(p.vig?.edge); p.vig?.slices.forEach((s) => { free(s.img); free(s.img2); }); free(p.label?.img); }
+    for (const cs of cityStamps) free(cs.img?.img);
+    props.forEach((p) => free(p.img)); glyphs.forEach(free); stampPics.forEach((c) => c instanceof HTMLCanvasElement && free(c));
+    free(boatImg); free(frameImg);
+  }
   const easeBack = (u: number) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
 
   function loop(t: number) {
@@ -807,28 +845,30 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     const key = `${cam.k.toFixed(4)} ${cam.ox.toFixed(1)} ${cam.oy.toFixed(1)} ${vw} ${vh}`;
     if (key !== lastKey) { lastKey = key; lastMove = t; if (highFresh || building) { highSeq++; building = false; highFresh = false; } dirty = true; }
     else if (ready && !bench && !building && !highFresh && t - lastMove > SETTLE) void buildHigh();
-    if (bench && lastT) bench.dts.push(t - lastT);
+    // pierwsza klatka testu i pierwsza po powrocie do ukrytej karty przeglądarki nie liczą się; wszystkie inne tak, także długie
+    if (bench && lastT) { if (bench.skip) bench.skip = false; else bench.dts.push(t - lastT); }
     // bez ruchu (ograniczony ruch): rysujemy tylko po zmianie; inaczej co klatkę (ogień, dym, łodzie, wstawanie)
     if (ready && (dirty || !still() || nightA !== (night ? 0.6 : 0))) {
-      if (warmW !== out.width) { warmW = out.width; warm = ctx.createLinearGradient(0, 0, out.width, 0); warm.addColorStop(0, 'rgba(255,214,150,.22)'); warm.addColorStop(1, 'rgba(255,214,150,0)'); }
       frame(t); dirty = false;
     }
     lastT = t;
     raf = requestAnimationFrame(loop);
   }
-  let warmW = 0;
 
   /* ---------- ?bench: test 5 s (jak w próbie): z całej wyspy do Cabras (×3,5), potem przejazd do Gallury i oddalenie ---------- */
-  let bench: { t0: number; dts: number[]; from: number[]; k0: number; a: number[]; b: number[]; save: [string, string, number, number] } | null = null;
+  let bench: { t0: number; dts: number[]; skip: boolean; from: number[]; k0: number; a: number[]; b: number[]; save: [string, string, number, number] } | null = null;
   const box = document.createElement('div');
   box.className = 'fm-bench'; box.hidden = !Q.has('bench'); box.setAttribute('role', 'status');
   stagewrap.append(box);
   const browser = () => { const u = navigator.userAgent; return /Firefox\//.test(u) ? 'Firefox' : /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'other'; };
+  /** karta przeglądarki ukryta w trakcie testu: przerwa do jej powrotu to nie klatka */
+  const onVisibility = () => { if (bench) bench.skip = true; };
+  document.addEventListener('visibilitychange', onVisibility);
   function startBench() {
     if (dead || bench || !ready) return;
     readCam();
     const spot = (id: string, d: number[]) => { const s = lay.spots.find((x) => x.id === id); return s ? [...(s.pt ?? s.at)] : d; };
-    bench = { t0: performance.now(), dts: [], from: [cam.cx, cam.cy], k0: cam.k, a: spot('cabras', [-52, 14]), b: spot('gallura', [16, -90]), save: [cv.style.width, cv.style.maxWidth, stage.scrollLeft, stage.scrollTop] };
+    bench = { t0: performance.now(), dts: [], skip: true, from: [cam.cx, cam.cy], k0: cam.k, a: spot('cabras', [-52, 14]), b: spot('gallura', [16, -90]), save: [cv.style.width, cv.style.maxWidth, stage.scrollLeft, stage.scrollTop] };
     dropHigh();
     box.innerHTML = '5 s test running…';
   }
@@ -844,13 +884,14 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   function finishBench() {
     const B = bench!;
     bench = null;
-    const a = B.dts.filter((d) => d < 250), srt = [...a].sort((x, y) => x - y);
-    const avg = a.reduce((p, c) => p + c, 0) / (a.length || 1), p95 = srt[Math.floor(srt.length * 0.95)] ?? 0, slow = a.filter((d) => d > 33.4).length;
-    const res = { browser: browser(), avg: +avg.toFixed(1), p95: +p95.toFixed(1), slow, frames: a.length, ok: p95 < 20, dpr, size: [vw, vh] };
+    const a = B.dts, srt = [...a].sort((x, y) => x - y);
+    const avg = a.reduce((p, c) => p + c, 0) / (a.length || 1), p95 = srt[Math.floor(srt.length * 0.95)] ?? 0;
+    const slow = a.filter((d) => d > 33.4).length, long = a.filter((d) => d > 250).length, worst = srt[srt.length - 1] ?? 0;
+    const res = { browser: browser(), avg: +avg.toFixed(1), p95: +p95.toFixed(1), slow, long, worst: +worst.toFixed(0), frames: a.length, ok: p95 < 20, dpr, size: [vw, vh] };
     const w = window as unknown as { __bench?: (typeof res)[] };
     (w.__bench ??= []).push(res);
     console.info('regions/flat: ?bench', res);
-    box.innerHTML = `<b>5 s test · ${res.browser}</b><br>mean ${res.avg} ms · 95% under ${res.p95} ms<br>frames over 33 ms: ${slow} of ${res.frames}<br><span class="${res.ok ? 'fm-bench-ok' : 'fm-bench-bad'}">${res.ok ? 'smooth (95% under 20 ms)' : 'stutters (95% over 20 ms)'}</span> <button type="button">Run again</button>`;
+    box.innerHTML = `<b>5 s test · ${res.browser}</b><br>mean ${res.avg} ms · 95% under ${res.p95} ms<br>frames over 33 ms: ${slow} of ${res.frames} (over 250 ms: ${long}, worst ${res.worst} ms)<br><span class="${res.ok ? 'fm-bench-ok' : 'fm-bench-bad'}">${res.ok ? 'smooth (95% under 20 ms)' : 'stutters (95% over 20 ms)'}</span> <button type="button">Run again</button>`;
     box.querySelector('button')!.onclick = startBench;
     [cv.style.width, cv.style.maxWidth] = [B.save[0], B.save[1]];
     stage.scrollLeft = B.save[2]; stage.scrollTop = B.save[3];
@@ -878,7 +919,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   ro.observe(stage);
   sizeOut();
   readCam();
-  void bakeAll().catch((e) => console.warn('regions/flat: canvas map failed to build', e));
+  void bakeAll().catch((e) => { if (!dead) console.warn('regions/flat: canvas map failed to build', e); });
   raf = requestAnimationFrame(loop);
 
   return {
@@ -899,14 +940,12 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     },
     destroy() {
       dead = true; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); lowSeq++; highSeq++;
-      stage.removeEventListener('wheel', onWheelSeen, { capture: true });
+      stage.removeEventListener('wheel', onWheelSeen, { capture: true }); document.removeEventListener('visibilitychange', onVisibility);
       stage.removeEventListener('gesturestart', onGestureStart); stage.removeEventListener('gesturechange', onGestureChange);
       if (bench) { cv.style.width = bench.save[0]; cv.style.maxWidth = bench.save[1]; bench = null; }
-      low.forEach((b) => free(b.c)); high.forEach((b) => free(b?.c)); low = []; high = [];
-      for (const p of places) { free(p.vig?.edge); p.vig?.slices.forEach((s) => { free(s.img); free(s.img2); }); free(p.label?.img); }
-      for (const cs of cityStamps) free(cs.img?.img);
-      props.forEach((p) => free(p.img)); free(boatImg); free(frameImg);
-      out.remove(); box.remove(); host.remove(); free(out);
+      freeBaked();
+      out.remove(); box.remove(); free(out);
+      if (!baking) host.remove();
       stagewrap.classList.remove('fm-sea'); cv.style.opacity = cvOpacity;
     },
   };
