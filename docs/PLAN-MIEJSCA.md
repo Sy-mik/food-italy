@@ -251,6 +251,10 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 
 **Gotowe, gdy:** okolica jest widoczna na produkcji bez flagi demo, a indeks jest dostępny pod adresem strony.
 
+**Stan (14 grudnia 2026): indeks zrobiony, publikacja czeka na post.**
+- `scripts/build-site-index.ts` (`npm run index:site`, część `npm run build` przed `vite build`) zapisuje `public/data/site-index.json`, a build kopiuje go do `dist/data/`. Plik jest generowany i pominięty w `.gitignore`, bez daty w treści.
+- Zawartość: `dishes` (`id`, `name`, `region`, `href`), `areas` (`id`, `name`, `region`, `href`, `spots`), `spots` (`id`, `name`, `area`, `href`). `href` jest względny wobec strony głównej (`#dish/<id>`, `#area/<id>`, `#spot/<id>`), więc nie zależy od `BASE_PATH`.
+- Reguła jak na stronie bez flag demo: wszystkie dania, okolice tylko w stanie `live`, miejsca tylko z takich okolic. Dziś Mondello jest draftem, więc `areas` i `spots` są puste.
 
 ## Krok 7. Zmiany w repo `sycylia-pipeline`
 
