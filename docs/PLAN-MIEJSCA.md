@@ -237,12 +237,20 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 
 **Gotowe, gdy:** `npm run export:carousel mondello-capo-gallo` daje pliki 1080×1440, czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
 
+**Stan (14 grudnia 2026): zrobione, czeka na ocenę Szymona.**
+- `dev/carousel-kit.ts` (`renderCarousel(okolica, { rotation })`), `dev/carousel.css`, strona `dev/mondello-capo-gallo-carousel.html`, skrypt `scripts/export-carousel.mjs`. Eksport daje 9 plików: mapa i 8 zbliżeń, w kolejności miejsc z planszy `mondello-monti`. Skrypt sprawdza wymiary zapisanych PNG.
+- Plansza powstaje raz, bez nieba i chmur (papier slajdu za nią), w pierwszym obrocie, w którym widać wszystkie miejsca. Dla Mondello to obrót 1: w startowym Barcarello stoi za Monte Gallo. Inny obrót: `renderCarousel(…, { rotation })`.
+- Cała plansza ma 2836 × 1650 pikseli, więc na slajd 1 jest **zmniejszona dokładnie 3 razy** (piksel ze środka bloku 3 × 3, bez mieszania kolorów). Powiększenie całkowite nie jest tu możliwe. Zbliżenia są powiększone 1–4 razy (`image-rendering: pixelated`), największa krotność, przy której miejsce mieści się w kadrze.
+- Numery i legenda są w HTML z pól `pl`. Konkret na slajdzie zbliżenia to `tip`, a bez niego pierwszy fakt. Brak obu przerywa eksport. Pod planszą jest podpis źródeł (OSM, kafle wysokości), jak pod planszą na stronie.
+- Strefa bezpieczna: wszystko w `.frame` (ramka 72–84 px od krawędzi). Eksport przerywa się bez zapisu plików, gdy treść się nie mieści albo jakikolwiek element, także numer na planszy, wystaje z ramki.
+
 ## Krok 6. Publikacja i indeks dla kanału
 
 - Po opublikowaniu posta: wpis w `posts`, `status: "live"`, deploy.
 - Build zapisuje `public/data/site-index.json`: lista dań, okolic i miejsc (`id`, nazwy, adres karty). Z tego pliku korzysta `sycylia-pipeline`, żeby wiedzieć, co już jest na stronie.
 
 **Gotowe, gdy:** okolica jest widoczna na produkcji bez flagi demo, a indeks jest dostępny pod adresem strony.
+
 
 ## Krok 7. Zmiany w repo `sycylia-pipeline`
 

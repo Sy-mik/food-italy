@@ -12,7 +12,8 @@
     "check:icons": "tsx scripts/check-icons.ts",
     "check:wines": "tsx scripts/check-wines.ts",
     "taste:apply": "node scripts/apply-taste.mjs",
-    "export": "node scripts/export-story.mjs"
+    "export": "node scripts/export-story.mjs",
+    "export:carousel": "node scripts/export-carousel.mjs"
   },
   "keywords": [],
   "author": "",
