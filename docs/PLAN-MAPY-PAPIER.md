@@ -129,8 +129,9 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 6. **Kolejne regiony** w kolejności przyjętej w § Sprawy otwarte. Każdy region przechodzi tę samą drogę:
    - winiety w stylu dioramy;
    - sceny dużej karty, jeśli Szymon ich chce;
-   - przegląd;
-   - dopisanie stolicy do `REGION_CITIES`.
+   - przegląd.
+
+   Czy mapa z papieru regionu spod `?region` ma zastąpić domyślną planszę 3×3 (dopisanie stolicy do `REGION_CITIES`), decyduje Szymon dla każdego regionu osobno; decyzja z 13 grudnia mówi tylko, że plansze 3×3 zostają.
 
 **Kontrola przed oddaniem** (z `MAKIETY-REGIONOW.md`, dostosowana do map 2D):
 

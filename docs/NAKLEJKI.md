@@ -32,8 +32,8 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
 3. **Morze z warstw głębokości.**
    - Pod spodem jest głębokie morze `#2d6676` z włóknami (nakładka 22%) i nadrukowanymi falami: podwójne łuki w kolorze `rgba(225,240,236,.55)`, kafel co 9 km, krycie 55%.
    - Na nim leżą dwie warstwy papieru wycięte wzdłuż wybrzeża: do 26 km od brzegu `#3a7a8b` i do 12 km `#4f92a1`. Każda ma miękki cień i postrzępiony brzeg. Fale widać więc tylko na najgłębszym morzu.
-   - Przy samym brzegu jest płycizna: trzy pasy `#7fb3b8` szerokości 14, 9 i 5 km, z kryciem 18%, 30% i 45%.
-4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, morza, winiet i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu.
+   - Przy samym brzegu jest płycizna: trzy pasy `#7fb3b8` sięgające 7, 4,5 i 2,5 km od brzegu (kreski grubości 14, 9 i 5 km na linii wybrzeża), z kryciem 18%, 30% i 45%.
+4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, warstw morza i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu. Cień winiet jest w próbie stały, niezależny od światła (zasada 6); czy ma iść za światłem, rozstrzygnie praca nad winietami (B-013).
 
    | Światło | Cień (przesunięcie x, y; rozmycie) | Kolor cienia | Ton całego kadru |
    | --- | --- | --- | --- |
@@ -53,6 +53,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - **Wygląd:** bez czarnych konturów; szczegół robią plamy koloru, nie kreska. Postacie są smuklejsze niż dziś.
    - **Biały brzeg:** sylwetka rysunku w kolorze `#fffaf0`, poszerzona o 3,2 jednostki pola, jak brzeg wycięcia nożyczkami.
    - **Cień brzegu:** miękki, `rgba(25,18,10,.45)`, rozmycie 6, przesunięcie 2 i 3 jednostki.
+   - Te liczby są w jednostkach pola 120 × 100 z próby; w polu 100 × 80 z repo wychodzą o 1/6 mniejsze.
    - **Cień u podstawy:** płaska elipsa `rgba(25,18,10,.22)` przesunięta lekko w prawo.
    - **Pochylenie:** figurka pochyla się zależnie od miejsca w kadrze; lewe w lewo, prawe w prawo, ze ścięciem do 0,11 przy brzegu kadru.
    - **Wstawanie:** gdy winieta wchodzi w kadr, wstaje od podstawy. Skala w pionie rośnie od zera z lekkim przestrzeleniem przez 560 ms, kolejne winiety ruszają co 90 ms. Potem figurka lekko się kołysze (±0,012 rad).
