@@ -123,6 +123,13 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - Pozostałe regiony i domyślna mapa Sardynii bez zmian.
 
    **Gotowe, gdy:** mapa Sardynii pod `?render=canvas` ma te same miejsca, kartę, panel i adresy co dziś, a test 5 s daje 95% klatek poniżej 20 ms w Chrome, Firefoksie (gładzik) i Safari.
+
+   **Stan (13 grudnia 2026): kod gotowy w `flat/canvas.ts`.** Do sprawdzenia zostały Firefox i Safari.
+   - Kamera zostaje w `board-view.ts`. Płótno planszy jest puste i przezroczyste, łapie kliknięcia, a mapę rysuje płótno `.fm-cv` nad oknem planszy.
+   - Wygląd jest z próby (`poc/style-poc.html`, diorama), czyli razem z ramą, światłem, szpilkami, tytułem i skrawkami z taśmą. Rysunki winiet pochodzą z `art.ts`, a ich nowy wygląd to krok 4.
+   - Miejsca i ich rozmieszczenie liczy `layoutOf` w `flat/index.ts`, wspólny dla SVG i Canvas. Ozdoby mapy na Canvas są w `dio` w `flat/sardegna.ts`.
+   - `?bench` działa tylko z `?render=canvas`. Wynik pokazuje się w prawym górnym rogu i trafia do `window.__bench`.
+   - Wynik w Chrome bez okna (1440 × 900, DPR 1 i 2) i na telefonie (390 × 844, DPR 3): średnio 16,7 ms, 95% klatek poniżej 16,8 ms, żadnej klatki powyżej 33 ms. Klatki są ograniczone odświeżaniem 60 Hz.
 4. **Winiety Sardynii w stylu dioramy** (B-013, po kroku 3). Winiety to figurki z białym brzegiem, cieniem u podstawy i wstawaniem. Etykiety stoją na skrawkach z taśmą, a do tego dochodzą szpilki miast, tytuł z wyciętych liter, rama i światło, według `NAKLEJKI.md`.
    **Gotowe, gdy:** arkusz porównawczy z § Sprawdzenie w `NAKLEJKI.md` przechodzi, a Szymon zatwierdzi wygląd.
 5. **Diorama domyślna na Sardynii.** Decyzja Szymona po krokach 3–4. Potem trzeba usunąć tymczasowe flagi testowe i sprawdzić, czy `base.ts` i `unfilter.ts` są jeszcze potrzebne.

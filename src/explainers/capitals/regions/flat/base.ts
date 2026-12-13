@@ -18,6 +18,10 @@ const SETTLE = 160;
 /** Style z klas (flat.css) wpisane wprost: obraz SVG nie widzi arkuszy stylów strony. `dpr`: piksele obrazu na piksel CSS,
  *  dla kresek bez skalowania (vector-effect: non-scaling-stroke, np. granica), które w obrazie liczą się w jego pikselach. */
 function inlined(src: Element, dpr: number) {
+  return new XMLSerializer().serializeToString(inlineClone(src, dpr));
+}
+/** Kopia `src` ze stylami wpisanymi wprost (jak inlined, bez serializacji); też do winiet wypalanych w canvas.ts. */
+export function inlineClone(src: Element, dpr = 1) {
   const copy = src.cloneNode(true) as Element;
   const a = [src, ...src.querySelectorAll('*')], b = [copy, ...copy.querySelectorAll('*')];
   a.forEach((o, i) => {
@@ -36,7 +40,7 @@ function inlined(src: Element, dpr: number) {
     }
     c.removeAttribute('class');
   });
-  return new XMLSerializer().serializeToString(copy);
+  return copy;
 }
 
 export interface Base { destroy(): void }

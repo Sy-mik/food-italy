@@ -32,9 +32,10 @@ export interface RegionModel { city: City; make: ReturnType<typeof engine>; cred
 const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.';
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
-  // Sardynia: domyślnie mapa z papieru (flat/, 11 grudnia 2026); ?island3d: makieta 3D
+  // Sardynia: domyślnie mapa z papieru (flat/, 11 grudnia 2026); ?island3d: makieta 3D; ?render=canvas: ta sama mapa
+  // narysowana na Canvas w stylu dioramy (flat/canvas.ts, B-056)
   cagliari: () => (island2d()
-    ? { city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }
+    ? { city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT, canvasMap()) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }
     : { city: SARDEGNA, make: engine(SARDEGNA_GEO), credit: TERRAIN }),
   // Kalabria: mapa z papieru jak Sardynia (flat/calabria.ts, 12 grudnia 2026); ?board3x3 przywraca planszę Catanzaro
   catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(CALABRIA) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
@@ -89,6 +90,8 @@ export async function loadHd() {
 const sicily2d = () => { const q = new URLSearchParams(location.search); return !q.has('island3d') && !q.has('hd'); };
 /** Sardynia jako mapa z papieru: domyślnie; ?island3d przywraca makietę 3D */
 const island2d = () => !new URLSearchParams(location.search).has('island3d');
+/** ?render=canvas: mapa z papieru Sardynii na Canvas (flat/canvas.ts, B-056, D-012); domyślnie zostaje SVG */
+const canvasMap = () => new URLSearchParams(location.search).get('render') === 'canvas';
 /** ?hd włączone: sceny Sycylii (?scenes) są pisane dla makiety podstawowej, więc przy niej zostają zbliżenia z dawnej planszy */
 let hdOn = false;
 /** makieta regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */

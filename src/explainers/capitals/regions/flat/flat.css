@@ -248,3 +248,14 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 :is(.fm, .fm-card) .c-teal { fill: #6fa38f; } :is(.fm, .fm-card) .c-glassg { fill: #dfece4; } :is(.fm, .fm-card) .c-rice { fill: #8fb85e; }
 :is(.fm, .fm-card) .c-mud { fill: #7d6247; } :is(.fm, .fm-card) .c-ochre { fill: #d39b4a; } :is(.fm, .fm-card) .c-purple { fill: #7d4f86; }
 :is(.fm, .fm-card) .c-mustard { fill: #c9a23a; } :is(.fm, .fm-card) .c-sky { fill: #a9d0d8; } :is(.fm, .fm-card) .c-lava { fill: #4a4440; }
+
+/* ---------- mapa na Canvas (canvas.ts, ?render=canvas, B-056) ---------- */
+/* płótno nad oknem planszy (położenie i rozmiar ustawia canvas.ts); max-*: ogólne style płócien strony */
+.fm-cv { position: absolute; display: block; pointer-events: none; max-width: none; max-height: none; margin: 0; }
+/* ?bench: wynik testu 5 s w prawym górnym rogu mapy */
+.fm-bench { position: absolute; top: 28px; right: 28px; z-index: 4; padding: 8px 10px; border: 1.5px solid #2a1c12; border-radius: 4px;
+  background: #fbf4e4ee; color: #2a1c12; font: 12px/1.45 ui-monospace, Menlo, monospace; box-shadow: 3px 3px 0 #2a1c12; }
+.fm-bench[hidden] { display: none; }
+.fm-bench button { margin-left: 6px; font: 600 12px var(--font-ui, system-ui, sans-serif); padding: 3px 8px; border: 1.5px solid #2a1c12; border-radius: 4px; background: #fff3d4; cursor: pointer; }
+.fm-bench-ok { color: #2f7a3b; font-weight: 700; }
+.fm-bench-bad { color: #b8321f; font-weight: 700; }
