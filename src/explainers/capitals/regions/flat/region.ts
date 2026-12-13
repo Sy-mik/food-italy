@@ -56,4 +56,33 @@ export interface FlatRegion {
   scenes?: Record<string, (u: string) => string>;
   /** znaczniki na własnych scenach: ciekawostka (klucz z `more`) → punkt sceny 320 × 200 */
   hotspots?: Record<string, Record<string, [number, number]>>;
+  /** ozdoby mapy rysowanej na Canvas (canvas.ts, ?render=canvas); bez tego pola sam tytuł z nazwy regionu */
+  dio?: FlatDio;
+}
+
+/** Ozdoby dioramy na Canvas (canvas.ts) zamiast `decor` (SVG): punkty w km mapy. */
+export interface FlatDio {
+  /** kompas i podziałka 30 km, lewy koniec podziałki */
+  compass?: number[]; bar?: number[];
+  /** łodzie na morzu: kołyszą się i dryfują w prawo o kilka km */
+  boats?: number[][];
+  /** małe rysunki z art.ts (SVG w km mapy, np. nuraghe()) i ich prostokąt [x, y, w, h] km: wypalane raz do warstwy podpisów */
+  props?: { svg: string; box: number[] }[];
+}
+
+/** Rozkład miejsc na mapie w km (index.ts, layoutOf): ten sam dla SVG i dla Canvas. */
+export interface SpotLayout {
+  tag: number; id: string; vig: string;
+  /** prawdziwy punkt miejsca (kropka i linia do winiety); null, gdy miejsce stoi umownie obok innego (`near`) */
+  pt: [number, number] | null;
+  /** środek winiety: pole 100 × 80 o szerokości VIG_W km */
+  at: [number, number];
+  name: string; sub?: string; dishes: string[];
+}
+/** Miejsce w stolicy: pieczątka dania (albo rysunek `glyph`) z krótkim podpisem pod nią. */
+export interface StampLayout { tag: number; id: string; at: [number, number]; dish?: string; glyph?: string; short: string }
+export interface FlatLayout {
+  spots: SpotLayout[]; stamps: StampLayout[];
+  /** winieta stolicy (bez tagu): środek, punkt miasta, nazwa */
+  city: { vig: string; at: [number, number]; pt: [number, number]; name: string };
 }
