@@ -1,0 +1,19 @@
+{
+  "region": "13",
+  "staples": [
+    { "name": { "en": "Lamb, mutton and wether", "pl": "Jagnięcina, baranina i mięso skopa" }, "link": "dish:arrosticini", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Pasta, egg pasta alla chitarra first", "pl": "Makaron, przede wszystkim jajeczny alla chitarra" }, "link": "dish:spaghetti-alla-chitarra", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Sheep's cheeses: Pecorino d'Abruzzo and ricotta", "pl": "Sery owcze: pecorino d'Abruzzo i ricotta" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Cured pork: ventricina and Campotosto mortadella", "pl": "Wędliny wieprzowe: ventricina i mortadela z Campotosto" }, "link": "dish:ventricina-vastese", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Saffron from L'Aquila", "pl": "Szafran z L'Aquili" }, "link": "dish:zafferano-dell-aquila", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Olive oil, in mountain and seaside recipes", "pl": "Oliwa, w przepisach z gór i znad morza" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Fish on the coast", "pl": "Ryby na wybrzeżu" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "name": { "en": "Legumes and grains: chickling peas, lentils, spelt", "pl": "Strączki i zboża: groszek siewny, soczewica, orkisz" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" }
+  ],
+  "summary": [
+    { "en": "A cuisine with two souls, like the land: the recipes of the mountains and hills on one side, those of the coast and the sea on the other.", "pl": "Kuchnia o dwóch duszach, jak sam region: z jednej strony przepisy gór i wzgórz, z drugiej wybrzeża i morza.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "en": "Centuries of isolation behind the mountains kept it alive and independent: inland a handful of crops alongside livestock, on the coast fishing from the trabocchi.", "pl": "Wieki odcięcia za górami zachowały ją żywą i niezależną: w głębi lądu kilka upraw obok hodowli, na wybrzeżu połów z trabocchi.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" },
+    { "en": "A strong shepherding tradition: lamb and mutton are used very often, cheeses have a place of honour, and pecora alla cottora goes back to the transhumance, when old sheep were stewed for hours in a cauldron.", "pl": "Silna tradycja pasterska: jagnięcina i baranina są bardzo częste, sery mają poczesne miejsce, a pecora alla cottora sięga czasów transhumancji, gdy stare owce dusiło się godzinami w kotle.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_abruzzese" }
+  ],
+  "verifiedAt": "2026-12-13"
+}

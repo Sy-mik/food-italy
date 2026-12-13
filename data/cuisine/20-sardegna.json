@@ -1,0 +1,18 @@
+{
+  "region": "20",
+  "staples": [
+    { "name": { "en": "Sardinian durum-wheat semolina and its pasta", "pl": "Sardyńska semolina z pszenicy durum i makaron z niej" }, "link": "dish:malloreddus", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Bread: carasau, pistocu, civraxiu", "pl": "Chleb: carasau, pistocu, civraxiu" }, "link": "dish:pane-carasau", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Pecorino sardo, Fiore sardo and other cheeses", "pl": "Pecorino sardo, fiore sardo i inne sery" }, "link": "dish:fiore-sardo", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Roast meat: suckling pig, milk lamb and kid", "pl": "Pieczone mięso: prosię, jagnię i koźlę karmione mlekiem" }, "link": "dish:porceddu", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Bluefin tuna and bottarga", "pl": "Tuńczyk błękitnopłetwy i bottarga" }, "link": "dish:bottarga-di-cabras", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Shellfish: clams, sea urchins, lobster", "pl": "Owoce morza: małże, jeżowce, langusta" }, "link": "dish:fregola-con-arselle", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "name": { "en": "Dried broad beans and wild herbs", "pl": "Suszony bób i dzikie zioła" }, "link": null, "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" }
+  ],
+  "summary": [
+    { "en": "A varied cuisine, enriched over its history by contact with many European and Mediterranean cultures: roast meat, bread, cheese and wine, dishes of land and sea, from farmers and shepherds, hunting, fishing and gathering wild herbs.", "pl": "Kuchnia różnorodna, wzbogacana przez wieki kontaktami z wieloma kulturami Europy i Morza Śródziemnego: pieczone mięso, chleb, sery i wino, dania z lądu i z morza, od rolników i pasterzy, z polowań, połowów i zbierania dzikich ziół.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "en": "In the coastal towns, from Cagliari to Alghero and Olbia, fish and seafood dishes are countless, with Pisan, Genoese and Catalan influences; the Sulcis has some of the oldest tuna fisheries in the Mediterranean.", "pl": "W miastach na wybrzeżu, od Cagliari po Alghero i Olbię, dań z ryb i owoców morza jest niezliczenie wiele, z wpływami Pizy, Genui i Katalonii; w Sulcis działają jedne z najstarszych tonnare, łowisk tuńczyka, na Morzu Śródziemnym.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" },
+    { "en": "The farmers' and shepherds' cooking uses very simple ingredients and changes from area to area; roast milk lamb is among the oldest traditions of an island that has always been a land of shepherds.", "pl": "Kuchnia rolników i pasterzy używa bardzo prostych składników i zmienia się z okolicy na okolicę; pieczone jagnię karmione mlekiem to jedna z najstarszych tradycji wyspy, od zawsze krainy pasterzy.", "tag": "src", "source": "https://it.wikipedia.org/wiki/Cucina_sarda" }
+  ],
+  "verifiedAt": "2026-12-13"
+}
