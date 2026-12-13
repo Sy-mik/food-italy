@@ -125,6 +125,8 @@ Dwa pliki z produktami i 2–3 zdaniami, każde ze źródłem. Blok w panelu reg
 
 Po akceptacji pilota cztery paczki jak przy profilach smaku: północ (pozostałe 6), centrum (4), południe (5), wyspy (2). Szkice w `data/cuisine/`, każdy z uzasadnieniem i źródłami, przegląd paczki przed commitem. Po ostatniej paczce brak pliku dla regionu staje się błędem w `npm run check`.
 
+**Stan (13 grudnia 2026):** wszystkie cztery paczki zrobione, profil ma każdy z 20 regionów. Pilot przyjęty bez zmian (nazwa „Cuisine profile”, pole `pl`). Północ i centrum: commity `c537619` i `57f422c`. Południe (Abruzzo, Molise, Campania, Basilicata, Calabria) i wyspy (Sicilia, Sardegna): B-012, 7–8 produktów i 3 zdania na region, wszystko z it.wikipedii („Cucina abruzzese”, „molisana”, „campana”, „napoletana”, „lucana”, „calabrese”, „siciliana”, „sarda”). Hasło o Molise jest krótkie i mówi tylko o produktach i kilku daniach, więc zdania o tym regionie opisują produkty, a nie charakter kuchni. `npm run check` zgłasza brak pliku dla regionu jako błąd.
+
 ## Poza zakresem
 
 - Osobne profile miast (patrz D1).

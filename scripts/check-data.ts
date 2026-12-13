@@ -437,7 +437,7 @@ if (existsSync(areasDir)) for (const file of readdirSync(areasDir).filter((f) =>
 if (staleAreas.length) console.warn(`Uwaga: okolice sprawdzone ponad rok temu, do ponownej weryfikacji: ${staleAreas.join(', ')}`);
 
 // Profil kuchni (data/cuisine/*.json, docs/PLAN-PROFIL.md): jeden plik na region, linki do istniejących dań i produktów.
-// Do końca kroku 3 brak pliku dla regionu to tylko uwaga.
+// Od zakończenia kroku 3 (B-012) każdy region musi mieć swój plik: brak to błąd.
 const cuisineDir = join(root, 'data', 'cuisine');
 const cuisineRegions = new Set<string>();
 const produceIds = new Set(PRODUCE.map((p) => p.id));
@@ -465,7 +465,7 @@ if (existsSync(cuisineDir)) for (const file of readdirSync(cuisineDir).filter((f
 }
 const noCuisine = [...new Set([...provs.values()])].filter((r) => !cuisineRegions.has(r)).sort();
 if (noPl.length) console.warn(`Uwaga: brak tekstu po polsku (pl): ${noPl.join(', ')}`);
-if (noCuisine.length) console.warn(`Uwaga: regiony bez profilu kuchni (data/cuisine): ${noCuisine.length}`);
+if (noCuisine.length) errors.push(`Regiony bez profilu kuchni (data/cuisine): ${noCuisine.join(', ')}`);
 
 if (process.argv.includes('--links')) {
   for (const u of urls) {
