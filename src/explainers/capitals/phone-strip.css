@@ -3,7 +3,7 @@
 /* Szczypanie w całej nakładce należy do mapy (board-view.ts), nie do przeglądarki: palec przesuwa (mapę, pasek, treść
    karty), ale strona się nie przybliża ani nie oddala. Bez tego dwa palce, z których jeden zaczął przesuwać mapę albo
    leży na pasku czy przycisku, szły do przeglądarki, a ściśnięcie strony w Safari na iPhonie otwiera widok wszystkich
-   kart przeglądarki (B-053). */
+   kart przeglądarki (prawdopodobna przyczyna B-053, niesprawdzona na iPhonie). */
 .cp.cp-strip { display: flex; flex-direction: column; touch-action: pan-x pan-y; }
 .cp-strip .cp-wrap { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; height: auto; }
 .cp-strip .cp-info, .cp-strip .cp-legend, .cp-strip [data-zoom] { display: none !important; }
