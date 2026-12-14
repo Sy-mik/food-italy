@@ -21,6 +21,7 @@ Zasady:
 - **Skala ustawiona ręcznie zostaje,** gdy zmienia się okno: na przykład po rozwinięciu karty w pasku albo po obrocie telefonu. Środek widoku zostaje w tym samym miejscu planszy.
 - **Wybór miejsca dalej kadruje miejsce:** karta, stuknięcie miejsca albo przycisk z nazwą regionu wracają do skali wyliczonej dla miejsca.
 - **Przycisk ZOOM IN / ZOOM OUT** po ręcznym przybliżeniu pokazuje ZOOM OUT i wraca do całej planszy.
+- **Pasek kart na telefonie: szczypanie zawsze należy do mapy.** Nakładka ma `touch-action: pan-x pan-y` (`phone-strip.css`), więc przeglądarka nie przybliża ani nie oddala strony, także gdy jeden palec leży na pasku kart albo zaczął przesuwać mapę. Wcześniej taki gest szedł do przeglądarki, a w Safari na iPhonie ściśnięcie strony otwiera przegląd kart przeglądarki (B-053).
 
 Sprawdzone w emulacji na Mediolanie (komputer), na Sardynii w pasku kart (telefon) i na planszy okolicy Mondello (telefon i komputer). Gesty dotykowe symulowane przez Chrome DevTools; na prawdziwym telefonie jeszcze nie.
 
