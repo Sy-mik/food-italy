@@ -625,6 +625,9 @@ function route(hash = location.hash, boot = false) {
   }
 }
 window.addEventListener('hashchange', () => {
+  // „wstecz” z dużej karty miejsca na telefonie (capitals/regions/flat, B-077): karta się zamknęła, mapa regionu zostaje,
+  // a adres już pokazuje jej bieżące miejsce, więc nie otwieramy regionu od nowa
+  if (Date.now() - (history.state?.fmView ?? 0) < 1000) return;
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
   if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
   route();

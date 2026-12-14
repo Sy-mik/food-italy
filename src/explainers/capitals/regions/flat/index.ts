@@ -376,7 +376,44 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     if (e.shiftKey && (at === first || !cardEl.contains(at))) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (at === last || !cardEl.contains(at))) { e.preventDefault(); first.focus(); }
   };
-  function closeCard() {
+  /* Telefon: otwarta karta ma jeden wpis w historii (B-077), więc „wstecz” przeglądarki i gest wstecz na iPhonie zamykają
+     kartę i zostawiają mapę regionu, zamiast wychodzić z regionu. Wpis ma ten sam adres; przejście strzałkami do innej
+     karty nie dodaje wpisu (adres miejsca podmienia phone-strip.ts, replaceState). Zamknięcie przyciskiem albo
+     przesunięciem w dół zdejmuje wpis (history.back). Po zdjęciu wpisu adres pokazuje miejsce z ostatniej karty. Gdy
+     w karcie zmieniło się miejsce, krok wstecz zmienia adres, a router (main.ts, hashchange) otworzyłby region od nowa:
+     znacznik fmView w stanie historii mówi mu, że plansza została i adres już jest właściwy. */
+  let histTok = '', afterPop: (() => void) | null = null, popFrom = '';
+  const onPop = () => {
+    if (!histTok || history.state?.fmCard === histTok) return;
+    histTok = '';
+    const before = location.hash, [, , c] = before.split('/'), id = TAGS[cardTag]?.id;
+    dropCard();
+    if (before.startsWith('#explainer/capitals/') && c && id) {
+      const h = `#explainer/capitals/${c}/${encodeURIComponent(id)}`;
+      history.replaceState({ ...(history.state ?? {}), fmView: Date.now() }, '', h);
+    }
+    // przejście do dania z karty (wireDishes) czeka na zdjęcie wpisu, a gdy adres się zmienił, także na hashchange (onHash)
+    if (afterPop && popFrom === before) { const then = afterPop; afterPop = null; then(); }
+  };
+  const onHash = () => { const then = afterPop; afterPop = null; then?.(); };
+  window.addEventListener('popstate', onPop);
+  window.addEventListener('hashchange', onHash);
+  /** Zamknięcie przez użytkownika (przycisk, Escape, przesunięcie w dół): karta i jej wpis w historii; `then` po zdjęciu wpisu. */
+  function closeCard(then?: () => void) {
+    if (!cardEl) return;
+    dropCard();
+    if (histTok && history.state?.fmCard === histTok) {
+      afterPop = then ?? null; popFrom = location.hash;
+      history.back();
+      // zapas, gdyby popstate nie przyszedł
+      if (then) window.setTimeout(() => { if (afterPop === then) { afterPop = null; then(); } }, 800);
+      return;
+    }
+    histTok = '';
+    then?.();
+  }
+  /** Zdejmuje kartę z ekranu, bez historii (przejście do innej karty, wskazanie innego miejsca, zamknięcie mapy). */
+  function dropCard() {
     if (!cardEl) return;
     hsStop?.(); hsStop = hsTipClose = null;
     cardEl.remove(); cardEl = null;
@@ -390,7 +427,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
   function openCard(tag: number, openDish: (id: string) => void, go?: Go) {
     const t = TAGS[tag], s = t && SPOTS[t.id];
     if (!t || !s) return;
-    closeCard();
+    dropCard();
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
     const vig = s.vig ?? R.cityVig, own = R.scenes?.[t.id];
@@ -430,11 +467,16 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
         ${ds[0] ? passHtml(ds[0].region) : ''}
       </div></div>${nav}</div>`;
     (phone ? cp : document.body)?.append(cardEl);
+    // telefon: wpis w historii dla karty (jeden na kartę; przejście do innej karty zostaje przy tym samym wpisie)
+    if (phone && !(histTok && history.state?.fmCard === histTok)) {
+      histTok = `${Date.now()}-${u}`;
+      history.pushState({ ...(history.state ?? {}), fmCard: histTok }, '', location.href);
+    }
     if (!TEST_Q.has('oldfx')) unfilter(cardEl.querySelector('.fm-card-scene') ?? cardEl);
     cp?.classList.add('fm-card-open');
     // mapa pod kartą stoi (SVG: .fm-card-open w flat.css; Canvas: bez rysowania, póki karta jest otwarta)
     layer.pause?.(true);
-    cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = closeCard;
+    cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = () => closeCard();
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
     wireDishes(cardEl);
     cardEl.querySelectorAll<HTMLButtonElement>('.fm-mark [data-mark]').forEach((b) => (b.onclick = () => toggleMark(b.closest<HTMLElement>('.fm-mark')!.dataset.dish!, b.dataset.mark as Mark)));
@@ -442,17 +484,37 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     if (hsCount) wireHotspots(cardEl, t, hsAt, hsN);
     cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
-    // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść)
-    const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!;
-    let sw: number[] | null = null;
-    inner.addEventListener('touchstart', (e) => { sw = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null; }, { passive: true });
+    // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść); przesunięcie w dół,
+    // gdy treść jest przewinięta na samą górę, ciągnie kartę za palcem i po 110 px (albo szybkim ruchu) ją zamyka (B-077)
+    const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!, box = cardEl.querySelector<HTMLElement>('.fm-card-box')!;
+    let sw: number[] | null = null, top = false, pull = 0;
+    const unpull = () => { pull = 0; box.classList.remove('fm-card-drag'); box.style.transform = ''; };
+    inner.addEventListener('touchstart', (e) => {
+      sw = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null;
+      top = phone && !!sw && inner.scrollTop <= 0;
+      if (pull) unpull();
+    }, { passive: true });
+    if (phone) inner.addEventListener('touchmove', (e) => {
+      if (!sw || !top || e.touches.length !== 1) { if (pull) unpull(); return; }
+      const dx = e.touches[0].clientX - sw[0], dy = e.touches[0].clientY - sw[1];
+      // ruch w górę albo w bok: zwykłe przewijanie i przesuwanie, karta już nie jedzie za palcem
+      if (dy <= 0 || inner.scrollTop > 0 || (!pull && (dy < 10 || dy < Math.abs(dx) * 1.4))) { if (pull) unpull(); if (dy < 0 || inner.scrollTop > 0) top = false; return; }
+      pull = dy; box.classList.add('fm-card-drag'); box.style.transform = `translateY(${Math.round(dy * 0.7)}px)`;
+    }, { passive: true });
     inner.addEventListener('touchend', (e) => {
       const p = e.changedTouches[0];
       if (!sw || !p) return;
-      const dx = p.clientX - sw[0], dy = p.clientY - sw[1], fast = performance.now() - sw[2] < 1000;
+      const dx = p.clientX - sw[0], dy = p.clientY - sw[1], ms = performance.now() - sw[2], fast = ms < 1000;
       sw = null;
+      if (pull) {
+        const go = dy > 110 || (dy > 50 && ms < 300);
+        unpull();
+        if (go) closeCard();
+        return;
+      }
       if (fast && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) page(dx < 0 ? 'next' : 'prev');
     }, { passive: true });
+    inner.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
@@ -540,16 +602,17 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
   }
   const offProgress = onProgressChange(refreshMarks);
   function wireDishes(root: HTMLElement) {
-    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(); cardDish(id); }));
+    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(() => cardDish(id)); }));
   }
-  const me = { openCard, syncCard: (tag: number) => { if (cardEl && tag !== cardTag) closeCard(); } };
+  const me = { openCard, syncCard: (tag: number) => { if (cardEl && tag !== cardTag) dropCard(); } };
   current = me;
 
   let hl = 0;
   return {
     size: [W, H], tags: TAGS, T,
     destroy() {
-      closeCard(); offProgress(); cancelAnimationFrame(raf); raf = 0; layer.destroy(); cv.removeEventListener('pointermove', onMove);
+      dropCard(); offProgress(); cancelAnimationFrame(raf);
+      window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); raf = 0; layer.destroy(); cv.removeEventListener('pointermove', onMove);
       cv.style.cursor = '';
       if (current === me) current = null;
     },
