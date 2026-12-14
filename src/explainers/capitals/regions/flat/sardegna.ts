@@ -3,8 +3,21 @@
 // Tilezen Terrain Tiles, generator w prototypes/sardegna-2d-src/: gen.mjs, potem flat.mjs), punkty miejsc z plot-geo.ts,
 // Cagliari z region-capitals.ts, treści miejsc z tagów planszy Cagliari (cities/cagliari.ts). Umowne: kolory arkuszy,
 // rysunki, przesunięcia winiet od punktów, położenie ogniska pasterzy (obok Gavoi) i trzech pieczątek w zatoce Cagliari.
+//
+// Winiety w stylu dioramy (art.ts, VIG_DIO; B-013, docs/NAKLEJKI.md, zasada 9). Znak i produkt idą za tekstem miejsc
+// w cities/cagliari.ts: stosy pane carasau w piekarni, chata pasterza, owce sarda i krążki fiore sardo w Gavoi, prosię na
+// rożnie przy ogniu i krzak mirtu, łowisko w lagunie Cabras i bottarga, culurgiones w Ogliastrze, stazzo wśród granitu
+// i dębów korkowych oraz zuppa gallurese na weselnym stole w Gallurze. Spoza tekstu (umowne, scenografia):
+//  - Cagliari: wzgórze Castello z murami i łukami, smukła wieża z flagą (w duchu wież Castello, bez wiernego kształtu),
+//    kopuła, palma i dom przy morzu;
+//  - Cabras: łódź z sitowia (fassone) z rybakiem na tyczce, chata rybaków z trzciny, skacząca cefal;
+//  - Barbagia: piec z kopułą, ogień i dym, kobieta z łopatą przy piecu, wzgórze z kapliczką;
+//  - Gavoi: kamienna chata ze stożkowym dachem (pinnetta) i dymem, wzgórze z dębami;
+//  - ognisko pasterzy: kamienie i polana, rożen na dwóch słupach, pasterz z kijem, owca;
+//  - Ogliastra: wapienny „tacco” w warstwach i czerwone porfirowe skały nad morzem (jak przy Arbatax), drzewo;
+//  - Gallura: komin z dymem, forma z zapieczoną zupą na drewnianym stole.
 import GEO from '../data/sardegna.flat.json';
-import { VIG, compass, scaleBar, boat, nuraghe, scenePastori } from './art';
+import { VIG, VIG_DIO, compass, scaleBar, boat, nuraghe, scenePastori } from './art';
 import { sceneCabras } from './scenes/cabras';
 import { sceneGavoi } from './scenes/gavoi';
 import type { FlatRegion } from './region';
@@ -44,6 +57,8 @@ export const SARDEGNA_FLAT: FlatRegion = {
   dio: {
     compass: [-96, 112], bar: [60, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] }],
+    // winiety w stylu dioramy (B-013); duża karta i mapa SVG zostają przy VIG
+    vig: VIG_DIO,
   },
   /** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): tylko tam, gdzie na rysunku jest coś, na co
    *  da się wskazać; ognisko odczytane z siatki nałożonej na scenę, Cabras i Gavoi z kodu scen od food-italy-35

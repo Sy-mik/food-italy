@@ -16,7 +16,8 @@
 //  - Winiety z art.ts wypalone raz do obrazków: biały brzeg i cień (sylwetka), a rysunek pocięty na kawałki w kolejności
 //    rysowania. Kawałki z ruchem (klasy a-* z flat.css, rożen z data-spit) to osobne obrazki, które w każdej klatce dostają
 //    przekształcenie z tych samych klatek kluczowych co w CSS; dlatego ogień, dym, łódki, owce i flaga ruszają się też
-//    w trakcie gestu (B-054). Nowy wygląd winiet to osobne zadanie (B-013).
+//    w trakcie gestu (B-054). Rysunki w stylu dioramy (B-013) bierze z R.dio.vig (art.ts, VIG_DIO), brakujące z R.vig;
+//    rożen ma biały brzeg i cień we własnych obrazkach (obie strony), poza sylwetką całej winiety.
 //  - Podpisy miejsc z taśmą i pieczątkami dań, pieczątki w stolicy, łódź i rama: obrazki rysowane raz.
 // W każdej klatce zostaje składanie bitmap, ruch, ton światła (złota godzina), zasłona nocy i rama.
 // ?bench: test 5 s jak w próbie (przybliżenie do Cabras, przejazd do Gallury), wynik w prawym górnym rogu i w window.__bench.
@@ -183,6 +184,15 @@ function edgeOf(src: HTMLCanvasElement, r: number, blur: number, dx: number, dy:
   return out;
 }
 
+/** obrazek `src` na białym brzegu z cieniem (jak sylwetka winiety), `s` pikseli na jednostkę pola 100 × 80; `fy` = −1:
+ *  obrazek rysowany odbity w pionie (druga strona rożna), więc cień idzie w górę, żeby po odbiciu padał w dół */
+function withEdge(src: HTMLCanvasElement, s: number, fy = 1) {
+  const out = edgeOf(src, EDGE * s, SH_BLUR * s, SH_X * s, SH_Y * s * fy);
+  ctx2d(out).drawImage(src, 0, 0);
+  free(src);
+  return out;
+}
+
 /* ---------- ruch winiet: klatki kluczowe z flat.css (a-*) ---------- */
 interface Pose { op: number; tx: number; ty: number; rot: number; sx: number; sy: number; kx: number; ky: number }
 interface Anim { dur: number; o: [number, number]; ease: boolean; rev?: boolean; at(u: number): Partial<Pose>; rest?: Partial<Pose> }
@@ -290,9 +300,12 @@ async function bakeVig(svg: string, s: number, host: HTMLElement): Promise<Vig> 
         b2 = el.getBBox(); xb = local(inlineClone(el));
         sa.style.display = da; sb.style.display = db;
       }
-      const box = pad(union([b1.x, b1.y, b1.width, b1.height], [b2.x, b2.y, b2.width, b2.height]), 1.5);
+      // biały brzeg i cień w obu obrazkach (nie w sylwetce całej winiety): obracają się razem z prosięciem, więc gdy
+      // rożen pokazuje bok, nie zostaje za nim biała plama w kształcie prosięcia; margines na brzeg w układzie elementu
+      const box = pad(union([b1.x, b1.y, b1.width, b1.height], [b2.x, b2.y, b2.width, b2.height]), 1.5 + (EDGE + SH_BLUR + SH_Y) * (s / sk));
       const spit = el.getAttribute('data-spit')!.split(' ').map(Number);
-      const [ia, ib] = await Promise.all([raster(xa, box, sk), raster(xb, box, sk)]);
+      const [ra, rb] = await Promise.all([raster(xa, box, sk), raster(xb, box, sk)]);
+      const ia = withEdge(ra, s), ib = withEdge(rb, s, -1);
       return { img: ia, img2: ib, box: covered(ia, box, sk), kind: 'spit', m, spit };
     }
     const bb = el.getBBox(), A = ANIMS[u.kind], box = pad([bb.x, bb.y, bb.width, bb.height], 2);
@@ -301,11 +314,9 @@ async function bakeVig(svg: string, s: number, host: HTMLElement): Promise<Vig> 
     const c = await raster(xs, box, sk);
     return { img: c, box: covered(c, box, sk), kind: u.kind, m, o, delay };
   });
-  // sylwetka do białego brzegu: cały rysunek bez ruchu, z rożnem w położeniu startowym, bez dymu i skaczącej ryby
-  show((u) => !FADING.has(u.kind ?? ''));
-  for (const u of units) if (u.kind === 'spit') { const [cx, cy, a] = u.el.getAttribute('data-spit')!.split(' ').map(Number); u.el.setAttribute('transform', `translate(${cx} ${cy}) rotate(${a})`); }
+  // sylwetka do białego brzegu: cały rysunek bez ruchu, bez dymu i skaczącej ryby; bez rożna, który ma brzeg we własnych obrazkach
+  show((u) => !FADING.has(u.kind ?? '') && u.kind !== 'spit');
   const silXml = xml(root);
-  for (const u of units) if (u.kind === 'spit') u.el.removeAttribute('transform');
   show(() => true);
   const E = [-PAD, -PAD, 100 + 2 * PAD, 80 + 2 * PAD];
   const done = await Promise.all(jobs);
@@ -666,7 +677,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     // winiety i małe rysunki po kolei: jeden ukryty element .fm
     const vigs: [Place, string][] = [...lay.spots.map((sp, i): [Place, string] => [places[i], sp.vig]), [places[places.length - 1], lay.city.vig]];
     for (const [pl, v] of vigs) {
-      pl.vig = await bakeVig(R.vig[v] ?? '', S, host);
+      pl.vig = await bakeVig(R.dio?.vig?.[v] ?? R.vig[v] ?? '', S, host);
       if (dead) return;
     }
     for (const p of R.dio?.props ?? []) {

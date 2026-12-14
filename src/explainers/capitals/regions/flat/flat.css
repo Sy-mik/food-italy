@@ -51,6 +51,19 @@
 .fm-card .vig .l { fill: none; stroke: #2a1c12; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .fm-card .vig .lw { fill: none; stroke: #fbf4e4; stroke-width: 1.1; stroke-linecap: round; }
 .fm-card .scene .o { stroke: none; }
+/* winiety w stylu dioramy (art.ts, VIG_DIO; tylko mapa na Canvas, canvas.ts): paleta z docs/NAKLEJKI.md, zasada 5.
+   Bez konturów i kresek: szczegół robią plamy koloru (ciemniejszy odcień po stronie cienia, na wschodzie). */
+.fm .d-water { fill: #5d9fae; } .fm .d-water2 { fill: #cfe6e4; } .fm .d-reed { fill: #d9b25e; } .fm .d-reed2 { fill: #7d9a4f; }
+.fm .d-wall { fill: #efe1c4; } .fm .d-dark { fill: #4a3a2c; } .fm .d-boat { fill: #a9643b; } .fm .d-skin { fill: #e2b48f; }
+.fm .d-shirt { fill: #c2452f; } .fm .d-ground { fill: #b8b37a; } .fm .d-stone { fill: #bdb3a2; } .fm .d-wood { fill: #8a5a36; }
+.fm .d-meat { fill: #c98352; } .fm .d-wool { fill: #f4efe4; } .fm .d-roof { fill: #b4553a; } .fm .d-leaf { fill: #5f8a45; }
+/* dopisane przy B-013 (NAKLEJKI.md, zasada 5) */
+.fm .d-wall2 { fill: #d9c6a0; } .fm .d-stone2 { fill: #9b9080; } .fm .d-reed3 { fill: #b38c3e; } .fm .d-leaf2 { fill: #476d38; }
+.fm .d-ground2 { fill: #959a5c; } .fm .d-fire { fill: #d9502f; } .fm .d-fire2 { fill: #f29b38; } .fm .d-fire3 { fill: #ffe08a; }
+.fm .d-bread { fill: #ecc983; } .fm .d-bread2 { fill: #c9944a; } .fm .d-rind { fill: #c4a15e; } .fm .d-granite { fill: #d6ccbc; }
+.fm .d-granite2 { fill: #ac9f8c; } .fm .d-cork { fill: #b4532a; } .fm .d-rock { fill: #b65a3c; } .fm .d-rock2 { fill: #8e4029; }
+.fm .d-fish { fill: #b9c4c2; } .fm .d-roe { fill: #c8742a; } .fm .d-roe2 { fill: #e6a85a; } .fm .d-pasta { fill: #f3e6c2; }
+.fm .d-tin { fill: #a7a49b; } .fm .d-smoke { fill: #e6dfd2; }
 
 /* ---------- ruch (bez animacji budowania: mapa stoi gotowa, rusza się tylko życie na niej) ---------- */
 @keyframes fm-flick { 0% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.92, 1.1) skewX(-4deg); } 50% { transform: scale(1.05, 0.9) skewX(3deg); } 75% { transform: scale(0.96, 1.06) skewX(-2deg); } 100% { transform: scale(1, 1) skewX(0); } }
