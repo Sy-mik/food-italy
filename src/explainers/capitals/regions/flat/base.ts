@@ -2,7 +2,8 @@
 // i najbardziej złożone kształty mapy; Firefox rysował je od nowa w każdej klatce przybliżania (Szymon testował gładzikiem:
 // płynnie było tylko bez cieni). Teraz ta część (grupa .fm-base w SVG mapy) rysuje się do bitmapy:
 //  - raz na start: cała mapa z zapasem dookoła w niższej rozdzielczości (`low`), widać ją w trakcie gestu i przesuwania;
-//  - po każdym zatrzymaniu (zmiana rozmiaru nakładki, koniec przewijania): ostry wycinek tego, co widać (`high`).
+//  - po zatrzymaniu (zmiana rozmiaru nakładki, koniec przewijania): ostry wycinek tego, co widać (`high`), ale tylko
+//    wtedy, gdy żaden gotowy obraz nie pokrywa widoku w wystarczającej rozdzielczości (B-054, niżej przy ENOUGH).
 // W trakcie gestu płótna skalują się razem z nakładką jak obraz, więc nic się nie przelicza. Wygląd zostaje oryginalny,
 // z miękkimi cieniami feDropShadow (przeglądarka liczy je raz na obraz, nie co klatkę). Napisy, naklejki i ruch zostają
 // w SVG nad obrazem. Gdy obraz się nie uda (np. przeglądarka nie narysuje SVG na płótnie), grupa zostaje w SVG jak dawniej.
@@ -12,8 +13,36 @@ const NS = 'http://www.w3.org/2000/svg';
 const MAX_PX = 12e6, MAX_SIDE = 8192;
 /** mniej pikseli dla obrazu całej mapy: rysuje się raz na start, na głównym wątku, a ostry wycinek i tak go przykrywa */
 const LOW_PX = 6e6;
-/** po ilu ms bez zmian rysuje się ostry wycinek */
-const SETTLE = 160;
+/** po ilu ms bez zmian rysuje się ostry wycinek (dłużej niż przerwy między ruchami palców na gładziku, żeby nie rysował
+ *  się w środku gestu, i niż SETTLE nakładki w index.ts, po którym nakładka dostaje nowy rozmiar) */
+const SETTLE = 300;
+
+/** Silnik przeglądarki (B-054, pomiary 14 grudnia 2026 na macOS: Firefox 161, Chrome, WebKit 27.2 z Playwright, w tym
+ *  emulacja iPhone'a 390 × 844). Narysowanie obrazu spodu SVG z cieniami arkuszy (feDropShadow) na płótnie:
+ *  - Chrome: rysuje poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był;
+ *  - Firefox (`SLICED`): drawImage na płótnie z GPU wraca od razu, ale potem przez 1–4 s strona prawie nie dostaje klatek
+ *    (0–4 na sekundę przy wolnym głównym wątku), a z nimi stoją ruch winiet i przesuwanie. Na płótnie bez GPU ten sam
+ *    obraz to 0,4–1,9 s głównego wątku na Sardynii i ok. 3 s w Kalabrii (każdy arkusz ma tam maskę pod filtrem cienia).
+ *    Dlatego płótno bez GPU i SLICES poziomych pasów jednego dokumentu (#svgView) z klatką między nimi: ruch idzie dalej,
+ *    choć rzadziej, przesuwanie jest płynne. Pasy o stałym czasie (60 ms) wypadły gorzej: każdy pas to też 20–35 ms
+ *    czytania dokumentu;
+ *  - WebKit (Safari, a na iPhonie każda przeglądarka): jak Firefox z GPU, po każdym obrazie ok. 3–3,5 s bez klatek. Pasy
+ *    tu nie pomagają: WebKit liczy cienie całego rysunku w każdym pasie (0,7–1,2 s na pas), więc droga jak w Chrome,
+ *    tylko z rzadszym rysowaniem (ENOUGH).
+ *  Chromium ma w userAgent „Chrome/” (także Edge i Opera); Chrome, Firefox i Edge na iPhonie to WebKit bez tego znaku. */
+const UA = navigator.userAgent;
+const SLICED = /Firefox\//.test(UA), WEBKIT = /AppleWebKit\//.test(UA) && !/Chrome\/|Chromium\//.test(UA), SLICES = 12;
+/** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
+ *  w mniej niż ENOUGH potrzebnej rozdzielczości. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
+ *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), a w Firefoksie i WebKicie każde
+ *  rysowanie zatrzymywało klatki (wyżej), więc ruch winiet ruszał dopiero, gdy mapa długo stała. Tam obraz całej mapy
+ *  z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez przybliżenia: brzegi arkuszy są trochę miększe, ale
+ *  bez kilku sekund rysowania. Chrome rysuje ostry wycinek tanio, więc tam wystarcza tylko pełna rozdzielczość (0,98:
+ *  zaokrąglenie wymiarów płótna), jak dotąd. */
+const ENOUGH = SLICED || WEBKIT ? 0.85 : 0.98;
+
+/** obraz spodu: płótno, prostokąt mapy [x, y, w, h], który pokrywa, i piksele płótna na jednostkę mapy */
+interface Shot { c: HTMLCanvasElement | null; box: number[]; ppu: number }
 
 /** Style z klas (flat.css) wpisane wprost: obraz SVG nie widzi arkuszy stylów strony. `dpr`: piksele obrazu na piksel CSS,
  *  dla kresek bez skalowania (vector-effect: non-scaling-stroke, np. granica), które w obrazie liczą się w jego pikselach. */
@@ -59,23 +88,45 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   const defsXml = defs ? new XMLSerializer().serializeToString(defs) : '';
   const bodyXml = inlined(group, dpr);
 
-  let dead = false, seq = 0, timer = 0, low: HTMLCanvasElement | null = null, high: HTMLCanvasElement | null = null;
+  let dead = false, seq = 0, timer = 0, low: Shot | null = null, high: Shot | null = null, pending: Shot | null = null;
+  /** obraz całej mapy, póki się rysuje */
+  let lowReq: Shot | null = null;
 
-  /** Rysuje prostokąt mapy `box` [x, y, w, h] na nowym płótnie o szerokości `pw` pikseli. */
-  async function draw(box: number[], pw: number, maxPx = MAX_PX) {
-    const [x, y, w, h] = box;
-    let px = Math.max(1, Math.round(pw)), ph = Math.max(1, Math.round((pw * h) / w));
+  /** Wymiary płótna dla prostokąta `box` o szerokości `pw` pikseli, przycięte do `maxPx` pikseli i MAX_SIDE na bok. */
+  function sizeOf(box: number[], pw: number, maxPx: number) {
+    const [, , w, h] = box;
+    const px = Math.max(1, Math.round(pw)), ph = Math.max(1, Math.round((pw * h) / w));
     const k = Math.min(1, MAX_SIDE / Math.max(px, ph), Math.sqrt(maxPx / (px * ph)));
-    px = Math.max(1, Math.floor(px * k)); ph = Math.max(1, Math.floor(ph * k));
+    return [Math.max(1, Math.floor(px * k)), Math.max(1, Math.floor(ph * k))];
+  }
+  /** Rysuje prostokąt mapy `box` [x, y, w, h] na nowym płótnie o szerokości `pw` pikseli; null, gdy `live()` przestało
+   *  być prawdą w trakcie (Firefox rysuje w pasach, więc rysowanie da się przerwać). */
+  async function draw(box: number[], pw: number, maxPx = MAX_PX, live = () => !dead) {
+    const [x, y, w, h] = box;
+    const [px, ph] = sizeOf(box, pw, maxPx);
     const doc = `<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${px}" height="${ph}" preserveAspectRatio="none">${defsXml}${bodyXml}</svg>`;
     const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
     try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
       const c = document.createElement('canvas');
       c.width = px; c.height = ph;
-      c.getContext('2d')!.drawImage(img, 0, 0, px, ph);
+      if (!SLICED) {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        c.getContext('2d')!.drawImage(img, 0, 0, px, ph);
+      } else {
+        // pasy jednego dokumentu: widok #svgView każdego pasa rysuje tylko jego kawałek, a między pasami jest klatka
+        const g = c.getContext('2d', { willReadFrequently: true })!, sh = Math.ceil(ph / SLICES), ky = h / ph;
+        for (let y0 = 0; y0 < ph; y0 += sh) {
+          const hh = Math.min(sh, ph - y0), part = new Image();
+          part.src = `${url}#svgView(viewBox(${x},${y + y0 * ky},${w},${hh * ky}))`;
+          await part.decode();
+          if (!live()) return null;
+          g.drawImage(part, 0, y0, px, hh);
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+          if (!live()) return null;
+        }
+      }
       c.className = 'fm-base-img';
       c.setAttribute('aria-hidden', 'true');
       // położenie w procentach nakładki: idzie za jej rozmiarem i skalą jak SVG
@@ -86,28 +137,54 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     } finally { URL.revokeObjectURL(url); }
   }
 
-  /** Prostokąt mapy widoczny w oknie, z zapasem 10%, w jednostkach mapy, i jego szerokość w pikselach ekranu. */
-  function visible(): [number[], number] | null {
+  /** Widok: prostokąt mapy widoczny w oknie (`view`) i z zapasem 10% (`box`), w jednostkach mapy, szerokość `box`
+   *  w pikselach ekranu (`pw`) i potrzebne piksele na jednostkę mapy (`ppu`). */
+  function visible() {
     const s = stage.getBoundingClientRect(), r = wrap.getBoundingClientRect();
     if (!r.width || !r.height || !s.width || !s.height) return null;
     const sx = VW / r.width, sy = VH / r.height, mx = s.width * 0.1, my = s.height * 0.1;
-    const x = VX + (s.left - mx - r.left) * sx, y = VY + (s.top - my - r.top) * sy;
-    return [[x, y, (s.width + 2 * mx) * sx, (s.height + 2 * my) * sy], (s.width + 2 * mx) * dpr];
+    const x = VX + (s.left - r.left) * sx, y = VY + (s.top - r.top) * sy;
+    return {
+      view: [x, y, s.width * sx, s.height * sy],
+      box: [x - mx * sx, y - my * sy, (s.width + 2 * mx) * sx, (s.height + 2 * my) * sy],
+      pw: (s.width + 2 * mx) * dpr, ppu: dpr / sx,
+    };
   }
+  const sharp = () => high?.c ?? null;
+  /** Gęstość, jakiej wymaga widok `v`: pełna rozdzielczość ekranu, ale nie więcej, niż zmieści płótno wycinka (MAX_PX,
+   *  MAX_SIDE). Bez tego na dużym ekranie (np. 2560 × 1440 przy DPR 2) przycięty wycinek nigdy nie wystarczał i rysował się
+   *  od nowa po każdym przesunięciu. */
+  const need = (v: NonNullable<ReturnType<typeof visible>>) => Math.min(v.ppu, sizeOf(v.box, v.pw, MAX_PX)[0] / v.box[2]);
+  /** czy obraz `o` pokrywa widok `v` w wystarczającej rozdzielczości (z dokładnością do pół jednostki mapy na brzegach) */
+  const fits = (o: Shot | null, v: NonNullable<ReturnType<typeof visible>>) => {
+    if (!o || o.ppu < need(v) * ENOUGH) return false;
+    const [x, y, w, h] = v.view, [bx, by, bw, bh] = o.box, e = 0.5;
+    return x >= bx - e && y >= by - e && x + w <= bx + bw + e && y + h <= by + bh + e;
+  };
 
   async function sharpen() {
     timer = 0;
     const v = visible();
     if (!v || dead) return;
-    const my = ++seq;
+    // to, co już jest albo właśnie się rysuje, wystarcza: bez nowego obrazu (patrz ENOUGH)
+    if (fits(low, v) || fits(high, v) || fits(pending, v)) return;
+    const my = ++seq, req: Shot = { c: null, box: v.box, ppu: need(v) };
+    pending = req;
     try {
-      const c = await draw(v[0], v[1]);
-      if (dead || my !== seq) return;
-      high?.remove(); high = c;
+      const c = await draw(v.box, v.pw, MAX_PX, () => !dead && my === seq);
+      if (!c || dead || my !== seq) return;
+      high?.c?.remove(); high = { c, box: v.box, ppu: c.width / v.box[2] };
       wrap.insertBefore(c, svg);
     } catch (e) { console.warn('regions/flat: sharp base image failed', e); }
+    finally { if (pending === req) pending = null; }
   }
-  const schedule = () => { if (dead) return; clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE); };
+  const schedule = () => {
+    if (dead) return;
+    // Firefox: mapa znowu się rusza, więc rysowany w pasach wycinek byłby dla starego widoku; przerywa się przy następnym
+    // pasie, zamiast zabierać głównemu wątkowi czas w trakcie gestu (obrazu całej mapy z wejścia to nie dotyczy)
+    if (SLICED && pending && pending !== lowReq) { seq++; pending = null; }
+    clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE);
+  };
 
   const ro = new ResizeObserver(schedule);
   ro.observe(wrap); ro.observe(stage);
@@ -119,10 +196,14 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
       const box = [VX - VW * 0.6, VY - VH * 0.3, VW * 2.2, VH * 1.6];
       // szerokość nakładki bywa jeszcze nieustalona na starcie: bierzemy większą z nakładki i okna
       const cw = Math.max(wrap.getBoundingClientRect().width, stage.clientWidth), pw = Math.max(800, (cw / VW) * box[2] * dpr);
-      const c = await draw(box, pw, LOW_PX);
-      if (dead) return;
-      low = c;
-      wrap.insertBefore(c, high ?? svg);
+      // w trakcie rysowania liczy się jak rysowany wycinek: sharpen nie zaczyna drugiego obrazu tego samego widoku
+      const req: Shot = (lowReq = { c: null, box, ppu: sizeOf(box, pw, LOW_PX)[0] / box[2] });
+      pending = req;
+      const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; lowReq = null; });
+      if (!c || dead) return;
+      low = { c, box, ppu: c.width / box[2] };
+      // pod ostrym wycinkiem, jeśli zdążył się narysować (funkcja: TS zawęża `high` do null)
+      wrap.insertBefore(c, sharp() ?? svg);
       // obraz gotowy: grupa w SVG już niepotrzebna (zostaje w DOM, ukryta, na wypadek ponownego rysowania)
       group.style.display = 'none';
       schedule();
@@ -132,7 +213,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   return {
     destroy() {
       dead = true; clearTimeout(timer); ro.disconnect(); stage.removeEventListener('scroll', schedule);
-      low?.remove(); high?.remove();
+      low?.c?.remove(); high?.c?.remove();
     },
   };
 }
