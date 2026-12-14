@@ -93,7 +93,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
 
 ## Sprawdzenie
 
-- **Arkusz porównawczy:** wszystkie winiety regionu obok siebie, raz w wielkości z mapy (78 px), raz powiększone. Każdą trzeba rozpoznać w małym rzędzie bez czytania podpisu, a dwie sąsiednie nie mogą wyglądać tak samo.
+- **Arkusz porównawczy:** wszystkie winiety regionu obok siebie, raz w wielkości z mapy (nominalnie 78 px; naprawdę zależy od `vigW` i kadru regionu, przy oknie 1440 × 800 od 61 do 104 px, i w tej wielkości pokazuje je arkusz), raz powiększone. Każdą trzeba rozpoznać w małym rzędzie bez czytania podpisu, a dwie sąsiednie nie mogą wyglądać tak samo. Strona: `npm run dev`, potem `/dev/vignette-sheet.html` (`?region=sardegna` albo wszystkie regiony naraz; `?w=&h=` inne okno).
 - **Porównanie z próbą:** mapa regionu w złotej godzinie obok `style-poc.html`. Na mapie mają być widoczne grubość arkuszy, postrzępiony brzeg, warstwy morza, szpilki, taśma, tytuł, zgięcia i rama.
 - **Przybliżanie i oddalanie:** winiety wstają przy wejściu w kadr, pochylają się zależnie od miejsca i nie migają, gdy dochodzi ostry wycinek.
 - **Test 5 s (`?bench`):** 95% klatek poniżej 20 ms w Firefoksie (gładzik) i w Safari. Gorszy wynik jest warunkiem powrotu do decyzji o stylu.
