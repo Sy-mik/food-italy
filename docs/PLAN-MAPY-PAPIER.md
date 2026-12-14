@@ -70,7 +70,7 @@ Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeu
   - w trakcie gestu nakładka skaluje się jak obraz;
   - zasłona nocy jest w dzień ukryta;
   - zdarzenia kółka i szczypania łączą się w jeden krok przybliżenia na klatkę (`board-view.ts`).
-- **Winiety:** dziś wyglądają według standardu naklejek z 12 grudnia 2026 (wzór: Pizzo i Tropea w `calabria.ts`). Ten standard zastępuje diorama (decyzja 2), ale kod jeszcze się nie zmienił.
+- **Winiety:** dziś wyglądają według standardu naklejek z 12 grudnia 2026 (wzór: Pizzo i Tropea w `calabria.ts`). Ten standard zastępuje diorama (decyzja 2). Na razie w stylu dioramy są tylko winiety Sardynii na mapie pod `?render=canvas` (krok 4).
 
 ### Duża karta miejsca
 
@@ -132,6 +132,13 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - Wynik w Chrome bez okna (1440 × 900, DPR 1 i 2) i na telefonie (390 × 844, DPR 3): średnio 16,7 ms, 95% klatek poniżej 16,8 ms, żadnej klatki powyżej 33 ms. Klatki są ograniczone odświeżaniem 60 Hz.
 4. **Winiety Sardynii w stylu dioramy** (B-013, po kroku 3). Winiety to figurki z białym brzegiem, cieniem u podstawy i wstawaniem. Etykiety stoją na skrawkach z taśmą, a do tego dochodzą szpilki miast, tytuł z wyciętych liter, rama i światło, według `NAKLEJKI.md`.
    **Gotowe, gdy:** arkusz porównawczy z § Sprawdzenie w `NAKLEJKI.md` przechodzi, a Szymon zatwierdzi wygląd.
+
+   **Stan (14 grudnia 2026): kod gotowy, tylko pod `?render=canvas`.** Czeka na zatwierdzenie wyglądu przez Szymona.
+   - Siedem winiet narysowanych od nowa w stylu dioramy: `VIG_DIO` w `art.ts`, kolory jako klasy `d-*` w `flat.css`, podpięte w `dio.vig` w `sardegna.ts`. Mapa SVG i duża karta zostają przy `VIG`.
+   - Rysunki są bez kresek, z produktem miejsca z przodu: bottarga w Cabras, culurgiones w Ogliastrze i zuppa gallurese na stole w Gallurze są nowe. Każda winieta ma najwyżej dwie ruchome rzeczy.
+   - Biały brzeg, cień, cień u podstawy, pochylenie, wstawanie i etykiety z taśmą były już w `canvas.ts` z kroku 3. Rożen dostał własny brzeg i cień, więc za obracającym się prosięciem nie zostaje biała plama.
+   - Cień winiet zostaje stały, niezależny od światła (`NAKLEJKI.md`, zasada 4).
+   - Test 5 s w Chrome bez okna, przed i po zmianie (1440 × 900 przy DPR 1 i 2, 390 × 844 przy DPR 3): średnio 16,7 ms, 95% klatek poniżej 16,8 ms, żadnej klatki powyżej 33 ms. Klatki są ograniczone odświeżaniem 60 Hz. Firefox i Safari są do sprawdzenia, jak w kroku 3.
 5. **Diorama domyślna na Sardynii.** Decyzja Szymona po krokach 3–4. Potem trzeba usunąć tymczasowe flagi testowe i sprawdzić, czy `base.ts` i `unfilter.ts` są jeszcze potrzebne.
 6. **Kolejne regiony** w kolejności przyjętej w § Sprawy otwarte. Każdy region przechodzi tę samą drogę:
    - winiety w stylu dioramy;
