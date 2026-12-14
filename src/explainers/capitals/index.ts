@@ -437,7 +437,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
     // miejsca (regCard, ?phone=cards na Sardynii) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
-    // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
+    // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie (linia `min` wraca wtedy do regionu: strip.sync)
     // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` i `bare` się rozwija
     if (strip) { const t = tagAtPoint(e.clientX, e.clientY); const has = !!t && strip.select(t); if (t && !has) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); if (has && !regCard()) strip.reveal(); return; }
     // z dużą kartą ponowne kliknięcie miejsca nie odpina go, tylko znów otwiera kartę

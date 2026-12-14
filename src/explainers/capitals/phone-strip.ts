@@ -49,7 +49,7 @@ export function createPhoneStrip(o: StripOpts) {
   const el = document.createElement('section');
   el.className = `cps${mode === 'strip' ? '' : ` cps-${mode}`}`; el.setAttribute('aria-label', 'Places');
   // linia `min`: dania bieżącego miejsca (przewijane w bok) i strzałka, która rozwija pasek
-  el.innerHTML = `${mode === 'min' ? '<div class="cps-line"><div class="cps-line-row"></div><button type="button" class="cps-line-up" aria-label="More about this place" aria-expanded="false">▲</button></div>' : ''}<div class="cps-row"></div>`;
+  el.innerHTML = `${mode === 'min' ? '<div class="cps-line"><div class="cps-line-row"></div><button type="button" class="cps-line-up" aria-label="More about this region" aria-expanded="false">▲</button></div>' : ''}<div class="cps-row"></div>`;
   o.cp.append(el);
   o.cp.classList.add('cp-full', 'cp-strip');
   const row = el.querySelector<HTMLElement>('.cps-row')!;
@@ -59,11 +59,17 @@ export function createPhoneStrip(o: StripOpts) {
   function fillMin(tag: number) {
     if (!minRow) return;
     minRow.innerHTML = minHtml.get(tag) ?? minHtml.get(0) ?? '';
+    minEl!.querySelector('.cps-line-up')!.setAttribute('aria-label', `More about this ${tag > 0 && tag !== MORE && minHtml.has(tag) ? 'place' : 'region'}`);
     minRow.scrollLeft = 0;
     minRow.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
   }
-  // stuknięcie linii poza chipem dania (chip otwiera danie) rozwija pasek z kartą bieżącego miejsca
-  minEl?.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-dish]')) setOpen(true); });
+  // stuknięcie linii poza chipem dania (chip otwiera danie) albo ▲ (też z klawiatury) rozwija pasek z kartą bieżącego
+  // miejsca; linia z przyciskiem znika, więc fokus idzie na nagłówek tej karty, a nie na body
+  minEl?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-dish]')) return;
+    setOpen(true);
+    row.querySelector<HTMLElement>(`.cps-card[data-tag="${Math.max(0, cur)}"] .cps-h`)?.focus({ preventScroll: true });
+  });
   /** lock: karta, do której pasek jedzie po select(); po drodze inne karty nie ruszają kamery. Dotyk paska albo 1,5 s ją zdejmuje. */
   let cur = -1, settle = 0, lock = -1, lockUntil = 0;
   /** makieta i stolica z ostatniego render(): do adresu i do stuknięć w mapę */
@@ -121,7 +127,8 @@ export function createPhoneStrip(o: StripOpts) {
     // linia `min`: region pokazuje dania wszystkich miejsc po kolei i te bez miejsca, „More from …” tylko te drugie
     const line = (ds: (typeof dishes)[number][]) => `<div class="cp-pc-dishes">${ds.map(chip).join('')}</div>`;
     const all = [...new Set([...places.flatMap(({ t }) => t.dishes ?? []), ...rest.map((d) => d.id)])].map(byId).filter((d) => !!d);
-    minHtml = new Map([[0, line(all)], [MORE, line(rest)], ...places.map(({ t, tag }): [number, string] => {
+    // region bez dań: sama nazwa regionu, jak miejsce bez dań
+    minHtml = new Map([[0, all.length ? line(all) : `<span class="cps-line-name">${esc(region)}</span>`], [MORE, line(rest)], ...places.map(({ t, tag }): [number, string] => {
       const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
       return [tag, ds.length ? line(ds) : `<span class="cps-line-name">${esc(t.name.split(' · ')[0])}</span>`];
     })]);
@@ -254,7 +261,13 @@ export function createPhoneStrip(o: StripOpts) {
     /** stuknięte miejsce na mapie bez dużej karty: w `min` i `bare` rozwija pasek z jego kartą (w `strip` karta już widać) */
     reveal() { if (mode !== 'strip') setOpen(true); },
     /** wskazanie spoza paska (np. ukryte miejsce): tylko podświetlenie */
-    sync(tag: number) { if (tag !== cur && !row.querySelector(`.cps-card[data-tag="${tag}"]`)) mark(-1); },
+    // `min` i `bare`: linia wraca do dań regionu, a żadna karta nie jest bieżąca, więc ponowne stuknięcie poprzedniego
+    // miejsca znów je wybiera (kamera, adres, linia)
+    sync(tag: number) {
+      if (tag === cur || row.querySelector(`.cps-card[data-tag="${tag}"]`)) return;
+      mark(-1);
+      if (mode !== 'strip') { cur = -1; fillMin(0); }
+    },
     destroy() { clearTimeout(settle); el.remove(); mapCv?.removeEventListener('pointerdown', onDown); mapCv?.removeEventListener('click', onTap); },
   };
 }

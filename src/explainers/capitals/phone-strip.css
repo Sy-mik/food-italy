@@ -62,9 +62,9 @@
 .cps.open .cuisine + .cps-lede { border-top: 1.5px solid var(--cp-ink); padding-top: 8px; }
 .cps .cp-credit { font-size: 11.5px; }
 
-/* Pasek minimalny (domyślny, B-072): zwinięty to jedna niska linia z daniami bieżącego miejsca, przewijana w bok, i strzałka,
-   która rozwija pasek z kartą miejsca; rozwinięty wygląda jak w ?phone=strip. Bez paska (?phone=bare): zwinięty znika. */
-.cps.cps-min:not(.open) { height: calc(56px + env(safe-area-inset-bottom)); padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); }
+/* Pasek minimalny (domyślny, B-072): zwinięty to jedna niska linia z daniami bieżącego miejsca, przewijana w bok, i strzałka
+   (cel dotyku 44 px, docs/STYL.md), która rozwija pasek z kartą miejsca; rozwinięty wygląda jak w ?phone=strip. Bez paska (?phone=bare): zwinięty znika. */
+.cps.cps-min:not(.open) { height: calc(60px + env(safe-area-inset-bottom)); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
 .cps.cps-min:not(.open) .cps-row, .cps.cps-min.open .cps-line, .cps.cps-bare:not(.open) { display: none; }
 .cps-line { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px; box-sizing: border-box; }
 .cps-line-row { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -73,6 +73,6 @@
 .cps-line-row .cp-pc-dish { flex: none; white-space: nowrap; }
 .cps-line-name { font: italic 600 16px/36px var(--cp-serif); color: var(--cp-muted); white-space: nowrap; }
 .cps-line-up {
-  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--cp-ink); font-size: 13px;
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--cp-ink); font-size: 14px;
   border: 1.5px solid var(--cp-ink); border-radius: 4px; background: var(--cp-light); box-shadow: 2px 2px 0 var(--cp-ink);
 }
