@@ -1,5 +1,6 @@
-/* Telefon: „mapa na cały ekran + pasek kart”, domyślny widok makiet regionów (phone-strip.ts; ?phone=cards: dawny widok). Układ bazowy to .cp-full
-   (plansza na cały obszar, zamknięcie w rogu); tu makieta zajmuje wszystko nad paskiem, a pasek rośnie po stuknięciu karty. */
+/* Telefon: „mapa na cały ekran + pasek na dole”, widok makiet regionów (phone-strip.ts; ?phone=cards: dawny widok). Układ bazowy to .cp-full
+   (plansza na cały obszar, zamknięcie w rogu); tu makieta zajmuje wszystko nad paskiem, a pasek rośnie po rozwinięciu.
+   Zwinięty pasek: domyślnie jedna linia z daniami (.cps-min, B-072), ?phone=bare bez paska (.cps-bare), ?phone=strip karty. */
 /* Szczypanie w całej nakładce należy do mapy (board-view.ts), nie do przeglądarki: palec przesuwa (mapę, pasek, treść
    karty), ale strona się nie przybliża ani nie oddala. Bez tego dwa palce, z których jeden zaczął przesuwać mapę albo
    leży na pasku czy przycisku, szły do przeglądarki, a ściśnięcie strony w Safari na iPhonie otwiera widok wszystkich
@@ -60,3 +61,18 @@
 .cps-lede { color: var(--cp-muted); }
 .cps.open .cuisine + .cps-lede { border-top: 1.5px solid var(--cp-ink); padding-top: 8px; }
 .cps .cp-credit { font-size: 11.5px; }
+
+/* Pasek minimalny (domyślny, B-072): zwinięty to jedna niska linia z daniami bieżącego miejsca, przewijana w bok, i strzałka
+   (cel dotyku 44 px, docs/STYL.md), która rozwija pasek z kartą miejsca; rozwinięty wygląda jak w ?phone=strip. Bez paska (?phone=bare): zwinięty znika. */
+.cps.cps-min:not(.open) { height: calc(60px + env(safe-area-inset-bottom)); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+.cps.cps-min:not(.open) .cps-row, .cps.cps-min.open .cps-line, .cps.cps-bare:not(.open) { display: none; }
+.cps-line { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px; box-sizing: border-box; }
+.cps-line-row { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cps-line-row::-webkit-scrollbar { display: none; }
+.cps-line-row .cp-pc-dishes { flex-wrap: nowrap; }
+.cps-line-row .cp-pc-dish { flex: none; white-space: nowrap; }
+.cps-line-name { font: italic 600 16px/36px var(--cp-serif); color: var(--cp-muted); white-space: nowrap; }
+.cps-line-up {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--cp-ink); font-size: 14px;
+  border: 1.5px solid var(--cp-ink); border-radius: 4px; background: var(--cp-light); box-shadow: 2px 2px 0 var(--cp-ink);
+}

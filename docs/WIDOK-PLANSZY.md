@@ -25,6 +25,19 @@ Zasady:
 
 Sprawdzone w emulacji na Mediolanie (komputer), na Sardynii w pasku kart (telefon) i na planszy okolicy Mondello (telefon i komputer). Gesty dotykowe symulowane przez Chrome DevTools; na prawdziwym telefonie jeszcze nie.
 
+## Telefon: mapa regionu i pasek na dole (B-072)
+
+Szymon poprosił o prostszy widok mapy regionu na telefonie: mniej paska na dole, więcej mapy, pełne informacje dopiero po stuknięciu miejsca. Dotyczy szerokości poniżej 700 px: Sardynii, Kalabrii, Sycylii i map z papieru spod `?region`. Kod jest w `capitals/phone-strip.ts` i `phone-strip.css`, a odmianę wybiera `?phone=` w adresie. Komputer się nie zmienia.
+
+| Adres | Zwinięty pasek | Pełne informacje o miejscu |
+| --- | --- | --- |
+| domyślny | jedna niska linia z daniami i produktami bieżącego miejsca, przewijana w bok; przed wyborem miejsca dania całego regionu; bez nazw, opisów i profilu kuchni | stuknięcie miejsca na mapie otwiera dużą kartę (mapy z papieru), a na Sycylii rozwija pasek z kartą miejsca; stuknięcie linii, strzałka ▲ albo pociągnięcie w górę rozwija pasek |
+| `?phone=bare` | brak, mapa na cały ekran | stuknięcie miejsca jak wyżej; rozwinięty pasek po zamknięciu znika |
+| `?phone=strip` | dawny pasek kart przesuwanych w bok | jak dotąd |
+| `?phone=cards` | dawne okno z kartami pod spodem | bez zmian |
+
+Chip dania w linii otwiera danie. Rozwinięty pasek wygląda tak samo we wszystkich odmianach: karty przesuwane w bok, w tym karta regionu z profilem kuchni i źródłami oraz „More from…”. W `?phone=bare` na mapach z papieru (Sardynia, Kalabria, `?region`) paska nie da się rozwinąć, bo stuknięcie miejsca otwiera dużą kartę, więc karty regionu, „More from…” i źródeł danych tam nie widać. Między miejscami przechodzi się stuknięciem na mapie, strzałkami albo przesunięciem dużej karty i przesunięciem kart w rozwiniętym pasku. Bieżące miejsce dalej trafia do adresu, a link z miejscem otwiera mapę od razu na nim.
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana
