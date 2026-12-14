@@ -388,9 +388,12 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     histTok = '';
     const before = location.hash, [, , c] = before.split('/'), id = TAGS[cardTag]?.id;
     dropCard();
-    if (before.startsWith('#explainer/capitals/') && c && id) {
-      const h = `#explainer/capitals/${c}/${encodeURIComponent(id)}`;
-      history.replaceState({ ...(history.state ?? {}), fmView: Date.now() }, '', h);
+    const h = before.startsWith('#explainer/capitals/') && c && id ? `#explainer/capitals/${c}/${encodeURIComponent(id)}` : '';
+    if (h && h !== before) {
+      // znacznik tylko na chwilę: zdejmuje go router po użyciu albo ten zegar, gdy hashchange nie przyszedł
+      const stamp = Date.now();
+      history.replaceState({ ...(history.state ?? {}), fmView: stamp }, '', h);
+      window.setTimeout(() => { if (history.state?.fmView === stamp) { const { fmView: _, ...rest } = history.state; history.replaceState(rest, ''); } }, 1000);
     }
     // przejście do dania z karty (wireDishes) czeka na zdjęcie wpisu, a gdy adres się zmienił, także na hashchange (onHash)
     if (afterPop && popFrom === before) { const then = afterPop; afterPop = null; then(); }
@@ -481,6 +484,13 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     wireDishes(cardEl);
     cardEl.querySelectorAll<HTMLButtonElement>('.fm-mark [data-mark]').forEach((b) => (b.onclick = () => toggleMark(b.closest<HTMLElement>('.fm-mark')!.dataset.dish!, b.dataset.mark as Mark)));
     cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, false));
+    // „Open your passport” na telefonie: najpierw zdjęcie wpisu karty z historii, potem przejście (jak dania, wireDishes)
+    cardEl.querySelectorAll<HTMLAnchorElement>('.fm-pp-a').forEach((a) => a.addEventListener('click', (e) => {
+      if (!histTok || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const href = a.getAttribute('href')!;
+      closeCard(() => { location.hash = href; });
+    }));
     if (hsCount) wireHotspots(cardEl, t, hsAt, hsN);
     cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
