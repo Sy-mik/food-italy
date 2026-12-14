@@ -86,13 +86,18 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   /** obraz całej mapy, póki się rysuje */
   let lowReq: Shot | null = null;
 
+  /** Wymiary płótna dla prostokąta `box` o szerokości `pw` pikseli, przycięte do `maxPx` pikseli i MAX_SIDE na bok. */
+  function sizeOf(box: number[], pw: number, maxPx: number) {
+    const [, , w, h] = box;
+    const px = Math.max(1, Math.round(pw)), ph = Math.max(1, Math.round((pw * h) / w));
+    const k = Math.min(1, MAX_SIDE / Math.max(px, ph), Math.sqrt(maxPx / (px * ph)));
+    return [Math.max(1, Math.floor(px * k)), Math.max(1, Math.floor(ph * k))];
+  }
   /** Rysuje prostokąt mapy `box` [x, y, w, h] na nowym płótnie o szerokości `pw` pikseli; null, gdy `live()` przestało
    *  być prawdą w trakcie (Firefox rysuje w pasach, więc rysowanie da się przerwać). */
   async function draw(box: number[], pw: number, maxPx = MAX_PX, live = () => !dead) {
     const [x, y, w, h] = box;
-    let px = Math.max(1, Math.round(pw)), ph = Math.max(1, Math.round((pw * h) / w));
-    const k = Math.min(1, MAX_SIDE / Math.max(px, ph), Math.sqrt(maxPx / (px * ph)));
-    px = Math.max(1, Math.floor(px * k)); ph = Math.max(1, Math.floor(ph * k));
+    const [px, ph] = sizeOf(box, pw, maxPx);
     const doc = `<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${px}" height="${ph}" preserveAspectRatio="none">${defsXml}${bodyXml}</svg>`;
     const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
     try {
@@ -140,9 +145,13 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     };
   }
   const sharp = () => high?.c ?? null;
+  /** Gęstość, jakiej wymaga widok `v`: pełna rozdzielczość ekranu, ale nie więcej, niż zmieści płótno wycinka (MAX_PX,
+   *  MAX_SIDE). Bez tego na dużym ekranie (np. 2560 × 1440 przy DPR 2) przycięty wycinek nigdy nie wystarczał i rysował się
+   *  od nowa po każdym przesunięciu. */
+  const need = (v: NonNullable<ReturnType<typeof visible>>) => Math.min(v.ppu, sizeOf(v.box, v.pw, MAX_PX)[0] / v.box[2]);
   /** czy obraz `o` pokrywa widok `v` w wystarczającej rozdzielczości (z dokładnością do pół jednostki mapy na brzegach) */
   const fits = (o: Shot | null, v: NonNullable<ReturnType<typeof visible>>) => {
-    if (!o || o.ppu < v.ppu * ENOUGH) return false;
+    if (!o || o.ppu < need(v) * ENOUGH) return false;
     const [x, y, w, h] = v.view, [bx, by, bw, bh] = o.box, e = 0.5;
     return x >= bx - e && y >= by - e && x + w <= bx + bw + e && y + h <= by + bh + e;
   };
@@ -153,7 +162,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     if (!v || dead) return;
     // to, co już jest albo właśnie się rysuje, wystarcza: bez nowego obrazu (patrz ENOUGH)
     if (fits(low, v) || fits(high, v) || fits(pending, v)) return;
-    const my = ++seq, req: Shot = { c: null, box: v.box, ppu: v.ppu };
+    const my = ++seq, req: Shot = { c: null, box: v.box, ppu: need(v) };
     pending = req;
     try {
       const c = await draw(v.box, v.pw, MAX_PX, () => !dead && my === seq);
@@ -182,7 +191,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
       // szerokość nakładki bywa jeszcze nieustalona na starcie: bierzemy większą z nakładki i okna
       const cw = Math.max(wrap.getBoundingClientRect().width, stage.clientWidth), pw = Math.max(800, (cw / VW) * box[2] * dpr);
       // w trakcie rysowania liczy się jak rysowany wycinek: sharpen nie zaczyna drugiego obrazu tego samego widoku
-      const req: Shot = (lowReq = { c: null, box, ppu: pw / box[2] });
+      const req: Shot = (lowReq = { c: null, box, ppu: sizeOf(box, pw, LOW_PX)[0] / box[2] });
       pending = req;
       const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; lowReq = null; });
       if (!c || dead) return;
