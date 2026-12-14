@@ -41,7 +41,6 @@ export interface Seamless {
   zoom(k: number): void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
-  stats(): { mode: SeamlessMode; vertices: number; pixels: number };
 }
 
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
@@ -74,7 +73,7 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
   g.setAttribute('aria-hidden', 'true');
   g.style.display = 'none';
   o.after.after(g);
-  let op = -1, pxPerKm = 1, vertices = 0, pixels = 0;
+  let op = -1, pxPerKm = 1;
 
   /** piksele mapy przy k = 1 na km w środku planszy */
   const scaleAt = () => {
@@ -89,7 +88,6 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
     // częścią warstwy (pomiar w docs/WIDOK-PLANSZY.md)
     const coastThin = rings(GEO.coast, SHALLOW_TOL), bandsThin = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key], SHADOW_TOL));
-    vertices = [coast, ...bands, coastThin, ...bandsThin].reduce((s, rs) => s + rs.reduce((t, r) => t + r.length / 2, 0), 0);
     const el = (attrs: Record<string, string | number>) => {
       const p = document.createElementNS(NS, 'path');
       for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, String(v));
@@ -144,7 +142,6 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
   async function bake() {
     const [VX, VY, VW, VH] = GEO.viewBox;
     const w = Math.round(VW * IMG_PPK), h = Math.round(VH * IMG_PPK);
-    pixels = w * h;
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
     const c = cv.getContext('2d')!;
@@ -194,6 +191,5 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
       const r = o.region();
       if (r) r.style.opacity = op ? String(1 - op * op) : '';
     },
-    stats: () => ({ mode, vertices, pixels }),
   };
 }

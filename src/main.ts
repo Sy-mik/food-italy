@@ -133,14 +133,16 @@ function seamlessZoom() {
   const [a, b] = [t.apply([x0, y0]), t.apply([x1, y1])];
   if (b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height) return;
   seamlessLoading = true;
-  performance.mark('seamless:import');
   void import('./map/seamless').then(async (m) => {
     const mode = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
     const s = m.createSeamless({ after: gRegions.node()!, projection, region: () => gRegions.select<SVGPathElement>('path[data-region="20"]').node(), mode });
     await s.ready;
     seamless = s;
-    performance.mark('seamless:ready');
     s.zoom(state.k);
+  }).catch((e) => {
+    // błąd sieci albo rysowania bitmapy: następny krok zoomu spróbuje jeszcze raz
+    seamlessLoading = false;
+    console.warn('seamless: Sardinia paper base failed to load', e);
   });
 }
 
