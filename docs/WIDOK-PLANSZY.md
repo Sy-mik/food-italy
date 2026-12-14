@@ -99,9 +99,16 @@ Kiedy to wróci:
 
 Kierunek B-078 (słowa Szymona): „przybliżanie całej mapy Włoch od razu pokazuje te plansze, bez dodatkowych ekranów, seamless integration przy przybliżaniu”. Pilot sprawdza pierwszy krok z badania R-001: czy plansza da się położyć we wspólnej kamerze mapy kraju i ile to kosztuje. Reszta mapy, nakładka planszy, kliknięcia, adres i historia są bez zmian.
 
-**Flaga:** `?seamless` albo `?demo=seamless` (dorzuca się do domyślnych dem jak `blocks` i `areas`). `?seamless=img` rysuje to samo bitmapą, do porównania. Bez flagi nic z tego się nie wczytuje ani nie wykonuje.
+**Flaga:** `?seamless` albo `?demo=seamless` (dorzuca się do domyślnych dem jak `blocks` i `areas`). `?seamless=img` rysuje to samo bitmapą, do porównania; gdy narysowanie bitmapy się nie uda, spodu na tej stronie nie ma i nie ma kolejnych prób (B-085). Bez flagi nic z tego się nie wczytuje ani nie wykonuje.
 
-**Co widać:** przy przybliżaniu Sardynii powyżej ×2,2 na miejscu wyspy z mapy kraju pojawia się spód jej mapy z papieru: płycizna, wybrzeże i cztery arkusze wysokości z cieniami. Krycie rośnie liniowo po log k od 0 przy ×2,2 do 1 przy ×4 (mniej więcej wtedy Sardynia wypełnia mapę na komputerze), a region ISTAT pod spodem gaśnie w drugiej połowie pasma (krycie 1 − p²), więc przy pełnym kryciu nie ma podwójnego wybrzeża. Granice prowincji, nazwy, stolice, wioski i warstwy mapy zostają nad spodem; winiet, podpisów, ramy, tytułu i szpilek planszy nie ma. Kliknięcia przechodzą przez spód do regionu i prowincji jak dotąd.
+**Co widać:** przy przybliżaniu Sardynii powyżej ×2,2 na miejscu wyspy z mapy kraju pojawia się spód jej mapy z papieru: płycizna, wybrzeże i cztery arkusze wysokości z cieniami. Krycie rośnie liniowo po log k od 0 przy ×2,2 do 1 przy ×4 (mniej więcej wtedy Sardynia wypełnia mapę na komputerze), a region ISTAT pod spodem gaśnie w drugiej połowie pasma (krycie 1 − p²), więc przy pełnym kryciu nie ma podwójnego wybrzeża. Nazwy, stolice, wioski i znaczniki warstw zostają nad spodem; winiet, podpisów, ramy, tytułu i szpilek planszy nie ma. Kliknięcia przechodzą przez spód do regionu i prowincji jak dotąd.
+
+**Po pilocie (B-085, prośba Szymona: „pozbyłbym się granic pomniejszych regionów dla lepszej widoczności”):**
+
+- Przerywane granice prowincji Sardynii gasną razem z regionem ISTAT, w tym samym paśmie i tą samą krzywą (1 − p²); przy ×4 i dalej ich nie widać. Tylko kreski: prowincje zostają klikalne, z podświetleniem pod kursorem i zaznaczeniem jak dotąd (ich wypełnienia są nad spodem). Inne regiony bez zmian.
+- Tą samą krzywą gaśnie cień lądu mapy kraju pod Sardynią, więc laguny (Stagno di Cagliari, Cabras, Santa Giusta) mają zwykłe morze zamiast przyciemnionego. Cień arkuszy samego spodu zostaje.
+- Kolor, który region pokazuje wypełnieniem, leży nad spodem jako półprzezroczysta nakładka (krycie 0,7) w kształcie lądu mapy z papieru: „Your passport” (od przygaszonego do akcentu według spróbowanych dań), nitka bez dania z Sardynii i przygaszenie, gdy wybrany jest inny region. Poza tymi stanami nakładki nie ma. Obrys wybranego regionu był nad spodem już wcześniej.
+- Jak: `main.ts` (tylko z flagą) rysuje cień lądu i granice prowincji Sardynii jako osobne ścieżki we własnych grupach, a reszta Włoch ma je jak dotąd (`meshWhere` w `src/map/geo.ts`). Przy zoomie zmienia się tylko krycie tych dwóch grup i regionu. Nakładka (`path.seamless-tint`, `style.css`) kopiuje z regionu klasy `thread-on`, `selected` i zmienną `--pp`, gdy się zmienią (MutationObserver). Pomiar w Chrome na komputerze (×1 → ×12 w 3 s, mediana z 3): z flagą przed zmianą 36,5 klatki/s, po niej 41,7; najdłuższa klatka 67 ms w obu, czyli bez regresji (różnica mieści się w rozrzucie). Bez flagi DOM mapy przy ×4 jest taki sam jak przed zmianą.
 
 **Jak to działa** (`src/map/seamless.ts`, kilka linii w `src/main.ts`):
 
@@ -161,5 +168,5 @@ Wybrzeże mapy z papieru (4942 wierzchołki, 16 pierścieni) i granica ISTAT Sar
 ### Czego pilot nie sprawdził i co dalej
 
 - Prawdziwy iPhone i Safari, gest szczypania i ekran z GPU (tu tylko emulacja bez okna).
-- Przy pełnym kryciu spód zasłania wyróżnienie Sardynii pod kursorem i kolory warstw „Your passport” i nitek. Cień lądu mapy kraju zostaje pod spodem i w lagunach przyciemnia wodę.
+- Krycie nakładki koloru warstwy (0,7) dobrane na oko; z bitmapą (`?seamless=img`) nakładka jest ścieżką i może rozjechać się z bitmapą o ułamek kilometra (jedna macierz, niżej).
 - Kolejne kroki B-078: (1) kilka regionów naraz (Kalabria ma sąsiadów i maskę granicy, więc spód trzeba przyciąć do regionu); (2) wczytywanie w tle sąsiednich regionów i zwalnianie dalekich; (3) winiety i miejsca planszy jako kolejny poziom przybliżenia w tej samej kamerze, zamiast nakładki; (4) adres przez `replaceState` przy przybliżaniu, `pushState` tylko przy świadomym wejściu w miejsce.
