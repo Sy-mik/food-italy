@@ -23,7 +23,7 @@ import { applyThumbs, createMinimap, thumbImg } from './demos';
 import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
 import { cuisineHtml, wireCuisine } from '../../cuisine';
-import { createPhoneStrip, type PhoneStrip } from './phone-strip';
+import { createPhoneStrip, type PhoneStrip, type StripMode } from './phone-strip';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -109,10 +109,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
   const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro']);
-  // telefon z makietą regionu: domyślnie makieta na cały ekran, pod nią pasek kart przesuwanych w bok (phone-strip.ts);
+  // telefon z makietą regionu: makieta na cały ekran, pod nią pasek (phone-strip.ts): domyślnie jedna linia z daniami
+  // bieżącego miejsca (B-072), ?phone=bare bez paska, ?phone=strip dawny pasek kart przesuwanych w bok;
   // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
   const qs = new URLSearchParams(location.search);
   const stripMode = phone && qs.get('phone') !== 'cards' && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
+  const stripKind: StripMode = qs.get('phone') === 'bare' ? 'bare' : qs.get('phone') === 'strip' ? 'strip' : 'min';
   const cards = phone && !stripMode;
   let strip: PhoneStrip | null = null;
   /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */
@@ -224,7 +226,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // dookoła robiła się za gruba
     zoomMax: (tag) => (insetBounds(tag) ? cZoom : 3),
   });
-  if (stripMode) strip = createPhoneStrip({ cp, openDish, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
+  if (stripMode) strip = createPhoneStrip({ cp, openDish, mode: stripKind, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
 
   const dishBtns = (ids: string[]) => ids.map((id) => dishes.find((d) => d.id === id)).filter((d) => !!d)
     .map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('');
@@ -436,8 +438,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // miejsca (regCard, ?phone=cards na Sardynii) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie
-    // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę
-    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); if (t && !strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); return; }
+    // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` i `bare` się rozwija
+    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); const has = !!t && strip.select(t); if (t && !has) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); if (has && !regCard()) strip.reveal(); return; }
     // z dużą kartą ponowne kliknięcie miejsca nie odpina go, tylko znów otwiera kartę
     const id = tagAtPoint(e.clientX, e.clientY), card = !!id && !!regCard(); pinned = id === pinned && !card ? 0 : id; hover = 0; show(); zoom(pinned);
     if (card) openCard(id);

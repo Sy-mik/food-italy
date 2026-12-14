@@ -1,9 +1,16 @@
-// Telefon: „mapa na cały ekran + pasek kart”, domyślny widok makiet regionów (capitals/regions) od 2026-12-09;
+// Telefon: „mapa na cały ekran + pasek na dole”, widok makiet regionów (capitals/regions) od 2026-12-09;
 // ?phone=cards przywraca dawne okno z kartami pod spodem.
-// Makieta wypełnia ekran nad paskiem; w pasku karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta to cały
-// region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie przelatuje
-// kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); stuknięcie karty rozwija pasek w górę ze
-// szczegółami i daniami, mapa zostaje nad nim. Stuknięcie miejsca na mapie przewija pasek do jego karty.
+// Trzy odmiany paska (B-072; wybiera je capitals/index.ts z ?phone=):
+// - domyślna `min`: zwinięty pasek to jedna niska linia z daniami i produktami bieżącego miejsca (przed wyborem miejsca:
+//   całego regionu), bez nazw, opisów i profilu kuchni. Pełne informacje: stuknięcie miejsca na mapie (duża karta na mapie
+//   z papieru, gdzie jej nie ma: rozwinięty pasek z kartą miejsca), stuknięcie tła linii albo strzałki, pociągnięcie w górę.
+// - `bare` (?phone=bare): zwiniętego paska nie ma, mapa na cały ekran; stuknięcie miejsca jak wyżej.
+// - `strip` (?phone=strip): dawny pełny pasek kart, opis niżej.
+// Rozwinięty pasek jest we wszystkich odmianach ten sam: karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta
+// to cały region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie
+// przelatuje kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); w `strip` karty widać też zwinięte,
+// a stuknięcie karty rozwija pasek w górę ze szczegółami i daniami, mapa zostaje nad nim. Stuknięcie miejsca na mapie
+// przewija pasek do jego karty (w `min` i `bare` zwinięty pasek nie przewija się: miejsce od razu staje się bieżące).
 // Gesty: pasek pociągnięty w górę się rozwija, w dół zwija; stuknięcie pustej mapy też go zwija.
 // Adres: bieżące miejsce trafia do adresu (#explainer/capitals/<miasto>/<miejsce>, replaceState, bez wpisów w historii),
 // więc link otwiera pasek od razu na tej karcie.
@@ -32,15 +39,31 @@ export interface StripOpts {
   /** zatrzymanie na karcie: 0 = cały region */
   onPick: (tag: number) => void;
   openDish: (id: string) => void;
+  /** odmiana zwiniętego paska (opis na górze pliku); domyślnie `min` */
+  mode?: StripMode;
 }
+export type StripMode = 'min' | 'bare' | 'strip';
 
 export function createPhoneStrip(o: StripOpts) {
+  const mode = o.mode ?? 'min';
   const el = document.createElement('section');
-  el.className = 'cps'; el.setAttribute('aria-label', 'Places');
-  el.innerHTML = `<div class="cps-row"></div>`;
+  el.className = `cps${mode === 'strip' ? '' : ` cps-${mode}`}`; el.setAttribute('aria-label', 'Places');
+  // linia `min`: dania bieżącego miejsca (przewijane w bok) i strzałka, która rozwija pasek
+  el.innerHTML = `${mode === 'min' ? '<div class="cps-line"><div class="cps-line-row"></div><button type="button" class="cps-line-up" aria-label="More about this place" aria-expanded="false">▲</button></div>' : ''}<div class="cps-row"></div>`;
   o.cp.append(el);
   o.cp.classList.add('cp-full', 'cp-strip');
   const row = el.querySelector<HTMLElement>('.cps-row')!;
+  const minEl = el.querySelector<HTMLElement>('.cps-line'), minRow = el.querySelector<HTMLElement>('.cps-line-row');
+  /** linia `min` dla każdej karty (data-tag): chipy dań, a miejsce bez dań tylko z nazwą */
+  let minHtml = new Map<number, string>();
+  function fillMin(tag: number) {
+    if (!minRow) return;
+    minRow.innerHTML = minHtml.get(tag) ?? minHtml.get(0) ?? '';
+    minRow.scrollLeft = 0;
+    minRow.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
+  }
+  // stuknięcie linii poza chipem dania (chip otwiera danie) rozwija pasek z kartą bieżącego miejsca
+  minEl?.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-dish]')) setOpen(true); });
   /** lock: karta, do której pasek jedzie po select(); po drodze inne karty nie ruszają kamery. Dotyk paska albo 1,5 s ją zdejmuje. */
   let cur = -1, settle = 0, lock = -1, lockUntil = 0;
   /** makieta i stolica z ostatniego render(): do adresu i do stuknięć w mapę */
@@ -95,6 +118,14 @@ export function createPhoneStrip(o: StripOpts) {
       <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">MORE FROM ${esc(region.toUpperCase())}</span><b>${rest.length} more ${rest.length === 1 ? 'dish' : 'dishes'}</b><span class="cps-dir">Not on the map yet</span></button>
       <div class="cps-body"><div class="cp-pc-dishes">${rest.map(chip).join('')}</div></div></section>` : '';
     row.innerHTML = head + cards + more;
+    // linia `min`: region pokazuje dania wszystkich miejsc po kolei i te bez miejsca, „More from …” tylko te drugie
+    const line = (ds: (typeof dishes)[number][]) => `<div class="cp-pc-dishes">${ds.map(chip).join('')}</div>`;
+    const all = [...new Set([...places.flatMap(({ t }) => t.dishes ?? []), ...rest.map((d) => d.id)])].map(byId).filter((d) => !!d);
+    minHtml = new Map([[0, line(all)], [MORE, line(rest)], ...places.map(({ t, tag }): [number, string] => {
+      const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
+      return [tag, ds.length ? line(ds) : `<span class="cps-line-name">${esc(t.name.split(' · ')[0])}</span>`];
+    })]);
+    fillMin(0);
     row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
     wireCuisine(row, o.openDish);
     row.querySelectorAll<HTMLButtonElement>('[data-card]').forEach((b) => (b.onclick = () => a.card?.(+b.dataset.card!)));
@@ -107,8 +138,15 @@ export function createPhoneStrip(o: StripOpts) {
     row.scrollLeft = 0; cur = -1; mark(0);
   }
   function setOpen(open: boolean) {
+    const was = el.classList.contains('open');
     el.classList.toggle('open', open); o.cp.classList.toggle('cps-open', open);
-    row.querySelectorAll('.cps-h').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    el.querySelectorAll('.cps-h, .cps-line-up').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    // `min` i `bare`: zwinięte karty były ukryte, więc rząd od razu staje na karcie bieżącego miejsca (bez przewijania,
+    // które po zatrzymaniu wzięłoby kartę ze środka); blokada jak w select(), gdyby przeglądarka jeszcze przesunęła rząd
+    if (open && !was && mode !== 'strip') {
+      const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${Math.max(0, cur)}"]`);
+      if (c) { lock = Math.max(0, cur); lockUntil = performance.now() + 500; row.scrollLeft = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2; }
+    }
     if (!open) row.querySelectorAll<HTMLElement>('.cps-body').forEach((b) => (b.scrollTop = 0));
     fitOpen();
   }
@@ -143,7 +181,7 @@ export function createPhoneStrip(o: StripOpts) {
   }
   /** karta na środku staje się bieżąca: kamera, wysokość rozwiniętego paska i adres */
   function pick(tag: number) {
-    cur = tag; mark(tag); o.onPick(tag === MORE ? 0 : tag); fitOpen();
+    cur = tag; mark(tag); fillMin(tag); o.onPick(tag === MORE ? 0 : tag); fitOpen();
     const id = tag && tag !== MORE ? bd?.tags[tag]?.id : '', h = `#explainer/capitals/${cityId}${id ? `/${encodeURIComponent(id)}` : ''}`;
     if (cityId && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
   }
@@ -157,6 +195,8 @@ export function createPhoneStrip(o: StripOpts) {
   function select(tag: number, smooth = true) {
     const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${tag}"]`);
     if (!c) return false;
+    // `min` i `bare` ze zwiniętym paskiem: kart nie widać, więc nie ma czego przewijać
+    if (mode !== 'strip' && !el.classList.contains('open')) { lock = -1; if (tag !== cur) pick(tag); return true; }
     const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
     if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) pick(tag); return true; }
     lock = tag; lockUntil = performance.now() + 1500; mark(tag);
@@ -211,6 +251,8 @@ export function createPhoneStrip(o: StripOpts) {
 
   return {
     render, select,
+    /** stuknięte miejsce na mapie bez dużej karty: w `min` i `bare` rozwija pasek z jego kartą (w `strip` karta już widać) */
+    reveal() { if (mode !== 'strip') setOpen(true); },
     /** wskazanie spoza paska (np. ukryte miejsce): tylko podświetlenie */
     sync(tag: number) { if (tag !== cur && !row.querySelector(`.cps-card[data-tag="${tag}"]`)) mark(-1); },
     destroy() { clearTimeout(settle); el.remove(); mapCv?.removeEventListener('pointerdown', onDown); mapCv?.removeEventListener('click', onTap); },
