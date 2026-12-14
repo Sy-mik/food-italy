@@ -15,7 +15,8 @@
 // (fakt „The meat”: pokrojona soppressata z drobinami tłuszczu i papryczki na desce, obok miseczki soli, płatków papryczki
 // i czarnego pieprzu). Fakt „The label” (ChNP od 1998) nie ma na rysunku czego wskazać. Tło z opisu planszy Catanzaro:
 // zbocze schodzi tarasami z oliwkami do Lido nad Morzem Jońskim, po zboczu jeździ czerwony wagonik kolejki, na dole
-// rząd pastelowych domów, promenada z palmami i plaża. Umowne: widok z placu na południe, wygląd sklepu, markiza,
+// rząd pastelowych domów, promenada z palmami i plaża. Umowne: prasa na ladzie (fakt „Pressed” mówi o północy regionu,
+// nie o Catanzaro; stoi tu, żeby pokazać, skąd płaski kształt), widok z placu na południe, wygląd sklepu, markiza,
 // szyld w kształcie świni, sprzedawca, klientka z koszykiem, pies, żaglówka, mewy, liczba wędlin i papryczek.
 
 /** Soppressata wisząca na sznurku: płaski owal, sznurek oplata ją w poprzek; środek góry w (0, 0), wysokość ~18. */

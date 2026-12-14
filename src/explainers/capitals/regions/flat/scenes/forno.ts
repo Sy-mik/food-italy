@@ -10,15 +10,16 @@
 // piekarz wsuwa łopatę do pieca i dziecko pokazuje gwiazdę (a-graze). Ruchome elementy stoją poza filtrami cienia;
 // a-* nigdy na elemencie z własnym transform, zawsze w grupie z przesunięciem.
 // Treść z tagu forno i opisu dania: piekarnia z pittą ’mpigliatą na ladzie, płaskim okrągłym ciastem z ciasta z pszenicy
-// durum, oliwy, orzechów włoskich i rodzynek (tekst tagu: na stole przed piekarnią duża pitta, miski orzechów i rodzynek,
-// butelka oliwy, worek mąki); na wierzchu różyczki z cienkich pasków ciasta zwiniętych wokół orzechów i rodzynek (opis
+// durum, oliwy, orzechów włoskich i rodzynek (składniki z tekstu tagu: miski orzechów i rodzynek, butelka oliwy, worek
+// mąki obok pitty); na wierzchu różyczki z cienkich pasków ciasta zwiniętych wokół orzechów i rodzynek (opis
 // dania w data/regions/18-calabria.json: „rose-shaped”; tekst tagu mówi tylko „płaskie, okrągłe”, więc rysunek łączy
 // oba: płaski krąg z różyczkami na wierzchu); ciasto znane w całej Sili, na północ od miasta (tło: góry Sili z sosnami
 // na północy); robiona na wesela i typowe ciasto bożonarodzeniowe (fakt „When”: wieczór przed świętami, sznur lampek
 // i gwiazda nad placem); wspomina o niej akt notarialny z San Giovanni in Fiore z 1728 r. (fakt „On paper”: oprawiony
-// stary dokument z pieczęcią na ścianie piekarni, umowny). Tło z opisu planszy Catanzaro: miasto na grzbiecie, katedra
+// stary dokument z pieczęcią w drzwiach piekarni, umowny; znacznik stoi obok na ścianie, żeby go nie zasłaniał). Tło z opisu planszy Catanzaro: miasto na grzbiecie, katedra
 // z szarą kopułą i dzwonnica. Umowne: widok z placu na północ, wygląd piekarni (markiza w pasy jak na planszy
-// Catanzaro), piec opalany drewnem, piekarz, kobieta z dzieckiem, księżyc, dekoracje świąteczne, oprawiony dokument.
+// Catanzaro), piec opalany drewnem, piekarz, kobieta z dzieckiem, księżyc, dekoracje świąteczne, oprawiony dokument,
+// stół przed piekarnią zamiast lady z tekstu tagu (pitta ma być duża i z przodu) i ułożenie składników na nim.
 
 /** Ciepłe światło w oknach i drzwiach; w palecie c-* nie ma takiego koloru (c-flame jest mocniejszy, do ognia). */
 const LIT = '#f3c77a';
@@ -64,7 +65,7 @@ export function sceneForno(u: string): string {
   const [sx, sy] = at(0.5);
   const starPts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, k = i % 2 ? 4.4 : 10; return `${(sx + k * Math.cos(a)).toFixed(1)} ${(sy + 14 + k * Math.sin(a)).toFixed(1)}`; }).join('L');
 
-  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paper-cut scene: a winter evening before Christmas outside a bakery on a square in Catanzaro, under a striped awning; on a table in front, a big round pitta 'mpigliata topped with little roses of dough, walnuts and raisins, with bowls of walnuts and raisins, olive oil and a sack of flour; through the glowing window a baker slides a peel into the wood oven beside an old framed deed; a string of lights and a lit star hang over the square, a woman carries a pitta home and her child points at the star; behind, the cathedral dome and bell tower and the dark pine-covered Sila mountains to the north">
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paper-cut scene: a winter evening before Christmas outside a bakery on a square in Catanzaro, under a striped awning; on a table in front, a big round pitta 'mpigliata topped with little roses of dough, walnuts and raisins, with bowls of walnuts and raisins, olive oil and a sack of flour; through the glowing window a baker slides a peel into the wood oven, and an old framed deed hangs in the lit doorway; a string of lights and a lit star hang over the square, a woman carries a pitta home and her child points at the star; behind, the cathedral dome and bell tower and the dark pine-covered Sila mountains to the north">
   <defs>
     <filter id="fm-lay-${u}" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-.7" stdDeviation="1.3" flood-color="#0b0c1e" flood-opacity=".5"/></filter>
     <filter id="fm-obj-${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".8" dy=".7" stdDeviation=".8" flood-color="#0b0c1e" flood-opacity=".5"/></filter>
@@ -103,7 +104,6 @@ export function sceneForno(u: string): string {
     <path fill="${LIT}" d="M8 104h94v46H8z"/>
     <path class="c-wood o" d="M58 112h40v2H58z"/>
     ${[62, 70, 78].map((x) => `<ellipse class="c-bread o" cx="${x}" cy="110.4" rx="3.4" ry="1.8"/>`).join('')}
-    <path class="c-wood o" d="M80 116h14v11H80z"/><path class="c-cream o" d="M81.4 117.4h11.2v8.2H81.4z"/><path d="M83 119.6h7.6M83 121.4h7.6M83 123.2h5" stroke="#8a6a3e" stroke-width=".4"/><circle class="c-red o" cx="90.4" cy="124" r="1.3"/>
     <path class="c-brick o" d="M12 150v-18c0-10 7-16 17-16s17 6 17 16v18z"/><path class="c-brick2 o" d="M20 150v-10c0-5 4-8 9-8s9 3 9 8v10z"/>
     <path d="M14 136h30M13 143h32" stroke="#8e4029" stroke-width=".6"/>
   </g>
@@ -118,7 +118,8 @@ export function sceneForno(u: string): string {
   <path class="c-dark o" d="M6 102h98v2.4H6zM6 150h98v2.4H6zM6 102h2.4v50H6zM101.6 102h2.4v50h-2.4zM54 104h2v46h-2z"/>
   <g ${O}>
     <path fill="${LIT}" d="M112 158v-52h28v52z"/><path class="c-dark o" d="M110 158v-54h32v54h-2.4v-51.6h-27.2V158z"/>
-    <path fill="#e8b45a" d="M118 112h16v14h-16z" opacity=".6"/>
+    <path class="c-wood o" d="M115 109h22v19h-22z"/><path class="c-cream o" d="M117 111h18v15h-18z"/>
+    <path d="M119.4 114h13.2M119.4 116.8h13.2M119.4 119.6h13.2M119.4 122.4h7" stroke="#8a6a3e" stroke-width=".5"/><circle class="c-red o" cx="131" cy="123" r="2"/><path class="c-red o" d="M130 124.6l-1 3 1.6-.8.6 1.6.6-2.2z"/>
   </g>
   <g ${O}>
     <path fill="#e9d6b0" d="M-4 84h172l4 12H-8z"/>

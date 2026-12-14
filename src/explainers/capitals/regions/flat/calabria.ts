@@ -165,8 +165,8 @@ export const CALABRIA: FlatRegion = {
   scenes: { osteria: sceneOsteria, salumeria: sceneSalumeria, forno: sceneForno },
   /** znaczniki na scenach karty: punkty sceny 320 × 200 z kodu scen (przesunięty element = nowy punkt) */
   hotspots: {
-    osteria: { 'In bread': [240, 157], 'Morning snack': [270, 129], 'The name': [64, 162] },
+    osteria: { 'In bread': [240, 157], 'Morning snack': [280, 150], 'The name': [64, 162] },
     salumeria: { 'The meat': [104, 139], Pressed: [42, 131] },
-    forno: { 'On paper': [87, 121], When: [243, 109] },
+    forno: { 'On paper': [152, 119], When: [243, 109] },
   },
 };
