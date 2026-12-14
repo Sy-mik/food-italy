@@ -381,7 +381,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
      karty nie dodaje wpisu (adres miejsca podmienia phone-strip.ts, replaceState). Zamknięcie przyciskiem albo
      przesunięciem w dół zdejmuje wpis (history.back). Po zdjęciu wpisu adres pokazuje miejsce z ostatniej karty. Gdy
      w karcie zmieniło się miejsce, krok wstecz zmienia adres, a router (main.ts, hashchange) otworzyłby region od nowa:
-     znacznik fmView w stanie historii mówi mu, że plansza została i adres już jest właściwy. */
+     znacznik fmView w stanie historii (czas i adres) mówi mu, że plansza została i ten adres już jest właściwy. */
   let histTok = '', afterPop: (() => void) | null = null, popFrom = '';
   const onPop = () => {
     if (!histTok || history.state?.fmCard === histTok) return;
@@ -392,8 +392,8 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     if (h && h !== before) {
       // znacznik tylko na chwilę: zdejmuje go router po użyciu albo ten zegar, gdy hashchange nie przyszedł
       const stamp = Date.now();
-      history.replaceState({ ...(history.state ?? {}), fmView: stamp }, '', h);
-      window.setTimeout(() => { if (history.state?.fmView === stamp) { const { fmView: _, ...rest } = history.state; history.replaceState(rest, ''); } }, 1000);
+      history.replaceState({ ...(history.state ?? {}), fmView: { t: stamp, h } }, '', h);
+      window.setTimeout(() => { if (history.state?.fmView?.t === stamp) { const { fmView: _, ...rest } = history.state; history.replaceState(rest, ''); } }, 1000);
     }
     // przejście do dania z karty (wireDishes) czeka na zdjęcie wpisu, a gdy adres się zmienił, także na hashchange (onHash)
     if (afterPop && popFrom === before) { const then = afterPop; afterPop = null; then(); }
