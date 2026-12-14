@@ -3,3 +3,4 @@ dist
 .geo-cache
 .DS_Store
 exports
+public/data/site-index.json
