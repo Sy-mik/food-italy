@@ -342,7 +342,8 @@ function build(w: World): CityActors {
       if (h3(tx, ty, 133) > 0.35) continue;
       const W = 10 + ((h3(tx, ty, 134) * 3) | 0), D = 10 + ((h3(tx, ty, 135) * 3) | 0), x1 = tx + W - 1, y1 = ty + D - 1;
       if (x1 > -2 || !rectOk(tx - 1, x1 + 1, ty - 1, y1 + 1) || !nearStreet(tx, x1, ty, y1)) continue;
-      if (h3(tx, ty, 136) < (tx - villaEdge(ty)) / -60) continue;
+      // rzadziej przy zachodnim skraju: do 6 pól od skraju zawsze pomijamy, od 30 pól nigdy, pomiędzy liniowo
+      if (h3(tx, ty, 136) > (tx - villaEdge(ty) - 6) / 24) continue;
       mark(tx - 1, x1 + 1, ty - 1, y1 + 1, 1);
       villa({ x0: tx, x1, y0: ty, y1, kind: KINDS[nv++ % KINDS.length], front: sideOf(tx, x1, ty, y1), salt: ty * 131 + tx + 9000, tag: 0 });
     }
