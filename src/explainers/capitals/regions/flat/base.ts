@@ -16,14 +16,6 @@ const LOW_PX = 6e6;
 /** po ilu ms bez zmian rysuje się ostry wycinek (dłużej niż przerwy między ruchami palców na gładziku, żeby nie rysował
  *  się w środku gestu, i niż SETTLE nakładki w index.ts, po którym nakładka dostaje nowy rozmiar) */
 const SETTLE = 300;
-/** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
- *  w mniej niż ENOUGH potrzebnej rozdzielczości (B-054, 14 grudnia 2026). Rysowanie obrazu z cieniami arkuszy kosztuje
- *  Firefoksa 0,5–3 s (z płótnem na GPU w procesie GPU, bez niego na głównym wątku), a przez ten czas strona prawie nie
- *  dostaje klatek: ogień, łodzie i owce stały. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
- *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), więc ruch winiet ruszał dopiero,
- *  gdy mapa długo stała. Obraz całej mapy z wejścia ma ok. 0,9 rozdzielczości ekranu (LOW_PX), więc bez przybliżenia
- *  wystarcza. */
-const ENOUGH = 0.85;
 
 /** Firefox: obraz rysuje się na płótnie bez GPU, w SLICES poziomych pasach, z klatką między nimi (B-054, pomiar
  *  14 grudnia 2026, Firefox 161, macOS). Na płótnie z GPU drawImage obrazu SVG wraca od razu, ale potem Firefox przez
@@ -33,6 +25,15 @@ const ENOUGH = 0.85;
  *  60 klatek. Pasy o stałym czasie (60 ms) wypadły gorzej: każdy pas to też 20–35 ms czytania dokumentu.
  *  Chrome rysuje SVG na płótnie poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był. */
 const SLICED = /Firefox\//.test(navigator.userAgent), SLICES = 12;
+/** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
+ *  w mniej niż ENOUGH potrzebnej rozdzielczości (B-054, 14 grudnia 2026). Rysowanie obrazu z cieniami arkuszy kosztuje
+ *  Firefoksa 0,5–3 s (z płótnem na GPU w procesie GPU, bez niego na głównym wątku), a przez ten czas strona prawie nie
+ *  dostaje klatek: ogień, łodzie i owce stały. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
+ *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), więc ruch winiet ruszał dopiero,
+ *  gdy mapa długo stała. W Firefoksie obraz całej mapy z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez
+ *  przybliżenia: brzegi arkuszy są trochę miększe, ale bez 1,5–3 s rysowania. Chrome rysuje ostry wycinek tanio, więc
+ *  tam wystarcza tylko pełna rozdzielczość (0,98: zaokrąglenie wymiarów płótna), jak dotąd. */
+const ENOUGH = SLICED ? 0.85 : 0.98;
 
 /** obraz spodu: płótno, prostokąt mapy [x, y, w, h], który pokrywa, i piksele płótna na jednostkę mapy */
 interface Shot { c: HTMLCanvasElement | null; box: number[]; ppu: number }
