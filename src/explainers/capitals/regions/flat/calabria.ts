@@ -12,6 +12,7 @@
 // cieśniną w Reggio, pergola zamiast ścian wędzarni w Spilinga.
 import GEO from '../data/calabria.flat.json';
 import { compass, scaleBar, boat } from './art';
+import { sceneOsteria } from './scenes/osteria';
 import type { FlatRegion } from './region';
 
 export const CALABRIA_FLAT_LEDE = 'All of Calabria as a paper map, north at the top: the region is cut from stacked sheets, one for each band of height (Pollino, Sila, Serre and Aspromonte), and its neighbours stay one pale sheet. The pictures of the places are drawn much larger than they really are; Pizzo, Tropea and Spilinga are close together, so their pictures stand out at sea with a line to the real spot. Catanzaro is near the Ionian coast. Pick a place to open its big card.';
@@ -158,4 +159,10 @@ export const CALABRIA: FlatRegion = {
   frame: [-84, -132, 76, 140],
   // granica z Basilicatą biegnie przez Pollino, na północ od 39,85° (y < -96 km)
   borderBox: [-200, -200, 200, -96],
+  // własne sceny dużej karty (B-036, 14 grudnia 2026): miejsca Catanzaro, które bez sceny pokazywały winietę samego miasta
+  scenes: { osteria: sceneOsteria },
+  /** znaczniki na scenach karty: punkty sceny 320 × 200 z kodu scen (przesunięty element = nowy punkt) */
+  hotspots: {
+    osteria: { 'In bread': [240, 157], 'Morning snack': [270, 129], 'The name': [64, 162] },
+  },
 };
