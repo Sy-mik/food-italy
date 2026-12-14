@@ -17,23 +17,29 @@ const LOW_PX = 6e6;
  *  się w środku gestu, i niż SETTLE nakładki w index.ts, po którym nakładka dostaje nowy rozmiar) */
 const SETTLE = 300;
 
-/** Firefox: obraz rysuje się na płótnie bez GPU, w SLICES poziomych pasach, z klatką między nimi (B-054, pomiar
- *  14 grudnia 2026, Firefox 161, macOS). Na płótnie z GPU drawImage obrazu SVG wraca od razu, ale potem Firefox przez
- *  kilka sekund prawie nie daje klatek (0–4 na sekundę przy wolnym głównym wątku), a z nimi stoją ruch winiet
- *  i przesuwanie. Na płótnie bez GPU ten sam obraz to 1,5–3 s głównego wątku (Kalabria z maskami arkuszy ok. 3 s),
- *  w pasach po 100–300 ms: ruch idzie dalej, choć rzadziej, przesuwanie jest płynne, a Sardynia po ok. 2 s ma znów
- *  60 klatek. Pasy o stałym czasie (60 ms) wypadły gorzej: każdy pas to też 20–35 ms czytania dokumentu.
- *  Chrome rysuje SVG na płótnie poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był. */
-const SLICED = /Firefox\//.test(navigator.userAgent), SLICES = 12;
+/** Silnik przeglądarki (B-054, pomiary 14 grudnia 2026 na macOS: Firefox 161, Chrome, WebKit 27.2 z Playwright, w tym
+ *  emulacja iPhone'a 390 × 844). Narysowanie obrazu spodu SVG z cieniami arkuszy (feDropShadow) na płótnie:
+ *  - Chrome: rysuje poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był;
+ *  - Firefox (`SLICED`): drawImage na płótnie z GPU wraca od razu, ale potem przez 1–4 s strona prawie nie dostaje klatek
+ *    (0–4 na sekundę przy wolnym głównym wątku), a z nimi stoją ruch winiet i przesuwanie. Na płótnie bez GPU ten sam
+ *    obraz to 0,4–1,9 s głównego wątku na Sardynii i ok. 3 s w Kalabrii (każdy arkusz ma tam maskę pod filtrem cienia).
+ *    Dlatego płótno bez GPU i SLICES poziomych pasów jednego dokumentu (#svgView) z klatką między nimi: ruch idzie dalej,
+ *    choć rzadziej, przesuwanie jest płynne. Pasy o stałym czasie (60 ms) wypadły gorzej: każdy pas to też 20–35 ms
+ *    czytania dokumentu;
+ *  - WebKit (Safari, a na iPhonie każda przeglądarka): jak Firefox z GPU, po każdym obrazie ok. 3–3,5 s bez klatek. Pasy
+ *    tu nie pomagają: WebKit liczy cienie całego rysunku w każdym pasie (0,7–1,2 s na pas), więc droga jak w Chrome,
+ *    tylko z rzadszym rysowaniem (ENOUGH).
+ *  Chromium ma w userAgent „Chrome/” (także Edge i Opera); Chrome, Firefox i Edge na iPhonie to WebKit bez tego znaku. */
+const UA = navigator.userAgent;
+const SLICED = /Firefox\//.test(UA), WEBKIT = /AppleWebKit\//.test(UA) && !/Chrome\/|Chromium\//.test(UA), SLICES = 12;
 /** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
- *  w mniej niż ENOUGH potrzebnej rozdzielczości (B-054, 14 grudnia 2026). Rysowanie obrazu z cieniami arkuszy kosztuje
- *  Firefoksa 0,5–3 s (z płótnem na GPU w procesie GPU, bez niego na głównym wątku), a przez ten czas strona prawie nie
- *  dostaje klatek: ogień, łodzie i owce stały. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
- *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), więc ruch winiet ruszał dopiero,
- *  gdy mapa długo stała. W Firefoksie obraz całej mapy z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez
- *  przybliżenia: brzegi arkuszy są trochę miększe, ale bez 1,5–3 s rysowania. Chrome rysuje ostry wycinek tanio, więc
- *  tam wystarcza tylko pełna rozdzielczość (0,98: zaokrąglenie wymiarów płótna), jak dotąd. */
-const ENOUGH = SLICED ? 0.85 : 0.98;
+ *  w mniej niż ENOUGH potrzebnej rozdzielczości. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
+ *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), a w Firefoksie i WebKicie każde
+ *  rysowanie zatrzymywało klatki (wyżej), więc ruch winiet ruszał dopiero, gdy mapa długo stała. Tam obraz całej mapy
+ *  z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez przybliżenia: brzegi arkuszy są trochę miększe, ale
+ *  bez kilku sekund rysowania. Chrome rysuje ostry wycinek tanio, więc tam wystarcza tylko pełna rozdzielczość (0,98:
+ *  zaokrąglenie wymiarów płótna), jak dotąd. */
+const ENOUGH = SLICED || WEBKIT ? 0.85 : 0.98;
 
 /** obraz spodu: płótno, prostokąt mapy [x, y, w, h], który pokrywa, i piksele płótna na jednostkę mapy */
 interface Shot { c: HTMLCanvasElement | null; box: number[]; ppu: number }
