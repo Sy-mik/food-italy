@@ -606,6 +606,11 @@ a.dish-row { color: inherit; text-decoration: none; }
 .map-layer .layer-chip:hover rect, .map-layer .layer-chip:focus-visible rect { stroke-width: 3; }
 /* nitka: przerywana linia w kolejności, numerki w kolorze kategorii (wypełnione = danie już otwarte) */
 #map.layer-thread .region:not(.thread-on) { fill: var(--map-dim); }
+/* pilot ?seamless (B-085): te same kolory regionu nad spodem z papieru Sardynii, półprzezroczyście, żeby było widać rzeźbę;
+   src/map/seamless.ts kopiuje na nakładkę klasy i --pp regionu; poza warstwami i przygaszeniem nakładki nie ma */
+.seamless-tint { fill: none; opacity: 0.7; }
+#map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
+#map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
 #map.layer-thread .capitals { opacity: 0.35; pointer-events: none; }
 #map.layer-thread .map-route { display: none; }
 .map-layer .layer-thread-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }

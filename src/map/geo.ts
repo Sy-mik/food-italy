@@ -32,7 +32,10 @@ export async function loadProvinces() {
   const t = await loadTopo('provinces');
   const provinces = (feature(t, t.objects.provinces) as unknown as FeatureCollection<Polygon | MultiPolygon, ProvProps>).features;
   const provincesMesh = mesh(t, t.objects.provinces, (a: any, b: any) => a !== b && a.properties.reg_istat_code === b.properties.reg_istat_code);
-  return { provinces, provincesMesh };
+  /** ta sama siatka tylko w regionach, dla których `keep(kod ISTAT regionu)` (pilot ?seamless rysuje Sardynię osobno) */
+  const meshWhere = (keep: (reg: string) => boolean) =>
+    mesh(t, t.objects.provinces, (a: any, b: any) => a !== b && a.properties.reg_istat_code === b.properties.reg_istat_code && keep(a.properties.reg_istat_code));
+  return { provinces, provincesMesh, meshWhere };
 }
 
 /** Największy wielokąt danego obszaru — by centroid nie „uciekał” w stronę wysp. */
