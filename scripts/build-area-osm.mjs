@@ -42,6 +42,14 @@ const AREAS = {
     check: [],
     points: { tower: [38.2076, 13.3264], stabilimento: [38.2026, 13.3272] },
   },
+  // Pas willi za borgo na planszy mondello-monti (krok 12): ulice dzielnicy willi między plażą a Partanną, od portu po Valdesi.
+  // Projekcja jak `mondello`, ale 131 voxeli na km, żeby odcinek od wieży na placu do Valdesi miał tyle pól, ile plaża kafla
+  // borgo (155). Tryb `slim`: w pliku tylko ulice jako łamane (`streets`) i brzeg w każdym wierszu (`shore`), bez rastrów.
+  'mondello-ville': {
+    origin: [38.2015, 13.3273], at: [360.3, 360.9], scale: 131, north: [1, -1], x0: 170, y0: 290, nx: 290, ny: 260, detail: true, lines: true, slim: true,
+    check: [['Piazza Mondello', 38.2076, 13.3264, 416, 291], ['Valdesi', 38.1962, 13.3310, 336, 445]],
+    points: { tower: [38.2076, 13.3264], stabilimento: [38.2026, 13.3272], valdesi: [38.1962, 13.3310] },
+  },
   mondello: {
     origin: [38.2015, 13.3273], at: [60.5, 60.6], scale: 22, north: [1, -1], x0: -24, y0: 0, nx: 144, ny: 232,
     check: [
@@ -372,7 +380,18 @@ for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (land[y * NX + x]) 
 /* ---------- zapis i raport ---------- */
 const rows = (f) => Array.from({ length: NY }, (_, y) => Array.from({ length: NX }, (_, x) => f(y * NX + x)).join(''));
 const points = Object.fromEntries(Object.entries(A.points).map(([k, [la, lo]]) => [k, proj(la, lo).map((v, i) => Math.round(v) + (i ? A.y0 : A.x0))]));
-const out = A.eleOnly ? {
+const shore = Array.from({ length: NY }, (_, y) => { let x = NX - 1; while (x > 0 && !land[y * NX + x]) x--; return x + 1 + A.x0; });
+const out = A.slim ? {
+  attribution: 'Data © OpenStreetMap contributors, ODbL 1.0',
+  fetched: (osm.osm3s?.timestamp_osm_base ?? '').slice(0, 10),
+  proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, x0: A.x0, y0: A.y0, nx: NX, ny: NY },
+  bbox, points,
+  // pierwsze pole morza w wierszu (po ostatnim polu lądu od strony morza), w polach projekcji
+  shore,
+  // tylko ulice (klasy 3 i 2, bez dojazdów `service`), punkty łamanych zaokrąglone do pola
+  streets: els.filter((e) => e.type === 'way' && e.geometry && e.tags?.highway && e.tags.tunnel !== 'yes' && CLS[e.tags.highway] >= 2 && e.tags.highway !== 'service' && !(e.tags.area === 'yes'))
+    .map((e) => [CLS[e.tags.highway], ...line(e.geometry).flatMap(([x, y]) => [Math.round(x + A.x0), Math.round(y + A.y0)])]),
+} : A.eleOnly ? {
   attribution: 'Roads © OpenStreetMap contributors, ODbL 1.0. Elevation: Tilezen Terrain Tiles (EU-DEM from Copernicus data, SRTM courtesy of the U.S. Geological Survey)',
   proj: { origin: A.origin, at: A.at, scale: A.scale, north: A.north, x0: A.x0, y0: A.y0, nx: NX, ny: NY },
   bbox,
@@ -395,7 +414,10 @@ const out = A.eleOnly ? {
 };
 mkdirSync(outDir, { recursive: true });
 const file = join(outDir, `${id}.osm.json`);
-writeFileSync(file, JSON.stringify(out, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
+// tryb slim: jedna ulica w wierszu, reszta pól w jednej linii (plik mniejszy, różnice w gicie czytelne)
+writeFileSync(file, A.slim
+  ? `{\n${Object.entries(out).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'streets' ? `[\n${v.map((q) => `  ${JSON.stringify(q)}`).join(',\n')}\n ]` : JSON.stringify(v)}`).join(',\n')}\n}\n`
+  : JSON.stringify(out, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 
 console.log(`Samokontrola projekcji (pole wyliczone / pole z nagłówka planszy v1):`);
 for (const [name, la, lo, ex, ey] of A.check) { const [x, y] = proj(la, lo).map((v, i) => v + (i ? A.y0 : A.x0)); console.log(`  ${name}: (${x.toFixed(1)}, ${y.toFixed(1)}) / (${ex}, ${ey})  różnica ${Math.hypot(x - ex, y - ey).toFixed(1)}`); }

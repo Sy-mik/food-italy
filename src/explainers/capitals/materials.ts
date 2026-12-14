@@ -100,6 +100,14 @@ mat('murW', '#f7f5ee', { noise: 0.01 }); mat('murH', '#231812', { noise: 0.05 })
 mat('tufU1', '#d8b860', { unlit: 1, noise: 0.05 }); mat('tufU2', '#c6a650', { unlit: 1, noise: 0.05 }); mat('cistW', '#3a8296', { unlit: 1, noise: 0.03 });
 // Napoli od strony morza: fioletowoszary stożek wulkanu, majolika kopuł, płycizna przy brzegu
 mat('vesA', '#746c7e', { noise: 0.07 }); mat('vesB', '#857c8c', { noise: 0.07 }); mat('vesC', '#625b6c', { noise: 0.07 }); mat('majY', '#e0b93a', { noise: 0.03 }); mat('majG', '#3f8f6a', { noise: 0.03 }); mat('seaS', '#4a9fc0', { noise: 0.04 });
+// Lazurowe morze tylko planszy okolicy mondello-monti (docs/PLAN-MODEL-OSM.md, krok 11): turkus nad piaskiem, jasny lazur
+// przy skałach i dalej, ciemniejszy błękit przy krawędzi planszy, woda pod powierzchnią i piana pod klifami. Plansze stolic
+// i makiety regionów zostają przy sea1–sea3 i seaS.
+// Nocą (`em`, stały kolor bez słońca i bez lamp) płycizna zostaje jaśniejszym morskim turkusem, a głębia ciemnieje ku krawędzi,
+// żeby przejście kolorów było widać także w trybie nocnym (zwykła noc silnika daje prawie jednolity granat).
+mat('lzT1', '#5ed6c8', { noise: 0.03, em: '#2b7d84' }); mat('lzT2', '#4ccbc2', { noise: 0.03, em: '#27727c' }); mat('lzS', '#48c0d4', { noise: 0.03, em: '#246a80' });
+mat('lzA1', '#36aedb', { noise: 0.03, em: '#1b5579' }); mat('lzA2', '#2ea4d4', { noise: 0.03, em: '#1a5076' }); mat('lzM', '#2690c8', { noise: 0.03, em: '#15406b' });
+mat('lzB1', '#1f78bb', { noise: 0.03, em: '#0f2d5c' }); mat('lzB2', '#1b6bae', { noise: 0.03, em: '#0d2855' }); mat('lzD', '#1d6aa6', { noise: 0.03, em: '#0c2650' }); mat('lzF', '#e6f7f4', { noise: 0.02, em: '#8fb4b8' });
 // Firenze: marmur zielony i różowy, dachówka kopuły, pietraforte, oliwki, wino
 mat('marG', '#4e6b59', { noise: 0.05 }); mat('marP', '#d9a696', { noise: 0.04 }); mat('cup1', '#c9623e', { noise: 0.06 }); mat('cup2', '#b85433', { noise: 0.06 });
 mat('pietraF', '#b79d76', { noise: 0.07 }); mat('olive1', '#8c9c70', { noise: 0.08 }); mat('olive2', '#7a8b60', { noise: 0.08 }); mat('wineR', '#7c1f30', { noise: 0 });
