@@ -38,6 +38,19 @@ Szymon poprosił o prostszy widok mapy regionu na telefonie: mniej paska na dole
 
 Chip dania w linii otwiera danie. Rozwinięty pasek wygląda tak samo we wszystkich odmianach: karty przesuwane w bok, w tym karta regionu z profilem kuchni i źródłami oraz „More from…”. W `?phone=bare` na mapach z papieru (Sardynia, Kalabria, `?region`) paska nie da się rozwinąć, bo stuknięcie miejsca otwiera dużą kartę, więc karty regionu, „More from…” i źródeł danych tam nie widać. Między miejscami przechodzi się stuknięciem na mapie, strzałkami albo przesunięciem dużej karty i przesunięciem kart w rozwiniętym pasku. Bieżące miejsce dalej trafia do adresu, a link z miejscem otwiera mapę od razu na nim.
 
+### Powrót z dużej karty do mapy (B-077)
+
+Szymon zgłosił po B-072, że z dużej karty miejsca na Sardynii trudno wrócić do mapy, a przycisk w prawym górnym rogu nie działał. Przyczyna: „✕ Close” na mapie regionu (wyjście do mapy Włoch, ten sam róg co „✕ Back to the map” na karcie) nie łapał stuknięć w żadnej odmianie z paskiem (`min`, `bare`, `strip`), bo nagłówek nakładki ma `pointer-events: none`, a przycisk to dziedziczył; stuknięcie szło do mapy pod spodem. Reguła, która go odblokowywała, zniknęła 6 grudnia (krok 5 PLAN-UX), gdy na komputerze tego przycisku już nie było; od 9 grudnia telefon z paskiem używa tego samego układu z przyciskiem. Działał tylko w `?phone=cards`.
+
+Na telefonie z karty do mapy regionu wraca się teraz na cztery sposoby:
+
+- **„✕ Back to the map”** w prawym górnym rogu karty: stoi nad przewijaną treścią (widać go także po przewinięciu do końca), cel dotyku 44 px;
+- **„wstecz” przeglądarki albo gest wstecz na iPhonie:** otwarta karta ma jeden wpis w historii (przejście strzałkami do innej karty nie dodaje kolejnego), więc „wstecz” zamyka kartę i zostawia mapę regionu na bieżącym miejscu, a dopiero następne „wstecz” wychodzi z regionu. Zamknięcie przyciskiem albo przesunięciem zdejmuje ten wpis. Adres po zamknięciu pokazuje miejsce z ostatniej karty;
+- **przesunięcie karty w dół**, gdy jej treść jest przewinięta na samą górę: karta jedzie za palcem i zamyka się po 110 px (albo po szybkim ruchu); krótszy ruch ją puszcza. Przy przewiniętej treści ruch w dół przewija ją jak dotąd;
+- **Escape** (klawiatura), jak dotąd.
+
+„✕ Close” na mapie regionu znów działa i ma 44 px. Komputer bez zmian (tam karta nie dodaje wpisu w historii). Sprawdzone w emulacji telefonu 390 × 844 w Chrome i WebKit (Sardynia, Kalabria, odmiany `min`, `bare`, `strip`); przesunięcie w dół tylko w Chrome, na prawdziwym iPhonie jeszcze nie.
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana

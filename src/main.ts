@@ -625,6 +625,14 @@ function route(hash = location.hash, boot = false) {
   }
 }
 window.addEventListener('hashchange', () => {
+  // „wstecz” z dużej karty miejsca na telefonie (capitals/regions/flat, B-077): karta się zamknęła, mapa regionu zostaje,
+  // a adres już pokazuje jej bieżące miejsce, więc nie otwieramy regionu od nowa. Pomijamy tylko zdarzenie z tym adresem
+  // (fmView.h) w ciągu sekundy; każda inna zmiana adresu (link, wpisany adres) idzie do routera jak zwykle
+  const fmView = history.state?.fmView as { t: number; h: string } | undefined;
+  if (fmView) {
+    const { fmView: _, ...rest } = history.state; history.replaceState(rest, '');
+    if (location.hash === fmView.h && Date.now() - fmView.t < 1000) return;
+  }
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
   if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
   route();
