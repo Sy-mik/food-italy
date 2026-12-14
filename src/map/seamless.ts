@@ -17,6 +17,10 @@
 //  - 'img' (?seamless=img): ten sam spód z miękkimi cieniami narysowany raz na Canvas 2D (Path2D, shadowBlur), zapisany
 //    jako PNG i wstawiony jako <image> z najlepszą macierzą (przesunięcie, skala, obrót).
 // Kolory arkuszy, płycizny i cienia przepisane z regions/flat/flat.css (.fm .p0–.p4, .shallow) i filtra fm-paper (index.ts).
+//
+// Po pilocie (B-085): razem z regionem ISTAT gasną jego granice prowincji i cień lądu mapy kraju (main.ts rysuje je
+// osobno dla Sardynii, w grupach `under`), a kolor warstwy, który region pokazuje wypełnieniem (paszport, nitka,
+// przygaszenie przy wybranym innym regionie), kładzie się półprzezroczyście nad spodem (path.seamless-tint, style.css).
 import type { GeoProjection } from 'd3-geo';
 import GEO from '../explainers/capitals/regions/data/sardegna.flat.json';
 
@@ -64,7 +68,12 @@ function rings(d: string, tol = 0): Float64Array[] {
   return out;
 }
 
-export function createSeamless(o: { after: Element; projection: GeoProjection; region: () => SVGElement | null; mode: SeamlessMode }): Seamless {
+export function createSeamless(o: {
+  after: Element; projection: GeoProjection; mode: SeamlessMode;
+  region: () => SVGElement | null;
+  /** elementy Sardynii mapy kraju, które gasną razem z regionem (cień lądu, granice prowincji) */
+  under: SVGElement[];
+}): Seamless {
   const { projection, mode } = o;
   const bandKeys = Object.keys(GEO.bands).sort((a, b) => +a - +b);
   const g = document.createElementNS(NS, 'g');
@@ -81,10 +90,39 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
     return Math.hypot(b[0] - a[0], b[1] - a[1]);
   };
 
+  /** pierścienie w ścieżkę SVG w projekcji mapy kraju */
+  const d = (rs: Float64Array[]) => {
+    let s = '';
+    for (const r of rs) {
+      for (let i = 0; i < r.length; i += 2) {
+        const p = projection([r[i], r[i + 1]])!;
+        s += `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+      }
+      s += 'Z';
+    }
+    return s;
+  };
+  const coast = rings(GEO.coast);
+
   let reproject = () => {};
   let ready = Promise.resolve();
+  // kolor warstwy nad spodem: nakładka w kształcie lądu mapy z papieru (laguny zostają wodą), nad arkuszami (dopisana
+  // na końcu, niżej), przenika razem ze spodem; klasy (thread-on, selected) i --pp kopiowane z regionu, bo ustawiają je
+  // map-layers.ts i main.ts bez zoomu
+  const tint = document.createElementNS(NS, 'path');
+  tint.setAttribute('class', 'seamless-tint');
+  const syncTint = () => {
+    const r = o.region();
+    if (!r) return;
+    for (const c of ['thread-on', 'selected']) tint.classList.toggle(c, r.classList.contains(c));
+    tint.style.setProperty('--pp', r.style.getPropertyValue('--pp'));
+  };
+  const watch = new MutationObserver(syncTint);
+  const r0 = o.region();
+  if (r0) watch.observe(r0, { attributes: true, attributeFilter: ['class', 'style'] });
+  syncTint();
   if (mode === 'svg') {
-    const coast = rings(GEO.coast), bands = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key]));
+    const bands = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key]));
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
     // częścią warstwy (pomiar w docs/WIDOK-PLANSZY.md)
     const coastThin = rings(GEO.coast, SHALLOW_TOL), bandsThin = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key], SHADOW_TOL));
@@ -102,17 +140,6 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
       shadow: el({ fill: COLOR.shadow, 'fill-opacity': SHADOW.opacity }),
       sheet: el({ fill: COLOR.sheets[i] ?? COLOR.sheets.at(-1)! }),
     }));
-    const d = (rs: Float64Array[]) => {
-      let s = '';
-      for (const r of rs) {
-        for (let i = 0; i < r.length; i += 2) {
-          const p = projection([r[i], r[i + 1]])!;
-          s += `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
-        }
-        s += 'Z';
-      }
-      return s;
-    };
     reproject = () => {
       pxPerKm = scaleAt();
       shallow.setAttribute('d', d(coastThin));
@@ -130,7 +157,8 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
     img.setAttribute('width', String(VW)); img.setAttribute('height', String(VH));
     img.setAttribute('preserveAspectRatio', 'none');
     g.append(img);
-    ready = bake().then((url) => { img.setAttribute('href', url); });
+    // nieudane rysowanie bitmapy: bez pustej, ukrytej grupy w mapie (main.ts nie próbuje drugi raz w tym trybie)
+    ready = bake().then((url) => { img.setAttribute('href', url); }, (e) => { watch.disconnect(); g.remove(); throw e; });
     reproject = () => {
       pxPerKm = scaleAt();
       img.setAttribute('transform', `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`);
@@ -175,9 +203,11 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
     return [a, b, cc, d, e, f];
   }
 
-  reproject();
+  g.append(tint);
+  const reprojectAll = () => { reproject(); tint.setAttribute('d', d(coast)); };
+  reprojectAll();
   return {
-    reproject,
+    reproject: reprojectAll,
     ready,
     zoom(k: number) {
       const t = Math.max(0, Math.min(1, Math.log(k / FADE_K0) / Math.log(FADE_K1 / FADE_K0)));
@@ -187,9 +217,12 @@ export function createSeamless(o: { after: Element; projection: GeoProjection; r
       g.style.display = op ? '' : 'none';
       g.style.opacity = String(op);
       // region ISTAT pod spodem gaśnie w drugiej połowie pasma: przy pełnym kryciu nie ma podwójnego wybrzeża,
-      // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania)
+      // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania); tą samą krzywą jego granice prowincji
+      // (prowincje zostają klikalne, ich grupa nie gaśnie) i cień lądu, który inaczej przyciemniałby laguny spodu
+      const fade = op ? String(1 - op * op) : '';
       const r = o.region();
-      if (r) r.style.opacity = op ? String(1 - op * op) : '';
+      if (r) r.style.opacity = fade;
+      for (const el of o.under) el.style.opacity = fade;
     },
   };
 }
