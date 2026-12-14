@@ -361,5 +361,12 @@ export function sferraBuild(w: World, c: SferraCtx) {
   return { bx0: BX0, bx1: BX1, by0: BY0, by1: BY1, hf };
 }
 
+/** tag wody w polu planszy (bx, by), taki jak przy budowie kafla: Barcarello przy brzegu cypla, poza tym 0. Plansza
+ *  mondello-monti przemalowuje całe morze na końcu budowy (jedno morze) i musi zachować tagi */
+export const sfSeaTag = (T: Record<string, number>, sx0: number, sy0: number, bx: number, by: number) => {
+  const tx = Math.floor(bx / 2) - sx0, ty = Math.floor(by / 2) - sy0;
+  return tx >= 0 && ty >= 0 && tx < NX && ty < NY && isBar(tx, ty) && D_LAND[ty * NX + tx] <= 4 ? T.barcarello : 0;
+};
+
 /** pierwszy wiersz lądu (lub mola) w kolumnie kafla tx: od niego zachodni brzeg kafla jest lądem */
 export const sfFirstLand = (tx: number) => { for (let ty = 0; ty < NY; ty++) if (!isSea(tx, ty)) return ty; return NY; };

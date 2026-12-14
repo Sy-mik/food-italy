@@ -14,13 +14,14 @@
 // Umowne: przewyższenie (ok. 8 razy) i krzywa wysokości, odległości między klockami (borgo jest w większej skali niż góry),
 // zejście Monte Gallo do poziomu ulic przed borgo, taras z drogą pod Pellegrino, domy i zatoczki Addaury, wille, bryły i kolory
 // budowli, roślinność, cały ruch (postacie, łodzie); na zachodzie położenie kafla Sferracavallo względem Monte Gallo i brzeg
-// Isola delle Femmine (szczegóły przy stałych TX0, SX0, SY0 i w sferracavallo.ts).
+// Isola delle Femmine (szczegóły przy stałych TX0, SX0, SY0 i w sferracavallo.ts); jedno morze całej planszy aż do jej krawędzi
+// od strony morza, z kolorami wody liczonymi z odległości od piasku, lądu i krawędzi (opis przy „jedno morze” w build).
 // Wysokości: Tilezen Terrain Tiles (SRTM z USGS, EU-DEM z danych Copernicus); brzeg © OpenStreetMap contributors, ODbL 1.0.
 import { M, h3 } from '../../capitals/materials';
 import type { CityActors, Mat, World } from '../../capitals/engine';
 import type { AreaBoard } from './types';
 import { makeBuild, xsPlay } from './mondello-play';
-import { sferraBuild, sfFirstLand, SFX } from './sferracavallo';
+import { sferraBuild, sfFirstLand, sfSeaTag, SFX } from './sferracavallo';
 import relief from './data/mondello-monti.osm.json';
 import osm from './data/mondello.osm.json';
 
@@ -628,15 +629,98 @@ function build(w: World): CityActors {
   for (let i = 0; i < 3; i++) { const x = IX0 + 7 * (i + 1) + 3, y = icoast(x) + 4 + 7 * i; if (idfLand(x, y) && !get(x, y, 1)) person(x, y, 1); }
   tag(0);
 
+  /* ---------- jedno morze (krok 11) ----------
+     Klocki rysowały dotąd każdy swoje morze: kafel borgo w skali 2 (łaty 2 × 2, dno do z = -12), góry i zachód w skali 1
+     (dno do z = -6), a między nimi zostawały puste pola. Teraz na końcu budowy cała woda jest malowana jeszcze raz, wspólnie:
+     morze wypełnia świat od strony morza aż do krawędzi planszy (pola połączone z wodą klocków; puste pola od strony lądu
+     zostają puste), sięga tak głęboko jak ląd (z = -12) i ma jeden wzór liczony z odległości: turkus nad piaskiem plaży,
+     jasny lazur przy skałach i dalej od brzegu, coraz ciemniejszy błękit ku krawędzi planszy, piana pod skałami. Kolory
+     i szerokość pasów umowne (płycizna prawie turkusowa jak na zdjęciach zatoki). Tagi wody zostają jak przy budowie klocków
+     (zatoczki Addaury, brzeg Barcarello, woda przed miasteczkiem Isola delle Femmine). */
+  w.scale(1);
+  const WX0 = -ORIGIN_X, WY0 = -ORIGIN, SW = GX1 - WX0, SH = PY1 - WY0, SN = SW * SH;
+  const SEA = new Set([M.sea1, M.sea2, M.sea3, M.seaS]), WATER = new Set([M.sea1, M.sea2, M.sea3, M.seaS, M.sand2]);
+  const ROCK = new Set([M.siRock, M.siRock2]), SAND = new Set([M.sand, M.sand2]);
+  // 0: puste pole świata, 1: ląd, 2: woda klocka, 3: woda dopełniona
+  const cls = new Uint8Array(SN);
+  for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
+    const x = WX0 + i, y = WY0 + j;
+    cls[j * SW + i] = SEA.has(get(x, y, -3)) ? 2 : get(x, y, -1) || get(x, y, 0) ? 1 : 0;
+  }
+  const fill: number[] = [];
+  for (let k = 0; k < SN; k++) if (cls[k] === 2) fill.push(k);
+  for (let q = 0; q < fill.length; q++) {
+    const k = fill[q], i = k % SW, j = (k / SW) | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ii = i + di, jj = j + dj, kk = jj * SW + ii;
+      if (ii >= 0 && jj >= 0 && ii < SW && jj < SH && cls[kk] === 0) { cls[kk] = 3; fill.push(kk); }
+    }
+  }
+  /** odległość (w polach, ok. euklidesowa: dwa przejścia z krokami 1 i √2) od pól `seed` */
+  const dist = (seed: (k: number) => boolean) => {
+    const d = new Float32Array(SN);
+    for (let k = 0; k < SN; k++) d[k] = seed(k) ? 0 : 1e6;
+    for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
+      const k = j * SW + i; let v = d[k]; if (!v) continue;
+      if (i > 0) v = Math.min(v, d[k - 1] + 1);
+      if (j > 0) { v = Math.min(v, d[k - SW] + 1); if (i > 0) v = Math.min(v, d[k - SW - 1] + 1.414); if (i < SW - 1) v = Math.min(v, d[k - SW + 1] + 1.414); }
+      d[k] = v;
+    }
+    for (let j = SH - 1; j >= 0; j--) for (let i = SW - 1; i >= 0; i--) {
+      const k = j * SW + i; let v = d[k]; if (!v) continue;
+      if (i < SW - 1) v = Math.min(v, d[k + 1] + 1);
+      if (j < SH - 1) { v = Math.min(v, d[k + SW] + 1); if (i < SW - 1) v = Math.min(v, d[k + SW + 1] + 1.414); if (i > 0) v = Math.min(v, d[k + SW - 1] + 1.414); }
+      d[k] = v;
+    }
+    return d;
+  };
+  const dLand = dist((k) => cls[k] === 1);
+  const dSand = dist((k) => cls[k] === 1 && SAND.has(get(WX0 + (k % SW), WY0 + ((k / SW) | 0), 0)));
+  /** skały przy wodzie: ląd, którego wierzch do z = 3 jest skałą (klify gór, obrzeże Addaury, skały Barcarello i wysepki) */
+  const rocky = (x: number, y: number) => { for (let z = 0; z <= 3; z++) if (ROCK.has(get(x, y, z))) return true; return false; };
+  const SFX0 = 2 * (SX0 + TX0), SFX1 = 2 * (SX0 + SFX.nx), SFY0 = 2 * SY0, SFY1 = 2 * (SY0 + SFX.ny);
+  const seaTag = (x: number, y: number) => {
+    if (inPell(x, y) && x <= coast(y)) return T.addaura;
+    if (inIdf(x, y) && y < YT) return idfTown(x, y + 12) ? IDF : 0;
+    if (x >= SFX0 && x < SFX1 && y >= SFY0 && y < SFY1 && !inGallo(x, y)) return sfSeaTag(T, SX0, SY0, x, y);
+    return 0;
+  };
+  const foam: number[] = [];
+  for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
+    const k = j * SW + i, c = cls[k]; if (c < 2) continue;
+    const x = WX0 + i, y = WY0 + j, ds = dSand[k], dl = dLand[k], de = Math.min(i, j, SW - 1 - i, SH - 1 - j), n = h3(x, y, 93), n2 = h3(x, y, 94);
+    let top: Mat;
+    if (dl < 1.5 && (rocky(x + 1, y) || rocky(x - 1, y) || rocky(x, y + 1) || rocky(x, y - 1))) {
+      // piana pod skałami: biała w co drugim polu, w pozostałych jasna płycizna; fala dochodzi w ruchu (niżej)
+      top = n < 0.5 ? 'lzF' : 'lzS'; foam.push(x, y, n * 6.28);
+    } else if (ds < 10 + 6 * n) top = n2 < 0.5 ? 'lzT1' : 'lzT2';
+    else if (dl < 2.5 + 2 * n) top = 'lzS';
+    // turkus nad piaskiem przechodzi w lazur do ok. 30 pól od plaży (pola przemieszane, bez prostej granicy)
+    else if (ds < 30 && n < (30 - ds) / 18) top = n2 < 0.5 ? 'lzT2' : 'lzS';
+    else {
+      // głębiej przy krawędzi planszy i daleko od lądu
+      const t = Math.max(1 - de / 44, 0.7 * Math.min(1, Math.max(0, (dl - 24) / 110))) + (n - 0.5) * 0.3;
+      top = t < 0.3 ? (n2 < 0.5 ? 'lzA1' : 'lzA2') : t < 0.62 ? 'lzM' : n2 < 0.5 ? 'lzB1' : 'lzB2';
+    }
+    tag(c === 2 ? seaTag(x, y) : 0);
+    for (let z = -1; z >= -12; z--) {
+      const cur = get(x, y, z); if (cur && !WATER.has(cur)) continue;
+      set(x, y, z, z === -1 ? top : z >= -5 ? 'lzD' : 'sand2');
+    }
+  }
+  tag(0);
+
   // łódź rybacka: wypływa z zatoki Sferracavallo na północ wzdłuż cypla i płynie na zachód do mola Isola delle Femmine
   const base = acts.actors;
-  const HULL = M.boatB, BWH = M.boatW, MAN = M.cYel;
+  const HULL = M.boatB, BWH = M.boatW, MAN = M.cYel, FOAM = M.lzF;
   const R1 = { x: IX1 - 5, y: -150 }, R2 = { x: IX1 - 5, y: -191 }, R3 = { x: IX0 + 32, y: -191 }, L1 = R1.y - R2.y, L2 = R2.x - R3.x;
   acts.actors = (t: number) => {
     const o = base ? base(t) : [];
     const s = ((Math.sin(t * 0.05) + 1) / 2) * (L1 + L2), x = Math.round(s < L1 ? R1.x : R2.x - (s - L1)), y = Math.round(s < L1 ? R1.y - s : R2.y);
     for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 1; dy++) o.push(x + dx, y + dy, 0, dx === 0 || dx === 3 ? BWH : HULL);
     o.push(x + 2, y, 1, MAN);
+    // fala pod skałami: piana pojawia się i znika wzdłuż całego skalistego brzegu
+    for (let i = 0; i < foam.length; i += 3) if (Math.sin(t * 1.3 + foam[i + 2] + foam[i] * 0.15 - foam[i + 1] * 0.1) > 0.55) o.push(foam[i], foam[i + 1], -1, FOAM);
     return o;
   };
   return acts;
