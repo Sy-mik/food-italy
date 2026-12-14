@@ -27,6 +27,8 @@ import { shieldRects } from './explainers/capitals/shields';
 import { createMapPlots } from './map-plots';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
+import { demo } from './demo-flags';
+import type { Seamless } from './map/seamless';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -113,8 +115,36 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     state.k = e.transform.k;
     if (prevDetail !== state.k >= PROVINCE_K) updateLevel();
     rescale();
+    if (SEAMLESS) seamlessZoom();
   });
 svg.call(zoom).on('dblclick.zoom', null);
+
+// ---------- pilot płynnego przybliżania (B-079, ?seamless): spód mapy z papieru Sardynii w kamerze mapy ----------
+// Moduł (src/map/seamless.ts) i jego dane wczytują się dopiero, gdy Sardynia jest w kadrze i przybliżenie przekracza
+// ok. ×1,8; bez flagi nic z tego się nie wykonuje.
+const SEAMLESS = demo('seamless');
+let seamless: Seamless | null = null, seamlessLoading = false;
+function seamlessZoom() {
+  if (seamless) return seamless.zoom(state.k);
+  if (seamlessLoading || state.k < 1.8) return;
+  const sar = regions.find((r) => r.properties.reg_istat_code === '20');
+  if (!sar) return;
+  const [[x0, y0], [x1, y1]] = path.bounds(sar), t = state.transform;
+  const [a, b] = [t.apply([x0, y0]), t.apply([x1, y1])];
+  if (b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height) return;
+  seamlessLoading = true;
+  void import('./map/seamless').then(async (m) => {
+    const mode = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
+    const s = m.createSeamless({ after: gRegions.node()!, projection, region: () => gRegions.select<SVGPathElement>('path[data-region="20"]').node(), mode });
+    await s.ready;
+    seamless = s;
+    s.zoom(state.k);
+  }).catch((e) => {
+    // błąd sieci albo rysowania bitmapy: następny krok zoomu spróbuje jeszcze raz
+    seamlessLoading = false;
+    console.warn('seamless: Sardinia paper base failed to load', e);
+  });
+}
 
 // ---------- stolice regionów ----------
 // Mapa nie ma ikon dań. Każdy region pokazuje swoją stolicę (src/region-capitals.ts); dania są na planszy miasta i w panelu.
@@ -255,6 +285,7 @@ function render() {
   const padX = phone ? Math.max(pad, 44) : pad;
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots.reproject();
+  seamless?.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
