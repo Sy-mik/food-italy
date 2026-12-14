@@ -65,7 +65,7 @@ Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeu
   - Kalabria: `prototypes/calabria-2d-src/`, którego nie ma w repo;
   - pozostałe regiony: `scripts/flat-map/build.mjs`, który wymaga `d3-contour` spoza `package.json`.
 - **Wydajność (90ca666, po testach Szymona w Firefoksie):**
-  - spód mapy (morze, arkusze z cieniami, granica) rysuje się raz do płótna, a po każdym zatrzymaniu dochodzi ostry wycinek (`base.ts`);
+  - spód mapy (morze, arkusze z cieniami, granica) rysuje się raz do płótna, a po zatrzymaniu dochodzi ostry wycinek (`base.ts`), tylko gdy gotowy obraz nie wystarcza dla widoku (B-054: każde takie rysowanie zatrzymywało Firefoksowi klatki, a z nimi ruch winiet, na 0,5–1,6 s);
   - filtry SVG naklejek i cieni są zamienione na zwykły rysunek (`unfilter.ts`);
   - w trakcie gestu nakładka skaluje się jak obraz;
   - zasłona nocy jest w dzień ukryta;
