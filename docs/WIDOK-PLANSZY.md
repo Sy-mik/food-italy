@@ -94,3 +94,72 @@ Kiedy to wróci:
 
 - **Wariant 2** (widok „z góry” jako drugi przycisk obok ROTATE) ma sens po zakończeniu tamtych prac. Pierwszy krok to wydzielenie rzutu do jednej funkcji, bez zmiany wyglądu.
 - **Wariant 3** można wypróbować na Sycylii i Sardynii bez ruszania silnika, jeśli płaskie wyspy będą wyglądać za płasko.
+
+## Płynne przybliżanie do mapy z papieru: pilot na Sardynii (B-079)
+
+Kierunek B-078 (słowa Szymona): „przybliżanie całej mapy Włoch od razu pokazuje te plansze, bez dodatkowych ekranów, seamless integration przy przybliżaniu”. Pilot sprawdza pierwszy krok z badania R-001: czy plansza da się położyć we wspólnej kamerze mapy kraju i ile to kosztuje. Reszta mapy, nakładka planszy, kliknięcia, adres i historia są bez zmian.
+
+**Flaga:** `?seamless` albo `?demo=seamless` (dorzuca się do domyślnych dem jak `blocks` i `areas`). `?seamless=img` rysuje to samo bitmapą, do porównania. Bez flagi nic z tego się nie wczytuje ani nie wykonuje.
+
+**Co widać:** przy przybliżaniu Sardynii powyżej ×2,2 na miejscu wyspy z mapy kraju pojawia się spód jej mapy z papieru: płycizna, wybrzeże i cztery arkusze wysokości z cieniami. Krycie rośnie liniowo po log k od 0 przy ×2,2 do 1 przy ×4 (mniej więcej wtedy Sardynia wypełnia mapę na komputerze), a region ISTAT pod spodem gaśnie w drugiej połowie pasma (krycie 1 − p²), więc przy pełnym kryciu nie ma podwójnego wybrzeża. Granice prowincji, nazwy, stolice, wioski i warstwy mapy zostają nad spodem; winiet, podpisów, ramy, tytułu i szpilek planszy nie ma. Kliknięcia przechodzą przez spód do regionu i prowincji jak dotąd.
+
+**Jak to działa** (`src/map/seamless.ts`, kilka linii w `src/main.ts`):
+
+- Moduł i dane Sardynii (`sardegna.flat.json`, 91 kB, wspólny kawałek z mapą z papieru) wczytują się przez `import()` dopiero wtedy, gdy Sardynia jest w kadrze i przybliżenie przekracza ×1,8. Przy przewijaniu kółkiem spód jest gotowy, zanim zoom dojdzie do ×2,2.
+- Każdy wierzchołek mapy z papieru przechodzi z km planszy do (długość, szerokość), odwrotnie niż w `regions/flat/index.ts` (`metrics`), a potem przez projekcję mapy kraju. Ścieżki liczą się raz i od nowa tylko po zmianie okna (`render`). Przy zoomie zmienia się tylko krycie warstwy i regionu.
+- Cienie arkuszy to ciemne kopie przesunięte o 0,35 × 0,55 km, bez `feDropShadow`. Płycizna (kreska szeroka na 7 km) i cienie mają rzadsze wierzchołki (co 1 km i 0,8 km), bo gruba kreska z zaokrąglonymi łączeniami była najdroższą częścią warstwy. Po tej zmianie Chrome na komputerze przy ×12 miał ok. 34–40 zamiast 26–30 klatek. Kolory są przepisane z `flat.css`.
+
+### Pomiary (14 grudnia 2026)
+
+Strona z `vite build` i `vite preview`, przeglądarki bez okna: Chrome 159 (systemowy), WebKit 27.2 z Playwrighta, Firefox 161 (systemowy, przez WebDriver BiDi). Komputer 1440 × 900 (DPR 2) i telefon 390 × 844 (DPR 3; w WebKit i Chrome emulacja iPhone'a z dotykiem, w Firefoksie tylko wielkość okna). Gest: przybliżanie Sardynii od ×1 do ×12 w 3 s, jedno syntetyczne zdarzenie kółka na klatkę, takie samo we wszystkich przeglądarkach (także na telefonie, bo Playwright nie umie szczypania). „Pierwszy” to przybliżanie zaraz po wejściu na stronę, „drugi” to ponowny gest ×2 → ×12 na tej samej stronie. Mediana z 3 przebiegów. Klatki bez okna są niższe niż na prawdziwym ekranie, więc liczy się porównanie z flagą i bez niej, nie same liczby.
+
+| Przeglądarka | Urządzenie | Wariant | 1. gest: klatki/s · najdłuższa klatka (ms) | 2. gest: klatki/s · najdłuższa (ms) | skok do ×4: spód widoczny po (ms) | wczytanie: gotowe po (ms) · najdłuższa klatka w 3 s (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chrome | komputer | bez flagi | 41,3 · 83 | 39,4 · 83 | – | – |
+| Chrome | komputer | SVG | 36,5 · 83 | 32,3 · 67 | 49 | 57 · 83 |
+| Chrome | komputer | bitmapa | 42 · 283 | 47,7 · 83 | 502 | 2434 · 283 |
+| Chrome | telefon | bez flagi | 52,7 · 100 | 52,7 · 67 | – | – |
+| Chrome | telefon | SVG | 45,9 · 83 | 46,7 · 83 | 43 | 48 · 83 |
+| Chrome | telefon | bitmapa | 36,7 · 300 | 29,2 · 67 | 420 | 1046 · 300 |
+| WebKit | komputer | bez flagi | 35,1 · 185 | 38,4 · 54 | – | – |
+| WebKit | komputer | SVG | 33,4 · 188 | 39,4 · 56 | 80 | 41 · 188 |
+| WebKit | komputer | bitmapa | 27,1 · 314 | 29,2 · 59 | 542 | 312 · 174 |
+| WebKit | telefon | bez flagi | 39,2 · 216 | 46,9 · 51 | – | – |
+| WebKit | telefon | SVG | 34,3 · 232 | 40,1 · 56 | 254 | 40 · 232 |
+| WebKit | telefon | bitmapa | 26,9 · 398 | 44,1 · 54 | 537 | 392 · 213 |
+| Firefox | komputer | bez flagi | 39 · 150 | 43,4 · 134 | – | – |
+| Firefox | komputer | SVG | 37,5 · 101 | 41,6 · 134 | 51 | 45 · 101 |
+| Firefox | komputer | bitmapa | 32,2 · 266 | 36,1 · 117 | 401 | 380 · 150 |
+| Firefox | telefon | bez flagi | 56,9 · 50 | 56,7 · 51 | – | – |
+| Firefox | telefon | SVG | 56,7 · 66 | 56,8 · 52 | 46 | 40 · 66 |
+| Firefox | telefon | bitmapa | 52,3 · 252 | 56,9 · 52 | 375 | 369 · 51 |
+
+„Wczytanie”: od przekroczenia ×1,8 (`import()`) do gotowego spodu, w trakcie gestu. W Chrome bitmapa czeka wtedy do końca gestu (ok. 2,4 s na komputerze), bo zapis PNG (`toBlob`) odkłada się, póki strona jest zajęta.
+
+- **Czas do widocznego spodu.** Przy przewijaniu kółkiem 0 ms po przekroczeniu ×2,2: moduł wczytuje się od ×1,8 w 40–60 ms. Najgorszy przypadek to jeden skok od razu do ×4 (świeża strona): ścieżki SVG są widoczne po 40–80 ms na komputerze, w WebKit na telefonie po ok. 250 ms; bitmapa po 0,4–0,5 s we wszystkich trzech, z najdłuższą klatką 0,25–0,34 s, gdy się rysuje.
+- **Pamięć.** Wariant SVG: 11 elementów, ok. 21 tys. wierzchołków, sterta JS w Chrome po wczytaniu ok. +0,4 MB (6,3 → 6,8 MB po odśmieceniu). Bitmapa: płótno 2390 × 3000 (7,2 Mpx, ok. 29 MB pamięci obrazu po zdekodowaniu PNG). Mieści się w limicie płótna Safari na iOS (bok 4096, 16,7 Mpx), ale na iPhonie to i tak jedna duża bitmapa na region.
+- **Wybór: ścieżki SVG (domyślnie).** Bitmapa była wyraźnie tańsza w klatkach tylko w Chrome na komputerze. W pozostałych przypadkach była podobna albo droższa, a jej narysowanie zatrzymuje stronę na 0,25–0,4 s (z `feDropShadow` w obrazie SVG WebKit stał 2,3–2,9 s, dlatego bitmapa rysuje się na Canvas 2D). Do tego jedna macierz nie oddaje dokładnie układu km planszy (do 0,9 km różnicy, niżej) i przy ×12 bitmapa jest miękka. SVG kosztuje 11–18% klatek w Chrome, 0–15% w WebKit i 0–4% w Firefoksie. Najdłuższa klatka przy wczytaniu jest taka jak najdłuższa klatka tego samego gestu bez flagi (różnica do 20 ms).
+
+### Dopasowanie konturów
+
+Wybrzeże mapy z papieru (4942 wierzchołki, 16 pierścieni) i granica ISTAT Sardynii na mapie kraju (824 wierzchołki, uproszczona do 15% punktów), w obu kierunkach (odległość wierzchołka od najbliższego odcinka drugiego konturu). Piksele CSS mapy dla skali k; przy k = 1 1 km to 0,58 px na komputerze i 0,26 px na telefonie.
+
+| | km | komputer ×3 / ×6 / ×12 (px) | telefon ×3 / ×6 / ×12 (px) |
+| --- | --- | --- | --- |
+| papier → ISTAT, mediana | 0,55 | 1,0 / 1,9 / 3,8 | 0,4 / 0,9 / 1,7 |
+| papier → ISTAT, średnia | 1,03 | 1,8 / 3,6 / 7,1 | 0,8 / 1,6 / 3,2 |
+| papier → ISTAT, 95% | 4,6 | 7,9 / 15,9 / 31,8 | 3,6 / 7,1 / 14,2 |
+| papier → ISTAT, najwięcej | 13,3 | 23 / 46 / 92 | 10 / 21 / 41 |
+| ISTAT → papier, średnia | 0,57 | 1,0 / 2,0 / 3,9 | 0,4 / 0,9 / 1,8 |
+| ISTAT → papier, najwięcej | 3,85 | 6,7 / 13,3 / 26,6 | 3,0 / 6,0 / 11,9 |
+| bitmapa: jedna macierz a dokładne przeliczenie, średnio / najwięcej | 0,51 / 0,94 | 0,9 / 1,8 / 3,5 · 1,6 / 3,3 / 6,5 | 0,4 / 0,8 / 1,6 · 0,7 / 1,5 / 2,9 |
+
+- Średnie przesunięcie bliskie zeru (0,1–0,2 km), więc przeliczenie jest dobre. Sprawdzenie na miastach: odwrócone punkty Sassari, Olbii, Alghero, Oristano i Iglesias leżą 0,1–0,4 km od prawdziwych.
+- Duże odległości są tylko w lagunach: w Stagno di Cagliari i lagunach Cabras i Santa Giusta mapa z papieru ma wodę, a ISTAT ląd. Tylko 224 z 4942 wierzchołków (4,5%) leży dalej niż 5 km od granicy ISTAT. Gdzie indziej różnicę przykrywa płycizna (3,5 km na stronę wybrzeża), więc przenikanie nie pokazuje podwójnego brzegu.
+- Obrót planszy względem mapy kraju (najlepsze podobieństwo km → piksele) to 2,31° zgodnie z ruchem wskazówek zegara na ekranie. Zgadza się z szacunkiem z R-001 (ok. 2,3°).
+
+### Czego pilot nie sprawdził i co dalej
+
+- Prawdziwy iPhone i Safari, gest szczypania i ekran z GPU (tu tylko emulacja bez okna).
+- Przy pełnym kryciu spód zasłania wyróżnienie Sardynii pod kursorem i kolory warstw „Your passport” i nitek. Cień lądu mapy kraju zostaje pod spodem i w lagunach przyciemnia wodę.
+- Kolejne kroki B-078: (1) kilka regionów naraz (Kalabria ma sąsiadów i maskę granicy, więc spód trzeba przyciąć do regionu); (2) wczytywanie w tle sąsiednich regionów i zwalnianie dalekich; (3) winiety i miejsca planszy jako kolejny poziom przybliżenia w tej samej kamerze, zamiast nakładki; (4) adres przez `replaceState` przy przybliżaniu, `pushState` tylko przy świadomym wejściu w miejsce.
