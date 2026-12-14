@@ -82,6 +82,8 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   const bodyXml = inlined(group, dpr);
 
   let dead = false, seq = 0, timer = 0, low: Shot | null = null, high: Shot | null = null, pending: Shot | null = null;
+  /** obraz całej mapy, póki się rysuje */
+  let lowReq: Shot | null = null;
 
   /** Rysuje prostokąt mapy `box` [x, y, w, h] na nowym płótnie o szerokości `pw` pikseli; null, gdy `live()` przestało
    *  być prawdą w trakcie (Firefox rysuje w pasach, więc rysowanie da się przerwać). */
@@ -160,7 +162,13 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     } catch (e) { console.warn('regions/flat: sharp base image failed', e); }
     finally { if (pending === req) pending = null; }
   }
-  const schedule = () => { if (dead) return; clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE); };
+  const schedule = () => {
+    if (dead) return;
+    // Firefox: mapa znowu się rusza, więc rysowany w pasach wycinek byłby dla starego widoku; przerywa się przy następnym
+    // pasie, zamiast zabierać głównemu wątkowi czas w trakcie gestu (obrazu całej mapy z wejścia to nie dotyczy)
+    if (SLICED && pending && pending !== lowReq) { seq++; pending = null; }
+    clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE);
+  };
 
   const ro = new ResizeObserver(schedule);
   ro.observe(wrap); ro.observe(stage);
@@ -173,9 +181,9 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
       // szerokość nakładki bywa jeszcze nieustalona na starcie: bierzemy większą z nakładki i okna
       const cw = Math.max(wrap.getBoundingClientRect().width, stage.clientWidth), pw = Math.max(800, (cw / VW) * box[2] * dpr);
       // w trakcie rysowania liczy się jak rysowany wycinek: sharpen nie zaczyna drugiego obrazu tego samego widoku
-      const req: Shot = { c: null, box, ppu: pw / box[2] };
+      const req: Shot = (lowReq = { c: null, box, ppu: pw / box[2] });
       pending = req;
-      const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; });
+      const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; lowReq = null; });
       if (!c || dead) return;
       low = { c, box, ppu: c.width / box[2] };
       // pod ostrym wycinkiem, jeśli zdążył się narysować (funkcja: TS zawęża `high` do null)
