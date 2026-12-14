@@ -96,6 +96,10 @@
 .cp-full > * { max-width: none; }
 .cp-full .cp-head { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; margin: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
 .cp-full .cp-head > div { pointer-events: auto; }
+/* „✕ Close” na planszy w trybie .cp-full (telefon z paskiem na dole) też łapie stuknięcia: nagłówek ma pointer-events: none,
+   a przycisk to dziedziczył i stuknięcie szło do mapy pod nim (B-077; reguła zniknęła w kroku 5 PLAN-UX, kiedy na komputerze
+   przycisku już nie było, a od 9 grudnia telefon z paskiem używa .cp-full z przyciskiem) */
+.cp-full .cp-head > .cp-close { pointer-events: auto; }
 .cp-full .cp-head > div { background: var(--cp-light); border: 2px solid var(--cp-ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--cp-ink); padding: 10px 14px 12px; }
 .cp-full .cp-kicker { margin-bottom: 6px; font-size: 8px; }
 .cp-full .cp-lede, .cp-full .cp-tabs { display: none; }
