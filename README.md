@@ -17,6 +17,7 @@ npm run geo      # ponowne wygenerowanie granic (pobiera dane ISTAT)
 ```
 data/regions/NN-nazwa.json   ← baza wiedzy: jeden plik na region (NN = kod ISTAT)
 data/places/NN-nazwa.json    ← „Where to eat it”: lokale polecane dla dań (src/places.ts)
+src/monetize.ts              ← linki partnerskie GetYourGuide i adres darowizn (puste = wyłączone)
 src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
 src/icon-palette.ts          ← paleta i limity ikon (npm run check:icons)
 src/tokens.css               ← tokeny stylu (docs/STYL.md)
@@ -89,6 +90,15 @@ Lokale są osobną kolekcją w `data/places/NN-nazwa.json` (jeden plik na region
 - `verifiedAt` (RRRR-MM-DD) i `status` (`open` / `closed`). `npm run check` ostrzega o wpisach starszych niż rok, odrzuca nieznane dania i prowincje spoza regionu.
 
 Link „Open in Maps” to wyszukiwanie w Mapach Google po nazwie i adresie, więc niczego z Google nie przechowujemy.
+
+## Linki partnerskie i darowizny
+
+Dwa ustawienia w `src/monetize.ts` (obiekt `MONETIZE`), oba domyślnie puste. Pusty wpis oznacza, że odpowiedniego elementu nie ma na stronie, a strona wygląda jak bez tej funkcji.
+
+- `gygPartnerId`: identyfikator partnera GetYourGuide (`partner_id` z panelu partnera). Po wpisaniu pod listą „Where to eat it” w karcie dania (i pod „Where to eat” w karcie miejsca warstwy Places) pojawia się jeden link „Food tours in <miasto> on GetYourGuide”. Miasto to gmina lokali z listy, a gdy lokale są w kilku gminach, region. Przy linku stoi oznaczenie „Affiliate link · we may earn a commission”, a w stopce panelu startowego krótkie wyjaśnienie.
+- `donateUrl`: pełny adres strony darowizn (`https://…`). Po wpisaniu w panelu startowym, nad stopką, pojawia się przycisk „Support the map” z dopiskiem, że to dobrowolne wsparcie. Adres, który nie zaczyna się od `https://`, jest pomijany i przycisku nie ma.
+
+Wpisz wartość między apostrofy, uruchom `npm run build` i opublikuj stronę jak zwykle. Żeby wszystko wyłączyć, wyczyść oba pola. Strona nie ładuje skryptów partnera ani analityki, to zwykłe linki. Próg „zostawić albo usunąć” i skąd brać liczby: `docs/PLAN-ZARABIANIE.md`.
 
 ## Warstwa Places: miejsca z kanału
 

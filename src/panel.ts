@@ -20,6 +20,7 @@ import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
 import { places, placesFor, mapsHref } from './places';
+import { gygHref, donateHref, affiliateOn } from './monetize';
 import { areaById, spotById, spotMapsHref, KIND_LABEL, type AreaEntry } from './areas';
 import type { Place } from './schema';
 import { PROVINCE_NAMES } from './province-names';
@@ -183,8 +184,19 @@ function deeperHtml(d: DishEntry) {
 function whereToEatHtml(d: DishEntry) {
   const hits = placesFor(d.id);
   if (!hits.length) return '';
-  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>
+  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>${toursHtml(hits.map((h) => h.place), d.region)}
     <p class="eat-foot muted">Picked by hand from the guides and reviews linked on each entry. Places change, so check before you go.</p></section>`;
+}
+
+/** Jeden link partnerski GetYourGuide pod listą lokali (B-082): miasto, gdy wszystkie lokale są w jednej gminie, inaczej
+ *  region. Bez identyfikatora partnera (src/monetize.ts) nic się nie renderuje. Oznaczenie stoi przy samym linku. */
+function toursHtml(list: Place[], region: string) {
+  const towns = [...new Set(list.map((p) => p.comune))];
+  const where = towns.length === 1 ? towns[0] : regionName(region);
+  const href = gygHref(where);
+  if (!href) return '';
+  return `<p class="eat-aff"><a href="${esc(href)}" target="_blank" rel="sponsored noopener">Food tours in ${esc(where)} on GetYourGuide ↗</a>
+    <span class="paid-label">Affiliate link · we may earn a commission</span></p>`;
 }
 
 /** Lokal z data/places jako pozycja listy (wspólne dla „Where to eat it” i karty miejsca). */
@@ -226,7 +238,7 @@ function spotHtml(a: AreaEntry, id: string) {
     ${s.facts.length ? `<dl class="facts">${s.facts.map((f) => `<dt>${esc(f.label.en)}</dt><dd>${esc(f.value.en)}</dd>`).join('')}</dl>` : ''}
     <p class="eat-links"><a href="${esc(spotMapsHref(s))}" target="_blank" rel="noopener">Open in Maps ↗</a>${a.board ? `<a data-route href="#explainer/areas/${encodeURIComponent(a.id)}/${encodeURIComponent(s.id)}">See it on the board</a>` : ''}</p>
     ${near.length ? `<h3>Eat nearby</h3>${dishRowsHtml(near)}` : ''}
-    ${eat.length ? `<section class="eat"><h3>Where to eat</h3><ul class="eat-list">${eat.map((p) => placeItemHtml(p)).join('')}</ul></section>` : ''}
+    ${eat.length ? `<section class="eat"><h3>Where to eat</h3><ul class="eat-list">${eat.map((p) => placeItemHtml(p)).join('')}</ul>${toursHtml(eat, a.region)}</section>` : ''}
     ${a.posts.length ? `<section class="from-channel"><h3>From the channel</h3><ul class="sources">${a.posts.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></li>`).join('')}</ul></section>` : ''}
     <h3>Sources</h3><ul class="sources">${s.sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceLabel(u))}</a></li>`).join('')}</ul>
     <p class="muted area-checked">Checked ${esc(monthYear(a.verifiedAt))}</p>`;
@@ -271,9 +283,19 @@ export function shortcutsHtml() {
     </div></details>${passportLink()}`;
 }
 
-const credits = `<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
+const credits = () => `${supportHtml()}<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
-  Dish notes are our own summaries of the sources listed on each card.</p>`;
+  Dish notes are our own summaries of the sources listed on each card.${affiliateOn() ? `
+  Links marked “Affiliate link” go to GetYourGuide: if you book through one, we may earn a commission at no extra cost to you.
+  The places we list are not paid for.` : ''}</p>`;
+
+/** Przycisk darowizn nad stopką panelu startowego (B-082); bez adresu w src/monetize.ts nic się nie renderuje. */
+function supportHtml() {
+  const href = donateHref();
+  if (!href) return '';
+  return `<p class="support"><a class="support-btn" href="${esc(href)}" target="_blank" rel="noopener">Support the map ↗</a>
+    <span class="paid-label">Voluntary donation. The map stays free either way.</span></p>`;
+}
 
 export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   const vis = (d: DishEntry) => ctx.activeCats.has(d.category);
@@ -291,7 +313,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
       <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
-      ${credits}`;
+      ${credits()}`;
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
     const items = dishesByRegion(p.code).filter(vis);
