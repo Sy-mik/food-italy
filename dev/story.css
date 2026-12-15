@@ -1,4 +1,6 @@
-/* Slajdy story 1080×1920 w stylu ricettario. Treść trzymamy w pasie y 270–1600 (strefa bezpieczna). */
+/* Slajdy story 1080×1920 w stylu ricettario. Treść trzymamy w pasie y 270–1600 (strefa bezpieczna).
+   Wariant 4:5 (1080×1350, karuzela w kanale) na końcu pliku. */
+@import './taste-hex.css';
 * { box-sizing: border-box; }
 body { margin: 0; background: #555; }
 #slides { display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
@@ -88,15 +90,8 @@ h1 em { font-style: italic; color: var(--accent); }
 .l-doc { stroke: var(--doc); } .l-told { stroke: var(--told); stroke-dasharray: 14 10; }
 .l-kin { stroke: var(--kin); stroke-dasharray: 2 10; stroke-linecap: round; stroke-width: 5 !important; }
 
-/* profil smaku (story-kit.ts, ten sam wykres co w karcie dania) */
+/* profil smaku (story-kit.ts, ten sam wykres co w karcie dania; sam wykres: taste-hex.css) */
 .h-taste { font-size: 104px; }
-.taste-hex { display: block; width: 100%; height: auto; }
-.taste-hex .grid { fill: none; stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 1; }
-.taste-hex .grid.outer { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.4; }
-.taste-hex .val { fill: color-mix(in srgb, var(--accent) 26%, transparent); stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
-.taste-hex .dot { fill: var(--ink); }
-.taste-hex text { fill: var(--ink); font: 600 15px var(--font-ui); }
-.taste-hex .num { fill: var(--accent); font-weight: 700; }
 .heat { display: flex; align-items: center; justify-content: center; gap: 20px; font: 600 34px var(--font-ui); color: var(--ink-muted); }
 .heat .dots { display: flex; gap: 10px; }
 .heat i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--ink); }
@@ -126,9 +121,6 @@ h1 em { font-style: italic; color: var(--accent); }
 .s-legend .sw { width: 50px; border-top: 6px solid var(--accent); }
 .s-legend .sw-b { border-top: 6px dashed var(--vs); }
 .frame:has(.s-head) .taste-hex { width: 480px; max-width: 100%; align-self: center; flex: none; }
-.taste-hex .val2 { fill: color-mix(in srgb, var(--vs) 14%, transparent); stroke: var(--vs); stroke-width: 2.5; stroke-dasharray: 7 4; stroke-linejoin: round; }
-.taste-hex .val2-dot { fill: var(--vs); }
-.taste-hex .num2 { fill: var(--vs); font-weight: 700; }
 .frame:has(.s-head) .heat { font-size: 30px; }
 .heat .dots.heat-b i.on { background: var(--vs); border-color: var(--vs); }
 .s-why { margin: 0; font-size: 31px; line-height: 1.38; }
@@ -145,3 +137,24 @@ h1 em { font-style: italic; color: var(--accent); }
 .s-cover li { display: grid; grid-template-columns: 56px 1fr auto; gap: 24px; align-items: center; border-top: 2px solid var(--ink); padding-top: 8px; font: italic 600 40px/1.1 var(--font-display); }
 .s-cover svg { width: 56px; height: 56px; }
 .s-cover small { font: 600 26px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+/* Wariant 4:5 (1080×1350, body[data-ratio="4x5"], npm run export -- <nazwa> --ratio 4:5): to samo story jako karuzela
+   w kanale. Kanał nie zasłania pasów u góry i u dołu, więc ramka, strefa bezpieczna i stopka marki są jak w karuzelach
+   (dev/carousel.css): .frame 84 px od góry i dołu, stopka na dolnej ramce. Licznika slajdów nie widać, bo kropki karuzeli
+   pokazuje Instagram. Strefa ma 1182 px wysokości zamiast 1270, więc nagłówki, ilustracje i odstępy są mniejsze. */
+body[data-ratio="4x5"] .slide { height: 1350px; }
+body[data-ratio="4x5"] .slide::before { inset: 30px; }
+body[data-ratio="4x5"] .slide::after { inset: 42px; }
+body[data-ratio="4x5"] .frame { inset: 84px 72px; gap: 30px; }
+body[data-ratio="4x5"] .count { display: none; }
+body[data-ratio="4x5"] .slide > .brand-foot {
+  left: 50%; bottom: 36px; transform: translate(-50%, 50%); max-width: 960px; padding: 10px 26px; background: var(--paper);
+}
+body[data-ratio="4x5"] h1 { font-size: 96px; }
+body[data-ratio="4x5"] .h-tree, body[data-ratio="4x5"] .h-taste { font-size: 88px; }
+body[data-ratio="4x5"] .art { width: 540px; height: 540px; }
+body[data-ratio="4x5"] .art-small { width: 300px; height: 300px; }
+body[data-ratio="4x5"] .facts { gap: 26px; }
+body[data-ratio="4x5"] .facts li { padding-top: 20px; }
+body[data-ratio="4x5"] .ftree { width: 840px; align-self: center; }
+body[data-ratio="4x5"] .frame > .taste-hex { width: 820px; align-self: center; }

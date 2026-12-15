@@ -1,0 +1,106 @@
+/* Slajdy karuzel modułów objaśnień (dev/module-carousel.ts, dev/<moduł>-carousel.ts). Ramka, strefa bezpieczna (.frame)
+   i stopka marki są z dev/carousel.css; tu są tylko części treści. Rysunki i odznaki to komponenty modułów
+   (ich własne CSS), powiększone do slajdu 1080 px: tekst co najmniej ~24 px, czyli ok. 8 pt na telefonie. */
+@import './taste-hex.css';
+
+.slide { --vs: #2f7ca3; }
+h1 em { font-style: italic; color: var(--accent); }
+.kicker { line-height: 1.25; }
+.m-lead { margin: 0; font: italic 500 42px/1.28 var(--font-display); }
+.m-text { margin: 0; font: 34px/1.38 var(--font-ui); }
+.m-text q { font-style: italic; }
+.m-text i { font-style: italic; }
+
+/* główny element modułu (.ag, .tb, .pa) na .frame: tylko po zmienne kolorów odznak, bez jego układu strony */
+.frame.ag, .frame.tb, .frame.pa { height: auto; overflow: visible; padding: 0; background: none; color: var(--ink); font: inherit; }
+.frame.ag > *, .frame.tb > * { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* ---------- M11, pasty rzymskie (dev/roman-pasta-carousel.ts) ---------- */
+.rp-layer, .rp-callout, .rp-tex, .rp-side, .rp-top, .rp-ghost, .rp-badge-g { transition: none; }
+.rp-plated-note, .rp-hit { display: none; }
+/* jak w module na telefonie: bez podpisów na rysunku, numery powiększone, lista części obok */
+.rp-dg .rp-name, .rp-dg .rp-sub { display: none; }
+.rp-dg .rp-badge-g { transform: scale(1.8); }
+.rp-family { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.rp-family li { display: grid; justify-items: center; gap: 6px; padding: 14px 10px 18px; border: 3px solid var(--ink); background: var(--paper-light); box-shadow: 5px 5px 0 var(--ink); text-align: center; }
+.rp-family b { font: italic 600 48px/1.1 var(--font-display); }
+.rp-family small { font: 600 26px/1.25 var(--font-ui); color: var(--ink-muted); }
+.rp-mini { display: block; width: 100%; height: auto; }
+.rp-h { display: flex; flex-direction: column; gap: 8px; }
+.rp-h small { font: italic 500 38px/1.1 var(--font-display); color: var(--ink-muted); }
+.rp-row { display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: center; }
+.rp-dg { display: block; width: 420px; height: auto; }
+.rp-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rp-parts li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center; }
+.rp-parts .rp-n { display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper-light); font: 600 28px/1 var(--font-ui); }
+.rp-parts b { display: block; font: 700 34px/1.1 var(--font-display); }
+.rp-parts small { display: block; font: italic 500 24px/1.2 var(--font-display); color: var(--ink-muted); }
+.rp-parts .rp-off { color: var(--ink-muted); }
+.rp-parts .rp-off b { font-weight: 500; text-decoration: line-through; }
+.rp-parts .rp-off .rp-n { border-style: dashed; color: var(--ink-muted); }
+.rp-never { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0; }
+.rp-never > span:first-child { font: 600 28px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.rp-no { padding: 6px 18px; border: 2px solid var(--accent); border-radius: var(--radius); color: var(--accent); font: 600 30px/1.2 var(--font-ui); text-decoration: line-through; }
+.rp-table { width: 100%; border-collapse: collapse; background: var(--paper-light); border: 3px solid var(--ink); font: 28px/1.2 var(--font-ui); }
+.rp-table th, .rp-table td { padding: 12px 10px; border-bottom: 1.5px solid #dcc9a6; text-align: center; }
+.rp-table thead th { font: italic 600 30px/1.1 var(--font-display); border-bottom: 3px solid var(--ink); }
+.rp-table tbody th { text-align: left; font-weight: 400; }
+.rp-table tbody tr:last-child td { font: italic 600 26px/1.1 var(--font-display); }
+.rp-yes { color: var(--accent); font-size: 32px; }
+.rp-nope { color: var(--ink-muted); }
+
+/* ---------- M4, oś dojrzewania (dev/aging-carousel.ts) ---------- */
+.frame .ag-badge { font-size: 24px; padding: 2px 12px 4px; vertical-align: 0.25em; }
+.ag-art { display: block; width: 720px; height: auto; align-self: center; flex: none; }
+.ag-art text { font-size: 20px; }
+.ag-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ag-pair figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.ag-pair .ag-art { width: 100%; }
+.ag-pair figcaption { font: 700 52px/1 var(--font-display); text-align: center; }
+.ag-pair figcaption small { display: block; margin-top: 8px; font: italic 500 34px/1 var(--font-display); color: var(--ink-muted); }
+.ag-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.ag-h small { flex-basis: 100%; font: 600 28px/1.2 var(--font-ui); color: var(--ink-muted); }
+.frame.ag:has(.ag-sec) { gap: 22px; }
+.ag-sec { border-top: 2px solid var(--ink); padding-top: 16px; }
+.ag-sec .fact-k { display: flex; align-items: center; gap: 16px; }
+.ag-sec .m-text, .ag-line { font-size: 32px; }
+.ag-legend { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; font: italic 600 36px/1.2 var(--font-display); }
+.ag-legend span { display: inline-flex; align-items: center; gap: 14px; }
+.ag-legend .sw { width: 56px; border-top: 6px solid var(--accent); }
+.ag-legend .sw-b { border-top: 6px dashed var(--vs); }
+.frame.ag > .taste-hex { width: 820px; align-self: center; }
+/* carousel.css ma własne .num (krążek z numerem miejsca); w wykresie smaku .num to tylko liczba przy osi */
+.taste-hex .num, .taste-hex .num2 { font: 700 15px var(--font-ui); }
+
+/* ---------- M3, atlas kształtów makaronu (dev/pasta-atlas-carousel.ts) ---------- */
+.pa-art { display: block; width: 860px; height: auto; align-self: center; flex: none; }
+.pa-art-s { width: 520px; }
+.pa-h { font-size: 84px; }
+.frame .pa-logic { font-size: 24px; padding: 2px 12px; border-width: 2px; letter-spacing: 0; text-transform: none; }
+.pa-dl { display: grid; grid-template-columns: auto 1fr; gap: 14px 28px; margin: 0; font: 34px/1.3 var(--font-ui); }
+.pa-dl dt { font-weight: 600; color: var(--ink-muted); }
+.pa-dl dd { margin: 0; }
+.pa-list { margin: 0; padding: 0 0 0 1.1em; font: italic 500 40px/1.35 var(--font-display); }
+.pa-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; font: 600 30px/1.2 var(--font-ui); font-style: normal; }
+.pa-chips li { padding: 8px 18px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper-light); box-shadow: 3px 3px 0 var(--ink); }
+.pa-know { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+.pa-know li { display: grid; gap: 14px; justify-items: start; border-top: 2px solid var(--ink); padding-top: 22px; }
+.frame .pa-tag { font-size: 24px; padding: 4px 14px; border-width: 2px; }
+.pa-src { white-space: nowrap; font-size: 24px; color: var(--ink-muted); }
+
+/* ---------- M5, granice smaku (dev/borders-carousel.ts) ---------- */
+/* płótno robocze objaśnienia (mapa rysuje się tam, zanim trafi na slajd), poza kadrem */
+.work { position: absolute; left: -100000px; top: 0; width: 1200px; height: 900px; }
+.tb-slidemap { display: block; align-self: center; flex: none; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.tb-slidemap .tb-pins, .tb-slidemap .tb-route, .tb-slidemap .tb-scoot { display: none; }
+.frame .tb-px { image-rendering: pixelated; }
+.tb-keys { display: flex; flex-wrap: wrap; gap: 14px 34px; font: 600 30px/1.2 var(--font-ui); }
+.tb-keys span { display: inline-flex; align-items: center; gap: 12px; }
+.tb-keys .tb-sw { width: 44px; height: 28px; border-width: 2px; }
+.tb-h { display: flex; align-items: center; gap: 30px; }
+.tb-h span { display: flex; flex-direction: column; gap: 6px; }
+.tb-h small { font: italic 500 40px/1 var(--font-display); color: var(--ink-muted); }
+.tb-claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+.tb-claims li { display: grid; gap: 14px; justify-items: start; border-top: 2px solid var(--ink); padding-top: 22px; }
+.frame .tb-tag { font-size: 24px; padding: 6px 14px 5px; border-radius: 4px; }
+.tb-from { font-size: 24px; color: var(--ink-muted); }
