@@ -3,14 +3,17 @@
 // `thumbs` i `minimap` działają na planszy miasta (explainers/capitals), w każdym stylu mapy. `routes` i `blocks` są
 // na mapie Włoch, więc działają tylko w stylu `voxel` (mapDesign() niżej); domyślnie na mapie nie ma wiosek ani szlaków.
 // ?demo=areas dorzuca okolice warstwy Places w stanie draft (docs/PLAN-MIEJSCA.md).
-// ?demo=seamless albo krócej ?seamless (B-079): pilot płynnego przybliżania, spód mapy z papieru Sardynii w kamerze mapy
-// Włoch (src/map/seamless.ts, docs/WIDOK-PLANSZY.md); ?seamless=img rysuje go bitmapą zamiast ścieżek SVG (do porównania).
+// `seamless` (B-079): pilot płynnego przybliżania, spód mapy z papieru Sardynii w kamerze mapy Włoch (src/map/seamless.ts,
+// docs/WIDOK-PLANSZY.md). Od B-094 (D-033) włączony bez parametrów, niezależnie od listy w ?demo=…; wyłącza go
+// ?seamless=off, a ?demo=off tylko wtedy, gdy w adresie nie ma też ?seamless. ?seamless=img rysuje spód bitmapą zamiast
+// ścieżek SVG (do porównania); ?seamless i ?demo=seamless działają jak dotąd.
 export type DemoFlag = 'thumbs' | 'routes' | 'minimap' | 'blocks' | 'areas' | 'seamless';
 const DEFAULT: DemoFlag[] = ['thumbs', 'routes', 'minimap'];
 const q = new URLSearchParams(location.search), raw = q.get('demo');
 const ADDS = ['blocks', 'areas', 'seamless'];
 const on = new Set<string>(raw === null || raw === '' ? DEFAULT : raw === 'off' ? [] : ADDS.includes(raw) ? [...DEFAULT, raw] : raw.split(','));
-if (q.has('seamless')) on.add('seamless');
+const seamlessQ = q.get('seamless');
+if (seamlessQ === 'off') on.delete('seamless'); else if (seamlessQ !== null || raw !== 'off') on.add('seamless');
 export const demo = (f: DemoFlag) => on.has(f);
 
 // Styl mapy Włoch (B-093, docs/WIDOK-PLANSZY.md, „Styl mapy”):

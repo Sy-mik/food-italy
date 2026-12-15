@@ -133,9 +133,10 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
   });
 svg.call(zoom).on('dblclick.zoom', null);
 
-// ---------- pilot płynnego przybliżania (B-079, ?seamless): spód mapy z papieru Sardynii w kamerze mapy ----------
+// ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru Sardynii w kamerze mapy ----------
 // Moduł (src/map/seamless.ts) i jego dane wczytują się dopiero, gdy Sardynia jest w kadrze i przybliżenie przekracza
-// ok. ×1,8; bez flagi nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na stronę (B-085).
+// ok. ×1,8; z ?seamless=off (src/demo-flags.ts) nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na
+// stronę (B-085).
 const SEAMLESS_MODE = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
 let seamless: Seamless | null = null, seamlessLoading = false;
 /** Czy Sardynia (prostokąt regionu poszerzony o `pad` px mapy przy k = 1) jest choć trochę w kadrze. */

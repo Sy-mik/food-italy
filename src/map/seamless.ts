@@ -2,8 +2,9 @@
 // płycizna, wybrzeże i arkusze wysokości z regions/data/sardegna.flat.json, narysowany w kamerze mapy Włoch (g.viewport,
 // d3-zoom) i przenikany samym kryciem, gdy mapa przybliża się do Sardynii. Bez winiet, podpisów, ramy, tytułu i szpilek:
 // znaki, nazwy i wioski mapy kraju zostają nad nim, a kliknięcia przechodzą do regionu i prowincji pod spodem.
-// Tylko za flagą ?seamless (src/demo-flags.ts); main.ts wczytuje ten moduł leniwie (import()), dopiero gdy Sardynia jest
-// w kadrze i przybliżenie przekroczy ×1,8 (seamlessZoom). Wyniki pomiarów: docs/WIDOK-PLANSZY.md.
+// Domyślnie włączony od B-094 (D-033), wyłącza go ?seamless=off (demo('seamless') w src/demo-flags.ts); main.ts wczytuje
+// ten moduł leniwie (import()), dopiero gdy Sardynia jest w kadrze i przybliżenie przekroczy ×1,8 (seamlessZoom).
+// Wyniki pomiarów: docs/WIDOK-PLANSZY.md.
 //
 // Dopasowanie: mapa z papieru ma georeferencję (regions/flat/index.ts, metrics): punkt (długość, szerokość) → km wokół
 // `center` = [szerokość, długość], KM_LON = 111,32·cos(szerokość środka), KM_LAT = 110,99, y w dół. Tu odwrotnie: każdy

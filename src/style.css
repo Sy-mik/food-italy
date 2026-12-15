@@ -629,7 +629,7 @@ a.dish-row { color: inherit; text-decoration: none; }
 #map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
 /* pilot ?seamless (B-086): voxelowe ikony Sardynii (herb Cagliari, wioski, klocki, szlaki do wiosek; klasę dają main.ts
-   i map-plots.ts tylko z flagą) gasną razem z regionem: krycie 1 − p² w --seamless-fade, od .seamless-swap kliknięcia mają
+   i map-plots.ts tylko z włączonym pilotem) gasną razem z regionem: krycie 1 − p² w --seamless-fade, od .seamless-swap kliknięcia mają
    naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Naklejki idą za stolicami w warstwach This month, paszportu, nitki i Places. */
 .seamless-under { opacity: var(--seamless-fade, 1); }
 .seamless-swap .seamless-under { pointer-events: none; }
