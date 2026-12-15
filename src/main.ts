@@ -92,7 +92,7 @@ const gCapitals = viewport.append('g').attr('class', 'capitals');
 
 const path = geoPath(projection);
 // wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do regionu, plus dema szlaków (src/map-plots.ts)
-const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key));
+const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key), SEAMLESS ? CAPITAL_OF_REGION[SEAMLESS_REGION] : undefined);
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
 // warstwy mapy (docs/PLAN-UX.md, krok 6): znaczniki nad wioskami, pod stolicami
@@ -149,6 +149,9 @@ function seamlessZoom() {
       after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${SEAMLESS_REGION}"]`).node(),
       under: sardUnder,
+      // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
+      stickersBefore: gLabels.node()!,
+      open: (key, trigger) => showExplainer('capitals', trigger as HTMLElement, key),
     });
     await s.ready;
     seamless = s;
@@ -255,6 +258,8 @@ function drawCapitals() {
   all.select('g.capital-btn')
     .attr('aria-label', (c) => c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
   // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
+  // pilot ?seamless (B-086): herb Cagliari gaśnie pod mapą z papieru Sardynii (style.css, .seamless-under); nazwa zostaje
+  if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => c.code === SEAMLESS_REGION);
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
     if (c.built) {

@@ -611,6 +611,19 @@ a.dish-row { color: inherit; text-decoration: none; }
 .seamless-tint { fill: none; opacity: 0.7; }
 #map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
+/* pilot ?seamless (B-086): voxelowe ikony Sardynii (herb Cagliari, wioski, klocki, szlaki do wiosek; klasę dają main.ts
+   i map-plots.ts tylko z flagą) gasną razem z regionem: krycie 1 − p² w --seamless-fade, od .seamless-swap kliknięcia mają
+   naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Naklejki idą za stolicami w warstwach This month i paszportu. */
+.seamless-under { opacity: var(--seamless-fade, 1); }
+.seamless-swap .seamless-under { pointer-events: none; }
+.seamless-full .seamless-under { visibility: hidden; }
+.seamless-sticker { outline: none; }
+.seamless-hit { fill: transparent; pointer-events: none; }
+.seamless-swap .seamless-hit { pointer-events: all; cursor: pointer; }
+.seamless-sticker:focus-visible .seamless-hit { stroke: #e0a21a; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+#map.layer-this-month .seamless-stickers { display: none; }
+#map:is(.layer-passport, .layer-thread) .seamless-sticker { opacity: 0.35; }
+#map:is(.layer-passport, .layer-thread) .seamless-hit { pointer-events: none; }
 #map.layer-thread .capitals { opacity: 0.35; pointer-events: none; }
 #map.layer-thread .map-route { display: none; }
 .map-layer .layer-thread-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
