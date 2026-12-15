@@ -170,7 +170,9 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
     return `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/><text class="town" x="${x + (left ? -1.6 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text>`; }).join('');
   const bands = GEO.bands;
   // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
-  // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki); cień na grupie zewnętrznej, żeby maska go nie cięła
+  // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki). Filtr cienia na grupie zewnętrznej (żeby maska go
+  // nie cięła) działa tylko w żywym SVG: do pierwszego obrazu spodu (ok. 0,1–0,3 s), z ?oldfx albo gdy obraz się nie uda.
+  // W obrazie spodu (base.ts, unshadow) cień to kopie w środku jednej maski, więc kończy się na granicy regionu
   const reg = GEO.region, inReg = (el: string) => (reg ? `<g filter="url(#fm-paper)"><g mask="url(#fm-reg)">${el}</g></g>` : el.replace('/>', ' filter="url(#fm-paper)"/>'));
   const bb = R.borderBox;
   const regDefs = reg ? `<mask id="fm-reg" maskUnits="userSpaceOnUse" x="${VX - 100}" y="${VY - 100}" width="${VW + 200}" height="${VH + 200}"><path d="${reg}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></mask>
