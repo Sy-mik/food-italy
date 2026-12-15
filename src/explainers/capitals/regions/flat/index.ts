@@ -32,7 +32,8 @@ import { createCanvasMap, type MapLayer } from './canvas';
 
 export { SARDEGNA_FLAT } from './sardegna-board';
 export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
-export { CALABRIA, CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './calabria';
+export { CALABRIA } from './calabria-board';
+export { CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './calabria';
 export type { FlatRegion } from './region';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

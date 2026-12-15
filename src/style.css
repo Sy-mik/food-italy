@@ -623,20 +623,17 @@ a.dish-row { color: inherit; text-decoration: none; }
 .map-layer .layer-chip:hover rect, .map-layer .layer-chip:focus-visible rect { stroke-width: 3; }
 /* nitka: przerywana linia w kolejności, numerki w kolorze kategorii (wypełnione = danie już otwarte) */
 #map.layer-thread .region:not(.thread-on) { fill: var(--map-dim); }
-/* pilot ?seamless (B-085): te same kolory regionu nad spodem z papieru Sardynii, półprzezroczyście, żeby było widać rzeźbę;
+/* pilot ?seamless (B-085): te same kolory regionu nad spodem z papieru regionu, półprzezroczyście, żeby było widać rzeźbę;
    src/map/seamless.ts kopiuje na nakładkę klasy i --pp regionu; poza warstwami i przygaszeniem nakładki nie ma */
 .seamless-tint { fill: none; opacity: 0.7; }
 #map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
-/* pilot ?seamless (B-086): voxelowe ikony Sardynii (herb Cagliari, wioski, klocki, szlaki do wiosek; klasę dają main.ts
-   i map-plots.ts tylko z włączonym pilotem) gasną razem z regionem: krycie 1 − p² w --seamless-fade, od .seamless-swap kliknięcia mają
-   naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Naklejki idą za stolicami w warstwach This month, paszportu, nitki i Places. */
-.seamless-under { opacity: var(--seamless-fade, 1); }
-.seamless-swap .seamless-under { pointer-events: none; }
-.seamless-full .seamless-under { visibility: hidden; }
-/* szlaki mają własne krycie (map-plots.css: 0,75, w widoku regionu 0,6), więc gasną mnożąc je */
-.map-routes .map-route.seamless-under { opacity: calc(0.75 * var(--seamless-fade, 1)); }
-.map-routes.villages .map-route.seamless-under { opacity: calc(0.6 * var(--seamless-fade, 1)); }
+/* pilot ?seamless (B-086): voxelowe ikony regionu z mapą z papieru (herb stolicy, wioski, klocki, szlaki do wiosek; klasę
+   .seamless-under i data-seamless="<kod regionu>" dają main.ts i map-plots.ts tylko z włączonym pilotem) gasną razem z regionem:
+   krycie 1 − p², od .seamless-swap kliknięcia mają naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Reguły są osobne
+   dla każdego regionu (B-095), więc dopisuje je src/map/seamless.ts (underCss) przy wczytaniu regionu; szlaki mnożą przy tym
+   własne krycie (map-plots.css: 0,75, w widoku regionu 0,6). Naklejki idą za stolicami w warstwach This month, paszportu,
+   nitki i Places; kliknięcia przejmują od .seamless-swap na grupie naklejek regionu. */
 .seamless-sticker { outline: none; }
 .seamless-hit { fill: transparent; pointer-events: none; }
 .seamless-swap .seamless-hit { pointer-events: all; cursor: pointer; }

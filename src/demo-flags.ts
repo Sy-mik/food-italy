@@ -3,7 +3,8 @@
 // `thumbs` i `minimap` działają na planszy miasta (explainers/capitals), w każdym stylu mapy. `routes` i `blocks` są
 // na mapie Włoch, więc działają tylko w stylu `voxel` (mapDesign() niżej); domyślnie na mapie nie ma wiosek ani szlaków.
 // ?demo=areas dorzuca okolice warstwy Places w stanie draft (docs/PLAN-MIEJSCA.md).
-// `seamless` (B-079): pilot płynnego przybliżania, spód mapy z papieru Sardynii w kamerze mapy Włoch (src/map/seamless.ts,
+// `seamless` (B-079): pilot płynnego przybliżania, spód mapy z papieru Sardynii i Kalabrii (od B-095; lista SEAMLESS_REGIONS
+// w src/main.ts) w kamerze mapy Włoch (src/map/seamless.ts,
 // docs/WIDOK-PLANSZY.md). Od B-094 (D-033) włączony bez parametrów, niezależnie od listy w ?demo=…; wyłącza go
 // ?seamless=off, a ?demo=off tylko wtedy, gdy w adresie nie ma też ?seamless. ?seamless=img rysuje spód bitmapą zamiast
 // ścieżek SVG (do porównania); ?seamless i ?demo=seamless działają jak dotąd.
