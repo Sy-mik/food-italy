@@ -63,8 +63,8 @@ export type SeamlessMode = 'svg' | 'img';
 export interface Seamless {
   /** po zmianie projekcji (render po zmianie okna) */
   reproject(): void;
-  /** po każdym kroku zoomu */
-  zoom(k: number): void;
+  /** po każdym kroku zoomu; `inView`: Sardynia w kadrze (inaczej spód i naklejki mają display: none) */
+  zoom(k: number, inView?: boolean): void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
 }
@@ -110,7 +110,7 @@ export function createSeamless(o: {
   o.after.after(g);
   // gasnące ikony Sardynii (.seamless-under) czytają krycie i stan z grupy kamery (style.css)
   const vp = o.after.parentElement!;
-  let op = -1, pxPerKm = 1;
+  let op = -1, pxPerKm = 1, shown = false;
 
   /** piksele mapy przy k = 1 na km w środku planszy */
   const scaleAt = () => {
@@ -238,17 +238,19 @@ export function createSeamless(o: {
   return {
     reproject: reprojectAll,
     ready,
-    zoom(k: number) {
+    zoom(k: number, inView = true) {
       const t = Math.max(0, Math.min(1, Math.log(k / FADE_K0) / Math.log(FADE_K1 / FADE_K0)));
       const next = Math.round(t * 50) / 50;
       if (next) stickers.hit(k);
+      const show = !!next && inView;
+      if (show !== shown) { shown = show; g.style.display = stickers.g.style.display = show ? '' : 'none'; stickers.sync(); }
       if (next === op) return;
       op = next;
-      g.style.display = stickers.g.style.display = op ? '' : 'none';
       g.style.opacity = stickers.g.style.opacity = String(op);
       vp.style.setProperty('--seamless-fade', op ? String(1 - op * op) : '');
       vp.classList.toggle('seamless-swap', op >= SWAP);
       vp.classList.toggle('seamless-full', op === 1);
+      stickers.sync();
       // region ISTAT pod spodem gaśnie w drugiej połowie pasma: przy pełnym kryciu nie ma podwójnego wybrzeża,
       // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania); tą samą krzywą jego granice prowincji
       // (prowincje zostają klikalne, ich grupa nie gaśnie) i cień lądu, który inaczej przyciemniałby laguny spodu
@@ -291,7 +293,7 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
   const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
   g.innerHTML = `<defs>${STICK_FILTER}</defs>` + places.map((p) => {
     const [ax, ay] = p.at, label = `${p.label}: open the place on the Sardinia map`;
-    return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="0" aria-label="${esc(label)}"><title>${esc(p.label)}</title>
+    return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(label)}"><title>${esc(p.label)}</title>
       ${sticker(still(R.vig[p.vig]), `translate(${(ax - VIG_W / 2).toFixed(2)} ${(ay - VH2).toFixed(2)}) scale(${VS})`, 'seamless-stickV')}
       <rect class="seamless-hit"/></g>`;
   }).join('');
@@ -299,8 +301,19 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
   // obwódka i cień naklejki jako zwykły rysunek (jak na planszy): filtr liczyłby się od nowa w każdej klatce zoomu
   unfilter(g);
   const items = [...g.querySelectorAll<SVGGElement>('g.seamless-sticker')].map((el, i) => ({ el, at: places[i].at, hit: el.querySelector<SVGRectElement>('rect.seamless-hit')!, s: 1 }));
+  // klikalne i w kolejności tabulatora tylko po przejęciu kliknięć od ikon (.seamless-swap na grupie kamery) i poza
+  // warstwami, które przygaszają stolice (This month, paszport, nitka, Places; klasy layer-… na <svg>, map-layers.ts)
+  const vp = o.stickersBefore.parentElement!, svg = (o.stickersBefore as SVGElement).ownerSVGElement!;
+  let active = false;
+  function sync() {
+    const on = g.style.display !== 'none' && vp.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
+    if (on === active) return;
+    active = on;
+    for (const it of items) it.el.setAttribute('tabindex', on ? '0' : '-1');
+  }
+  new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
   for (const it of items) {
-    const go = () => o.open(it.el.dataset.key!, it.el);
+    const go = () => { if (active) o.open(it.el.dataset.key!, it.el); };
     it.el.addEventListener('click', (e) => { e.stopPropagation(); go(); });
     it.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   }
@@ -316,7 +329,7 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
     }
   }
   return {
-    g, hit,
+    g, hit, sync,
     /** macierz km → piksele mapy kraju w środku każdej naklejki (po zmianie projekcji) */
     reproject() {
       for (const it of items) {

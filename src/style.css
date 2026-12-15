@@ -613,17 +613,20 @@ a.dish-row { color: inherit; text-decoration: none; }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
 /* pilot ?seamless (B-086): voxelowe ikony Sardynii (herb Cagliari, wioski, klocki, szlaki do wiosek; klasę dają main.ts
    i map-plots.ts tylko z flagą) gasną razem z regionem: krycie 1 − p² w --seamless-fade, od .seamless-swap kliknięcia mają
-   naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Naklejki idą za stolicami w warstwach This month i paszportu. */
+   naklejki z papieru, przy pełnym kryciu spodu ikon nie ma. Naklejki idą za stolicami w warstwach This month, paszportu, nitki i Places. */
 .seamless-under { opacity: var(--seamless-fade, 1); }
 .seamless-swap .seamless-under { pointer-events: none; }
 .seamless-full .seamless-under { visibility: hidden; }
+/* szlaki mają własne krycie (map-plots.css: 0,75, w widoku regionu 0,6), więc gasną mnożąc je */
+.map-routes .map-route.seamless-under { opacity: calc(0.75 * var(--seamless-fade, 1)); }
+.map-routes.villages .map-route.seamless-under { opacity: calc(0.6 * var(--seamless-fade, 1)); }
 .seamless-sticker { outline: none; }
 .seamless-hit { fill: transparent; pointer-events: none; }
 .seamless-swap .seamless-hit { pointer-events: all; cursor: pointer; }
 .seamless-sticker:focus-visible .seamless-hit { stroke: #e0a21a; stroke-width: 3px; vector-effect: non-scaling-stroke; }
 #map.layer-this-month .seamless-stickers { display: none; }
-#map:is(.layer-passport, .layer-thread) .seamless-sticker { opacity: 0.35; }
-#map:is(.layer-passport, .layer-thread) .seamless-hit { pointer-events: none; }
+#map:is(.layer-passport, .layer-thread, .layer-areas) .seamless-sticker { opacity: 0.35; }
+#map:is(.layer-passport, .layer-thread, .layer-areas) .seamless-hit { pointer-events: none; }
 #map.layer-thread .capitals { opacity: 0.35; pointer-events: none; }
 #map.layer-thread .map-route { display: none; }
 .map-layer .layer-thread-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
