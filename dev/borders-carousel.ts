@@ -5,7 +5,8 @@
 // Mapę rysuje sam moduł: montujemy objaśnienie poza kadrem (mount z index.ts, soczewka przez ctx.dishId), czekamy na mapę
 // z geodanych, przenosimy jej <svg> na slajd i odmontowujemy objaśnienie. Pinezek, trasy i skutera na mapie nie ma:
 // ich ikonki 8-bit skalowałyby się razem z mapą o ułamek, a pixel art skalujemy tylko całkowicie (ikonki są w tekście,
-// 96 px = 8 × piksel ikonki). Inna soczewka: zmień LENS na id z LENSES. Eksport: npm run export:carousel -- borders.
+// 96 px = 8 × piksel ikonki). Slajdy 2–4 są ułożone pod soczewkę arancina (strony zachód/wschód, notatki prowincji
+// i wybrane wpisy evidence); inna soczewka wymaga własnego układu slajdów. Eksport: npm run export:carousel -- borders.
 import '../src/tokens.css';
 import '../src/explainers/borders/borders.css';
 import './carousel.css';

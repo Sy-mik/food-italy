@@ -3,7 +3,8 @@
 // potem po jednym slajdzie na wiek (rysunek z pieczątką DOP, klasa wieku, krok z disciplinare, wygląd i smak), na końcu
 // profil smaku 12 vs 36 miesięcy na jednym sześciokącie (src/hex.ts, jak w karcie dania). Teksty, liczby i rysunki z data.ts
 // i draw.ts modułu; każdy tekst ma odznakę źródła jak w module: Spec (disciplinare DOP), Official sheet (konsorcjum),
-// Estimate (nasz szacunek). Dopisany jest tylko tytuł posta. Eksport: npm run export:carousel -- aging.
+// Estimate (nasz szacunek). Dopisane są tylko tytuł posta i stopka o źródłach na ostatnim slajdzie (streszczenie listy
+// źródeł modułu, „What is checked and what is not”). Eksport: npm run export:carousel -- aging.
 import '../src/tokens.css';
 import '../src/explainers/aging/aging.css';
 import './carousel.css';
