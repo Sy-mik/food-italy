@@ -104,3 +104,44 @@ h1 em { font-style: italic; color: var(--accent); }
 .tb-claims li { display: grid; gap: 14px; justify-items: start; border-top: 2px solid var(--ink); padding-top: 22px; }
 .frame .tb-tag { font-size: 24px; padding: 6px 14px 5px; border-radius: 4px; }
 .tb-from { font-size: 24px; color: var(--ink-muted); }
+
+/* ---------- dania na slajdach stolic i map z papieru (dev/dish-slide.ts, B-113) ---------- */
+/* pieczątka jak w karcie dania (src/stamp.ts): pierścień w kolorze kategorii, w środku ilustracja albo ikona */
+.dst { display: grid; place-items: center; flex: none; width: var(--s); height: var(--s); border: 3px solid var(--ink); border-radius: 50%;
+  background: var(--c); box-shadow: 3px 3px 0 var(--ink); }
+.dst > span { display: grid; place-items: center; width: 78%; height: 78%; border-radius: 50%; overflow: hidden; background: var(--paper-light); }
+.dst img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dst svg { display: block; width: 84%; height: 84%; }
+.dish-b { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; border-top: 2px solid var(--ink); padding-top: 22px; }
+.dish-n { margin: 0 0 10px; font: 700 50px/1.05 var(--font-display); }
+.dish-n small, .dish-grid small, .series-ask small { display: block; margin-top: 6px; font: italic 500 30px/1.1 var(--font-display); color: var(--ink-muted); }
+.dish-d { margin: 0; font: 32px/1.32 var(--font-ui); }
+.dish-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+.dish-grid li { display: flex; align-items: center; gap: 18px; font: italic 600 36px/1.1 var(--font-display); }
+
+/* ---------- M1, stolica z planszy voxel (dev/city-carousel.ts, B-113) ---------- */
+.dish-grid small, .series-ask small { font-size: 26px; }
+/* kompas w rogu planszy, w którym zasłania najmniej (emptyCorner); domyślnie lewy dolny jak w dev/carousel.css */
+.cmp-tl .compass { top: 4px; bottom: auto; }
+.cmp-tr .compass { top: 4px; bottom: auto; left: auto; right: 4px; }
+.cmp-br .compass { left: auto; right: 4px; }
+/* tytuł serii w jednym wierszu także przy najdłuższej nazwie miasta (Campobasso) */
+.series-h { font-size: 76px; }
+.series-map { display: grid; place-items: center; flex: none; }
+/* pytanie na końcu serii: miniatura planszy (skala całkowita), numer i miasto z regionem */
+.series-ask { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
+.series-ask li { display: grid; grid-template-columns: 330px auto 1fr; align-items: center; gap: 24px; font: italic 600 56px/1.1 var(--font-display); }
+.series-thumb { display: block; justify-self: center; image-rendering: pixelated; }
+.series-ask .num { width: 64px; height: 64px; font-size: 34px; font-style: normal; }
+
+/* ---------- M12, mapa z papieru regionu (dev/region-carousel.ts, B-113) ---------- */
+/* okno na mapę: mapa (płótno planszy i SVG nad nim, regions/flat) jest większa niż kadr i przesunięta, okno ją przycina */
+.rc-map { position: relative; margin: 0; align-self: center; flex: none; overflow: hidden; box-sizing: content-box;
+  border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: #3d7f95; }
+.rc-stage { width: 100%; height: 100%; overflow: hidden; }
+.rc-stage > canvas { position: absolute; }
+/* scena dużej karty miejsca (regions/flat, openCard) jako rysunek na slajdzie: klasy .fm-card i .fm-card-scene dają
+   jej kolory i kreski z flat.css, a tu zdejmujemy układ okna karty */
+.frame .rc-scene.fm-card { position: relative; inset: auto; z-index: auto; display: block; margin: 0; padding: 0; align-self: center; flex: none;
+  background: none; font: inherit; color: inherit; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.rc-scene .fm-card-scene { width: 920px; height: 575px; }
