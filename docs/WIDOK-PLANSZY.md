@@ -61,6 +61,17 @@ Danie z karty (albo z paska) na telefonie wychodzi z regionu na mapę Włoch z k
 
 „✕ Close” we wszystkich innych objaśnieniach (wspólna rama w `explainers/explainer.css`) ma na telefonie 44 px zamiast 36 px, także na ekranach dotykowych szerszych niż 520 px. Komputer z myszą zostaje przy 38 px.
 
+### Porządki po B-072 i B-080 (B-076, B-089)
+
+- **Miejsce z adresu bez dużej karty** (ukryte miejsce, np. Largo Maradona w Neapolu pod `?region`): gdy po przeładowaniu albo „dalej” karta się nie otworzy, wpis traci znacznik `fmCard`, jak wpis bez miejsca w adresie. Wcześniej następna karta przejmowała ten wpis bez własnego, a „wstecz” wychodził z regionu.
+- **„Wstecz” na mapę Włoch z kartą dania w panelu.** Na komputerze po wyjściu z regionu (Escape) z daniem w panelu obok adres to `#dish/…`, a „wstecz” zostawiał pusty adres z tym samym daniem w panelu. Na telefonie po daniu z karty regionu drugi „wstecz” wpisywał danie we wpis mapy (`syncHash` przy zamknięciu regionu), więc karta dania zostawała, a następny krok wychodził ze strony. Teraz „wstecz” na wpis bez adresu, gdy panel pokazuje kartę dania, okolicy albo miejsca, przywraca panel z chwili, gdy objaśnienie dodało swój wpis (`mapUnder` w `main.ts`; bez niego panel startowy). Bez zmian zostaje „wstecz” z otwartego regionu na komputerze, gdy danie otwarto w panelu obok: region się zamyka, a danie z „← Sardinia” zostaje pod adresem `#dish/…` (B-080).
+- **Ukryte miejsca w pasku** (`chip: false`): stuknięte miejsce trafia do adresu tak samo jak miejsce z karty, a link z nim przybliża mapę jak przy zwykłym miejscu (`pinHidden` w `capitals/index.ts`). Prawdziwe ukryte miejsce ma tylko Neapol, a mapa z papieru Kampanii go nie rysuje: nie da się go stuknąć, a link zostawia całą mapę. Sprawdzone na Sycylii 2D z miejscem ukrytym na próbę.
+- **Fokus po zamknięciu dużej karty** wraca na przycisk „Open the big card”, który ją otworzył, także w Safari (iPhone). Safari nie daje przyciskom fokusu po stuknięciu, więc przycisk bierze go sam przed otwarciem karty. Karta otwarta stuknięciem miejsca na mapie nie ma takiego elementu (mapa to płótno), więc fokus wraca na stronę jak dotąd.
+- **Przesunięcie w bok po treści karty** w rozwiniętym pasku zmienia kartę jak na nagłówku. Treść karty nie przekazywała ruchu do rzędu kart (`overscroll-behavior: contain` na obu osiach), a teraz zatrzymuje go tylko w pionie. Kierunek ruchu rozpoznaje przeglądarka (blokada osi), bez własnego progu: przewijanie treści w pionie działa jak dotąd, a pociągnięcie w dół na górze treści dalej zwija pasek.
+- **„ResizeObserver loop”** w konsoli WebKitu: obserwator nakładki mapy z papieru zmieniał jej rozmiar, a ten sam rozmiar obserwował spód mapy (`base.ts`). Teraz nakładka zgłasza spodowi nowy rozmiar wprost (`resized()`), a ostry wycinek spodu rysuje się po przybliżeniu jak wcześniej.
+
+Sprawdzone w Chrome i WebKit w emulacji telefonu 390 × 844 i na komputerze 1440 × 900, razem z zachowaniami z B-077 i B-080. Przesunięcia palcem sprawdzone tylko w Chrome, na prawdziwym iPhonie jeszcze nie.
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana
