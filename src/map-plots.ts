@@ -1,4 +1,6 @@
-// Działki plansz stolic na mapie, w prawdziwych miejscach („wioski” wokół stolicy):
+// Działki plansz stolic na mapie, w prawdziwych miejscach („wioski” wokół stolicy). Tylko w stylu mapy 'voxel'
+// (?design=voxel, mapDesign() w src/demo-flags.ts, B-093): main.ts wczytuje ten moduł tylko wtedy, a w domyślnym stylu
+// nie ma ani wiosek, ani szlaków, ani klocków, ani workera obrazków.
 // - po przybliżeniu do poziomu regionu (PROVINCE_K w main.ts) wioski wszystkich miast z planszą stoją na mapie na stałe,
 //   zawsze, niezależnie od flag demo. Przerywane szlaki od stolicy widać tylko do wiosek otwartego dania albo wszystkie
 //   od stolicy pod kursorem (docs/PLAN-UX.md, krok 2), żeby linie nie przecinały sąsiednich regionów.

@@ -1,5 +1,6 @@
 // Gdzie naprawdę leżą miejsca z działek plansz: [długość, szerokość geograficzna]. Działki w samym mieście pomijamy.
-// Używa tego prezentacja działek (src/demo-flags.ts): szlaki na mapie (map-plots.ts) i mini-mapka na planszy.
+// Używa tego prezentacja działek (src/demo-flags.ts): wioski i szlaki na mapie w stylu 'voxel' (map-plots.ts), mini-mapka
+// na planszy i naklejki pilota ?seamless (map/seamless.ts).
 export const PLOT_WHERE: Record<string, Record<string, [number, number]>> = {
   milano: {
     risaia: [8.74, 45.25], // Lomellina, Mortara
