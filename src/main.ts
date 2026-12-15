@@ -92,7 +92,7 @@ const gCapitals = viewport.append('g').attr('class', 'capitals');
 
 const path = geoPath(projection);
 // wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do regionu, plus dema szlaków (src/map-plots.ts)
-const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key));
+const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key), SEAMLESS ? CAPITAL_OF_REGION[SEAMLESS_REGION] : undefined);
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
 // warstwy mapy (docs/PLAN-UX.md, krok 6): znaczniki nad wioskami, pod stolicami
@@ -135,24 +135,31 @@ svg.call(zoom).on('dblclick.zoom', null);
 // ok. ×1,8; bez flagi nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na stronę (B-085).
 const SEAMLESS_MODE = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
 let seamless: Seamless | null = null, seamlessLoading = false;
-function seamlessZoom() {
-  if (seamless) return seamless.zoom(state.k);
-  if (seamlessLoading || state.k < 1.8) return;
+/** Czy Sardynia (prostokąt regionu poszerzony o `pad` px mapy przy k = 1) jest choć trochę w kadrze. */
+function sardiniaInView(pad = 0) {
   const sar = regions.find((r) => r.properties.reg_istat_code === SEAMLESS_REGION);
-  if (!sar) return;
+  if (!sar) return false;
   const [[x0, y0], [x1, y1]] = path.bounds(sar), t = state.transform;
-  const [a, b] = [t.apply([x0, y0]), t.apply([x1, y1])];
-  if (b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height) return;
+  const [a, b] = [t.apply([x0 - pad, y0 - pad]), t.apply([x1 + pad, y1 + pad])];
+  return !(b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height);
+}
+function seamlessZoom() {
+  // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086)
+  if (seamless) return seamless.zoom(state.k, sardiniaInView(20));
+  if (seamlessLoading || state.k < 1.8 || !sardiniaInView()) return;
   seamlessLoading = true;
   void import('./map/seamless').then(async (m) => {
     const s = m.createSeamless({
       after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${SEAMLESS_REGION}"]`).node(),
       under: sardUnder,
+      // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
+      stickersBefore: gLabels.node()!,
+      open: (key, trigger) => showExplainer('capitals', trigger as HTMLElement, key),
     });
     await s.ready;
     seamless = s;
-    s.zoom(state.k);
+    s.zoom(state.k, sardiniaInView(20));
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na stronę
     if (SEAMLESS_MODE === 'svg') seamlessLoading = false;
@@ -255,6 +262,8 @@ function drawCapitals() {
   all.select('g.capital-btn')
     .attr('aria-label', (c) => c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
   // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
+  // pilot ?seamless (B-086): herb Cagliari gaśnie pod mapą z papieru Sardynii (style.css, .seamless-under); nazwa zostaje
+  if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => c.code === SEAMLESS_REGION);
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
     if (c.built) {
