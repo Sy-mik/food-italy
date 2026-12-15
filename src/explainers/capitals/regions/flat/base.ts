@@ -4,9 +4,10 @@
 //  - raz na start: cała mapa z zapasem dookoła w niższej rozdzielczości (`low`), widać ją w trakcie gestu i przesuwania;
 //  - po zatrzymaniu (zmiana rozmiaru nakładki, koniec przewijania): ostry wycinek tego, co widać (`high`), ale tylko
 //    wtedy, gdy żaden gotowy obraz nie pokrywa widoku w wystarczającej rozdzielczości (B-054, niżej przy ENOUGH).
-// W trakcie gestu płótna skalują się razem z nakładką jak obraz, więc nic się nie przelicza. Wygląd zostaje oryginalny,
-// z miękkimi cieniami feDropShadow (przeglądarka liczy je raz na obraz, nie co klatkę). Napisy, naklejki i ruch zostają
-// w SVG nad obrazem. Gdy obraz się nie uda (np. przeglądarka nie narysuje SVG na płótnie), grupa zostaje w SVG jak dawniej.
+// W trakcie gestu płótna skalują się razem z nakładką jak obraz, więc nic się nie przelicza. Cienie arkuszy (filtr
+// feDropShadow fm-paper) rysują się w obrazie jako przesunięte ciemne kopie (unshadow, B-074): obraz z filtrem zatrzymywał
+// w WebKicie klatki na 3–3,5 s. Napisy, naklejki i ruch zostają w SVG nad obrazem. Gdy obraz się nie uda (np. przeglądarka
+// nie narysuje SVG na płótnie), grupa zostaje w SVG jak dawniej, z filtrami.
 
 const NS = 'http://www.w3.org/2000/svg';
 /** najwięcej pikseli jednego płótna (pamięć: 4 bajty na piksel) */
@@ -18,7 +19,7 @@ const LOW_PX = 6e6;
 const SETTLE = 300;
 
 /** Silnik przeglądarki (B-054, pomiary 14 grudnia 2026 na macOS: Firefox 161, Chrome, WebKit 27.2 z Playwright, w tym
- *  emulacja iPhone'a 390 × 844). Narysowanie obrazu spodu SVG z cieniami arkuszy (feDropShadow) na płótnie:
+ *  emulacja iPhone'a 390 × 844). Narysowanie obrazu spodu SVG na płótnie, gdy cienie arkuszy były jeszcze feDropShadow:
  *  - Chrome: rysuje poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był;
  *  - Firefox (`SLICED`): drawImage na płótnie z GPU wraca od razu, ale potem przez 1–4 s strona prawie nie dostaje klatek
  *    (0–4 na sekundę przy wolnym głównym wątku), a z nimi stoją ruch winiet i przesuwanie. Na płótnie bez GPU ten sam
@@ -29,6 +30,14 @@ const SETTLE = 300;
  *  - WebKit (Safari, a na iPhonie każda przeglądarka): jak Firefox z GPU, po każdym obrazie ok. 3–3,5 s bez klatek. Pasy
  *    tu nie pomagają: WebKit liczy cienie całego rysunku w każdym pasie (0,7–1,2 s na pas), więc droga jak w Chrome,
  *    tylko z rzadszym rysowaniem (ENOUGH).
+ *  Po zamianie cieni na kopie i jednej masce arkuszy (unshadow, B-074, pomiary 15 grudnia 2026, mediana z 3, ten sam
+ *  przebieg: przybliżenie kółkiem, 4 s, przesuwanie):
+ *  - WebKit: najdłuższa przerwa po przybliżeniu 3,3–3,4 s → 0,2–0,3 s na Macu (Sardynia, Kalabria) i 3,3–4 s →
+ *    0,1–0,4 s na iPhonie; przesuwanie zaraz po przybliżeniu (dawniej w przestoju) 0 → 17–40 klatek na Macu, 0–8 →
+ *    16–21 na iPhonie. Przesuwanie bez wcześniejszego przybliżenia bez zmian: ogranicza je warstwa SVG z ruchem winiet;
+ *  - Firefox, Kalabria: po przybliżeniu 3,5 s poniżej 15 klatek (2–4 na sekundę) → 0,5–1,5 s, pas obrazu 200–1000 →
+ *    ok. 25 ms; Sardynia bez słabych klatek;
+ *  - Chrome bez zmian (55–60 klatek).
  *  Chromium ma w userAgent „Chrome/” (także Edge i Opera); Chrome, Firefox i Edge na iPhonie to WebKit bez tego znaku. */
 const UA = navigator.userAgent;
 const SLICED = /Firefox\//.test(UA), WEBKIT = /AppleWebKit\//.test(UA) && !/Chrome\/|Chromium\//.test(UA), SLICES = 12;
@@ -38,18 +47,16 @@ const SLICED = /Firefox\//.test(UA), WEBKIT = /AppleWebKit\//.test(UA) && !/Chro
  *  rysowanie zatrzymywało klatki (wyżej), więc ruch winiet ruszał dopiero, gdy mapa długo stała. Tam obraz całej mapy
  *  z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez przybliżenia: brzegi arkuszy są trochę miększe, ale
  *  bez kilku sekund rysowania. Chrome rysuje ostry wycinek tanio, więc tam wystarcza tylko pełna rozdzielczość (0,98:
- *  zaokrąglenie wymiarów płótna), jak dotąd. */
+ *  zaokrąglenie wymiarów płótna), jak dotąd. Od B-074 rysowanie w Firefoksie i WebKicie też jest tanie (wyżej), więc 0,85
+ *  można by tam podnieść do 0,98 (ostrzejsze brzegi bez przybliżenia za cenę jednego obrazu więcej po wejściu); niezmienione. */
 const ENOUGH = SLICED || WEBKIT ? 0.85 : 0.98;
 
 /** obraz spodu: płótno, prostokąt mapy [x, y, w, h], który pokrywa, i piksele płótna na jednostkę mapy */
 interface Shot { c: HTMLCanvasElement | null; box: number[]; ppu: number }
 
-/** Style z klas (flat.css) wpisane wprost: obraz SVG nie widzi arkuszy stylów strony. `dpr`: piksele obrazu na piksel CSS,
- *  dla kresek bez skalowania (vector-effect: non-scaling-stroke, np. granica), które w obrazie liczą się w jego pikselach. */
-function inlined(src: Element, dpr: number) {
-  return new XMLSerializer().serializeToString(inlineClone(src, dpr));
-}
-/** Kopia `src` ze stylami wpisanymi wprost (jak inlined, bez serializacji); też do winiet wypalanych w canvas.ts. */
+/** Kopia `src` ze stylami z klas (flat.css) wpisanymi wprost: obraz SVG nie widzi arkuszy stylów strony. `dpr`: piksele
+ *  obrazu na piksel CSS, dla kresek bez skalowania (vector-effect: non-scaling-stroke, np. granica), które w obrazie liczą
+ *  się w jego pikselach. Też do winiet wypalanych w canvas.ts. */
 export function inlineClone(src: Element, dpr = 1) {
   const copy = src.cloneNode(true) as Element;
   const a = [src, ...src.querySelectorAll('*')], b = [copy, ...copy.querySelectorAll('*')];
@@ -72,6 +79,63 @@ export function inlineClone(src: Element, dpr = 1) {
   return copy;
 }
 
+/** Cień arkusza bez filtra (B-074): kopie w kolorze cienia przesunięte o [część wektora feDropShadow, krycie względem
+ *  flood-opacity]. Przy brzegu arkusza nakładają się wszystkie, dalej coraz mniej, więc cień jaśnieje schodkami jak po
+ *  rozmyciu (dwie kopie dawały przy przybliżeniu widoczny podwójny brzeg; dobrane na oko z porównania zrzutów). */
+const COPIES = [[0.5, 0.3], [0.95, 0.3], [1.45, 0.3]];
+const SHAPES = 'path, rect, circle, ellipse, polygon, polyline, line';
+
+/** Zamienia w kopii spodu (ze stylami wpisanymi wprost) filtry samego cienia (feDropShadow, np. fm-paper) na przesunięte
+ *  ciemne kopie elementu pod nim (COPIES), jak pilot B-079 (src/map/seamless.ts) i unfilter.ts. Obraz SVG z feDropShadow
+ *  zatrzymywał w WebKicie klatki na 3–3,5 s po każdym rysowaniu, a kopie są zwykłym wypełnieniem.
+ *  Arkusze regionu z sąsiadami (Kalabria) leżą w masce granicy (index.ts, inReg: osobna maska pod filtrem dla każdego
+ *  arkusza). Maski też są drogie (w Firefoksie ok. 3 s słabego ruchu, w WebKicie 1,5–2,5 s przestoju z kopiami w każdej
+ *  masce), więc kolejne arkusze w tej samej masce łączą się w jedną, z kopiami cienia w środku. Cień z filtra leżał pod całą
+ *  zamaskowaną grupą, więc wychodził też za granicę regionu na bladego sąsiada; z kopiami w masce kończy się na granicy. */
+function unshadow(copy: Element, defs: Element | null) {
+  const maskOf = (el: Element) => (el.children.length === 1 && el.firstElementChild!.localName === 'g' ? el.firstElementChild!.getAttribute('mask') : null);
+  for (const el of [...copy.querySelectorAll('[filter]')]) {
+    const id = /url\(#([^)]+)\)/.exec(el.getAttribute('filter') ?? '')?.[1];
+    const f = id ? defs?.querySelector(`filter[id="${CSS.escape(id)}"]`) : null;
+    // tylko filtr z samym cieniem; inne (naklejki z obwódką) zostają
+    const ds = f && f.children.length === 1 ? f.querySelector(':scope > feDropShadow') : null;
+    if (!ds) continue;
+    const num = (a: string, d: number) => { const v = parseFloat(ds.getAttribute(a) ?? ''); return Number.isFinite(v) ? v : d; };
+    const dx = num('dx', 2), dy = num('dy', 2), op = num('flood-opacity', 1), color = ds.getAttribute('flood-color') ?? '#000';
+    // zamaskowany arkusz (<g filter><g mask>…</g></g>): kopie w masce, przed treścią; inaczej przed elementem
+    const inner = maskOf(el) ? el.firstElementChild! : null, src = inner ? [...inner.children] : [el];
+    for (const [k, o] of COPIES) {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', `translate(${dx * k} ${dy * k})`);
+      for (const e of src) {
+        const sh = e.cloneNode(true) as Element;
+        sh.removeAttribute('filter'); sh.removeAttribute('opacity');
+        // krycie na wypełnieniu i konturze, nie na grupie: grupa z kryciem to osobna warstwa wielkości całej wyspy
+        for (const s of [...(sh.matches(SHAPES) ? [sh] : []), ...sh.querySelectorAll(SHAPES)]) {
+          if (s.getAttribute('fill') !== 'none') s.setAttribute('fill', color);
+          if (s.getAttribute('stroke') && s.getAttribute('stroke') !== 'none') s.setAttribute('stroke', color);
+          s.setAttribute('fill-opacity', String(op * o)); s.setAttribute('stroke-opacity', String(op * o)); s.removeAttribute('opacity');
+        }
+        g.append(sh);
+      }
+      if (inner) inner.insertBefore(g, inner.firstChild); else el.before(g);
+    }
+    el.removeAttribute('filter');
+  }
+  // sąsiednie arkusze w tej samej masce: jedna maska (treść następnych przechodzi do pierwszej grupy)
+  for (const parent of [copy, ...copy.querySelectorAll('g')]) {
+    let prev: Element | null = null;
+    for (const el of [...parent.children]) {
+      const m = maskOf(el);
+      if (m && prev && maskOf(prev) === m && !el.attributes.getNamedItem('transform')) {
+        prev.firstElementChild!.append(...el.firstElementChild!.children);
+        el.remove();
+      } else prev = m ? el : null;
+    }
+  }
+  return copy;
+}
+
 export interface Base { destroy(): void }
 
 /**
@@ -86,7 +150,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   // definicje (filtry cieni, maski, przycięcia) i sama grupa, ze stylami wpisanymi wprost
   const defs = svg.querySelector('defs');
   const defsXml = defs ? new XMLSerializer().serializeToString(defs) : '';
-  const bodyXml = inlined(group, dpr);
+  const bodyXml = new XMLSerializer().serializeToString(unshadow(inlineClone(group, dpr), defs));
 
   let dead = false, seq = 0, timer = 0, low: Shot | null = null, high: Shot | null = null, pending: Shot | null = null;
   /** obraz całej mapy, póki się rysuje */

@@ -65,7 +65,17 @@ Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeu
   - Kalabria: `prototypes/calabria-2d-src/`, którego nie ma w repo;
   - pozostałe regiony: `scripts/flat-map/build.mjs`, który wymaga `d3-contour` spoza `package.json`.
 - **Wydajność (90ca666, po testach Szymona w Firefoksie):**
-  - spód mapy (morze, arkusze z cieniami, granica) rysuje się raz do płótna, a po zatrzymaniu dochodzi ostry wycinek (`base.ts`), tylko gdy gotowy obraz nie wystarcza dla widoku (B-054: każde takie rysowanie zatrzymywało klatki, a z nimi ruch winiet, w Firefoksie na 1–4 s, w WebKicie na ok. 3 s). W Firefoksie obraz rysuje się w pasach na płótnie bez GPU, więc ruch idzie dalej, choć rzadziej. Kalabria w Firefoksie po każdym przybliżeniu dalej ma ok. 3 s po ok. 4 klatki na sekundę: każdy arkusz ma tam maskę pod filtrem cienia, a rysunek z nimi kosztuje ok. 3 s;
+  - spód mapy (morze, arkusze z cieniami, granica) rysuje się raz do płótna, a po zatrzymaniu dochodzi ostry wycinek (`base.ts`), tylko gdy gotowy obraz nie wystarcza dla widoku (B-054: każde takie rysowanie zatrzymywało klatki, a z nimi ruch winiet, w Firefoksie na 1–4 s, w WebKicie na ok. 3 s). W Firefoksie obraz rysuje się w pasach na płótnie bez GPU, więc ruch idzie dalej, choć rzadziej;
+  - cienie arkuszy w obrazie spodu to od 15 grudnia 2026 trzy przesunięte ciemne kopie zamiast filtra `feDropShadow`, a arkusze Kalabrii leżą w jednej masce granicy zamiast osobnej maski pod filtrem dla każdego (B-074, `unshadow` w `base.ts`). Pomiar (Playwright, mediana z 3, przybliżenie kółkiem, potem przesuwanie):
+
+    | Przeglądarka | Przed | Po |
+    | --- | --- | --- |
+    | WebKit, Mac (Sardynia, Kalabria) | po przybliżeniu 3,3–3,4 s bez klatek, przesuwanie zaraz potem 0 klatek/s | najdłuższa przerwa 0,2–0,3 s, przesuwanie zaraz potem 17–40 klatek/s |
+    | WebKit, iPhone 390 × 844 | po przybliżeniu 3,3–4 s bez klatek, przesuwanie zaraz potem 0–8 klatek/s | najdłuższa przerwa 0,1–0,4 s (raz na 3: 0,6 s), przesuwanie zaraz potem 16–21 klatek/s |
+    | Firefox, Kalabria | po przybliżeniu 3,5 s po 2–4 klatki/s | 0,5–1,5 s poniżej 15 klatek/s, potem 60 |
+    | Chrome | 55–60 klatek/s | bez zmian |
+
+    Cień jaśnieje schodkami zamiast gładko i nie wychodzi już za granicę Kalabrii na bladego sąsiada. Przesuwanie bez wcześniejszego przybliżenia się nie zmieniło. Pomiar „przed” szedł przy większym obciążeniu komputera (inne sesje), więc liczby klatek są orientacyjne; przerwy po przybliżeniu nie. WebKit w spoczynku dalej ma 17–27 klatek/s: odświeża całą warstwę SVG z ruchem winiet (`?noanim`: 60);
   - filtry SVG naklejek i cieni są zamienione na zwykły rysunek (`unfilter.ts`);
   - w trakcie gestu nakładka skaluje się jak obraz;
   - zasłona nocy jest w dzień ukryta;

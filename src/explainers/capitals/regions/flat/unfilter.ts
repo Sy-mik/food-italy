@@ -104,7 +104,7 @@ function offset(el: Element, dx: number, dy: number, op: number) {
 /** Zamienia filtry naklejki i cienia wewnątrz `root` na zwykły rysunek. Wywoływać po wstawieniu do dokumentu. */
 export function unfilter(root: Element) {
   const specs = new Map<string, Spec | null>();
-  // .fm-base (spód mapy) rysuje się do obrazu z oryginalnymi filtrami (base.ts), więc go nie ruszamy
+  // .fm-base (spód mapy) rysuje się do obrazu, a jego cienie zamienia na kopie base.ts (unshadow, B-074), więc go nie ruszamy
   const targets = [...root.querySelectorAll('[filter]')].filter((e) => !e.closest('defs, filter, .fm-base'));
   for (const g of targets) {
     const id = /url\(#([^)]+)\)/.exec(g.getAttribute('filter') ?? '')?.[1];
