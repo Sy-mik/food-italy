@@ -29,6 +29,12 @@ Ten plik zbiera stan map z papieru, decyzje, kolejne kroki i sprawy do rozstrzyg
    - Silnik wypala warstwy do bitmap i rysuje ostry wycinek po zatrzymaniu, tak jak w próbie, gdzie w Chrome działało to płynnie.
    - Winiety Sardynii w stylu dioramy (B-013) powstają dopiero po silniku.
 4. **Kolejność regionów jest do decyzji.** Propozycja jest w § Sprawy otwarte.
+5. **Mapy z papieru dla reszty Włoch** (Szymon, 15 grudnia 2026; D-049, D-050). Opis w kroku 7.
+   - Sycylia przechodzi na papier. Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska i Marche dostają mapy z papieru bez plansz 3×3 stolic (D-001).
+   - Kolejność: plan (B-123), Sycylia (B-124), treść czterech regionów (B-125), dwie paczki map (B-126, B-127).
+   - Mapa z papieru Sycylii będzie domyślna, a pixel-art zostaje za flagą. Płynne przybliżanie Sycylii wchodzi do B-124 według wzorca B-095, więc płynne przybliżanie pixel-artu (B-097) jest odrzucone.
+   - Plansze 3×3 Aosty, Ancony, Trydentu i Triestu (B-038) zostają „później” i nie są drogą do map tych regionów.
+   - Odrzucone: nowe plansze 3×3 tych stolic (sprzeczne z D-001); wszystkie pięć regionów w jednej pozycji.
 
 ## Stan
 
@@ -43,7 +49,7 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 | Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
 | 13 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
 
-Mapy pod `?region` (`FLAT_LAZY`, dane każdej ok. 250 kB ładują się osobno): Apulia (Bari), Kampania (Neapol), Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila), Molise (Campobasso), Umbria (Perugia), Basilicata (Matera). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy.
+Mapy pod `?region` (`FLAT_LAZY`, dane każdej ok. 250 kB ładują się osobno): Apulia (Bari), Kampania (Neapol), Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila), Molise (Campobasso), Umbria (Perugia), Basilicata (Matera). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy; plan ich map jest w kroku 7 (B-125–B-127).
 
 ### Sycylia: pixel-art, nie papier
 
@@ -54,6 +60,8 @@ Mapa Sycylii powstała przed mapami z papieru i ma inny styl:
 - produkty sezonowe jako piktogramy.
 
 Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeup2d`). Dużej karty Sycylia nie ma.
+
+Od B-124 domyślna będzie mapa z papieru, a pixel-art zostanie za flagą (decyzja 5, krok 7).
 
 ### Mapy z papieru (`regions/flat/`)
 
@@ -156,6 +164,70 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - przegląd.
 
    Czy mapa z papieru regionu spod `?region` ma zastąpić domyślną planszę 3×3 (dopisanie stolicy do `REGION_CITIES`), decyduje Szymon dla każdego regionu osobno; decyzja z 13 grudnia mówi tylko, że plansze 3×3 zostają.
+7. **Mapy z papieru dla reszty Włoch** (B-123–B-127, decyzja 5). Po tym kroku każdy z 20 regionów będzie miał mapę z papieru: Sycylia przechodzi z pixel-artu na papier, a Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska i Marche dostają pierwszą mapę. Plan dopisany 15 grudnia 2026 (B-123); fakty o kodzie według commitu 9d3c92d.
+
+   **Stan kodu przed krokiem:**
+   - Kliknięcie Doliny Aosty, Trydentu-Górnej Adygi, Friuli-Wenecji Julijskiej albo Marche na mapie Włoch, także ich stolicy, otwiera panel regionu z daniami: te regiony nie mają wpisu w `CAPITAL_OF_REGION` (`members.ts`), więc `goRegion` w `src/main.ts` woła `selectRegion`. Stolica ma kropkę zamiast herbu (`built` w `placeCapitals`), a panel regionu nie ma przycisku „Food capital” (`capitalOfRegion` w `src/panel.ts`). Adres `#explainer/capitals/aosta` otwiera Mediolan, bo nieznany klucz daje `CAPITAL_IDS[0]` (`cityId` w `capitals/index.ts`).
+   - Dane: po 10 dań w `data/regions/02-valle-d-aosta.json`, `04-trentino-alto-adige.json`, `06-friuli-venezia-giulia.json` i `11-marche.json`; stolice z punktami w `REGION_CAPITALS` (`src/region-capitals.ts`: Aosta, Trento, Trieste, Ancona). Tych regionów nie ma w `CAPITAL_IDS`, `CITIES`, `PLOT_WHERE` ani w herbach (`SHIELDS` w `shields.ts`).
+   - Generator geometrii (`scripts/flat-map/regions.mjs`) nie ma wpisów dla tych czterech regionów ani dla Sycylii (Sardynia i Kalabria mają własne generatory w `prototypes/`, Kalabrii nie ma w repo). `osm-places.json` ma Aostę, Trento, Bolzano, Triest, Udine, Pordenone, Gorycję, Anconę, Ascoli Piceno i Pesaro, a z Sycylii tylko Mesynę; brakujące punkty wpisuje się w `regions.mjs` jako [długość, szerokość].
+   - Mapa z papieru opiera się na wpisie stolicy. `FlatRegion.city` (`regions/flat/region.ts`) to id miasta z `cities/`: z niego biorą się tagi (`createFlatBoard` czyta z miasta tylko `tags`) i punkty miejsc (`PLOT_WHERE[R.city]` albo `at` w miejscu). Mapę otwiera `build()` w `capitals/index.ts` dla stolicy z `REGION_CITIES` albo pod `?region`; dane ładuje `FLAT_LAZY` w `regions/index.ts`. Naklejki płynnego przybliżania otwierają `#explainer/capitals/<R.city>/<miejsce>` (`createStickers` w `src/map/seamless.ts`).
+
+   **Wspólne zasady:**
+   - Winiety według obecnego standardu naklejek z 12 grudnia 2026 (klocki w `kit.ts`, wzór: Pizzo i Tropea w `calabria.ts`), tak jak 13 map z `FLAT_LAZY`. Przejście na dioramę idzie dla nich tą samą drogą co dla pozostałych regionów (kroki 5 i 6); ten krok go nie przesądza.
+   - Płynne przybliżanie według wzorca B-095 (`WIDOK-PLANSZY.md`, „Jak dodać kolejny region”): maska z `scripts/seamless-clip.mjs`, wpis w `SEAMLESS_REGIONS` (`src/main.ts`), naklejki z `vig` i punktem miejsca, herb stolicy gaśnie pod spodem.
+   - Mapa z papieru jest domyślną planszą regionu (D-035), także tam, gdzie planszy 3×3 nie ma.
+   - Kolejność jak w decyzji 5: B-124, B-125, B-126, B-127. B-125 zależy tylko od tego planu, więc zależności nie blokują jej przed B-124.
+
+   **7a. Sycylia na papierze** (B-124; po B-106 i B-108, a dla geometrii po B-115).
+   - **Geometria:** wpis `sicilia` w `regions.mjs` (ISTAT: `Sicilia`), wynik `regions/data/sicilia.flat.json`. `build.mjs` potrzebuje `d3-contour`, który po B-115 ma być w `package.json` (dziś przez `NODE_PATH`). Punkt wyjścia dla kadru to ramka pixel-artu (`BOX` w `sicilia-2d.ts`: 11,95–15,85° E, 36,45–38,9° N). Czy mapa obejmuje dalsze wyspy, rozstrzyga B-124. Czubek Kalabrii będzie bladym arkuszem, tak jak Sycylia na mapie Kalabrii.
+   - **Miejsca:** tagi planszy Palermo (`cities/palermo.ts`, 16 tagów). Pięć miejsc w samym Palermo (`TOWN` w `sicilia-2d.ts`: Ballarò, meusa, friggitoria, Cala, pasticceria) to pieczątki (`stamp`, `short`), jak trzy miejsca Catanzaro. Jedenaście pozostałych ma punkty w `PLOT_WHERE.palermo` i dostaje winiety.
+   - **Winiety:** 12 rysunków pixel-artu (`sicilia-2d-marks.ts`: Palermo i jedenaście miejsc) to piksele, więc winiety trzeba narysować od nowa. Rysunek pixel-artu podpowiada znak miejsca, a znak i produkt mają się zgadzać z tekstem tagu (`NAKLEJKI.md`, zasada 9).
+   - **Duża karta:** `openFlatCard`, jak na innych mapach z papieru. Bez własnych scen karta pokazuje winietę w powiększeniu (`sceneVignette`).
+   - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
+   - **Warstwy pixel-artu** (produkty sezonowe jako piktogramy, auta, promy, dym nad Etną): co z nich przechodzi na papier, rozstrzyga B-124. Mapy z papieru mają dziś tylko ozdoby (`decor`: kompas, skala, łodzie, szczyty).
+   - **Płynne przybliżanie** według wzorca B-095 zamiast georeferencji pixel-artu (B-097 odrzucona): maska `node scripts/seamless-clip.mjs 19 sicilia`, wpis `'19'` w `SEAMLESS_REGIONS`. Za Cieśniną Mesyńską leży Kalabria ze spodem z papieru: do sprawdzenia zrzutami przy ×8–×12, czy dwa spody i pas `GAP_KM` zostawiają w cieśninie szczelinę albo zachodzą na siebie (por. klin morza w B-103).
+   - **B-098:** prostokąt zbliżenia (`insetBounds` w `capitals/index.ts`) jest tylko na mapie pixel-art, bo `closeup()` daje zbliżenie na mapie 2D tylko Sycylii (mapy z papieru dostają null). `pinHidden` sprawdza dziś tylko `tagBounds`, a B-098 chce `insetBounds ?? tagBounds`. Po B-124 dotyczy to tylko mapy za flagą; B-124 sprawdza, czy B-098 jest jeszcze potrzebna.
+
+   **Gotowe, gdy:** domyślna mapa Sycylii to mapa z papieru z 16 miejscami planszy Palermo (11 winiet i 5 pieczątek), z dużą kartą, panelem i adresami miejsc. Flaga pokazuje pixel-art ze zbliżeniami jak dziś, a `?board3x3` planszę 3×3. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca z `WIDOK-PLANSZY.md` (dopasowanie konturów, zrzuty, pomiar klatek). Kontrola przed oddaniem (niżej) przechodzi.
+
+   **Stan (15 grudnia 2026): nie zaczęte.**
+
+   **7b. Treść czterech regionów** (B-125; po B-123). Tylko ramy; miejsc i faktów ten plan nie wybiera.
+   - **Ile:** 5–7 miejsc na region (liczba z pozycji B-125). Każde w kształcie tagu planszy (`TagInfo` w `engine.ts`: `id`, nazwa „miejsce · co”, tekst, dania, `more`, źródła) i z punktem [długość, szerokość].
+   - **Źródła:** jak przy Catanzaro (PLAN-ROZWOJU § 21): otwarte hasła it.wikipedia i źródła dań z `data/regions/`. Dania tylko z bazy (pliki wyżej). Punkt (`coords`) mają dziś 3 dania Doliny Aosty, 1 Trydentu-Górnej Adygi, 2 Friuli-Wenecji Julijskiej i 1 Marche; pozostałe mają prowincje albo cały region.
+   - **Motywy:** jeden na region (PLAN-ROZWOJU § 21, zasada 3). Punkt wyjścia to § 21, „Motywy pozostałych mniejszych regionów”. Dolina Aosty: alpejskie hale z fontiną, lardo z Arnad, mocetta. Marche: Ancona, oliwki z Ascoli, makaron z Campofilone. Dla Trydentu-Górnej Adygi i Friuli-Wenecji Julijskiej repo motywu nie podaje (§ 21 wymienia tylko stolice Trento i Trieste): do ustalenia w B-125.
+   - **Zapis:** gdzie zapisać miejsca, ustala B-125; B-126 ma je przepisać do kodu bez zmian.
+   - **Akceptacja:** Szymon akceptuje miejsca i motywy przed rysowaniem.
+
+   **Gotowe, gdy:** każdy z czterech regionów ma motyw i 5–7 miejsc z daniami z bazy, punktem i źródłem każdego faktu, a Szymon je zaakceptował.
+
+   **Stan (15 grudnia 2026): nie zaczęte.**
+
+   **7c. Paczka 5: Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska** (B-126; po B-125, B-115 i B-106).
+   - **Geometria:** wpisy w `regions.mjs` (ISTAT: `Valle d'Aosta/Vallée d'Aoste`, `Trentino-Alto Adige/Südtirol`, `Friuli-Venezia Giulia`), wynik `regions/data/<region>.flat.json`. Do tego plik regionu `regions/flat/<region>.ts` (`REGION`, `LEDE`, `ALT`, bez scen, jak 13 map z `FLAT_LAZY`) i wpis w `FLAT_LAZY`.
+   - **Miejsca i winiety:** z B-125, winiety według standardu naklejek, duża karta (`openFlatCard`, winieta w powiększeniu).
+   - **Wejście bez planszy stolicy.** Plansz 3×3 dla tych stolic nie robimy (D-001; B-038 zostaje „później”). Wejście ma działać jak przy innych mapach: region i stolica na mapie Włoch (`goRegion`), przycisk „Food capital” w panelu regionu (`capitalOfRegion`) i w karcie dania (`CAPITAL_OF` w `panel.ts`), adres z miejscem, naklejki (klucz `${R.city}/${id}`) i pasek na telefonie. Dwa sposoby wynikające z kodu:
+     1. **Wpis miasta bez planszy.** Stolica w `CAPITAL_IDS`, `CITIES`, `CAPITAL_OF_REGION` i `REGION_CITIES` tylko jako nośnik tagów z B-125 i adresów, bez kafla i działek. Panel, pasek, karta, `FLAT_LAZY`, `SEAMLESS_REGIONS` i naklejki działają wtedy bez zmian. Koszty:
+        - `City.build` jest w typie wymagane (`engine.ts`);
+        - `?board3x3` i nieudane wczytanie mapy (`lazyFlat` daje wtedy undefined) budują planszę 3×3 przez `engineFor(city).createBoard`, więc taki wpis musi zawsze dostać mapę z papieru;
+        - w `?design=voxel` wioski z działek liczą `renderPlotPixels` w `sprites.worker.ts` i `renderPlotSprites` w `map-plots.ts` (gdy worker się nie wczyta), więc takie miasta trzeba w nich pominąć;
+        - stolica trafia do zakładek miast (`tabs` z `CAPITAL_IDS`);
+        - `SHIELDS` i `CAPITAL_NAMES` to `Record<CapitalId, …>`, więc każda stolica potrzebuje herbu albo wyjątku z kropką.
+     2. **Mapa kluczowana regionem.** Tagi i dania w samym `FlatRegion` (punkty przez `at`, bez `PLOT_WHERE`), a objaśnienie otwiera mapę po kluczu regionu zamiast id miasta. Bez udawanego miasta, zakładki i pytania o `?board3x3`. Koszt: `capitals/index.ts` jest napisany wokół `CapitalId` (`cityId` i `CITIES[cityId]` w panelu, kartach, `openDish` i zakładkach), tak samo `phone-strip.ts`, `cityOf` i `goRegion` w `main.ts`, `CAPITAL_OF` i `scripts/check-data.ts`. Potrzebny jest nowy klucz w adresie i w naklejkach, a sprawdzić trzeba wszystkie 16 stolic.
+
+     Propozycja: sposób 1, bo zmienia mniej wspólnego kodu, a jego koszty da się wyliczyć z góry. Wybór zapada przy B-126.
+   - **Płynne przybliżanie:** maski i wpisy `'02'`, `'04'`, `'06'` w `SEAMLESS_REGIONS`.
+   - **Granica państwa:** wszystkie trzy regiony graniczą z zagranicą (Francja, Szwajcaria, Austria, Słowenia), a Dolina Aosty i Trydent-Górna Adyga nie mają morza. `seamless-clip.mjs` odejmuje od pasa 6,5 km wokół regionu tylko inne regiony z `regions.topo.json`, czyli regiony Włoch, więc przy granicy państwa maska sięga 6,5 km za granicę, gdzie mapa kraju nic nie rysuje. Do rozstrzygnięcia przy B-126; ten sam przypadek pojawi się wcześniej przy Ligurii, Piemoncie i Lombardii (B-105) i Wenecji Euganejskiej (B-106). Na wybrzeżu Friuli i Wenecji Euganejskiej będzie klin morza jak w B-103 („Pułapki” w `WIDOK-PLANSZY.md`).
+
+   **Gotowe, gdy:** trzy mapy są domyślne dla swoich regionów i otwierają się wszystkimi wejściami z punktu wyżej. Kontrola przed oddaniem przechodzi, z tym że zamiast planszy pod `?board3x3` (tych plansz nie ma) sprawdza się, że `?board3x3` i nieudane wczytanie mapy nie otwierają pustej planszy. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca, razem ze zrzutami przy granicy państwa.
+
+   **Stan (15 grudnia 2026): nie zaczęte.**
+
+   **7d. Paczka 6: Marche** (B-127; po B-126). Jak 7c: wpis w `regions.mjs` (ISTAT: `Marche`), `regions/flat/marche.ts`, miejsca z B-125, wejście tym sposobem, który wybrał B-126, i wpis `'11'` w `SEAMLESS_REGIONS`. Marche graniczy z pięcioma regionami z mapą z papieru (Emilia-Romania, Toskania, Umbria, Lacjum, Abruzja), a na wybrzeżu z Emilią-Romanią i Abruzją, więc przy obu końcach granicy na wybrzeżu będzie klin morza, chyba że wcześniej poprawi go B-128. Przy San Marino maska ma ten sam kłopot z granicą państwa co w 7c.
+
+   **Gotowe, gdy:** jak w 7c, dla Marche.
+
+   **Stan (15 grudnia 2026): nie zaczęte.**
 
 **Kontrola przed oddaniem** (z `MAKIETY-REGIONOW.md`, dostosowana do map 2D):
 
@@ -174,9 +246,9 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
   4. Środek: Lacjum, Toskania, Umbria, Abruzja, Molise.
   5. Północ: Lombardia, Piemont, Emilia-Romania, Wenecja Euganejska, Liguria.
 
-  Inne możliwe kryteria: liczba miejsc na planszy stolicy, gotowość winiet albo to, które regiony pojawią się wkrótce w postach.
-- **Sycylia.** Zostaje w pixel-arcie czy przechodzi na papier w stylu dioramy? Dziś to jedyna domyślna mapa 2D w innym stylu i bez dużej karty.
+  Inne możliwe kryteria: liczba miejsc na planszy stolicy, gotowość winiet albo to, które regiony pojawią się wkrótce w postach. Sycylia i cztery regiony z kroku 7 wejdą do tej kolejności, gdy będą miały mapy z papieru.
+- **Sycylia: rozstrzygnięte** (15 grudnia 2026, D-050). Przechodzi na papier, a ta mapa będzie domyślna (B-124, krok 7). Pixel-art zostaje za flagą; nazwa to propozycja do B-124, np. `?pixel`. Do B-124 domyślny jest pixel-art.
 - **Sześć scen Sardynii z 90ca666.** Podłączone w obecnym stylu (D-024, B-067). Otwarte zostaje, czy po przejściu na dioramę trzeba je przerysować (próba ma scenę Cabras w stylu dioramy).
-- **Generator Kalabrii poza repo.** `prototypes/calabria-2d-src/` i `prototypes/calabria-2d.html` leżą tylko w głównym katalogu roboczym, nieśledzone. `d3-contour` dla `scripts/flat-map/build.mjs` nie jest w `package.json`.
+- **Generator Kalabrii poza repo.** `prototypes/calabria-2d-src/` i `prototypes/calabria-2d.html` leżą tylko w głównym katalogu roboczym, nieśledzone. `d3-contour` dla `scripts/flat-map/build.mjs` nie jest w `package.json`. Porządkuje to B-115; geometria Sycylii i czterech regionów z kroku 7 czeka na nią.
 - **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
 - **Licencja wysokości:** kafle Tilezen wymagają podpisu źródeł, a warunków użycia komercyjnego nie potwierdzono (jak w `PLAN-MODEL-OSM.md` § Otwarte sprawy).
