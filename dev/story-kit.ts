@@ -1,7 +1,12 @@
 // Wspólne części story na Instagram (dev/*-story.ts).
 // Zasada: każde story o daniu ma slajd z profilem smaku. renderStory() go dokleja, jeśli go brakuje,
 // a scripts/export-story.mjs przerywa eksport, gdy na stronie nie ma .slide-taste.
+// Wyjątek: story o temacie bez dania (np. o module objaśnień) deklaruje to sama, renderStory(null, slides, { noTaste: true });
+// wtedy body ma data-taste="none" i eksport nie wymaga slajdu smaku. Story o daniu (dishId) tej opcji użyć nie może.
+// Proporcje z adresu strony: ?ratio=9:16 (1080×1920, domyślnie) albo ?ratio=4:5 (1080×1350, karuzela w kanale, ramka
+// i stopka jak w karuzelach, dev/story.css); adres składa scripts/export-story.mjs z flagi --ratio.
 // Stopka marki (dev/brand-footer.ts) pojawia się na każdym slajdzie, gdy adres strony ma ?brand=…, ?handle=… albo ?tagline=…
+// Po wstawieniu slajdów body dostaje data-ready (albo data-error z opisem błędu), na co czeka skrypt eksportu.
 import { dishes } from '../src/data';
 import { similarDishes } from '../src/taste';
 import { hexSvg, type HexAxis } from '../src/hex';
@@ -76,13 +81,28 @@ export function seasonSlide(productId: string, month: number): string {
     <p class="s-src">Sources: ${srcs.join(', ')}${nb.length ? `. Nutrition: CREA 2019${nut!.match === 'generic' ? ` (${esc(nut!.source.name.toLowerCase())})` : ''}, EU Reg. 1924/2006` : ''}</p>`;
 }
 
-/** Wstawia slajdy na stronę. Bez slajdu smaku dokleja slajd dania `dishId` na koniec (story bez dania: null, wtedy slajd smaku musi już być). */
-export function renderStory(dishId: string | null, slides: string[]) {
-  const isTaste = (s: string) => s.includes('class="taste-hex"');
-  if (!slides.some(isTaste) && !dishId) throw new Error('Story bez slajdu smaku i bez dania');
-  const all = slides.some(isTaste) ? slides : [...slides, tasteSlide(dishId!)];
-  const foot = brandFooter();
-  document.getElementById('slides')!.innerHTML = all
-    .map((s, i) => `<section class="slide${isTaste(s) ? ' slide-taste' : ''}${foot ? ' has-foot' : ''}"><div class="frame">${s}</div>${foot}<p class="count">${i + 1} / ${all.length}</p></section>`)
-    .join('');
+/** Proporcje slajdu: wysokość przy szerokości 1080. */
+const RATIOS = { '9:16': 1920, '4:5': 1350 } as const;
+
+/** Wstawia slajdy na stronę. Bez slajdu smaku dokleja slajd dania `dishId` na koniec (story bez dania: null, wtedy slajd
+ *  smaku musi już być). `noTaste`: story o temacie bez dania, bez wymogu slajdu smaku (tylko przy dishId = null). */
+export function renderStory(dishId: string | null, slides: string[], opts: { noTaste?: boolean } = {}) {
+  try {
+    const ratio = new URLSearchParams(location.search).get('ratio') ?? '9:16';
+    if (!(ratio in RATIOS)) throw new Error(`Nieznane proporcje ${ratio}: dostępne ${Object.keys(RATIOS).join(', ')}`);
+    document.body.dataset.ratio = ratio.replace(':', 'x');
+    const isTaste = (s: string) => s.includes('class="taste-hex"');
+    if (opts.noTaste && dishId) throw new Error(`Story o daniu ${dishId} ma slajd smaku: noTaste tylko dla story bez dania (dishId = null)`);
+    if (!opts.noTaste && !slides.some(isTaste) && !dishId) throw new Error('Story bez slajdu smaku i bez dania (story o temacie bez dania: { noTaste: true })');
+    const all = opts.noTaste || slides.some(isTaste) ? slides : [...slides, tasteSlide(dishId!)];
+    if (opts.noTaste) document.body.dataset.taste = 'none';
+    const foot = brandFooter();
+    document.getElementById('slides')!.innerHTML = all
+      .map((s, i) => `<section class="slide${isTaste(s) ? ' slide-taste' : ''}${foot ? ' has-foot' : ''}"><div class="frame">${s}</div>${foot}<p class="count">${i + 1} / ${all.length}</p></section>`)
+      .join('');
+    document.body.dataset.ready = '1';
+  } catch (e) {
+    document.body.dataset.error = e instanceof Error ? e.message : String(e);
+    throw e;
+  }
 }
