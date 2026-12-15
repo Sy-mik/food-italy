@@ -234,20 +234,28 @@ D-034 (15 grudnia 2026): po Sardynii płynne przybliżanie dostaje Kalabria, pie
 
 Mapa z papieru Kalabrii (`calabria.flat.json`, 223 kB) jest ok. 2,5 raza większa niż Sardynii, bo zawiera ląd i góry sąsiadów. Kawałek planszy `regions` zmalał z 260,7 do 217,5 kB gzip; plansza Kalabrii dociąga teraz kawałek `calabria` (40,9 kB), który przy przybliżaniu i tak już jest w pamięci.
 
-**Stan przenikania osobno dla każdego regionu.** Do B-095 krycie gasnących ikon (`--seamless-fade`) i klasy `seamless-swap`, `seamless-full` leżały na grupie kamery wspólnie, więc przy dwóch regionach herb jednego gasłby od przybliżania drugiego. Teraz ikona ma `data-seamless="<kod>"` obok klasy `.seamless-under`, grupa kamery ma `--seamless-fade-<kod>`, `seamless-swap-<kod>` i `seamless-full-<kod>`, a reguły CSS dla regionu dopisuje `src/map/seamless.ts` (`underCss`) przy jego wczytaniu. Kliknięcia naklejek włącza klasa `seamless-swap` na grupie naklejek regionu. Sprawdzone na jednej stronie: Sardynia ×5 (herb Cagliari ukryty, Catanzaro widoczny), oddalenie, Kalabria ×2,6 i ×5, Basilicata ×4 (Kalabria w kadrze rysuje się), kliknięcie naklejki Sila otwiera `…/catanzaro/sila`. DOM Sardynii przy ×1 i ×4 (komputer, telefon, `?design=voxel`, `?seamless=img`) różni się od przed zmianą tylko tymi nazwami, `data-seamless` i oddzielonymi od reszty cieniem lądu i granicami prowincji Kalabrii (dwie grupy po jednej ścieżce); ścieżki spodu i naklejek Sardynii są takie same. Z `?seamless=off` DOM mapy przy ×4 jest taki sam jak przed zmianą.
+**Stan przenikania osobno dla każdego regionu.** Do B-095 krycie gasnących ikon (`--seamless-fade`) i klasy `seamless-swap`, `seamless-full` leżały na grupie kamery wspólnie, więc przy dwóch regionach herb jednego gasłby od przybliżania drugiego. Teraz ikona ma `data-seamless="<kod>"` obok klasy `.seamless-under`, grupa kamery ma `--seamless-fade-<kod>`, `seamless-swap-<kod>` i `seamless-full-<kod>`, a reguły CSS dla regionu dopisuje `src/map/seamless.ts` (`underCss`) przy jego wczytaniu. Kliknięcia naklejek włącza klasa `seamless-swap` na grupie naklejek regionu. Sprawdzone na jednej stronie: Sardynia ×5 (herb Cagliari ukryty, Catanzaro widoczny), oddalenie, Kalabria ×2,6 i ×5, Basilicata ×4 (Kalabria w kadrze rysuje się), kliknięcie naklejki Sila otwiera `…/catanzaro/sila`. DOM Sardynii przy ×1 i ×4 (komputer, telefon, `?design=voxel`, `?seamless=img`) różni się od przed zmianą tylko tymi nazwami, `data-seamless` i oddzielonymi od reszty cieniem lądu i granicami prowincji Kalabrii (dwie grupy po jednej ścieżce); ścieżki spodu i naklejek Sardynii są takie same. Z `?seamless=off` DOM mapy przy ×4 jest taki sam jak przed zmianą. Plansza Catanzaro (z `?seamless=off` też) otwiera się z pieczątkami i dużą kartą osterii z trzema znacznikami, plansza Cagliari i mapa z papieru Bari spod `?region` otwierają się bez błędów w konsoli; z `?design=voxel` przy Kalabrii ×5 herb, wioski i trasy Kalabrii są ukryte; przy ograniczonym ruchu naklejki Kalabrii nie mają animacji (bez niego 32).
 
-**Pomiar klatek** (przybliżanie ×1 → ×12 w 3 s nad regionem, zdarzenie kółka na klatkę, Playwright bez okna, 6 przebiegów na przemian, mediana klatek na sekundę; „przed” to wydanie sprzed B-095, w którym przybliżanie Kalabrii wczytywało Sardynię, ale niczego nie rysowało). Komputer był w czasie pomiaru mocno obciążony przez inne prace (średnie obciążenie 20–50, pod koniec ponad 400), więc liczby są głównie do porównania wierszy między sobą; WebKit na telefonie nie został zmierzony.
+**Pomiar klatek** (przybliżanie ×1 → ×12 w 3 s nad regionem, zdarzenie kółka na klatkę, Playwright bez okna, przebiegi na przemian, mediana klatek na sekundę). Komputer był w czasie pomiaru mocno obciążony przez inne prace (średnie obciążenie 20–50, chwilami ponad 400), więc liczby nadają się do porównania w wierszu, nie między wierszami ani z wcześniejszymi pomiarami.
 
-| Przeglądarka, ekran, region | przed | po | przed, `?seamless=off` | po, `?seamless=off` |
+Koszt spodu z papieru (wydanie po B-095, 4 przebiegi na wariant):
+
+| Przeglądarka, ekran | Kalabria | Kalabria, `?seamless=off` | Sardynia | Sardynia, `?seamless=off` |
 | --- | --- | --- | --- | --- |
-| Chrome 1440×900, Kalabria | 25,2 | 20,2 | 25,9 | 23,2 |
-| Chrome 1440×900, Sardynia | 24,4 | 24,9 | 22,9 | 21,6 |
-| Chrome 390×844, Kalabria | 35,5 | 24,7 | 35,8 | 23,6 |
-| Chrome 390×844, Sardynia | 28,5 | 25,1 | 26,0 | 27,1 |
-| WebKit 1440×900, Kalabria | 25,9 | 15,7 | 26,7 | 15,0 |
-| WebKit 1440×900, Sardynia | 15,3 | 12,9 | 14,0 | 11,7 |
+| Chrome 1440×900 | 27,9 | 41,9 | 33,8 | 49,1 |
+| Chrome 390×844 | 22,1 | 40,8 | 37,8 | 55,7 |
+| WebKit 1440×900 | 14,4 | 27,6 | 23,5 | 30,0 |
+| WebKit 390×844 | 17,6 | 27,3 | – | – |
 
-Przy mniejszym obciążeniu (ok. 8, Chrome 1440×900, Kalabria, 5 przebiegów): przed 52,7, po 35,1, po z `?seamless=off` 35,9. W każdym wierszu nowe wydanie z mapą z papieru Kalabrii jest tak szybkie jak to samo wydanie z `?seamless=off`, więc sam spód Kalabrii (z maską) i naklejki nie kosztują mierzalnie klatek; wyłączenie maski, naklejek albo spodu na próbę też nic nie zmieniało. Niewyjaśniona zostaje różnica między wydaniami przy przybliżaniu Kalabrii także z `?seamless=off`: DOM mapy jest w obu wydaniach taki sam (porównany element po elemencie), CSS różni się tylko pięcioma regułami `.seamless-under` bez żadnego elementu, te same pliki się wczytują, a praca wątku głównego w Chrome (skrypt, style, układ z `Performance.getMetrics`) jest taka sama. Do powtórzenia na nieobciążonym komputerze i na telefonie przed paczkami B-096.
+Przed i po B-095 (6 przebiegów na wariant; „przed” przy przybliżaniu Kalabrii tylko wczytywało Sardynię i niczego nie rysowało):
+
+| Przeglądarka, ekran | Kalabria przed | Kalabria po | Sardynia przed | Sardynia po |
+| --- | --- | --- | --- | --- |
+| Chrome 1440×900 | 25,2 | 20,2 | 24,4 | 24,9 |
+| Chrome 390×844 | 35,5 | 24,7 | 28,5 | 25,1 |
+| WebKit 1440×900 | 25,9 | 15,7 | 15,3 | 12,9 |
+
+Kalabria ze spodem z papieru ma ok. 55–65% klatek mapy bez spodu (Sardynia ok. 70–80%): spód Kalabrii jest większy (ląd i góry sąsiadów do maski, pięć arkuszy wysokości) i rysuje się w masce. Próbne wyłączenie samej maski, naklejek albo spodu w Chrome na komputerze nie wskazało jednego winowajcy. Sardynia przed i po jest w granicach rozrzutu. Do powtórzenia na nieobciążonym komputerze i na prawdziwym telefonie przed paczkami B-096; gdyby spadek był odczuwalny, pierwsze do sprawdzenia jest uproszczenie arkuszy sąsiadów przy maskowaniu albo bitmapa (`?seamless=img`).
 
 ### Jak dodać kolejny region (B-096)
 
