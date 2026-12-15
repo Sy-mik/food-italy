@@ -172,13 +172,14 @@ function regionInView(code: string, pad = 0) {
 }
 /** Czy gest celuje w region (B-095): punkt gestu (kursor przy kółku i przesuwaniu, środek palców) albo środek kadru leży
  *  w prostokącie regionu z zapasem FOCUS_PX. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie
- *  przybliżanie Lacjum ×2,5 pobierało Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru. */
+ *  przybliżanie Lacjum ×2,5 pobierało Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru,
+ *  liczony jak w zoomToFeature w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy). */
 function regionTargeted(code: string, focus: [number, number] | null) {
   const r = regionRect(code);
   if (!r) return false;
   const [a, b] = r;
   const hit = (p: [number, number]) => p[0] >= a[0] - FOCUS_PX && p[0] <= b[0] + FOCUS_PX && p[1] >= a[1] - FOCUS_PX && p[1] <= b[1] + FOCUS_PX;
-  return (!!focus && hit(focus)) || hit([width / 2, height / 2]);
+  return (!!focus && hit(focus)) || hit([width / 2, Math.max(120, height - sheet.inset()) / 2]);
 }
 /** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
 function gestureFocus(ev: Event | null | undefined): [number, number] | null {
