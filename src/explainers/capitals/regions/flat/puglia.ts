@@ -1,6 +1,8 @@
 // Apulia jako mapa z papieru (regions/flat), jak Sardynia i Kalabria: noc 12/13 grudnia 2026, Szymon poprosił o kolejne
-// regiony jako alternatywę do obecnych widoków (?region na planszy Bari; domyślnie zostaje plansza 3×3). Tagi i treści
-// z planszy Bari (cities/bari.ts), punkty miejsc z plot-geo.ts.
+// regiony jako alternatywę do obecnych widoków (wtedy tylko ?region na planszy Bari). Od B-103 (D-035) domyślna plansza Bari
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS
+// w main.ts; naklejki dostają miejsca z `vig`, `name` to podpis z planszy). Tagi i treści z planszy Bari (cities/bari.ts),
+// punkty miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/puglia.flat.json (scripts/flat-map/build.mjs: kafle Tilezen,
 // granica ISTAT jako maska, jeziora Lesina i Varano z Natural Earth), miasta z OpenStreetMap.
@@ -78,7 +80,7 @@ export const REGION: FlatRegion = {
   spots: {
     andria: { vig: 'andria', off: [-30, -12] },
     altamura: { vig: 'altamura', off: [-34, 30] },
-    itria: { vig: 'itria', off: [16, 26] },
+    itria: { vig: 'itria', off: [16, 26], name: 'Valle d’Itria' },
     lecce: { vig: 'lecce', off: [22, -26] },
     orecchiette: { stamp: [30, -10], short: 'Orecchiette' },
     panificio: { stamp: [50, -2], short: 'Bakery' },

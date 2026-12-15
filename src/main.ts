@@ -65,6 +65,15 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
   '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
     .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
+  // paczka 1 B-096 (B-103): południe
+  '17': () => Promise.all([import('./explainers/capitals/regions/flat/basilicata'), import('./map/clip/basilicata.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '16': () => Promise.all([import('./explainers/capitals/regions/flat/puglia'), import('./map/clip/puglia.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '15': () => Promise.all([import('./explainers/capitals/regions/flat/campania'), import('./map/clip/campania.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '14': () => Promise.all([import('./explainers/capitals/regions/flat/molise'), import('./map/clip/molise.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
@@ -149,18 +158,30 @@ svg.call(zoom).on('dblclick.zoom', null);
 
 // ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru regionu w kamerze mapy ----------
 // Moduł (src/map/seamless.ts) i dane regionu wczytują się dopiero, gdy przybliżenie przekracza ok. ×1,8, a gest celuje
-// w region (regionTargeted); każdy region osobno (SEAMLESS_REGIONS), więc Kalabria nie pobiera Sardynii i odwrotnie.
+// w region (targetedRegions, regionAt); każdy region osobno (SEAMLESS_REGIONS), więc Kalabria nie pobiera Sardynii i odwrotnie.
 // Z ?seamless=off (src/demo-flags.ts) nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na region i stronę
 // (B-085).
 const SEAMLESS_MODE = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
 const seamless = new Map<string, Seamless>(), seamlessLoading = new Set<string>();
-/** zapas (px ekranu) wokół prostokąta regionu, w którym punkt gestu albo środek kadru jeszcze celuje w region */
+/** zapas (px ekranu) wokół regionu, w którym punkt gestu albo środek kadru nad morzem jeszcze celuje w region */
 const FOCUS_PX = 24;
+/** prostokąty regionów i ich granice po rzucie (px mapy przy k = 1), liczone raz na projekcję (render czyści) */
+const regionBounds = new Map<string, [[number, number], [number, number]]>(), regionRings = new Map<string, Float64Array[]>();
+/** Prostokąt regionu w px mapy przy k = 1. */
+function regionBox(code: string) {
+  let bb = regionBounds.get(code);
+  if (!bb) {
+    const f = regions.find((r) => r.properties.reg_istat_code === code);
+    if (!f) return null;
+    regionBounds.set(code, (bb = path.bounds(f)));
+  }
+  return bb;
+}
 /** Prostokąt regionu na ekranie, poszerzony o `pad` px mapy przy k = 1. */
 function regionRect(code: string, pad = 0) {
-  const f = regions.find((r) => r.properties.reg_istat_code === code);
-  if (!f) return null;
-  const [[x0, y0], [x1, y1]] = path.bounds(f), t = state.transform;
+  const bb = regionBox(code);
+  if (!bb) return null;
+  const [[x0, y0], [x1, y1]] = bb, t = state.transform;
   return [t.apply([x0 - pad, y0 - pad]), t.apply([x1 + pad, y1 + pad])];
 }
 /** Czy region (prostokąt poszerzony o `pad`) jest choć trochę w kadrze: wtedy wczytany spód i naklejki się rysują. */
@@ -170,16 +191,81 @@ function regionInView(code: string, pad = 0) {
   const [a, b] = r;
   return !(b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height);
 }
+/** Pierścienie granicy regionu po rzucie, px mapy przy k = 1 (x0, y0, x1, y1, …). */
+function regionRingsOf(f: Geo<RegionProps>) {
+  const code = f.properties.reg_istat_code;
+  let rs = regionRings.get(code);
+  if (!rs) {
+    const g = f.geometry;
+    rs = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat().map((ring) => {
+      const a = new Float64Array(ring.length * 2);
+      ring.forEach((ll, i) => { const q = projection(ll as [number, number])!; a[2 * i] = q[0]; a[2 * i + 1] = q[1]; });
+      return a;
+    });
+    regionRings.set(code, rs);
+  }
+  return rs;
+}
+/** Czy punkt (px mapy przy k = 1) leży na lądzie regionu: parzystość przecięć po wszystkich pierścieniach (dziury też). */
+function regionHas(f: Geo<RegionProps>, c: [number, number]) {
+  let inside = false;
+  for (const r of regionRingsOf(f)) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const yi = r[i + 1], yj = r[j + 1];
+    if (yi > c[1] !== yj > c[1] && c[0] < ((r[j] - r[i]) * (c[1] - yi)) / (yj - yi) + r[i]) inside = !inside;
+  }
+  return inside;
+}
+/** Odległość punktu (px mapy przy k = 1) od brzegu regionu, w tych samych px: najbliższy odcinek granicy po rzucie. */
+function regionDist(f: Geo<RegionProps>, c: [number, number]) {
+  let best = Infinity;
+  for (const r of regionRingsOf(f)) for (let i = 2; i < r.length; i += 2) {
+    const ax = r[i - 2], ay = r[i - 1], dx = r[i] - ax, dy = r[i + 1] - ay, l = dx * dx + dy * dy;
+    const u = l ? Math.max(0, Math.min(1, ((c[0] - ax) * dx + (c[1] - ay) * dy) / l)) : 0;
+    const ex = ax + u * dx - c[0], ey = ay + u * dy - c[1], d = ex * ex + ey * ey;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+/** Region ISTAT pod punktem (px ekranu mapy): ten, na którego lądzie leży, a nad morzem najbliższy z tych, do których
+ *  jest najwyżej FOCUS_PX (wybrzeże, wyspy) albo w których prostokącie leży (środek zatoki, jak dawniej); inaczej null.
+ *  Liczy się przy każdym kroku zoomu powyżej ×1,8, póki któryś region jest niewczytany, więc najpierw odsiewa regiony po
+ *  prostokącie z zapasem FOCUS_PX i kończy od razu (null), gdy wśród nich nie ma żadnego z `want` (wynik spoza `want`
+ *  i tak niczego nie wczytuje). Ląd i odległość liczą się tylko dla tych kandydatów, na granicach po rzucie zapisanych
+ *  przy k = 1 (bez trygonometrii na krok; ląd po rzucie zamiast geoContains różni się o ułamek piksela przy brzegu). */
+function regionAt(p: [number, number], want: ReadonlySet<string>) {
+  const t = state.transform, c = t.invert(p), pad = FOCUS_PX / t.k;
+  const cand: { f: Geo<RegionProps>; inBox: boolean }[] = [];
+  let wanted = false;
+  for (const f of regions) {
+    const code = f.properties.reg_istat_code, [[x0, y0], [x1, y1]] = regionBox(code)!;
+    if (c[0] < x0 - pad || c[0] > x1 + pad || c[1] < y0 - pad || c[1] > y1 + pad) continue;
+    cand.push({ f, inBox: c[0] >= x0 && c[0] <= x1 && c[1] >= y0 && c[1] <= y1 });
+    wanted ||= want.has(code);
+  }
+  if (!wanted) return null;
+  const on = cand.find((r) => r.inBox && regionHas(r.f, c));
+  if (on) return on.f.properties.reg_istat_code;
+  let best: string | null = null, bestD = Infinity;
+  for (const { f, inBox } of cand) {
+    const d = regionDist(f, c) * t.k;
+    if ((inBox || d <= FOCUS_PX) && d < bestD) { bestD = d; best = f.properties.reg_istat_code; }
+  }
+  return best;
+}
 /** Czy gest celuje w region (B-095): punkt gestu (kursor przy kółku i przesuwaniu, środek palców) albo środek kadru leży
- *  w prostokącie regionu z zapasem FOCUS_PX. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie
- *  przybliżanie Lacjum ×2,5 pobierało Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru,
- *  liczony jak w zoomToFeature w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy). */
-function regionTargeted(code: string, focus: [number, number] | null) {
-  const r = regionRect(code);
-  if (!r) return false;
-  const [a, b] = r;
-  const hit = (p: [number, number]) => p[0] >= a[0] - FOCUS_PX && p[0] <= b[0] + FOCUS_PX && p[1] >= a[1] - FOCUS_PX && p[1] <= b[1] + FOCUS_PX;
-  return (!!focus && hit(focus)) || hit([width / 2, Math.max(120, height - sheet.inset()) / 2]);
+ *  w regionie. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie przybliżanie Lacjum ×2,5 pobierało
+ *  Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru, liczony jak w zoomToFeature
+ *  w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy).
+ *  Do B-103 „w regionie” znaczyło „w prostokącie regionu z zapasem FOCUS_PX”, ale prostokąty regionów południa zachodzą
+ *  na siebie (Basilicata leży prawie cała w prostokącie Apulii), więc przybliżanie jednego regionu pobierało dwa–trzy
+ *  sąsiednie. Teraz punkt celuje w jeden region, ten spod regionAt. Przy przybliżaniu z punktem gestu (kółko,
+ *  szczypanie) liczy się tylko on, bo środek kadru przy przybliżaniu kółkiem nad Bari przechodzi przez Molise
+ *  i Kampanię; przy przesuwaniu (k bez zmiany) także środek kadru, bo kursor zostaje nad chwyconym miejscem, a w kadr
+ *  wjeżdża inny region. */
+function targetedRegions(ev: Event | null | undefined, zooming: boolean, want: ReadonlySet<string>) {
+  const focus = gestureFocus(ev);
+  const centre: [number, number] = seamlessAim ? state.transform.apply(seamlessAim) : [width / 2, Math.max(120, height - sheet.inset()) / 2];
+  return [...(focus ? [focus] : []), ...(focus && zooming ? [] : [centre])].map((p) => regionAt(p, want));
 }
 /** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
 function gestureFocus(ev: Event | null | undefined): [number, number] | null {
@@ -187,16 +273,23 @@ function gestureFocus(ev: Event | null | undefined): [number, number] | null {
   if (!ps.length) return null;
   return [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
 }
+/** skala z poprzedniego kroku: czy bieżący krok przybliża (kółko, szczypanie), czy tylko przesuwa */
+let seamlessK = 1;
+/** Środek kadru docelowego (px mapy przy k = 1) w czasie przejścia kamery z zoomToFeature: przejście z widoku kraju na
+ *  Basilicatę na telefonie prowadzi środek kadru przez Apulię, więc dawniej pobierało też ją. null poza przejściem. */
+let seamlessAim: [number, number] | null = null;
 function seamlessZoom(ev?: Event | null) {
-  let focus: [number, number] | null | undefined;
+  const zooming = state.k !== seamlessK;
+  seamlessK = state.k;
   for (const code of SEAMLESS_CODES) {
     const s = seamless.get(code);
     // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086)
-    if (s) { s.zoom(state.k, regionInView(code, 20)); continue; }
-    if (seamlessLoading.has(code) || state.k < 1.8) continue;
-    if (focus === undefined) focus = gestureFocus(ev);
-    if (regionTargeted(code, focus)) loadSeamless(code);
+    if (s) s.zoom(state.k, regionInView(code, 20));
   }
+  if (state.k < 1.8) return;
+  const want = new Set(SEAMLESS_CODES.filter((code) => !seamless.has(code) && !seamlessLoading.has(code)));
+  if (!want.size) return;
+  for (const code of targetedRegions(ev, zooming, want)) if (code && want.has(code)) { want.delete(code); loadSeamless(code); }
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
@@ -362,6 +455,7 @@ function render() {
   const padX = phone ? Math.max(pad, 44) : pad;
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
+  regionBounds.clear(); regionRings.clear();
   for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
@@ -465,7 +559,12 @@ function zoomToFeature(f: Feature, maxK = 9) {
   const h = Math.max(120, height - sheet.inset());
   const k = Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / h));
   const t = zoomIdentity.translate(width / 2, h / 2).scale(Math.max(k, PROVINCE_K)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
-  svg.transition().duration(750).call(zoom.transform, t);
+  // płynne przybliżanie: w czasie przejścia gest celuje w środek kadru docelowego, nie bieżącego (seamlessAim)
+  // drugie przejście w trakcie pierwszego przerywa je (interrupt), a przejście przerwane przed startem dostaje cancel:
+  // cel zeruje tylko przejście, które go ustawiło
+  const aim: [number, number] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  seamlessAim = aim;
+  svg.transition().duration(750).call(zoom.transform, t).on('end interrupt cancel', () => { if (seamlessAim === aim) seamlessAim = null; });
 }
 
 /** Czy środek obszaru jest w widocznej części mapy (bez części zasłoniętej kartą panelu na telefonie).
