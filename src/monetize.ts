@@ -20,5 +20,8 @@ export function gygHref(where: string): string | null {
 /** Czy linki partnerskie są włączone (do notki w stopce panelu startowego). */
 export const affiliateOn = (): boolean => !!MONETIZE.gygPartnerId.trim();
 
-/** Adres darowizn; null, gdy pusty. */
-export const donateHref = (): string | null => MONETIZE.donateUrl.trim() || null;
+/** Adres darowizn; null, gdy pusty albo nie zaczyna się od https:// (np. `javascript:` nie trafi do href). */
+export function donateHref(): string | null {
+  const u = MONETIZE.donateUrl.trim();
+  return /^https:\/\//i.test(u) ? u : null;
+}
