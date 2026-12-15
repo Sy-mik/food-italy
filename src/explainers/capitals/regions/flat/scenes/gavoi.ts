@@ -1,5 +1,5 @@
 // Scena dużej karty dla miejsca Gavoi (regions/flat, tag gavoi w cities/cagliari.ts): szałas pasterza w Barbagii
-// di Ollolai, przed południem. Ten sam papierowy styl co scenePastori (../art.ts) i sceneCabras (./cabras.ts): pole
+// di Ollolai, przed południem. Ten sam papierowy styl co scenePastori (./pastori.ts) i sceneCabras (./cabras.ts): pole
 // 320 × 200, warstwy papieru z cieniem (fm-lay), przedmioty z cieniem (fm-obj), kolory klasami c-* z flat.css tam,
 // gdzie paleta je ma. Wprost wpisane są kolory, których w palecie nie ma: pasy nieba, słońce, góry i wzgórza w błękitnej
 // mgle, daleka wieś i dalekie dęby, pasy pastwiska, żar paleniska, ciemnobrązowa skórka najstarszych serów (RIND_OLD),

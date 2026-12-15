@@ -17,7 +17,7 @@ import { REGION_CAPITALS } from '../src/region-capitals';
 
 /** regiony z mapą z papieru: Sardynia i Kalabria w aplikacji domyślnie, pozostałe pod ?region (FLAT_LAZY w regions/index.ts) */
 const LOAD: Record<string, () => Promise<FlatRegion>> = {
-  sardegna: () => import('../src/explainers/capitals/regions/flat/sardegna').then((m) => m.SARDEGNA_FLAT),
+  sardegna: () => import('../src/explainers/capitals/regions/flat/sardegna').then((m) => m.SARDEGNA_MAP),
   calabria: () => import('../src/explainers/capitals/regions/flat/calabria').then((m) => m.CALABRIA),
   puglia: () => import('../src/explainers/capitals/regions/flat/puglia').then((m) => m.REGION),
   campania: () => import('../src/explainers/capitals/regions/flat/campania').then((m) => m.REGION),

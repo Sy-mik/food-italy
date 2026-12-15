@@ -98,7 +98,7 @@ Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i
 
 Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejscach:
 
-- **od 12 grudnia 2026 (3):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
+- **od 12 grudnia 2026 (3):** ognisko pasterzy (`scenePastori` w `art.ts`, od B-091 w `flat/scenes/pastori.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
 - **podłączone w B-067 (6):** Barbagia, Gallura, Ogliastra oraz trzy pieczątki w Cagliari: Mercato, Trattoria i Pasticceria (`flat/scenes/`, narysowane w 90ca666 i do B-067 nieimportowane). Wcześniej karty Barbagii, Ogliastry i Gallury pokazywały winietę miejsca, a karty pieczątek winietę samego miasta (Castello). Rysunki są bez zmian i bez znaczników (`hotspots`) na scenach. Nie ma zapisu, że Szymon je oglądał.
 
 ### Tymczasowe flagi testowe (90ca666)
@@ -144,7 +144,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    **Gotowe, gdy:** arkusz porównawczy z § Sprawdzenie w `NAKLEJKI.md` przechodzi, a Szymon zatwierdzi wygląd.
 
    **Stan (14 grudnia 2026): kod gotowy, tylko pod `?render=canvas`.** Czeka na zatwierdzenie wyglądu przez Szymona.
-   - Siedem winiet narysowanych od nowa w stylu dioramy: `VIG_DIO` w `art.ts`, kolory jako klasy `d-*` w `flat.css`, podpięte w `dio.vig` w `sardegna.ts`. Mapa SVG zostaje przy `VIG`; duża karta pokazuje od B-067 własne sceny wszystkich miejsc, więc winiet nie używa.
+   - Siedem winiet narysowanych od nowa w stylu dioramy: `VIG_DIO` w `art.ts` (od B-091 `art-dio.ts`), kolory jako klasy `d-*` w `flat.css`, podpięte w `dio.vig` w `sardegna.ts` (od B-091 `sardegna-board.ts`). Mapa SVG zostaje przy `VIG`; duża karta pokazuje od B-067 własne sceny wszystkich miejsc, więc winiet nie używa.
    - Rysunki są bez kresek, z produktem miejsca z przodu: bottarga w Cabras, culurgiones w Ogliastrze i zuppa gallurese na stole w Gallurze są nowe. Każda winieta ma najwyżej dwie ruchome rzeczy.
    - Biały brzeg, cień, cień u podstawy, pochylenie, wstawanie i etykiety z taśmą były już w `canvas.ts` z kroku 3. Rożen dostał własny brzeg i cień, więc za obracającym się prosięciem nie zostaje biała plama.
    - Cień winiet zostaje stały, niezależny od światła (`NAKLEJKI.md`, zasada 4).

@@ -29,7 +29,8 @@ import { unfilter } from './unfilter';
 import { createBase } from './base';
 import { createCanvasMap, type MapLayer } from './canvas';
 
-export { SARDEGNA_FLAT, SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
+export { SARDEGNA_FLAT } from './sardegna-board';
+export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
 export { CALABRIA, CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './calabria';
 export type { FlatRegion } from './region';
 

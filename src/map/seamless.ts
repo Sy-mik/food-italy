@@ -34,7 +34,7 @@ import type { GeoProjection } from 'd3-geo';
 import GEO from '../explainers/capitals/regions/data/sardegna.flat.json';
 import '../explainers/capitals/regions/flat/flat.css';
 import { sticker } from '../explainers/capitals/regions/flat/art';
-import { SARDEGNA_FLAT as R } from '../explainers/capitals/regions/flat/sardegna';
+import { SARDEGNA_MAP as R } from '../explainers/capitals/regions/flat/sardegna';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from '../region-capitals';
