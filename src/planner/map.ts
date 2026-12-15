@@ -7,7 +7,7 @@ import type { Feature } from 'geojson';
 import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from '../map/geo';
 import { REGION_CAPITALS } from '../region-capitals';
 import { dishesByRegion } from '../data';
-import { regionName } from '../strings';
+import { cityName, regionName } from '../strings';
 import { placeRegions } from '../places';
 
 /** Przystanek trasy: miasto i pierwszy dzień w nim (numer w kółku, jak na liście dni). */
@@ -90,8 +90,8 @@ export async function drawRoute(host: HTMLElement, codes: string[], stops: Stop[
   const boxes: Box[] = centers.map((p) => [p[0] - 10, p[1] - 10, p[0] + 10, p[1] + 10]);
   const hit = (b: Box) => b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const labels = pts.map(({ s }, i) => {
-    const p = centers[i];
-    const w = s.town.length * 7.2 + 4, h = 15;
+    const p = centers[i], town = cityName(s.town);
+    const w = town.length * 7.2 + 4, h = 15;
     const tries: [Box, number, number, string][] = [
       [[p[0] + 11, p[1] - h / 2, p[0] + 11 + w, p[1] + h / 2], 12, 0, 'start'],
       [[p[0] - 11 - w, p[1] - h / 2, p[0] - 11, p[1] + h / 2], -12, 0, 'end'],
@@ -101,10 +101,10 @@ export async function drawRoute(host: HTMLElement, codes: string[], stops: Stop[
     const ok = tries.find(([b]) => !hit(b));
     if (!ok) return '';
     boxes.push(ok[0]);
-    return `<text class="pm-town" x="${(p[0] + ok[1]).toFixed(1)}" y="${(p[1] + ok[2]).toFixed(1)}" dy="0.35em" text-anchor="${ok[3]}">${esc(s.town)}</text>`;
+    return `<text class="pm-town" x="${(p[0] + ok[1]).toFixed(1)}" y="${(p[1] + ok[2]).toFixed(1)}" dy="0.35em" text-anchor="${ok[3]}">${esc(town)}</text>`;
   }).join('');
   const marks = centers.map((p, i) => `<g class="pm-stop" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><circle r="9"/><text class="pm-no" dy="0.35em">${pts[i].s.day}</text></g>`).join('');
-  const label = codes.length ? `Route map: ${stops.map((s) => s.town).join(', then ')}` : `Map of Italy with the regions you can plan: ${[...offered].map(regionName).join(', ')}`;
+  const label = codes.length ? `Route map: ${stops.map((s) => cityName(s.town)).join(', then ')}` : `Map of Italy with the regions you can plan: ${[...offered].map(regionName).join(', ')}`;
   host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <rect class="pm-sea" width="${W}" height="${H}"/>
     ${regions.map((r) => `<path class="${cls(r)}" d="${path(r as Feature) ?? ''}"/>`).join('')}

@@ -128,12 +128,12 @@ function regionHtml(r: RegionPlan) {
   return `<section class="plan-region">
     <h2>${esc(regionName(r.leg.code))} <small>${first === last ? `Day ${first}` : `Days ${first}–${last}`}</small></h2>
     ${r.days.map((d) => `<article class="plan-day">
-      <h3><span class="plan-day-no">Day ${d.n}</span> ${esc(d.town)}</h3>
+      <h3><span class="plan-day-no">Day ${d.n}</span> ${esc(cityName(d.town))}</h3>
       ${d.places.length ? `<p class="plan-try-head">Try today</p><div class="plan-try">${d.dishes.map(dishLink).join('')}</div>
       <p class="plan-try-head">Where to eat</p><ul class="eat-list plan-places">${d.places.map(placeHtml).join('')}</ul>`
-        : `<p class="muted">No more places on our list in ${esc(d.town)}. A free day: go back to a favourite.</p>`}
+        : `<p class="muted">No more places on our list in ${esc(cityName(d.town))}. A free day: go back to a favourite.</p>`}
     </article>`).join('')}
-    ${r.skipped.length ? `<p class="plan-skip muted">Not on this plan: ${r.skipped.map(esc).join(', ')}. Add a day in ${esc(regionName(r.leg.code))} to include ${r.skipped.length === 1 ? 'it' : 'them'}.</p>` : ''}
+    ${r.skipped.length ? `<p class="plan-skip muted">Not on this plan: ${r.skipped.map((t) => esc(cityName(t))).join(', ')}. Add a day in ${esc(regionName(r.leg.code))} to include ${r.skipped.length === 1 ? 'it' : 'them'}.</p>` : ''}
     ${r.more.length ? `<div class="plan-more"><p class="plan-try-head">Also worth trying in ${esc(regionName(r.leg.code))}</p><div class="plan-try">${r.more.map(dishLink).join('')}</div></div>` : ''}
     ${towns.map(toursHtml).join('')}
   </section>`;
