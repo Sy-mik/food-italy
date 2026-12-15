@@ -135,7 +135,9 @@ export function createPhoneStrip(o: StripOpts) {
     fillMin(0);
     row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
     wireCuisine(row, o.openDish);
-    row.querySelectorAll<HTMLButtonElement>('[data-card]').forEach((b) => (b.onclick = () => a.card?.(+b.dataset.card!)));
+    // fokus na przycisk przed otwarciem: Safari (iPhone) nie daje go po stuknięciu, a zamknięta karta oddaje fokus temu,
+    // co go miało przed otwarciem (bez tego body, B-076)
+    row.querySelectorAll<HTMLButtonElement>('[data-card]').forEach((b) => (b.onclick = () => { b.focus({ preventScroll: true }); a.card?.(+b.dataset.card!); }));
     row.querySelectorAll<HTMLButtonElement>('.cps-h').forEach((b) => (b.onclick = () => {
       const card = b.parentElement!;
       // stuknięcie karty obok bieżącej najpierw ją przewija na środek, dopiero bieżąca się rozwija

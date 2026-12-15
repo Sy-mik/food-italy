@@ -136,7 +136,11 @@ function unshadow(copy: Element, defs: Element | null) {
   return copy;
 }
 
-export interface Base { destroy(): void }
+export interface Base {
+  /** nakładka dostała nowy rozmiar (index.ts, po zatrzymaniu przybliżania): ostry wycinek po SETTLE ms */
+  resized(): void;
+  destroy(): void;
+}
 
 /**
  * Zamienia grupę `.fm-base` w `svg` na obraz pod nim. `wrap`: nakładka (pozycjonowana, w niej płótna obrazu),
@@ -250,8 +254,10 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE);
   };
 
+  // rozmiar nakładki zmienia index.ts we własnym ResizeObserver (settleNow), więc mówi o nim przez resized(); obserwowana
+  // tutaj nakładka dawała w WebKicie „ResizeObserver loop completed with undelivered notifications” (B-089)
   const ro = new ResizeObserver(schedule);
-  ro.observe(wrap); ro.observe(stage);
+  ro.observe(stage);
   stage.addEventListener('scroll', schedule, { passive: true });
 
   // cała mapa z zapasem (sąsiedzi i morze poza viewBoxem bywają widoczne), piksel na piksel ekranu przy starcie
@@ -275,6 +281,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   })();
 
   return {
+    resized: schedule,
     destroy() {
       dead = true; clearTimeout(timer); ro.disconnect(); stage.removeEventListener('scroll', schedule);
       low?.c?.remove(); high?.c?.remove();
