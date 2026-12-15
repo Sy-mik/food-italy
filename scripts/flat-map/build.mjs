@@ -11,8 +11,7 @@
 // płaskie tafle z kafli (jezioro ma w danych jedną wysokość na wielu pikselach: Garda, Trasimeno, Maggiore) i strefy lagun
 // (LAGOONS: w ich obrysie wszystko ≤ 0,3 m to woda, np. Laguna Veneta).
 //
-// d3-contour nie jest w package.json:
-//   NODE_PATH=<katalog z node_modules/d3-contour> node scripts/flat-map/build.mjs <region>
+// Użycie (d3-contour w devDependencies): node scripts/flat-map/build.mjs <region>
 // Wynik: src/explainers/capitals/regions/data/<region>.flat.json
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

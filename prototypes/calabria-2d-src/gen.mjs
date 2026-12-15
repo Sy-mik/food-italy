@@ -1,7 +1,10 @@
 // Geometria Kalabrii 2D (mapa z papieru, styl C) z siatki wysokości calabria.relief.json, północ w górę, jednostka SVG = 1 km.
 // Kopia prototypes/sardegna-2d-src/gen.mjs bez kreskowania i szczytów (styl A i B). Wybrzeże zawsze z siatki (poziomica 0 m);
 // granica ISTAT regionu służy tylko jako maska kolorowych warstw, więc sąsiedzi (Basilicata, Cilento, czubek Sycylii) zostają
-// jednym bladym arkuszem. d3-contour nie jest w package.json: NODE_PATH=<scratchpad>/d3c/node_modules node gen.mjs
+// jednym bladym arkuszem.
+// Wejście: regions/data/calabria.relief.json (npm run region:relief -- calabria) i .geo-cache/limits_IT_regions.geojson
+// (npm run geo). Wynik: data.json obok; potem flat.mjs (do aplikacji) albo build.mjs <plik.html> (makieta).
+// Uruchomienie z katalogu repo: node prototypes/calabria-2d-src/gen.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
