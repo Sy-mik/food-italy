@@ -33,7 +33,8 @@ const SETTLE = 300;
  *  Po zamianie cieni na kopie i jednej masce arkuszy (unshadow, B-074, pomiary 15 grudnia 2026, mediana z 3, ten sam
  *  przebieg: przybliżenie kółkiem, 4 s, przesuwanie):
  *  - WebKit: najdłuższa przerwa po przybliżeniu 3,3–3,4 s → 0,2–0,3 s na Macu (Sardynia, Kalabria) i 3,3–4 s →
- *    0,1–0,4 s na iPhonie; przesuwanie 0 → 17–40 klatek na Macu, 0–8 → 16–21 na iPhonie;
+ *    0,1–0,4 s na iPhonie; przesuwanie zaraz po przybliżeniu (dawniej w przestoju) 0 → 17–40 klatek na Macu, 0–8 →
+ *    16–21 na iPhonie. Przesuwanie bez wcześniejszego przybliżenia bez zmian: ogranicza je warstwa SVG z ruchem winiet;
  *  - Firefox, Kalabria: po przybliżeniu 3,5 s poniżej 15 klatek (2–4 na sekundę) → 0,5–1,5 s, pas obrazu 200–1000 →
  *    ok. 25 ms; Sardynia bez słabych klatek;
  *  - Chrome bez zmian (55–60 klatek).

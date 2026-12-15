@@ -70,12 +70,12 @@ Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeu
 
     | Przeglądarka | Przed | Po |
     | --- | --- | --- |
-    | WebKit, Mac (Sardynia, Kalabria) | po przybliżeniu 3,3–3,4 s bez klatek, przesuwanie 0 klatek/s | najdłuższa przerwa 0,2–0,3 s, przesuwanie 17–40 klatek/s |
-    | WebKit, iPhone 390 × 844 | po przybliżeniu 3,3–4 s bez klatek, przesuwanie 0–8 klatek/s | najdłuższa przerwa 0,1–0,4 s, przesuwanie 16–21 klatek/s |
+    | WebKit, Mac (Sardynia, Kalabria) | po przybliżeniu 3,3–3,4 s bez klatek, przesuwanie zaraz potem 0 klatek/s | najdłuższa przerwa 0,2–0,3 s, przesuwanie zaraz potem 17–40 klatek/s |
+    | WebKit, iPhone 390 × 844 | po przybliżeniu 3,3–4 s bez klatek, przesuwanie zaraz potem 0–8 klatek/s | najdłuższa przerwa 0,1–0,4 s (raz na 3: 0,6 s), przesuwanie zaraz potem 16–21 klatek/s |
     | Firefox, Kalabria | po przybliżeniu 3,5 s po 2–4 klatki/s | 0,5–1,5 s poniżej 15 klatek/s, potem 60 |
     | Chrome | 55–60 klatek/s | bez zmian |
 
-    Cień jaśnieje schodkami zamiast gładko i nie wychodzi już za granicę Kalabrii na bladego sąsiada. WebKit w spoczynku dalej ma 17–27 klatek/s: odświeża całą warstwę SVG z ruchem winiet (`?noanim`: 60);
+    Cień jaśnieje schodkami zamiast gładko i nie wychodzi już za granicę Kalabrii na bladego sąsiada. Przesuwanie bez wcześniejszego przybliżenia się nie zmieniło. Pomiar „przed” szedł przy większym obciążeniu komputera (inne sesje), więc liczby klatek są orientacyjne; przerwy po przybliżeniu nie. WebKit w spoczynku dalej ma 17–27 klatek/s: odświeża całą warstwę SVG z ruchem winiet (`?noanim`: 60);
   - filtry SVG naklejek i cieni są zamienione na zwykły rysunek (`unfilter.ts`);
   - w trakcie gestu nakładka skaluje się jak obraz;
   - zasłona nocy jest w dzień ukryta;
