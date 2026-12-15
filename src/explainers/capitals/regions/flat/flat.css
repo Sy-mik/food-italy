@@ -5,6 +5,9 @@
 .cp-stagewrap.fm-sea, .cp-full .cp-stagewrap.fm-sea { background: #3d7f95; }
 .fm { position: absolute; left: 0; top: 0; pointer-events: none; line-height: 0; }
 .fm-map { position: relative; display: block; width: 100%; height: 100%; }
+/* ruch winiet i podpisy nad nim, każde we własnej warstwie nad mapą (motion.ts, B-088); .fm-measure: wymiary bez ruchu */
+.fm .fm-lift { position: absolute; display: block; overflow: visible; will-change: transform; }
+.fm-measure, .fm-measure * { animation: none !important; }
 /* spód mapy jako obraz pod SVG (base.ts); SVG ma position: relative, żeby leżało nad płótnami */
 /* max-*: ogólne style płócien strony (max-width: 100%) ściskały obraz szerszy od nakładki */
 .fm .fm-base-img { position: absolute; display: block; pointer-events: none; max-width: none; max-height: none; margin: 0; }
@@ -248,15 +251,15 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { :is(.fm, .fm-card) :is(.a-swing, .a-drip, .a-glint) { animation: none !important; } :is(.fm, .fm-card) .a-drip { opacity: 0; } }
 
 /* ---------- większe mapy (noc 12/13 grudnia 2026, kolejne regiony pod ?region): podpisy w skali --fm-k (FlatRegion.ui) ---------- */
-.fm-map[style*="--fm-k"] .area { font-size: calc(4.2px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .area.out { font-size: calc(5px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .area.seaname { font-size: calc(5.4px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .town { font-size: calc(3.3px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .lbl { font-size: calc(5px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .lbl2 { font-size: calc(3.1px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .stl { font-size: calc(3.1px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .peak { font-size: calc(3.3px * var(--fm-k)); stroke-width: calc(0.9px * var(--fm-k)); }
-.fm-map[style*="--fm-k"] .fm-cmp { font-size: calc(4px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .area { font-size: calc(4.2px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .area.out { font-size: calc(5px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .area.seaname { font-size: calc(5.4px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .town { font-size: calc(3.3px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .lbl { font-size: calc(5px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .lbl2 { font-size: calc(3.1px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .stl { font-size: calc(3.1px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .peak { font-size: calc(3.3px * var(--fm-k)); stroke-width: calc(0.9px * var(--fm-k)); }
+:is(.fm-map, .fm-lift)[style*="--fm-k"] .fm-cmp { font-size: calc(4px * var(--fm-k)); }
 .fm .lake { fill: #5c9db2; }
 :is(.fm, .fm-card) .c-cypress { fill: #3b4d2c; } :is(.fm, .fm-card) .c-olive { fill: #8a9a5b; } :is(.fm, .fm-card) .c-vine { fill: #6f8f3a; }
 :is(.fm, .fm-card) .c-grape { fill: #5a2d4a; } :is(.fm, .fm-card) .c-lemon { fill: #f1d443; } :is(.fm, .fm-card) .c-orange { fill: #e8892c; }
