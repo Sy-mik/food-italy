@@ -58,7 +58,9 @@
 .cps:not(.open) .cps-body dl, .cps:not(.open) .cps-body .cp-src,
 .cps:not(.open) .cuisine-h, .cps:not(.open) .cuisine-k, .cps:not(.open) .cuisine-src { display: none; }
 .cps:not(.open) .cuisine-about { display: none; }
-.cps.open .cps-body { overflow-y: auto; overscroll-behavior: contain; }
+/* treść przewija się w pionie bez przechodzenia na stronę; ruch w bok przechodzi do rzędu kart, więc przesunięcie po treści
+   też zmienia kartę (B-076). Który kierunek, rozpoznaje przeglądarka (blokada osi), jak na nagłówku karty */
+.cps.open .cps-body { overflow-y: auto; overscroll-behavior: auto contain; }
 .cps-region .cuisine { margin: 0; padding: 0; border: 0; background: none; }
 .cps-lede { color: var(--cp-muted); }
 .cps.open .cuisine + .cps-lede { border-top: 1.5px solid var(--cp-ink); padding-top: 8px; }

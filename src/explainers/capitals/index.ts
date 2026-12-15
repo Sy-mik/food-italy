@@ -437,9 +437,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
     // miejsca (regCard, ?phone=cards na Sardynii) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
-    // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: samo przybliżenie (linia `min` wraca wtedy do regionu: strip.sync)
+    // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: przybliżenie i adres (pinHidden; linia `min` wraca wtedy do regionu: strip.sync)
     // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` i `bare` się rozwija
-    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); const has = !!t && strip.select(t); if (t && !has) { pinned = t; hover = 0; show(); zoom(t); } if (t) openCard(t); if (has && !regCard()) strip.reveal(); return; }
+    if (strip) { const t = tagAtPoint(e.clientX, e.clientY); const has = !!t && strip.select(t); if (t && !has) pinHidden(t); if (t) openCard(t); if (has && !regCard()) strip.reveal(); return; }
     // z dużą kartą ponowne kliknięcie miejsca nie odpina go, tylko znów otwiera kartę
     const id = tagAtPoint(e.clientX, e.clientY), card = !!id && !!regCard(); pinned = id === pinned && !card ? 0 : id; hover = 0; show(); zoom(pinned);
     if (card) openCard(id);
@@ -452,12 +452,19 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function goPlace(t: number) {
     // telefon z kartami: lista przewija się do karty miejsca, a okno nad nią samo na nie najedzie
     if (cards) view.scrollToCard(t, false);
-    else if (strip) { if (!strip.select(t)) { pinned = t; hover = 0; show(); zoom(t); } }
+    else if (strip) { if (!strip.select(t)) pinHidden(t); }
     else {
       pinned = t; hover = 0; show(); zoom(t);
       if (full) dishList.querySelector(`.cp-place[data-tag="${t}"]`)?.scrollIntoView({ block: 'nearest' });
     }
     openCard(t);
+  }
+  /** Pasek kart: miejsce bez karty w pasku (ukryte, chip: false) wskazane i przybliżone, a w adresie jak miejsce z karty
+   *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076) */
+  function pinHidden(t: number, animate = true) {
+    pinned = t; hover = 0; show(); zoom(t, animate);
+    const id = board?.tags[t]?.id, h = `#explainer/capitals/${cityId}/${encodeURIComponent(id ?? '')}`;
+    if (id && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
   }
   /** Telefon (B-080): wpis w historii z dużą kartą miejsca (fmCard, regions/flat/) zawsze pokazuje kartę. Po przeładowaniu
    *  albo „dalej” na taki wpis karta otwiera się znowu dla miejsca z adresu i przejmuje wpis; inaczej zostawałby pusty wpis
@@ -465,15 +472,19 @@ export const mount: MountExplainer = (root, close, ctx) => {
   function cardFromHistory(select: boolean) {
     if (!strip || !board || !regCard() || !history.state?.fmCard || document.querySelector('.fm-card')) return;
     const [, , c, id] = location.hash.split('/'), t = c === cityId && id ? board.T[decodeURIComponent(id)] : 0;
+    const unmark = () => { const { fmCard: _, ...rest } = history.state; history.replaceState(rest, ''); };
     // wpis bez miejsca w adresie: karty nie da się odtworzyć, więc zdejmujemy znacznik (następna karta doda własny wpis)
-    if (!t) { if (c === cityId) { const { fmCard: _, ...rest } = history.state; history.replaceState(rest, ''); } return; }
-    if (!select) { openCard(t); return; }
+    if (!t) { if (c === cityId) unmark(); return; }
+    // tak samo, gdy miejsce z adresu nie ma dużej karty (ukryte miejsce, np. Largo Maradona, B-089): inaczej następna
+    // karta przejęłaby ten wpis bez własnego i „wstecz” wychodziłby z regionu
+    if (!select) { openCard(t); if (!document.querySelector('.fm-card')) unmark(); return; }
     // „dalej” zmienia adres, gdy wpis pod kartą pokazuje już inne miejsce (pasek przesunięty po zamknięciu karty): router
     // (main.ts, hashchange) otworzyłby region od nowa, więc na chwilę znacznik fmView, jak przy „wstecz” w regions/flat/
     const stamp = Date.now(), h = location.hash;
     history.replaceState({ ...history.state, fmView: { t: stamp, h } }, '');
     window.setTimeout(() => { if (history.state?.fmView?.t === stamp) { const { fmView: _, ...rest } = history.state; history.replaceState(rest, ''); } }, 1000);
     goPlace(t);
+    if (!document.querySelector('.fm-card')) unmark();
   }
   const onPop = () => cardFromHistory(true);
   window.addEventListener('popstate', onPop);
@@ -596,7 +607,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (cards && reg?.card) info.querySelectorAll<HTMLElement>('.cp-pc[data-tag]').forEach((sec) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'cp-open-card'; b.textContent = 'Open the big card';
-      b.onclick = () => goPlace(+sec.dataset.tag!);
+      // fokus na przycisk jak w pasku kart (phone-strip.ts): po zamknięciu dużej karty wraca tutaj także w Safari (B-076)
+      b.onclick = () => { b.focus({ preventScroll: true }); goPlace(+sec.dataset.tag!); };
       sec.querySelector('.cp-pc-txt')?.before(b);
     });
     strip?.render(board, { cityId, code: regionOf(cityId), capital: city.name, lede: regLede || city.lede, credit: reg?.credit ?? '', card: reg?.card ? openCard : undefined });
@@ -606,14 +618,15 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (fromUrl) { pinned = board.T[placeTodo]; show(); }
     placeTodo = '';
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
-    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { if (strip?.select(i)) return; pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
+    if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { if (strip?.select(i)) return; if (strip) return pinHidden(i); pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
     const b = board;
     void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     view.start();
     renderInfo();
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
     if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
-    if (strip && pinned) { const t = pinned; pinned = 0; strip.select(t, false); }
+    // ukryte miejsce z adresu nie ma karty w pasku: przybliżenie jak przy zwykłym miejscu (B-076)
+    if (strip && pinned) { const t = pinned; pinned = 0; if (!strip.select(t, false)) pinHidden(t, false); }
     else if (fromUrl && !cards) zoom(pinned, false);
     cardFromHistory(false);
   }

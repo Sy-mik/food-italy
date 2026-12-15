@@ -273,7 +273,9 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     const liveSvg = wrap.querySelector<SVGSVGElement>('svg.fm-map')!;
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
     const settleNow = () => {
-      settle = 0; rw = cv.offsetWidth; rh = cv.offsetHeight;
+      const w = cv.offsetWidth, h = cv.offsetHeight;
+      if (w !== rw || h !== rh) base?.resized();
+      settle = 0; rw = w; rh = h;
       wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
       if (TEST_Q.has('svghide')) liveSvg.style.visibility = '';
     };

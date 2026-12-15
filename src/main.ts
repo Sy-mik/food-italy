@@ -570,6 +570,10 @@ let cityPanel: PanelState | null = null;
 let pendingExplainer: (() => void) | null = null;
 /** Adres otwartego objaśnienia (ten sam adres drugi raz niczego nie zmienia). */
 let openHash = '';
+/** Panel mapy na wpisie bez adresu, nad którym objaśnienie albo planer dodało własny wpis: „wstecz” na ten wpis wraca do
+ *  niego (B-089). keepMapUnder() tuż przed pushState. */
+let mapUnder: { panel: PanelState; region: string | null; province: string | null } | null = null;
+const keepMapUnder = () => { if (!location.hash) mapUnder = { panel: state.panel, region: state.selectedRegion, province: state.selectedProvince }; };
 function backToCity() {
   if (!cityBack || !cityPanel) return;
   const back = cityBack;
@@ -610,7 +614,11 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   openHash = hash;
   // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
   // ze strony. Przy wejściu z linku albo zmianie adresu (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
-  if (free || location.hash === hash) setHash(hash); else history.pushState(null, '', hash);
+  if (free || location.hash === hash) setHash(hash);
+  else {
+    keepMapUnder();
+    history.pushState(null, '', hash);
+  }
   const host = EXPLAINER_META[id].slide && !isPhone() ? wrap : undefined;
   insetOpen = !!host;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
@@ -658,7 +666,7 @@ function cityOf(key?: string): CapitalId | undefined {
 // Widok na cały ekran z osobnego modułu: import() dopiero przy wejściu na #plan, więc w paczce startowej jest tylko ta obsługa adresu.
 // Wejście z linku dostaje własny wpis w historii („wstecz” zamyka planer), zmiany trasy tylko podmieniają adres.
 function showPlanner(hash: string, boot: boolean) {
-  if (location.hash !== hash) { if (boot) setHashRaw(hash); else history.pushState(null, '', hash); }
+  if (location.hash !== hash) { if (boot) setHashRaw(hash); else { keepMapUnder(); history.pushState(null, '', hash); } }
   if (!planOpen && explainerOpen) { planOpen = true; closeExplainer(); }
   planOpen = true;
   void import('./planner').then((m) => {
@@ -717,6 +725,18 @@ window.addEventListener('hashchange', () => {
   }
   // „wstecz” albo link z planera (#dish/…): adres wyszedł z #plan, więc planer się zamyka, a adres zostaje dla routera
   if (planOpen && !location.hash.startsWith('#plan')) { planOpen = false; planner?.closePlanner(); }
+  // „wstecz” na wpis mapy bez adresu, a w panelu karta dania, okolicy albo miejsca (B-089): na komputerze po wyjściu
+  // z regionu z daniem w panelu obok adres był pusty, a na telefonie (danie z karty regionu, potem dwa razy „wstecz”)
+  // zamknięcie regionu wpisywało danie w ten wpis (syncHash). Panel wraca do stanu z chwili, gdy objaśnienie dodało swój
+  // wpis (planer tak samo: danie z planera, „wstecz” na planer i jeszcze raz na mapę). Danie otwarte w panelu obok
+  // otwartego regionu (cityBack) zostaje jak dotąd i samo wpisuje się w adres (B-080).
+  const kind = state.panel.kind;
+  if (!location.hash && (kind === 'dish' || kind === 'area' || kind === 'spot') && !cityBack) {
+    const m = mapUnder ?? { panel: { kind: 'intro' }, region: null, province: null };
+    state.selectedRegion = m.region; state.selectedProvince = m.province;
+    if (m.panel.kind === 'intro') sheet.set('peek');
+    setPanel(m.panel);
+  }
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
   if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
   route();
