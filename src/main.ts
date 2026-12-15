@@ -888,7 +888,11 @@ render();
 renderFilters();
 mapPlots.prewarm();
 const initialHash = location.hash;
+// przeładowanie z otwartą dużą kartą miejsca na telefonie (capitals/regions/flat, B-080): adres przy starcie czyści stan
+// wpisu (setHash), a znacznik fmCard mówi planszy, że to wpis karty, więc karta otwiera się znowu zamiast pustego wpisu
+const bootCard = history.state?.fmCard as string | undefined;
 setPanel({ kind: 'intro' });
 route(initialHash, true);
+if (bootCard && location.hash.startsWith('#explainer/capitals/')) history.replaceState({ ...(history.state ?? {}), fmCard: bootCard }, '');
 provincesReady.then(() => { drawProvinces(); rescale(); });
 

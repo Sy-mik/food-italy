@@ -470,8 +470,11 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
         ${ds[0] ? passHtml(ds[0].region) : ''}
       </div></div>${nav}</div>`;
     (phone ? cp : document.body)?.append(cardEl);
-    // telefon: wpis w historii dla karty (jeden na kartę; przejście do innej karty zostaje przy tym samym wpisie)
-    if (phone && !(histTok && history.state?.fmCard === histTok)) {
+    // telefon: wpis w historii dla karty (jeden na kartę; przejście do innej karty zostaje przy tym samym wpisie). Gdy
+    // bieżący wpis już jest wpisem karty (strzałki, przeładowanie albo „dalej” z otwartą kartą: capitals/index.ts,
+    // cardFromHistory), karta go przejmuje, bez nowego wpisu (B-080)
+    if (phone && history.state?.fmCard) histTok = history.state.fmCard;
+    else if (phone) {
       histTok = `${Date.now()}-${u}`;
       history.pushState({ ...(history.state ?? {}), fmCard: histTok }, '', location.href);
     }

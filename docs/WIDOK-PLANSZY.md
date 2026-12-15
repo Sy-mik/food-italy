@@ -51,6 +51,16 @@ Na telefonie z karty do mapy regionu wraca się teraz na cztery sposoby:
 
 „✕ Close” na mapie regionu znów działa i ma 44 px. Komputer bez zmian (tam karta nie dodaje wpisu w historii). Sprawdzone w emulacji telefonu 390 × 844 w Chrome i WebKit (Sardynia, Kalabria, odmiany `min`, `bare`, `strip`); przesunięcie w dół tylko w Chrome, na prawdziwym iPhonie jeszcze nie.
 
+### Przeładowanie, „dalej” i danie z karty (B-080)
+
+Po B-077 zostawał pusty wpis w historii, gdy karta zniknęła z ekranu, a jej wpis został: po przeładowaniu strony z otwartą kartą (start strony czyści stan wpisu) albo po „wstecz” i „dalej” (powrót na wpis karty bez karty). Pierwszy „wstecz” niczego wtedy nie zmieniał, a gdy w karcie przeszło się strzałką do innego miejsca, otwierał region na miejscu sprzed karty.
+
+Teraz wpis karty zawsze pokazuje kartę. Po przeładowaniu albo „dalej” na taki wpis karta otwiera się znowu dla miejsca z adresu i przejmuje istniejący wpis, bez nowego (`cardFromHistory` w `capitals/index.ts`; znacznik `fmCard` przechowuje `main.ts` przy starcie). Gdy „dalej” zmienia adres (po zamknięciu karty przesunięto pasek na inne miejsce), znacznik `fmView` jak w B-077 mówi routerowi, żeby nie otwierał regionu od nowa. Wpis karty bez miejsca w adresie traci znacznik, bo karty nie da się odtworzyć. Link z miejscem bez znacznika dalej otwiera samą mapę na miejscu. Kolejność kroków wstecz jest ta sama co w B-077: najpierw zamyka się karta (mapa zostaje na bieżącym miejscu), potem wychodzi się z regionu.
+
+Danie z karty (albo z paska) na telefonie wychodzi z regionu na mapę Włoch z kartą dania w karcie na dole (`#dish/…`, przybliżenie na region i pinezka). Tak ma być: telefon nie ma panelu obok mapy regionu, więc danie otwiera się na mapie (`openDish` w `capitals/index.ts`). Na komputerze danie otwiera się w panelu obok, region zostaje, a po zamknięciu regionu mapa Włoch też pokazuje kartę dania (z „← Sardinia”). Na telefonie karta dania zajmuje dolną połowę ekranu (uchwyt jak zawsze), „← Sardinia” (40 px) przechodzi do karty regionu, a „wstecz” wraca do mapy regionu na tym samym miejscu.
+
+„✕ Close” we wszystkich innych objaśnieniach (wspólna rama w `explainers/explainer.css`) ma na telefonie 44 px zamiast 36 px, także na ekranach dotykowych szerszych niż 520 px. Komputer z myszą zostaje przy 38 px.
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana

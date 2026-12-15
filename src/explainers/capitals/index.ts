@@ -459,6 +459,24 @@ export const mount: MountExplainer = (root, close, ctx) => {
     }
     openCard(t);
   }
+  /** Telefon (B-080): wpis w historii z dużą kartą miejsca (fmCard, regions/flat/) zawsze pokazuje kartę. Po przeładowaniu
+   *  albo „dalej” na taki wpis karta otwiera się znowu dla miejsca z adresu i przejmuje wpis; inaczej zostawałby pusty wpis
+   *  (pierwszy „wstecz” niczego nie zmieniał albo otwierał region na wcześniejszym miejscu). */
+  function cardFromHistory(select: boolean) {
+    if (!strip || !board || !regCard() || !history.state?.fmCard || document.querySelector('.fm-card')) return;
+    const [, , c, id] = location.hash.split('/'), t = c === cityId && id ? board.T[decodeURIComponent(id)] : 0;
+    // wpis bez miejsca w adresie: karty nie da się odtworzyć, więc zdejmujemy znacznik (następna karta doda własny wpis)
+    if (!t) { if (c === cityId) { const { fmCard: _, ...rest } = history.state; history.replaceState(rest, ''); } return; }
+    if (!select) { openCard(t); return; }
+    // „dalej” zmienia adres, gdy wpis pod kartą pokazuje już inne miejsce (pasek przesunięty po zamknięciu karty): router
+    // (main.ts, hashchange) otworzyłby region od nowa, więc na chwilę znacznik fmView, jak przy „wstecz” w regions/flat/
+    const stamp = Date.now(), h = location.hash;
+    history.replaceState({ ...history.state, fmView: { t: stamp, h } }, '');
+    window.setTimeout(() => { if (history.state?.fmView?.t === stamp) { const { fmView: _, ...rest } = history.state; history.replaceState(rest, ''); } }, 1000);
+    goPlace(t);
+  }
+  const onPop = () => cardFromHistory(true);
+  window.addEventListener('popstate', onPop);
   /** Na telefonie opis stoi pod planszą: po wskazaniu miejsca pokazujemy jego początek, jeśli jest poza ekranem. */
   function revealInfo() {
     if (full || !pinned) return;
@@ -597,13 +615,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
     if (strip && pinned) { const t = pinned; pinned = 0; strip.select(t, false); }
     else if (fromUrl && !cards) zoom(pinned, false);
+    cardFromHistory(false);
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
   if (full && home) openDish(home.id);
 
   return () => {
-    disposed = true; cancelAnimationFrame(raf); view.destroy();
+    disposed = true; cancelAnimationFrame(raf); view.destroy(); window.removeEventListener('popstate', onPop);
     // tekst miasta wraca do treści sprzed otwarcia; karta dania otwarta z miasta zostaje w panelu
     if (side && side.contains(sideBox)) side.replaceChildren(...sidePrev);
     board?.destroy(); minimap?.destroy(); cBoard?.destroy(); cancelAnimationFrame(insetRaf); strip?.destroy();

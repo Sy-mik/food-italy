@@ -133,11 +133,14 @@ html.xp-open, html.xp-open body { overflow: hidden; }
 .xp-overlay button.xp-x.xp-x:focus-visible { outline: 3px solid #e0a21a; outline-offset: 2px; }
 /* w miejscu mapy (stolice na telefonie nie mają panelu obok, więc tam przycisk zostaje) pozycja względem nakładki */
 .xp-overlay.xp-inset .xp-x.xp-x { position: absolute; }
+/* telefon: „✕ Close” niższy tekstem, ale cel dotyku 44 px (docs/STYL.md: 40–44 px; B-080, jak na mapie regionu w B-077) */
 @media (max-width: 520px) {
   .xp-overlay { --xp-x-top: 8px; --xp-x-right: 8px; }
   .xp-overlay .xp-bar.xp-bar { padding-right: 96px; }
-  .xp-overlay .xp-x.xp-x { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  .xp-overlay .xp-x.xp-x { min-height: 44px; padding: 0 12px; font-size: 13px; }
 }
+/* dotyk na szerszym ekranie (telefon w poziomie, tablet): ten sam cel dotyku; komputer z myszą zostaje przy 38 px */
+@media (hover: none) and (pointer: coarse) { .xp-overlay .xp-x.xp-x { min-height: 44px; } }
 /* paszport to „przedmiot” na ciemnym tle: ta sama rama na ciemnym wariancie */
 .xp-overlay.pp-overlay { --muted: #cdb48f; }
 .xp-overlay.pp-overlay .xp-x.xp-x { background: #f3e6c8; color: #2a1c12; border-color: #f3e6c8; box-shadow: 2px 2px 0 #00000066; }
