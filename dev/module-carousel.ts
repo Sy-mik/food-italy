@@ -3,7 +3,8 @@
 // (1080×1350) z ramką i stopką marki jak karuzele okolic (dev/carousel.css, dev/brand-footer.ts).
 // Ustawienia z adresu strony, który składa scripts/export-carousel.mjs: ?ratio=4:5|3:4 (domyślnie 4:5), stopka z
 // ?brand=…&handle=…&tagline=…. Moduły mają teksty tylko po angielsku, więc ?lang inne niż en przerywa eksport.
-// Na końcu body dostaje data-ready (albo data-error z opisem błędu), na co czeka skrypt eksportu.
+// Na końcu, gdy obrazy na slajdach są gotowe, body dostaje data-ready (albo data-error z opisem błędu), na co czeka
+// skrypt eksportu.
 // Eksport: npm run export:carousel -- <moduł> (np. roman-pasta); skrypt przerywa się, gdy treść wychodzi poza .frame.
 import { brandFooter } from './brand-footer';
 
@@ -21,6 +22,9 @@ export interface ModuleSlides {
   root?: string;
   /** Węzły DOM do wstawienia w miejsca slot(id). */
   nodes?: Record<string, Node>;
+  /** Wołane po wstawieniu slajdów, przed body[data-ready]: rysunek, który potrzebuje miejsca na stronie (mapa z papieru,
+   *  dev/region-carousel.ts); `box` to #slides. */
+  after?: (box: HTMLElement) => void | Promise<void>;
 }
 
 /** Buduje slajdy w #slides i ustawia body[data-ready] albo body[data-error]. */
@@ -31,7 +35,7 @@ export async function renderModuleCarousel(build: () => ModuleSlides | Promise<M
     if (lang !== 'en') throw new Error(`Karuzele modułów mają tylko teksty angielskie (pola en), a nie ${lang}`);
     document.documentElement.lang = 'en';
     document.body.dataset.ratio = ratio.replace(':', 'x');
-    const { slides, root = '', nodes = {} } = await build();
+    const { slides, root = '', nodes = {}, after } = await build();
     const foot = brandFooter();
     const box = document.getElementById('slides')!;
     box.innerHTML = slides.map((s, i) => `<section class="slide" data-n="${i + 1}"><div class="frame ${root}">${s}</div>${foot}</section>`).join('');
@@ -43,6 +47,9 @@ export async function renderModuleCarousel(build: () => ModuleSlides | Promise<M
     }
     const left = box.querySelector('[data-slot]');
     if (left) throw new Error(`Puste miejsce slot("${(left as HTMLElement).dataset.slot}") na slajdach`);
+    await after?.(box);
+    // obrazy (np. ilustracje dań) muszą być gotowe przed zrzutem
+    await Promise.all([...box.querySelectorAll('img')].map((im) => im.decode().catch(() => { throw new Error(`Obraz ${im.src} się nie wczytał`); })));
     document.body.dataset.ready = '1';
   } catch (e) {
     document.body.dataset.error = e instanceof Error ? e.message : String(e);

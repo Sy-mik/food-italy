@@ -7,7 +7,7 @@
 // Plansza powstaje raz, w jednym obrocie, w którym widać wszystkie jej miejsca; piksele kopiujemy na płótna slajdów
 // i planszę niszczymy. Skala tylko całkowita: zbliżenie k razy (image-rendering: pixelated), a cała plansza, większa niż
 // slajd, zmniejszona dokładnie k razy (każdy piksel slajdu to jeden piksel planszy z bloku k × k, bez interpolacji).
-import { createBoard, engine, type Board } from '../src/explainers/capitals/engine';
+import { createBoard, engine, type Board, type City } from '../src/explainers/capitals/engine';
 import { areaById } from '../src/areas';
 import { BOARDS, areaCity } from '../src/explainers/areas/boards';
 import type { Spot } from '../src/schema';
@@ -15,12 +15,12 @@ import { brandFooter } from './brand-footer';
 
 type Lang = 'en' | 'pl';
 /** proporcje slajdu: wysokość przy szerokości 1080 */
-const RATIOS = { '4:5': 1350, '3:4': 1440 } as const;
+export const RATIOS = { '4:5': 1350, '3:4': 1440 } as const;
 type Ratio = keyof typeof RATIOS;
 
 /** wymiary obszaru na planszę w strefie bezpiecznej przy 3:4 (px slajdu; zbliżenie ma jeszcze ramkę 3 px);
  *  niższy slajd (4:5) odejmuje różnicę wysokości od wysokości planszy i zbliżenia */
-const MAP_W = 936, MAP_H = 560, ZOOM_W = 924, ZOOM_H = 620;
+export const MAP_W = 936, MAP_H = 560, ZOOM_W = 924, ZOOM_H = 620;
 /** najwyżej tyle pikseli slajdu na piksel planszy w zbliżeniu (jak największe przybliżenie widoku planszy, docs/WIDOK-PLANSZY.md) */
 const ZOOM_MAX = 4;
 /** margines wokół miejsca w zbliżeniu, w pikselach planszy */
@@ -29,7 +29,7 @@ const PAD = 24;
 const MARK_GAP = 64;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const frames = (n: number) => new Promise<void>((ok) => { const f = () => (n-- <= 0 ? ok() : requestAnimationFrame(f)); f(); });
+export const frames = (n: number) => new Promise<void>((ok) => { const f = () => (n-- <= 0 ? ok() : requestAnimationFrame(f)); f(); });
 
 /** Stałe napisy slajdów w obu językach. */
 const T = {
@@ -46,7 +46,7 @@ export function spotLine(s: Spot, lang: Lang = 'en'): { label: string; text: str
 }
 
 /** Punkt miejsca na płótnie planszy: środek jego prostokąta, a gdy tam stoi coś innego, najbliższy piksel tego miejsca. */
-function anchor(b: Board, cv: HTMLCanvasElement, tag: number): [number, number] {
+export function anchor(b: Board, cv: HTMLCanvasElement, tag: number): [number, number] {
   const [x0, y0, x1, y1] = b.tagBounds(tag)!, r = cv.getBoundingClientRect(), k = r.width / cv.width;
   const at = (x: number, y: number) => b.tagAt(r.left + (x + 0.5) * k, r.top + (y + 0.5) * k) === tag;
   const cx = Math.round((x0 + x1) / 2), cy = Math.round((y0 + y1) / 2);
@@ -57,14 +57,14 @@ function anchor(b: Board, cv: HTMLCanvasElement, tag: number): [number, number] 
 }
 
 /** Fragment płótna [x, y, w, h] jako nowe płótno (poza płótnem przezroczyste, czyli papier slajdu). */
-function crop(src: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
+export function crop(src: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   c.getContext('2d')!.drawImage(src, -x, -y);
   return c;
 }
 
 /** Zmniejszenie dokładnie k razy: piksel ze środka każdego bloku k × k (najbliższy sąsiad, bez mieszania kolorów). */
-function shrink(src: HTMLCanvasElement, k: number) {
+export function shrink(src: HTMLCanvasElement, k: number) {
   const w = Math.floor(src.width / k), h = Math.floor(src.height / k), o = (k - 1) >> 1;
   const a = new Uint32Array(src.getContext('2d')!.getImageData(0, 0, src.width, src.height).data.buffer);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -75,7 +75,7 @@ function shrink(src: HTMLCanvasElement, k: number) {
 }
 
 /** Numery na planszy: krążki rozsunięte, gdy stoją za blisko; kreska od krążka do prawdziwego miejsca. */
-function marks(pts: { n: number; x: number; y: number; lift?: number }[], w: number, h: number) {
+export function marks(pts: { n: number; x: number; y: number; lift?: number }[], w: number, h: number) {
   // lift: krążek nad miejscem zamiast na nim (zbliżenie: nie zasłania budowli), z kreską w dół
   // przy górnej krawędzi kadru krążek idzie pod miejsce
   const m = pts.map((p) => ({ ...p, mx: p.x, my: p.lift && p.y - p.lift < 30 ? p.y + p.lift : p.y - (p.lift ?? 0) }));
@@ -94,11 +94,62 @@ function marks(pts: { n: number; x: number; y: number; lift?: number }[], w: num
 }
 
 /** Igła kompasu: północ planszy (City.north) w danym obrocie, tym samym rzutem co kompas silnika. */
-function compass(north: [number, number], rot: number, label: string) {
+export function compass(north: [number, number], rot: number, label: string) {
   let [vx, vy] = north;
   for (let k = 0; k < (rot & 3); k++) [vx, vy] = [-vy, vx];
   const deg = (Math.atan2((vx - vy) * 2, -(vx + vy)) * 180) / Math.PI;
   return `<span class="compass" aria-label="${label}"><svg viewBox="-20 -20 40 40" style="transform:rotate(${deg.toFixed(1)}deg)"><path d="M0-17 6 2H-6Z" class="n"/><path d="M0 17 6 2H-6Z"/></svg><b>N</b></span>`;
+}
+
+type MakeBoard = (cv: HTMLCanvasElement, city: City, opts: { rotation?: number; noLabel?: boolean; clear?: boolean }) => Board;
+/** Plansza zbudowana raz, w pierwszym obrocie (od `want`, bez niego od 0 do 3), w którym widać wszystkie miejsca `need`
+ *  (numery tagów): piksele całego płótna, punkty i prostokąty wszystkich tagów miasta (null, gdy tagu nie widać) i prostokąt
+ *  samej planszy. Płótno robocze stoi w naturalnej wielkości poza kadrem (tagAt liczy piksele z jego prostokąta na stronie),
+ *  a planszę po skopiowaniu pikseli niszczymy. `name`: nazwa planszy w komunikacie błędu. */
+export async function snapBoard(make: MakeBoard, city: City, need: number[], want: number | undefined, name: string) {
+  const work = document.createElement('div');
+  work.className = 'work';
+  const cv = document.createElement('canvas');
+  work.append(cv); document.body.append(work);
+  // pierwszy obrót, w którym widać wszystkie miejsca planszy (Mondello: 1, bo w startowym zachód stoi za Monte Gallo)
+  let board: Board | null = null, rot = want ?? 0;
+  for (; rot < (want ?? 3) + 1; rot++) {
+    board = make(cv, city, { rotation: rot, noLabel: true, clear: true });
+    if (need.every((t) => board!.tagBounds(t))) break;
+    board.destroy(); board = null;
+  }
+  if (!board) { work.remove(); throw new Error(want === undefined ? `Na planszy ${name} żaden obrót nie pokazuje wszystkich miejsc naraz` : `Na planszy ${name} w obrocie ${want} nie widać wszystkich miejsc`); }
+  board.setQuiet(true);
+  cv.style.width = `${cv.width}px`;
+  await frames(3);
+  const b = board;
+  const boxes = city.tags.map((_, i) => b.tagBounds(i + 1));
+  const pts = city.tags.map((_, i) => (boxes[i] ? anchor(b, cv, i + 1) : ([0, 0] as [number, number])));
+  const bounds = b.bounds();
+  const snap = crop(cv, 0, 0, cv.width, cv.height);
+  b.destroy(); work.remove();
+  return { rot, pts, boxes, bounds, snap };
+}
+
+/** Cała plansza (prostokąt `bounds` płótna `snap`) zmniejszona o najmniejszą całkowitą krotność, przy której mieści się
+ *  w w × h pikseli slajdu; `at` przelicza punkt planszy na piksel tego obrazu. */
+export function wholeBoard(snap: HTMLCanvasElement, [bx0, by0, bx1, by1]: number[], w: number, h: number) {
+  const bw = bx1 - bx0, bh = by1 - by0, k = Math.max(1, Math.ceil(bw / w), Math.ceil(bh / h));
+  const small = shrink(crop(snap, bx0, by0, bw, bh), k);
+  return { small, k, at: ([x, y]: number[]) => ({ x: Math.round((x - bx0) / k), y: Math.round((y - by0) / k) }) };
+}
+
+/** Zbliżenie na prostokąt miejsca `box` z marginesem PAD: największe całkowite przybliżenie z (do ZOOM_MAX), przy którym
+ *  mieści się w ZOOM_W × zoomH pikseli slajdu, kadr cw × ch pikseli planszy z rogiem (cx, cy). */
+export function zoomOn(snap: HTMLCanvasElement, [x0, y0, x1, y1]: number[], [bx0, by0, bx1, by1]: number[], zoomH: number) {
+  const w = x1 - x0 + 2 * PAD, h = y1 - y0 + 2 * PAD;
+  let z = ZOOM_MAX;
+  while (z > 1 && (w * z > ZOOM_W || h * z > zoomH)) z--;
+  const cw = Math.floor(ZOOM_W / z), ch = Math.floor(zoomH / z);
+  // kadr na środku miejsca, ale przesunięty do wnętrza planszy, gdy wychodziłby za nią (mniej pustego papieru)
+  const fit = (c: number, len: number, lo: number, hi: number) => (hi - lo <= len ? Math.round((lo + hi - len) / 2) : Math.max(lo, Math.min(hi - len, c)));
+  const cx = fit(Math.round((x0 + x1) / 2 - cw / 2), cw, bx0, bx1), cy = fit(Math.round((y0 + y1) / 2 - ch / 2), ch, by0, by1);
+  return { z, cw, ch, cx, cy, cv: crop(snap, cx, cy, cw, ch) };
 }
 
 const CREDIT = {
@@ -147,35 +198,14 @@ async function build(areaId: string, want: number | undefined, { ratio, lang }: 
   const wd = def.world, og = wd?.origin ?? 0;
   const make = wd ? engine({ side: wd.side, sideY: wd.sideY, origin: typeof og === 'number' ? og : 0, pad: typeof og === 'number' ? undefined : og, plots: false, top: wd.top, zmax: wd.zmax }).createBoard : createBoard;
 
-  // płótno robocze w naturalnej wielkości (tagAt liczy piksele z jego prostokąta na stronie), poza kadrem slajdów
-  const work = document.createElement('div');
-  work.className = 'work';
-  const cv = document.createElement('canvas');
-  work.append(cv); document.body.append(work);
-  // pierwszy obrót, w którym widać wszystkie miejsca planszy (Mondello: 1, bo w startowym zachód stoi za Monte Gallo)
-  let board: Board | null = null, rot = want ?? 0;
-  for (; rot < (want ?? 3) + 1; rot++) {
-    board = make(cv, city, { rotation: rot, noLabel: true, clear: true });
-    if (city.tags.every((_, i) => board!.tagBounds(i + 1))) break;
-    board.destroy(); board = null;
-  }
-  if (!board) throw new Error(want === undefined ? `Na planszy ${def.id} żaden obrót nie pokazuje wszystkich miejsc naraz` : `Na planszy ${def.id} w obrocie ${want} nie widać wszystkich miejsc`);
-  board.setQuiet(true);
-  cv.style.width = `${cv.width}px`;
-  await frames(3);
-  const pts = city.tags.map((_, i) => anchor(board!, cv, i + 1));
-  const boxes = city.tags.map((_, i) => board!.tagBounds(i + 1)!);
-  const [bx0, by0, bx1, by1] = board.bounds();
-  const snap = crop(cv, 0, 0, cv.width, cv.height);
-  board.destroy(); work.remove();
+  const { rot, pts, boxes, bounds, snap } = await snapBoard(make, city, city.tags.map((_, i) => i + 1), want, def.id);
 
   const head = (kicker: string) => `<p class="kicker">${esc(kicker)}</p>`;
   const credit = def.credit ? `<p class="credit">${CREDIT[lang][def.credit]}</p>` : '';
 
   // ---------- slajd 1: cała plansza ----------
-  const bw = bx1 - bx0, bh = by1 - by0, k = Math.max(1, Math.ceil(bw / MAP_W), Math.ceil(bh / mapH));
-  const small = shrink(crop(snap, bx0, by0, bw, bh), k);
-  const mapPts = pts.map(([x, y], i) => ({ n: i + 1, x: Math.round((x - bx0) / k), y: Math.round((y - by0) / k) }));
+  const { small, at } = wholeBoard(snap, bounds, MAP_W, mapH);
+  const mapPts = pts.map((p, i) => ({ n: i + 1, ...at(p) }));
   const map = `${head(T[lang].map)}
     <h1>${esc(area.name[lang])}</h1>
     <figure class="board board-map" style="width:${small.width}px;height:${small.height}px">
@@ -186,16 +216,10 @@ async function build(areaId: string, want: number | undefined, { ratio, lang }: 
 
   // ---------- slajdy 2…: zbliżenie na każde miejsce ----------
   const zooms = spots.map((s, i) => {
-    const [x0, y0, x1, y1] = boxes[i], w = x1 - x0 + 2 * PAD, h = y1 - y0 + 2 * PAD;
-    let z = ZOOM_MAX;
-    while (z > 1 && (w * z > ZOOM_W || h * z > zoomH)) z--;
-    const cw = Math.floor(ZOOM_W / z), ch = Math.floor(zoomH / z);
-    // kadr na środku miejsca, ale przesunięty do wnętrza planszy, gdy wychodziłby za nią (mniej pustego papieru)
-    const fit = (c: number, len: number, lo: number, hi: number) => (hi - lo <= len ? Math.round((lo + hi - len) / 2) : Math.max(lo, Math.min(hi - len, c)));
-    const cx = fit(Math.round((x0 + x1) / 2 - cw / 2), cw, bx0, bx1), cy = fit(Math.round((y0 + y1) / 2 - ch / 2), ch, by0, by1);
+    const { z, cv, cw, ch, cx, cy } = zoomOn(snap, boxes[i]!, bounds, zoomH);
     const [px, py] = pts[i];
     return {
-      z, cv: crop(snap, cx, cy, cw, ch),
+      z, cv,
       html: `${head(`${area.name[lang]} · ${i + 1} ${T[lang].of} ${spots.length}`)}
         <h1 class="h-spot"><span class="num">${i + 1}</span>${esc(s.name[lang])}</h1>
         <figure class="board board-zoom" style="width:${cw * z}px;height:${ch * z}px">
