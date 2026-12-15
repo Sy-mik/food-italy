@@ -28,9 +28,9 @@ const SETTLE = 300;
  *  Po zamianie cieni na kopie i jednej masce arkuszy (unshadow, B-074, 15 grudnia 2026) WebKit po przybliżeniu stoi
  *  najwyżej 0,2–0,4 s, a pas w Firefoksie to ok. 25 ms rysowania. Pasy przestały być potrzebne i same stały się kosztem
  *  (B-088, Firefox z oknem, 3 przebiegi na przemian): każdy pas to osobne czytanie całego dokumentu SVG, więc obraz całej
- *  mapy z wejścia w Kalabrii rysował się 2,9–4,3 s, a pierwsze 3,5 s miały 5–6 klatek na sekundę (główny wątek zajęty
+ *  mapy z wejścia w Kalabrii rysował się 2,9–4,3 s, a pierwsze 3,5 s miały 5–13 klatek na sekundę (główny wątek zajęty
  *  ok. 2–3 s; bez żywej grupy .fm-base do pierwszego obrazu było niewiele lepiej, ok. 17). Jednym obrazem na płótnie z GPU
- *  jest gotowy po 0,2–0,3 s, a wejście ma 37–41 klatek (Sardynia 23–41 → 43–47); po przybliżeniu kółkiem ruch wraca do
+ *  jest gotowy po 0,2–0,3 s, a wejście ma 30–42 klatki (Sardynia 23–44 → 43–49); po przybliżeniu kółkiem ruch wraca do
  *  60 klatek po ok. 1 s zamiast 2–2,5 s. Teraz wszystkie przeglądarki rysują tak samo. */
 /** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
  *  w mniej niż ENOUGH potrzebnej rozdzielczości. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
