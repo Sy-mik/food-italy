@@ -55,6 +55,8 @@ const IMG_PPK = 10;
 const SWAP = 0.6;
 /** najmniejszy obszar trafienia naklejki na ekranie (px), gdy sama winieta jest mniejsza (telefon przy małym przybliżeniu) */
 const HIT_PX = 44;
+/** po tylu ms bez kroku zoomu (albo przesunięcia) winiety naklejek znów się ruszają (B-087, .seamless-moving w style.css) */
+const MOVING_MS = 200;
 /** filtr naklejki winiety z mapy z papieru (fm-stickV w regions/flat/index.ts), zamieniany przez unfilter() na rysunek */
 const STICK_FILTER = `<filter id="seamless-stickV"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
   <feDropShadow in="edge" dx="1.2" dy="2" stdDeviation="1.4" flood-color="#1d1208" flood-opacity=".5" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
@@ -244,6 +246,7 @@ export function createSeamless(o: {
       if (next) stickers.hit(k);
       const show = !!next && inView;
       if (show !== shown) { shown = show; g.style.display = stickers.g.style.display = show ? '' : 'none'; stickers.sync(); }
+      if (shown) stickers.moving();
       if (next === op) return;
       op = next;
       g.style.opacity = stickers.g.style.opacity = String(op);
@@ -272,7 +275,9 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
   // miejsca jak w layoutOf (regions/flat/index.ts): punkt z PLOT_WHERE (albo własny `at`, albo punkt miejsca `near`)
   // przesunięty o `off` km; pieczątki w samym Cagliari (`stamp`) zostają na planszy
   const where = PLOT_WHERE[R.city] ?? {};
-  const cap = REGION_CAPITALS[R.code], name = (id: string) => id[0].toUpperCase() + id.slice(1);
+  // nazwa miejsca: `name` z danych mapy (gdzie różni się od identyfikatora, np. ognisko pasterzy), inaczej identyfikator
+  // wielką literą; bez tagów planszy Cagliari, które leżą w kawałku danych miast (B-087)
+  const cap = REGION_CAPITALS[R.code], name = (id: string) => R.spots[id]?.name ?? id[0].toUpperCase() + id.slice(1);
   const places = Object.entries(R.spots).flatMap(([id, s]) => {
     const base = s.near ? where[s.near] : s.at ?? where[id];
     if (!s.vig || !base) return [];
@@ -309,6 +314,8 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
     const on = g.style.display !== 'none' && vp.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
     if (on === active) return;
     active = on;
+    // naklejka z fokusem wypada z kolejności tabulatora: fokus z niej schodzi, zamiast zostać na nieklikalnym elemencie
+    if (!on && g.contains(document.activeElement)) (document.activeElement as SVGElement).blur();
     for (const it of items) it.el.setAttribute('tabindex', on ? '0' : '-1');
   }
   new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
@@ -317,19 +324,42 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
     it.el.addEventListener('click', (e) => { e.stopPropagation(); go(); });
     it.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   }
+  // Powiększony obszar trafienia nie wchodzi na sąsiada (B-087; na telefonie przy ×3,2–×4 kwadraty 44 px zachodziły na
+  // siebie o 10–25 px): z każdym sąsiadem rozdziela je ta oś, na której winiety stoją dalej od siebie (względem ich
+  // wielkości), a obszar sięga na niej najwyżej do połowy odstępu środków (km). Mniejszy niż sama winieta nie bywa.
+  const HW = VIG_W + 2, HH = VH2 * 2 + 2;
+  const caps = items.map((a) => {
+    let cw = Infinity, ch = Infinity;
+    for (const b of items) {
+      if (b === a) continue;
+      const dx = Math.abs(a.at[0] - b.at[0]), dy = Math.abs(a.at[1] - b.at[1]);
+      if (dx / HW >= dy / HH) cw = Math.min(cw, dx); else ch = Math.min(ch, dy);
+    }
+    return [cw, ch];
+  });
   let hitK = 0;
-  /** Obszar trafienia: winieta z zapasem 1 km, a gdy na ekranie wychodzi mniejsza niż HIT_PX, kwadrat HIT_PX wokół jej środka. */
+  /** Obszar trafienia: winieta z zapasem 1 km, a gdy na ekranie wychodzi mniejsza niż HIT_PX, kwadrat HIT_PX wokół jej
+   *  środka (przycięty do odstępu od sąsiadów, `caps`). */
   function hit(k: number) {
     if (Math.abs(k / hitK - 1) < 0.02) return;
     hitK = k;
-    for (const it of items) {
-      const [ax, ay] = it.at, min = HIT_PX / (k * it.s), w = Math.max(VIG_W + 2, min), h = Math.max(VH2 * 2 + 2, min);
+    for (const [i, it] of items.entries()) {
+      const [ax, ay] = it.at, min = HIT_PX / (k * it.s), w = Math.max(HW, Math.min(min, caps[i][0])), h = Math.max(HH, Math.min(min, caps[i][1]));
       it.hit.setAttribute('x', (ax - w / 2).toFixed(2)); it.hit.setAttribute('y', (ay - h / 2).toFixed(2));
       it.hit.setAttribute('width', w.toFixed(2)); it.hit.setAttribute('height', h.toFixed(2));
     }
   }
+  // Ruch winiet (ogień, dym, łódź, flaga, owce) stoi w trakcie gestu (B-087): w Chrome na komputerze winiety z ruchem
+  // kosztowały ok. 12% klatek przybliżania (29,0 → 32,6 klatki/s bez ruchu, 10 przebiegów na przemian), a sama pauza
+  // (animation-play-state) nic nie dawała, więc animacje są na ten czas zdjęte (animation: none, jak przy ograniczonym ruchu)
+  let movingT = 0;
+  function moving() {
+    g.classList.add('seamless-moving');
+    clearTimeout(movingT);
+    movingT = window.setTimeout(() => g.classList.remove('seamless-moving'), MOVING_MS);
+  }
   return {
-    g, hit, sync,
+    g, hit, sync, moving,
     /** macierz km → piksele mapy kraju w środku każdej naklejki (po zmianie projekcji) */
     reproject() {
       for (const it of items) {
