@@ -63,6 +63,8 @@ html.plan-open, html.plan-open body { overflow: hidden; }
 .pm-land.pm-offered, .pm-land.pm-chosen { fill: var(--land-selected); opacity: 1; }
 .pm-land.pm-chosen { stroke-width: 1; }
 .pm-route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.pm-leader { stroke: var(--ink); stroke-width: 1; }
+.pm-spot { fill: var(--ink); }
 .pm-stop circle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
 .pm-no { fill: #fff; font: 700 11px var(--font-ui); text-anchor: middle; }
 .pm-town { fill: var(--ink); font: italic 600 13px var(--font-display); paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round; }
@@ -103,6 +105,11 @@ html.plan-open, html.plan-open body { overflow: hidden; }
   .plan-setup { position: static; }
   .plan-leg button, .plan-chip { min-width: 44px; min-height: 44px; }
   .plan-region h2 { font-size: 26px; }
+}
+/* cele dotyku na telefonie; tylko ekran, bo wydruk A4 (794 px) też łapie się na max-width: 800px */
+@media screen and (max-width: 800px) {
+  .plan-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .plan-dish { min-height: 44px; }
 }
 
 /* Wydruk: tylko planer, lista dzień po dniu z adresami; bez przycisków, linków partnerskich i reszty strony. */
