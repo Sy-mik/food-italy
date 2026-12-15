@@ -51,7 +51,7 @@
 .fm-card .vig .l { fill: none; stroke: #2a1c12; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .fm-card .vig .lw { fill: none; stroke: #fbf4e4; stroke-width: 1.1; stroke-linecap: round; }
 .fm-card .scene .o { stroke: none; }
-/* winiety w stylu dioramy (art.ts, VIG_DIO; tylko mapa na Canvas, canvas.ts): paleta z docs/NAKLEJKI.md, zasada 5.
+/* winiety w stylu dioramy (art-dio.ts, VIG_DIO; tylko mapa na Canvas, canvas.ts): paleta z docs/NAKLEJKI.md, zasada 5.
    Bez konturów i kresek: szczegół robią plamy koloru (ciemniejszy odcień po stronie cienia, na wschodzie). */
 .fm .d-water { fill: #5d9fae; } .fm .d-water2 { fill: #cfe6e4; } .fm .d-reed { fill: #d9b25e; } .fm .d-reed2 { fill: #7d9a4f; }
 .fm .d-wall { fill: #efe1c4; } .fm .d-dark { fill: #4a3a2c; } .fm .d-boat { fill: #a9643b; } .fm .d-skin { fill: #e2b48f; }
@@ -191,6 +191,10 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-phone .fm-card-box { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
 /* „✕ Back to the map” stoi nad przewijaną treścią (w .fm-card-box, nie w .fm-card-in), cel dotyku 44 px (docs/STYL.md, B-077) */
 .fm-card-phone .fm-card-x { top: 8px; right: 8px; min-height: 44px; padding: 0 14px; font-size: 14px !important; }
+/* …w pasku nad sceną, nie na niej: na scenie zasłaniał prawą górną ćwierć rysunku (szczyt wieży w Trattorii, niebo
+   w Cabras; B-091). Scena dalej 16:10 na całą szerokość, więc kadr jak na komputerze. */
+.fm-card-phone .fm-card-box { padding-top: 60px; }
+.fm-card-phone .fm-card-in { border-top: 1.5px solid #2a1c1222; }
 /* przesunięcie karty w dół od góry treści zamyka ją (index.ts, openCard); w trakcie karta jedzie za palcem */
 .fm-card-phone .fm-card-box { transition: transform 0.2s ease; }
 .fm-card-phone .fm-card-box.fm-card-drag { transition: none; }

@@ -1,5 +1,5 @@
 // Scena dużej karty dla miejsca Barbagia (regions/flat, tag barbagia w cities/cagliari.ts): piekarnia pane carasau przed
-// świtem, sa cotta. Ten sam papierowy styl co scenePastori (../art.ts), sceneCabras i sceneGavoi (./cabras.ts, ./gavoi.ts):
+// świtem, sa cotta. Ten sam papierowy styl co scenePastori (./pastori.ts), sceneCabras i sceneGavoi (./cabras.ts, ./gavoi.ts):
 // pole 320 × 200, przedmioty z cieniem (fm-obj), kolory klasami c-* z flat.css tam, gdzie paleta je ma. Wprost wpisane są
 // kolory, których w palecie nie ma: ściany, podłoga i belki w półmroku, łuna pieca, niebo przed świtem w oknie, a także
 // drobne kreski (spoiny, plecionka koszy, słoje) i cienie.

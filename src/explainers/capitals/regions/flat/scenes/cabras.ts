@@ -1,5 +1,5 @@
 // Scena dużej karty dla miejsca Cabras (regions/flat, tag cabras w cities/cagliari.ts): laguna Cabras o świcie.
-// Ten sam papierowy styl co scenePastori w ../art.ts: pole 320 × 200, warstwy papieru z cieniem (fm-lay), przedmioty
+// Ten sam papierowy styl co scenePastori w ./pastori.ts: pole 320 × 200, warstwy papieru z cieniem (fm-lay), przedmioty
 // z cieniem (fm-obj), kolory klasami c-* z flat.css tam, gdzie paleta je ma. Wprost wpisane są kolory, których w palecie
 // nie ma: pasy nieba o świcie, chmury, słońce i jego odblask, odległe wzgórza, miasteczko i cypel we mgle, pasy wody
 // laguny, bursztyn bottargi (AMBER), a także drobne kreski (wiązki i sznury łodzi, oczka sieci, grzbiet cefala) i cienie.
