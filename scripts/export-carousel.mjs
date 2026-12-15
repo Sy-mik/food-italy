@@ -1,12 +1,21 @@
 // Eksport slajdów karuzeli do PNG (tylko lokalnie):
-//   npm run export:carousel -- <okolica> [--ratio 4:5|3:4] [--lang en|pl] [--brand "Nazwa"] [--handle @konto] [--tagline "Tekst"]
+//   npm run export:carousel -- <nazwa> [--ratio 4:5|3:4] [--lang en|pl] [--brand "Nazwa"] [--handle @konto] [--tagline "Tekst"]
 // np. npm run export:carousel -- mondello-capo-gallo --handle @example --brand "Example". Flagi tylko po `--`
 // (bez niego npm zabiera je sobie i skrypt ich nie dostaje).
+// Ten skrypt eksportuje każdą stronę dev/<nazwa>-carousel.html, a są dwa rodzaje:
+//   - karuzele okolic warstwy Places (dev/carousel-kit.ts): plansza i zbliżenia miejsc, np. mondello-capo-gallo;
+//   - karuzele modułów objaśnień (dev/module-carousel.ts, B-112): panele modułu z jego danymi i rysunkami:
+//     pasta-atlas (kształt makaronu, M3), aging (etapy dojrzewania, M4), borders (soczewka granic smaku, M5)
+//     i roman-pasta (dania rzymskie, M11), np. npm run export:carousel -- roman-pasta --handle @example --brand "Example".
+// Obie strony mają ten sam kontrakt: section.slide > div.frame (strefa bezpieczna), stopka marki jako dziecko .slide,
+// rozmiar slajdu z body[data-ratio] i body[data-ready] albo body[data-error] na końcu. Story (dev/<nazwa>-story.html,
+// także w 4:5) eksportuje scripts/export-story.mjs.
 // Domyślnie 4:5 (1080×1350: działa w aplikacji i w narzędziach planowania, których API kończy na 4:5) i teksty z pól `en`;
-// --ratio 3:4 daje 1080×1440, --lang pl teksty z pól `pl`. --brand, --handle i --tagline dodają stopkę marki na ramce
-// każdego slajdu (dev/brand-footer.ts); bez nich stopki nie ma.
-// Startuje Vite, otwiera dev/<okolica>-carousel.html w zainstalowanym Chrome (playwright-core, channel "chrome")
-// i zapisuje każdy .slide jako exports/<okolica>-NN.png. Przerywa bez zapisu plików, gdy cokolwiek wychodzi poza strefę
+// --ratio 3:4 daje 1080×1440, --lang pl teksty z pól `pl` (moduły objaśnień mają tylko teksty angielskie, więc --lang pl
+// przerywa ich eksport). --brand, --handle i --tagline dodają stopkę marki na ramce każdego slajdu (dev/brand-footer.ts);
+// bez nich stopki nie ma.
+// Startuje Vite, otwiera dev/<nazwa>-carousel.html w zainstalowanym Chrome (playwright-core, channel "chrome")
+// i zapisuje każdy .slide jako exports/<nazwa>-NN.png. Przerywa bez zapisu plików, gdy cokolwiek wychodzi poza strefę
 // bezpieczną (.frame) albo stopka na nią zachodzi lub wychodzi poza slajd. Nie jest częścią npm run build.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -22,7 +31,7 @@ const { positionals: [name, ...extra], values: opt } = parseArgs({
     brand: { type: 'string', default: '' }, handle: { type: 'string', default: '' }, tagline: { type: 'string', default: '' },
   },
 });
-if (!name) throw new Error('Podaj okolicę: npm run export:carousel -- <okolica>, np. mondello-capo-gallo');
+if (!name) throw new Error('Podaj karuzelę: npm run export:carousel -- <nazwa>, np. mondello-capo-gallo albo roman-pasta');
 // npm bez `--` zjada flagi i zostawia same ich wartości: lepiej przerwać niż wyeksportować bez stopki
 if (extra.length) throw new Error(`Nadmiarowe argumenty ${extra.join(' ')}: flagi podawaj po --, np. npm run export:carousel -- ${name} --handle @konto`);
 if (!existsSync(`dev/${name}-carousel.html`)) throw new Error(`Nie ma strony dev/${name}-carousel.html`);
@@ -51,12 +60,16 @@ try {
   if (!fontsOk) throw new Error('Fonty Bodoni Moda / Libre Franklin się nie załadowały (brak internetu?)');
 
   // Strefa bezpieczna: treść nie może przelać się z .frame (w pionie ani w poziomie), a żaden jej element,
-  // także numery położone na planszy, nie może z niej wystawać.
+  // także numery położone na planszy, nie może z niej wystawać. Wnętrze rysunku SVG, który przycina to, co wychodzi
+  // poza jego pole (domyślne overflow: hidden, np. przycięta mapa albo diagram), sprawdzamy przez pole samego <svg>;
+  // SVG z overflow: visible (np. kreski numerów na planszy) sprawdzamy element po elemencie.
   const bad = await page.$$eval('.slide', (ss) => ss.flatMap((s, i) => {
     const f = s.querySelector('.frame'), r = f.getBoundingClientRect();
     const out = [];
     if (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1) out.push('treść się nie mieści');
     for (const el of f.querySelectorAll('*')) {
+      const box = el.parentElement?.closest('svg');
+      if (box && getComputedStyle(box).overflow !== 'visible') continue;
       const e = el.getBoundingClientRect();
       if (e.width && (e.left < r.left - 1 || e.top < r.top - 1 || e.right > r.right + 1 || e.bottom > r.bottom + 1)) {
         out.push(`${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} wystaje`);
