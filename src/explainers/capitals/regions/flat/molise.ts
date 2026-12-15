@@ -1,5 +1,7 @@
-// Molise jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Campobasso
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Campobasso (cities/campobasso.ts), punkty z plot-geo.ts.
+// Molise jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-103 (D-035) domyślna plansza Campobasso
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy). Tagi i treści z planszy Campobasso (cities/campobasso.ts),
+// punkty z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/molise.flat.json (scripts/flat-map/build.mjs), Isernia i Monte
 // Miletto (2050 m, tag ele) z OpenStreetMap. Umowne: kolory, rysunki, przesunięcia naklejek (trzy miejsca Alto Molise
@@ -90,13 +92,13 @@ export const REGION: FlatRegion = {
   vig: VIG,
   vigW: 20, ui: 0.7,
   spots: {
-    tartufo: { vig: 'tartufo', off: [-26, -6] },
+    tartufo: { vig: 'tartufo', off: [-26, -6], name: 'San Pietro Avellana' },
     capracotta: { vig: 'capracotta', off: [-10, -26] },
     agnone: { vig: 'agnone', off: [14, -20] },
-    conca: { vig: 'conca', off: [-18, 22] },
+    conca: { vig: 'conca', off: [-18, 22], name: 'Conca Casale' },
     montenero: { vig: 'montenero', off: [4, -26] },
     termoli: { vig: 'termoli', off: [24, -14] },
-    sanmartino: { vig: 'sanmartino', off: [26, 8] },
+    sanmartino: { vig: 'sanmartino', off: [26, 8], name: 'San Martino' },
     trattoria: { stamp: [-24, -16], short: 'Cavatelli' },
     forno: { stamp: [-10, -18], short: 'Fiadone' },
     sagra: { stamp: [4, -18], short: 'Torcinelli' },

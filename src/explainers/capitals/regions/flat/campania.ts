@@ -1,5 +1,7 @@
-// Kampania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Neapolu (domyślnie
-// zostaje plansza 3×3). Tagi i treści z planszy Neapolu (cities/napoli.ts), punkty miejsc z plot-geo.ts.
+// Kampania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-103 (D-035) domyślna plansza Neapolu
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy). Tagi i treści z planszy Neapolu (cities/napoli.ts), punkty
+// miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/campania.flat.json (scripts/flat-map/build.mjs), miasta i Monte
 // Cervati (1899 m, tag ele) z OpenStreetMap. Umowne: kolory, rysunki i przesunięcia naklejek: pięć miejsc leży w promieniu
@@ -87,8 +89,8 @@ export const REGION: FlatRegion = {
   vigW: 24, ui: 1.05,
   spots: {
     vesuvio: { vig: 'vesuvio', off: [30, -18] },
-    bufala: { vig: 'bufala', off: [-26, -22] },
-    limoni: { vig: 'limoni', off: [-10, 30] },
+    bufala: { vig: 'bufala', off: [-26, -22], name: 'Castel Volturno' },
+    limoni: { vig: 'limoni', off: [-10, 30], name: 'Sorrento' },
     gragnano: { vig: 'gragnano', off: [30, 14] },
     pozzuoli: { vig: 'pozzuoli', off: [-30, 4] },
     pizzeria: { stamp: [-8, 10], short: 'Pizzeria' },

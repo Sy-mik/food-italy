@@ -107,8 +107,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const regionOf = (id: CapitalId) => Object.keys(CAPITAL_OF_REGION).find((c) => CAPITAL_OF_REGION[c] === id);
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
-  /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions) */
-  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro']);
+  /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions); od B-103 (D-035) także mapy z papieru
+   *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso */
+  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso']);
   // telefon z makietą regionu: makieta na cały ekran, pod nią pasek (phone-strip.ts): domyślnie jedna linia z daniami
   // bieżącego miejsca (B-072), ?phone=bare bez paska, ?phone=strip dawny pasek kart przesuwanych w bok;
   // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
@@ -562,7 +563,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // wejście z dania: plansza od razu zbudowana, bo podświetlenie działki silnik pokazuje dopiero po budowie
     // makieta całego regionu zamiast kafla miasta z działkami (regions/), domyślnie dla stolic z REGION_CITIES; ?board3x3
     // przywraca dawną planszę. Moduł z danymi ładuje się dopiero tu.
-    // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (próbne makiety kolejnych regionów)
+    // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (mapy z papieru regionów jeszcze bez płynnego przybliżania)
     const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && !q.has('board3x3');
     if (useRegion && regionMod === undefined) {
       regionMod = null;
@@ -570,7 +571,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
       void import('./regions').then(async (m) => { if (q.has('hd')) await m.loadHd(); regionMod = m; if (!disposed && city.id === cityId) build(city); });
       return;
     }
-    // mapy z papieru kolejnych regionów (?region): dane każdej ładują się osobno, dopiero tutaj
+    // mapy z papieru kolejnych regionów (FLAT_LAZY w regions/index.ts: domyślne z REGION_CITIES i spod ?region): dane
+    // każdej ładują się osobno, dopiero tutaj
     if (useRegion && regionMod && !regionMod.ready(city.id)) { void regionMod.prepare(city.id).then(() => { if (!disposed && city.id === cityId) build(city); }); return; }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);

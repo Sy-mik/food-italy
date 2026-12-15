@@ -45,9 +45,10 @@ const DEFS: Record<string, () => RegionModel> = {
     const m = sicilia(); return { city: m.city, make: engine(m.geo), credit: TERRAIN };
   },
 };
-/* Mapy z papieru kolejnych regionów (noc 12/13 grudnia 2026, Szymon: „alternatywa do obecnych widoków”): tylko pod
-   ?region, domyślnie zostaje plansza 3×3. Każda ładuje się osobno (dane ok. 250 kB): capitals/index.ts woła prepare()
-   przed regionModel(). */
+/* Mapy z papieru kolejnych regionów (noc 12/13 grudnia 2026, Szymon: „alternatywa do obecnych widoków”): pod ?region,
+   a regiony z płynnym przybliżaniem mapy Włoch domyślnie (D-035; od B-103 Basilicata, Apulia, Kampania i Molise, lista
+   REGION_CITIES w capitals/index.ts); ?board3x3 przywraca planszę 3×3. Każda ładuje się osobno (dane ok. 250 kB), ten sam
+   kawałek co przy płynnym przybliżaniu (SEAMLESS_REGIONS w main.ts): capitals/index.ts woła prepare() przed regionModel(). */
 interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
 const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   bari: () => import('./flat/puglia'),

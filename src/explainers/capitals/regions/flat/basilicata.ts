@@ -1,5 +1,6 @@
-// Basilicata jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Matery
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Matery (cities/matera.ts), punkty miejsc z plot-geo.ts
+// Basilicata jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-103 (D-035) domyślna plansza Matery
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`). Tagi i treści z planszy Matery (cities/matera.ts), punkty miejsc z plot-geo.ts
 // (pastwiska bez konkretnej wsi: punkt przybliżony, jak w plot-geo).
 //
 // Z danych: oba wybrzeża i arkusze wysokości z regions/data/basilicata.flat.json (scripts/flat-map/build.mjs), miasta
