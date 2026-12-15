@@ -1,5 +1,7 @@
-// Slajdy karuzeli na kanał (docs/PLAN-MIEJSCA.md, krok 5): 3:4, 1080×1440, teksty z pól `pl`.
-// Slajd 1: cała plansza okolicy z numerami miejsc i legendą po polsku. Dalej po jednym zbliżeniu na każde miejsce z planszy:
+// Slajdy karuzeli na kanał (docs/PLAN-MIEJSCA.md, krok 5): domyślnie 4:5 (1080×1350), na żądanie 3:4 (1080×1440),
+// teksty domyślnie z pól `en` (na żądanie `pl`). Ustawienia z adresu strony: ?ratio=4:5|3:4&lang=en|pl, a stopka marki
+// z ?brand=…&handle=…&tagline=… (dev/brand-footer.ts); adres składa scripts/export-carousel.mjs z flag.
+// Slajd 1: cała plansza okolicy z numerami miejsc i legendą. Dalej po jednym zbliżeniu na każde miejsce z planszy:
 // przybliżony fragment, nazwa i jeden konkret (`tip`, a bez niego pierwszy fakt z `facts`). Eksport: npm run export:carousel <okolica>
 // (scripts/export-carousel.mjs), który przerywa się, gdy treść wychodzi poza strefę bezpieczną (.frame).
 // Plansza powstaje raz, w jednym obrocie, w którym widać wszystkie jej miejsca; piksele kopiujemy na płótna slajdów
@@ -9,8 +11,15 @@ import { createBoard, engine, type Board } from '../src/explainers/capitals/engi
 import { areaById } from '../src/areas';
 import { BOARDS, areaCity } from '../src/explainers/areas/boards';
 import type { Spot } from '../src/schema';
+import { brandFooter } from './brand-footer';
 
-/** wymiary obszaru na planszę w strefie bezpiecznej (px slajdu; zbliżenie ma jeszcze ramkę 3 px) */
+type Lang = 'en' | 'pl';
+/** proporcje slajdu: wysokość przy szerokości 1080 */
+const RATIOS = { '4:5': 1350, '3:4': 1440 } as const;
+type Ratio = keyof typeof RATIOS;
+
+/** wymiary obszaru na planszę w strefie bezpiecznej przy 3:4 (px slajdu; zbliżenie ma jeszcze ramkę 3 px);
+ *  niższy slajd (4:5) odejmuje różnicę wysokości od wysokości planszy i zbliżenia */
 const MAP_W = 936, MAP_H = 560, ZOOM_W = 924, ZOOM_H = 620;
 /** najwyżej tyle pikseli slajdu na piksel planszy w zbliżeniu (jak największe przybliżenie widoku planszy, docs/WIDOK-PLANSZY.md) */
 const ZOOM_MAX = 4;
@@ -22,12 +31,18 @@ const MARK_GAP = 64;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const frames = (n: number) => new Promise<void>((ok) => { const f = () => (n-- <= 0 ? ok() : requestAnimationFrame(f)); f(); });
 
+/** Stałe napisy slajdów w obu językach. */
+const T = {
+  en: { tip: 'From the author', map: 'Map to save', of: 'of', north: 'North' },
+  pl: { tip: 'Od autora', map: 'Mapa do zapisania', of: 'z', north: 'Północ' },
+} as const;
+
 /** Jeden konkret na slajd zbliżenia: uwaga autora, a bez niej pierwszy fakt. Brak obu przerywa eksport (nic nie dopisujemy). */
-export function spotLine(s: Spot): { label: string; text: string } {
-  if (s.tip?.pl.trim()) return { label: 'Od autora', text: s.tip.pl };
-  const f = s.facts.find((x) => x.value.pl.trim());
-  if (!f) throw new Error(`Miejsce ${s.id} nie ma ani "tip", ani faktu z tekstem pl: nie ma czego dać na slajd`);
-  return { label: f.label.pl, text: f.value.pl };
+export function spotLine(s: Spot, lang: Lang = 'en'): { label: string; text: string } {
+  if (s.tip?.[lang].trim()) return { label: T[lang].tip, text: s.tip[lang] };
+  const f = s.facts.find((x) => x.value[lang].trim());
+  if (!f) throw new Error(`Miejsce ${s.id} nie ma ani "tip", ani faktu z tekstem ${lang}: nie ma czego dać na slajd`);
+  return { label: f.label[lang], text: f.value[lang] };
 }
 
 /** Punkt miejsca na płótnie planszy: środek jego prostokąta, a gdy tam stoi coś innego, najbliższy piksel tego miejsca. */
@@ -79,23 +94,37 @@ function marks(pts: { n: number; x: number; y: number; lift?: number }[], w: num
 }
 
 /** Igła kompasu: północ planszy (City.north) w danym obrocie, tym samym rzutem co kompas silnika. */
-function compass(north: [number, number], rot: number) {
+function compass(north: [number, number], rot: number, label: string) {
   let [vx, vy] = north;
   for (let k = 0; k < (rot & 3); k++) [vx, vy] = [-vy, vx];
   const deg = (Math.atan2((vx - vy) * 2, -(vx + vy)) * 180) / Math.PI;
-  return `<span class="compass" aria-label="Północ"><svg viewBox="-20 -20 40 40" style="transform:rotate(${deg.toFixed(1)}deg)"><path d="M0-17 6 2H-6Z" class="n"/><path d="M0 17 6 2H-6Z"/></svg><b>N</b></span>`;
+  return `<span class="compass" aria-label="${label}"><svg viewBox="-20 -20 40 40" style="transform:rotate(${deg.toFixed(1)}deg)"><path d="M0-17 6 2H-6Z" class="n"/><path d="M0 17 6 2H-6Z"/></svg><b>N</b></span>`;
 }
 
 const CREDIT = {
-  osm: 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0.',
-  'osm+terrain': 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0. Wysokości: Terrain Tiles (SRTM, U.S. Geological Survey; ETOPO1, NOAA; EU-DEM, Copernicus, Unia Europejska).',
+  en: {
+    osm: 'Map data © OpenStreetMap contributors, ODbL 1.0.',
+    'osm+terrain': 'Map data © OpenStreetMap contributors, ODbL 1.0. Elevation: Terrain Tiles (SRTM, U.S. Geological Survey; ETOPO1, NOAA; EU-DEM, Copernicus, European Union).',
+  },
+  pl: {
+    osm: 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0.',
+    'osm+terrain': 'Dane mapy © współtwórcy OpenStreetMap, ODbL 1.0. Wysokości: Terrain Tiles (SRTM, U.S. Geological Survey; ETOPO1, NOAA; EU-DEM, Copernicus, Unia Europejska).',
+  },
 } as const;
+
+/** Proporcje i język z adresu strony (?ratio=4:5|3:4&lang=en|pl); bez nich 4:5 i angielski. */
+function pageOptions(search = location.search): { ratio: Ratio; lang: Lang } {
+  const q = new URLSearchParams(search), ratio = q.get('ratio') ?? '4:5', lang = q.get('lang') ?? 'en';
+  if (!(ratio in RATIOS)) throw new Error(`Nieznane proporcje ${ratio}: dostępne ${Object.keys(RATIOS).join(', ')}`);
+  if (lang !== 'en' && lang !== 'pl') throw new Error(`Nieznany język ${lang}: dostępne en, pl`);
+  return { ratio: ratio as Ratio, lang };
+}
 
 /** Buduje slajdy karuzeli okolicy `areaId` w #slides i ustawia body[data-ready] (albo body[data-error] z opisem błędu).
  *  `rotation`: obrót planszy 0–3 (liczba obrotów przyciskiem ROTATE); domyślnie pierwszy, w którym widać wszystkie miejsca. */
 export async function renderCarousel(areaId: string, opts: { rotation?: number } = {}) {
   try {
-    await build(areaId, opts.rotation);
+    await build(areaId, opts.rotation, pageOptions());
     document.body.dataset.ready = '1';
   } catch (e) {
     document.body.dataset.error = e instanceof Error ? e.message : String(e);
@@ -103,13 +132,16 @@ export async function renderCarousel(areaId: string, opts: { rotation?: number }
   }
 }
 
-async function build(areaId: string, want?: number) {
+async function build(areaId: string, want: number | undefined, { ratio, lang }: { ratio: Ratio; lang: Lang }) {
+  document.documentElement.lang = lang;
+  document.body.dataset.ratio = ratio.replace(':', 'x');
+  const cut = RATIOS['3:4'] - RATIOS[ratio], mapH = MAP_H - cut, zoomH = ZOOM_H - cut;
   const area = areaById(areaId);
   if (!area) throw new Error(`Nie ma okolicy ${areaId} w data/areas`);
   const def = area.board ? BOARDS[area.board] : undefined;
   if (!def) throw new Error(`Okolica ${areaId} nie ma planszy (pole "board")`);
   const spots = def.spots.map((id) => area.spots.find((s) => s.id === id)!).filter(Boolean);
-  const lines = spots.map(spotLine);
+  const lines = spots.map((s) => spotLine(s, lang));
   const city = areaCity(area, def);
   // plansza z własnym światem dostaje własną instancję silnika, jak w src/explainers/areas/index.ts
   const wd = def.world, og = wd?.origin ?? 0;
@@ -138,34 +170,34 @@ async function build(areaId: string, want?: number) {
   board.destroy(); work.remove();
 
   const head = (kicker: string) => `<p class="kicker">${esc(kicker)}</p>`;
-  const credit = def.credit ? `<p class="credit">${CREDIT[def.credit]}</p>` : '';
+  const credit = def.credit ? `<p class="credit">${CREDIT[lang][def.credit]}</p>` : '';
 
   // ---------- slajd 1: cała plansza ----------
-  const bw = bx1 - bx0, bh = by1 - by0, k = Math.max(1, Math.ceil(bw / MAP_W), Math.ceil(bh / MAP_H));
+  const bw = bx1 - bx0, bh = by1 - by0, k = Math.max(1, Math.ceil(bw / MAP_W), Math.ceil(bh / mapH));
   const small = shrink(crop(snap, bx0, by0, bw, bh), k);
   const mapPts = pts.map(([x, y], i) => ({ n: i + 1, x: Math.round((x - bx0) / k), y: Math.round((y - by0) / k) }));
-  const map = `${head('Mapa do zapisania')}
-    <h1>${esc(area.name.pl)}</h1>
+  const map = `${head(T[lang].map)}
+    <h1>${esc(area.name[lang])}</h1>
     <figure class="board board-map" style="width:${small.width}px;height:${small.height}px">
-      <span class="canvas" data-canvas="map"></span>${marks(mapPts, small.width, small.height)}${def.north ? compass(def.north, rot) : ''}
+      <span class="canvas" data-canvas="map"></span>${marks(mapPts, small.width, small.height)}${def.north ? compass(def.north, rot, T[lang].north) : ''}
     </figure>
-    <ol class="legend">${spots.map((s, i) => `<li><span class="num">${i + 1}</span>${esc(s.name.pl)}</li>`).join('')}</ol>
+    <ol class="legend">${spots.map((s, i) => `<li><span class="num">${i + 1}</span>${esc(s.name[lang])}</li>`).join('')}</ol>
     ${credit}`;
 
   // ---------- slajdy 2…: zbliżenie na każde miejsce ----------
   const zooms = spots.map((s, i) => {
     const [x0, y0, x1, y1] = boxes[i], w = x1 - x0 + 2 * PAD, h = y1 - y0 + 2 * PAD;
     let z = ZOOM_MAX;
-    while (z > 1 && (w * z > ZOOM_W || h * z > ZOOM_H)) z--;
-    const cw = Math.floor(ZOOM_W / z), ch = Math.floor(ZOOM_H / z);
+    while (z > 1 && (w * z > ZOOM_W || h * z > zoomH)) z--;
+    const cw = Math.floor(ZOOM_W / z), ch = Math.floor(zoomH / z);
     // kadr na środku miejsca, ale przesunięty do wnętrza planszy, gdy wychodziłby za nią (mniej pustego papieru)
     const fit = (c: number, len: number, lo: number, hi: number) => (hi - lo <= len ? Math.round((lo + hi - len) / 2) : Math.max(lo, Math.min(hi - len, c)));
     const cx = fit(Math.round((x0 + x1) / 2 - cw / 2), cw, bx0, bx1), cy = fit(Math.round((y0 + y1) / 2 - ch / 2), ch, by0, by1);
     const [px, py] = pts[i];
     return {
       z, cv: crop(snap, cx, cy, cw, ch),
-      html: `${head(`${area.name.pl} · ${i + 1} z ${spots.length}`)}
-        <h1 class="h-spot"><span class="num">${i + 1}</span>${esc(s.name.pl)}</h1>
+      html: `${head(`${area.name[lang]} · ${i + 1} ${T[lang].of} ${spots.length}`)}
+        <h1 class="h-spot"><span class="num">${i + 1}</span>${esc(s.name[lang])}</h1>
         <figure class="board board-zoom" style="width:${cw * z}px;height:${ch * z}px">
           <span class="canvas" data-canvas="zoom"></span>${marks([{ n: i + 1, x: (px - cx) * z, y: (py - cy) * z, lift: 64 }], cw * z, ch * z)}
         </figure>
@@ -176,7 +208,8 @@ async function build(areaId: string, want?: number) {
 
   const slides = [map, ...zooms.map((x) => x.html)];
   const root = document.getElementById('slides')!;
-  root.innerHTML = slides.map((s, i) => `<section class="slide" data-n="${i + 1}"><div class="frame">${s}</div></section>`).join('');
+  const foot = brandFooter();
+  root.innerHTML = slides.map((s, i) => `<section class="slide" data-n="${i + 1}"><div class="frame">${s}</div>${foot}</section>`).join('');
   const sec = root.querySelectorAll<HTMLElement>('.slide');
   const put = (el: HTMLElement, c: HTMLCanvasElement, z: number) => {
     c.style.width = `${c.width * z}px`; c.style.height = `${c.height * z}px`;

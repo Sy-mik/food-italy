@@ -57,6 +57,10 @@ h1 em { font-style: italic; color: var(--accent); }
   position: absolute; left: 0; right: 0; bottom: 320px; margin: 0; text-align: center;
   font: 600 26px/1 var(--font-ui); letter-spacing: 0.14em; color: var(--ink-muted);
 }
+/* stopka marki (dev/brand-footer.ts) w pasie licznika, nad dolnymi ~300 px zasłanianymi przez Instagram:
+   stopka z lewej, licznik przesuwa się na prawo; .frame zostaje bez zmian */
+.slide > .brand-foot { left: 96px; bottom: 320px; max-width: 760px; }
+.has-foot .count { left: auto; right: 96px; text-align: right; }
 
 /* drzewo rodziny (slajd 7) */
 .h-tree { font-size: 96px; }

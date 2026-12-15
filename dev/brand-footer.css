@@ -1,0 +1,10 @@
+/* Stopka marki (dev/brand-footer.ts): jedna linia w stylu aplikacji, nazwa Bodoni kursywą, handle w kolorze akcentu.
+   Położenie na slajdzie ustawiają story.css i carousel.css. */
+.brand-foot {
+  position: absolute; margin: 0; display: flex; align-items: baseline; gap: 14px; white-space: nowrap;
+  color: var(--ink); font-family: var(--font-ui);
+}
+.brand-foot .bf-name { font: italic 600 36px/1 var(--font-display); }
+.brand-foot .bf-handle { font: 600 30px/1 var(--font-ui); color: var(--accent); }
+.brand-foot .bf-tag { font: 500 26px/1 var(--font-ui); color: var(--ink-muted); }
+.brand-foot .bf-sep { font: 600 30px/1 var(--font-ui); color: var(--ink-muted); }

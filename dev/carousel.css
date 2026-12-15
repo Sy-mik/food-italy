@@ -1,5 +1,6 @@
-/* Slajdy karuzeli 3:4, 1080×1440, w stylu ricettario jak story (dev/story.css). Treść trzymamy w .frame (strefa bezpieczna):
-   eksport (scripts/export-carousel.mjs) przerywa się, gdy cokolwiek z niej wychodzi. */
+/* Slajdy karuzeli 4:5 (1080×1350, domyślnie) albo 3:4 (1080×1440, body[data-ratio="3x4"]), w stylu ricettario jak story
+   (dev/story.css). Treść trzymamy w .frame (strefa bezpieczna): eksport (scripts/export-carousel.mjs) przerywa się,
+   gdy cokolwiek z niej wychodzi albo gdy stopka marki na nią zachodzi. */
 * { box-sizing: border-box; }
 body { margin: 0; background: #555; }
 #slides { display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
@@ -7,9 +8,10 @@ body { margin: 0; background: #555; }
 .work { position: absolute; left: -100000px; top: 0; }
 
 .slide {
-  position: relative; width: 1080px; height: 1440px; flex: none; overflow: hidden;
+  position: relative; width: 1080px; height: 1350px; flex: none; overflow: hidden;
   background: var(--paper); color: var(--ink); font-family: var(--font-ui);
 }
+body[data-ratio="3x4"] .slide { height: 1440px; }
 .slide::before, .slide::after { content: ''; position: absolute; pointer-events: none; }
 .slide::before { inset: 30px; border: 3px solid var(--ink); }
 .slide::after { inset: 42px; border: 1.5px solid var(--ink); }
@@ -48,3 +50,10 @@ h1 { margin: 0; font: 700 92px/1.02 var(--font-display); letter-spacing: -0.01em
 .fact-k { margin: 0 0 12px; font: 600 30px/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
 .fact-v { margin: 0; font: italic 500 46px/1.25 var(--font-display); }
 .credit { margin: 0; font: 20px/1.3 var(--font-ui); color: var(--ink-muted); }
+
+/* stopka marki (dev/brand-footer.ts): etykieta na dolnej podwójnej ramce, jak tytuł na grzbiecie książki;
+   papier pod nią przerywa obie linie ramki, a do .frame zostaje ponad 20 px */
+.slide > .brand-foot {
+  left: 50%; bottom: 36px; transform: translate(-50%, 50%); max-width: 960px;
+  padding: 10px 26px; background: var(--paper);
+}
