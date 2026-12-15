@@ -33,7 +33,8 @@
 // w `text` i `more` stoi w którymś ze źródeł `src` (otwarte hasła it.wikipedia, sprawdzone 16 grudnia 2026).
 // Punkty: współrzędne z haseł it.wikipedia (gmina, zamek, płaskowyż) albo z scripts/flat-map/osm-places.json (`atSrc`).
 // Pieczątki w stolicy dostają punkt stolicy. Każdy punkt leży w swoim regionie według public/data/regions.topo.json.
-// `draw` to podpowiedź do winiety (B-126, B-127): znak miejsca i produkt mają się zgadzać z tekstem (NAKLEJKI.md, zasada 9).
+// `draw` to podpowiedź do winiety (B-126, B-127), nie fakt ze źródła: znak miejsca i produkt mają się zgadzać z tekstem
+// (NAKLEJKI.md, zasada 9), a szczegóły rysunku (krajobraz, naczynia) są umowne.
 import type { TagInfo } from '../../engine';
 
 export interface RegionPlaces {
@@ -108,9 +109,9 @@ export const VALLE_D_AOSTA: RegionPlaces = {
     bosses: 'Wikipedia (it): Saint-Rhémy-en-Bosses, 45°49′25.48″N 7°10′55.88″E (Saint-Léonard)',
   },
   draw: {
-    forno: 'pieczątka: tegole (cienkie okrągłe ciastka)',
+    forno: 'pieczątka: tegole na talerzyku',
     trattoria: 'pieczątka: garnek carbonade z polentą',
-    arnad: 'drewniana kadź z płatami słoniny i ziołami (szałwia, rozmaryn, liść laurowy), wieś w dolinie',
+    arnad: 'pojemnik z płatami słoniny i ziołami (szałwia, rozmaryn, liść laurowy), wieś w dolinie',
     valpelline: 'wejście do starej kopalni z regałem dojrzewających kręgów fontiny, krowy rasy valdostana na hali, garnek seupy',
     bosses: 'szynka na posłaniu z siana, wieś wysoko w górach przy drodze na przełęcz Wielki Świętego Bernarda, deska z mocettą',
   },
@@ -145,7 +146,7 @@ export const TRENTINO_ALTO_ADIGE: RegionPlaces = {
       ['The name', 'Canederli is a borrowing from German; in German they are Semmelknödel.'],
       ['The chapel', 'It dates from 1131, older than the castle around it.']],
       src: [['Wikipedia (it): Canederli', WIKI + 'Canederli'], ['Wikipedia (it): Castel d’Appiano', WIKI + 'Castel_d%27Appiano']] },
-    { id: 'riva', name: 'Riva del Garda · carne salada', text: 'Riva del Garda looks out over Lake Garda. A copy of Maestro Martino da Como’s cookbook found here describes a “carbonata di carne salata”.', dishes: ['carne-salada'], more: [
+    { id: 'riva', name: 'Riva del Garda · carne salada', text: 'Riva del Garda looks out over Lake Garda. A copy of De arte coquinaria by Maestro Martino da Como found here describes a “carbonata di carne salata”.', dishes: ['carne-salada'], more: [
       ['The cure', 'The meat is cured with salt, black pepper and garlic for at least 15 days; injecting brine is not allowed.'],
       ['How it is eaten', 'Raw in thin slices or cooked, traditionally with beans.'],
       ['The label', 'A PGI, made in the whole province of Trento except three communes of the Tesino.']],
@@ -191,7 +192,7 @@ export const FRIULI_VENEZIA_GIULIA: RegionPlaces = {
       ['The name', 'It comes from “Preis Prinzessin”, which the people of Trieste later bent into presnitz.'],
       ['Not Sissi’s', 'Calling it “Sissi’s cake” is a mistake of dates: it seems to have been first made in 1832, five years before the empress was born.']],
       src: [['Wikipedia (it): Presnitz', WIKI + 'Presnitz']] },
-    { id: 'sandaniele', name: 'San Daniele · prosciutto', text: 'San Daniele del Friuli sits on top of a hill at 252 m, above the clear waters of the Tagliamento. Its ham is made only from the legs of Italian pigs and sea salt, with no preservatives.', dishes: ['prosciutto-san-daniele'], more: [
+    { id: 'sandaniele', name: 'San Daniele · prosciutto', text: 'San Daniele del Friuli sits on top of a hill at 252 m. Its ham is made only from the legs of Italian pigs and sea salt, with no preservatives.', dishes: ['prosciutto-san-daniele'], more: [
       ['The trotter', 'The ham keeps its “zampino”, the trotter.'],
       ['Time', 'Production takes at least 13 months.'],
       ['The label', 'Protected by Italian law since 1970 and a PDO since 1996.'],
@@ -219,7 +220,7 @@ export const FRIULI_VENEZIA_GIULIA: RegionPlaces = {
     { id: 'tramontina', name: 'Val Tramontina · pitina', text: 'Pitina comes from the Val Tramontina, in the Carnic Prealps: small balls of minced meat rolled in maize flour and smoked.', dishes: ['pitina'], more: [
       ['The meat', 'Originally only sheep or goat, or game from the high mountains.'],
       ['The smoke', 'The balls were smoked on the shelf over the hearth, burning mostly mountain pine.'],
-      ['The label', 'A PGI since 2018.'],
+      ['The label', 'Today it is a PGI.'],
       ['The park', 'Tramonti di Sopra lies in the upper Val Tramontina, inside the Friulian Dolomites nature park.']],
       src: [['Wikipedia (it): Pitina', WIKI + 'Pitina'], ['Wikipedia (it): Tramonti di Sopra', WIKI + 'Tramonti_di_Sopra']] },
   ],
@@ -244,7 +245,7 @@ export const FRIULI_VENEZIA_GIULIA: RegionPlaces = {
   draw: {
     osteria: 'pieczątka: miska joty z fasolą i kapustą',
     pasticceria: 'pieczątka: presnitz zwinięty w pierścień',
-    sandaniele: 'miasteczko na szczycie wzgórza nad rzeką Tagliamento, szynki z racicą na belce',
+    sandaniele: 'miasteczko na szczycie wzgórza, szynki z racicą na belce',
     sauris: 'wieś w górach nad jeziorem, wędzarnia z dymem bukowym i szynkami, talerz cjarsons z masłem',
     montasio: 'płaskowyż z malgą i krowami pod skalną ścianą Jôf di Montasio, kręgi sera, patelnia z frico',
     natisone: 'wieś w zielonej dolinie nad rzeką, gubana w kształcie ślimaka na stole',
@@ -263,7 +264,7 @@ export const MARCHE: RegionPlaces = {
       ['From the north', 'Stockfish spread in Italy from Venice in the 1400s; today a Norwegian archipelago is the largest producer in the world.'],
       ['The academy', 'In 1997 the Accademia dello stoccafisso all’anconitana was founded at Portonovo to protect the tradition.']],
       src: [['Wikipedia (it): Stoccafisso all’anconitana', WIKI + 'Stoccafisso_all%27anconitana']] },
-    { id: 'porto', name: 'Porto · brodetto', text: 'Brodetto, the fish soup of the Adriatic: many kinds of fish, at least nine or ten, which change with the season, poured over slices of toasted bread.', dishes: ['brodetto'], more: [
+    { id: 'porto', name: 'Porto · brodetto', text: 'Brodetto, a fish soup made with many kinds of fish, at least nine or ten, which change with the season, poured over slices of toasted bread.', dishes: ['brodetto'], more: [
       ['Along the coast', 'In Porto Recanati it has saffron; in San Benedetto del Tronto no tomato, but peppers and vinegar; in Fano tomato paste and vinegar.']],
       src: [['Wikipedia (it): Brodetto', WIKI + 'Brodetto']] },
     { id: 'ascoli', name: 'Ascoli Piceno · olives', text: 'In Ascoli Piceno, green olives of the Ascolana Tenera variety are stuffed with pork and beef, nutmeg, egg yolk and grated Parmigiano Reggiano, then floured, dipped in egg, breaded and fried.', dishes: ['olive-ascolane', 'frustingo'], more: [
