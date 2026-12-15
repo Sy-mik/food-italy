@@ -12,9 +12,6 @@
 // cieśniną w Reggio, pergola zamiast ścian wędzarni w Spilinga.
 import GEO from '../data/calabria.flat.json';
 import { compass, scaleBar, boat } from './art';
-import { sceneOsteria } from './scenes/osteria';
-import { sceneSalumeria } from './scenes/salumeria';
-import { sceneForno } from './scenes/forno';
 import type { FlatRegion } from './region';
 
 export const CALABRIA_FLAT_LEDE = 'All of Calabria as a paper map, north at the top: the region is cut from stacked sheets, one for each band of height (Pollino, Sila, Serre and Aspromonte), and its neighbours stay one pale sheet. The pictures of the places are drawn much larger than they really are; Pizzo, Tropea and Spilinga are close together, so their pictures stand out at sea with a line to the real spot. Catanzaro is near the Ionian coast. Pick a place to open its big card.';
@@ -134,7 +131,9 @@ const M = GEO.marks as Record<string, number[]>;
 const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y] = M[k];
   return `<path d="M${x - 1.4} ${y + 0.8}l1.4-2.4 1.4 2.4z" fill="#2a1c12"/><text class="peak" x="${x + dx}" y="${y + dy}">${label}</text>`; };
 
-export const CALABRIA: FlatRegion = {
+/** Sama mapa SVG: bez scen i znaczników dużej karty (calabria-board.ts), bo płynne przybliżanie mapy Włoch
+ *  (src/map/seamless.ts, B-095) bierze stąd tylko geometrię, miejsca i winiety, jak SARDEGNA_MAP. Plansza: CALABRIA. */
+export const CALABRIA_MAP: FlatRegion = {
   city: 'catanzaro', code: '18', name: 'Calabria',
   geo: GEO,
   bands: ['200', '500', '900', '1300', '1700'],
@@ -161,12 +160,4 @@ export const CALABRIA: FlatRegion = {
   frame: [-84, -132, 76, 140],
   // granica z Basilicatą biegnie przez Pollino, na północ od 39,85° (y < -96 km)
   borderBox: [-200, -200, 200, -96],
-  // własne sceny dużej karty (B-036, 14 grudnia 2026): miejsca Catanzaro, które bez sceny pokazywały winietę samego miasta
-  scenes: { osteria: sceneOsteria, salumeria: sceneSalumeria, forno: sceneForno },
-  /** znaczniki na scenach karty: punkty sceny 320 × 200 z kodu scen (przesunięty element = nowy punkt) */
-  hotspots: {
-    osteria: { 'In bread': [240, 157], 'Morning snack': [280, 150], 'The name': [64, 162] },
-    salumeria: { 'The meat': [104, 139], Pressed: [42, 131] },
-    forno: { 'On paper': [152, 119], When: [243, 109] },
-  },
 };

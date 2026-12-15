@@ -32,9 +32,10 @@ const BLOCK_W = 58, ROUTE_W = 34;
  *  nazwa wioski stoi wtedy niżej, pod pieczątką. */
 const STAMP_PX = 22, STAMP_Y = 14, NAME_Y = 14, NAME_Y_STAMP = 37;
 
-/** `fadeCity`: pilot ?seamless (B-086): wioski, klocki i szlaki tego miasta dostają klasę .seamless-under i gasną pod mapą
- *  z papieru (style.css); bez flagi nie ma tej klasy. */
-export function createMapPlots(viewport: Layer, projection: GeoProjection, open: (dishOrCity: string, trigger: HTMLElement) => void, fadeCity?: string) {
+/** `fadeRegion`: pilot ?seamless (B-086): wioski, klocki i szlaki miasta, dla którego zwraca kod regionu z mapą z papieru
+ *  w kamerze, dostają klasę .seamless-under i data-seamless="<kod>" i gasną pod tą mapą (src/map/seamless.ts, underCss);
+ *  bez flagi nie ma tej klasy. */
+export function createMapPlots(viewport: Layer, projection: GeoProjection, open: (dishOrCity: string, trigger: HTMLElement) => void, fadeRegion?: (city: string) => string | undefined) {
   // pod stolicami: herby, nazwy i specjały zostają na wierzchu
   const layer = viewport.insert('g', '.capitals').attr('class', 'map-plots');
   const sprites = new Map<string, Promise<Plot[]>>();
@@ -143,7 +144,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     e.append('image').attr('preserveAspectRatio', 'none');
     e.append('title');
     const all = e.merge(sel).order();
-    if (fadeCity) all.classed('seamless-under', (p) => p.city === fadeCity);
+    if (fadeRegion) all.classed('seamless-under', (p) => !!fadeRegion(p.city)).attr('data-seamless', (p) => fadeRegion(p.city) ?? null);
     all.attr('aria-label', (p) => `${p.name}: open the ${p.city} board`);
     all.select('title').text((p) => p.name);
     all.select('image').each(function (p) {
@@ -193,7 +194,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
     gRoutes.append('g').attr('class', 'map-route-lines').selectAll('path').data(list.filter((p) => capOf(p.city))).enter().append('path')
       .attr('class', 'map-route')
       .attr('d', (p) => { const [cx, cy] = capOf(p.city)!, mx = (cx + p.x) / 2, my = (cy + p.y) / 2, dx = p.x - cx, dy = p.y - cy; return `M${cx},${cy}Q${mx - dy * 0.18},${my + dx * 0.18} ${p.x},${p.y}`; });
-    if (fadeCity) gRoutes.selectAll<SVGPathElement, Plot>('path.map-route').classed('seamless-under', (p) => p.city === fadeCity);
+    if (fadeRegion) gRoutes.selectAll<SVGPathElement, Plot>('path.map-route').classed('seamless-under', (p) => !!fadeRegion(p.city)).attr('data-seamless', (p) => fadeRegion(p.city) ?? null);
     const marks = blocks(gRoutes, list, ROUTE_W, 'map-route-mark');
     // pieczątka dania jak dawniej pod stolicami: krążek w kolorze kategorii z ikoną; pełna nazwa dania w dymku
     if (detail) marks.each(function (p) {

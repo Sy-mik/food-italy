@@ -1,7 +1,7 @@
 import './tokens.css';
 import './style.css';
 import { geoPath, geoContains } from 'd3-geo';
-import { select } from 'd3-selection';
+import { pointers, select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
 import type { Feature } from 'geojson';
@@ -28,6 +28,7 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { demo, mapDesign } from './demo-flags';
 import type { Seamless } from './map/seamless';
+import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -55,12 +56,23 @@ const state = {
 const { regions, borders: regionBorders, landTint } = await loadRegions();
 let provinces: Geo<ProvProps>[] = [];
 let provincesMesh: any = null;
-// pilot ?seamless (niżej): granice prowincji Sardynii osobno od reszty, bo gasną razem z regionem pod spodem z papieru
-const SEAMLESS = demo('seamless'), SEAMLESS_REGION = '20';
-let sardProvMesh: any = null;
+// pilot ?seamless (niżej): regiony z mapą z papieru w kamerze mapy kraju. Kod ISTAT → leniwie wczytywana mapa z papieru
+// (sama mapa, bez scen planszy) i dla regionu z sąsiadami maska (src/map/clip/, scripts/seamless-clip.mjs). Jedyne miejsce
+// z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
+// Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
+const SEAMLESS = demo('seamless');
+const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] } }>> = {
+  '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
+  '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
+    .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
+};
+const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
+const seamlessProvMesh: Record<string, any> = {};
 const provincesReady = loadProvinces().then((p) => {
   ({ provinces, provincesMesh } = p);
-  if (SEAMLESS) [provincesMesh, sardProvMesh] = [p.meshWhere((c) => c !== SEAMLESS_REGION), p.meshWhere((c) => c === SEAMLESS_REGION)];
+  if (!SEAMLESS) return;
+  provincesMesh = p.meshWhere((c) => !SEAMLESS_CODES.includes(c));
+  for (const code of SEAMLESS_CODES) seamlessProvMesh[code] = p.meshWhere((c) => c === code);
 });
 const projection = createProjection();
 const interior = createInterior(projection);
@@ -75,14 +87,15 @@ waves.append('path').attr('d', 'M0 8q6.5-6 13 0t13 0').attr('fill', 'none').attr
 const viewport = svg.append('g').attr('class', 'viewport');
 const gSea = viewport.append('rect').attr('class', 'sea').attr('fill', 'url(#waves)');
 const gLandShadow = viewport.append('path').attr('class', 'land-shadow');
-// pilot ?seamless: cień lądu i granice prowincji Sardynii w osobnych grupach, które src/map/seamless.ts przygasza
-const sardUnder: SVGGElement[] = [];
-const sardGroup = () => { const g = viewport.append('g'); sardUnder.push(g.node()!); return g; };
-const gSardShadow = SEAMLESS ? sardGroup().append('path').attr('class', 'land-shadow') : null;
+// pilot ?seamless: cień lądu i granice prowincji każdego regionu z mapą z papieru w osobnych grupach, które
+// src/map/seamless.ts przygasza
+const seamlessUnder: Record<string, SVGGElement[]> = {};
+const underGroup = (code: string) => { const g = viewport.append('g'); (seamlessUnder[code] ??= []).push(g.node()!); return g; };
+const gSeamlessShadow = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'land-shadow')] as const);
 const gRegions = viewport.append('g').attr('class', 'regions');
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
-const gSardProvBorders = SEAMLESS ? sardGroup().append('path').attr('class', 'prov-borders') : null;
+const gSeamlessProvBorders = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'prov-borders')] as const);
 const gRegBorders = viewport.append('path').attr('class', 'reg-borders');
 // obrys wybranego regionu w kolorze akcentu, nad granicami (docs/PLAN-UX.md, krok 2)
 const gSelected = viewport.append('path').attr('class', 'region-outline');
@@ -94,7 +107,8 @@ const path = geoPath(projection);
 // regionu, plus dema szlaków (src/map-plots.ts). W domyślnym stylu modułu wiosek i workera obrazków nie ma w ogóle.
 // Wczytany tu, przed znacznikami niżej, bo jego warstwa ma leżeć pod nimi (insert przed .capitals).
 const mapPlots = mapDesign() === 'voxel'
-  ? (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key), SEAMLESS ? CAPITAL_OF_REGION[SEAMLESS_REGION] : undefined)
+  ? (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key),
+    SEAMLESS ? (city) => SEAMLESS_CODES.find((code) => CAPITAL_OF_REGION[code] === city) : undefined)
   : null;
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
@@ -129,45 +143,78 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     state.k = e.transform.k;
     if (prevDetail !== state.k >= PROVINCE_K) updateLevel();
     rescale();
-    if (SEAMLESS) seamlessZoom();
+    if (SEAMLESS) seamlessZoom(e.sourceEvent);
   });
 svg.call(zoom).on('dblclick.zoom', null);
 
-// ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru Sardynii w kamerze mapy ----------
-// Moduł (src/map/seamless.ts) i jego dane wczytują się dopiero, gdy Sardynia jest w kadrze i przybliżenie przekracza
-// ok. ×1,8; z ?seamless=off (src/demo-flags.ts) nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na
-// stronę (B-085).
+// ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru regionu w kamerze mapy ----------
+// Moduł (src/map/seamless.ts) i dane regionu wczytują się dopiero, gdy przybliżenie przekracza ok. ×1,8, a gest celuje
+// w region (regionTargeted); każdy region osobno (SEAMLESS_REGIONS), więc Kalabria nie pobiera Sardynii i odwrotnie.
+// Z ?seamless=off (src/demo-flags.ts) nic z tego się nie wykonuje. ?seamless=img: bitmapa, jedna próba na region i stronę
+// (B-085).
 const SEAMLESS_MODE = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
-let seamless: Seamless | null = null, seamlessLoading = false;
-/** Czy Sardynia (prostokąt regionu poszerzony o `pad` px mapy przy k = 1) jest choć trochę w kadrze. */
-function sardiniaInView(pad = 0) {
-  const sar = regions.find((r) => r.properties.reg_istat_code === SEAMLESS_REGION);
-  if (!sar) return false;
-  const [[x0, y0], [x1, y1]] = path.bounds(sar), t = state.transform;
-  const [a, b] = [t.apply([x0 - pad, y0 - pad]), t.apply([x1 + pad, y1 + pad])];
+const seamless = new Map<string, Seamless>(), seamlessLoading = new Set<string>();
+/** zapas (px ekranu) wokół prostokąta regionu, w którym punkt gestu albo środek kadru jeszcze celuje w region */
+const FOCUS_PX = 24;
+/** Prostokąt regionu na ekranie, poszerzony o `pad` px mapy przy k = 1. */
+function regionRect(code: string, pad = 0) {
+  const f = regions.find((r) => r.properties.reg_istat_code === code);
+  if (!f) return null;
+  const [[x0, y0], [x1, y1]] = path.bounds(f), t = state.transform;
+  return [t.apply([x0 - pad, y0 - pad]), t.apply([x1 + pad, y1 + pad])];
+}
+/** Czy region (prostokąt poszerzony o `pad`) jest choć trochę w kadrze: wtedy wczytany spód i naklejki się rysują. */
+function regionInView(code: string, pad = 0) {
+  const r = regionRect(code, pad);
+  if (!r) return false;
+  const [a, b] = r;
   return !(b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height);
 }
-function seamlessZoom() {
-  // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086)
-  if (seamless) return seamless.zoom(state.k, sardiniaInView(20));
-  if (seamlessLoading || state.k < 1.8 || !sardiniaInView()) return;
-  seamlessLoading = true;
-  void import('./map/seamless').then(async (m) => {
+/** Czy gest celuje w region (B-095): punkt gestu (kursor przy kółku i przesuwaniu, środek palców) albo środek kadru leży
+ *  w prostokącie regionu z zapasem FOCUS_PX. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie
+ *  przybliżanie Lacjum ×2,5 pobierało Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru. */
+function regionTargeted(code: string, focus: [number, number] | null) {
+  const r = regionRect(code);
+  if (!r) return false;
+  const [a, b] = r;
+  const hit = (p: [number, number]) => p[0] >= a[0] - FOCUS_PX && p[0] <= b[0] + FOCUS_PX && p[1] >= a[1] - FOCUS_PX && p[1] <= b[1] + FOCUS_PX;
+  return (!!focus && hit(focus)) || hit([width / 2, height / 2]);
+}
+/** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
+function gestureFocus(ev: Event | null | undefined): [number, number] | null {
+  const ps = ev ? pointers(ev, svg.node()) : [];
+  if (!ps.length) return null;
+  return [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
+}
+function seamlessZoom(ev?: Event | null) {
+  let focus: [number, number] | null | undefined;
+  for (const code of SEAMLESS_CODES) {
+    const s = seamless.get(code);
+    // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086)
+    if (s) { s.zoom(state.k, regionInView(code, 20)); continue; }
+    if (seamlessLoading.has(code) || state.k < 1.8) continue;
+    if (focus === undefined) focus = gestureFocus(ev);
+    if (regionTargeted(code, focus)) loadSeamless(code);
+  }
+}
+function loadSeamless(code: string) {
+  seamlessLoading.add(code);
+  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip }]) => {
     const s = m.createSeamless({
-      after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
-      region: () => gRegions.select<SVGPathElement>(`path[data-region="${SEAMLESS_REGION}"]`).node(),
-      under: sardUnder,
+      R, clip, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
+      region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
+      under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
       stickersBefore: gLabels.node()!,
       open: (key, trigger) => showExplainer('capitals', trigger as HTMLElement, key),
     });
     await s.ready;
-    seamless = s;
-    s.zoom(state.k, sardiniaInView(20));
+    seamless.set(code, s);
+    s.zoom(state.k, regionInView(code, 20));
   }).catch((e) => {
-    // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na stronę
-    if (SEAMLESS_MODE === 'svg') seamlessLoading = false;
-    console.warn('seamless: Sardinia paper base failed to load', e);
+    // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
+    if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
+    console.warn('seamless: paper base failed to load for region', code, e);
   });
 }
 
@@ -267,8 +314,9 @@ function drawCapitals() {
   all.select('g.capital-btn')
     .attr('aria-label', (c) => c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
   // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
-  // pilot ?seamless (B-086): herb Cagliari gaśnie pod mapą z papieru Sardynii (style.css, .seamless-under); nazwa zostaje
-  if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => c.code === SEAMLESS_REGION);
+  // pilot ?seamless (B-086): herb stolicy gaśnie pod mapą z papieru regionu (.seamless-under, src/map/seamless.ts); nazwa zostaje
+  if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code))
+    .attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
     if (c.built) {
@@ -313,12 +361,12 @@ function render() {
   const padX = phone ? Math.max(pad, 44) : pad;
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
-  seamless?.reproject();
+  for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
   gSea.attr('x', -width * 2).attr('y', -height * 2).attr('width', width * 5).attr('height', height * 5);
-  gLandShadow.attr('d', path({ type: 'FeatureCollection', features: SEAMLESS ? regions.filter((r) => r.properties.reg_istat_code !== SEAMLESS_REGION) : regions } as any));
-  gSardShadow?.attr('d', path({ type: 'FeatureCollection', features: regions.filter((r) => r.properties.reg_istat_code === SEAMLESS_REGION) } as any));
+  gLandShadow.attr('d', path({ type: 'FeatureCollection', features: SEAMLESS ? regions.filter((r) => !SEAMLESS_CODES.includes(r.properties.reg_istat_code)) : regions } as any));
+  for (const [code, p] of gSeamlessShadow) p.attr('d', path({ type: 'FeatureCollection', features: regions.filter((r) => r.properties.reg_istat_code === code) } as any));
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path')
     .data(regions, (d) => d.properties.reg_istat_code)
     .join('path')
@@ -369,7 +417,7 @@ function drawProvinces() {
     .on('mouseleave', hideTip)
     .on('click', (e, d) => { e.stopPropagation(); selectProvince(d); });
   gProvBorders.attr('d', path(provincesMesh));
-  gSardProvBorders?.attr('d', path(sardProvMesh));
+  for (const [code, p] of gSeamlessProvBorders) p.attr('d', path(seamlessProvMesh[code]));
 }
 
 /** Znaki, nazwy i etykiety zachowują stały rozmiar na ekranie niezależnie od zoomu. */
@@ -381,7 +429,7 @@ function rescale() {
   layers.rescale(k);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
-  gSardShadow?.attr('transform', `translate(${3 / k},${4 / k})`);
+  for (const [, p] of gSeamlessShadow) p.attr('transform', `translate(${3 / k},${4 / k})`);
   gCapitals.selectAll<SVGGElement, Capital>('g.capital').attr('transform', (c) => `translate(${c.x},${c.y}) scale(${1 / k})`);
   gOrigin.selectAll<SVGGElement, [number, number]>('g').attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / k})`);
   gLabels.selectAll<SVGTextElement, unknown>('text').attr('transform', function () {

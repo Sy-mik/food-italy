@@ -1,16 +1,22 @@
-// Pilot płynnego przybliżania (B-079, krok 1 kierunku B-078; badanie R-001): spód mapy z papieru Sardynii, czyli
-// płycizna, wybrzeże i arkusze wysokości z regions/data/sardegna.flat.json, narysowany w kamerze mapy Włoch (g.viewport,
-// d3-zoom) i przenikany samym kryciem, gdy mapa przybliża się do Sardynii. Bez winiet, podpisów, ramy, tytułu i szpilek:
+// Pilot płynnego przybliżania (B-079, krok 1 kierunku B-078; badanie R-001): spód mapy z papieru regionu, czyli
+// płycizna, wybrzeże i arkusze wysokości z regions/data/<region>.flat.json, narysowany w kamerze mapy Włoch (g.viewport,
+// d3-zoom) i przenikany samym kryciem, gdy mapa przybliża się do regionu. Najpierw Sardynia, od B-095 też Kalabria:
+// jeden egzemplarz na region (createSeamless), regiony i ich dane wymienia SEAMLESS_REGIONS w main.ts. Bez winiet, podpisów, ramy, tytułu i szpilek:
 // znaki, nazwy i wioski mapy kraju zostają nad nim, a kliknięcia przechodzą do regionu i prowincji pod spodem.
 // Domyślnie włączony od B-094 (D-033), wyłącza go ?seamless=off (demo('seamless') w src/demo-flags.ts); main.ts wczytuje
-// ten moduł leniwie (import()), dopiero gdy Sardynia jest w kadrze i przybliżenie przekroczy ×1,8 (seamlessZoom).
+// ten moduł i dane regionu leniwie (import()), dopiero gdy region jest w środku gestu albo kadru i przybliżenie przekroczy
+// ×1,8 (seamlessZoom); każdy region osobno.
 // Wyniki pomiarów: docs/WIDOK-PLANSZY.md.
 //
 // Dopasowanie: mapa z papieru ma georeferencję (regions/flat/index.ts, metrics): punkt (długość, szerokość) → km wokół
 // `center` = [szerokość, długość], KM_LON = 111,32·cos(szerokość środka), KM_LAT = 110,99, y w dół. Tu odwrotnie: każdy
-// wierzchołek z km do (długość, szerokość), potem projekcją mapy kraju. Planszę trzeba obrócić o ok. 2,3° (zbieżność
-// południków stożkowej konforemnej na 9°E), a jej układ km nie jest konforemny, więc wierzchołki liczymy dokładnie,
-// zamiast jednej macierzy (różnica do najlepszej macierzy do 0,9 km).
+// wierzchołek z km do (długość, szerokość), potem projekcją mapy kraju. Planszę trzeba obrócić (zbieżność południków
+// stożkowej konforemnej: Sardynia ok. 2,3°, Kalabria ok. 2,6° w drugą stronę), a jej układ km nie jest konforemny, więc
+// wierzchołki liczymy dokładnie, zamiast jednej macierzy (różnica do najlepszej macierzy do 0,9 km).
+//
+// Region z sąsiadami (B-095, Kalabria; mapa z papieru ma pole `region`): mapa z papieru pokazuje też ląd sąsiadów
+// (Basilicata, Sycylia), więc cały spód jest przycięty maską z src/map/clip/<region>.json (scripts/seamless-clip.mjs):
+// ląd regionu z granic ISTAT mapy kraju i jego morze przybrzeżne. Granica lądowa to ten sam łuk, który rysuje mapa kraju.
 //
 // Dwa sposoby rysowania, do porównania pomiarem:
 //  - 'svg' (domyślnie): przeliczone ścieżki w SVG mapy; cienie arkuszy to przesunięte ciemne kopie (bez feDropShadow,
@@ -23,27 +29,28 @@
 // osobno dla Sardynii, w grupach `under`), a kolor warstwy, który region pokazuje wypełnieniem (paszport, nitka,
 // przygaszenie przy wybranym innym regionie), kładzie się półprzezroczyście nad spodem (path.seamless-tint, style.css).
 //
-// Krok 2 (B-086, D-021): voxelowe ikony mapy kraju na Sardynii (herb Cagliari, wioski z pieczątkami i nazwami, klocki
-// ?demo=blocks, szlaki do wiosek) gasną tą samą krzywą co region (klasa .seamless-under, style.css), a na ich miejscu
+// Krok 2 (B-086, D-021): voxelowe ikony mapy kraju w regionie (herb stolicy, wioski z pieczątkami i nazwami, klocki
+// ?demo=blocks, szlaki do wiosek) gasną tą samą krzywą co region (klasa .seamless-under z data-seamless="<kod regionu>",
+// reguły z underCss niżej), a na ich miejscu
 // w tej samej kamerze stoją papierowe naklejki z winietami mapy z papieru (sticker() z art.ts, te same rysunki co na
 // planszy), w jej położeniu (miejsca z PLOT_WHERE przesunięte o `off` km jak w regions/flat/index.ts, layoutOf) i jej
 // wielkości (winieta szeroka na 26 km), więc rosną z przybliżeniem. Bez podpisów, kropek, linii i pieczątek stolicy.
-// Kliknięcie otwiera planszę Cagliari na tym miejscu (#explainer/capitals/cagliari/<miejsce>), winieta miasta samą
+// Kliknięcie otwiera planszę stolicy na tym miejscu (np. #explainer/capitals/cagliari/<miejsce>), winieta miasta samą
 // planszę, jak stolica. Kliknięcia przechodzą z ikon na naklejki przy kryciu spodu SWAP (wtedy jedne i drugie są
 // równie widoczne), a przy pełnym kryciu ikon nie ma (visibility: hidden).
 import type { GeoProjection } from 'd3-geo';
-import GEO from '../explainers/capitals/regions/data/sardegna.flat.json';
 import '../explainers/capitals/regions/flat/flat.css';
 import { sticker } from '../explainers/capitals/regions/flat/art';
-import { SARDEGNA_MAP as R } from '../explainers/capitals/regions/flat/sardegna';
+import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from '../region-capitals';
+import { regionName } from '../strings';
 
-/** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (Sardynia mniej więcej wypełnia ekran), liniowo po log k */
+/** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
 export const FADE_K0 = 2.2, FADE_K1 = 4;
 const NS = 'http://www.w3.org/2000/svg';
-const COLOR = { shallow: '#6aa6b6', sheets: ['#f0e1b6', '#dcd59c', '#bcbf7f', '#9ca566', '#7f8e52'], shadow: '#1d1208' };
+const COLOR = { shallow: '#6aa6b6', sheets: ['#f0e1b6', '#dcd59c', '#bcbf7f', '#9ca566', '#7f8e52', '#66753f'], shadow: '#1d1208' };
 /** cień arkusza (filtr fm-paper w regions/flat/index.ts): przesunięcie w km; bez rozmycia, więc słabszy */
 const SHADOW = { dx: 0.35, dy: 0.55, opacity: 0.32 };
 /** płycizna: obwódka wybrzeża szeroka na 7 km (index.ts, path.shallow) */
@@ -59,14 +66,14 @@ const HIT_PX = 44;
 /** po tylu ms bez kroku zoomu (albo przesunięcia) winiety naklejek znów się ruszają (B-087, .seamless-moving w style.css) */
 const MOVING_MS = 200;
 /** filtr naklejki winiety z mapy z papieru (fm-stickV w regions/flat/index.ts), zamieniany przez unfilter() na rysunek */
-const STICK_FILTER = `<filter id="seamless-stickV"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
+const STICK_FILTER = (id: string) => `<filter id="${id}"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
   <feDropShadow in="edge" dx="1.2" dy="2" stdDeviation="1.4" flood-color="#1d1208" flood-opacity=".5" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 
 export type SeamlessMode = 'svg' | 'img';
 export interface Seamless {
   /** po zmianie projekcji (render po zmianie okna) */
   reproject(): void;
-  /** po każdym kroku zoomu; `inView`: Sardynia w kadrze (inaczej spód i naklejki mają display: none) */
+  /** po każdym kroku zoomu; `inView`: region w kadrze (inaczej spód i naklejki mają display: none) */
   zoom(k: number, inView?: boolean): void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
@@ -74,8 +81,8 @@ export interface Seamless {
 
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
  *  bliższe niż tyle od poprzedniego (jak `simplify` w generatorze), dla płycizny i cieni, gdzie szczegół nie jest widoczny. */
-function rings(d: string, tol = 0): Float64Array[] {
-  const c = GEO.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
+function rings(d: string, c: number[], tol = 0): Float64Array[] {
+  const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const out: Float64Array[] = [];
   for (const sub of d.split('M').slice(1)) {
     const nums = sub.match(/-?(?:\d+\.?\d*|\.\d+)/g)!.map(Number);
@@ -93,26 +100,46 @@ function rings(d: string, tol = 0): Float64Array[] {
   return out;
 }
 
+/** Reguły gasnących ikon jednego regionu (B-086; od B-095 osobno dla każdego regionu, bo dwa regiony mogą być naraz
+ *  w różnym stopniu przenikania): ikona ma klasę .seamless-under i data-seamless="<kod>" (main.ts, map-plots.ts), a krycie
+ *  i stan czyta ze zmiennej i klas grupy kamery, które ustawia zoom() niżej. Dopisywane raz na region. */
+const underCss = (c: string) => {
+  const u = `.seamless-under[data-seamless="${c}"]`;
+  return `${u} { opacity: var(--seamless-fade-${c}, 1); }
+.seamless-swap-${c} ${u} { pointer-events: none; }
+.seamless-full-${c} ${u} { visibility: hidden; }
+.map-routes .map-route${u} { opacity: calc(0.75 * var(--seamless-fade-${c}, 1)); }
+.map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }`;
+};
+
 export function createSeamless(o: {
+  /** mapa z papieru regionu (SARDEGNA_MAP, CALABRIA_MAP): geometria, miejsca, winiety */
+  R: FlatRegion;
+  /** maska regionu z sąsiadami (src/map/clip/<region>.json): pierścienie [długość, szerokość, …]; wyspa jej nie ma */
+  clip?: { rings: number[][] };
   after: Element; projection: GeoProjection; mode: SeamlessMode;
   region: () => SVGElement | null;
-  /** elementy Sardynii mapy kraju, które gasną razem z regionem (cień lądu, granice prowincji) */
+  /** elementy regionu na mapie kraju, które gasną razem z nim (cień lądu, granice prowincji) */
   under: SVGElement[];
   /** naklejki wstawiane przed tym elementem (nad prowincjami, pod nazwami regionów, wioskami i stolicami) */
   stickersBefore: Element;
-  /** otwarcie planszy: 'cagliari/<miejsce>' albo 'cagliari' (winieta miasta) */
+  /** otwarcie planszy: '<stolica>/<miejsce>' albo '<stolica>' (winieta miasta), np. 'cagliari/pastori' */
   open: (key: string, trigger: Element) => void;
 }): Seamless {
-  const { projection, mode } = o;
-  const bandKeys = Object.keys(GEO.bands).sort((a, b) => +a - +b);
+  const { projection, mode, R } = o;
+  const GEO = R.geo, code = R.code, bandKeys = R.bands;
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless');
+  g.dataset.seamless = code;
   g.setAttribute('pointer-events', 'none');
   g.setAttribute('aria-hidden', 'true');
   g.style.display = 'none';
   o.after.after(g);
-  // gasnące ikony Sardynii (.seamless-under) czytają krycie i stan z grupy kamery (style.css)
+  // gasnące ikony regionu (.seamless-under[data-seamless]) czytają krycie i stan z grupy kamery (underCss)
   const vp = o.after.parentElement!;
+  const css = document.createElement('style');
+  css.textContent = underCss(code);
+  document.head.append(css);
   let op = -1, pxPerKm = 1, shown = false;
 
   /** piksele mapy przy k = 1 na km w środku planszy */
@@ -133,8 +160,21 @@ export function createSeamless(o: {
     }
     return s;
   };
-  const coast = rings(GEO.coast);
+  const coast = rings(GEO.coast, GEO.center);
   const stickers = createStickers(o, projection);
+  // region z sąsiadami: cały spód (z nakładką koloru i bitmapą) w masce lądu regionu i jego morza (B-095)
+  let clipPath: SVGPathElement | null = null;
+  if (o.clip) {
+    const cp = document.createElementNS(NS, 'clipPath');
+    cp.id = `seamless-clip-${code}`;
+    cp.setAttribute('clipPathUnits', 'userSpaceOnUse');
+    clipPath = document.createElementNS(NS, 'path');
+    clipPath.setAttribute('clip-rule', 'evenodd');
+    cp.append(clipPath);
+    g.append(cp);
+    g.setAttribute('clip-path', `url(#${cp.id})`);
+  }
+  const clipRings = o.clip?.rings.map((r) => Float64Array.from(r)) ?? [];
 
   let reproject = () => {};
   let ready = Promise.resolve();
@@ -154,10 +194,10 @@ export function createSeamless(o: {
   if (r0) watch.observe(r0, { attributes: true, attributeFilter: ['class', 'style'] });
   syncTint();
   if (mode === 'svg') {
-    const bands = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key]));
+    const bands = bandKeys.map((key) => rings(GEO.bands[key], GEO.center));
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
     // częścią warstwy (pomiar w docs/WIDOK-PLANSZY.md)
-    const coastThin = rings(GEO.coast, SHALLOW_TOL), bandsThin = bandKeys.map((key) => rings((GEO.bands as Record<string, string>)[key], SHADOW_TOL));
+    const coastThin = rings(GEO.coast, GEO.center, SHALLOW_TOL), bandsThin = bandKeys.map((key) => rings(GEO.bands[key], GEO.center, SHADOW_TOL));
     const el = (attrs: Record<string, string | number>) => {
       const p = document.createElementNS(NS, 'path');
       for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, String(v));
@@ -166,7 +206,7 @@ export function createSeamless(o: {
     };
     const shallow = el({ fill: 'none', stroke: COLOR.shallow, 'stroke-linejoin': 'round' });
     // arkusz i jego cień: najpierw ciemna kopia przesunięta w prawo i w dół, potem arkusz
-    const shadowRings = [rings(GEO.coast, SHADOW_TOL), ...bandsThin];
+    const shadowRings = [rings(GEO.coast, GEO.center, SHADOW_TOL), ...bandsThin];
     const sheets = [coast, ...bands].map((rs, i) => ({
       rs, thin: shadowRings[i],
       shadow: el({ fill: COLOR.shadow, 'fill-opacity': SHADOW.opacity }),
@@ -190,7 +230,7 @@ export function createSeamless(o: {
     img.setAttribute('preserveAspectRatio', 'none');
     g.append(img);
     // nieudane rysowanie bitmapy: bez pustej, ukrytej grupy w mapie (main.ts nie próbuje drugi raz w tym trybie)
-    ready = bake().then((url) => { img.setAttribute('href', url); }, (e) => { watch.disconnect(); g.remove(); stickers.g.remove(); throw e; });
+    ready = bake().then((url) => { img.setAttribute('href', url); }, (e) => { watch.disconnect(); g.remove(); stickers.g.remove(); css.remove(); throw e; });
     reproject = () => {
       pxPerKm = scaleAt();
       img.setAttribute('transform', `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`);
@@ -212,7 +252,7 @@ export function createSeamless(o: {
     c.strokeStyle = COLOR.shallow; c.lineWidth = SHALLOW_KM; c.lineJoin = 'round';
     c.stroke(coast);
     c.fillStyle = COLOR.sheets[0]; c.fill(coast);
-    bandKeys.forEach((key, i) => { c.fillStyle = COLOR.sheets[i + 1]; c.fill(new Path2D((GEO.bands as Record<string, string>)[key])); });
+    bandKeys.forEach((key, i) => { c.fillStyle = COLOR.sheets[i + 1] ?? COLOR.sheets.at(-1)!; c.fill(new Path2D(GEO.bands[key])); });
     const blob = await new Promise<Blob>((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
     cv.width = cv.height = 0;
     return URL.createObjectURL(blob);
@@ -236,7 +276,7 @@ export function createSeamless(o: {
   }
 
   g.append(tint);
-  const reprojectAll = () => { reproject(); tint.setAttribute('d', d(coast)); stickers.reproject(); };
+  const reprojectAll = () => { reproject(); tint.setAttribute('d', d(coast)); clipPath?.setAttribute('d', d(clipRings)); stickers.reproject(); };
   reprojectAll();
   return {
     reproject: reprojectAll,
@@ -251,9 +291,11 @@ export function createSeamless(o: {
       if (next === op) return;
       op = next;
       g.style.opacity = stickers.g.style.opacity = String(op);
-      vp.style.setProperty('--seamless-fade', op ? String(1 - op * op) : '');
-      vp.classList.toggle('seamless-swap', op >= SWAP);
-      vp.classList.toggle('seamless-full', op === 1);
+      vp.style.setProperty(`--seamless-fade-${code}`, op ? String(1 - op * op) : '');
+      vp.classList.toggle(`seamless-swap-${code}`, op >= SWAP);
+      vp.classList.toggle(`seamless-full-${code}`, op === 1);
+      // naklejki tego regionu przejmują kliknięcia (.seamless-swap .seamless-hit w style.css)
+      stickers.g.classList.toggle('seamless-swap', op >= SWAP);
       stickers.sync();
       // region ISTAT pod spodem gaśnie w drugiej połowie pasma: przy pełnym kryciu nie ma podwójnego wybrzeża,
       // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania); tą samą krzywą jego granice prowincji
@@ -266,10 +308,10 @@ export function createSeamless(o: {
   };
 }
 
-/** Naklejki z winietami mapy z papieru Sardynii w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
- *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z obrotem ok. 2,3°). */
-function createStickers(o: { stickersBefore: Element; open: (key: string, trigger: Element) => void }, projection: GeoProjection) {
-  const c = GEO.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
+/** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
+ *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
+function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key: string, trigger: Element) => void }, projection: GeoProjection) {
+  const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const km = (p: readonly number[]): [number, number] => [(p[0] - c[1]) * KM_LON, -(p[1] - c[0]) * KM_LAT];
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
   const VIG_W = R.vigW ?? 26, VS = VIG_W / 100, VH2 = VIG_W * 0.4;
@@ -277,7 +319,7 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
   // przesunięty o `off` km; pieczątki w samym Cagliari (`stamp`) zostają na planszy
   const where = PLOT_WHERE[R.city] ?? {};
   // nazwa miejsca: `name` z danych mapy (gdzie różni się od identyfikatora, np. ognisko pasterzy), inaczej identyfikator
-  // wielką literą; bez tagów planszy Cagliari, które leżą w kawałku danych miast (B-087)
+  // wielką literą; bez tagów planszy stolicy, które leżą w kawałku danych miast (B-087)
   const cap = REGION_CAPITALS[R.code], name = (id: string) => R.spots[id]?.name ?? id[0].toUpperCase() + id.slice(1);
   const places = Object.entries(R.spots).flatMap(([id, s]) => {
     const base = s.near ? where[s.near] : s.at ?? where[id];
@@ -297,22 +339,23 @@ function createStickers(o: { stickersBefore: Element; open: (key: string, trigge
   // rożen (data-spit) obraca na planszy pętla w regions/flat/index.ts; tu stoi nieruchomo w położeniu startowym
   const still = (vig: string) => vig.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"');
   const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-  g.innerHTML = `<defs>${STICK_FILTER}</defs>` + places.map((p) => {
-    const [ax, ay] = p.at, label = `${p.label}: open the place on the Sardinia map`;
+  const filter = `seamless-stickV-${R.code}`, mapName = regionName(R.code);
+  g.innerHTML = `<defs>${STICK_FILTER(filter)}</defs>` + places.map((p) => {
+    const [ax, ay] = p.at, label = `${p.label}: open the place on the ${mapName} map`;
     return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(label)}"><title>${esc(p.label)}</title>
-      ${sticker(still(R.vig[p.vig]), `translate(${(ax - VIG_W / 2).toFixed(2)} ${(ay - VH2).toFixed(2)}) scale(${VS})`, 'seamless-stickV')}
+      ${sticker(still(R.vig[p.vig]), `translate(${(ax - VIG_W / 2).toFixed(2)} ${(ay - VH2).toFixed(2)}) scale(${VS})`, filter)}
       <rect class="seamless-hit"/></g>`;
   }).join('');
   o.stickersBefore.before(g);
   // obwódka i cień naklejki jako zwykły rysunek (jak na planszy): filtr liczyłby się od nowa w każdej klatce zoomu
   unfilter(g);
   const items = [...g.querySelectorAll<SVGGElement>('g.seamless-sticker')].map((el, i) => ({ el, at: places[i].at, hit: el.querySelector<SVGRectElement>('rect.seamless-hit')!, s: 1 }));
-  // klikalne i w kolejności tabulatora tylko po przejęciu kliknięć od ikon (.seamless-swap na grupie kamery) i poza
+  // klikalne i w kolejności tabulatora tylko po przejęciu kliknięć od ikon (.seamless-swap na grupie naklejek) i poza
   // warstwami, które przygaszają stolice (This month, paszport, nitka, Places; klasy layer-… na <svg>, map-layers.ts)
-  const vp = o.stickersBefore.parentElement!, svg = (o.stickersBefore as SVGElement).ownerSVGElement!;
+  const svg = (o.stickersBefore as SVGElement).ownerSVGElement!;
   let active = false;
   function sync() {
-    const on = g.style.display !== 'none' && vp.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
+    const on = g.style.display !== 'none' && g.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
     if (on === active) return;
     active = on;
     // naklejka z fokusem wypada z kolejności tabulatora: fokus z niej schodzi, zamiast zostać na nieklikalnym elemencie
