@@ -24,10 +24,9 @@ import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './ex
 import { SEASON_OF } from './explainers/seasons/members';
 import type { ExplainerContext } from './explainers';
 import { shieldRects } from './explainers/capitals/shields';
-import { createMapPlots } from './map-plots';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { demo } from './demo-flags';
+import { demo, mapDesign } from './demo-flags';
 import type { Seamless } from './map/seamless';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
@@ -91,8 +90,12 @@ const gLabels = viewport.append('g').attr('class', 'labels');
 const gCapitals = viewport.append('g').attr('class', 'capitals');
 
 const path = geoPath(projection);
-// wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do regionu, plus dema szlaków (src/map-plots.ts)
-const mapPlots = createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key), SEAMLESS ? CAPITAL_OF_REGION[SEAMLESS_REGION] : undefined);
+// styl mapy 'voxel' (?design=voxel, B-093): wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do
+// regionu, plus dema szlaków (src/map-plots.ts). W domyślnym stylu modułu wiosek i workera obrazków nie ma w ogóle.
+// Wczytany tu, przed znacznikami niżej, bo jego warstwa ma leżeć pod nimi (insert przed .capitals).
+const mapPlots = mapDesign() === 'voxel'
+  ? (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key), SEAMLESS ? CAPITAL_OF_REGION[SEAMLESS_REGION] : undefined)
+  : null;
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
 // warstwy mapy (docs/PLAN-UX.md, krok 6): znaczniki nad wioskami, pod stolicami
@@ -170,8 +173,9 @@ function seamlessZoom() {
 // ---------- stolice regionów ----------
 // Mapa nie ma ikon dań. Każdy region pokazuje swoją stolicę (src/region-capitals.ts); dania są na planszy miasta i w panelu.
 // Stolica z planszą „Food capitals” (capitals/members.ts) ma pikselowy herb; kliknięcie jej albo jej regionu otwiera planszę
-// w miejscu mapy, a dania regionu są w panelu obok. Po przybliżeniu do regionu wokół stolicy stoją jej wioski (działki
-// planszy, src/map-plots.ts). Wszystko ma stały rozmiar na ekranie; które nazwy się mieszczą, liczy się dla bieżącego zoomu.
+// w miejscu mapy, a dania regionu są w panelu obok. W stylu 'voxel' (?design=voxel) po przybliżeniu do regionu wokół
+// stolicy stoją jej wioski (działki planszy, src/map-plots.ts). Wszystko ma stały rozmiar na ekranie; które nazwy się
+// mieszczą, liczy się dla bieżącego zoomu.
 const CAP_R = 4, CAP_BUILT_R = 10;
 
 function regionAnchor(code: string): [number, number] {
@@ -281,8 +285,8 @@ function drawCapitals() {
     .on('click', function (e, c) { e.stopPropagation(); hideTip(); goRegion(c.code, true, this as unknown as HTMLElement); })
     .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(c.code, true, this as unknown as HTMLElement); } })
     .on('mousemove', (e, c) => showTip(e, c.built ? `${c.name} · open the city` : `${c.name} · capital of ${regionName(c.code)}`))
-    .on('mouseenter.demo', (_, c) => mapPlots.hover(c.code, true))
-    .on('mouseleave', () => { hideTip(); mapPlots.hover(null); });
+    .on('mouseenter.demo', (_, c) => mapPlots?.hover(c.code, true))
+    .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); });
 }
 
 /** Stolica z planszą otwiera miasto (na szerokim ekranie także kliknięcie samego regionu); inaczej panel regionu.
@@ -307,7 +311,7 @@ function render() {
   // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
   const padX = phone ? Math.max(pad, 44) : pad;
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
-  mapPlots.reproject();
+  mapPlots?.reproject();
   seamless?.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
@@ -322,8 +326,8 @@ function render() {
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
     .on('mousemove', (e, d) => showTip(e, layers.tip(d.properties.reg_istat_code)))
-    .on('mouseenter.demo', (_, d) => mapPlots.hover(d.properties.reg_istat_code))
-    .on('mouseleave', () => { hideTip(); mapPlots.hover(null); })
+    .on('mouseenter.demo', (_, d) => mapPlots?.hover(d.properties.reg_istat_code))
+    .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); })
     .on('click', (e, d) => {
       e.stopPropagation();
       // warstwa paszportu: region otwiera swoją stronę w paszporcie zamiast karty regionu
@@ -372,7 +376,7 @@ function rescale() {
   const k = state.k;
   // po zmianie zoomu sprawdź, które nazwy się mieszczą (miejsca stolic się nie zmieniają)
   if (Math.abs(Math.log(k / placedAtK)) > 0.03) { placeCapitals(k); drawCapitals(); }
-  mapPlots.rescale(k, k >= PROVINCE_K);
+  mapPlots?.rescale(k, k >= PROVINCE_K);
   layers.rescale(k);
   waves.attr('patternTransform', `scale(${1 / k})`);
   gLandShadow.attr('transform', `translate(${3 / k},${4 / k})`);
@@ -426,13 +430,13 @@ function highlight() {
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion);
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
   drawCapitals();
-  mapPlots.region(state.selectedRegion);
+  mapPlots?.region(state.selectedRegion);
   drawFocus();
 }
 
 /** Wybrany region: obrys w kolorze akcentu i przygaszone pozostałe. Otwarte danie: znacznik w miejscu `coords` albo
  *  zaznaczone prowincje (`provinces`); danie „Across the region” ma tylko wyróżniony region. Linie do wiosek
- *  tylko dla otwartego dania (src/map-plots.ts). */
+ *  tylko dla otwartego dania (src/map-plots.ts, styl 'voxel'). */
 function drawFocus() {
   const sel = regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
   // w warstwie nitki przygaszenie robi sama nitka (regiony jej dań zostają w kolorze); obrys regionu zostaje
@@ -446,7 +450,7 @@ function drawFocus() {
   e.append('path').attr('d', 'M0,0 C-2,-6 -9,-10 -9,-17 a9,9 0 1 1 18,0 C9,-10 2,-6 0,0Z');
   e.append('circle').attr('cy', -17).attr('r', 3.5);
   e.merge(pins).attr('transform', (p) => `translate(${p[0]},${p[1]}) scale(${1 / state.k})`);
-  mapPlots.focusDish(d?.id ?? null);
+  mapPlots?.focusDish(d?.id ?? null);
   layers.focus(state.panel.kind === 'area' || state.panel.kind === 'spot' ? state.panel.id : '', openAreaId());
   // otwarte danie liczy się jako odwiedzone: kropka nitki na mapie się wypełnia
   if (layers.layer === 'thread') layers.draw();
@@ -800,7 +804,7 @@ const layerToggle = document.getElementById('layer-toggle')!;
 const threadChip = document.getElementById('layer-thread-chip') as HTMLButtonElement;
 function setLayer(l: Layer, writeHash = true, thread = '') {
   layers.set(l, thread);
-  // „This month”: na mapie tylko piny miesiąca. Miasta (stolice, kropki, wioski po przybliżeniu) znikają całkiem,
+  // „This month”: na mapie tylko piny miesiąca. Miasta (stolice, kropki, w stylu 'voxel' wioski) znikają całkiem,
   // także z kolejności tabulatora; inne warstwy zostawiają je przygaszone (style.css)
   const pinsOnly = l === 'this-month';
   gCapitals.style('display', () => (pinsOnly ? 'none' : null));
@@ -935,7 +939,7 @@ new ResizeObserver(() => {
 
 render();
 renderFilters();
-mapPlots.prewarm();
+mapPlots?.prewarm();
 const initialHash = location.hash;
 // przeładowanie z otwartą dużą kartą miejsca na telefonie (capitals/regions/flat, B-080): adres przy starcie czyści stan
 // wpisu (setHash), a znacznik fmCard mówi planszy, że to wpis karty, więc karta otwiera się znowu zamiast pustego wpisu

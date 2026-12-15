@@ -208,3 +208,17 @@ Wybrzeże mapy z papieru (4942 wierzchołki, 16 pierścieni) i granica ISTAT Sar
 - Prawdziwy iPhone i Safari, gest szczypania i ekran z GPU (tu tylko emulacja bez okna).
 - Krycie nakładki koloru warstwy (0,7) dobrane na oko; z bitmapą (`?seamless=img`) nakładka jest ścieżką i może rozjechać się z bitmapą o ułamek kilometra (jedna macierz, niżej).
 - Kolejne kroki B-078: (1) kilka regionów naraz (Kalabria ma sąsiadów i maskę granicy, więc spód trzeba przyciąć do regionu); (2) wczytywanie w tle sąsiednich regionów i zwalnianie dalekich; (3) winiety i miejsca planszy jako kolejny poziom przybliżenia w tej samej kamerze, zamiast nakładki (na Sardynii winiety są od B-086, bez podpisów, pieczątek i dużej karty); (4) adres przez `replaceState` przy przybliżaniu, `pushState` tylko przy świadomym wejściu w miejsce.
+
+## Styl mapy (B-093)
+
+Szymon zdecydował 15 grudnia 2026 (D-032), że voxelowe ikony z mapy Włoch są domyślnie wyłączone, a ich kod zostaje pod przyszły wybór designu mapy. Styl wybiera jedna funkcja, `mapDesign()` w `src/demo-flags.ts`; przełącznik w interfejsie podepnie się tam.
+
+| Styl | Adres | Na mapie Włoch |
+| --- | --- | --- |
+| `plain` (domyślny) | bez parametru | herby stolic, nazwy miast i regionów, granice prowincji, warstwy (This month, Your passport, nitki, Places), pinezka otwartego dania; bez wiosek, szlaków i klocków |
+| `voxel` | `?design=voxel` | jak przed B-093: po przybliżeniu do regionu wokół stolic ich wioski (obrazki działek z cieniem, pieczątką dania i nazwą), przerywane szlaki do nich (otwarte danie, kursor na stolicy; flaga demo `routes`) i klocki z `?demo=blocks` |
+
+- **Co się nie zmienia:** plansze miast po kliknięciu stolicy albo jej regionu (z miniaturami `thumbs` i mini-mapką `minimap`, które są tylko na planszy), dania w panelu, mapy z papieru spod `?region` i pilot `?seamless`.
+- **Wczytywanie.** W stylu `plain` `main.ts` nie wczytuje `src/map-plots.ts` (osobny kawałek `map-plots`, 3,2 kB gzip, z własnym CSS) i nie uruchamia workera obrazków działek (`sprites.worker`, 564 kB), który wcześniej liczył wioski wszystkich miast w tle zaraz po starcie. W stylu `voxel` moduł wczytuje się przed znacznikami mapy (`await import`), więc jego warstwa leży pod pinezką dania i znacznikami warstw jak dotąd.
+- **`?seamless`** bez `?design=voxel`: spód z papieru i naklejki Sardynii jak dotąd, herb Cagliari gaśnie pod spodem; wiosek nie ma w żadnym regionie, więc na Sardynii nie ma czego przygaszać. `?seamless&design=voxel` wygląda jak `?seamless` przed B-093 (wioski w innych regionach, na Sardynii gasną pod naklejkami).
+- Flagi `?demo=routes` i `?demo=blocks` działają tylko w stylu `voxel`; `?demo=off` dalej wyłącza wszystkie dema.

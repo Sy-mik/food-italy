@@ -1,5 +1,7 @@
 // Prezentacja działek plansz stolic: miniatury, szlaki na mapie i mini-mapka są włączone domyślnie.
 // Adres może to zmienić: ?demo=thumbs,routes (tylko wybrane), ?demo=blocks (dorzuca stare klocki na mapie), ?demo=off (wszystko wyłączone).
+// `thumbs` i `minimap` działają na planszy miasta (explainers/capitals), w każdym stylu mapy. `routes` i `blocks` są
+// na mapie Włoch, więc działają tylko w stylu `voxel` (mapDesign() niżej); domyślnie na mapie nie ma wiosek ani szlaków.
 // ?demo=areas dorzuca okolice warstwy Places w stanie draft (docs/PLAN-MIEJSCA.md).
 // ?demo=seamless albo krócej ?seamless (B-079): pilot płynnego przybliżania, spód mapy z papieru Sardynii w kamerze mapy
 // Włoch (src/map/seamless.ts, docs/WIDOK-PLANSZY.md); ?seamless=img rysuje go bitmapą zamiast ścieżek SVG (do porównania).
@@ -10,3 +12,12 @@ const ADDS = ['blocks', 'areas', 'seamless'];
 const on = new Set<string>(raw === null || raw === '' ? DEFAULT : raw === 'off' ? [] : ADDS.includes(raw) ? [...DEFAULT, raw] : raw.split(','));
 if (q.has('seamless')) on.add('seamless');
 export const demo = (f: DemoFlag) => on.has(f);
+
+// Styl mapy Włoch (B-093, docs/WIDOK-PLANSZY.md, „Styl mapy”):
+// - 'plain' (domyślny): herby stolic, nazwy, warstwy i mapy z papieru, bez voxelowych ikon na mapie;
+// - 'voxel' (?design=voxel): jak przed B-093, wokół stolic ich wioski (obrazki działek z pieczątkami i nazwami,
+//   src/map-plots.ts), szlaki do nich i klocki z ?demo=blocks.
+// Plansze miast po kliknięciu stolicy są w obu stylach takie same. Wybór stylu w interfejsie podepnie się tutaj.
+export type MapDesign = 'plain' | 'voxel';
+const DESIGN: MapDesign = q.get('design') === 'voxel' ? 'voxel' : 'plain';
+export const mapDesign = (): MapDesign => DESIGN;
