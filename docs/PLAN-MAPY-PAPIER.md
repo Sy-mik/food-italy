@@ -96,10 +96,10 @@ Karta otwiera się też w trybie `?phone=cards`.
 
 Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
-Sceny Sardynii (`scenes` w `sardegna.ts`):
+Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejscach:
 
-- **podłączone (9 z 9 miejsc):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
-- **podłączone w B-067 (6):** Barbagia, Gallura, Ogliastra oraz trzy pieczątki w Cagliari: Mercato, Trattoria i Pasticceria (`flat/scenes/`, narysowane w 90ca666 i do B-067 nieimportowane). Wcześniej karty Barbagii, Ogliastry i Gallury pokazywały winietę miejsca, a karty pieczątek winietę samego miasta (Castello). Rysunki są bez zmian i bez znaczników (`hotspots`) na scenach.
+- **od 12 grudnia 2026 (3):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
+- **podłączone w B-067 (6):** Barbagia, Gallura, Ogliastra oraz trzy pieczątki w Cagliari: Mercato, Trattoria i Pasticceria (`flat/scenes/`, narysowane w 90ca666 i do B-067 nieimportowane). Wcześniej karty Barbagii, Ogliastry i Gallury pokazywały winietę miejsca, a karty pieczątek winietę samego miasta (Castello). Rysunki są bez zmian i bez znaczników (`hotspots`) na scenach. Nie ma zapisu, że Szymon je oglądał.
 
 ### Tymczasowe flagi testowe (90ca666)
 
@@ -144,7 +144,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    **Gotowe, gdy:** arkusz porównawczy z § Sprawdzenie w `NAKLEJKI.md` przechodzi, a Szymon zatwierdzi wygląd.
 
    **Stan (14 grudnia 2026): kod gotowy, tylko pod `?render=canvas`.** Czeka na zatwierdzenie wyglądu przez Szymona.
-   - Siedem winiet narysowanych od nowa w stylu dioramy: `VIG_DIO` w `art.ts`, kolory jako klasy `d-*` w `flat.css`, podpięte w `dio.vig` w `sardegna.ts`. Mapa SVG i duża karta zostają przy `VIG`.
+   - Siedem winiet narysowanych od nowa w stylu dioramy: `VIG_DIO` w `art.ts`, kolory jako klasy `d-*` w `flat.css`, podpięte w `dio.vig` w `sardegna.ts`. Mapa SVG zostaje przy `VIG`; duża karta pokazuje od B-067 własne sceny wszystkich miejsc, więc winiet nie używa.
    - Rysunki są bez kresek, z produktem miejsca z przodu: bottarga w Cabras, culurgiones w Ogliastrze i zuppa gallurese na stole w Gallurze są nowe. Każda winieta ma najwyżej dwie ruchome rzeczy.
    - Biały brzeg, cień, cień u podstawy, pochylenie, wstawanie i etykiety z taśmą były już w `canvas.ts` z kroku 3. Rożen dostał własny brzeg i cień, więc za obracającym się prosięciem nie zostaje biała plama.
    - Cień winiet zostaje stały, niezależny od światła (`NAKLEJKI.md`, zasada 4).

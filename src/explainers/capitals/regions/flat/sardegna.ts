@@ -69,7 +69,7 @@ export const SARDEGNA_FLAT: FlatRegion = {
   dio: {
     compass: [-96, 112], bar: [60, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] }],
-    // winiety w stylu dioramy (B-013); duża karta i mapa SVG zostają przy VIG
+    // winiety w stylu dioramy (B-013); mapa SVG zostaje przy VIG, a duża karta ma własne sceny wszystkich miejsc (B-067)
     vig: VIG_DIO,
   },
   /** Znaczniki na scenach karty (punkt 7 listy ulepszeń, 12 grudnia 2026): tylko tam, gdzie na rysunku jest coś, na co
