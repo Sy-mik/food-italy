@@ -62,7 +62,7 @@ const taste = `<p class="kicker">Taste profile · 0 to 5 ${SRC.est}</p>
   <h1>${YOUNG} vs ${OLD} <em>months</em></h1>
   <p class="ag-legend"><span><i class="sw"></i>${months(YOUNG)} · ${esc(classAt(P, YOUNG)!.name)}</span><span><i class="sw sw-b"></i>${months(OLD)} · ${esc(classAt(P, OLD)!.name)}</span></p>
   ${hexSvg(ty, HEX, to, `Estimated taste profile of ${P.name}. ${describe(YOUNG, ty)}. Compared with ${describe(OLD, to)}`)}
-  <p class="credit">Ages, class names and the DOP minimum: Parmigiano Reggiano specification (disciplinare, art. 3, 9, 15) and consortium.
+  <p class="credit">Ages, class names and the DOP minimum: Parmigiano Reggiano specification (disciplinare, art. 3, 9, 15). Quote at 24 months: consortium.
     Drawings, “What it looks like” texts and taste values (0–5) are our estimates; quoted words are the consortium’s.</p>`;
 
 renderModuleCarousel(() => ({

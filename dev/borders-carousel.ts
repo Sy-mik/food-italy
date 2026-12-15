@@ -79,7 +79,7 @@ renderModuleCarousel(async () => {
     side(cB, 'East', claim(ev('simp', 'Trapani').tag, ev('simp', 'Trapani').text)),
     `<p class="kicker">In between · ${esc(unknown.map(name).join(', '))}</p>
      <h1 class="tb-h">${spriteImg('q', 96)}<span>Unknown<small>in between</small></span></h1>
-     <ul class="tb-claims">${claim('unchk', esc(L.notes[unknown[0]]))}${claim(ev('src', 'Crusca').tag, ev('src', 'Crusca').text, ev('src', 'Crusca').s)}</ul>`,
+     <ul class="tb-claims">${claim('unchk', esc(L.intro.split(/(?<=\.)\s+/).pop()!))}${claim(ev('src', 'Crusca').tag, ev('src', 'Crusca').text, ev('src', 'Crusca').s)}</ul>`,
   ];
   return { root: 'tb', slides, nodes: { map } };
 });
