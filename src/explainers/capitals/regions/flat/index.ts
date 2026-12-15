@@ -499,23 +499,25 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     cardEl.querySelector<HTMLButtonElement>('.fm-card-prev')?.addEventListener('click', () => page('prev', true));
     cardEl.querySelector<HTMLButtonElement>('.fm-card-next')?.addEventListener('click', () => page('next', true));
     // telefon: przesunięcie palcem w bok przechodzi do sąsiedniej karty (pionowe przewija treść); przesunięcie w dół,
-    // gdy treść jest przewinięta na samą górę, ciągnie kartę za palcem i po 110 px (albo szybkim ruchu) ją zamyka (B-077)
+    // gdy treść jest przewinięta na samą górę, ciągnie kartę za palcem i po 110 px (albo szybkim ruchu) ją zamyka (B-077).
+    // Nasłuchy na całej karcie, nie tylko na treści: od B-091 przycisk zamknięcia ma na telefonie własny pasek nad treścią,
+    // a tam palec najczęściej łapie kartę; pasek z poprzednim i następnym miejscem na dole zostaje poza gestem, jak dotąd
     const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!, box = cardEl.querySelector<HTMLElement>('.fm-card-box')!;
     let sw: number[] | null = null, top = false, pull = 0;
     const unpull = () => { pull = 0; box.classList.remove('fm-card-drag'); box.style.transform = ''; };
-    inner.addEventListener('touchstart', (e) => {
-      sw = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null;
+    box.addEventListener('touchstart', (e) => {
+      sw = e.touches.length === 1 && !(e.target as Element).closest('.fm-card-nav') ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null;
       top = phone && !!sw && inner.scrollTop <= 0;
       if (pull) unpull();
     }, { passive: true });
-    if (phone) inner.addEventListener('touchmove', (e) => {
+    if (phone) box.addEventListener('touchmove', (e) => {
       if (!sw || !top || e.touches.length !== 1) { if (pull) unpull(); return; }
       const dx = e.touches[0].clientX - sw[0], dy = e.touches[0].clientY - sw[1];
       // ruch w górę albo w bok: zwykłe przewijanie i przesuwanie, karta już nie jedzie za palcem
       if (dy <= 0 || inner.scrollTop > 0 || (!pull && (dy < 10 || dy < Math.abs(dx) * 1.4))) { if (pull) unpull(); if (dy < 0 || inner.scrollTop > 0) top = false; return; }
       pull = dy; box.classList.add('fm-card-drag'); box.style.transform = `translateY(${Math.round(dy * 0.7)}px)`;
     }, { passive: true });
-    inner.addEventListener('touchend', (e) => {
+    box.addEventListener('touchend', (e) => {
       const p = e.changedTouches[0];
       if (!sw || !p) return;
       const dx = p.clientX - sw[0], dy = p.clientY - sw[1], ms = performance.now() - sw[2], fast = ms < 1000;
@@ -528,7 +530,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
       }
       if (fast && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) page(dx < 0 ? 'next' : 'prev');
     }, { passive: true });
-    inner.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
+    box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
