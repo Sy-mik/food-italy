@@ -18,6 +18,7 @@ npm run geo      # ponowne wygenerowanie granic (pobiera dane ISTAT)
 data/regions/NN-nazwa.json   ← baza wiedzy: jeden plik na region (NN = kod ISTAT)
 data/places/NN-nazwa.json    ← „Where to eat it”: lokale polecane dla dań (src/places.ts)
 src/monetize.ts              ← linki partnerskie GetYourGuide i adres darowizn (puste = wyłączone)
+src/planner/                 ← planer wyjazdu #plan (docs/PLAN-PLANER.md), ładowany przy wejściu
 src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
 src/icon-palette.ts          ← paleta i limity ikon (npm run check:icons)
 src/tokens.css               ← tokeny stylu (docs/STYL.md)
@@ -99,6 +100,14 @@ Dwa ustawienia w `src/monetize.ts` (obiekt `MONETIZE`), oba domyślnie puste. Pu
 - `donateUrl`: pełny adres strony darowizn (`https://…`). Po wpisaniu w panelu startowym, nad stopką, pojawia się przycisk „Support the map” z dopiskiem, że to dobrowolne wsparcie. Adres, który nie zaczyna się od `https://`, jest pomijany i przycisku nie ma.
 
 Wpisz wartość między apostrofy, uruchom `npm run build` i opublikuj stronę jak zwykle. Żeby wszystko wyłączyć, wyczyść oba pola. Strona nie ładuje skryptów partnera ani analityki, to zwykłe linki. Próg „zostawić albo usunąć” i skąd brać liczby: `docs/PLAN-ZARABIANIE.md`.
+
+## Planer wyjazdu (`#plan`)
+
+Widok na cały ekran pod adresem `#plan`: turysta wybiera regiony z lokalami (dziś pięć, każdy plik w `data/places/` to region) i liczbę dni w każdym, a dostaje plan dzień po dniu: dania do spróbowania, lokale z „Where to eat it” z adresem i datą sprawdzenia („Checked December 2026” z `verifiedAt`), małą mapę trasy i wydruk („Print / Save as PDF”). Plan jest w adresie, np. `#plan/liguria:2,emilia-romagna:3`, więc można nim podzielić się linkiem. Wejście: „Plan a food trip” w panelu startowym i w karcie regionu z lokalami.
+
+- Kod w `src/planner/`, ładowany dopiero przy wejściu na `#plan`; paczka startowa rośnie tylko o link w panelu i obsługę adresu (ok. 0,4 kB gzip).
+- Linki GetYourGuide (jeden na miasto) pojawiają się tylko przy wpisanym `gygPartnerId` w `src/monetize.ts`, z tym samym oznaczeniem co pod „Where to eat it”.
+- Reguła podziału lokali na dni, skąd miasto na mapie (lokale nie mają współrzędnych) i próg: `docs/PLAN-PLANER.md`.
 
 ## Warstwa Places: miejsca z kanału
 
