@@ -94,12 +94,12 @@ Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFl
 
 Karta otwiera się też w trybie `?phone=cards`.
 
-Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny i numerowane znaczniki na scenach (`hotspots`) ma jednak tylko Sardynia. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
+Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
 Sceny Sardynii (`scenes` w `sardegna.ts`):
 
-- **podłączone (3 z 9 miejsc):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
-- **narysowane, niepodłączone (6):** Barbagia, Gallura, Ogliastra, Mercato, Trattoria i Pasticceria w `flat/scenes/` (z 90ca666). Żaden plik ich nie importuje, więc ich karty pokazują winietę.
+- **podłączone (9 z 9 miejsc):** ognisko pasterzy (`scenePastori` w `art.ts`), laguna Cabras i Gavoi (`flat/scenes/`); Szymon zatwierdził rysunki Cabras i Gavoi;
+- **podłączone w B-067 (6):** Barbagia, Gallura, Ogliastra oraz trzy pieczątki w Cagliari: Mercato, Trattoria i Pasticceria (`flat/scenes/`, narysowane w 90ca666 i do B-067 nieimportowane). Wcześniej karty Barbagii, Ogliastry i Gallury pokazywały winietę miejsca, a karty pieczątek winietę samego miasta (Castello). Rysunki są bez zmian i bez znaczników (`hotspots`) na scenach.
 
 ### Tymczasowe flagi testowe (90ca666)
 
@@ -176,7 +176,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
   Inne możliwe kryteria: liczba miejsc na planszy stolicy, gotowość winiet albo to, które regiony pojawią się wkrótce w postach.
 - **Sycylia.** Zostaje w pixel-arcie czy przechodzi na papier w stylu dioramy? Dziś to jedyna domyślna mapa 2D w innym stylu i bez dużej karty.
-- **Sześć niepodłączonych scen Sardynii.** Nie ma zapisu, że Szymon je oglądał. Do decyzji: podłączyć je w obecnym stylu czy dopiero po przejściu na dioramę (próba ma scenę Cabras w stylu dioramy, więc sceny też mogą wymagać przerysowania).
+- **Sześć scen Sardynii z 90ca666.** Podłączone w obecnym stylu (D-024, B-067). Otwarte zostaje, czy po przejściu na dioramę trzeba je przerysować (próba ma scenę Cabras w stylu dioramy).
 - **Generator Kalabrii poza repo.** `prototypes/calabria-2d-src/` i `prototypes/calabria-2d.html` leżą tylko w głównym katalogu roboczym, nieśledzone. `d3-contour` dla `scripts/flat-map/build.mjs` nie jest w `package.json`.
 - **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
 - **Licencja wysokości:** kafle Tilezen wymagają podpisu źródeł, a warunków użycia komercyjnego nie potwierdzono (jak w `PLAN-MODEL-OSM.md` § Otwarte sprawy).
