@@ -6,3 +6,11 @@ export const REGION_EN: Record<string, string> = {
   '17': 'Basilicata', '18': 'Calabria', '19': 'Sicily', '20': 'Sardinia',
 };
 export const regionName = (code: string) => REGION_EN[code] ?? code;
+
+/** Angielskie nazwy miast tam, gdzie turysta zna miasto pod inną nazwą (B-090: podpisy lokali i link GetYourGuide).
+ *  Klucz to nazwa gminy z danych (`comune`, po włosku); miasta bez angielskiej nazwy zostają po włosku. */
+export const CITY_EN: Record<string, string> = {
+  Roma: 'Rome', Napoli: 'Naples', Firenze: 'Florence', Milano: 'Milan', Venezia: 'Venice', Torino: 'Turin',
+  Genova: 'Genoa', Padova: 'Padua', Mantova: 'Mantua', Siracusa: 'Syracuse',
+};
+export const cityName = (comune: string) => CITY_EN[comune] ?? comune;

@@ -3,7 +3,7 @@
 // a każda zmiana trasy wraca przez `onChange` jako nowy adres (#plan/liguria:2,lazio:3).
 import './planner.css';
 import { placeRegions, mapsHref } from '../places';
-import { regionName } from '../strings';
+import { cityName, regionName } from '../strings';
 import { dishStamp } from '../stamp';
 import { gygHref, affiliateOn } from '../monetize';
 import { dishes, type DishEntry } from '../data';
@@ -106,18 +106,19 @@ function placeHtml(p: Place) {
   const dishName = (id: string) => dishById.get(id)?.name.it ?? id;
   return `<li class="plan-place">
     <p class="eat-name">${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</p>
-    <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${p.address ? `${esc(p.address)}, ` : ''}${esc(p.comune)}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
+    <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${p.address ? `${esc(p.address)}, ` : ''}${esc(cityName(p.comune))}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
     <ul class="plan-serves">${p.dishes.map((x) => `<li><b>${esc(dishName(x.dish))}</b>${x.note ? ` · ${esc(x.note)}` : ''}</li>`).join('')}</ul>
     <p class="eat-links"><a href="${esc(mapsHref(p))}" target="_blank" rel="noopener">Open in Maps ↗</a>${p.sources.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${p.sources.length > 1 ? `Source ${i + 1}` : 'Source'} ↗</a>`).join('')}<span class="plan-checked">Checked ${esc(checked(p.verifiedAt))}</span></p>
   </li>`;
 }
 
 /** Jeden link partnerski GetYourGuide na miasto, z tym samym oznaczeniem co pod „Where to eat it” (B-082).
- *  Bez identyfikatora partnera (src/monetize.ts) nic się nie renderuje. */
+ *  Miasto po angielsku (B-090). Bez identyfikatora partnera (src/monetize.ts) nic się nie renderuje. */
 function toursHtml(town: string) {
-  const href = gygHref(town);
+  const where = cityName(town);
+  const href = gygHref(where);
   if (!href) return '';
-  return `<p class="eat-aff"><a href="${esc(href)}" target="_blank" rel="sponsored noopener">Food tours in ${esc(town)} on GetYourGuide ↗</a>
+  return `<p class="eat-aff"><a href="${esc(href)}" target="_blank" rel="sponsored noopener">Food tours in ${esc(where)} on GetYourGuide ↗</a>
     <span class="paid-label">Affiliate link · we may earn a commission</span></p>`;
 }
 

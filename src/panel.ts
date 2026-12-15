@@ -15,7 +15,7 @@ import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { nowHtml } from './now-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
-import { regionName } from './strings';
+import { cityName, regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
@@ -189,10 +189,11 @@ function whereToEatHtml(d: DishEntry) {
 }
 
 /** Jeden link partnerski GetYourGuide pod listą lokali (B-082): miasto, gdy wszystkie lokale są w jednej gminie, inaczej
- *  region. Bez identyfikatora partnera (src/monetize.ts) nic się nie renderuje. Oznaczenie stoi przy samym linku. */
+ *  region. Nazwa po angielsku, bo turyści szukają po angielsku (B-090). Bez identyfikatora partnera (src/monetize.ts)
+ *  nic się nie renderuje. Oznaczenie stoi przy samym linku. */
 function toursHtml(list: Place[], region: string) {
   const towns = [...new Set(list.map((p) => p.comune))];
-  const where = towns.length === 1 ? towns[0] : regionName(region);
+  const where = towns.length === 1 ? cityName(towns[0]) : regionName(region);
   const href = gygHref(where);
   if (!href) return '';
   return `<p class="eat-aff"><a href="${esc(href)}" target="_blank" rel="sponsored noopener">Food tours in ${esc(where)} on GetYourGuide ↗</a>
@@ -203,7 +204,7 @@ function toursHtml(list: Place[], region: string) {
 function placeItemHtml(p: Place, note?: string) {
   return `<li>
       <p class="eat-name">${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</p>
-      <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${esc(p.comune)}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
+      <p class="eat-meta">${esc(p.type[0].toUpperCase() + p.type.slice(1))} · ${esc(cityName(p.comune))}${(p.recommendedBy ?? []).map((r) => ` <span class="tag">${esc(r)}</span>`).join('')}</p>
       ${note ? `<p class="eat-note">${esc(note)}</p>` : ''}
       <p class="eat-links"><a href="${esc(mapsHref(p))}" target="_blank" rel="noopener">Open in Maps ↗</a>${p.sources.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(sourceLabel(u))}">${p.sources.length > 1 ? `Source ${i + 1}` : 'Source'} ↗</a>`).join('')}</p>
     </li>`;
