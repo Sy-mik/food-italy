@@ -1,22 +1,42 @@
-// Eksport slajdów karuzeli do PNG (tylko lokalnie): npm run export:carousel <okolica>, np. mondello-capo-gallo.
+// Eksport slajdów karuzeli do PNG (tylko lokalnie):
+//   npm run export:carousel -- <okolica> [--ratio 4:5|3:4] [--lang en|pl] [--brand "Nazwa"] [--handle @konto] [--tagline "Tekst"]
+// np. npm run export:carousel -- mondello-capo-gallo --handle @example --brand "Example". Flagi tylko po `--`
+// (bez niego npm zabiera je sobie i skrypt ich nie dostaje).
+// Domyślnie 4:5 (1080×1350: działa w aplikacji i w narzędziach planowania, których API kończy na 4:5) i teksty z pól `en`;
+// --ratio 3:4 daje 1080×1440, --lang pl teksty z pól `pl`. --brand, --handle i --tagline dodają stopkę marki na ramce
+// każdego slajdu (dev/brand-footer.ts); bez nich stopki nie ma.
 // Startuje Vite, otwiera dev/<okolica>-carousel.html w zainstalowanym Chrome (playwright-core, channel "chrome")
-// i zapisuje każdy .slide jako exports/<okolica>-NN.png w rozmiarze 1080×1440 (karuzela 3:4 kanału).
-// Przerywa bez zapisu plików, gdy cokolwiek wychodzi poza strefę bezpieczną (.frame). Nie jest częścią npm run build.
+// i zapisuje każdy .slide jako exports/<okolica>-NN.png. Przerywa bez zapisu plików, gdy cokolwiek wychodzi poza strefę
+// bezpieczną (.frame) albo stopka na nią zachodzi lub wychodzi poza slajd. Nie jest częścią npm run build.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
 import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
 
-const name = process.argv[2];
-if (!name) throw new Error('Podaj okolicę: npm run export:carousel <okolica>, np. mondello-capo-gallo');
+const SIZES = { '4:5': [1080, 1350], '3:4': [1080, 1440] };
+const { positionals: [name, ...extra], values: opt } = parseArgs({
+  allowPositionals: true,
+  options: {
+    ratio: { type: 'string', default: '4:5' }, lang: { type: 'string', default: 'en' },
+    brand: { type: 'string', default: '' }, handle: { type: 'string', default: '' }, tagline: { type: 'string', default: '' },
+  },
+});
+if (!name) throw new Error('Podaj okolicę: npm run export:carousel -- <okolica>, np. mondello-capo-gallo');
+// npm bez `--` zjada flagi i zostawia same ich wartości: lepiej przerwać niż wyeksportować bez stopki
+if (extra.length) throw new Error(`Nadmiarowe argumenty ${extra.join(' ')}: flagi podawaj po --, np. npm run export:carousel -- ${name} --handle @konto`);
 if (!existsSync(`dev/${name}-carousel.html`)) throw new Error(`Nie ma strony dev/${name}-carousel.html`);
-const W = 1080, H = 1440;
+if (!SIZES[opt.ratio]) throw new Error(`Nieznane proporcje --ratio ${opt.ratio}: dostępne ${Object.keys(SIZES).join(', ')}`);
+if (!['en', 'pl'].includes(opt.lang)) throw new Error(`Nieznany język --lang ${opt.lang}: dostępne en, pl`);
+const [W, H] = SIZES[opt.ratio];
+const query = new URLSearchParams(Object.entries(opt).filter(([, v]) => v));
 const server = await createServer({ server: { port: 5232, strictPort: false }, logLevel: 'warn' });
 await server.listen();
-const url = `${server.resolvedUrls.local[0]}dev/${name}-carousel.html`;
-const browser = await chromium.launch({ channel: 'chrome' });
+const url = `${server.resolvedUrls.local[0]}dev/${name}-carousel.html?${query}`;
+let browser;
 
 try {
+  browser = await chromium.launch({ channel: 'chrome' });
   const page = await browser.newPage({ viewport: { width: 1200, height: 1600 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -47,6 +67,18 @@ try {
   }));
   if (bad.length) throw new Error(`Treść wychodzi poza strefę bezpieczną:\n${bad.join('\n')}`);
 
+  // Stopka marki (jeśli jest) mieści się w slajdzie, w jednej linii i nie zachodzi na .frame.
+  const badFoot = await page.$$eval('.slide', (ss) => ss.flatMap((s, i) => {
+    const b = s.querySelector('.brand-foot');
+    if (!b) return [];
+    const r = b.getBoundingClientRect(), sr = s.getBoundingClientRect(), f = s.querySelector('.frame').getBoundingClientRect();
+    if (b.scrollWidth > b.clientWidth + 1) return [`slajd ${i + 1}: stopka się nie mieści`];
+    if (r.left < sr.left || r.right > sr.right || r.top < sr.top || r.bottom > sr.bottom) return [`slajd ${i + 1}: stopka wychodzi poza slajd`];
+    if (r.top < f.bottom && r.bottom > f.top && r.left < f.right && r.right > f.left) return [`slajd ${i + 1}: stopka zachodzi na treść`];
+    return [];
+  }));
+  if (badFoot.length) throw new Error(`Stopka marki:\n${badFoot.join('\n')}`);
+
   await mkdir('exports', { recursive: true });
   const slides = page.locator('.slide');
   const n = await slides.count();
@@ -55,10 +87,10 @@ try {
     await slides.nth(i).screenshot({ path: file });
     // nagłówek PNG (IHDR): szerokość i wysokość na bajtach 16–23
     const png = await readFile(file), w = png.readUInt32BE(16), h = png.readUInt32BE(20);
-    if (w !== W || h !== H) throw new Error(`${file} ma ${w}×${h}, a karuzela wymaga ${W}×${H}`);
+    if (w !== W || h !== H) throw new Error(`${file} ma ${w}×${h}, a karuzela ${opt.ratio} wymaga ${W}×${H}`);
     console.log(`${file} ${w}×${h}`);
   }
 } finally {
-  await browser.close();
-  await server.close();
+  // browser jest pusty, gdy Chrome nie wystartował; serwer Vite zamykamy zawsze
+  try { await browser?.close(); } finally { await server.close(); }
 }

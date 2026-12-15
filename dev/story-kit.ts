@@ -1,12 +1,14 @@
 // Wspólne części story na Instagram (dev/*-story.ts).
 // Zasada: każde story o daniu ma slajd z profilem smaku. renderStory() go dokleja, jeśli go brakuje,
 // a scripts/export-story.mjs przerywa eksport, gdy na stronie nie ma .slide-taste.
+// Stopka marki (dev/brand-footer.ts) pojawia się na każdym slajdzie, gdy adres strony ma ?brand=…, ?handle=… albo ?tagline=…
 import { dishes } from '../src/data';
 import { similarDishes } from '../src/taste';
 import { hexSvg, type HexAxis } from '../src/hex';
 import { KINDS, PRODUCE } from '../src/explainers/seasons/data';
 import { GLYPH } from '../src/explainers/seasons/glyphs';
 import { nutritionOf, shownBadges } from '../src/seasons/nutrition-html';
+import { brandFooter } from './brand-footer';
 
 const LABEL = { sweet: 'Sweet', sour: 'Sour', bitter: 'Bitter', salty: 'Salty', umami: 'Umami', rich: 'Richness', heat: 'Heat' };
 type Axis = keyof typeof LABEL;
@@ -79,7 +81,8 @@ export function renderStory(dishId: string | null, slides: string[]) {
   const isTaste = (s: string) => s.includes('class="taste-hex"');
   if (!slides.some(isTaste) && !dishId) throw new Error('Story bez slajdu smaku i bez dania');
   const all = slides.some(isTaste) ? slides : [...slides, tasteSlide(dishId!)];
+  const foot = brandFooter();
   document.getElementById('slides')!.innerHTML = all
-    .map((s, i) => `<section class="slide${isTaste(s) ? ' slide-taste' : ''}"><div class="frame">${s}</div><p class="count">${i + 1} / ${all.length}</p></section>`)
+    .map((s, i) => `<section class="slide${isTaste(s) ? ' slide-taste' : ''}${foot ? ' has-foot' : ''}"><div class="frame">${s}</div>${foot}<p class="count">${i + 1} / ${all.length}</p></section>`)
     .join('');
 }
