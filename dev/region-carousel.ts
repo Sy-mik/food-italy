@@ -1,7 +1,7 @@
 // Karuzela mapy z papieru regionu (B-113, M12 w Q-003): jedna strona dla każdej mapy z papieru (regions/flat), wybór
 // z adresu ?of=<region>, który składa scripts/export-carousel.mjs z nazwy region-<region>:
 // npm run export:carousel -- region-sardegna (albo region-calabria; inne regiony: nazwa pliku z regions/flat, np. puglia).
-//  - slajd 1: cała mapa (kadr `frame` regionu z zapasem) narysowana tym samym kodem co plansza w aplikacji (flatBoard), z podpisami
+//  - slajd 1: cała mapa (kadr `frame` regionu z zapasem, w poziomie do szerokości slajdu) narysowana tym samym kodem co plansza w aplikacji (flatBoard), z podpisami
 //    na mapie i źródłami danych mapy;
 //  - po slajdzie na miejsce w kolejności dużej karty (tagi stolicy z miejscem na mapie): scena dużej karty (R.scenes),
 //    a bez niej winieta z mapy w powiększeniu (sceneVignette), tak jak karta w aplikacji; nazwa miejsca, jedno danie
@@ -38,7 +38,15 @@ const MAP_W = 936, MAP_H = 860;
 /** zapas wokół kadru `frame` regionu (km): pieczątki, kompas i podziałka stoją przy samym jego brzegu */
 const FRAME_PAD = 8;
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
-const padded = ([x0, y0, x1, y1]: number[]) => [x0 - FRAME_PAD, y0 - FRAME_PAD, x1 + FRAME_PAD, y1 + FRAME_PAD];
+/** Okno mapy na slajdzie 1 (km mapy) i skala k (px slajdu na km): kadr `frame` z zapasem FRAME_PAD w całości, a w poziomie
+ *  poszerzony przy tej samej skali do dostępnej szerokości, najwyżej do całej mapy (viewBox). Wąska mapa (Kalabria) bez
+ *  tego ucinała przy brzegu podziałkę i podpisy (Crotone, Mar Tirreno). */
+function mapWindow(R: FlatRegion, mapH: number) {
+  const [VX, , VW] = R.geo.viewBox, [x0, y0, x1, y1] = [R.frame[0] - FRAME_PAD, R.frame[1] - FRAME_PAD, R.frame[2] + FRAME_PAD, R.frame[3] + FRAME_PAD];
+  const k = Math.min(MAP_W / (x1 - x0), mapH / (y1 - y0)), w = Math.max(x1 - x0, Math.min(MAP_W / k, VW));
+  const wx0 = Math.max(Math.min(VX, x0), Math.min((x0 + x1 - w) / 2, Math.max(x1, VX + VW) - w));
+  return { box: [wx0, y0, wx0 + w, y1], k };
+}
 
 async function load(name: string): Promise<{ R: FlatRegion; credit: string }> {
   if (BOARDS[name]) return { R: BOARDS[name], credit: TERRAIN };
@@ -47,9 +55,9 @@ async function load(name: string): Promise<{ R: FlatRegion; credit: string }> {
   return { R, credit: `${TERRAIN} ${FLAT_CREDIT}` };
 }
 
-/** Ustawia mapę z papieru w oknie `fig`: kadr `frame` regionu (km) w całości, na środku okna. Czeka na obraz spodu mapy. */
-async function mountMap(fig: HTMLElement, R: FlatRegion, city: City) {
-  const [VX, VY, VW, VH] = R.geo.viewBox, [x0, y0, x1, y1] = padded(R.frame);
+/** Ustawia mapę z papieru w oknie `fig` tak, że widać w nim okno mapy [x0, y0, x1, y1] km (mapWindow). Czeka na obraz spodu mapy. */
+async function mountMap(fig: HTMLElement, R: FlatRegion, city: City, [x0, y0, x1]: number[]) {
+  const [VX, VY, VW, VH] = R.geo.viewBox;
   const s = fig.clientWidth / (x1 - x0);
   const stage = document.createElement('div');
   stage.className = 'rc-stage';
@@ -83,7 +91,7 @@ renderModuleCarousel(async () => {
     return dishOf(id);
   });
   const n = places.length;
-  const [x0, y0, x1, y1] = padded(R.frame), mapH = MAP_H - cut, k = Math.min(MAP_W / (x1 - x0), mapH / (y1 - y0));
+  const { box: win, k } = mapWindow(R, MAP_H - cut), [x0, y0, x1, y1] = win;
   const mapW = Math.floor((x1 - x0) * k), mapHpx = Math.floor((y1 - y0) * k);
 
   const cover = `<p class="kicker">Paper map · ${n} places</p>
@@ -112,7 +120,7 @@ renderModuleCarousel(async () => {
   return {
     slides: [cover, ...spots, ask],
     async after(box: HTMLElement) {
-      await mountMap(box.querySelector<HTMLElement>('[data-map]')!, R, city);
+      await mountMap(box.querySelector<HTMLElement>('[data-map]')!, R, city, win);
       // sceny jak w dużej karcie: filtry naklejek jako rysunek (unfilter), ziarno papieru z mapy, rożen w położeniu
       // startowym (w aplikacji obraca go pętla spin() w regions/flat/index.ts; tu stoi jak przy ograniczonym ruchu)
       const grain = box.querySelector<HTMLElement>('[data-map] .fm-grain')?.style.backgroundImage ?? '';

@@ -3,7 +3,8 @@
 // np. npm run export:carousel -- mondello-capo-gallo --handle @example --brand "Example". Flagi tylko po `--`
 // (bez niego npm zabiera je sobie i skrypt ich nie dostaje).
 // Ten skrypt eksportuje każdą stronę dev/<nazwa>-carousel.html. Strona może też być sparametryzowana: nazwa
-// <strona>-<co> otwiera dev/<strona>-carousel.html?of=<co> (najdłuższa część nazwy przed „-”, dla której strona istnieje),
+// <strona>-<co> otwiera dev/<strona>-carousel.html?of=<co> (najdłuższa część nazwy przed „-”, dla której strona istnieje;
+// strona musi mieć <meta name="carousel-of">, inaczej eksport się przerywa),
 // więc nowe miasto czy region nie potrzebuje nowej strony. Są cztery rodzaje:
 //   - karuzele okolic warstwy Places (dev/carousel-kit.ts): plansza i zbliżenia miejsc, np. mondello-capo-gallo;
 //   - karuzele modułów objaśnień (dev/module-carousel.ts, B-112): panele modułu z jego danymi i rysunkami:
@@ -49,6 +50,10 @@ if (!existsSync(`dev/${name}-carousel.html`)) {
   const cut = [...name.matchAll(/-/g)].map((m) => m.index).reverse().find((i) => existsSync(`dev/${name.slice(0, i)}-carousel.html`));
   if (cut === undefined) throw new Error(`Nie ma strony dev/${name}-carousel.html ani dev/<strona>-carousel.html dla nazwy ${name}`);
   stem = name.slice(0, cut); of = name.slice(cut + 1);
+  // strona z parametrem deklaruje to w <meta name="carousel-of">; inna zignorowałaby ?of= i wyeksportowała się pod
+  // cudzą nazwą (np. roman-pasta-xyz jako roman-pasta)
+  if (!(await readFile(`dev/${stem}-carousel.html`, 'utf8')).includes('name="carousel-of"'))
+    throw new Error(`Strona dev/${stem}-carousel.html nie przyjmuje parametru („${of}” w nazwie ${name}): podaj samo ${stem}`);
 }
 if (!SIZES[opt.ratio]) throw new Error(`Nieznane proporcje --ratio ${opt.ratio}: dostępne ${Object.keys(SIZES).join(', ')}`);
 if (!['en', 'pl'].includes(opt.lang)) throw new Error(`Nieznany język --lang ${opt.lang}: dostępne en, pl`);
@@ -78,7 +83,9 @@ try {
   // także numery położone na planszy, nie może z niej wystawać. Wnętrze elementu, który przycina to, co wychodzi
   // poza jego pole (overflow inne niż visible: <svg> z domyślnym overflow: hidden, np. przycięta mapa albo diagram,
   // i okno mapy z papieru, w którym mapa jest większa niż kadr), sprawdzamy przez pole samego tego elementu;
-  // SVG z overflow: visible (np. kreski numerów na planszy) sprawdzamy element po elemencie.
+  // SVG z overflow: visible (np. kreski numerów na planszy) sprawdzamy element po elemencie. Uwaga: wnętrza elementu
+  // przycinającego (okno mapy z papieru .rc-map, <svg>) nie sprawdzamy, więc to, co element ucina przy swoim brzegu
+  // (np. podpis albo podziałka przy brzegu okna mapy), nie przerywa eksportu: okładki map trzeba obejrzeć.
   const bad = await page.$$eval('.slide', (ss) => ss.flatMap((s, i) => {
     const f = s.querySelector('.frame'), r = f.getBoundingClientRect();
     const out = [];
