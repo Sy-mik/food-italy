@@ -80,8 +80,9 @@ export interface Seamless {
 }
 
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
- *  bliższe niż tyle od poprzedniego (jak `simplify` w generatorze), dla płycizny i cieni, gdzie szczegół nie jest widoczny. */
-function rings(d: string, c: number[], tol = 0): Float64Array[] {
+ *  bliższe niż tyle od poprzedniego (jak `simplify` w generatorze), dla płycizny i cieni, gdzie szczegół nie jest widoczny.
+ *  `box` [zachód, południe, wschód, północ]: pierścienie przycięte do prostokąta (regiony z sąsiadami, clipBox niżej). */
+function rings(d: string, c: number[], tol = 0, box?: number[]): Float64Array[] {
   const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const out: Float64Array[] = [];
   for (const sub of d.split('M').slice(1)) {
@@ -95,9 +96,33 @@ function rings(d: string, c: number[], tol = 0): Float64Array[] {
       kx = x; ky = y;
       r.push(c[1] + x / KM_LON, c[0] - y / KM_LAT);
     }
-    if (r.length >= 6) out.push(Float64Array.from(r));
+    const rc = box ? clipBox(r, box) : r;
+    if (rc.length >= 6) out.push(Float64Array.from(rc));
   }
   return out;
+}
+
+/** Pierścień przycięty do prostokąta (Sutherland–Hodgman, prostokąt jest wypukły, więc wynik jest dokładny dla wypełnienia;
+ *  odcinki wzdłuż boków prostokąta leżą poza maską regionu, więc ich nie widać). Mapa z papieru Kalabrii ma ok. 37 tys.
+ *  wierzchołków, z czego w prostokącie maski leży ok. 12,5 tys.: reszta to ląd i góry sąsiadów, których i tak nie widać. */
+function clipBox(r: number[], [x0, y0, x1, y1]: number[]): number[] {
+  let pts = r;
+  const edges: [number, number, boolean][] = [[0, x0, true], [0, x1, false], [1, y0, true], [1, y1, false]];
+  for (const [axis, v, min] of edges) {
+    const n = pts.length / 2, next: number[] = [];
+    if (!n) break;
+    const inside = (i: number) => (min ? pts[2 * i + axis] >= v : pts[2 * i + axis] <= v);
+    for (let i = 0; i < n; i++) {
+      const j = (i + n - 1) % n, a = inside(j), b = inside(i);
+      if (a !== b) {
+        const t = (v - pts[2 * j + axis]) / (pts[2 * i + axis] - pts[2 * j + axis]);
+        next.push(pts[2 * j] + t * (pts[2 * i] - pts[2 * j]), pts[2 * j + 1] + t * (pts[2 * i + 1] - pts[2 * j + 1]));
+      }
+      if (b) next.push(pts[2 * i], pts[2 * i + 1]);
+    }
+    pts = next;
+  }
+  return pts;
 }
 
 /** Reguły gasnących ikon jednego regionu (B-086; od B-095 osobno dla każdego regionu, bo dwa regiony mogą być naraz
@@ -128,6 +153,16 @@ export function createSeamless(o: {
 }): Seamless {
   const { projection, mode, R } = o;
   const GEO = R.geo, code = R.code, bandKeys = R.bands;
+  // region z sąsiadami: wierzchołki daleko poza maską (ląd sąsiadów) odpadają od razu; zapas ok. 7 km na płyciznę i cień
+  let box: number[] | undefined;
+  if (o.clip) {
+    box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const r of o.clip.rings) for (let i = 0; i < r.length; i += 2) {
+      box = [Math.min(box[0], r[i]), Math.min(box[1], r[i + 1]), Math.max(box[2], r[i]), Math.max(box[3], r[i + 1])];
+    }
+    box = [box[0] - 0.09, box[1] - 0.065, box[2] + 0.09, box[3] + 0.065];
+  }
+  const ringsOf = (d: string, tol = 0) => rings(d, GEO.center, tol, box);
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless');
   g.dataset.seamless = code;
@@ -160,7 +195,7 @@ export function createSeamless(o: {
     }
     return s;
   };
-  const coast = rings(GEO.coast, GEO.center);
+  const coast = ringsOf(GEO.coast);
   const stickers = createStickers(o, projection);
   // region z sąsiadami: cały spód (z nakładką koloru i bitmapą) w masce lądu regionu i jego morza (B-095)
   let clipPath: SVGPathElement | null = null;
@@ -194,10 +229,10 @@ export function createSeamless(o: {
   if (r0) watch.observe(r0, { attributes: true, attributeFilter: ['class', 'style'] });
   syncTint();
   if (mode === 'svg') {
-    const bands = bandKeys.map((key) => rings(GEO.bands[key], GEO.center));
+    const bands = bandKeys.map((key) => ringsOf(GEO.bands[key]));
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
     // częścią warstwy (pomiar w docs/WIDOK-PLANSZY.md)
-    const coastThin = rings(GEO.coast, GEO.center, SHALLOW_TOL), bandsThin = bandKeys.map((key) => rings(GEO.bands[key], GEO.center, SHADOW_TOL));
+    const coastThin = ringsOf(GEO.coast, SHALLOW_TOL), bandsThin = bandKeys.map((key) => ringsOf(GEO.bands[key], SHADOW_TOL));
     const el = (attrs: Record<string, string | number>) => {
       const p = document.createElementNS(NS, 'path');
       for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, String(v));
@@ -206,7 +241,7 @@ export function createSeamless(o: {
     };
     const shallow = el({ fill: 'none', stroke: COLOR.shallow, 'stroke-linejoin': 'round' });
     // arkusz i jego cień: najpierw ciemna kopia przesunięta w prawo i w dół, potem arkusz
-    const shadowRings = [rings(GEO.coast, GEO.center, SHADOW_TOL), ...bandsThin];
+    const shadowRings = [ringsOf(GEO.coast, SHADOW_TOL), ...bandsThin];
     const sheets = [coast, ...bands].map((rs, i) => ({
       rs, thin: shadowRings[i],
       shadow: el({ fill: COLOR.shadow, 'fill-opacity': SHADOW.opacity }),
