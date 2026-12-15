@@ -5,6 +5,13 @@ const files = import.meta.glob<PlacesFile>('../data/places/*.json', { eager: tru
 
 export const places: Place[] = Object.values(files).flatMap((f) => f.places);
 
+/** Regiony z lokalami, w kolejności plików: kod ISTAT, krótka nazwa z nazwy pliku (do adresu planera #plan/liguria:2,
+ *  docs/PLAN-PLANER.md) i otwarte lokale w kolejności z pliku. Nowy plik w data/places to od razu nowy region w planerze. */
+export const placeRegions: { code: string; slug: string; places: Place[] }[] = Object.entries(files)
+  .map(([path, f]) => ({ code: f.region, slug: path.split('/').pop()!.replace(/^\d+-|\.json$/g, ''), places: f.places.filter((p) => p.status === 'open') }))
+  .filter((r) => r.places.length)
+  .sort((a, b) => a.code.localeCompare(b.code));
+
 /** Otwarte miejsca dla dania, z notatką do tego dania. */
 export function placesFor(dishId: string): { place: Place; note?: string }[] {
   const out: { place: Place; note?: string }[] = [];

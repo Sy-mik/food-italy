@@ -19,7 +19,7 @@ import { regionName } from './strings';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
-import { places, placesFor, mapsHref } from './places';
+import { places, placesFor, mapsHref, placeRegions } from './places';
 import { gygHref, donateHref, affiliateOn } from './monetize';
 import { areaById, spotById, spotMapsHref, KIND_LABEL, type AreaEntry } from './areas';
 import type { Place } from './schema';
@@ -283,6 +283,16 @@ export function shortcutsHtml() {
     </div></details>${passportLink()}`;
 }
 
+/** Wejście do planera wyjazdu (#plan, B-083, docs/PLAN-PLANER.md): w panelu startowym i w karcie regionu z lokalami.
+ *  Sam planer jest w osobnym module (src/planner), tu tylko link. */
+function planEntryHtml(code?: string) {
+  const r = code ? placeRegions.find((x) => x.code === code) : undefined;
+  if (code && !r) return '';
+  const href = r ? `#plan/${r.slug}:2` : '#plan';
+  return `<p class="plan-entry"><a class="ql" href="${href}">Plan a food trip${r ? ` in ${esc(regionName(r.code))}` : ''}</a>
+    <span class="muted">${r ? 'Day by day, with places to eat' : `Day by day, with places to eat in ${placeRegions.length} regions`}</span></p>`;
+}
+
 const credits = () => `${supportHtml()}<p class="panel-credits">Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.
   Dish notes are our own summaries of the sources listed on each card.${affiliateOn() ? `
@@ -308,6 +318,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     // kolejność z docs/PLAN-UX.md, krok 3: powitanie, ten miesiąc, postęp i paszport, nitki, regiony
     html = `<h2>Benvenuti</h2>
       <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a region or its capital on the map, and mark what you have tried as you go.</p>
+      ${planEntryHtml()}
       ${nowHtml()}
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
@@ -323,6 +334,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
       ${cuisineHtml(p.code)}
       ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
+      ${planEntryHtml(p.code)}
       ${list(items)}`;
   } else if (p.kind === 'province') {
     const all = dishesByRegion(p.code).filter(vis);

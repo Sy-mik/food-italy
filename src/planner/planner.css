@@ -1,0 +1,131 @@
+/* Planer wyjazdu (B-083, docs/PLAN-PLANER.md). Wszystko pod .plan-*, wartości tylko z src/tokens.css (docs/STYL.md).
+   Lokale używają klas „Where to eat it” z style.css (.eat-name, .eat-meta, .eat-links, .eat-aff, .paid-label). */
+html.plan-open, html.plan-open body { overflow: hidden; }
+
+.plan-root {
+  position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink); font: var(--size-ui)/1.45 var(--font-ui);
+}
+.plan-root button:focus-visible, .plan-root a:focus-visible { outline: 3px solid var(--cat-primo); outline-offset: 2px; }
+
+.plan-bar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 24px; background: var(--paper); border-bottom: var(--line-strong);
+}
+.plan-kicker { margin: 0; font: 600 12px var(--font-ui); color: var(--ink-muted); }
+.plan-bar h1 { margin: 0; font: italic 500 30px/1.1 var(--font-display); }
+.plan-bar h1:focus { outline: none; }
+.plan-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.plan-btn {
+  min-height: 40px; padding: 6px 14px; border: var(--line); border-radius: var(--radius); background: var(--paper-light); color: var(--ink);
+  font: 600 14px var(--font-ui); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+}
+.plan-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow-press); }
+.plan-close { background: var(--ink); color: var(--paper-light); }
+
+.plan-body { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 24px; align-items: start; }
+.plan-setup { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 14px; }
+.plan-lede { margin: 0; font-size: var(--size-body); }
+.plan-empty { margin: 0; color: var(--ink-muted); }
+
+.plan-legs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: leg; }
+.plan-leg {
+  counter-increment: leg; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px;
+  padding: 8px 10px; border: var(--line); border-radius: var(--radius); background: var(--paper-light);
+}
+.plan-leg-name { font: 700 18px var(--font-display); }
+.plan-leg-name::before { content: counter(leg) '. '; color: var(--ink-muted); }
+.plan-step, .plan-order { display: inline-flex; align-items: center; gap: 4px; }
+.plan-order { grid-column: 1 / -1; justify-content: flex-end; }
+.plan-step output { min-width: 4.5em; text-align: center; font-weight: 600; }
+.plan-leg button {
+  min-width: 36px; min-height: 36px; border: var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink);
+  font: 600 16px var(--font-ui); cursor: pointer;
+}
+.plan-leg button:disabled { opacity: 0.35; cursor: default; }
+
+.plan-add-head, .plan-try-head { margin: 0 0 6px; font: 600 13px var(--font-ui); color: var(--ink-muted); }
+.plan-add-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-chip {
+  min-height: 36px; padding: 4px 12px; border: var(--line); border-radius: 999px; background: var(--paper-light); color: var(--ink);
+  font: 600 14px var(--font-ui); cursor: pointer;
+}
+.plan-chip:hover { background: var(--ink); color: var(--paper-light); }
+.plan-total { margin: 0; }
+.plan-link { border: 0; background: none; padding: 0; color: var(--accent); font: 600 14px var(--font-ui); text-decoration: underline; cursor: pointer; }
+.plan-copied { color: var(--ink-muted); }
+
+.plan-map { margin: 0; }
+.plan-map-svg svg { display: block; width: 100%; height: auto; border: var(--line); border-radius: var(--radius); }
+.plan-map figcaption { margin-top: 4px; font-size: 12.5px; }
+.pm-sea { fill: var(--sea); }
+.pm-land { fill: var(--map-dim); stroke: var(--ink); stroke-width: 0.5; }
+.pm-land.pm-offered, .pm-land.pm-chosen { fill: var(--land-selected); opacity: 1; }
+.pm-land.pm-chosen { stroke-width: 1; }
+.pm-route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.pm-stop circle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+.pm-no { fill: #fff; font: 700 11px var(--font-ui); text-anchor: middle; }
+.pm-town { fill: var(--ink); font: italic 600 13px var(--font-display); paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round; }
+
+.plan-days { min-width: 0; }
+.plan-intro p { margin: 0 0 10px; font-size: var(--size-body); }
+.plan-print-route { display: none; }
+.plan-region + .plan-region { margin-top: 36px; }
+.plan-region h2 { margin: 0 0 12px; padding-bottom: 6px; border-bottom: var(--line); font: 700 30px/1.1 var(--font-display); }
+.plan-region h2 small { font: italic 500 18px var(--font-display); color: var(--ink-muted); }
+.plan-day { margin: 0 0 22px; }
+.plan-day h3 { margin: 0 0 10px; font: 700 var(--size-heading) var(--font-display); }
+.plan-day-no {
+  display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--radius); background: var(--ink); color: var(--paper-light);
+  font: 600 13px var(--font-ui); vertical-align: 3px;
+}
+.plan-try { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; }
+.plan-dish { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
+.plan-dish strong { display: block; font: 700 15px var(--font-display); }
+.plan-dish small { display: block; font-size: 12.5px; color: var(--ink-muted); }
+.plan-dish:hover strong { text-decoration: underline; }
+.plan-places { margin-bottom: 4px; }
+.plan-serves { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.plan-serves li { border: 0; border-radius: 0; background: none; padding: 0; }
+.plan-serves li + li { margin-top: 2px; }
+.plan-checked { color: var(--ink-muted); font: 13px var(--font-ui); }
+.plan-skip { margin: 0 0 12px; }
+.plan-more { margin: 8px 0 0; }
+.plan-foot { margin-top: 32px; padding-top: 10px; border-top: var(--line); font-size: 12.5px; }
+
+@media (max-width: 800px) {
+  .plan-bar { padding: 10px 14px; }
+  .plan-bar h1 { font-size: 24px; }
+  .plan-close span, [data-print] span { display: none; }
+  .plan-actions { flex-wrap: nowrap; }
+  .plan-btn { min-height: 44px; }
+  .plan-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 14px 32px; }
+  .plan-setup { position: static; }
+  .plan-leg button, .plan-chip { min-width: 44px; min-height: 44px; }
+  .plan-region h2 { font-size: 26px; }
+}
+
+/* Wydruk: tylko planer, lista dzień po dniu z adresami; bez przycisków, linków partnerskich i reszty strony. */
+@media print {
+  html.plan-open, html.plan-open body { overflow: visible; height: auto; display: block; }
+  html.plan-open body > :not(.plan-root) { display: none !important; }
+  .plan-root { position: static; overflow: visible; background: #fff; font-size: 11pt; }
+  .plan-bar { position: static; padding: 0 0 6pt; border-bottom-width: 1pt; background: none; }
+  .plan-actions, .plan-legs, .plan-add, .plan-total, .plan-lede, .plan-empty, .eat-aff, .eat-links a { display: none !important; }
+  .plan-body { display: block; padding: 0; max-width: none; }
+  .plan-setup { position: static; display: block; }
+  .plan-map { width: 9cm; margin: 8pt 0; break-inside: avoid; }
+  .pm-sea { fill: #fff; }
+  .plan-print-route { display: block; margin: 0 0 10pt; font-weight: 600; }
+  .plan-region + .plan-region { margin-top: 16pt; }
+  .plan-region h2 { font-size: 18pt; break-after: avoid; }
+  .plan-day { margin-bottom: 12pt; }
+  .plan-try-head { break-after: avoid; }
+  .plan-day h3 { font-size: 14pt; break-after: avoid; }
+  .plan-day-no { background: none; color: var(--ink); border: 1pt solid var(--ink); }
+  .plan-try { gap: 2pt 10pt; }
+  .plan-dish .dish-icon { display: none; }
+  .plan-places > li { break-inside: avoid; background: none; padding: 4pt 6pt; }
+  .eat-links { margin-top: 2pt; }
+  a { color: inherit; text-decoration: none; }
+}

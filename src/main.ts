@@ -553,6 +553,9 @@ document.addEventListener('keydown', (e) => {
 // #dish/<id> otwiera kartę dania, #explainer/<id>[/<dishId>] objaśnienie na pełnym ekranie.
 // Adres zmieniamy przez replaceState, więc nie powstają wpisy w historii przeglądarki.
 let explainerOpen = false;
+/** Planer wyjazdu (#plan) na cały ekran i jego moduł po pierwszym wczytaniu (niżej, showPlanner). */
+let planOpen = false;
+let planner: typeof import('./planner') | null = null;
 /** postęp zmienił się, gdy stolica w miejscu mapy zajmowała panel obok: po jej zamknięciu panel trzeba przerysować */
 let panelStale = false;
 /** Objaśnienie zajmuje obszar mapy (stolice na szerokim ekranie), a panel obok dalej działa. */
@@ -578,7 +581,7 @@ function backToCity() {
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
 /** Adres odpowiada temu, co widać: otwarta karta dania, okolicy, miejsca albo nic. */
 function syncHash() {
-  if (explainerOpen) return;
+  if (explainerOpen || planOpen) return;
   const p = state.panel;
   setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}`
     : p.kind === 'area' ? `#area/${encodeURIComponent(p.id)}` : p.kind === 'spot' ? `#spot/${encodeURIComponent(p.id)}` : '');
@@ -651,10 +654,32 @@ function cityOf(key?: string): CapitalId | undefined {
   return CAPITAL_OF[key ?? ''] ?? (d ? CAPITAL_OF_REGION[d.region] : undefined);
 }
 
+// ---------- planer wyjazdu (#plan, B-083, docs/PLAN-PLANER.md) ----------
+// Widok na cały ekran z osobnego modułu: import() dopiero przy wejściu na #plan, więc paczka startowa się nie zmienia.
+// Wejście z linku dostaje własny wpis w historii („wstecz” zamyka planer), zmiany trasy tylko podmieniają adres.
+function showPlanner(hash: string, boot: boolean) {
+  if (location.hash !== hash) { if (boot) setHashRaw(hash); else history.pushState(null, '', hash); }
+  if (!planOpen && explainerOpen) { planOpen = true; closeExplainer(); }
+  planOpen = true;
+  void import('./planner').then((m) => {
+    planner = m;
+    if (!planOpen) return;
+    m.openPlanner(location.hash.startsWith('#plan') ? location.hash : hash, {
+      onClose: () => { if (!planOpen) return; planOpen = false; syncHash(); },
+      onChange: (h) => setHashRaw(h),
+    });
+  }, (err) => { console.error(err); planOpen = false; syncHash(); });
+}
+/** Adres bez wpisu w historii, także gdy planer jest otwarty (setHash pomija się przy otwartym planerze). */
+const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h); };
+
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
 function route(hash = location.hash, boot = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
-  if (kind === 'map') {
+  if (kind === 'plan') {
+    // #plan albo #plan/liguria:2,lazio:3: trasę czyta planer (src/planner/plan.ts)
+    showPlanner(hash.startsWith('#') ? hash : `#${hash}`, boot);
+  } else if (kind === 'map') {
     // #map/this-month, #map/passport: warstwa w adresie, żeby dało się nią dzielić; mapa zamiast listy
     if (id === 'thread') { if (isThread(extra)) setLayer('thread', false, extra); }
     else setLayer(isLayer(id) ? id : 'capitals', false);
@@ -690,6 +715,8 @@ window.addEventListener('hashchange', () => {
     const { fmView: _, ...rest } = history.state; history.replaceState(rest, '');
     if (location.hash === fmView.h && Date.now() - fmView.t < 1000) return;
   }
+  // „wstecz” albo link z planera (#dish/…): adres wyszedł z #plan, więc planer się zamyka, a adres zostaje dla routera
+  if (planOpen && !location.hash.startsWith('#plan')) { planOpen = false; planner?.closePlanner(); }
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
   if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
   route();
@@ -873,6 +900,8 @@ let resizeTimer = 0;
 new ResizeObserver(() => {
   clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
+    // wydruk planera (#plan, src/planner/planner.css) ukrywa mapę: przy zerowym rozmiarze nie przeliczamy (NaN w kadrze)
+    if (!wrap.clientWidth || !wrap.clientHeight) return;
     svg.call(zoom.transform, zoomIdentity);
     render();
     // Wybrany region zostaje w kadrze (także gdy strona otworzyła się z linku #dish/…),
