@@ -203,18 +203,19 @@ function regionDist(f: Geo<RegionProps>, p: [number, number]) {
   }
   return best;
 }
-/** Region ISTAT pod punktem (px mapy): ten, na którego lądzie leży, a nad morzem najbliższy, jeśli jest do FOCUS_PX
- *  (wybrzeże, wyspy); inaczej null. */
+/** Region ISTAT pod punktem (px mapy): ten, na którego lądzie leży, a nad morzem najbliższy z tych, do których jest
+ *  najwyżej FOCUS_PX (wybrzeże, wyspy) albo w których prostokącie leży (środek zatoki, jak dawniej); inaczej null. */
 function regionAt(p: [number, number]) {
   const ll = projection.invert!(state.transform.invert(p));
   const on = ll && regions.find((f) => geoContains(f, ll));
   if (on) return on.properties.reg_istat_code;
-  let best: string | null = null, bestD = FOCUS_PX;
+  let best: string | null = null, bestD = Infinity;
   for (const f of regions) {
-    const r = regionRect(f.properties.reg_istat_code)!, [a, b] = r;
-    if (p[0] < a[0] - bestD || p[0] > b[0] + bestD || p[1] < a[1] - bestD || p[1] > b[1] + bestD) continue;
+    const [a, b] = regionRect(f.properties.reg_istat_code)!;
+    const inBox = p[0] >= a[0] && p[0] <= b[0] && p[1] >= a[1] && p[1] <= b[1];
+    if (!inBox && (p[0] < a[0] - FOCUS_PX || p[0] > b[0] + FOCUS_PX || p[1] < a[1] - FOCUS_PX || p[1] > b[1] + FOCUS_PX)) continue;
     const d = regionDist(f, p);
-    if (d <= bestD) { bestD = d; best = f.properties.reg_istat_code; }
+    if ((inBox || d <= FOCUS_PX) && d < bestD) { bestD = d; best = f.properties.reg_istat_code; }
   }
   return best;
 }
@@ -229,7 +230,8 @@ function regionAt(p: [number, number]) {
  *  i Kampanię; przy przesuwaniu (k bez zmiany) także środek kadru, bo kursor zostaje nad chwyconym miejscem, a w kadr
  *  wjeżdża inny region. */
 function targetedRegions(ev: Event | null | undefined, zooming: boolean) {
-  const focus = gestureFocus(ev), centre: [number, number] = [width / 2, Math.max(120, height - sheet.inset()) / 2];
+  const focus = gestureFocus(ev);
+  const centre: [number, number] = seamlessAim ? state.transform.apply(seamlessAim) : [width / 2, Math.max(120, height - sheet.inset()) / 2];
   return [...(focus ? [focus] : []), ...(focus && zooming ? [] : [centre])].map(regionAt);
 }
 /** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
@@ -240,6 +242,9 @@ function gestureFocus(ev: Event | null | undefined): [number, number] | null {
 }
 /** skala z poprzedniego kroku: czy bieżący krok przybliża (kółko, szczypanie), czy tylko przesuwa */
 let seamlessK = 1;
+/** Środek kadru docelowego (px mapy przy k = 1) w czasie przejścia kamery z zoomToFeature: przejście z widoku kraju na
+ *  Basilicatę na telefonie prowadzi środek kadru przez Apulię, więc dawniej pobierało też ją. null poza przejściem. */
+let seamlessAim: [number, number] | null = null;
 function seamlessZoom(ev?: Event | null) {
   const zooming = state.k !== seamlessK;
   seamlessK = state.k;
@@ -521,7 +526,9 @@ function zoomToFeature(f: Feature, maxK = 9) {
   const h = Math.max(120, height - sheet.inset());
   const k = Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / h));
   const t = zoomIdentity.translate(width / 2, h / 2).scale(Math.max(k, PROVINCE_K)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
-  svg.transition().duration(750).call(zoom.transform, t);
+  // płynne przybliżanie: w czasie przejścia gest celuje w środek kadru docelowego, nie bieżącego (seamlessAim)
+  seamlessAim = [(x0 + x1) / 2, (y0 + y1) / 2];
+  svg.transition().duration(750).call(zoom.transform, t).on('end interrupt', () => { seamlessAim = null; });
 }
 
 /** Czy środek obszaru jest w widocznej części mapy (bez części zasłoniętej kartą panelu na telefonie).
