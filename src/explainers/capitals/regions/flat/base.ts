@@ -20,36 +20,32 @@ const SETTLE = 300;
 
 /** Silnik przeglądarki (B-054, pomiary 14 grudnia 2026 na macOS: Firefox 161, Chrome, WebKit 27.2 z Playwright, w tym
  *  emulacja iPhone'a 390 × 844). Narysowanie obrazu spodu SVG na płótnie, gdy cienie arkuszy były jeszcze feDropShadow:
- *  - Chrome: rysuje poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar), więc zostaje jak był;
- *  - Firefox (`SLICED`): drawImage na płótnie z GPU wraca od razu, ale potem przez 1–4 s strona prawie nie dostaje klatek
- *    (0–4 na sekundę przy wolnym głównym wątku), a z nimi stoją ruch winiet i przesuwanie. Na płótnie bez GPU ten sam
- *    obraz to 0,4–1,9 s głównego wątku na Sardynii i ok. 3 s w Kalabrii (każdy arkusz ma tam maskę pod filtrem cienia).
- *    Dlatego płótno bez GPU i SLICES poziomych pasów jednego dokumentu (#svgView) z klatką między nimi: ruch idzie dalej,
- *    choć rzadziej, przesuwanie jest płynne. Pasy o stałym czasie (60 ms) wypadły gorzej: każdy pas to też 20–35 ms
- *    czytania dokumentu;
- *  - WebKit (Safari, a na iPhonie każda przeglądarka): jak Firefox z GPU, po każdym obrazie ok. 3–3,5 s bez klatek. Pasy
- *    tu nie pomagają: WebKit liczy cienie całego rysunku w każdym pasie (0,7–1,2 s na pas), więc droga jak w Chrome,
- *    tylko z rzadszym rysowaniem (ENOUGH).
- *  Po zamianie cieni na kopie i jednej masce arkuszy (unshadow, B-074, pomiary 15 grudnia 2026, mediana z 3, ten sam
- *  przebieg: przybliżenie kółkiem, 4 s, przesuwanie):
- *  - WebKit: najdłuższa przerwa po przybliżeniu 3,3–3,4 s → 0,2–0,3 s na Macu (Sardynia, Kalabria) i 3,3–4 s →
- *    0,1–0,4 s na iPhonie; przesuwanie zaraz po przybliżeniu (dawniej w przestoju) 0 → 17–40 klatek na Macu, 0–8 →
- *    16–21 na iPhonie. Przesuwanie bez wcześniejszego przybliżenia bez zmian: ogranicza je warstwa SVG z ruchem winiet;
- *  - Firefox, Kalabria: po przybliżeniu 3,5 s poniżej 15 klatek (2–4 na sekundę) → 0,5–1,5 s, pas obrazu 200–1000 →
- *    ok. 25 ms; Sardynia bez słabych klatek;
- *  - Chrome bez zmian (55–60 klatek).
- *  Chromium ma w userAgent „Chrome/” (także Edge i Opera); Chrome, Firefox i Edge na iPhonie to WebKit bez tego znaku. */
-const UA = navigator.userAgent;
-const SLICED = /Firefox\//.test(UA), WEBKIT = /AppleWebKit\//.test(UA) && !/Chrome\/|Chromium\//.test(UA), SLICES = 12;
+ *  - Chrome: rysuje poza głównym wątkiem bez przestojów (54–59 klatek przez cały pomiar);
+ *  - Firefox: drawImage na płótnie z GPU wracało od razu, ale potem przez 1–4 s strona prawie nie dostawała klatek; na
+ *    płótnie bez GPU ten sam obraz to 0,4–1,9 s głównego wątku na Sardynii i ok. 3 s w Kalabrii. Dlatego do B-088 Firefox
+ *    rysował na płótnie bez GPU w 12 poziomych pasach jednego dokumentu (#svgView) z klatką między nimi;
+ *  - WebKit (Safari, a na iPhonie każda przeglądarka): jak Firefox z GPU, po każdym obrazie ok. 3–3,5 s bez klatek.
+ *  Po zamianie cieni na kopie i jednej masce arkuszy (unshadow, B-074, 15 grudnia 2026) WebKit po przybliżeniu stoi
+ *  najwyżej 0,2–0,4 s, a pas w Firefoksie to ok. 25 ms rysowania. Pasy przestały być potrzebne i same stały się kosztem
+ *  (B-088, Firefox z oknem, 3 przebiegi na przemian): każdy pas to osobne czytanie całego dokumentu SVG, więc obraz całej
+ *  mapy z wejścia w Kalabrii rysował się 2,9–4,3 s, a pierwsze 3,5 s miały 5–6 klatek na sekundę (główny wątek zajęty
+ *  ok. 2–3 s; bez żywej grupy .fm-base do pierwszego obrazu było niewiele lepiej, ok. 17). Jednym obrazem na płótnie z GPU
+ *  jest gotowy po 0,2–0,3 s, a wejście ma 37–41 klatek (Sardynia 23–41 → 43–47); po przybliżeniu kółkiem ruch wraca do
+ *  60 klatek po ok. 1 s zamiast 2–2,5 s. Teraz wszystkie przeglądarki rysują tak samo. */
 /** Ostry wycinek rysuje się tylko wtedy, gdy obraz, który już jest (cała mapa albo poprzedni wycinek), pokrywa widok
  *  w mniej niż ENOUGH potrzebnej rozdzielczości. Wcześniej rysował się po każdym przesunięciu, także bez przybliżenia,
  *  i po dwa razy po każdym geście (drugi raz, gdy nakładka dostawała nowy rozmiar), a w Firefoksie i WebKicie każde
  *  rysowanie zatrzymywało klatki (wyżej), więc ruch winiet ruszał dopiero, gdy mapa długo stała. Tam obraz całej mapy
- *  z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez przybliżenia: brzegi arkuszy są trochę miększe, ale
- *  bez kilku sekund rysowania. Chrome rysuje ostry wycinek tanio, więc tam wystarcza tylko pełna rozdzielczość (0,98:
- *  zaokrąglenie wymiarów płótna), jak dotąd. Od B-074 rysowanie w Firefoksie i WebKicie też jest tanie (wyżej), więc 0,85
- *  można by tam podnieść do 0,98 (ostrzejsze brzegi bez przybliżenia za cenę jednego obrazu więcej po wejściu); niezmienione. */
-const ENOUGH = SLICED || WEBKIT ? 0.85 : 0.98;
+ *  z wejścia (ok. 0,9 rozdzielczości ekranu, LOW_PX) wystarcza bez przybliżenia. Chrome rysuje ostry wycinek tanio, więc
+ *  tam wystarcza tylko pełna rozdzielczość (0,98: zaokrąglenie wymiarów płótna).
+ *  B-088 sprawdziło 0,98 także w Firefoksie i WebKicie: brzegi arkuszy nie są ostrzejsze (na zrzutach przy wejściu wycinek
+ *  wychodzi wręcz odrobinę miękciej niż obraz całej mapy, na telefonie obraz całej mapy już wystarcza), a dodatkowy obraz
+ *  zaraz po wejściu obniża w Firefoksie klatki wejścia (Kalabria 37–41 → 23–31, Sardynia 43–47 → 26–43), a WebKit potrafi po nim stanąć
+ *  (raz na 3: 3,1 s bez klatek). Dlatego zostaje 0,85.
+ *  Chromium ma w userAgent „Chrome/” (także Edge i Opera); Chrome, Firefox i Edge na iPhonie to WebKit bez tego znaku. */
+const UA = navigator.userAgent;
+const SLOW = /Firefox\//.test(UA) || (/AppleWebKit\//.test(UA) && !/Chrome\/|Chromium\//.test(UA));
+const ENOUGH = SLOW ? 0.85 : 0.98;
 
 /** obraz spodu: płótno, prostokąt mapy [x, y, w, h], który pokrywa, i piksele płótna na jednostkę mapy */
 interface Shot { c: HTMLCanvasElement | null; box: number[]; ppu: number }
@@ -157,8 +153,6 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   const bodyXml = new XMLSerializer().serializeToString(unshadow(inlineClone(group, dpr), defs));
 
   let dead = false, seq = 0, timer = 0, low: Shot | null = null, high: Shot | null = null, pending: Shot | null = null;
-  /** obraz całej mapy, póki się rysuje */
-  let lowReq: Shot | null = null;
 
   /** Wymiary płótna dla prostokąta `box` o szerokości `pw` pikseli, przycięte do `maxPx` pikseli i MAX_SIDE na bok. */
   function sizeOf(box: number[], pw: number, maxPx: number) {
@@ -168,7 +162,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     return [Math.max(1, Math.floor(px * k)), Math.max(1, Math.floor(ph * k))];
   }
   /** Rysuje prostokąt mapy `box` [x, y, w, h] na nowym płótnie o szerokości `pw` pikseli; null, gdy `live()` przestało
-   *  być prawdą w trakcie (Firefox rysuje w pasach, więc rysowanie da się przerwać). */
+   *  być prawdą, zanim obraz był gotowy (mapa zamknięta albo nowszy wycinek). */
   async function draw(box: number[], pw: number, maxPx = MAX_PX, live = () => !dead) {
     const [x, y, w, h] = box;
     const [px, ph] = sizeOf(box, pw, maxPx);
@@ -177,24 +171,11 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
     try {
       const c = document.createElement('canvas');
       c.width = px; c.height = ph;
-      if (!SLICED) {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        c.getContext('2d')!.drawImage(img, 0, 0, px, ph);
-      } else {
-        // pasy jednego dokumentu: widok #svgView każdego pasa rysuje tylko jego kawałek, a między pasami jest klatka
-        const g = c.getContext('2d', { willReadFrequently: true })!, sh = Math.ceil(ph / SLICES), ky = h / ph;
-        for (let y0 = 0; y0 < ph; y0 += sh) {
-          const hh = Math.min(sh, ph - y0), part = new Image();
-          part.src = `${url}#svgView(viewBox(${x},${y + y0 * ky},${w},${hh * ky}))`;
-          await part.decode();
-          if (!live()) return null;
-          g.drawImage(part, 0, y0, px, hh);
-          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-          if (!live()) return null;
-        }
-      }
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (!live()) return null;
+      c.getContext('2d')!.drawImage(img, 0, 0, px, ph);
       c.className = 'fm-base-img';
       c.setAttribute('aria-hidden', 'true');
       // położenie w procentach nakładki: idzie za jej rozmiarem i skalą jak SVG
@@ -248,9 +229,6 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   }
   const schedule = () => {
     if (dead) return;
-    // Firefox: mapa znowu się rusza, więc rysowany w pasach wycinek byłby dla starego widoku; przerywa się przy następnym
-    // pasie, zamiast zabierać głównemu wątkowi czas w trakcie gestu (obrazu całej mapy z wejścia to nie dotyczy)
-    if (SLICED && pending && pending !== lowReq) { seq++; pending = null; }
     clearTimeout(timer); timer = window.setTimeout(sharpen, SETTLE);
   };
 
@@ -267,9 +245,9 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
       // szerokość nakładki bywa jeszcze nieustalona na starcie: bierzemy większą z nakładki i okna
       const cw = Math.max(wrap.getBoundingClientRect().width, stage.clientWidth), pw = Math.max(800, (cw / VW) * box[2] * dpr);
       // w trakcie rysowania liczy się jak rysowany wycinek: sharpen nie zaczyna drugiego obrazu tego samego widoku
-      const req: Shot = (lowReq = { c: null, box, ppu: sizeOf(box, pw, LOW_PX)[0] / box[2] });
+      const req: Shot = { c: null, box, ppu: sizeOf(box, pw, LOW_PX)[0] / box[2] };
       pending = req;
-      const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; lowReq = null; });
+      const c = await draw(box, pw, LOW_PX).finally(() => { if (pending === req) pending = null; });
       if (!c || dead) return;
       low = { c, box, ppu: c.width / box[2] };
       // pod ostrym wycinkiem, jeśli zdążył się narysować (funkcja: TS zawęża `high` do null)
