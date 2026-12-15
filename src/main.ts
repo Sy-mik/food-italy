@@ -65,6 +65,15 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
   '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
     .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
+  // paczka 1 B-096 (B-103): południe
+  '17': () => Promise.all([import('./explainers/capitals/regions/flat/basilicata'), import('./map/clip/basilicata.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '16': () => Promise.all([import('./explainers/capitals/regions/flat/puglia'), import('./map/clip/puglia.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '15': () => Promise.all([import('./explainers/capitals/regions/flat/campania'), import('./map/clip/campania.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '14': () => Promise.all([import('./explainers/capitals/regions/flat/molise'), import('./map/clip/molise.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
@@ -154,7 +163,7 @@ svg.call(zoom).on('dblclick.zoom', null);
 // (B-085).
 const SEAMLESS_MODE = new URLSearchParams(location.search).get('seamless') === 'img' ? 'img' : 'svg';
 const seamless = new Map<string, Seamless>(), seamlessLoading = new Set<string>();
-/** zapas (px ekranu) wokół prostokąta regionu, w którym punkt gestu albo środek kadru jeszcze celuje w region */
+/** zapas (px ekranu) wokół regionu, w którym punkt gestu albo środek kadru nad morzem jeszcze celuje w region */
 const FOCUS_PX = 24;
 /** Prostokąt regionu na ekranie, poszerzony o `pad` px mapy przy k = 1. */
 function regionRect(code: string, pad = 0) {
@@ -170,16 +179,35 @@ function regionInView(code: string, pad = 0) {
   const [a, b] = r;
   return !(b[0] < 0 || b[1] < 0 || a[0] > width || a[1] > height);
 }
+/** osiem punktów wokół punktu gestu w odległości FOCUS_PX: „nad morzem tuż przy regionie” */
+const FOCUS_RING = Array.from({ length: 8 }, (_, i) => [FOCUS_PX * Math.cos((i * Math.PI) / 4), FOCUS_PX * Math.sin((i * Math.PI) / 4)]);
+/** Region ISTAT, na którego lądzie leży punkt (px mapy), albo null nad morzem. */
+function regionAt(p: [number, number]) {
+  const ll = projection.invert!(state.transform.invert(p));
+  return (ll && regions.find((f) => geoContains(f, ll))?.properties.reg_istat_code) || null;
+}
 /** Czy gest celuje w region (B-095): punkt gestu (kursor przy kółku i przesuwaniu, środek palców) albo środek kadru leży
- *  w prostokącie regionu z zapasem FOCUS_PX. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie
- *  przybliżanie Lacjum ×2,5 pobierało Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru,
- *  liczony jak w zoomToFeature w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy). */
-function regionTargeted(code: string, focus: [number, number] | null) {
-  const r = regionRect(code);
-  if (!r) return false;
-  const [a, b] = r;
-  const hit = (p: [number, number]) => p[0] >= a[0] - FOCUS_PX && p[0] <= b[0] + FOCUS_PX && p[1] >= a[1] - FOCUS_PX && p[1] <= b[1] + FOCUS_PX;
-  return (!!focus && hit(focus)) || hit([width / 2, Math.max(120, height - sheet.inset()) / 2]);
+ *  w regionie. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie przybliżanie Lacjum ×2,5 pobierało
+ *  Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru, liczony jak w zoomToFeature
+ *  w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy).
+ *  Do B-103 „w regionie” znaczyło „w prostokącie regionu z zapasem FOCUS_PX”, ale prostokąty regionów południa zachodzą
+ *  na siebie (Basilicata leży prawie cała w prostokącie Apulii), więc przybliżanie jednego regionu pobierało dwa–trzy
+ *  sąsiednie. Teraz punkt na lądzie celuje tylko w region, na którego lądzie leży, a punkt nad morzem w każdy region
+ *  do FOCUS_PX od niego (wybrzeże, wyspy). Przy przybliżaniu z punktem gestu (kółko, szczypanie) liczy się tylko on, bo
+ *  środek kadru przy przybliżaniu kółkiem nad Bari przechodzi przez Molise i Kampanię; przy przesuwaniu (k bez zmiany)
+ *  także środek kadru, bo kursor zostaje nad chwyconym miejscem, a w kadr wjeżdża inny region. */
+function regionTargeted(code: string, at: { p: [number, number]; owner: string | null }[]) {
+  const r = regionRect(code), f = regions.find((g) => g.properties.reg_istat_code === code);
+  if (!r || !f) return false;
+  const [a, b] = r, t = state.transform;
+  return at.some(({ p, owner }) => {
+    if (owner) return owner === code;
+    if (p[0] < a[0] - FOCUS_PX || p[0] > b[0] + FOCUS_PX || p[1] < a[1] - FOCUS_PX || p[1] > b[1] + FOCUS_PX) return false;
+    return FOCUS_RING.some(([dx, dy]) => {
+      const ll = projection.invert!(t.invert([p[0] + dx, p[1] + dy]));
+      return !!ll && geoContains(f, ll);
+    });
+  });
 }
 /** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
 function gestureFocus(ev: Event | null | undefined): [number, number] | null {
@@ -187,15 +215,22 @@ function gestureFocus(ev: Event | null | undefined): [number, number] | null {
   if (!ps.length) return null;
   return [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
 }
+/** skala z poprzedniego kroku: czy bieżący krok przybliża (kółko, szczypanie), czy tylko przesuwa */
+let seamlessK = 1;
 function seamlessZoom(ev?: Event | null) {
-  let focus: [number, number] | null | undefined;
+  const zooming = state.k !== seamlessK;
+  seamlessK = state.k;
+  let at: { p: [number, number]; owner: string | null }[] | undefined;
   for (const code of SEAMLESS_CODES) {
     const s = seamless.get(code);
     // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086)
     if (s) { s.zoom(state.k, regionInView(code, 20)); continue; }
     if (seamlessLoading.has(code) || state.k < 1.8) continue;
-    if (focus === undefined) focus = gestureFocus(ev);
-    if (regionTargeted(code, focus)) loadSeamless(code);
+    if (!at) {
+      const focus = gestureFocus(ev), centre: [number, number] = [width / 2, Math.max(120, height - sheet.inset()) / 2];
+      at = [...(focus ? [focus] : []), ...(focus && zooming ? [] : [centre])].map((p) => ({ p, owner: regionAt(p) }));
+    }
+    if (regionTargeted(code, at)) loadSeamless(code);
   }
 }
 function loadSeamless(code: string) {
