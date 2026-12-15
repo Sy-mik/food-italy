@@ -5,7 +5,7 @@
 .cp-stagewrap.fm-sea, .cp-full .cp-stagewrap.fm-sea { background: #3d7f95; }
 .fm { position: absolute; left: 0; top: 0; pointer-events: none; line-height: 0; }
 .fm-map { position: relative; display: block; width: 100%; height: 100%; }
-/* miejsca z ruchem nad mapą, każde we własnej warstwie (motion.ts, B-088); .fm-measure: wymiary bez ruchu */
+/* ruch winiet i podpisy nad nim, każde we własnej warstwie nad mapą (motion.ts, B-088); .fm-measure: wymiary bez ruchu */
 .fm .fm-lift { position: absolute; display: block; overflow: visible; will-change: transform; }
 .fm-measure, .fm-measure * { animation: none !important; }
 /* spód mapy jako obraz pod SVG (base.ts); SVG ma position: relative, żeby leżało nad płótnami */

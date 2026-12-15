@@ -260,7 +260,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
     const base = TEST_Q.has('oldfx') ? null : createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH]);
     if (!TEST_Q.has('oldfx')) unfilter(wrap);
-    // ruchome winiety we własnych warstwach nad mapą (motion.ts): w WebKicie ruch odświeżał całe SVG mapy w każdej klatce
+    // ruch winiet we własnych warstwach nad mapą (motion.ts): w WebKicie odświeżał całe SVG mapy w każdej klatce
     if (!still()) liftMotion(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap);
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
