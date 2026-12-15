@@ -1,5 +1,5 @@
 // Planer wyjazdu (B-083, docs/PLAN-PLANER.md): widok #plan na cały ekran. Moduł ładuje się dopiero przy wejściu na #plan
-// (import() w main.ts), więc nie powiększa paczki startowej. Historię i adres prowadzi main.ts; tu tylko widok,
+// (import() w main.ts), więc nie trafia do paczki startowej. Historię i adres prowadzi main.ts; tu tylko widok,
 // a każda zmiana trasy wraca przez `onChange` jako nowy adres (#plan/liguria:2,lazio:3).
 import './planner.css';
 import { placeRegions, mapsHref } from '../places';

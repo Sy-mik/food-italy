@@ -105,7 +105,7 @@ Wpisz wartość między apostrofy, uruchom `npm run build` i opublikuj stronę j
 
 Widok na cały ekran pod adresem `#plan`: turysta wybiera regiony z lokalami (dziś pięć, każdy plik w `data/places/` to region) i liczbę dni w każdym, a dostaje plan dzień po dniu: dania do spróbowania, lokale z „Where to eat it” z adresem i datą sprawdzenia („Checked December 2026” z `verifiedAt`), małą mapę trasy i wydruk („Print / Save as PDF”). Plan jest w adresie, np. `#plan/liguria:2,emilia-romagna:3`, więc można nim podzielić się linkiem. Wejście: „Plan a food trip” w panelu startowym i w karcie regionu z lokalami.
 
-- Kod w `src/planner/`, ładowany dopiero przy wejściu na `#plan`, więc nie powiększa paczki startowej.
+- Kod w `src/planner/`, ładowany dopiero przy wejściu na `#plan`; paczka startowa rośnie tylko o link w panelu i obsługę adresu (ok. 0,4 kB gzip).
 - Linki GetYourGuide (jeden na miasto) pojawiają się tylko przy wpisanym `gygPartnerId` w `src/monetize.ts`, z tym samym oznaczeniem co pod „Where to eat it”.
 - Reguła podziału lokali na dni, skąd miasto na mapie (lokale nie mają współrzędnych) i próg: `docs/PLAN-PLANER.md`.
 

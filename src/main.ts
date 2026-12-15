@@ -655,7 +655,7 @@ function cityOf(key?: string): CapitalId | undefined {
 }
 
 // ---------- planer wyjazdu (#plan, B-083, docs/PLAN-PLANER.md) ----------
-// Widok na cały ekran z osobnego modułu: import() dopiero przy wejściu na #plan, więc paczka startowa się nie zmienia.
+// Widok na cały ekran z osobnego modułu: import() dopiero przy wejściu na #plan, więc w paczce startowej jest tylko ta obsługa adresu.
 // Wejście z linku dostaje własny wpis w historii („wstecz” zamyka planer), zmiany trasy tylko podmieniają adres.
 function showPlanner(hash: string, boot: boolean) {
   if (location.hash !== hash) { if (boot) setHashRaw(hash); else history.pushState(null, '', hash); }
