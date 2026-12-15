@@ -460,8 +460,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     openCard(t);
   }
   /** Pasek kart: miejsce bez karty w pasku (ukryte, chip: false) wskazane i przybliżone, a w adresie jak miejsce z karty
-   *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076) */
+   *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076). Miejsca, którego mapa nie rysuje (Largo
+   *  Maradona na mapie z papieru Kampanii), nie ma czego wskazać: zostaje cała mapa, bez „← region” */
   function pinHidden(t: number, animate = true) {
+    if (!board?.tagBounds(t)) return;
     pinned = t; hover = 0; show(); zoom(t, animate);
     const id = board?.tags[t]?.id, h = `#explainer/capitals/${cityId}/${encodeURIComponent(id ?? '')}`;
     if (id && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
