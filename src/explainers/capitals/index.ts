@@ -499,11 +499,13 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
 
 
+  // plansza otwarta z fokusu regionu ma własny wpis ze znacznikiem (main.ts, B-131): zmiana miasta go nie gubi
+  const focusBoard = () => (history.state?.fmFocusBoard ? { fmFocusBoard: history.state.fmFocusBoard } : null);
   const tabs = $<HTMLElement>('.cp-tabs');
   // w miejscu mapy między miastami przechodzi się przez mapę
   tabs.hidden = full || stripMode || CAPITAL_IDS.length < 2;
   tabs.innerHTML = CAPITAL_IDS.map((id) => `<button type="button" data-city="${id}">${esc(CITIES[id].name)}</button>`).join('');
-  tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(null, '', `#explainer/capitals/${cityId}`); } }));
+  tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(focusBoard(), '', `#explainer/capitals/${cityId}`); } }));
 
   // Nakładka wjeżdża z boku (EXPLAINER_META.capitals.slide): budowa czeka na koniec wjazdu, żeby liczenie nie szarpało animacją.
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));

@@ -156,7 +156,7 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     // fokus regionu (B-131): oddalenie poniżej progu przenikania wychodzi z fokusu; programowy ruch kamery fokusu
     // (wejście z widoku kraju, zmiana okna) przechodzi przez małe k, więc wtedy nie. Tylko krok, który faktycznie oddala:
     // gest przerywający lot wejścia (przesunięcie, stuknięcie, przybliżenie) przy k < FOCUS_OUT_K fokusu nie zdejmuje
-    if (focusCode && !focusFly && state.k < FOCUS_OUT_K && state.k < prevK * 0.999) leaveFocus();
+    if (focusCode && !focusFly && state.k < FOCUS_OUT_K && state.k < prevK) leaveFocus();
   });
 svg.call(zoom).on('dblclick.zoom', null);
 
@@ -938,8 +938,10 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = '';
-      // plansza z fokusu zamknięta przyciskiem (nie „wsteczem”): jej wpis jeszcze jest na wierzchu, więc znika (B-131)
+      // plansza z fokusu zamknięta przyciskiem (nie „wsteczem”): jej wpis jeszcze jest na wierzchu, więc znika (B-131),
+      // razem z wpisem dużej karty miejsca, gdy plansza zamyka się przy otwartej karcie (telefon)
       const boardOnTop = !!focusBoardTok && history.state?.fmFocusBoard === focusBoardTok;
+      const boardDepth = boardOnTop ? (history.state?.fmCard ? 2 : 1) : 0;
       focusBoardTok = '';
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
@@ -948,7 +950,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       panelStale = false;
       const next = pendingExplainer;
       pendingExplainer = null;
-      if (boardOnTop && !next) history.back();
+      if (boardDepth && !next) history.go(-boardDepth);
       next?.();
     },
     showDish: (dishId, back) => {
