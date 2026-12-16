@@ -115,10 +115,18 @@ const path = geoPath(projection);
 // styl mapy 'voxel' (?design=voxel, B-093): wioski (działki plansz stolic) w prawdziwych miejscach po przybliżeniu do
 // regionu, plus dema szlaków (src/map-plots.ts). W domyślnym stylu modułu wiosek i workera obrazków nie ma w ogóle.
 // Wczytany tu, przed znacznikami niżej, bo jego warstwa ma leżeć pod nimi (insert przed .capitals).
-const mapPlots = mapDesign() === 'voxel'
-  ? (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key),
-    SEAMLESS ? (city) => SEAMLESS_CODES.find((code) => CAPITAL_OF_REGION[code] === city) : undefined)
-  : null;
+// Nieudane wczytanie (brak sieci, plik spod starej nazwy po wdrożeniu; B-100) nie zatrzymuje startu mapy: zostaje styl
+// 'plain' (mapPlots = null). Przy błędzie wstępnego pobierania import może też zwrócić undefined zamiast wyjątku
+// (vite:preloadError w src/explainers/index.ts przeładowuje wtedy raz stronę), więc createMapPlots jest w tym samym try.
+let mapPlots: ReturnType<typeof import('./map-plots').createMapPlots> | null = null;
+if (mapDesign() === 'voxel') {
+  try {
+    mapPlots = (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key),
+      SEAMLESS ? (city) => SEAMLESS_CODES.find((code) => CAPITAL_OF_REGION[code] === city) : undefined);
+  } catch (e) {
+    console.warn('map plots: module failed to load, showing the plain map style', e);
+  }
+}
 // znacznik miejsca pochodzenia otwartego dania (pole coords), nad wioskami, pod stolicami
 const gOrigin = viewport.insert('g', '.capitals').attr('class', 'origin-pin');
 // warstwy mapy (docs/PLAN-UX.md, krok 6): znaczniki nad wioskami, pod stolicami

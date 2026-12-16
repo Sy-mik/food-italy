@@ -72,6 +72,12 @@ Danie z karty (albo z paska) na telefonie wychodzi z regionu na mapę Włoch z k
 
 Sprawdzone w Chrome i WebKit w emulacji telefonu 390 × 844 i na komputerze 1440 × 900, razem z zachowaniami z B-077 i B-080. Przesunięcia palcem sprawdzone tylko w Chrome, na prawdziwym iPhonie jeszcze nie.
 
+Po B-089 (B-098):
+
+- **„Wstecz” z dania otwartego z planszy przy ograniczonym ruchu** (`prefers-reduced-motion`). Na telefonie danie z paska albo z dużej karty wychodzi z planszy na mapę Włoch (`go` w `capitals/index.ts`). Bez wyjazdu planszy w lewo zamknięcie kończyło się od razu, a jego `syncHash` (`onClose` w `main.ts`) wpisywał w wpis planszy adres panelu spod niej, więc pierwszy „wstecz” wychodził od razu na mapę. Teraz wpis planszy zostaje i „wstecz” wraca na planszę jak przy ruchu dozwolonym; plansza otwarta z fokusu (B-131) wraca do fokusu, bo to ten sam adres. Bez ograniczonego ruchu bez zmian.
+- **Ukryte miejsce w otwartym zbliżeniu** (`pinHidden`): sprawdza prostokąt zbliżenia (`insetBounds`) przed prostokątem winietki, jak kadr kamery. Dziś bez widocznej różnicy: na mapie 2D Sycylii każde miejsce ma prostokąt winietki, a winietki chowa tylko makieta 3D (`?island3d`, `old-plots.ts`), gdzie nie ma ukrytych miejsc.
+- **Bez zmian:** objaśnienia bez wjazdu z lewej (np. Family) przy przejściu do dania nadpisują swój wpis w każdym trybie ruchu, więc „wstecz” z dania wraca do dania sprzed objaśnienia, nie do objaśnienia. Na komputerze przy ograniczonym ruchu „wstecz” z planszy z daniem w panelu obok zostawia pusty adres (z ruchem `#dish/…`).
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana
@@ -368,6 +374,7 @@ Szymon zdecydował 15 grudnia 2026 (D-032), że voxelowe ikony z mapy Włoch są
 - **Wczytywanie.** W stylu `plain` `main.ts` nie wczytuje `src/map-plots.ts` (osobny kawałek `map-plots`, 3,2 kB gzip, z własnym CSS) i nie uruchamia workera obrazków działek (`sprites.worker`, 564 kB), który wcześniej liczył wioski wszystkich miast w tle zaraz po starcie. W stylu `voxel` moduł wczytuje się przed znacznikami mapy (`await import`), więc jego warstwa leży pod pinezką dania i znacznikami warstw jak dotąd.
 - **Pilot płynnego przybliżania** (domyślny od B-094) w stylu `plain`: spód z papieru i naklejki Sardynii, herb Cagliari gaśnie pod spodem; wiosek nie ma w żadnym regionie, więc na Sardynii nie ma czego przygaszać. W stylu `voxel` pilot też jest włączony: `?design=voxel` wygląda jak `?seamless` przed B-093 (wioski w innych regionach, na Sardynii gasną pod naklejkami), a `?design=voxel&seamless=off` jak `?design=voxel` przed B-094.
 - Flagi `?demo=routes` i `?demo=blocks` działają tylko w stylu `voxel`; `?demo=off` dalej wyłącza wszystkie dema.
+- **Błąd wczytania modułu wiosek** (B-100): gdy `map-plots` się nie wczyta (brak sieci, plik spod starej nazwy po wdrożeniu), mapa startuje w stylu `plain` z ostrzeżeniem w konsoli, zamiast stanąć. Przy błędzie wstępnego pobierania strona może się raz przeładować (`vite:preloadError` w `src/explainers/index.ts`). Reguły `.map-route` w `src/style.css` (ukrycie szlaków w warstwach) zostają: w stylu `plain` nic nie łapią, ale w `voxel` szlaki z `map-plots.ts` mają tę klasę.
 
 ## Mapy z papieru: spoczynek w WebKicie i wejście w Firefoksie (B-088, 15 grudnia 2026)
 
