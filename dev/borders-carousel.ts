@@ -60,6 +60,8 @@ renderModuleCarousel(async () => {
   const pin = (cat: string) => L.pins.find((p) => p.cat === cat)!;
   const ev = (t: Tag, has: string) => L.evidence.find((e) => e.tag === t && e.text.includes(has))!;
   const unknown = Object.keys(L.prov).filter((a) => L.prov[a] === '?');
+  // zdanie o środku wyspy z jawnego pola soczewki (część intro), nie z kolejności zdań w intro
+  if (!L.unknown) throw new Error(`Soczewka ${L.id} nie ma pola unknown (zdanie o strefie „nie wiemy” dla slajdu In between)`);
   const [first, rest] = L.title.split(/ or /);
   const side = (cat: string, where: string, extra: string) => {
     const c = L.cats[cat], p = pin(cat);
@@ -79,7 +81,7 @@ renderModuleCarousel(async () => {
     side(cB, 'East', claim(ev('simp', 'Trapani').tag, ev('simp', 'Trapani').text)),
     `<p class="kicker">In between · ${esc(unknown.map(name).join(', '))}</p>
      <h1 class="tb-h">${spriteImg('q', 96)}<span>Unknown<small>in between</small></span></h1>
-     <ul class="tb-claims">${claim('unchk', esc(L.intro.split(/(?<=\.)\s+/).pop()!))}${claim(ev('src', 'Crusca').tag, ev('src', 'Crusca').text, ev('src', 'Crusca').s)}</ul>`,
+     <ul class="tb-claims">${claim('unchk', esc(L.unknown))}${claim(ev('src', 'Crusca').tag, ev('src', 'Crusca').text, ev('src', 'Crusca').s)}</ul>`,
   ];
   return { root: 'tb', slides, nodes: { map } };
 });

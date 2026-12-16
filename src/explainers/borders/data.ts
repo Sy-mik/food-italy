@@ -8,6 +8,8 @@ export interface Cat { label: string; color: string; sprite: string }
 export interface Pin { at: [number, number]; cat: string; name: string; text: string; tag: Tag; s?: SourceKey }
 export interface Lens {
   id: string; tab: string; sprites: string[]; title: string; sub: string; intro: string; tagline: Tag;
+  /** zdanie z intro o strefie „nie wiemy” ('?'), osobno dla slajdu „In between” karuzeli (dev/borders-carousel.ts) */
+  unknown?: string;
   /** kody regionów ISTAT, na które przybliżyć mapę */
   zoom?: string[];
   cats: Record<string, Cat>;
@@ -27,6 +29,7 @@ export const S = {
   wikiprot:{ label: 'Wikipedia, Italian products with protected status', url: 'https://en.wikipedia.org/wiki/List_of_Italian_food_and_drink_products_with_protected_status' },
   wikignocco:{ label: 'Wikipedia, Gnocco fritto', url: 'https://en.wikipedia.org/wiki/Gnocco_fritto' }
 };
+const ARANCINA_UNKNOWN = 'In the middle of the island we do not know who says what.';
 export const TAGTXT: Record<Tag, string> = { src: 'Source', gen: 'General knowledge', simp: 'Simplified', unchk: 'Not checked' };
 
 export const LENSES: Lens[] = [
@@ -129,7 +132,8 @@ export const LENSES: Lens[] = [
   {
     id: 'arancina', tab: 'Arancina or arancino', sprites: ['ball', 'cone'],
     title: 'Arancina or arancino?', sub: 'Same rice ball, two words, two shapes', zoom: ['19'],
-    intro: 'Palermo and the west say arancina and make it round. Catania and the east say arancino, often shaped like a cone, perhaps after Etna. The Accademia della Crusca accepts both. In the middle of the island we do not know who says what.',
+    intro: `Palermo and the west say arancina and make it round. Catania and the east say arancino, often shaped like a cone, perhaps after Etna. The Accademia della Crusca accepts both. ${ARANCINA_UNKNOWN}`,
+    unknown: ARANCINA_UNKNOWN,
     tagline: 'src',
     cats: { arancina: { label: 'Arancina (round)', color: '#b3437a', sprite: 'ball' }, arancino: { label: 'Arancino (often a cone)', color: '#2f7ca3', sprite: 'cone' } },
     byRegion: {},
