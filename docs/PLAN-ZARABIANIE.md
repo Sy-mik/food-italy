@@ -4,7 +4,7 @@
 
 ## Co jest na stronie
 
-- **Link partnerski GetYourGuide:** jeden pod listą lokali „Where to eat it” w karcie dania i pod „Where to eat” w karcie miejsca warstwy Places. Prowadzi do wyszukiwania wycieczek kulinarnych (`q=<miasto albo region> food tour`) z `partner_id`. Ma `rel="sponsored noopener"` i oznaczenie „Affiliate link · we may earn a commission” przy samym linku. Stopka panelu startowego wyjaśnia, co to znaczy.
+- **Link partnerski GetYourGuide:** jeden pod listą lokali „Where to eat it” w karcie dania i pod „Where to eat” w karcie miejsca warstwy Places. Prowadzi do wyszukiwania wycieczek kulinarnych (`q=<miasto albo region> food tour`, nazwa po angielsku, np. `Rome food tour`; `CITY_EN` w `src/strings.ts`, B-090) z `partner_id`. Ma `rel="sponsored noopener"` i oznaczenie „Affiliate link · we may earn a commission” przy samym linku. Stopka panelu startowego wyjaśnia, co to znaczy.
 - **Przycisk darowizn:** jeden, w panelu startowym nad stopką, z dopiskiem „Voluntary donation”.
 - Lokale są dziś w 5 regionach: Liguria, Emilia-Romagna, Lazio, Campania i Sicilia (`data/places/`). Link pojawia się tylko tam, gdzie jest lista lokali, więc nowy region z lokalami dostanie go sam.
 - Bez skryptów i widżetów partnera, bez pikseli śledzących i bez analityki.
