@@ -242,6 +242,10 @@ export function createSeamless(o: {
   const r0 = o.region();
   if (r0) watch.observe(r0, { attributes: true, attributeFilter: ['class', 'style'] });
   syncTint();
+  // B-147: najechanie na region podświetla też nakładkę, bo region pod spodem gaśnie (.region:hover go nie widać);
+  // zdarzenia pointer, żeby po dotyku podświetlenie nie zostawało (style.css, .seamless-tint.hover)
+  r0?.addEventListener('pointerenter', () => tint.classList.add('hover'));
+  r0?.addEventListener('pointerleave', () => tint.classList.remove('hover'));
   if (mode === 'svg') {
     const bands = bandKeys.map((key) => ringsOf(GEO.bands[key]));
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
@@ -351,7 +355,7 @@ export function createSeamless(o: {
       stickers.sync();
       // region ISTAT pod spodem gaśnie w drugiej połowie pasma: przy pełnym kryciu nie ma podwójnego wybrzeża,
       // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania); tą samą krzywą jego granice prowincji
-      // (prowincje zostają klikalne, ich grupa nie gaśnie) i cień lądu, który inaczej przyciemniałby laguny spodu
+      // (prowincje to tylko rysunek, B-147; ich grupa nie gaśnie) i cień lądu, który inaczej przyciemniałby laguny spodu
       const fade = op ? String(1 - op * op) : '';
       const r = o.region();
       if (r) r.style.opacity = fade;

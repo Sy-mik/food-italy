@@ -38,7 +38,7 @@ Statyczna strona, bez kont. Postęp jest zapisywany w localStorage.
 - **Nagłówek** (stały): logo „Flavours of Italy” + podtytuł, wyszukiwarka, potem pięć przycisków: `Passport 0/20` (bordowy, wyróżniony), monety (`● 0`), `Diagrams 8 ▾`, `8-bit 200 ▾` (font pikselowy), `☰ Filters`.
 - **Dwie kolumny:** po lewej obszar roboczy (mapa albo lista, ok. 72% szerokości), po prawej panel (ok. 400 px), który zmienia treść: start → region → prowincja → danie.
 - Przełącznik **Map | List** jest w lewym górnym rogu obszaru roboczego. W liście obok są „Group: Region / Category / Your list” i „Jump to…”.
-- Plakietka u dołu mapy podpowiada poziom: „Regional capitals · click a city or a region” / „Provinces · click one for its dishes”.
+- Plakietka u dołu mapy podpowiada poziom: „Regional capitals · click a city or a region” (od B-147 ten sam napis po przybliżeniu; wcześniej „Provinces · click one for its dishes”).
 - Nawigacja wstecz: czerwony link „← All of Italy” / „← Emilia-Romagna” na górze panelu, ⌂ na mapie, Esc.
 
 ### Telefon (≤ 800 px)
