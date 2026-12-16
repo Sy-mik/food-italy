@@ -941,7 +941,9 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       // plansza z fokusu zamknięta przyciskiem (nie „wsteczem”): jej wpis jeszcze jest na wierzchu, więc znika (B-131),
       // razem z wpisem dużej karty miejsca, gdy plansza zamyka się przy otwartej karcie (telefon)
       const boardOnTop = !!focusBoardTok && history.state?.fmFocusBoard === focusBoardTok;
-      const boardDepth = boardOnTop ? (history.state?.fmCard ? 2 : 1) : 0;
+      // tylko przy trwającym fokusie: gdy fokus zszedł przy otwartej planszy (wybór innego regionu albo dania w wyszukiwarce;
+      // plansza wyjeżdża z animacją, więc leaveFocus jest wcześniej), cofnięcie trafiłoby na wpis fokusu i wróciło do niego
+      const boardDepth = boardOnTop && focusCode ? (history.state?.fmCard ? 2 : 1) : 0;
       focusBoardTok = '';
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
