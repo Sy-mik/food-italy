@@ -10,11 +10,13 @@ export const MONETIZE: { gygPartnerId: string; donateUrl: string } = {
 
 const GYG_SEARCH = 'https://www.getyourguide.com/s/';
 
-/** Wyszukiwanie wycieczek kulinarnych dla miasta albo regionu; null, gdy brak identyfikatora partnera. */
+/** Wyszukiwanie wycieczek kulinarnych dla miasta albo regionu; null, gdy brak identyfikatora partnera.
+ *  „Italy” w każdym zapytaniu (B-132): angielskie nazwy miast są dwuznaczne (Syracuse, Rome, Florence, Naples, Venice,
+ *  Milan to też miasta w USA), a stała końcówka nie wymaga listy dwuznacznych nazw do pilnowania. */
 export function gygHref(where: string): string | null {
   const id = MONETIZE.gygPartnerId.trim();
   if (!id) return null;
-  return `${GYG_SEARCH}?q=${encodeURIComponent(`${where} food tour`)}&partner_id=${encodeURIComponent(id)}`;
+  return `${GYG_SEARCH}?q=${encodeURIComponent(`${where} Italy food tour`)}&partner_id=${encodeURIComponent(id)}`;
 }
 
 /** Czy linki partnerskie są włączone (do notki w stopce panelu startowego). */

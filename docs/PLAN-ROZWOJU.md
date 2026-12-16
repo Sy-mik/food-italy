@@ -884,6 +884,8 @@ Decyzje (użytkownik napisał „ok kontynuujmy”, rozstrzygnięcia moje): (1) 
 
 ### Motywy pozostałych mniejszych regionów (do rozpisania)
 
+Dolina Aosty i Marche (oraz Trydent-Górna Adyga i Friuli-Wenecja Julijska) według decyzji z 15 grudnia 2026 (D-049, D-050) dostaną mapy z papieru zamiast plansz 3×3: plan i stan w `PLAN-MAPY-PAPIER.md`, krok 7 (motywy i miejsca: 7b, B-125).
+
 - Valle d'Aosta: alpejskie hale z fontiną, lardo z Arnad, mocetta.
 - Abruzja: L'Aquila; propozycja układu niżej.
 - Umbria: Perugia; Norcia, soczewica z Castelluccio, Trasimeno. Zbudowane 8 grudnia 2026, opis w §28.

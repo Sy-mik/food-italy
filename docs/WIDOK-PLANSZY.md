@@ -213,7 +213,7 @@ Wybrzeże mapy z papieru (4942 wierzchołki, 16 pierścieni) i granica ISTAT Sar
 
 ## Kalabria i wzorzec dla kolejnych regionów (B-095)
 
-D-034 (15 grudnia 2026): po Sardynii płynne przybliżanie dostaje Kalabria, pierwszy region z sąsiadami, jako wzorzec dla kolejnych; potem 13 regionów spod `?region` w paczkach po 3–4 (B-096), na końcu Sycylia 2D (B-097). Sardynia działa jak dotąd.
+D-034 (15 grudnia 2026): po Sardynii płynne przybliżanie dostaje Kalabria, pierwszy region z sąsiadami, jako wzorzec dla kolejnych; potem 13 regionów spod `?region` w paczkach po 3–4 (B-096), na końcu Sycylia 2D (B-097). Sardynia działa jak dotąd. Później (D-050) płynne przybliżanie pixel-artu Sycylii (B-097) odrzucono: Sycylia dostanie je z mapą z papieru w B-124 (`PLAN-MAPY-PAPIER.md`, krok 7a).
 
 **Co widać:** przy przybliżaniu Kalabrii to samo co na Sardynii: spód mapy z papieru (płycizna, wybrzeże, pięć arkuszy wysokości Pollino, Sila, Serre i Aspromonte z cieniami) przenika w paśmie ×2,2–×4, region ISTAT, jego granice prowincji i cień lądu gasną tą samą krzywą, herb Catanzaro gaśnie (nazwa zostaje), a na miejscu ikon stoi siedem naklejek z winietami mapy z papieru: Catanzaro, Sila, Rossano, Pizzo, Tropea, Spilinga i Reggio (24 km szerokości, jak na planszy). Kliknięcie otwiera planszę Catanzaro na tym miejscu (`#explainer/capitals/catanzaro/<miejsce>`), winieta Catanzaro samą planszę. Naklejek nie mają trzy miejsca w samym Catanzaro (osteria, salumeria, forno): na mapie z papieru to pieczątki dań, bez winiet. Pizzo, Tropea i Spilinga stoją w morzu 25–35 km od swoich miejsc, jak na planszy, ale bez linii i kropek (jak na Sardynii).
 

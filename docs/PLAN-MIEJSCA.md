@@ -225,9 +225,9 @@ Krok z limitem. Pliki miast mają 450–1050 linii, więc łatwo tu utonąć.
 
 ## Krok 5. Eksport slajdów do karuzeli
 
-W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `dev/story-kit.ts` (PNG 1080×1920, kontrola strefy bezpiecznej i fontów). Karuzela kanału ma inny format: 3:4, 1080×1440 (`kanal.md`).
+W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `dev/story-kit.ts` (PNG 1080×1920, kontrola strefy bezpiecznej i fontów). Karuzela kanału ma inny format: od B-111 domyślnie 4:5, 1080×1350, a `--ratio 3:4` daje dawne 1080×1440 (`scripts/export-carousel.mjs`; pierwotnie 3:4 według `kanal.md`).
 
-- Nowy zestaw `dev/carousel-kit.ts` i strona `dev/<okolica>-carousel.html`. Skrypt `npm run export:carousel <okolica>` zapisuje `exports/<okolica>-NN.png`. Wymóg slajdu z profilem smaku dotyczy tylko story, tu go nie ma.
+- Nowy zestaw `dev/carousel-kit.ts` i strona `dev/<okolica>-carousel.html`. Skrypt `npm run export:carousel -- <okolica>` (flagi tylko po `--`) zapisuje `exports/<okolica>-NN.png`. Wymóg slajdu z profilem smaku dotyczy tylko story, tu go nie ma.
 - Slajdy, które eksport produkuje:
   1. **Mapa do zapisania:** cała plansza z numerami miejsc i legendą po polsku.
   2. **Po jednym zbliżeniu na miejsce:** przybliżony fragment planszy, nazwa i jeden konkret z `facts` albo `tip`.
@@ -235,7 +235,7 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 - Teksty slajdów z pól `pl`. Kontrola strefy bezpiecznej jak w story.
 - Eksport nie składa całego posta. Zdjęcia i kolejność zostają w `sycylia-pipeline`, a Szymon wstawia slajdy z planszą między zdjęcia.
 
-**Gotowe, gdy:** `npm run export:carousel mondello-capo-gallo` daje pliki 1080×1440, czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
+**Gotowe, gdy:** `npm run export:carousel -- mondello-capo-gallo` daje pliki 1080×1350 (z `--ratio 3:4`: 1080×1440), czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
 
 **Stan (14 grudnia 2026): zrobione, czeka na ocenę Szymona.**
 - `dev/carousel-kit.ts` (`renderCarousel(okolica, { rotation })`), `dev/carousel.css`, strona `dev/mondello-capo-gallo-carousel.html`, skrypt `scripts/export-carousel.mjs`. Eksport daje 9 plików: mapa i 8 zbliżeń, w kolejności miejsc z planszy `mondello-monti`. Skrypt sprawdza wymiary zapisanych PNG.

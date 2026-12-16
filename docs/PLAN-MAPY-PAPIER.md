@@ -1,6 +1,6 @@
 # Plan: mapy regionów z papieru
 
-*13 grudnia 2026. Stan kodu na commit 90ca666. Zastępuje `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md`, które opisują makiety 3D. Zasady wyglądu winiet i mapy są w `NAKLEJKI.md`. Odhaczaj kroki i dopisuj „Stan” pod krokiem, tak jak w innych planach.*
+*13 grudnia 2026, uzupełniany przy kolejnych krokach: stan kodu podają daty i pozycje przy wpisach (tabela regionów w § Stan według kodu z 16 grudnia 2026, B-130). Zastępuje `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md`, które opisują makiety 3D. Zasady wyglądu winiet i mapy są w `NAKLEJKI.md`. Odhaczaj kroki i dopisuj „Stan” pod krokiem, tak jak w innych planach.*
 
 Numery B-… i D-… w nawiasach to pozycje i decyzje z backlogu produktu, który jest prowadzony poza tym repo.
 
@@ -47,9 +47,10 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 | Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?island3d` albo `?hd`: makieta 3D; `?board3x3`: plansza 3×3 |
 | Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?island3d`: makieta 3D; `?board3x3`: plansza 3×3 |
 | Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
-| 13 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
+| Basilicata (Matera), Apulia (Bari), Kampania (Neapol), Molise (Campobasso) | mapa z papieru, `regions/flat/<region>.ts` przez `FLAT_LAZY` (od B-103, D-035) | `?board3x3`: plansza 3×3 |
+| 9 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
 
-Mapy pod `?region` (`FLAT_LAZY`, dane każdej ok. 250 kB ładują się osobno): Apulia (Bari), Kampania (Neapol), Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila), Molise (Campobasso), Umbria (Perugia), Basilicata (Matera). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy; plan ich map jest w kroku 7 (B-125–B-127).
+Mapy z `FLAT_LAZY` (dane każdej ok. 250 kB ładują się osobno): domyślne od B-103 Basilicata (Matera), Apulia (Bari), Kampania (Neapol) i Molise (Campobasso), stolice w `REGION_CITIES`, a regiony w `SEAMLESS_REGIONS` (płynne przybliżanie na mapie Włoch); pod `?region` Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila) i Umbria (Perugia). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy; plan ich map jest w kroku 7 (B-125–B-127).
 
 ### Sycylia: pixel-art, nie papier
 
@@ -103,7 +104,7 @@ Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFl
 
 Karta otwiera się też w trybie `?phone=cards`.
 
-Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
+Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i pozostałych map z `FLAT_LAZY`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
 Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejscach:
 
@@ -164,11 +165,11 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - sceny dużej karty, jeśli Szymon ich chce;
    - przegląd.
 
-   Czy mapa z papieru regionu spod `?region` ma zastąpić domyślną planszę 3×3 (dopisanie stolicy do `REGION_CITIES`), decyduje Szymon dla każdego regionu osobno; decyzja z 13 grudnia mówi tylko, że plansze 3×3 zostają.
+   Mapa z papieru jest domyślną planszą regionu, który dostaje płynne przybliżanie (D-035, 15 grudnia 2026): stolica trafia do `REGION_CITIES` razem z wpisem regionu w `SEAMLESS_REGIONS`, jak Matera, Bari, Neapol i Campobasso w B-103, a plansza 3×3 zostaje pod `?board3x3`. D-035 zastępuje wcześniejsze założenie, że o każdym regionie decyduje Szymon osobno.
 7. **Mapy z papieru dla reszty Włoch** (B-123–B-127, decyzja 5). Po tym kroku każdy z 20 regionów będzie miał mapę z papieru: Sycylia przechodzi z pixel-artu na papier, a Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska i Marche dostają pierwszą mapę. Plan dopisany 15 grudnia 2026 (B-123); fakty o kodzie według commitu 9d3c92d.
 
    **Stan kodu przed krokiem:**
-   - Kliknięcie Doliny Aosty, Trydentu-Górnej Adygi, Friuli-Wenecji Julijskiej albo Marche na mapie Włoch, także ich stolicy, otwiera panel regionu z daniami: te regiony nie mają wpisu w `CAPITAL_OF_REGION` (`members.ts`), więc `goRegion` w `src/main.ts` woła `selectRegion`. Stolica ma kropkę zamiast herbu (`built` w `placeCapitals`), a panel regionu nie ma przycisku „Food capital” (`capitalOfRegion` w `src/panel.ts`). Adres `#explainer/capitals/aosta` otwiera Mediolan, bo nieznany klucz daje `CAPITAL_IDS[0]` (`cityId` w `capitals/index.ts`).
+   - Kliknięcie Doliny Aosty, Trydentu-Górnej Adygi, Friuli-Wenecji Julijskiej albo Marche na mapie Włoch, także ich stolicy, otwiera panel regionu z daniami: te regiony nie mają wpisu w `CAPITAL_OF_REGION` (`members.ts`), więc `goRegion` w `src/main.ts` woła `selectRegion`. Stolica ma kropkę zamiast herbu (`built` w `placeCapitals`), a panel regionu nie ma przycisku „Food capital” (`capitalOfRegion` w `src/panel.ts`). Adres `#explainer/capitals/aosta` otwierał Mediolan, bo nieznany klucz daje `CAPITAL_IDS[0]` (`cityId` w `capitals/index.ts`); od B-130 `route` w `src/main.ts` nie otwiera planszy dla klucza bez niej (stolica bez planszy albo nieznane id: mapa Włoch; danie takiego regionu: jego karta).
    - Dane: po 10 dań w `data/regions/02-valle-d-aosta.json`, `04-trentino-alto-adige.json`, `06-friuli-venezia-giulia.json` i `11-marche.json`; stolice z punktami w `REGION_CAPITALS` (`src/region-capitals.ts`: Aosta, Trento, Trieste, Ancona). Tych regionów nie ma w `CAPITAL_IDS`, `CITIES`, `PLOT_WHERE` ani w herbach (`SHIELDS` w `shields.ts`).
    - Generator geometrii (`scripts/flat-map/regions.mjs`) nie ma wpisów dla tych czterech regionów ani dla Sycylii (Sardynia i Kalabria mają własne generatory w `prototypes/`, Kalabrii nie ma w repo). `osm-places.json` ma Aostę, Trento, Bolzano, Triest, Udine, Pordenone, Gorycję, Anconę, Ascoli Piceno i Pesaro, a z Sycylii tylko Mesynę; brakujące punkty wpisuje się w `regions.mjs` jako [długość, szerokość].
    - Mapa z papieru opiera się na wpisie stolicy. `FlatRegion.city` (`regions/flat/region.ts`) to id miasta z `cities/`: z niego biorą się tagi (`createFlatBoard` czyta z miasta tylko `tags`) i punkty miejsc (`PLOT_WHERE[R.city]` albo `at` w miejscu). Mapę otwiera `build()` w `capitals/index.ts` dla stolicy z `REGION_CITIES` albo pod `?region`; dane ładuje `FLAT_LAZY` w `regions/index.ts`. Naklejki płynnego przybliżania otwierają `#explainer/capitals/<R.city>/<miejsce>` (`createStickers` w `src/map/seamless.ts`).
