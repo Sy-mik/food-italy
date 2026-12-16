@@ -41,6 +41,9 @@ interface Ctx {
   /** Wybór regionu z listy regionów w panelu startowym (B-137: region z mapą z papieru robi fokus jak kliknięcie na mapie);
    *  bez tego onRegion. Przyciski „← region” w kartach dania i prowincji zostają przy onRegion. */
   onPickRegion?: (code: string) => void;
+  /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
+   *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta. */
+  placesSlot?: boolean;
   /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
   onArea?: (id: string) => void;
   onSpot?: (id: string) => void;
@@ -253,6 +256,18 @@ function list(items: DishEntry[]) {
   return dishRowsHtml(items);
 }
 
+/** Miejsca regionu z mapy z papieru w panelu fokusu (B-137): te same naklejki co na mapie, w wierszach jak dania
+ *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca. */
+export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[]) {
+  if (!rows.length) return '';
+  return `<h3>Places on the map</h3><ul class="dish-list place-list">${rows.map((r) => {
+    const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
+    return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
+        <strong>${esc(r.name)}</strong>${r.about ? `<small>${esc(r.about)}</small>` : ''}
+        ${ds.length ? `<em>${ds.map((d) => esc(d.name.it)).join(' · ')}</em>` : ''}</span></button></li>`;
+  }).join('')}</ul>`;
+}
+
 /** Wiersze dań (pieczątka, znacznik postępu, nazwy, kategoria i miejsce). Też w widoku listy (src/listview.ts). */
 export function dishRowsHtml(items: DishEntry[]) {
   return `<ul class="dish-list">${items
@@ -339,7 +354,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${cuisineHtml(p.code)}
       ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${planEntryHtml(p.code)}
-      ${list(items)}`;
+      ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
+      ${ctx.placesSlot ? `<h3 data-places-dishes hidden>Dishes</h3>` : ''}${list(items)}`;
   } else if (p.kind === 'province') {
     const all = dishesByRegion(p.code).filter(vis);
     const here = all.filter((d) => d.provinces?.includes(p.acr) || (d.coords && p.contains(d.coords)));

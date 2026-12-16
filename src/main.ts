@@ -10,7 +10,7 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
+import { placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
@@ -314,11 +314,17 @@ function loadSeamless(code: string) {
       under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
       stickersBefore: gLabels.node()!,
-      open: (key, trigger) => showExplainer('capitals', trigger as HTMLElement, key),
+      // naklejka miejsca w fokusie tego regionu: sama duża karta (B-137); winieta stolicy i naklejki poza fokusem: plansza
+      open: (key, trigger) => {
+        const place = key.split('/')[1];
+        if (place && focusCode === code) void openFocusPlace(place).then((ok) => { if (!ok) showExplainer('capitals', trigger as HTMLElement, key); });
+        else showExplainer('capitals', trigger as HTMLElement, key);
+      },
     });
     await s.ready;
     seamless.set(code, s);
     s.focus(code === focusCode);
+    if (code === focusCode) fillPlaces(code);
     s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
@@ -359,16 +365,87 @@ const focusHash = (code: string) => `#explainer/capitals/${CAPITAL_OF_REGION[cod
 /** Region, którego fokus otwiera adres planszy tego miasta (#explainer/capitals/<miasto>), albo undefined. */
 const focusOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((code) => CAPITAL_OF_REGION[code] === city && canFocus(code));
 
+/* Duża karta miejsca w fokusie (B-137, D-054; src/map/focus-card.ts, wczytywany leniwie): naklejka miejsca albo wiersz listy
+   miejsc w panelu otwiera samą kartę z planszy stolicy nad mapą kraju; fokus i kamera zostają pod spodem. Karta ma własny
+   wpis w historii z własnym adresem (#explainer/capitals/<miasto>/<miejsce>, znacznik fmFocusCard), więc „wstecz” zamyka
+   kartę i zostawia fokus (hashchange: adres wraca do wpisu pod kartą, router go pomija). Zamknięcie przyciskiem, Esc,
+   przesunięciem albo daniem z karty zdejmuje wpis (history.back) tylko, gdy jest na wierzchu, a zdarzenie hashchange po
+   nim też nie idzie do routera (fcPop), więc nic nie otwiera fokusu ani planszy od nowa. Przeładowanie i „dalej” na wpis
+   karty przejmują go (znacznik zostaje w stanie historii), jak duża karta na telefonie (B-080). */
+type FocusCardMod = typeof import('./map/focus-card');
+let fcMod: FocusCardMod | null = null;
+const loadFc = () => import('./map/focus-card').then((m) => (fcMod = m));
+/** token wpisu otwartej karty w historii */
+let fcTok = '';
+/** zdejmowanie wpisu karty po zamknięciu przyciskiem (history.back); `then`: np. danie z karty */
+let fcPop: { then?: () => void } | null = null;
+/** adres z miejscem czeka na kartę (dane w drodze): syncHash go nie nadpisuje */
+let fcHold = false;
+const placeHash = (code: string, id: string) => `${focusHash(code)}/${encodeURIComponent(id)}`;
+const fcOpen = () => !!fcMod?.isOpen();
+/** Karta miejsca `id` regionu z fokusem; false, gdy miejsce nie ma karty. */
+async function openFocusPlace(id: string): Promise<boolean> {
+  const code = focusCode;
+  if (!code) return false;
+  const m = await loadFc();
+  if (focusCode !== code) return false;
+  return m.openPlace(code, id, {
+    opened(pid) {
+      // przeładowanie albo „dalej” na wpis karty: ten wpis już jest
+      if (history.state?.fmFocusCard) { fcTok = history.state.fmFocusCard; return; }
+      fcTok = `${Date.now()}`;
+      history.pushState({ fmFocusCard: fcTok }, '', placeHash(code, pid));
+    },
+    paged: (pid) => history.replaceState(history.state, '', placeHash(code, pid)),
+    userClose(then) {
+      if (fcTok && history.state?.fmFocusCard === fcTok) {
+        const pop = { then };
+        fcPop = pop; fcTok = '';
+        history.back();
+        // zapas, gdyby hashchange nie przyszedł
+        window.setTimeout(() => { if (fcPop === pop) { fcPop = null; syncHash(); then?.(); } }, 800);
+        return true;
+      }
+      fcTok = '';
+      return false;
+    },
+    hasEntry: () => !!fcTok,
+    openDish: (did) => { const d = dishes.find((x) => x.id === did); if (d) openDish(d); },
+    phone: isPhone,
+  });
+}
+/** wiersze listy miejsc regionu, raz wczytane (panel przerysowuje się np. po oznaczeniu dania) */
+const placeRowsOf = new Map<string, Awaited<ReturnType<FocusCardMod['placeRows']>>>();
+/** Lista miejsc w panelu fokusu (sekcja data-places z panel.ts): naklejki regionu z danymi kart, gdy obie rzeczy są wczytane. */
+function fillPlaces(code: string) {
+  const s = seamless.get(code), sec = panelEl.querySelector<HTMLElement>('[data-places]');
+  if (!s || !sec || !sec.hidden) return;
+  const show = (rows: Awaited<ReturnType<FocusCardMod['placeRows']>>) => {
+    if (!sec.isConnected || focusCode !== code || !rows.length) return;
+    sec.innerHTML = placeRowsHtml(rows);
+    sec.hidden = false;
+    panelEl.querySelector<HTMLElement>('[data-places-dishes]')?.removeAttribute('hidden');
+    sec.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => { void openFocusPlace(b.dataset.place!); }));
+  };
+  const known = placeRowsOf.get(code);
+  if (known) return show(known);
+  void loadFc().then((m) => m.placeRows(code, s.places.map((p) => p.id))).then((rows) => { placeRowsOf.set(code, rows); show(rows); });
+}
+
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
- *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada). `frame`: kamera leci do regionu. */
-function enterFocus(code: string, how: 'push' | 'replace', frame = true) {
+ *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
+ *  B-137). `frame`: kamera leci do regionu. */
+function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true) {
   const hash = focusHash(code);
   if (!focusCode) {
     focusUnder = { panel: state.panel, region: state.selectedRegion, province: state.selectedProvince, t: state.transform };
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
-    else setHash(hash);
-  } else setHash(hash);
+    else if (how !== 'keep') setHash(hash);
+  } else if (how !== 'keep') setHash(hash);
+  // `keep` (B-137): adres i wpis ustawia już router (adres z miejscem: fokus i jego duża karta)
+  // dane dużej karty miejsca (B-137) w tle, zanim ktoś kliknie naklejkę albo listę miejsc
+  void loadFc().then((m) => m.prefetch(code));
   focusCode = code;
   state.selectedRegion = code;
   state.selectedProvince = null;
@@ -400,6 +477,10 @@ function frameRegion(f: Geo<RegionProps>) {
 }
 function dropFocus() {
   focusCode = null; focusFly = null; focusUnder = null;
+  // duża karta miejsca i lista miejsc w panelu należą do fokusu (B-137); region zostaje wybrany bez nich
+  if (fcOpen()) fcMod!.closePlace();
+  fcTok = '';
+  panelEl.querySelectorAll('[data-places], [data-places-dishes]').forEach((el) => el.remove());
   focusSync();
 }
 /** Wyjście z fokusu bez „wstecz” (morze, Esc, oddalenie, inny region w panelu, sąsiad bez spodu z papieru): sąsiedzi
@@ -762,8 +843,9 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onPickRegion: pickRegion, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onPickRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
+  if (p.kind === 'region' && p.code === focusCode) fillPlaces(p.code);
   highlight();
   syncHash();
   renderListView();
@@ -894,11 +976,15 @@ function backToCity() {
 // znacznik wpisu fokusu regionu (fmFocus, B-131) zostaje, gdy adres w nim się zmienia (danie z panelu, przeniesienie fokusu)
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(history.state?.fmFocus ? { fmFocus: 1 } : null, '', h || location.pathname + location.search); };
 /** Adres odpowiada temu, co widać: otwarta karta dania, okolicy, miejsca albo nic. */
-function syncHash() {
-  if (explainerOpen || planOpen || focusRestoring) return;
+function panelHash() {
   const p = state.panel;
-  setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}`
-    : p.kind === 'area' ? `#area/${encodeURIComponent(p.id)}` : p.kind === 'spot' ? `#spot/${encodeURIComponent(p.id)}` : focusCode ? focusHash(focusCode) : '');
+  return p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}`
+    : p.kind === 'area' ? `#area/${encodeURIComponent(p.id)}` : p.kind === 'spot' ? `#spot/${encodeURIComponent(p.id)}` : focusCode ? focusHash(focusCode) : '';
+}
+function syncHash() {
+  // otwarta duża karta miejsca w fokusie (B-137) ma adres i wpis dla siebie (np. oznaczenie dania w karcie przerysowuje panel)
+  if (explainerOpen || planOpen || focusRestoring || fcHold || fcOpen()) return;
+  setHash(panelHash());
 }
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
@@ -1025,6 +1111,24 @@ function route(hash = location.hash, boot = false) {
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
     const go = () => enterFocus(code, how, focusCode !== code);
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
+  } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !(explainerOpen && openCity === extra)) {
+    // B-137: adres z miejscem regionu z fokusem to fokus i duża karta miejsca nad mapą kraju (bez planszy). Wpis karty:
+    // przejęty (przeładowanie, „dalej”: znacznik fmFocusCard w stanie), ten sam wpis (adres zmieniony w trakcie fokusu)
+    // albo nowy nad wpisem fokusu, który przejmuje adres fokusu (link, wejście z adresu). Plansza tego miasta, otwarta,
+    // sama pisze adresy swoich miejsc, więc wtedy nic nie przejmujemy. Miejsce bez karty (np. danie miasta) otwiera planszę.
+    const code = focusOfCity(extra)!, key = `${extra}/${vs}`, trigger = document.activeElement as HTMLElement | null;
+    fcHold = true;
+    const go = () => void loadFc().then((m) => m.hasPlace(code, vs)).then((ok) => {
+      if (!ok) { fcHold = false; showExplainer('capitals', trigger, key, boot); return; }
+      // przy starcie stan wpisu czyści setPanel (jak fmCard, bootCard niżej), więc znacznik z chwili startu
+      const tok = (history.state?.fmFocusCard as string | undefined) ?? (boot ? bootFocusCard : undefined);
+      if (tok) history.replaceState({ fmFocusCard: tok }, '', placeHash(code, vs));
+      else if (focusCode === code && !boot) history.replaceState({ fmFocusCard: `${Date.now()}` }, '', location.hash);
+      else history.replaceState(null, '', focusHash(code));
+      enterFocus(code, 'keep', focusCode !== code);
+      void openFocusPlace(vs).finally(() => { fcHold = false; });
+    });
+    if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && id === 'capitals' && extra && !cityOf(extra)) {
     // B-130: klucz bez planszy (stolica regionu bez planszy: aosta, trento, trieste, ancona; danie takiego regionu;
     // nieznane id) nie otwiera cudzej planszy (w capitals/index.ts dałby CAPITAL_IDS[0], czyli Mediolan): danie
@@ -1053,14 +1157,24 @@ window.addEventListener('hashchange', (e) => {
     const { fmView: _, ...rest } = history.state; history.replaceState(rest, '');
     if (location.hash === fmView.h && Date.now() - fmView.t < 1000) return;
   }
+  // duża karta miejsca w fokusie (B-137): wpis karty zdjęty po zamknięciu przyciskiem, Esc albo daniem z karty; adres
+  // i panel pod kartą są już takie, jak przed jej otwarciem
+  if (fcPop) { const pop = fcPop; fcPop = null; syncHash(); pop.then?.(); return; }
+  // „wstecz” (albo „dalej”) z wpisu karty: karta znika, fokus zostaje; adres wpisu pod kartą pokazuje to, co pod nią widać
+  if (fcTok && history.state?.fmFocusCard !== fcTok) {
+    fcTok = ''; fcMod?.closePlace();
+    if (location.hash === panelHash()) return;
+  }
   // zdjęcie wpisu fokusu regionu przy wyjściu bez „wstecz” (B-131, leaveFocus): adres i panel są już ustawione
   if (focusSkip) {
     const skip = focusSkip;
     focusSkip = null;
     if (Date.now() - skip.t < 1000 && new URL(e.newURL).hash === skip.h) return;
   }
-  // „wstecz” z fokusu regionu (B-131): adres wyszedł z wpisu fokusu, więc wraca mapa sprzed niego
-  if (focusCode && location.hash !== focusHash(focusCode)) exitFocusBack();
+  // „wstecz” z fokusu regionu (B-131): adres wyszedł z wpisu fokusu, więc wraca mapa sprzed niego; „dalej” na wpis dużej
+  // karty miejsca tego fokusu (B-137) fokusu nie zdejmuje, kartę otwiera router
+  const toCard = !!focusCode && !!history.state?.fmFocusCard && location.hash.startsWith(`${focusHash(focusCode)}/`);
+  if (focusCode && !toCard && location.hash !== focusHash(focusCode)) exitFocusBack();
   // „wstecz” albo link z planera (#dish/…): adres wyszedł z #plan, więc planer się zamyka, a adres zostaje dla routera
   if (planOpen && !location.hash.startsWith('#plan')) { planOpen = false; planner?.closePlanner(); }
   // „wstecz” na wpis mapy bez adresu, a w panelu karta dania, okolicy albo miejsca (B-089): na komputerze po wyjściu
@@ -1288,6 +1402,8 @@ const initialHash = location.hash;
 // przeładowanie z otwartą dużą kartą miejsca na telefonie (capitals/regions/flat, B-080): adres przy starcie czyści stan
 // wpisu (setHash), a znacznik fmCard mówi planszy, że to wpis karty, więc karta otwiera się znowu zamiast pustego wpisu
 const bootCard = history.state?.fmCard as string | undefined;
+// tak samo duża karta miejsca w fokusie regionu (B-137): wpis karty zostaje wpisem karty
+const bootFocusCard = history.state?.fmFocusCard as string | undefined;
 setPanel({ kind: 'intro' });
 route(initialHash, true);
 if (bootCard && location.hash.startsWith('#explainer/capitals/')) history.replaceState({ ...(history.state ?? {}), fmCard: bootCard }, '');

@@ -91,6 +91,9 @@ export interface Seamless {
   focus(on: boolean): void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
+  /** miejsca z naklejkami (bez winiety stolicy), w kolejności z danych mapy: lista miejsc w panelu fokusu (B-137);
+   *  `key` jak w open() naklejki (`<miasto>/<miejsce>`), `name` i `sub` jak podpis naklejki */
+  places: { id: string; key: string; name: string; sub?: string }[];
 }
 
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
@@ -335,6 +338,7 @@ export function createSeamless(o: {
     reproject: reprojectAll,
     ready,
     focus: stickers.focus,
+    places: stickers.list,
     zoom(k: number, inView = true, off = false) {
       // wyłączony (fokus innego regionu): krycie 0, więc spód i naklejki znikają, a region, jego granice prowincji, cień
       // lądu i herb wracają do mapy kraju (inaczej w miejscu sąsiada byłaby dziura z morzem)
@@ -384,6 +388,8 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
     const sub = s.near ? `beside ${name(s.near)}` : s.sub;
     return [{ key: `${R.city}/${id}`, vig: s.vig, at: [x + off[0], y + off[1]], label: s.near ? `${name(id)}, beside ${name(s.near)}` : name(id), name: name(id), sub }];
   });
+  // lista miejsc w panelu fokusu (B-137): te same naklejki, przed dołożeniem stolicy i sortowaniem
+  const list = places.map((p) => ({ id: p.key.slice(R.city.length + 1), key: p.key, name: p.name, sub: p.sub }));
   const [cx, cy] = km(cap.coords);
   places.push({ key: R.city, vig: R.cityVig, at: [cx + R.cityOff[0], cy + R.cityOff[1]], label: cap.name, name: cap.name, sub: undefined });
   // niższe na wierzchu (jak wioski i klocki)
@@ -472,7 +478,7 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
     movingT = window.setTimeout(() => g.classList.remove('seamless-moving'), MOVING_MS);
   }
   return {
-    g, hit, sync, moving,
+    g, hit, sync, moving, list,
     /** fokus regionu (B-131): podpisy naklejek widoczne (style.css, .seamless-focused) */
     focus(on: boolean) { g.classList.toggle('seamless-focused', on); },
     /** macierz km → piksele mapy kraju w środku każdej naklejki (po zmianie projekcji) */
