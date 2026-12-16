@@ -38,6 +38,11 @@
 // Kliknięcie otwiera planszę stolicy na tym miejscu (np. #explainer/capitals/cagliari/<miejsce>), winieta miasta samą
 // planszę, jak stolica. Kliknięcia przechodzą z ikon na naklejki przy kryciu spodu SWAP (wtedy jedne i drugie są
 // równie widoczne), a przy pełnym kryciu ikon nie ma (visibility: hidden).
+//
+// Fokus regionu (B-131, D-052; main.ts, enterFocus): kliknięty region dostaje kamerę z przybliżeniem co najmniej FADE_K1,
+// a pozostałe regiony z mapą z papieru są wyłączone (zoom(k, inView, off): bez spodu i naklejek, region ISTAT, jego granice
+// prowincji, cień i herb jak bez pilota), więc w kadrze rysuje się jeden spód. Naklejki regionu z fokusem dostają podpisy
+// z nazwami miejsc jak na mapie z papieru (focus(), klasa .seamless-focused).
 import type { GeoProjection } from 'd3-geo';
 import '../explainers/capitals/regions/flat/flat.css';
 import { sticker } from '../explainers/capitals/regions/flat/art';
@@ -65,6 +70,12 @@ const SWAP = 0.6;
 const HIT_PX = 44;
 /** po tylu ms bez kroku zoomu (albo przesunięcia) winiety naklejek znów się ruszają (B-087, .seamless-moving w style.css) */
 const MOVING_MS = 200;
+/** podpis naklejki w fokusie (B-131): znika, gdy jego czcionka (5 km, jak .lbl na mapie z papieru) ma na ekranie mniej
+ *  niż tyle px (telefon przy małym przybliżeniu); podpisy mają wielkość w km jak na planszy, więc nie wchodzą na siebie */
+const LABEL_MIN_PX = 7;
+/** filtr podpisu (fm-stickC w regions/flat/index.ts), też zamieniany przez unfilter() na rysunek */
+const LABEL_FILTER = (id: string) => `<filter id="${id}"><feMorphology in="SourceAlpha" operator="dilate" radius=".9" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
+  <feDropShadow in="edge" dx=".3" dy=".5" stdDeviation=".35" flood-color="#1d1208" flood-opacity=".45" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 /** filtr naklejki winiety z mapy z papieru (fm-stickV w regions/flat/index.ts), zamieniany przez unfilter() na rysunek */
 const STICK_FILTER = (id: string) => `<filter id="${id}"><feMorphology in="SourceAlpha" operator="dilate" radius="3.6" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
   <feDropShadow in="edge" dx="1.2" dy="2" stdDeviation="1.4" flood-color="#1d1208" flood-opacity=".5" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
@@ -73,8 +84,11 @@ export type SeamlessMode = 'svg' | 'img';
 export interface Seamless {
   /** po zmianie projekcji (render po zmianie okna) */
   reproject(): void;
-  /** po każdym kroku zoomu; `inView`: region w kadrze (inaczej spód i naklejki mają display: none) */
-  zoom(k: number, inView?: boolean): void;
+  /** po każdym kroku zoomu; `inView`: region w kadrze (inaczej spód i naklejki mają display: none); `off`: fokus innego
+   *  regionu (B-131): region jak bez spodu z papieru, przy każdym k */
+  zoom(k: number, inView?: boolean, off?: boolean): void;
+  /** fokus tego regionu (B-131): podpisy naklejek */
+  focus(on: boolean): void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
 }
@@ -316,8 +330,11 @@ export function createSeamless(o: {
   return {
     reproject: reprojectAll,
     ready,
-    zoom(k: number, inView = true) {
-      const t = Math.max(0, Math.min(1, Math.log(k / FADE_K0) / Math.log(FADE_K1 / FADE_K0)));
+    focus: stickers.focus,
+    zoom(k: number, inView = true, off = false) {
+      // wyłączony (fokus innego regionu): krycie 0, więc spód i naklejki znikają, a region, jego granice prowincji, cień
+      // lądu i herb wracają do mapy kraju (inaczej w miejscu sąsiada byłaby dziura z morzem)
+      const t = off ? 0 : Math.max(0, Math.min(1, Math.log(k / FADE_K0) / Math.log(FADE_K1 / FADE_K0)));
       const next = Math.round(t * 50) / 50;
       if (next) stickers.hit(k);
       const show = !!next && inView;
@@ -360,10 +377,11 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
     const base = s.near ? where[s.near] : s.at ?? where[id];
     if (!s.vig || !base) return [];
     const [x, y] = km(base), off = s.off ?? [0, 0];
-    return [{ key: `${R.city}/${id}`, vig: s.vig, at: [x + off[0], y + off[1]], label: s.near ? `${name(id)}, beside ${name(s.near)}` : name(id) }];
+    const sub = s.near ? `beside ${name(s.near)}` : s.sub;
+    return [{ key: `${R.city}/${id}`, vig: s.vig, at: [x + off[0], y + off[1]], label: s.near ? `${name(id)}, beside ${name(s.near)}` : name(id), name: name(id), sub }];
   });
   const [cx, cy] = km(cap.coords);
-  places.push({ key: R.city, vig: R.cityVig, at: [cx + R.cityOff[0], cy + R.cityOff[1]], label: cap.name });
+  places.push({ key: R.city, vig: R.cityVig, at: [cx + R.cityOff[0], cy + R.cityOff[1]], label: cap.name, name: cap.name, sub: undefined });
   // niższe na wierzchu (jak wioski i klocki)
   places.sort((a, b) => a.at[1] - b.at[1]);
 
@@ -374,12 +392,22 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
   // rożen (data-spit) obraca na planszy pętla w regions/flat/index.ts; tu stoi nieruchomo w położeniu startowym
   const still = (vig: string) => vig.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"');
   const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-  const filter = `seamless-stickV-${R.code}`, mapName = regionName(R.code);
-  g.innerHTML = `<defs>${STICK_FILTER(filter)}</defs>` + places.map((p) => {
+  const filter = `seamless-stickV-${R.code}`, lblFilter = `seamless-stickC-${R.code}`, mapName = regionName(R.code);
+  // podpis pod winietą jak na mapie z papieru (label() w regions/flat/index.ts: karteczka z nazwą i drugim wierszem,
+  // lekko obrócona, w km mapy i w skali podpisów regionu `ui`); widać go tylko w fokusie (B-131, style.css)
+  const ui = R.ui ?? 1;
+  const labelSvg = (p: (typeof places)[number]) => {
+    const x = p.at[0], y = p.at[1] + VH2 + 5.6 * ui;
+    const w = Math.max(p.name.length * 2.55 + 6, p.sub ? p.sub.length * 1.7 + 5 : 0) * ui, h = (p.sub ? 10.4 : 7.2) * ui;
+    return `<g class="seamless-label" aria-hidden="true"><g transform="rotate(${(p.name.length % 3) - 1.2} ${x.toFixed(2)} ${y.toFixed(2)})" filter="url(#${lblFilter})">
+      <rect class="lbl-bg" x="${(x - w / 2).toFixed(2)}" y="${(y - 5.2 * ui).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${ui}"/>
+      <text class="lbl" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" style="font-size:${5 * ui}px">${esc(p.name)}</text>${p.sub ? `<text class="lbl2" x="${x.toFixed(2)}" y="${(y + 3.9 * ui).toFixed(2)}" text-anchor="middle" style="font-size:${3.1 * ui}px">${esc(p.sub)}</text>` : ''}</g></g>`;
+  };
+  g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>` + places.map((p) => {
     const [ax, ay] = p.at, label = `${p.label}: open the place on the ${mapName} map`;
     return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(label)}"><title>${esc(p.label)}</title>
       ${sticker(still(R.vig[p.vig]), `translate(${(ax - VIG_W / 2).toFixed(2)} ${(ay - VH2).toFixed(2)}) scale(${VS})`, filter)}
-      <rect class="seamless-hit"/></g>`;
+      ${labelSvg(p)}<rect class="seamless-hit"/></g>`;
   }).join('');
   o.stickersBefore.before(g);
   // obwódka i cień naklejki jako zwykły rysunek (jak na planszy): filtr liczyłby się od nowa w każdej klatce zoomu
@@ -422,6 +450,8 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
   function hit(k: number) {
     if (Math.abs(k / hitK - 1) < 0.02) return;
     hitK = k;
+    // podpisy w fokusie: za małe na ekranie (telefon przy małym przybliżeniu) się chowają
+    g.classList.toggle('seamless-lbl-small', 5 * ui * k * (items[0]?.s ?? 1) < LABEL_MIN_PX);
     for (const [i, it] of items.entries()) {
       const [ax, ay] = it.at, min = HIT_PX / (k * it.s), w = Math.max(HW, Math.min(min, caps[i][0])), h = Math.max(HH, Math.min(min, caps[i][1]));
       it.hit.setAttribute('x', (ax - w / 2).toFixed(2)); it.hit.setAttribute('y', (ay - h / 2).toFixed(2));
@@ -439,6 +469,8 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
   }
   return {
     g, hit, sync, moving,
+    /** fokus regionu (B-131): podpisy naklejek widoczne (style.css, .seamless-focused) */
+    focus(on: boolean) { g.classList.toggle('seamless-focused', on); },
     /** macierz km → piksele mapy kraju w środku każdej naklejki (po zmianie projekcji) */
     reproject() {
       for (const it of items) {

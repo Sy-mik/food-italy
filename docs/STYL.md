@@ -20,6 +20,7 @@ Stara włoska książka kucharska skrzyżowana z plakatem turystycznym ENIT z la
 | Morze | `--sea` | `#2f6f86` |
 | Cień lądu na morzu | `--sea-shadow` | `#173e4c` |
 | Ląd: 4 odcienie na zmianę | `--land-1` … `--land-4` | `#f3dfb1`, `#ead09b`, `#f6e7c4`, `#e8cf9f` |
+| Sąsiedzi regionu z fokusem (B-131): płaskie, przyciemnione sylwetki | `--map-focus-dim` | `#a68d6b` |
 
 **Kolory kategorii.** Różnią się odcieniem i jasnością, więc da się je odróżnić również przy daltonizmie. `--cat-*-on` to kolor tekstu na pełnym tle kategorii: zawsze ten, który daje kontrast co najmniej 4,5:1.
 
