@@ -23,6 +23,8 @@
   /* wybrany region i miejsce pochodzenia dania; przygaszenie pozostałych regionów */
   --map-selected-stroke: var(--accent);
   --map-dim: #e2d5b8;
+  /* fokus regionu (B-131): sąsiedzi jako płaskie, przyciemnione sylwetki w ciepłym brązie (docs/WIDOK-PLANSZY.md) */
+  --map-focus-dim: #a68d6b;
   --border-width: 0.9px;
 
   /* makroregiony: nieużywane w stylu vintage, potrzebne dla motywu 4X */
