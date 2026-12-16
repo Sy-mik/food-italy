@@ -27,7 +27,8 @@ await step('d08', async()=>{ await go(p); await p.click('#filters-toggle'); awai
 await step('d10', async()=>{ await go(p); await p.locator('#quicklinks summary:visible').filter({hasText:'Diagrams'}).first().click(); await p.waitForTimeout(600); await shot(p,'d10-diagrams-menu'); });
 await step('d11', async()=>{ await go(p); await p.locator('#quicklinks summary:visible').filter({hasText:'200'}).first().click(); await p.waitForTimeout(600); await shot(p,'d11-8bit-menu'); });
 await step('d12', async()=>{ await go(p); await p.locator('#quicklinks summary.coin-link').first().click(); await p.waitForTimeout(800); await shot(p,'d12-coins-button'); });
-for (const [n,h] of [['passport','#explainer/passport'],['seasons','#explainer/seasons'],['roman-pasta','#explainer/roman-pasta'],['families','#explainer/families'],['pasta-shapes','#explainer/pasta-shapes'],['aging','#explainer/aging'],['borders','#explainer/borders'],['capitals-milano','#explainer/capitals/milano'],['capitals-napoli','#explainer/capitals/napoli'],['strange-pizzas','#explainer/strange-pizzas']]) {
+// napoli z miejscem: sam adres miasta otwiera od B-131 fokus regionu na mapie kraju, nie planszę
+for (const [n,h] of [['passport','#explainer/passport'],['seasons','#explainer/seasons'],['roman-pasta','#explainer/roman-pasta'],['families','#explainer/families'],['pasta-shapes','#explainer/pasta-shapes'],['aging','#explainer/aging'],['borders','#explainer/borders'],['capitals-milano','#explainer/capitals/milano'],['capitals-napoli','#explainer/capitals/napoli/vesuvio'],['strange-pizzas','#explainer/strange-pizzas']]) {
   await step('x-'+n, async()=>{ await go(p,h); await p.waitForTimeout(1500); await shot(p,'d20-explainer-'+n); });
 }
 await p.context().close();
