@@ -341,6 +341,9 @@ let focusUnder: { panel: PanelState; region: string | null; province: string | n
 let focusPop: { then?: () => void } | null = null;
 /** zdarzenie hashchange po tym zdjęciu nie idzie do routera (adres i panel ustawia już leaveFocus) */
 let focusSkip: { h: string; t: number } | null = null;
+/** „wstecz” z fokusu (exitFocusBack) przywraca panel bez zapisu adresu: adres wpisu, na który przeszła przeglądarka,
+ *  zostaje dla routera (np. #dish/… z linku), zamiast zniknąć pod syncHash */
+let focusRestoring = false;
 /** Czy region dostaje fokus: ma mapę z papieru w kamerze mapy kraju i planszę stolicy (jej adres jest adresem fokusu). */
 const canFocus = (code: string) => SEAMLESS_CODES.includes(code) && !!CAPITAL_OF_REGION[code];
 const focusHash = (code: string) => `#explainer/capitals/${CAPITAL_OF_REGION[code]}`;
@@ -428,7 +431,8 @@ function exitFocusBack() {
     if (reduceMotion.matches) svg.call(zoom.transform, u.t);
     else svg.transition().duration(750).call(zoom.transform, u.t);
   }
-  setPanel(p);
+  focusRestoring = true;
+  try { setPanel(p); } finally { focusRestoring = false; }
 }
 /** Zdjęcie zaznaczenia (morze, Esc): panel startowy, kamera zostaje; z fokusem wychodzi przez drawFocus. */
 function clearSelection() {
@@ -882,7 +886,7 @@ function backToCity() {
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(history.state?.fmFocus ? { fmFocus: 1 } : null, '', h || location.pathname + location.search); };
 /** Adres odpowiada temu, co widać: otwarta karta dania, okolicy, miejsca albo nic. */
 function syncHash() {
-  if (explainerOpen || planOpen) return;
+  if (explainerOpen || planOpen || focusRestoring) return;
   const p = state.panel;
   setHash(p.kind === 'dish' ? `#dish/${encodeURIComponent(p.id)}${p.vs ? `/vs/${encodeURIComponent(p.vs)}` : ''}`
     : p.kind === 'area' ? `#area/${encodeURIComponent(p.id)}` : p.kind === 'spot' ? `#spot/${encodeURIComponent(p.id)}` : focusCode ? focusHash(focusCode) : '');
