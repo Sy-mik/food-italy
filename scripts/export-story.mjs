@@ -15,6 +15,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
+import { checkFonts } from './export-fonts.mjs';
 
 const SIZES = { '9:16': [1080, 1920], '4:5': [1080, 1350] };
 const { positionals: [name = 'lasagne', ...extra], values: opt } = parseArgs({
@@ -46,10 +47,8 @@ try {
   await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error, null, { timeout: 60_000 });
   const err = await page.evaluate(() => document.body.dataset.error);
   if (err || errors.length) throw new Error(err ?? errors.join('\n'));
-  await page.evaluate(() => document.fonts.ready);
-  const fontsOk = await page.evaluate(() =>
-    document.fonts.check('700 60px "Bodoni Moda"') && document.fonts.check('italic 500 60px "Bodoni Moda"') && document.fonts.check('600 30px "Libre Franklin"'));
-  if (!fontsOk) throw new Error('Fonty Bodoni Moda / Libre Franklin się nie załadowały (brak internetu?)');
+  // czcionki, których slajdy faktycznie używają, są wczytane (scripts/export-fonts.mjs)
+  await checkFonts(page);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
 
   // Każde story o daniu musi mieć slajd z profilem smaku (dev/story-kit.ts); story o temacie bez dania deklaruje to samo.

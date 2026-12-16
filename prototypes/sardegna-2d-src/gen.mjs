@@ -1,10 +1,13 @@
 // Geometria Sardynii 2D z siatki wysokości makiety (sardegna.relief.json), północ w górę, jednostka SVG = 1 km.
 // Wynik: data.json dla prototypu prototypes/sardegna-2d.html.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { contours } from 'd3-contour';
 
-const ROOT = '/Users/szymonmikolajczak/Projects/food-italy';
-const R = JSON.parse(readFileSync(`${ROOT}/src/explainers/capitals/regions/data/sardegna.relief.json`, 'utf8'));
+// katalog repozytorium liczony od tego pliku (jak w prototypes/calabria-2d-src/gen.mjs), więc generator uruchomiony
+// z worktree czyta siatkę z tego worktree, a nie z głównego katalogu
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const R = JSON.parse(readFileSync(`${ROOT}src/explainers/capitals/regions/data/sardegna.relief.json`, 'utf8'));
 const { center, scale, side: N, north } = R.proj;
 const U = R.unit ?? 2;
 const nl = Math.hypot(...north), nv = [north[0] / nl, north[1] / nl], ev = [-nv[1], nv[0]];
