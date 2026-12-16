@@ -104,7 +104,7 @@ Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFl
 
 Karta otwiera się też w trybie `?phone=cards`.
 
-Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i map pod `?region`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
+Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i pozostałych map z `FLAT_LAZY`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
 Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejscach:
 
