@@ -228,7 +228,7 @@
       "id": "formaggio-di-fossa",
       "scene": "age",
       "name": {
-        "it": "Formaggio di fossa di Sogliano",
+        "it": "Formaggio di Fossa di Sogliano",
         "en": "Pit-aged cheese"
       },
       "category": "formaggio",
@@ -250,9 +250,10 @@
         "heat": 0
       },
       "description": {
-        "en": "Cheese sealed in cloth bags and aged in underground pits dug into tuff, where it becomes crumbly and pungent. Shared with Romagna."
+        "en": "Cheese sealed in cloth bags and aged for 80 to 100 days in pits dug into sandstone, where it becomes crumbly and pungent. The DOP is named after Sogliano al Rubicone in Romagna, but its zone also takes in the Marche provinces of Pesaro-Urbino, Ancona, Macerata and Ascoli Piceno."
       },
       "sources": [
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F0%252F3%252FD.ad1b3415859559b1d09e/P/BLOB%3AID%3D3340/E/pdf?mode=download",
         "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
       ]
     },
