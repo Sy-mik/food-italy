@@ -38,6 +38,9 @@ interface Ctx {
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
+  /** Wybór regionu z listy regionów w panelu startowym (B-137: region z mapą z papieru robi fokus jak kliknięcie na mapie);
+   *  bez tego onRegion. Przyciski „← region” w kartach dania i prowincji zostają przy onRegion. */
+  onPickRegion?: (code: string) => void;
   /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
   onArea?: (id: string) => void;
   onSpot?: (id: string) => void;
@@ -324,7 +327,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
-      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
+      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-pick-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits()}`;
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
@@ -383,6 +386,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => (ctx.onPickRegion ?? ctx.onRegion)(b.dataset.pickRegion!)));
   wireCuisine(el, (id) => { const d = dishes.find((x) => x.id === id); if (d) ctx.onDish(d); });
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));

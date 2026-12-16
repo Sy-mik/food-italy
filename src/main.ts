@@ -762,12 +762,20 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onPickRegion: pickRegion, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   highlight();
   syncHash();
   renderListView();
   syncPage();
+}
+
+/** Wybór regionu z wyszukiwarki i z listy regionów w panelu startowym (B-137): region z mapą z papieru robi fokus jak
+ *  kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy
+ *  stolicy, którą na komputerze otwiera kliknięcie regionu na mapie, goRegion). */
+function pickRegion(code: string) {
+  if (canFocus(code)) enterFocus(code, 'push');
+  else selectRegion(code, true);
 }
 
 function selectRegion(code: string, zoomIn: boolean) {
@@ -1184,7 +1192,7 @@ matchMedia('(max-width: 800px)').addEventListener('change', () => { if (state.pa
 setView(viewPrefs.view, false);
 
 // ---------- wyszukiwarka w nagłówku ----------
-initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: (code) => selectRegion(code, true), onArea: (id) => openArea(id), onSpot: openSpot });
+initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: pickRegion, onArea: (id) => openArea(id), onSpot: openSpot });
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;
