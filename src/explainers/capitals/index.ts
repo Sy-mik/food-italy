@@ -472,8 +472,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** Pasek kart: miejsce bez karty w pasku (ukryte, chip: false) wskazane i przybliżone, a w adresie jak miejsce z karty
    *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076). Miejsca, którego mapa nie rysuje (Largo
    *  Maradona na mapie z papieru Kampanii), nie ma czego wskazać: zostaje cała mapa, bez „← region”. Miejsce leżące
-   *  w otwartym zbliżeniu liczy się po prostokącie zbliżenia, jak kadr kamery (bounds w createBoardView; B-098): winietka
-   *  pod zbliżeniem może być schowana (board.hide), a miejsce widać w samym zbliżeniu */
+   *  w otwartym zbliżeniu liczy się po prostokącie zbliżenia, jak kadr kamery (bounds w createBoardView; B-098). Różnica
+   *  tylko tam, gdzie zbliżenie chowa winietkę (hide: makieta 3D Sycylii, ?island3d, regions/old-plots.ts); na mapie 2D
+   *  Sycylii każde miejsce ma też prostokąt winietki */
   function pinHidden(t: number, animate = true) {
     if (!board || !(insetBounds(t) ?? board.tagBounds(t))) return;
     pinned = t; hover = 0; show(); zoom(t, animate);

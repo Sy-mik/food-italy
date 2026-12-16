@@ -75,7 +75,8 @@ Sprawdzone w Chrome i WebKit w emulacji telefonu 390 × 844 i na komputerze 1440
 Po B-089 (B-098):
 
 - **„Wstecz” z dania otwartego z planszy przy ograniczonym ruchu** (`prefers-reduced-motion`). Na telefonie danie z paska albo z dużej karty wychodzi z planszy na mapę Włoch (`go` w `capitals/index.ts`). Bez wyjazdu planszy w lewo zamknięcie kończyło się od razu, a jego `syncHash` (`onClose` w `main.ts`) wpisywał w wpis planszy adres panelu spod niej, więc pierwszy „wstecz” wychodził od razu na mapę. Teraz wpis planszy zostaje i „wstecz” wraca na planszę jak przy ruchu dozwolonym; plansza otwarta z fokusu (B-131) wraca do fokusu, bo to ten sam adres. Bez ograniczonego ruchu bez zmian.
-- **Ukryte miejsce w otwartym zbliżeniu** (`pinHidden`): sprawdza prostokąt zbliżenia (`insetBounds`) przed prostokątem winietki, jak kadr kamery, bo winietka pod zbliżeniem może być schowana.
+- **Ukryte miejsce w otwartym zbliżeniu** (`pinHidden`): sprawdza prostokąt zbliżenia (`insetBounds`) przed prostokątem winietki, jak kadr kamery. Dziś bez widocznej różnicy: na mapie 2D Sycylii każde miejsce ma prostokąt winietki, a winietki chowa tylko makieta 3D (`?island3d`, `old-plots.ts`), gdzie nie ma ukrytych miejsc.
+- **Bez zmian:** objaśnienia bez wjazdu z lewej (np. Family) przy przejściu do dania nadpisują swój wpis w każdym trybie ruchu, więc „wstecz” z dania wraca do dania sprzed objaśnienia, nie do objaśnienia. Na komputerze przy ograniczonym ruchu „wstecz” z planszy z daniem w panelu obok zostawia pusty adres (z ruchem `#dish/…`).
 
 ## Nachylenie: na razie nie
 
