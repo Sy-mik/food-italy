@@ -264,7 +264,7 @@ export const MARCHE: RegionPlaces = {
       ['From the north', 'Stockfish spread in Italy from Venice in the 1400s; today a Norwegian archipelago is the largest producer in the world.'],
       ['The academy', 'In 1997 the Accademia dello stoccafisso all’anconitana was founded at Portonovo to protect the tradition.']],
       src: [['Wikipedia (it): Stoccafisso all’anconitana', WIKI + 'Stoccafisso_all%27anconitana']] },
-    { id: 'porto', name: 'Porto · brodetto', text: 'Brodetto, a fish soup made with many kinds of fish, at least nine or ten, which change with the season, poured over slices of toasted bread.', dishes: ['brodetto'], more: [
+    { id: 'porto', name: 'Porto · brodetto', text: 'Brodetto, a fish soup made with many kinds of fish, at least nine or ten, which change with the season, poured over slices of toasted bread. Every port of the central and northern Adriatic has its own recipe, and brodetto all’anconetana is one of the most important.', dishes: ['brodetto'], more: [
       ['Along the coast', 'In Porto Recanati it has saffron; in San Benedetto del Tronto no tomato, but peppers and vinegar; in Fano tomato paste and vinegar.']],
       src: [['Wikipedia (it): Brodetto', WIKI + 'Brodetto']] },
     { id: 'ascoli', name: 'Ascoli Piceno · olives', text: 'In Ascoli Piceno, green olives of the Ascolana Tenera variety are stuffed with pork and beef, nutmeg, egg yolk and grated Parmigiano Reggiano, then floured, dipped in egg, breaded and fried.', dishes: ['olive-ascolane', 'frustingo'], more: [
@@ -278,7 +278,7 @@ export const MARCHE: RegionPlaces = {
       ['Eggs', 'At least a third of the dough is egg.'],
       ['Drying', 'It dries at 28 to 40 °C for 24 to 36 hours.'],
       ['Old', 'It was already known in the 15th century.'],
-      ['The label', 'A PGI since 2013, the first Italian egg pasta with this protection. It may only be made in the commune of Campofilone.']],
+      ['The label', 'A PGI pasta: it may only be made in the commune of Campofilone.']],
       src: [['Wikipedia (it): Maccheroncini di Campofilone', WIKI + 'Maccheroncini_di_Campofilone'], ['Wikipedia (it): Campofilone', WIKI + 'Campofilone']] },
     { id: 'urbino', name: 'Urbino · casciotta', text: 'Casciotta d’Urbino is made only in the province of Pesaro e Urbino, from 70 to 80% sheep’s milk and the rest cow’s milk, and matures for 20 to 30 days.', dishes: ['casciotta-urbino'], more: [
       ['Fans', 'It was the favourite cheese of Michelangelo and of Pope Clement XIV.'],
