@@ -200,13 +200,21 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
   return { svg, hits };
 }
 
-/** Ziarno papieru: szum na płótnie jako tło nakładki (raz na stronę). */
+/** Ziarno papieru: szum na płótnie jako tło nakładki (raz na stronę). Ciemny i półprzezroczysty, w zwykłym mieszaniu,
+ *  bez mix-blend-mode (B-139, D-055): jasny szum z multiply Safari na iPhonie kładł bez mnożenia, jako jasną zasłonę na
+ *  mapę i naklejki. Szum daje to samo co dawne mnożenie przez jasny szum (v, v·0,97, v·0,9 przy v = 200…255): krycie
+ *  piksela a = 1 − 0,9·v/255 to przyciemnienie kanału niebieskiego (dokładne na każdym tle), a brązowy kolor piksela
+ *  sprawia, że czerwony i zielony ciemnieją słabiej, jak przy mnożeniu (dokładnie na tle w tonie papieru, R i G ok. 170;
+ *  na morzu i ciemnym tle karty różnica do kilku z 255). Krycie warstwy (.fm-grain w flat.css) działa jak dawniej. */
 let grain = '';
 function grainUrl() {
   if (grain) return grain;
   const c = document.createElement('canvas'); c.width = c.height = 160;
   const g = c.getContext('2d')!, im = g.createImageData(160, 160);
-  for (let i = 0; i < im.data.length; i += 4) { const v = 200 + Math.random() * 55; im.data[i] = v; im.data[i + 1] = v * 0.97; im.data[i + 2] = v * 0.9; im.data[i + 3] = 255; }
+  for (let i = 0; i < im.data.length; i += 4) {
+    const v = (200 + Math.random() * 55) / 255, a = 1 - 0.9 * v;
+    im.data[i] = (170 * 0.1 * v) / a; im.data[i + 1] = (170 * 0.07 * v) / a; im.data[i + 2] = 0; im.data[i + 3] = 255 * a;
+  }
   g.putImageData(im, 0, 0);
   return (grain = c.toDataURL());
 }
