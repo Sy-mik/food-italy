@@ -1018,6 +1018,14 @@ function route(hash = location.hash, boot = false) {
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
     const go = () => enterFocus(code, how, focusCode !== code);
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
+  } else if (kind === 'explainer' && id === 'capitals' && extra && !cityOf(extra)) {
+    // B-130: klucz bez planszy (stolica regionu bez planszy: aosta, trento, trieste, ancona; danie takiego regionu;
+    // nieznane id) nie otwiera cudzej planszy (w capitals/index.ts dałby CAPITAL_IDS[0], czyli Mediolan): danie
+    // otwiera swoją kartę, reszta zostaje na mapie Włoch, a adres pokazuje to, co widać (syncHash). Sam
+    // #explainer/capitals (bez klucza) dalej otwiera domyślną planszę
+    const d = dishes.find((x) => x.id === extra);
+    const go = () => { if (d) openDish(d); else syncHash(); };
+    if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
