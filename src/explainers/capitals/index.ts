@@ -68,7 +68,16 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const [ctxKey, placeKey] = (ctx.dishId ?? '').split('/');
   let placeTodo = placeKey ?? '';
   const home = ctxKey ? dishes.find((d) => d.id === ctxKey) : undefined;
-  const go = (hash: string) => { close(); location.hash = hash; };
+  // Przejście z planszy (telefon: danie z paska albo karty) dodaje wpis po wpisie planszy, więc „wstecz” wraca na planszę.
+  // Bez wyjazdu w lewo (ograniczony ruch) close() kończy się od razu, a onClose w main.ts (syncHash) wpisałby w wpis planszy
+  // adres panelu spod niej (np. pusty, mapa): pierwszy „wstecz” wychodził wtedy od razu na mapę (B-098). Wpis wraca więc
+  // do adresu i stanu sprzed zamknięcia; przy wyjeździe onClose przychodzi później i adres planszy jest jeszcze nietknięty.
+  const go = (hash: string) => {
+    const h = location.hash, st = history.state;
+    close();
+    if (location.hash !== h) history.replaceState(st, '', h || location.pathname + location.search);
+    location.hash = hash;
+  };
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building');
   $<HTMLButtonElement>('[data-close]').onclick = close;
@@ -462,9 +471,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   /** Pasek kart: miejsce bez karty w pasku (ukryte, chip: false) wskazane i przybliżone, a w adresie jak miejsce z karty
    *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076). Miejsca, którego mapa nie rysuje (Largo
-   *  Maradona na mapie z papieru Kampanii), nie ma czego wskazać: zostaje cała mapa, bez „← region” */
+   *  Maradona na mapie z papieru Kampanii), nie ma czego wskazać: zostaje cała mapa, bez „← region”. Miejsce leżące
+   *  w otwartym zbliżeniu liczy się po prostokącie zbliżenia, jak kadr kamery (bounds w createBoardView; B-098): winietka
+   *  pod zbliżeniem może być schowana (board.hide), a miejsce widać w samym zbliżeniu */
   function pinHidden(t: number, animate = true) {
-    if (!board?.tagBounds(t)) return;
+    if (!board || !(insetBounds(t) ?? board.tagBounds(t))) return;
     pinned = t; hover = 0; show(); zoom(t, animate);
     const id = board?.tags[t]?.id, h = `#explainer/capitals/${cityId}/${encodeURIComponent(id ?? '')}`;
     if (id && location.hash.startsWith('#explainer/capitals/') && location.hash !== h) history.replaceState(history.state, '', h);
