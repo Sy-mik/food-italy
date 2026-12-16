@@ -573,8 +573,8 @@ function drawCapitals() {
     .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); });
 }
 
-/** Stolica z planszą otwiera miasto (na szerokim ekranie także kliknięcie samego regionu); inaczej panel regionu.
- *  Na telefonie region otwiera panel w karcie od dołu, a dopiero stolica pełnoekranową planszę.
+/** Stolica z planszą otwiera miasto; inaczej panel regionu. Kliknięcie regionu robi to samo co kliknięcie jego stolicy,
+ *  także na telefonie (B-147; dziś obie wołają z `viaCity` true, a false na telefonie otwiera panel w karcie od dołu).
  *  Region z mapą z papieru w kamerze mapy kraju (i herb jego stolicy) robi fokus regionu (B-131), na komputerze
  *  i telefonie; w fokusie inny region bez niej robi to, co dotąd, po zdjęciu fokusu. */
 function goRegion(code: string, viaCity: boolean, trigger?: HTMLElement | null) {
@@ -623,7 +623,7 @@ function render() {
       e.stopPropagation();
       // warstwa paszportu: region otwiera swoją stronę w paszporcie zamiast karty regionu
       if (layers.layer === 'passport') showExplainer('passport', null, d.properties.reg_istat_code);
-      else goRegion(d.properties.reg_istat_code, false);
+      else goRegion(d.properties.reg_istat_code, true);
     });
 
   gRegBorders.attr('d', path(regionBorders));
@@ -654,17 +654,7 @@ function drawProvinces() {
     .join('path')
     .attr('class', 'province')
     .attr('data-acr', (d) => d.properties.prov_acr)
-    .attr('d', path)
-    .on('mousemove', (e, d) => showTip(e, `${d.properties.prov_name} (${d.properties.prov_acr})`))
-    .on('mouseleave', hideTip)
-    .on('click', (e, d) => {
-      e.stopPropagation();
-      // B-131: przy tym przybliżeniu kliknięcia w ląd łapią prowincje, więc prowincja regionu z mapą z papieru (bez fokusu)
-      // albo innego regionu niż ten z fokusem działa jak kliknięcie regionu; prowincja regionu z fokusem jak dotąd
-      const code = d.properties.reg_istat_code;
-      if (layers.layer !== 'passport' && code !== focusCode && (focusCode || canFocus(code))) goRegion(code, false);
-      else selectProvince(d);
-    });
+    .attr('d', path);
   gProvBorders.attr('d', path(provincesMesh));
   for (const [code, p] of gSeamlessProvBorders) p.attr('d', path(seamlessProvMesh[code]));
 }
@@ -690,9 +680,10 @@ function rescale() {
 function updateLevel() {
   const detail = state.k >= PROVINCE_K;
   svg.classed('detail', detail);
-  // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach
+  // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach; po przybliżeniu podpis się nie
+  // zmienia, bo prowincji się nie klika (B-147)
   levelBadge.textContent = layers.layer === 'this-month' ? 'This month · pick a pin for the seasons calendar'
-    : detail ? 'Provinces · click one for its dishes' : 'Regional capitals · click a city or a region';
+    : 'Regional capitals · click a city or a region';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }

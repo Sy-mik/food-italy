@@ -194,12 +194,11 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .origin-pin { pointer-events: none; }
 .reg-borders { fill: none; stroke: var(--ink); stroke-width: var(--border-width); vector-effect: non-scaling-stroke; pointer-events: none; }
 .provinces, .prov-borders { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-.province { fill: transparent; cursor: pointer; }
-.province:hover { fill: #fff3d480; }
+.province { fill: transparent; }
 .province.selected { fill: #ffffff8c; }
 .prov-borders { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 0.7px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-#map.detail .provinces, #map.detail .prov-borders { opacity: 1; pointer-events: auto; }
-#map.detail .prov-borders { pointer-events: none; }
+/* B-147: prowincje to tylko rysunek (granice, wyróżnienie pochodzenia dania); kursor i kliknięcia zawsze łapie region pod nimi */
+#map.detail .provinces, #map.detail .prov-borders { opacity: 1; }
 
 .region-label {
   font: italic 600 var(--size-map-label) var(--font-display); text-anchor: middle; fill: var(--ink); pointer-events: none;
