@@ -40,28 +40,28 @@ function diagram(dish: DishKey, plated: boolean) {
 /** Lista części dania z numerami jak na diagramie; części nieobecne skreślone (wino tylko w amatricianie). */
 function parts(dish: DishKey) {
   let n = 1;
-  return `<ol class="rp-parts">${PARTS.filter((p) => p.id !== 'wine' || p.in.includes(dish)).map((p) => {
+  return `<ol class="mc-rp-parts">${PARTS.filter((p) => p.id !== 'wine' || p.in.includes(dish)).map((p) => {
     const has = p.in.includes(dish);
-    return `<li class="${has ? '' : 'rp-off'}"><span class="rp-n">${has ? n++ : '×'}</span><span><b>${esc(pick(p.name, dish))}</b>
+    return `<li class="${has ? '' : 'mc-rp-off'}"><span class="mc-rp-n">${has ? n++ : '×'}</span><span><b>${esc(pick(p.name, dish))}</b>
       <small>${esc(has ? pick(p.it, dish) : `not in ${DISHES[dish].name.toLowerCase()}`)}</small></span></li>`;
   }).join('')}</ol>`;
 }
 
 const cover = `<p class="kicker">What's in it · Lazio</p>
   <h1>One sauce, <em>four pastas</em></h1>
-  <ol class="rp-family">${ORDER.map((d) => `<li>${slot(`plated-${d}`, 'rp-mini')}<b>${esc(DISHES[d].name)}</b><small>${esc(DISHES[d].tab)} · ${esc(DISHES[d].formula)}</small></li>`).join('')}</ol>`;
+  <ol class="mc-rp-family">${ORDER.map((d) => `<li>${slot(`plated-${d}`, 'mc-rp-mini')}<b>${esc(DISHES[d].name)}</b><small>${esc(DISHES[d].tab)} · ${esc(DISHES[d].formula)}</small></li>`).join('')}</ol>`;
 
 const dishSlides = ORDER.map((d) => {
   const D = DISHES[d];
   return `<p class="kicker">${esc(D.tab)} · ${esc(D.formula)}</p>
-    <h1 class="rp-h">${esc(D.name)}<small>${esc(D.it)}</small></h1>
-    <div class="rp-row">${slot(`exploded-${d}`, 'rp-dg')}${parts(d)}</div>
+    <h1 class="mc-rp-h">${esc(D.name)}<small>${esc(D.it)}</small></h1>
+    <div class="mc-rp-row">${slot(`exploded-${d}`, 'mc-rp-dg')}${parts(d)}</div>
     <p class="m-lead">${esc(D.lead)}</p>
-    <p class="rp-never"><span>Never</span>${D.never.map((x) => `<span class="rp-no">${esc(x)}</span>`).join('')}</p>`;
+    <p class="mc-rp-never"><span>Never</span>${D.never.map((x) => `<span class="mc-rp-no">${esc(x)}</span>`).join('')}</p>`;
 });
 
-const table = `<table class="rp-table"><thead><tr><th></th>${ORDER.map((d) => `<th>${esc(DISHES[d].name)}</th>`).join('')}</tr></thead>
-  <tbody>${ROWS.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${ORDER.map((d) => `<td>${r.text ? esc(r.text(d)) : r.in!.includes(d) ? '<span class="rp-yes" aria-label="yes">●</span>' : '<span class="rp-nope" aria-label="no">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const table = `<table class="mc-rp-table"><thead><tr><th></th>${ORDER.map((d) => `<th>${esc(DISHES[d].name)}</th>`).join('')}</tr></thead>
+  <tbody>${ROWS.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${ORDER.map((d) => `<td>${r.text ? esc(r.text(d)) : r.in!.includes(d) ? '<span class="mc-rp-yes" aria-label="yes">●</span>' : '<span class="mc-rp-nope" aria-label="no">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const ask = `<p class="kicker">One family, four dishes</p>
   <h1>Which one is <em>yours?</em></h1>
   ${table}

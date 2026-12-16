@@ -43,24 +43,24 @@ function art(m: number, uid: string, mini = false) {
 
 const cover = `<p class="kicker">Aging timeline · ${esc(P.name)} ${esc(P.tag)}</p>
   <h1>Same cheese, <em>${YOUNG} vs ${OLD} months</em></h1>
-  <div class="ag-pair">${[YOUNG, OLD].map((m) => `<figure>${slot(`cover-${m}`, 'ag-art')}<figcaption>${months(m)}<small>${esc(classAt(P, m)!.name)}</small></figcaption></figure>`).join('')}</div>
+  <div class="mc-ag-pair">${[YOUNG, OLD].map((m) => `<figure>${slot(`cover-${m}`, 'mc-ag-art')}<figcaption>${months(m)}<small>${esc(classAt(P, m)!.name)}</small></figcaption></figure>`).join('')}</div>
   <p class="m-lead">${esc(P.region)}. ${esc(P.minNote)}.</p>`;
 
 const ages = P.compare.map((m) => {
   const c = classAt(P, m)!, pin = P.pins.find((x) => x.at === m), look = pickBy(P.looks, m), taste = pickBy(P.tastes, m);
   return `<p class="kicker">${esc(P.name)} · ${months(m)}</p>
-    <h1 class="ag-h">${esc(c.name)} ${SRC[c.src]}<small>${esc(c.note)}</small></h1>
-    ${slot(`age-${m}`, 'ag-art')}
-    ${pin ? `<p class="m-text ag-line">${SRC[P.stepsSrc ?? 'spec']} ${esc(pin.step)}</p>` : ''}
-    <div class="ag-sec"><p class="fact-k">What it looks like ${SRC.est}</p><p class="m-text">${esc(look.text)}</p></div>
-    <div class="ag-sec"><p class="fact-k">How it tastes ${SRC[taste.src]}</p><p class="m-text">${taste.text}</p></div>`;
+    <h1 class="mc-ag-h">${esc(c.name)} ${SRC[c.src]}<small>${esc(c.note)}</small></h1>
+    ${slot(`age-${m}`, 'mc-ag-art')}
+    ${pin ? `<p class="m-text mc-ag-line">${SRC[P.stepsSrc ?? 'spec']} ${esc(pin.step)}</p>` : ''}
+    <div class="mc-sec"><p class="fact-k">What it looks like ${SRC.est}</p><p class="m-text">${esc(look.text)}</p></div>
+    <div class="mc-sec"><p class="fact-k">How it tastes ${SRC[taste.src]}</p><p class="m-text">${taste.text}</p></div>`;
 });
 
 const ty = interp(P.kf, YOUNG).taste, to = interp(P.kf, OLD).taste;
 const describe = (m: number, t: typeof ty) => `${months(m)}: ` + HEX.map((a) => `${a.label} ${t[a.key as keyof typeof t]} of 5`).join(', ');
 const taste = `<p class="kicker">Taste profile · 0 to 5 ${SRC.est}</p>
   <h1>${YOUNG} vs ${OLD} <em>months</em></h1>
-  <p class="ag-legend"><span><i class="sw"></i>${months(YOUNG)} · ${esc(classAt(P, YOUNG)!.name)}</span><span><i class="sw sw-b"></i>${months(OLD)} · ${esc(classAt(P, OLD)!.name)}</span></p>
+  <p class="mc-ag-legend"><span><i class="sw"></i>${months(YOUNG)} · ${esc(classAt(P, YOUNG)!.name)}</span><span><i class="sw sw-b"></i>${months(OLD)} · ${esc(classAt(P, OLD)!.name)}</span></p>
   ${hexSvg(ty, HEX, to, `Estimated taste profile of ${P.name}. ${describe(YOUNG, ty)}. Compared with ${describe(OLD, to)}`)}
   <p class="credit">Ages, class names and the DOP minimum: Parmigiano Reggiano specification (disciplinare, art. 3, 9, 15). Quote at 24 months: consortium.
     Drawings, “What it looks like” texts and taste values (0–5) are our estimates; quoted words are the consortium’s.</p>`;
