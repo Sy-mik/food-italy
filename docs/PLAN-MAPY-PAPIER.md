@@ -201,7 +201,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Gotowe, gdy:** każdy z czterech regionów ma motyw i 5–7 miejsc z daniami z bazy, punktem i źródłem każdego faktu, a Szymon je zaakceptował.
 
-   **Stan (15 grudnia 2026): nie zaczęte.**
+   **Stan (16 grudnia 2026): propozycja w `src/explainers/capitals/regions/flat/four-regions.ts`, czeka na akceptację Szymona** (lista „do akceptacji” na górze pliku: motywy i 25 miejsc). Plik nie jest jeszcze nigdzie importowany.
 
    **7c. Paczka 5: Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska** (B-126; po B-125, B-115 i B-106).
    - **Geometria:** wpisy w `regions.mjs` (ISTAT: `Valle d'Aosta/Vallée d'Aoste`, `Trentino-Alto Adige/Südtirol`, `Friuli-Venezia Giulia`), wynik `regions/data/<region>.flat.json`. Do tego plik regionu `regions/flat/<region>.ts` (`REGION`, `LEDE`, `ALT`, bez scen, jak 13 map z `FLAT_LAZY`) i wpis w `FLAT_LAZY`.
