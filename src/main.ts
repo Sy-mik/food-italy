@@ -345,13 +345,6 @@ let focusSkip: { h: string; t: number } | null = null;
 /** „wstecz” z fokusu (exitFocusBack) przywraca panel bez zapisu adresu: adres wpisu, na który przeszła przeglądarka,
  *  zostaje dla routera (np. #dish/… z linku), zamiast zniknąć pod syncHash */
 let focusRestoring = false;
-/** Plansza stolicy otwarta z fokusu (przycisk „Food capitals” w panelu, winieta miasta) ma ten sam adres co fokus, ale
- *  własny wpis w historii ze znacznikiem fmFocusBoard: „wstecz” zamyka samą planszę (popstate, bo adres się nie zmienia,
- *  więc hashchange nie przychodzi), a zamknięcie planszy przyciskiem zdejmuje jej wpis. Pusty, gdy takiej planszy nie ma. */
-let focusBoardTok = '';
-window.addEventListener('popstate', () => {
-  if (focusBoardTok && explainerOpen && history.state?.fmFocusBoard !== focusBoardTok) { focusBoardTok = ''; closeExplainer(); }
-});
 /** Czy region dostaje fokus: ma mapę z papieru w kamerze mapy kraju i planszę stolicy (jej adres jest adresem fokusu). */
 const canFocus = (code: string) => SEAMLESS_CODES.includes(code) && !!CAPITAL_OF_REGION[code];
 const focusHash = (code: string) => `#explainer/capitals/${CAPITAL_OF_REGION[code]}`;
@@ -924,13 +917,15 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   openHash = hash;
   // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
   // ze strony. Przy wejściu z linku albo zmianie adresu (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
-  // plansza stolicy otwarta z fokusu jej regionu (B-131): ten sam adres, ale własny wpis (focusBoardTok)
-  const overFocus = !free && !!focusCode && hash === focusHash(focusCode) && location.hash === hash;
-  if (!overFocus && (free || location.hash === hash)) setHash(hash);
+  // Plansza stolicy otwarta z fokusu (przycisk „Food capitals” w panelu, naklejka miasta albo miejsca; B-131, D-053):
+  // fokus się kończy (sąsiedzi wracają, kamera zostaje), a plansza przejmuje bieżący wpis fokusu bez znacznika fmFocus.
+  // „Wstecz” z planszy wraca więc do widoku sprzed fokusu; bez history.back(), które trafiłoby w router fokusu
+  const fromFocus = id === 'capitals' && !!focusCode;
+  if (fromFocus) { dropFocus(); history.replaceState(null, '', hash); }
+  else if (free || location.hash === hash) setHash(hash);
   else {
     keepMapUnder();
-    if (overFocus) { focusBoardTok = `${Date.now()}`; history.pushState({ fmFocusBoard: focusBoardTok }, '', hash); }
-    else history.pushState(null, '', hash);
+    history.pushState(null, '', hash);
   }
   const host = EXPLAINER_META[id].slide && !isPhone() ? wrap : undefined;
   insetOpen = !!host;
@@ -938,14 +933,6 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = '';
-      // plansza z fokusu zamknięta przyciskiem (nie „wsteczem”): jej wpis jeszcze jest na wierzchu, więc znika (B-131),
-      // razem z wpisem dużej karty miejsca, gdy plansza zamyka się przy otwartej karcie (telefon)
-      const boardOnTop = !!focusBoardTok && history.state?.fmFocusBoard === focusBoardTok;
-      // tylko przy trwającym fokusie i jego regionie: gdy fokus schodzi przy otwartej planszy (wybór innego regionu albo dania
-      // w wyszukiwarce), cofnięcie trafiłoby na wpis fokusu i wróciło do niego. selectRegion ustawia nowy region przed
-      // setPanel, więc warunek działa także przy zamknięciu bez animacji (ograniczony ruch), gdy leaveFocus jest dopiero potem
-      const boardDepth = boardOnTop && focusCode && state.selectedRegion === focusCode ? (history.state?.fmCard ? 2 : 1) : 0;
-      focusBoardTok = '';
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
@@ -953,7 +940,6 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       panelStale = false;
       const next = pendingExplainer;
       pendingExplainer = null;
-      if (boardDepth && !next) history.go(-boardDepth);
       next?.();
     },
     showDish: (dishId, back) => {
@@ -1075,7 +1061,13 @@ window.addEventListener('hashchange', (e) => {
     setPanel(m.panel);
   }
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
-  if (explainerOpen && !location.hash.startsWith('#explainer/')) closeExplainer();
+  // Bez animacji (ograniczony ruch) onClose przychodzi od razu i jego syncHash wpisałby adres panelu spod objaśnienia
+  // (np. regionu po planszy z fokusu, B-131) w miejsce adresu, na który przeszła przeglądarka: ten adres wraca dla routera
+  if (explainerOpen && !location.hash.startsWith('#explainer/')) {
+    const h = location.hash;
+    closeExplainer();
+    if (location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
+  }
   route();
 });
 initPassportToast((href) => route(href));
