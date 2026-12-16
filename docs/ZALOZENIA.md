@@ -19,7 +19,7 @@ Interaktywna mapa kulinarna Włoch. Dania są pokazane jako ikony SVG w miejscac
 | Na początek całe regiony | Widok krajowy pokazuje 1–3 wyróżnione dania na region |
 | Po przybliżeniu mniejsze obszary | Od skali ×2,2 widać granice prowincji, które można klikać. Każde danie stoi wtedy w swojej prowincji albo miejscowości |
 | Baza wiedzy ma rosnąć | Dane leżą w plikach JSON (jeden na region), mają schemat i walidator. Struktura pozwala dodać kolejne poziomy szczegółowości |
-| Język | Interfejs i opisy po polsku, nazwy dań po włosku z polskim tłumaczeniem |
+| Język | Interfejs i opisy po angielsku, dla turystów (D-039); nazwy dań po włosku, z angielskim tłumaczeniem tam, gdzie jest (`name.en`) |
 
 ## 3. Założenia techniczne
 
