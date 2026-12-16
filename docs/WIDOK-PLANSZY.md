@@ -387,3 +387,9 @@ Po B-074 zostały dwa koszty: WebKit z otwartą mapą, na której nic się nie d
 - Komentarz o filtrze cienia nad maską granicy w `index.ts` mówi teraz, że dotyczy tylko żywego SVG.
 
 Niesprawdzone: prawdziwy iPhone i Safari z ekranem, Firefox na Windowsie i Linuksie, Firefox na telefonie (tylko wielkość okna).
+
+## Ziarno papieru bez trybu mieszania (B-139, 16 grudnia 2026)
+
+Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: multiply`) bez mnożenia, jako jasną zasłonę na mapę i naklejki; z `?nograin` zasłony nie było, emulacja WebKit na Macu błędu nie pokazuje (D-055). Szum z `grainUrl()` w `regions/flat/index.ts` jest teraz ciemny i półprzezroczysty, a warstwa ma zwykłe mieszanie, z tym samym kryciem co dawniej (0,5 na mapie, 0,35 w dużej karcie). Krycie piksela 1 − 0,9·v/255 to dawne przyciemnienie kanału niebieskiego, brązowy kolor piksela zostawia czerwonemu i zielonemu słabsze przyciemnienie, jak przy mnożeniu. Wygląd prawie bez zmian: w emulacji WebKit (Cagliari, `?seamless=off`, iPhone 13 i 1440 × 900, ten sam szum przed i po) średnia różnica kanałów 1,7–1,9 z 255 na mapie i 0,6 w karcie, żaden piksel o więcej niż 16; niebieski bez zmian, na morzu czerwony jaśniejszy o ok. 5, na lądzie ciemniejszy o ok. 1. Nocna zasłona `.fm-veil` dalej używa `multiply`.
+
+Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).

@@ -202,10 +202,11 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
 
 /** Ziarno papieru: szum na płótnie jako tło nakładki (raz na stronę). Ciemny i półprzezroczysty, w zwykłym mieszaniu,
  *  bez mix-blend-mode (B-139, D-055): jasny szum z multiply Safari na iPhonie kładł bez mnożenia, jako jasną zasłonę na
- *  mapę i naklejki. Szum daje to samo co dawne mnożenie przez jasny szum (v, v·0,97, v·0,9 przy v = 200…255): krycie
+ *  mapę i naklejki. Szum daje prawie to samo co dawne mnożenie przez jasny szum (v, v·0,97, v·0,9 przy v = 200…255): krycie
  *  piksela a = 1 − 0,9·v/255 to przyciemnienie kanału niebieskiego (dokładne na każdym tle), a brązowy kolor piksela
- *  sprawia, że czerwony i zielony ciemnieją słabiej, jak przy mnożeniu (dokładnie na tle w tonie papieru, R i G ok. 170;
- *  na morzu i ciemnym tle karty różnica do kilku z 255). Krycie warstwy (.fm-grain w flat.css) działa jak dawniej. */
+ *  sprawia, że czerwony i zielony ciemnieją słabiej, jak przy mnożeniu. Tło odniesienia R i G = 170 to kompromis między
+ *  papierem a morzem: na morzu czerwony wychodzi jaśniejszy o ok. 5 z 255, na lądzie ciemniejszy o ok. 1 (B-139, pomiar
+ *  w docs/WIDOK-PLANSZY.md). Krycie warstwy (.fm-grain w flat.css) działa jak dawniej. */
 let grain = '';
 function grainUrl() {
   if (grain) return grain;
