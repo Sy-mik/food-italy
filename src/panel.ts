@@ -28,7 +28,6 @@ import { PROVINCE_NAMES } from './province-names';
 export type PanelState =
   | { kind: 'intro' }
   | { kind: 'region'; code: string }
-  | { kind: 'province'; code: string; acr: string; name: string; contains: (c: [number, number]) => boolean }
   | { kind: 'dish'; id: string; vs?: string | null }
   | { kind: 'area'; id: string }
   | { kind: 'spot'; id: string };
@@ -37,7 +36,7 @@ interface Ctx {
   activeCats: Set<Category>;
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
-  /** Wybór regionu z listy regionów w panelu startowym i przyciskiem „← region” w karcie dania albo prowincji: region
+  /** Wybór regionu z listy regionów w panelu startowym i przyciskiem „← region” w karcie dania: region
    *  z fokusem robi fokus jak kliknięcie na mapie (B-137, od B-152 także „← region”). */
   onRegion: (code: string) => void;
   /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
@@ -356,14 +355,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${planEntryHtml(p.code)}
       ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
       ${ctx.placesSlot ? `<h3 data-places-dishes hidden>Dishes</h3>` : ''}${list(items)}`;
-  } else if (p.kind === 'province') {
-    const all = dishesByRegion(p.code).filter(vis);
-    const here = all.filter((d) => d.provinces?.includes(p.acr) || (d.coords && p.contains(d.coords)));
-    const regional = all.filter((d) => !d.provinces && !d.coords);
-    html = `<button class="back" data-region="${p.code}">← ${esc(regionName(p.code))}</button>
-      <h2>${esc(p.name)} <span class="acr">${esc(p.acr)}</span></h2><p class="subtitle">Province · ${esc(regionName(p.code))}</p>
-      <h3>From this province</h3>${here.length ? list(here) : `<p class="muted">Nothing here yet. The map keeps growing.</p>`}
-      ${regional.length ? `<h3>Found across the region</h3>${list(regional)}` : ''}`;
   } else if (p.kind === 'area') {
     html = areaHtml(areaById(p.id)!);
   } else if (p.kind === 'spot') {
