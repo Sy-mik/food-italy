@@ -4,6 +4,7 @@
 // na telefonie (węższa niż 700 px) plansza w przyklejonym oknie, pod nią karty miejsc kierujące kamerą, jak w miastach.
 import '../capitals/capitals.css';
 import type { MountExplainer } from '../index';
+import { closeTo } from '../close-to';
 import { createBoard, engine, type Board } from '../capitals/engine';
 import { boardLayout, createBoardView } from '../capitals/board-view';
 import { areaById, KIND_LABEL, type AreaEntry } from '../../areas';
@@ -30,7 +31,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // początek kafla podany jako para (osobno x i y) idzie do silnika jako dopłata pól przed kaflem
   const make = wd ? engine({ side: wd.side, sideY: wd.sideY, origin: typeof og === 'number' ? og : 0, pad: typeof og === 'number' ? undefined : og, plots: false, top: wd.top, zmax: wd.zmax }).createBoard : createBoard;
   const size: [number, number] | undefined = wd ? [(wd.side + sy) * 2 + 16, wd.side + sy + (wd.top ?? 44) + 20] : undefined;
-  const go = (hash: string) => { close(); location.hash = hash; };
+  const go = (hash: string) => closeTo(close, hash);
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend'), building = $<HTMLElement>('.cp-building');
   const cp = $<HTMLElement>('.cp');
   $<HTMLElement>('.cp-tabs').hidden = true;

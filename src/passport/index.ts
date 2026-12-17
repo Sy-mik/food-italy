@@ -6,6 +6,7 @@ import { geoConicConformal, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { MountExplainer } from '../explainers';
+import { closeTo } from '../explainers/close-to';
 import { dishes, dishesByRegion, regionsMeta, type DishEntry } from '../data';
 import { regionName } from '../strings';
 import { markOf, onProgressChange, toggleMark, triedAt, type Mark } from '../progress';
@@ -506,8 +507,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     pop.querySelector<HTMLAnchorElement>('.pp-pop-card')!.onclick = (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      close();
-      location.hash = `#dish/${encodeURIComponent(d.id)}`;
+      closeTo(close, `#dish/${encodeURIComponent(d.id)}`);
     };
     pop.querySelector<HTMLButtonElement>('[data-mark]')!.focus();
   }

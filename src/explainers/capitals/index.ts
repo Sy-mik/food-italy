@@ -8,6 +8,7 @@
 // Prototyp tego widoku: dev/city-phone.ts (?view=postcard).
 import './capitals.css';
 import type { MountExplainer } from '../index';
+import { closeTo } from '../close-to';
 import { dishes, ICONS, iconFor, catVars } from '../../data';
 import { markOf } from '../../progress';
 import { engineFor, SIGN_ICON, type Board, type Sign } from './engine';
@@ -70,14 +71,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const home = ctxKey ? dishes.find((d) => d.id === ctxKey) : undefined;
   // Przejście z planszy (telefon: danie z paska albo karty) dodaje wpis po wpisie planszy, więc „wstecz” wraca na planszę.
   // Bez wyjazdu w lewo (ograniczony ruch) close() kończy się od razu, a onClose w main.ts (syncHash) wpisałby w wpis planszy
-  // adres panelu spod niej (np. pusty, mapa): pierwszy „wstecz” wychodził wtedy od razu na mapę (B-098). Wpis wraca więc
-  // do adresu i stanu sprzed zamknięcia; przy wyjeździe onClose przychodzi później i adres planszy jest jeszcze nietknięty.
-  const go = (hash: string) => {
-    const h = location.hash, st = history.state;
-    close();
-    if (location.hash !== h) history.replaceState(st, '', h || location.pathname + location.search);
-    location.hash = hash;
-  };
+  // adres panelu spod niej (np. pusty, mapa): pierwszy „wstecz” wychodził wtedy od razu na mapę (B-098). closeTo przywraca
+  // wpis planszy, wspólnie z innymi objaśnieniami (B-142).
+  const go = (hash: string) => closeTo(close, hash);
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building');
   $<HTMLButtonElement>('[data-close]').onclick = close;

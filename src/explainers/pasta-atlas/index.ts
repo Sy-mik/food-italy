@@ -7,6 +7,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { MountExplainer } from '../index';
+import { closeTo } from '../close-to';
 import { dishes } from '../../data';
 import { atlasDefs } from './draw';
 import { SHAPES, SHAPE_IDS, SAUCES, FAMS, TAGS, type SauceKey, type Shape } from './shapes';
@@ -59,7 +60,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const home = ctx.dishId ? byDish.get(ctx.dishId) : undefined;
-  const go = (hash: string) => { close(); location.hash = hash; };
+  const go = (hash: string) => closeTo(close, hash);
 
   $<SVGDefsElement>('.pa-defs defs').innerHTML = atlasDefs(SHAPE_IDS);
   $<HTMLElement>('.pa-kicker').textContent = home ? `Pasta shape · ${home.name.it}` : 'Pasta shapes';

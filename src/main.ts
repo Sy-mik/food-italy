@@ -1047,9 +1047,11 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // „Wstecz” z planszy wraca więc do widoku sprzed fokusu; bez history.back(), które trafiłoby w router fokusu
   // Wpis planszy stolicy ma znacznik fmBoard (B-137): pasek kart na telefonie wpisuje do niego bieżące miejsce
   // (…/<miasto>/<miejsce>), więc po przeładowaniu i „dalej” router wie, że to plansza, a nie link do karty w fokusie.
-  const fromFocus = id === 'capitals' && !!focusCode, mark = id === 'capitals' ? { fmBoard: 1 } : null;
+  // Wpis innego objaśnienia ma znacznik fmXp (B-142): przejście z objaśnienia do dania zostawia ten wpis (closeTo
+  // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
+  const fromFocus = id === 'capitals' && !!focusCode, mark = id === 'capitals' ? { fmBoard: 1 } : { fmXp: 1 };
   if (fromFocus) { dropFocus(); history.replaceState(mark, '', hash); }
-  else if (free || location.hash === hash) { setHash(hash); if (mark) history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
+  else if (free || location.hash === hash) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
   else {
     keepMapUnder();
     history.pushState(mark, '', hash);
@@ -1195,13 +1197,17 @@ function route(hash = location.hash, boot = false) {
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && isExplainerId(id)) {
     const d = dishes.find((x) => x.id === extra);
+    // „wstecz” albo „dalej” na wpis objaśnienia (znacznik fmXp, B-142): objaśnienie przejmuje ten wpis jak przy starcie.
+    // Bez tego karta dania niżej wpisałaby w niego swój adres, a objaśnienie dodało nowy wpis i skasowało „dalej”.
+    // Adres wpisany ręcznie (wpis bez znacznika) działa jak dotąd: karta dania czeka pod objaśnieniem we własnym wpisie
+    const own = boot || (!!history.state?.fmXp && location.hash === hash);
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
     // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
     // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano),
     // areas: okolica i opcjonalnie miejsce (#explainer/areas/mondello-capo-gallo/capo-gallo), capitals tak samo: miasto
     // i miejsce na jego planszy (#explainer/capitals/palermo/eolie, adres z paska kart na telefonie)
     const key = (id === 'areas' || id === 'capitals') && extra ? (vs ? `${extra}/${vs}` : extra) : undefined;
-    showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), boot);
+    showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), own);
   }
 }
 window.addEventListener('hashchange', (e) => {

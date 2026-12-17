@@ -2,6 +2,7 @@
 // Linie mówią, co się zmienia między krewnymi i jak pewne jest pokrewieństwo. Treść: data.ts.
 import './families.css';
 import type { MountExplainer } from '../index';
+import { closeTo } from '../close-to';
 import { dishes } from '../../data';
 import { regionName } from '../../strings';
 import { FAMILIES, type Evidence, type Family, type FamilyKey, type FamilyNode } from './data';
@@ -82,7 +83,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let selected: string | null = ctx.dishId && FAMILY_OF[ctx.dishId] ? ctx.dishId : null;
 
   /** Zamknij nakładkę i przejdź pod adres w aplikacji (karta dania, inne objaśnienie). */
-  const go = (hash: string) => { close(); location.hash = hash; };
+  const go = (hash: string) => closeTo(close, hash);
 
   function renderTabs() {
     const tabs = $<HTMLElement>('.fm-tabs');
