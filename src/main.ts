@@ -7,7 +7,7 @@ import 'd3-transition';
 import type { Feature } from 'geojson';
 import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from './map/geo';
 import { CATEGORIES, type Category } from './categories';
-import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
+import { dishes, dishesByRegion, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
 import { placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
@@ -29,6 +29,7 @@ import { areaById, spotById, visibleAreas } from './areas';
 import { demo, mapDesign } from './demo-flags';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
+import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
 
 /** Powyżej tej skali pokazujemy prowincje i dania w ich miejscach. */
 const PROVINCE_K = 2.2;
@@ -346,7 +347,7 @@ function loadSeamless(code: string) {
 // sylwetek bez spodów z papieru, naklejek i granic prowincji (seamlessZoom, klasa .region-focus w style.css): w kadrze
 // rysuje się najwyżej jeden spód. Region z mapą z papieru (SEAMLESS_REGIONS, paper) ma w fokusie ten spód z podpisami
 // naklejek (src/map/seamless.ts, focus); inne regiony (fokus wektorowy, B-153) zostają przy mapie wektorowej (granice
-// prowincji jako rysunek, herb stolicy, znaczniki warstw), więc region dołączający do SEAMLESS_REGIONS dostaje fokus
+// prowincji jako rysunek, herb stolicy, od B-157 miasta i pieczątki dań, znaczniki warstw), więc region dołączający do SEAMLESS_REGIONS dostaje fokus
 // z papieru sam. Panel regionu (komputer) albo zwinięta karta (telefon) jak przy selectRegion. Adres fokusu regionu
 // z mapą z papieru to adres planszy stolicy (#explainer/capitals/<miasto>), który od B-131 otwiera fokus (route); inne
 // regiony mają adres regionu #region/<kod ISTAT>, a adres ich planszy dalej otwiera planszę. Wejście kliknięciem dodaje
@@ -483,6 +484,7 @@ function focusSync() {
   svg.classed('region-focus', !!focusCode);
   for (const [code, s] of seamless) s.focus(code === focusCode);
   drawFocusProv();
+  drawFocusMarks();
   // herb stolicy regionu z fokusem otwiera planszę (napis dla czytnika ekranu)
   drawCapitals();
   seamlessZoom();
@@ -492,6 +494,113 @@ function drawFocusProv() {
   const code = focusCode && !paper(focusCode) && provMeshWhere ? focusCode : null;
   if (code && !focusProvMesh.has(code)) focusProvMesh.set(code, provMeshWhere!((c) => c === code));
   gFocusProvBorders.attr('d', code ? path(focusProvMesh.get(code)) : null);
+}
+
+/* Miasta i pieczątki dań w fokusie wektorowym (B-157, D-061). Miasta: kropki i nazwy miast z scripts/flat-map/osm-places.json
+   (OpenStreetMap, ten sam plik, z którego biorą miasta mapy z papieru), leżące w regionie, bez jego stolicy; plik wczytuje
+   się leniwie przy pierwszym fokusie wektorowym. Dania: pieczątki dań regionu z włączonych kategorii, postawione jak
+   pieczątki win na mapie napojów (placeDrinks: coords, środek prowincji, punkt regionu; kilka w jednym miejscu w siatce);
+   pieczątka otwiera danie jak wiersz panelu. Nazwa miasta, która wchodzi na pieczątkę, herb, nazwę stolicy albo inną
+   nazwę, z prawej i z lewej kropki, się chowa (kropka zostaje). Tylko w warstwie Capitals, pod pinezką dania i herbami. */
+const gFocusMarks = viewport.insert('g', '.origin-pin').attr('class', 'focus-marks');
+const gFocusTowns = gFocusMarks.append('g'), gFocusDishes = gFocusMarks.append('g');
+const FM_R = 13, FM_ICON = 16;
+let osmTowns: Record<string, [number, number]> | null = null, osmLoading = false;
+type FocusTown = { name: string; x: number; y: number };
+let focusTowns: FocusTown[] = [], focusSpots: Spot<DishEntry>[] = [];
+/** zoom, przy którym liczono nazwy miast; 0: do przeliczenia (placeCapitals przestawia nazwy stolic) */
+let marksAtK = 0;
+const dishPlaceCtx = {
+  project: (ll: [number, number]) => projection(ll) ?? null,
+  provinceCentroid: (acr: string) => { const p = provinces.find((x) => x.properties.prov_acr === acr); return p ? interior('p' + acr, p) : null; },
+  provinceRegion: (acr: string) => provinces.find((x) => x.properties.prov_acr === acr)?.properties.reg_istat_code,
+  regionPoint: regionAnchor,
+};
+function drawFocusMarks() {
+  // pieczątki w środkach prowincji: czekają na granice prowincji (drawProvinces woła to jeszcze raz)
+  const code = focusCode && !paper(focusCode) && layers.layer === 'capitals' && provinces.length ? focusCode : null;
+  if (code && !osmTowns && !osmLoading) {
+    osmLoading = true;
+    void import('../scripts/flat-map/osm-places.json').then((m) => { osmTowns = m.towns as unknown as Record<string, [number, number]>; drawFocusMarks(); }, () => { osmLoading = false; });
+  }
+  const f = code ? regions.find((r) => r.properties.reg_istat_code === code) : undefined;
+  focusTowns = f && osmTowns ? Object.entries(osmTowns).flatMap(([name, ll]) => {
+    const p = projection(ll);
+    return p && name !== REGION_CAPITALS[code!]?.name && regionHas(f, p) ? [{ name, x: p[0], y: p[1] }] : [];
+  }) : [];
+  // w siatkę łączą się pieczątki bliżej niż dwie komórki siatki na ekranie w kadrze fokusu (zoomToFocus)
+  const kf = f ? frameK(f, 9, FOCUS_K) : 1;
+  focusSpots = f ? placeDrinks(dishesByRegion(code!).filter((d) => state.activeCats.has(d.category)), dishPlaceCtx, (2 * STAMP_GAP) / kf) : [];
+  if (code) clearCapital(focusSpots, code, kf);
+  const tg = gFocusTowns.selectAll<SVGGElement, FocusTown>('g.focus-town').data(focusTowns, (t) => t.name).join((e) => {
+    const g = e.append('g').attr('class', 'focus-town').attr('aria-hidden', 'true');
+    g.append('circle').attr('r', 2.5);
+    g.append('text').attr('y', 4);
+    return g;
+  });
+  tg.select('text').text((t) => t.name);
+  const open = (e: Event, s: Spot<DishEntry>) => { e.stopPropagation(); hideTip(); openDish(s.d); };
+  const sel = state.panel.kind === 'dish' ? state.panel.id : null;
+  const mg = gFocusDishes.selectAll<SVGGElement, Spot<DishEntry>>('g.marker').data(focusSpots, (s) => s.d.id).join((e) => {
+    // pieczątka jak na mapie napojów (src/wine/main.ts, drawStamps), z polem dotyku na całą komórkę siatki
+    const m = e.append('g').attr('class', 'marker').attr('tabindex', 0).attr('role', 'button');
+    m.append('rect').attr('class', 'hit').attr('x', -STAMP_GAP / 2).attr('y', -STAMP_GAP / 2).attr('width', STAMP_GAP).attr('height', STAMP_GAP);
+    const inner = m.append('g').attr('class', 'marker-inner');
+    inner.append('circle').attr('class', 'stamp-shadow').attr('r', FM_R).attr('cx', 1.5).attr('cy', 2);
+    inner.append('circle').attr('class', 'ring').attr('r', FM_R);
+    inner.append('circle').attr('class', 'stamp-inner').attr('r', FM_R - 3.5);
+    inner.append('use').attr('x', -FM_ICON / 2).attr('y', -FM_ICON / 2).attr('width', FM_ICON).attr('height', FM_ICON);
+    return m;
+  });
+  mg.attr('style', (s) => catVars(s.d.category)).classed('selected', (s) => s.d.id === sel)
+    .attr('aria-label', (s) => `${s.d.name.it}${s.d.name.en ? ` (${s.d.name.en})` : ''}. Open the dish`)
+    .on('mousemove', (e, s) => showTip(e, s.d.name.en ? `${s.d.name.it} · ${s.d.name.en}` : s.d.name.it))
+    .on('mouseleave', hideTip)
+    .on('click', open)
+    .on('keydown', (e: KeyboardEvent, s) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e, s); } });
+  mg.select('use').attr('href', (s) => `#ic-${iconFor(s.d)}`);
+  mg.filter('.selected').raise();
+  marksAtK = 0;
+  rescaleFocusMarks();
+}
+/** Grupa pieczątek, która w kadrze fokusu (przybliżenie k) wchodzi na herb albo kropkę stolicy regionu, wisi pod nim
+ *  (np. sześć dań z prowincji MI pod herbem Milano), żeby herb, który otwiera planszę, nie zasłaniał pieczątek. */
+function clearCapital(spots: Spot<DishEntry>[], code: string, k: number) {
+  const [cx, cy] = projection(REGION_CAPITALS[code].coords)!, r = (CAPITAL_OF_REGION[code] ? CAP_BUILT_R : CAP_R) + 2;
+  const groups = new Map<string, Spot<DishEntry>[]>();
+  for (const s of spots) groups.set(`${s.x},${s.y}`, [...(groups.get(`${s.x},${s.y}`) ?? []), s]);
+  for (const g of groups.values()) {
+    const ox = (g[0].x - cx) * k, oy = (g[0].y - cy) * k;
+    if (!g.some((s) => Math.abs(ox + s.dx) < r + FM_R && Math.abs(oy + s.dy) < r + FM_R)) continue;
+    const top = Math.min(...g.map((s) => s.dy));
+    for (const s of g) { s.x = cx; s.y = cy; s.dy += r + FM_R + 2 - top; }
+  }
+}
+/** Stały rozmiar kropek i pieczątek na ekranie; nazwy miast przeliczane, gdy zoom zmieni się o ponad 3% (jak placeCapitals). */
+function rescaleFocusMarks() {
+  const k = state.k;
+  gFocusTowns.selectAll<SVGGElement, FocusTown>('g.focus-town').attr('transform', (t) => `translate(${t.x},${t.y}) scale(${1 / k})`);
+  gFocusDishes.selectAll<SVGGElement, Spot<DishEntry>>('g.marker').attr('transform', (s) => `translate(${s.x},${s.y}) scale(${1 / k}) translate(${s.dx},${s.dy})`);
+  if (!focusTowns.length || Math.abs(Math.log(k / marksAtK)) <= 0.03) return;
+  marksAtK = k;
+  type Box = [number, number, number, number];
+  const taken: Box[] = [
+    ...focusSpots.map((s): Box => { const x = s.x * k + s.dx, y = s.y * k + s.dy; return [x - FM_R, y - FM_R, x + FM_R, y + FM_R]; }),
+    ...focusTowns.map((t): Box => [t.x * k - 3, t.y * k - 3, t.x * k + 3, t.y * k + 3]),
+    ...capitals.map((c): Box => {
+      const r = c.built ? CAP_BUILT_R : CAP_R, x = c.x * k, y = c.y * k, w = r + 4 + capitalTextWidth(c);
+      return c.side === 'r' ? [x - r, y - r, x + w, y + r] : [x - w, y - r, x + r, y + r];
+    }),
+  ];
+  const hit = (b: Box) => taken.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]);
+  // nazwa z prawej kropki, a gdy tam coś jest, z lewej; większe miasta pierwsze (kolejność w pliku)
+  gFocusTowns.selectAll<SVGTextElement, FocusTown>('text').each(function (t) {
+    const x = t.x * k, y = t.y * k, w = capitalTextWidth(t);
+    const r: Box = [x + 4, y - 7, x + 6 + w, y + 7], l: Box = [x - 6 - w, y - 7, x - 4, y + 7];
+    const side = !hit(r) ? r : !hit(l) ? l : null;
+    if (side) taken.push(side);
+    select(this).attr('x', side === l ? -5 : 5).attr('text-anchor', side === l ? 'end' : 'start').classed('label-hidden', !side);
+  });
 }
 /** Kamera na region z fokusem: kadr jak zoomToFeature, ale co najmniej FOCUS_K; przy ograniczonym ruchu bez animacji. */
 function zoomToFocus(code: string) {
@@ -563,7 +672,7 @@ function clearSelection() {
 }
 
 // ---------- stolice regionów ----------
-// Mapa nie ma ikon dań. Każdy region pokazuje swoją stolicę (src/region-capitals.ts); dania są na planszy miasta i w panelu.
+// Mapa nie ma ikon dań (poza fokusem wektorowym regionu, B-157: drawFocusMarks). Każdy region pokazuje swoją stolicę (src/region-capitals.ts); dania są na planszy miasta i w panelu.
 // Stolica z planszą „Food capitals” (capitals/members.ts) ma pikselowy herb; kliknięcie jej albo jej regionu otwiera planszę
 // w miejscu mapy, a dania regionu są w panelu obok. W stylu 'voxel' (?design=voxel) po przybliżeniu do regionu wokół
 // stolicy stoją jej wioski (działki planszy, src/map-plots.ts). Wszystko ma stały rozmiar na ekranie; które nazwy się
@@ -590,6 +699,8 @@ function layout() { placeCapitals(Math.max(1, state.k)); }
  *  stolice z planszą pierwsze. Co się nie mieści, znika (nazwa regionu jest w dymku i w panelu). */
 function placeCapitals(k: number) {
   placedAtK = k;
+  // nazwy miast fokusu wektorowego (B-157) omijają nazwy stolic
+  marksAtK = 0;
   type Box = [number, number, number, number];
   const hit = (r: Box, list: Box[]) => list.some((q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]);
   capitals = Object.entries(REGION_CAPITALS).filter(([code]) => regionsMeta.has(code)).map(([code, c]) => {
@@ -779,6 +890,7 @@ function drawProvinces() {
   gProvBorders.attr('d', path(provincesMesh));
   for (const [code, p] of gSeamlessProvBorders) p.attr('d', path(seamlessProvMesh[code]));
   drawFocusProv();
+  drawFocusMarks();
 }
 
 /** Znaki, nazwy i etykiety zachowują stały rozmiar na ekranie niezależnie od zoomu. */
@@ -797,6 +909,7 @@ function rescale() {
     const t = this as SVGTextElement;
     return `translate(${t.dataset.x},${t.dataset.y}) scale(${1 / k}) translate(${t.dataset.dx ?? 0},${t.dataset.dy})`;
   });
+  rescaleFocusMarks();
 }
 
 function updateLevel() {
@@ -825,8 +938,7 @@ function zoomToFeature(f: Feature, maxK = 9, minK = PROVINCE_K, instant = false)
   const [[x0, y0], [x1, y1]] = path.bounds(f);
   // kadrujemy w części mapy, której nie zasłania karta panelu (telefon)
   const h = Math.max(120, height - sheet.inset());
-  const k = Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / h));
-  const t = zoomIdentity.translate(width / 2, h / 2).scale(Math.max(k, minK)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  const t = zoomIdentity.translate(width / 2, h / 2).scale(frameK(f, maxK, minK)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   // płynne przybliżanie: w czasie przejścia gest celuje w środek kadru docelowego, nie bieżącego (seamlessAim)
   // drugie przejście w trakcie pierwszego przerywa je (interrupt), a przejście przerwane przed startem dostaje cancel:
   // cel zeruje tylko przejście, które go ustawiło
@@ -834,6 +946,12 @@ function zoomToFeature(f: Feature, maxK = 9, minK = PROVINCE_K, instant = false)
   seamlessAim = aim;
   if (instant) { svg.call(zoom.transform, t); seamlessAim = null; return null; }
   return svg.transition().duration(750).call(zoom.transform, t).on('end interrupt cancel', () => { if (seamlessAim === aim) seamlessAim = null; });
+}
+
+/** Przybliżenie kadru obszaru w zoomToFeature (bez karty panelu na telefonie), między minK a maxK. */
+function frameK(f: Feature, maxK = 9, minK = PROVINCE_K) {
+  const [[x0, y0], [x1, y1]] = path.bounds(f);
+  return Math.max(minK, Math.min(maxK, 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / Math.max(120, height - sheet.inset()))));
 }
 
 /** Czy środek obszaru jest w widocznej części mapy (bez części zasłoniętej kartą panelu na telefonie).
@@ -873,6 +991,8 @@ function drawFocus() {
   layers.focus(state.panel.kind === 'area' || state.panel.kind === 'spot' ? state.panel.id : '', openAreaId());
   // otwarte danie liczy się jako odwiedzone: kropka nitki na mapie się wypełnia
   if (layers.layer === 'thread') layers.draw();
+  // pieczątki fokusu wektorowego: wybrane danie, filtry kategorii, warstwa (B-157)
+  drawFocusMarks();
 }
 
 function setPanel(p: PanelState) {
