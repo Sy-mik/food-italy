@@ -8,8 +8,9 @@ const servers = process.argv.slice(2);
 if (!servers.length) { console.error('podaj adres serwera, np. http://localhost:5173/'); process.exit(1); }
 const cases = [
   ['milano', '#explainer/capitals/milano'],
-  // sam adres miasta (#explainer/capitals/napoli) otwiera od B-131 fokus regionu na mapie kraju, a adres z miejscem planszę
-  ['napoli', '#explainer/capitals/napoli/vesuvio'],
+  // sam adres miasta (#explainer/capitals/napoli) otwiera od B-131 fokus regionu na mapie kraju, a od B-137 adres z miejscem
+  // fokus z dużą kartą miejsca; bez mapy z papieru na mapie kraju (?seamless=off) ten adres dalej otwiera planszę
+  ['napoli', '?seamless=off#explainer/capitals/napoli/vesuvio'],
   ['sycylia', '?region#explainer/capitals/palermo'],
   ['mondello-monti', '?demo=areas&board=mondello-monti#explainer/areas/mondello-capo-gallo'],
 ];

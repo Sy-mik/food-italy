@@ -38,6 +38,12 @@ interface Ctx {
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
   onRegion: (code: string) => void;
+  /** Wybór regionu z listy regionów w panelu startowym (B-137: region z mapą z papieru robi fokus jak kliknięcie na mapie);
+   *  bez tego onRegion. Przyciski „← region” w kartach dania i prowincji zostają przy onRegion. */
+  onPickRegion?: (code: string) => void;
+  /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
+   *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta. */
+  placesSlot?: boolean;
   /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
   onArea?: (id: string) => void;
   onSpot?: (id: string) => void;
@@ -250,6 +256,18 @@ function list(items: DishEntry[]) {
   return dishRowsHtml(items);
 }
 
+/** Miejsca regionu z mapy z papieru w panelu fokusu (B-137): te same naklejki co na mapie, w wierszach jak dania
+ *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca. */
+export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[]) {
+  if (!rows.length) return '';
+  return `<h3>Places on the map</h3><ul class="dish-list place-list">${rows.map((r) => {
+    const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
+    return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
+        <strong>${esc(r.name)}</strong>${r.about ? `<small>${esc(r.about)}</small>` : ''}
+        ${ds.length ? `<em>${ds.map((d) => esc(d.name.it)).join(' · ')}</em>` : ''}</span></button></li>`;
+  }).join('')}</ul>`;
+}
+
 /** Wiersze dań (pieczątka, znacznik postępu, nazwy, kategoria i miejsce). Też w widoku listy (src/listview.ts). */
 export function dishRowsHtml(items: DishEntry[]) {
   return `<ul class="dish-list">${items
@@ -324,7 +342,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>
-      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
+      <ul class="region-list">${counts.map(({ code, n }) => `<li><button data-pick-region="${code}"><span>${esc(regionName(code))}</span><b>${tally(dishesByRegion(code)).tried ? `<i>${tally(dishesByRegion(code)).tried}</i>/` : ''}${n}</b></button></li>`).join('')}</ul>
       ${credits()}`;
   } else if (p.kind === 'region') {
     const meta = regionsMeta.get(p.code)!;
@@ -336,7 +354,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${cuisineHtml(p.code)}
       ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${planEntryHtml(p.code)}
-      ${list(items)}`;
+      ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
+      ${ctx.placesSlot ? `<h3 data-places-dishes hidden>Dishes</h3>` : ''}${list(items)}`;
   } else if (p.kind === 'province') {
     const all = dishesByRegion(p.code).filter(vis);
     const here = all.filter((d) => d.provinces?.includes(p.acr) || (d.coords && p.contains(d.coords)));
@@ -383,6 +402,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => (ctx.onPickRegion ?? ctx.onRegion)(b.dataset.pickRegion!)));
   wireCuisine(el, (id) => { const d = dishes.find((x) => x.id === id); if (d) ctx.onDish(d); });
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));
