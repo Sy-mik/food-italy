@@ -27,7 +27,7 @@ export const DishSchema = z.object({
   coords: LonLat.optional(),
   /** Nazwa miejscowości, z której pochodzi danie (opcjonalnie). */
   place: z.string().optional(),
-  /** Pokazywane już na widoku całych Włoch. */
+  /** Podbija danie w wyszukiwarce (search.ts) i na arkuszu ikon (sheet/icons.ts); nie na mapie kraju (od a6275db). */
   featured: z.boolean().optional(),
   /** Nazwa ikony z src/icons (bez .svg). Domyślnie ikona kategorii. */
   icon: z.string().optional(),

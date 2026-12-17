@@ -59,7 +59,7 @@ scripts/                     ← generowanie granic i walidacja danych
 | `category` | `antipasto`, `primo`, `secondo`, `pizza`, `street`, `dolce`, `formaggio`, `salume`, `pane`, `prodotto` |
 | `provinces` | sigle prowincji (`GE`, `NA`…). Bez tego pola danie dotyczy całego regionu |
 | `coords` | `[lon, lat]` dokładnego miejsca, ma pierwszeństwo przed prowincją |
-| `featured` | `true` oznacza, że danie widać już na mapie całych Włoch (1–3 na region, zależnie od wielkości regionu) |
+| `featured` | `true` podbija danie w wyszukiwarce i na arkuszu ikon (od a6275db nie na mapie całych Włoch) |
 | `icon` | nazwa pliku z `src/icons` bez `.svg`. Domyślnie używana jest ikona kategorii |
 | `tags` | `DOP`, `IGP`, `STG`, `PAT`, `Slow Food` |
 | `sources` | co najmniej jedno źródło |
