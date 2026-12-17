@@ -1301,7 +1301,8 @@ function route(hash = location.hash, boot = false, from?: string) {
     // dostaje swój adres fokusu (plansza stolicy, enterFocus), a bez fokusu (?seamless=off) region jest tylko wybrany
     const how = boot || location.hash === hash ? 'replace' : 'push';
     const go = () => {
-      if (phoneBoard(id)) showExplainer('capitals', null, CAPITAL_OF_REGION[id], boot); // B-170 (D-071)
+      // B-170 (D-071): plansza przejmuje wpis #region/<kod> (start, wpisany adres), a link z aplikacji (adres jeszcze stary) dodaje wpis
+      if (phoneBoard(id)) showExplainer('capitals', null, CAPITAL_OF_REGION[id], how === 'replace');
       else if (canFocus(id)) enterFocus(id, how, focusCode !== id);
       else if (regionsMeta.has(id)) selectRegion(id, true);
       else syncHash();
@@ -1329,9 +1330,10 @@ function route(hash = location.hash, boot = false, from?: string) {
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
     const go = () => enterFocus(code, how, focusCode !== code);
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
-  } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !(explainerOpen && openCity === extra)
+  } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !isPhone() && !(explainerOpen && openCity === extra)
     && !history.state?.fmCard && !history.state?.fmBoard && !(boot && (bootCard || bootBoard))) {
-    // B-137: adres z miejscem regionu z fokusem to fokus i duża karta miejsca nad mapą kraju (bez planszy). Wpis karty:
+    // B-137: adres z miejscem regionu z fokusem to fokus i duża karta miejsca nad mapą kraju (bez planszy; na telefonie
+    // nie: B-170, D-071, tam plansza na tym miejscu, ostatnia gałąź). Wpis karty:
     // przejęty (przeładowanie, „dalej”: znacznik fmFocusCard w stanie), ten sam wpis (adres zmieniony w trakcie fokusu)
     // albo nowy nad wpisem fokusu, który przejmuje adres fokusu (link, wejście z adresu). Plansza tego miasta, otwarta,
     // sama pisze adresy swoich miejsc, więc wtedy nic nie przejmujemy. Miejsce bez karty (np. danie miasta) otwiera planszę.
