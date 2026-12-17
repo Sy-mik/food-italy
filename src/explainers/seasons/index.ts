@@ -7,6 +7,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { MountExplainer } from '../index';
+import { closeTo } from '../close-to';
 import { dishes } from '../../data';
 import { KINDS, PRODUCE, SAGRE, FEASTS, type KindKey, type Produce, type Sagra, type Feast } from './data';
 import { GLYPH } from './glyphs';
@@ -83,7 +84,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const home = ctx.dishId ? byDish.get(ctx.dishId) : undefined;
-  const go = (hash: string) => { close(); location.hash = hash; };
+  const go = (hash: string) => closeTo(close, hash);
 
   const todayM = today().getMonth() + 1;
   const state: { m: number; sel: Item | null; layers: Record<LayerKey, boolean> } = { m: todayM, sel: null, layers: { produce: true, sagre: true, feasts: true } };
