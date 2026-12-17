@@ -841,10 +841,14 @@ function pickCapital(c: Capital, trigger: HTMLElement) {
 /** Stolica z planszą otwiera miasto; inaczej panel regionu. Kliknięcie regionu robi to samo co kliknięcie jego stolicy,
  *  także na telefonie (B-147; dziś obie wołają z `viaCity` true, a false na telefonie otwiera panel w karcie od dołu).
  *  Z płynnym przybliżaniem (bez ?seamless=off) region i herb jego stolicy robią fokus regionu (B-131, od B-153 każdy
- *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. */
+ *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. Wyjątek (B-168, D-070): na
+ *  telefonie region ze stolicą z planszą otwiera od razu planszę (jak „Food capitals” w karcie), bez fokusu; regiony
+ *  bez planszy (Dolina Aosty, Trydent, Friuli, Marche) zostają z fokusem. */
 function goRegion(code: string, viaCity: boolean, trigger?: HTMLElement | null) {
-  if (canFocus(code)) { enterFocus(code, 'push'); return; }
   const city = CAPITAL_OF_REGION[code];
+  // B-168 (D-070): telefon, region ze stolicą z planszą: od razu plansza, jak przycisk „Food capitals” w karcie (bez fokusu)
+  if (city && isPhone() && canFocus(code)) { showExplainer('capitals', trigger, city); return; }
+  if (canFocus(code)) { enterFocus(code, 'push'); return; }
   const go = () => {
     if (city && (viaCity || !isPhone())) showExplainer('capitals', trigger, city);
     else selectRegion(code, true);
