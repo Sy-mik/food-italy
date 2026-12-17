@@ -37,10 +37,9 @@ interface Ctx {
   activeCats: Set<Category>;
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
+  /** Wybór regionu z listy regionów w panelu startowym i przyciskiem „← region” w karcie dania albo prowincji: region
+   *  z fokusem robi fokus jak kliknięcie na mapie (B-137, od B-152 także „← region”). */
   onRegion: (code: string) => void;
-  /** Wybór regionu z listy regionów w panelu startowym (B-137: region z mapą z papieru robi fokus jak kliknięcie na mapie);
-   *  bez tego onRegion. Przyciski „← region” w kartach dania i prowincji zostają przy onRegion. */
-  onPickRegion?: (code: string) => void;
   /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
    *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta. */
   placesSlot?: boolean;
@@ -402,7 +401,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
-  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => (ctx.onPickRegion ?? ctx.onRegion)(b.dataset.pickRegion!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.pickRegion!)));
   wireCuisine(el, (id) => { const d = dishes.find((x) => x.id === id); if (d) ctx.onDish(d); });
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));

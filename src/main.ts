@@ -852,7 +852,7 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onPickRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   if (p.kind === 'region' && p.code === focusCode) fillPlaces(p.code);
   highlight();
@@ -861,9 +861,10 @@ function setPanel(p: PanelState) {
   syncPage();
 }
 
-/** Wybór regionu z wyszukiwarki i z listy regionów w panelu startowym (B-137): region z mapą z papieru robi fokus jak
- *  kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy
- *  stolicy, którą na komputerze otwiera kliknięcie regionu na mapie, goRegion). */
+/** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania albo
+ *  prowincji (B-152): region z mapą z papieru robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii,
+ *  więc „wstecz” wraca do dania), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy stolicy, którą na komputerze
+ *  otwiera kliknięcie regionu na mapie, goRegion). */
 function pickRegion(code: string) {
   if (!canFocus(code)) return selectRegion(code, true);
   // fokus żyje na mapie: z widoku listy (wyszukiwarka) najpierw mapa, jak okolica i miejsce z adresu
