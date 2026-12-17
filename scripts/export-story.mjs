@@ -43,8 +43,10 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url, { waitUntil: 'networkidle' });
-  // renderStory() ustawia body[data-ready] albo body[data-error] (dev/story-kit.ts)
-  await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error, null, { timeout: 60_000 });
+  // renderStory() ustawia body[data-ready] albo body[data-error] (dev/story-kit.ts). Strona, która zawisła po błędzie,
+  // nie ustawi żadnego, więc przy limicie czasu zgłaszamy też zebrane błędy strony (jak export-carousel.mjs)
+  await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error, null, { timeout: 60_000 })
+    .catch((e) => { throw new Error([e.message, ...errors].join('\n')); });
   const err = await page.evaluate(() => document.body.dataset.error);
   if (err || errors.length) throw new Error(err ?? errors.join('\n'));
   // czcionki, których slajdy faktycznie używają, są wczytane (scripts/export-fonts.mjs)

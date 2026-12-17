@@ -249,7 +249,7 @@ function regionDist(f: Geo<RegionProps>, c: [number, number]) {
  *  Liczy się przy każdym kroku zoomu powyżej ×1,8, póki któryś region jest niewczytany, więc najpierw odsiewa regiony po
  *  prostokącie z zapasem FOCUS_PX i kończy od razu (null), gdy wśród nich nie ma żadnego z `want` (wynik spoza `want`
  *  i tak niczego nie wczytuje). Ląd i odległość liczą się tylko dla tych kandydatów, na granicach po rzucie zapisanych
- *  przy k = 1 (bez trygonometrii na krok; ląd po rzucie zamiast geoContains różni się o ułamek piksela przy brzegu). */
+ *  przy k = 1 (bez trygonometrii na krok; ląd po rzucie różni się od lądu na sferze o ułamek piksela przy brzegu). */
 function regionAt(p: [number, number], want: ReadonlySet<string>) {
   const t = state.transform, c = t.invert(p), pad = FOCUS_PX / t.k;
   const cand: { f: Geo<RegionProps>; inBox: boolean }[] = [];
@@ -924,7 +924,6 @@ function drawProvinces() {
     .data(provinces, (d) => d.properties.prov_acr)
     .join('path')
     .attr('class', 'province')
-    .attr('data-acr', (d) => d.properties.prov_acr)
     .attr('d', path);
   gProvBorders.attr('d', path(provincesMesh));
   for (const [code, p] of gSeamlessProvBorders) p.attr('d', path(seamlessProvMesh[code]));
@@ -1052,9 +1051,9 @@ function setPanel(p: PanelState) {
 }
 
 /** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania
- *  (B-152): region z mapą z papieru robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii,
- *  więc „wstecz” wraca do dania), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy stolicy, którą na komputerze
- *  otwiera kliknięcie regionu na mapie, goRegion). */
+ *  (B-152): każdy region robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii, więc „wstecz”
+ *  wraca do dania; od B-153 też fokus wektorowy). Z ?seamless=off tylko zaznaczenie i kadr, jak dotąd (bez planszy
+ *  stolicy, którą wtedy otwiera kliknięcie regionu na mapie, goRegion, na komputerze i telefonie). */
 function pickRegion(code: string) {
   if (!canFocus(code)) return selectRegion(code, true);
   // fokus żyje na mapie: z widoku listy (wyszukiwarka) najpierw mapa, jak okolica i miejsce z adresu
