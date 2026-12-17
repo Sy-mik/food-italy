@@ -1307,9 +1307,12 @@ function route(hash = location.hash, boot = false, from?: string) {
   } else if (kind === 'explainer' && id === 'seasons') {
     // stary adres kalendarza (#explainer/seasons[/<danie>]) przenosi na stronę Seasons bez wpisu w historii
     location.replace(seasonsHref(extra));
-  } else if (kind === 'explainer' && id === 'capitals' && extra && vs === undefined && focusOfCity(extra)) {
+  } else if (kind === 'explainer' && id === 'capitals' && extra && vs === undefined && focusOfCity(extra)
+    && !(history.state?.fmBoard && location.hash === hash)) {
     // B-131: plansza stolicy regionu z mapą z papieru w kamerze mapy kraju to fokus tego regionu; z miejscem
-    // (#explainer/capitals/<miasto>/<miejsce>) dalej plansza, bo duża karta miejsca żyje tylko na niej
+    // (#explainer/capitals/<miasto>/<miejsce>) dalej plansza, bo duża karta miejsca żyje tylko na niej.
+    // Wpis planszy (fmBoard, np. plansza otwarta z fokusu przejęła wpis fokusu) zostaje planszą przy „wstecz” i „dalej”
+    // (B-158): otwiera go ostatnia gałąź, jak wpis planszy z miejscem (B-137)
     const code = focusOfCity(extra)!, how = boot || location.hash === focusHash(code) ? 'replace' : 'push';
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
     const go = () => enterFocus(code, how, focusCode !== code);
