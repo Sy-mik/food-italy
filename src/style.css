@@ -632,6 +632,9 @@ a.dish-row { color: inherit; text-decoration: none; }
 /* B-147: najechanie na region z mapą z papieru (klasa .hover od src/map/seamless.ts); bez fokusu, paszportu i nitki, a przy
    przygaszeniu innych regionów (#map.focus, niżej) region zostaje przygaszony jak .region:hover */
 #map:not(.region-focus, .layer-passport, .layer-thread) .seamless-tint.hover { fill: var(--land-selected); }
+/* B-149: wybrany region z mapą z papieru jasny jak wybrany region wektorowy (.region.selected), także przy pełnym kryciu
+   spodu, gdy region pod spodem już zgasł; w fokusie (B-131) bez zalewania spodu, bo wybór widać po przyciemnionych sąsiadach */
+#map:not(.region-focus, .layer-passport, .layer-thread) .seamless-tint.selected { fill: var(--land-selected); }
 #map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
 /* pilot ?seamless (B-086): voxelowe ikony regionu z mapą z papieru (herb stolicy, wioski, klocki, szlaki do wiosek; klasę

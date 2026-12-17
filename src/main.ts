@@ -700,6 +700,9 @@ function render() {
     .data(regions, (d) => d.properties.reg_istat_code)
     .join('path')
     .attr('class', 'region')
+    // przerysowanie (start, zmiana okna) nie gubi wyboru: bez tego wybrany region (i nakładka mapy z papieru, B-149)
+    // po starcie z adresem albo zmianie okna był przygaszony jak pozostałe
+    .classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion)
     .attr('data-region', (d) => d.properties.reg_istat_code)
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
