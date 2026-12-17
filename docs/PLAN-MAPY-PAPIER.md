@@ -94,7 +94,7 @@ Od B-124 domyślna będzie mapa z papieru, a pixel-art zostanie za flagą (decyz
 
 ### Duża karta miejsca
 
-Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFlatCard` w `flat/index.ts`, d5bb865…89ecf60). Na karcie są:
+Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFlatCard` w `flat/index.ts`, d5bb865…89ecf60). Od B-137 kartę buduje `createFlatCard` w `flat/card.ts` (9028eb1), a otwiera ją też fokus regionu na mapie kraju: naklejka miejsca albo wiersz listy miejsc w panelu (`src/map/focus-card.ts`). Na karcie są:
 
 - scena miejsca;
 - dania z przyciskami „Tried it / Want to try”;
@@ -170,7 +170,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 7. **Mapy z papieru dla reszty Włoch** (B-123–B-127, decyzja 5). Po tym kroku każdy z 20 regionów będzie miał mapę z papieru: Sycylia przechodzi z pixel-artu na papier, a Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska i Marche dostają pierwszą mapę. Plan dopisany 15 grudnia 2026 (B-123); fakty o kodzie według commitu 9d3c92d.
 
    **Stan kodu przed krokiem:**
-   - Kliknięcie Doliny Aosty, Trydentu-Górnej Adygi, Friuli-Wenecji Julijskiej albo Marche na mapie Włoch, także ich stolicy, otwiera panel regionu z daniami: te regiony nie mają wpisu w `CAPITAL_OF_REGION` (`members.ts`), więc `goRegion` w `src/main.ts` woła `selectRegion`. Stolica ma kropkę zamiast herbu (`built` w `placeCapitals`), a panel regionu nie ma przycisku „Food capital” (`capitalOfRegion` w `src/panel.ts`). Adres `#explainer/capitals/aosta` otwierał Mediolan, bo nieznany klucz daje `CAPITAL_IDS[0]` (`cityId` w `capitals/index.ts`); od B-130 `route` w `src/main.ts` nie otwiera planszy dla klucza bez niej (stolica bez planszy albo nieznane id: mapa Włoch; danie takiego regionu: jego karta).
+   - Kliknięcie Doliny Aosty, Trydentu-Górnej Adygi, Friuli-Wenecji Julijskiej albo Marche na mapie Włoch, także ich stolicy, otwiera panel regionu z daniami: te regiony nie mają wpisu w `CAPITAL_OF_REGION` (`members.ts`), więc `goRegion` w `src/main.ts` woła `selectRegion`. Od B-153 `goRegion` robi w nich fokus wektorowy (`canFocus`, `enterFocus`, adres `#region/<kod>`: panel z daniami, bez listy miejsc), a `selectRegion` zostaje tylko z `?seamless=off`. Stolica ma kropkę zamiast herbu (`built` w `placeCapitals`), a panel regionu nie ma przycisku „Food capital” (`capitalOfRegion` w `src/panel.ts`). Adres `#explainer/capitals/aosta` otwierał Mediolan, bo nieznany klucz daje `CAPITAL_IDS[0]` (`cityId` w `capitals/index.ts`); od B-130 `route` w `src/main.ts` nie otwiera planszy dla klucza bez niej (stolica bez planszy albo nieznane id: mapa Włoch; danie takiego regionu: jego karta).
    - Dane: po 10 dań w `data/regions/02-valle-d-aosta.json`, `04-trentino-alto-adige.json`, `06-friuli-venezia-giulia.json` i `11-marche.json`; stolice z punktami w `REGION_CAPITALS` (`src/region-capitals.ts`: Aosta, Trento, Trieste, Ancona). Tych regionów nie ma w `CAPITAL_IDS`, `CITIES`, `PLOT_WHERE` ani w herbach (`SHIELDS` w `shields.ts`).
    - Generator geometrii (`scripts/flat-map/regions.mjs`) nie ma wpisów dla tych czterech regionów ani dla Sycylii (Sardynia i Kalabria mają własne generatory w `prototypes/`, Kalabrii nie ma w repo). `osm-places.json` ma Aostę, Trento, Bolzano, Triest, Udine, Pordenone, Gorycję, Anconę, Ascoli Piceno i Pesaro, a z Sycylii tylko Mesynę; brakujące punkty wpisuje się w `regions.mjs` jako [długość, szerokość].
    - Mapa z papieru opiera się na wpisie stolicy. `FlatRegion.city` (`regions/flat/region.ts`) to id miasta z `cities/`: z niego biorą się tagi (`createFlatBoard` czyta z miasta tylko `tags`) i punkty miejsc (`PLOT_WHERE[R.city]` albo `at` w miejscu). Mapę otwiera `build()` w `capitals/index.ts` dla stolicy z `REGION_CITIES` albo pod `?region`; dane ładuje `FLAT_LAZY` w `regions/index.ts`. Naklejki płynnego przybliżania otwierają `#explainer/capitals/<R.city>/<miejsce>` (`createStickers` w `src/map/seamless.ts`).
@@ -181,7 +181,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - Mapa z papieru jest domyślną planszą regionu (D-035), także tam, gdzie planszy 3×3 nie ma.
    - Kolejność jak w decyzji 5: B-124, B-125, B-126, B-127. B-125 zależy tylko od tego planu, więc zależności nie blokują jej przed B-124.
 
-   **7a. Sycylia na papierze** (B-124; po B-106 i B-108, a dla geometrii po B-115).
+   **7a. Sycylia na papierze** (B-124; po B-106 i B-108).
    - **Geometria:** wpis `sicilia` w `regions.mjs` (ISTAT: `Sicilia`), wynik `regions/data/sicilia.flat.json`. `build.mjs` potrzebuje `d3-contour`, który od B-115 jest w `package.json`. Punkt wyjścia dla kadru to ramka pixel-artu (`BOX` w `sicilia-2d.ts`: 11,95–15,85° E, 36,45–38,9° N). Wyspy Liparyjskie muszą być w kadrze, bo miejsce `eolie` ma winietę (punkt Saliny w `PLOT_WHERE.palermo`: 14,87° E, 38,56° N). Czy mapa obejmuje pozostałe wyspy (Egady, Pantelleria, Pelagie), rozstrzyga B-124. Czubek Kalabrii będzie bladym arkuszem, tak jak Sycylia na mapie Kalabrii.
    - **Miejsca:** tagi planszy Palermo (`cities/palermo.ts`, 16 tagów). Pięć miejsc w samym Palermo (`TOWN` w `sicilia-2d.ts`: Ballarò, meusa, friggitoria, Cala, pasticceria) to pieczątki (`stamp`, `short`), jak trzy miejsca Catanzaro. Jedenaście pozostałych ma punkty w `PLOT_WHERE.palermo` i dostaje winiety.
    - **Winiety:** 12 rysunków pixel-artu (`sicilia-2d-marks.ts`: Palermo i jedenaście miejsc) to piksele, więc winiety trzeba narysować od nowa. Rysunek pixel-artu podpowiada znak miejsca, a znak i produkt mają się zgadzać z tekstem tagu (`NAKLEJKI.md`, zasada 9).
@@ -206,7 +206,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Stan (16 grudnia 2026): propozycja w `src/explainers/capitals/regions/flat/four-regions.ts`, czeka na akceptację Szymona** (lista „do akceptacji” na górze pliku: motywy i 25 miejsc). Plik nie jest jeszcze nigdzie importowany.
 
-   **7c. Paczka 5: Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska** (B-126; po B-125, B-115 i B-106).
+   **7c. Paczka 5: Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska** (B-126; po B-125 i B-106).
    - **Geometria:** wpisy w `regions.mjs` (ISTAT: `Valle d'Aosta/Vallée d'Aoste`, `Trentino-Alto Adige/Südtirol`, `Friuli-Venezia Giulia`), wynik `regions/data/<region>.flat.json`. Do tego plik regionu `regions/flat/<region>.ts` (`REGION`, `LEDE`, `ALT`, bez scen, jak 13 map z `FLAT_LAZY`) i wpis w `FLAT_LAZY`.
    - **Miejsca i winiety:** z B-125, winiety według standardu naklejek, duża karta (`openFlatCard`, winieta w powiększeniu).
    - **Wejście bez planszy stolicy.** Plansz 3×3 dla tych stolic nie robimy (D-001; B-038 zostaje „później”). Wejście ma działać jak przy innych mapach: region i stolica na mapie Włoch (`goRegion`), przycisk „Food capital” w panelu regionu (`capitalOfRegion`) i w karcie dania (`CAPITAL_OF` w `panel.ts`), adres z miejscem, naklejki (klucz `${R.city}/${id}`) i pasek na telefonie. Dwa sposoby wynikające z kodu:
