@@ -9,4 +9,8 @@ export function closeTo(close: () => void, hash: string) {
   close();
   if (location.hash !== h) history.replaceState(st, '', h || location.pathname + location.search);
   location.hash = hash;
+  // Nowy wpis z innym objaśnieniem (B-161): znacznik fmXp każe routerowi przejąć ten wpis. Bez niego openDish z adresu
+  // objaśnienia z daniem (syncHash) nadpisałby adres wpisu kartą dania i „wstecz” z drugiego objaśnienia szłoby przez nią.
+  // Plansza stolicy ma własny znacznik (fmBoard), więc jej nie ruszamy.
+  if (/^#explainer\/(?!capitals)/.test(hash)) history.replaceState({ ...history.state, fmXp: 1 }, '');
 }
