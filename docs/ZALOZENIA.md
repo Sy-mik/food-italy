@@ -16,7 +16,7 @@ Interaktywna mapa kulinarna Włoch. Dania są pokazane jako ikony SVG w miejscac
 |---|---|
 | Mapa interaktywna | Przeciąganie, zoom kółkiem i przyciskami, podświetlanie obszaru pod kursorem, dymki z nazwami |
 | Dania jako SVG | Własne ikony w jednym stylu: po jednej dla każdej kategorii i kilka dla konkretnych dań. Obwódka ikony ma kolor kategorii |
-| Na początek całe regiony | Widok krajowy pokazuje regiony z herbami albo kropkami stolic i nazwami; ikon dań na nim nie ma od 4 grudnia 2026 (c2b3792), dania regionu są w panelu |
+| Na początek całe regiony | Widok krajowy pokazuje regiony z herbami albo kropkami stolic i nazwami; ikon dań na nim nie ma od 5 grudnia 2026 (a6275db), dania regionu są w panelu |
 | Po przybliżeniu mniejsze obszary | Od skali ×2,2 widać granice prowincji (tylko rysunek; od B-147 kursor i kliknięcia łapie region). Pieczątki dań stoją w swojej prowincji albo miejscowości w fokusie regionu bez mapy z papieru (B-157) |
 | Baza wiedzy ma rosnąć | Dane leżą w plikach JSON (jeden na region), mają schemat i walidator. Struktura pozwala dodać kolejne poziomy szczegółowości |
 | Język | Interfejs i opisy po angielsku, dla turystów (D-039); nazwy dań po włosku, z angielskim tłumaczeniem tam, gdzie jest (`name.en`) |
@@ -40,7 +40,7 @@ Danie ma trzy poziomy dokładności położenia. Wyższy poziom ma pierwszeństw
 2. `provinces` (sigle, np. `GE`): jedna lub kilka prowincji.
 3. Brak obu pól: danie całego regionu.
 
-Pozostałe pola: `id`, `name.it` (opcjonalnie `name.en` i `name.pl`), `category` (10 kategorii), `featured` (od 4 grudnia 2026 tylko wyżej w wyszukiwarce, bo ikon dań na widoku krajowym nie ma), `icon`, `tags` (DOP/IGP/STG/PAT/Slow Food), `description.en` i/lub `description.pl` (nowe opisy po angielsku), `sources` (co najmniej jedno źródło), a opcjonalnie też `place`, `explainer`, `scene`, `taste` i `canon` (`src/schema.ts`).
+Pozostałe pola: `id`, `name.it` (opcjonalnie `name.en` i `name.pl`), `category` (10 kategorii), `featured` (od 5 grudnia 2026, a6275db, nie na mapie: podbija danie w wyszukiwarce `src/search.ts` i na arkuszu ikon `dev/icons.html`), `icon`, `tags` (DOP/IGP/STG/PAT/Slow Food), `description.en` i/lub `description.pl` (nowe opisy po angielsku), `sources` (co najmniej jedno źródło), a opcjonalnie też `place`, `explainer`, `scene`, `taste` i `canon` (`src/schema.ts`).
 
 **Decyzje:**
 - Regiony są identyfikowane kodem ISTAT, a prowincje siglą. Sigle są czytelne przy ręcznej edycji, a reforma sardyńska z 2026 r. przenumerowała kody prowincji na Sardynii.
@@ -51,14 +51,14 @@ Pozostałe pola: `id`, `name.it` (opcjonalnie `name.en` i `name.pl`), `category`
 
 - Konfiguracja projektu (Vite, TS, D3, zod), `.gitignore` oraz repozytorium git (jeszcze bez commita).
 - Skrypt geodanych `scripts/build-geo.mjs` i uproszczone granice w `public/data/`.
-- Mapa (`src/main.ts`): dwa poziomy zoomu, przybliżanie do klikniętego regionu, klikalne prowincje (od B-147 tylko rysunek), klastrowanie ikon (ikon dań na widoku krajowym nie ma od c2b3792), obsługa klawiatury (Enter/Spacja na ikonie, Esc resetuje widok).
+- Mapa (`src/main.ts`): dwa poziomy zoomu, przybliżanie do klikniętego regionu, klikalne prowincje (od B-147 tylko rysunek), klastrowanie ikon (usunięte w c2b3792, 4 grudnia 2026), obsługa klawiatury (Enter/Spacja na ikonie, Esc resetuje widok).
 - Panel boczny (`src/panel.ts`) z czterema widokami:
   - start, z listą regionów i liczbą dań,
   - region,
   - prowincja, z jej specjałami i osobną listą dań regionalnych (usunięta w B-148),
   - karta dania.
 - Filtr 10 kategorii.
-- Układ responsywny: na telefonie panel jest pod mapą.
+- Układ responsywny: na telefonie panel jest pod mapą (dziś karta wysuwana od dołu, `src/bottom-sheet.ts`).
 - 15 ikon SVG.
 - **Startowa baza: 71 dań w 20 regionach** (2–6 na region), z linkami do włoskiej Wikipedii. Wszystkie linki zostały sprawdzone.
 - Walidator danych, README z instrukcją dodawania dań, ten dokument.
@@ -72,8 +72,8 @@ Konsola nie zgłaszała błędów, a w Kalabrii ikony na siebie nie nachodzą.
 
 ## 6. Znane ograniczenia
 
-- ~~Na widoku krajowym północ (Trydent, Wenecja Euganejska, Friuli) jest gęsta. Ikony sąsiednich regionów mogą częściowo zasłaniać nazwy.~~ *Nieaktualne od 4 grudnia 2026 (c2b3792): na widoku krajowym nie ma ikon dań.*
-- ~~Grupa ikon jest ustawiana w średnim położeniu swoich dań, więc przy wybrzeżu może lekko wyjść w morze (np. Tropea/Spilinga).~~ *Nieaktualne: grup ikon nie ma od c2b3792; pieczątki w fokusie (B-157) stoją w siatce.*
+- ~~Na widoku krajowym północ (Trydent, Wenecja Euganejska, Friuli) jest gęsta. Ikony sąsiednich regionów mogą częściowo zasłaniać nazwy.~~ *Nieaktualne od 5 grudnia 2026 (a6275db): na widoku krajowym nie ma ikon dań.*
+- ~~Grupa ikon jest ustawiana w średnim położeniu swoich dań, więc przy wybrzeżu może lekko wyjść w morze (np. Tropea/Spilinga).~~ *Nieaktualne: grup ikon nie ma od 4 grudnia 2026 (c2b3792); pieczątki w fokusie (B-157) stoją w siatce.*
 - Danie należy do jednego regionu. Strefa Parmigiano Reggiano obejmuje też część prowincji Mantua w Lombardii, a dziś zapisujemy to tylko w opisie.
 - Opisy są opracowaniem własnym na podstawie Wikipedii. Przed publikacją warto je zweryfikować.
 - Zmiana rozmiaru okna przywraca widok całych Włoch, chyba że wybrany jest region albo otwarta okolica warstwy Places: wtedy kadr wraca do nich (`ResizeObserver` w `src/main.ts`).
