@@ -256,10 +256,11 @@ function list(items: DishEntry[]) {
 }
 
 /** Miejsca regionu z mapy z papieru w panelu fokusu (B-137): te same naklejki co na mapie, w wierszach jak dania
- *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca. */
-export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[]) {
+ *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca.
+ *  W fokusie wektorowym (B-153) miejsca z planszy stolicy pod innym tytułem; kliknięcie otwiera planszę na tym miejscu. */
+export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[], title = 'Places on the map') {
   if (!rows.length) return '';
-  return `<h3>Places on the map</h3><ul class="dish-list place-list">${rows.map((r) => {
+  return `<h3>${esc(title)}</h3><ul class="dish-list place-list">${rows.map((r) => {
     const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
     return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
         <strong>${esc(r.name)}</strong>${r.about ? `<small>${esc(r.about)}</small>` : ''}
