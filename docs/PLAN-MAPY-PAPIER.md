@@ -160,6 +160,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - Cień winiet zostaje stały, niezależny od światła (`NAKLEJKI.md`, zasada 4).
    - Test 5 s w Chrome bez okna, przed i po zmianie (1440 × 900 przy DPR 1 i 2, 390 × 844 przy DPR 3): średnio 16,7 ms, 95% klatek poniżej 16,8 ms, żadnej klatki powyżej 33 ms. Klatki są ograniczone odświeżaniem 60 Hz. Firefox i Safari są do sprawdzenia, jak w kroku 3.
 5. **Diorama domyślna na Sardynii.** Decyzja Szymona po krokach 3–4. Potem trzeba usunąć tymczasowe flagi testowe i sprawdzić, czy `base.ts` i `unfilter.ts` są jeszcze potrzebne.
+   **Uwaga (17 grudnia 2026):** zatwierdzona pozycja B-110 usuwa mapę na Canvas (`?render=canvas`, `flat/canvas.ts`), na której stoją kroki 3–5. Czy diorama ma zostać domyślnym stylem (wtedy trzeba ją przenieść na SVG albo zostawić Canvas), czy zostaje obecny styl naklejek, a kroki 3–5 się zamyka, rozstrzyga Szymon. Do jego decyzji tekst kroków 3–5 zostaje bez zmian.
 6. **Kolejne regiony** w kolejności przyjętej w § Sprawy otwarte. Każdy region przechodzi tę samą drogę:
    - winiety w stylu dioramy;
    - sceny dużej karty, jeśli Szymon ich chce;
@@ -181,18 +182,18 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - Kolejność jak w decyzji 5: B-124, B-125, B-126, B-127. B-125 zależy tylko od tego planu, więc zależności nie blokują jej przed B-124.
 
    **7a. Sycylia na papierze** (B-124; po B-106 i B-108, a dla geometrii po B-115).
-   - **Geometria:** wpis `sicilia` w `regions.mjs` (ISTAT: `Sicilia`), wynik `regions/data/sicilia.flat.json`. `build.mjs` potrzebuje `d3-contour`, który po B-115 ma być w `package.json` (dziś przez `NODE_PATH`). Punkt wyjścia dla kadru to ramka pixel-artu (`BOX` w `sicilia-2d.ts`: 11,95–15,85° E, 36,45–38,9° N). Wyspy Liparyjskie muszą być w kadrze, bo miejsce `eolie` ma winietę (punkt Saliny w `PLOT_WHERE.palermo`: 14,87° E, 38,56° N). Czy mapa obejmuje pozostałe wyspy (Egady, Pantelleria, Pelagie), rozstrzyga B-124. Czubek Kalabrii będzie bladym arkuszem, tak jak Sycylia na mapie Kalabrii.
+   - **Geometria:** wpis `sicilia` w `regions.mjs` (ISTAT: `Sicilia`), wynik `regions/data/sicilia.flat.json`. `build.mjs` potrzebuje `d3-contour`, który od B-115 jest w `package.json`. Punkt wyjścia dla kadru to ramka pixel-artu (`BOX` w `sicilia-2d.ts`: 11,95–15,85° E, 36,45–38,9° N). Wyspy Liparyjskie muszą być w kadrze, bo miejsce `eolie` ma winietę (punkt Saliny w `PLOT_WHERE.palermo`: 14,87° E, 38,56° N). Czy mapa obejmuje pozostałe wyspy (Egady, Pantelleria, Pelagie), rozstrzyga B-124. Czubek Kalabrii będzie bladym arkuszem, tak jak Sycylia na mapie Kalabrii.
    - **Miejsca:** tagi planszy Palermo (`cities/palermo.ts`, 16 tagów). Pięć miejsc w samym Palermo (`TOWN` w `sicilia-2d.ts`: Ballarò, meusa, friggitoria, Cala, pasticceria) to pieczątki (`stamp`, `short`), jak trzy miejsca Catanzaro. Jedenaście pozostałych ma punkty w `PLOT_WHERE.palermo` i dostaje winiety.
    - **Winiety:** 12 rysunków pixel-artu (`sicilia-2d-marks.ts`: Palermo i jedenaście miejsc) to piksele, więc winiety trzeba narysować od nowa. Rysunek pixel-artu podpowiada znak miejsca, a znak i produkt mają się zgadzać z tekstem tagu (`NAKLEJKI.md`, zasada 9).
    - **Duża karta:** `openFlatCard`, jak na innych mapach z papieru. Bez własnych scen karta pokazuje winietę w powiększeniu (`sceneVignette`).
    - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Bez flagi mapa z papieru Sycylii musi dostać z `closeup()` null, jak Sardynia (`regions/index.ts`, linia 144): inaczej `closeup('palermo', …)` przechodzi dalej do `OLD_PLOTS.palermo` (linia 145) i `SCENE_OF.palermo` (linie 146–149) i kładzie zbliżenia na mapie z papieru. Jeśli B-108 usunie te gałęzie razem z Sycylią 3D, B-124 sprawdza, że nic z nich nie zostało. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
    - **Warstwy pixel-artu** (produkty sezonowe jako piktogramy, auta, promy, dym nad Etną): co z nich przechodzi na papier, rozstrzyga B-124. Mapy z papieru mają dziś tylko ozdoby (`decor`: kompas, skala, łodzie, szczyty).
    - **Płynne przybliżanie** według wzorca B-095 zamiast georeferencji pixel-artu (B-097 odrzucona): maska `node scripts/seamless-clip.mjs 19 sicilia`, wpis `'19'` w `SEAMLESS_REGIONS`. Za Cieśniną Mesyńską leży Kalabria ze spodem z papieru: do sprawdzenia zrzutami przy ×8–×12, czy dwa spody i pas `GAP_KM` zostawiają w cieśninie szczelinę albo zachodzą na siebie (por. klin morza w B-103).
-   - **B-098:** prostokąt zbliżenia (`insetBounds` w `capitals/index.ts`) jest tylko na mapie pixel-art, bo `closeup()` daje zbliżenie na mapie 2D tylko Sycylii (mapy z papieru dostają null). `pinHidden` sprawdza dziś tylko `tagBounds`, a B-098 chce `insetBounds ?? tagBounds`. Po B-124 dotyczy to tylko mapy za flagą; B-124 sprawdza, czy B-098 jest jeszcze potrzebna.
+   - **B-098:** prostokąt zbliżenia (`insetBounds` w `capitals/index.ts`) jest tylko na mapie pixel-art, bo `closeup()` daje zbliżenie na mapie 2D tylko Sycylii (mapy z papieru dostają null). Od B-098 `pinHidden` sprawdza `insetBounds ?? tagBounds`. Po B-124 dotyczy to tylko mapy za flagą.
 
    **Gotowe, gdy:** domyślna mapa Sycylii to mapa z papieru z 16 miejscami planszy Palermo (11 winiet i 5 pieczątek), z dużą kartą, panelem i adresami miejsc. Flaga pokazuje pixel-art ze zbliżeniami jak dziś, a `?board3x3` planszę 3×3. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca z `WIDOK-PLANSZY.md` (dopasowanie konturów, zrzuty, pomiar klatek). Kontrola przed oddaniem (niżej) przechodzi.
 
-   **Stan (15 grudnia 2026): nie zaczęte.**
+   **Stan (15 grudnia 2026): nie zaczęte.** Od 17 grudnia 2026 wiadomo, na co czeka: B-124 idzie po B-106, a cały łańcuch płynnego przybliżania (poprawki Kalabrii B-102 i paczki B-104–B-106) czeka na werdykt próby B-114, czyli wybór sposobu rysowania mapy z papieru od oddalenia do pełnej planszy, z pomiarem w Safari na iPhonie. Po B-106 idą też 7c i, za nią, 7d.
 
    **7b. Treść czterech regionów** (B-125; po B-123). Tylko ramy; miejsc i faktów ten plan nie wybiera.
    - **Ile:** 5–7 miejsc na region (liczba z pozycji B-125). Każde w kształcie tagu planszy (`TagInfo` w `engine.ts`: `id`, nazwa „miejsce · co”, tekst, dania, `more`, źródła) i z punktem [długość, szerokość].
@@ -236,7 +237,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 - każde miejsce regionu: wskazanie, przybliżenie i duża karta;
 - tryb nocny;
 - `?board3x3` i `?region`;
-- telefon: pasek kart i `?phone=cards`;
+- telefon: pasek kart i `?phone=cards` (ten drugi do czasu B-109, która usuwa ten wariant);
 - konsola bez błędów, `npm run build`.
 
 ## Sprawy otwarte
