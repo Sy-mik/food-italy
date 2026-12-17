@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url);
+const require = createRequire(import.meta.url);
 const { contours } = require('d3-contour');
 const ROOT = new URL('../../', import.meta.url).pathname;
 const R = JSON.parse(readFileSync(`${ROOT}src/explainers/capitals/regions/data/calabria.relief.json`, 'utf8'));

@@ -88,7 +88,7 @@ Przy 12 kolorach najbliższa para ma ΔE 11 (deuteranopia: rosato/grappa), a w p
 ## Znaczniki i ikony
 
 - **Znacznik = pieczątka.** Krążek w kolorze kategorii, w środku jasny krążek `--paper-light`, kontur atramentem 1,6 px i płaski cień-elipsa pod spodem. Rozmiar 34 px (na małych ekranach do 60% mniej). Wybrany znacznik ×1,35.
-- **Ile znaczników:** na widoku kraju zawsze 3 dania na region (wyróżnione, potem z dokładnym miejscem), rozsunięte tak, żeby ikony sąsiednich regionów się nie nakładały. Po przybliżeniu na prowincję przypada 2, potem 4, 6 i wszystkie dania, w miarę zoomu. Pełna lista jest zawsze w panelu.
+- **Ile znaczników:** na widoku kraju nie ma ikon dań (od 5 grudnia 2026, a6275db): mapę zajmują herby stolic. Dania pokazują się w regionie w fokusie jako pieczątki (B-157), a pełna lista jest zawsze w panelu.
 - **Ikony:** viewBox 64×64, kontur `--ink` 2,5 px, zaokrąglone łączenia, 3–5 kolorów wypełnienia z 12-kolorowej palety ikon w `src/icon-palette.ts` (talerze i miski w kolorze `plate`, ciemniejszym niż środek znacznika, żeby nie znikały). Waga do 2 kB. Pilnuje tego `npm run check:icons`, a wszystkie ikony obok siebie pokazuje arkusz kontaktowy `dev/icons.html`. Ikona zajmuje 62% średnicy znacznika.
 - **Chipy filtrów:** włączony ma pełne tło w kolorze kategorii i tekst `--cat-*-on`. Wyłączony jest przezroczysty, ma przekreślony tekst i krycie 55%.
 
