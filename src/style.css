@@ -632,6 +632,9 @@ a.dish-row { color: inherit; text-decoration: none; }
 /* B-147: najechanie na region z mapą z papieru (klasa .hover od src/map/seamless.ts); bez fokusu, paszportu i nitki, a przy
    przygaszeniu innych regionów (#map.focus, niżej) region zostaje przygaszony jak .region:hover */
 #map:not(.region-focus, .layer-passport, .layer-thread) .seamless-tint.hover { fill: var(--land-selected); }
+/* B-149: wybrany region z mapą z papieru jasny jak wybrany region wektorowy (.region.selected), także przy pełnym kryciu
+   spodu, gdy region pod spodem już zgasł; w fokusie (B-131) bez zalewania spodu, bo wybór widać po przyciemnionych sąsiadach */
+#map:not(.region-focus, .layer-passport, .layer-thread) .seamless-tint.selected { fill: var(--land-selected); }
 #map.layer-passport .seamless-tint { fill: color-mix(in srgb, var(--accent) calc(var(--pp, 0) * 75%), var(--map-dim)); }
 #map.focus .seamless-tint:not(.selected), #map.layer-thread .seamless-tint:not(.thread-on) { fill: var(--map-dim); }
 /* pilot ?seamless (B-086): voxelowe ikony regionu z mapą z papieru (herb stolicy, wioski, klocki, szlaki do wiosek; klasę
@@ -654,10 +657,12 @@ a.dish-row { color: inherit; text-decoration: none; }
 /* fokus regionu (B-131, D-052; main.ts, enterFocus): pozostałe regiony to płaskie, przyciemnione sylwetki w ciepłym brązie
    (ich spody z papieru i naklejki wyłącza src/map/seamless.ts), bez granic prowincji, a herby i nazwy ich stolic gasną.
    Przyciemnienie, nie rozmycie: filtr rozmycia jest w Safari za drogi. Warstwy paszportu i nitki zostają przy swoich kolorach.
+   Region z fokusem bez mapy z papieru (fokus wektorowy, B-153) zostaje jasny (.region.selected) z własnymi granicami
+   prowincji (.prov-focus, main.ts); na mapie z papieru przy pełnym kryciu spodu granic prowincji i tak nie widać.
    Naklejki regionu z fokusem mają podpisy z nazwami miejsc (.seamless-focused), chyba że są za małe (.seamless-lbl-small). */
 #map.region-focus:not(.layer-passport, .layer-thread) .region:not(.selected) { fill: var(--map-focus-dim); }
 #map.region-focus:not(.layer-passport, .layer-thread) .region:not(.selected):hover { fill: color-mix(in srgb, var(--map-focus-dim) 70%, var(--land-selected)); }
-#map.region-focus .prov-borders { visibility: hidden; }
+#map.region-focus .prov-borders:not(.prov-focus) { visibility: hidden; }
 #map.region-focus .capital:not(.selected) { opacity: 0.5; }
 #map.region-focus .map-plots { opacity: 0.5; }
 /* nazwę stolicy regionu z fokusem niesie podpis winiety miasta, więc ta z mapy kraju nie leży na nim drugi raz (tylko gdy

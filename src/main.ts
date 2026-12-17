@@ -77,8 +77,12 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
+/** granice prowincji jednego regionu (fokus wektorowy, B-153), liczone przy pierwszym fokusie regionu */
+let provMeshWhere: ((keep: (reg: string) => boolean) => any) | null = null;
+const focusProvMesh = new Map<string, any>();
 const provincesReady = loadProvinces().then((p) => {
   ({ provinces, provincesMesh } = p);
+  provMeshWhere = p.meshWhere;
   if (!SEAMLESS) return;
   provincesMesh = p.meshWhere((c) => !SEAMLESS_CODES.includes(c));
   for (const code of SEAMLESS_CODES) seamlessProvMesh[code] = p.meshWhere((c) => c === code);
@@ -104,6 +108,8 @@ const gSeamlessShadow = SEAMLESS_CODES.map((code) => [code, underGroup(code).app
 const gRegions = viewport.append('g').attr('class', 'regions');
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
+// granice prowincji regionu z fokusem wektorowym (B-153): w fokusie pozostałe granice prowincji znikają (style.css)
+const gFocusProvBorders = viewport.append('path').attr('class', 'prov-borders prov-focus');
 const gSeamlessProvBorders = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'prov-borders')] as const);
 const gRegBorders = viewport.append('path').attr('class', 'reg-borders');
 // obrys wybranego regionu w kolorze akcentu, nad granicami (docs/PLAN-UX.md, krok 2)
@@ -335,16 +341,19 @@ function loadSeamless(code: string) {
   });
 }
 
-// ---------- fokus regionu (B-131, D-052; docs/WIDOK-PLANSZY.md, „Fokus regionu”) ----------
-// Kliknięcie regionu z mapą z papieru (SEAMLESS_REGIONS), także herbu jego stolicy, zamiast planszy wjeżdżającej z lewej
-// przybliża kamerę mapy kraju do regionu (co najmniej FOCUS_K, czyli pełne krycie spodu), a pozostałe regiony gasną do
-// płaskich, przyciemnionych sylwetek bez spodów z papieru i naklejek (seamlessZoom, klasa .region-focus w style.css):
-// w kadrze rysuje się jeden spód. Region z fokusem ma podpisy naklejek (src/map/seamless.ts, focus). Panel regionu
-// (komputer) albo zwinięta karta (telefon) jak przy selectRegion. Adres fokusu to adres planszy stolicy regionu
-// (#explainer/capitals/<miasto>), który od B-131 otwiera fokus (route); wejście kliknięciem dodaje wpis w historii.
-// Wyjście: morze, Esc, oddalenie poniżej FOCUS_OUT_K, inny region w panelu (zdejmują wpis, kamera zostaje) albo „wstecz”
-// (wraca panel i kadr sprzed fokusu). Kliknięcie przygaszonego sąsiada przenosi fokus (bez nowego wpisu), a sąsiad bez
-// spodu z papieru robi to, co dotąd, po zdjęciu fokusu. Z ?seamless=off fokusu nie ma.
+// ---------- fokus regionu (B-131, D-052; B-153, D-058; docs/WIDOK-PLANSZY.md, „Fokus regionu”) ----------
+// Kliknięcie regionu, także herbu jego stolicy, zamiast planszy wjeżdżającej z lewej przybliża kamerę mapy kraju do regionu
+// (co najmniej FOCUS_K, przy mapie z papieru pełne krycie spodu), a pozostałe regiony gasną do płaskich, przyciemnionych
+// sylwetek bez spodów z papieru, naklejek i granic prowincji (seamlessZoom, klasa .region-focus w style.css): w kadrze
+// rysuje się najwyżej jeden spód. Region z mapą z papieru (SEAMLESS_REGIONS, paper) ma w fokusie ten spód z podpisami
+// naklejek (src/map/seamless.ts, focus); inne regiony (fokus wektorowy, B-153) zostają przy mapie wektorowej (granice
+// prowincji jako rysunek, herb stolicy, znaczniki warstw), więc region dołączający do SEAMLESS_REGIONS dostaje fokus
+// z papieru sam. Panel regionu (komputer) albo zwinięta karta (telefon) jak przy selectRegion. Adres fokusu regionu
+// z mapą z papieru to adres planszy stolicy (#explainer/capitals/<miasto>), który od B-131 otwiera fokus (route); inne
+// regiony mają adres regionu #region/<kod ISTAT>, a adres ich planszy dalej otwiera planszę. Wejście kliknięciem dodaje
+// wpis w historii. Wyjście: morze, Esc, oddalenie poniżej FOCUS_OUT_K, inny region w panelu (zdejmują wpis, kamera
+// zostaje) albo „wstecz” (wraca panel i kadr sprzed fokusu). Kliknięcie przygaszonego sąsiada przenosi fokus (bez nowego
+// wpisu). Herb stolicy regionu z fokusem otwiera planszę (D-053). Z ?seamless=off fokusu nie ma.
 /** = FADE_K1 i FADE_K0 w src/map/seamless.ts (moduł wczytuje się leniwie, więc liczby są tu przepisane) */
 const FOCUS_K = 4, FOCUS_OUT_K = 2.2;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -361,11 +370,13 @@ let focusSkip: { h: string; t: number } | null = null;
 /** „wstecz” z fokusu (exitFocusBack) przywraca panel bez zapisu adresu: adres wpisu, na który przeszła przeglądarka,
  *  zostaje dla routera (np. #dish/… z linku), zamiast zniknąć pod syncHash */
 let focusRestoring = false;
-/** Czy region dostaje fokus: ma mapę z papieru w kamerze mapy kraju i planszę stolicy (jej adres jest adresem fokusu). */
-const canFocus = (code: string) => SEAMLESS_CODES.includes(code) && !!CAPITAL_OF_REGION[code];
-const focusHash = (code: string) => `#explainer/capitals/${CAPITAL_OF_REGION[code]}`;
-/** Region, którego fokus otwiera adres planszy tego miasta (#explainer/capitals/<miasto>), albo undefined. */
-const focusOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((code) => CAPITAL_OF_REGION[code] === city && canFocus(code));
+/** Czy region dostaje fokus: każdy region mapy, póki działa płynne przybliżanie (bez ?seamless=off). */
+const canFocus = (code: string) => SEAMLESS && regionsMeta.has(code);
+/** Czy fokus regionu ma spód z mapy z papieru i duże karty miejsc (B-131, B-137); inaczej fokus wektorowy (B-153). */
+const paper = (code: string) => SEAMLESS_CODES.includes(code) && !!CAPITAL_OF_REGION[code];
+const focusHash = (code: string) => paper(code) ? `#explainer/capitals/${CAPITAL_OF_REGION[code]}` : `#region/${code}`;
+/** Region z mapą z papieru, którego fokus otwiera adres planszy tego miasta (#explainer/capitals/<miasto>), albo undefined. */
+const focusOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((code) => CAPITAL_OF_REGION[code] === city && canFocus(code) && paper(code));
 
 /* Duża karta miejsca w fokusie (B-137, D-054; src/map/focus-card.ts, wczytywany leniwie): naklejka miejsca albo wiersz listy
    miejsc w panelu otwiera samą kartę z planszy stolicy nad mapą kraju; fokus i kamera zostają pod spodem. Karta ma własny
@@ -418,24 +429,30 @@ async function openFocusPlace(id: string): Promise<boolean> {
 }
 /** wiersze listy miejsc regionu, raz wczytane (panel przerysowuje się np. po oznaczeniu dania) */
 const placeRowsOf = new Map<string, Awaited<ReturnType<FocusCardMod['placeRows']>>>();
-/** Lista miejsc w panelu fokusu (sekcja data-places z panel.ts): naklejki regionu z danymi kart, gdy obie rzeczy są wczytane. */
+/** Lista miejsc w panelu fokusu (sekcja data-places z panel.ts). Mapa z papieru: naklejki regionu z danymi kart, gdy obie
+ *  rzeczy są wczytane; wiersz otwiera dużą kartę miejsca. Fokus wektorowy (B-153): miejsca z planszy stolicy
+ *  (src/map/focus-places.ts, leniwie: poza kawałkiem startowym); wiersz otwiera planszę na tym miejscu, która zdejmuje fokus (D-053). Region bez planszy
+ *  stolicy listy nie ma. */
 function fillPlaces(code: string) {
-  const s = seamless.get(code), sec = panelEl.querySelector<HTMLElement>('[data-places]');
-  if (!s || !sec || !sec.hidden) return;
+  const sec = panelEl.querySelector<HTMLElement>('[data-places]'), city = CAPITAL_OF_REGION[code];
+  const s = seamless.get(code), onPaper = paper(code);
+  if (!sec || !sec.hidden || !city || (onPaper && !s)) return;
   const show = (rows: Awaited<ReturnType<FocusCardMod['placeRows']>>) => {
     if (!sec.isConnected || focusCode !== code || !rows.length) return;
-    sec.innerHTML = placeRowsHtml(rows);
+    sec.innerHTML = placeRowsHtml(rows, onPaper ? 'Places on the map' : 'Places on the board');
     sec.hidden = false;
     panelEl.querySelector<HTMLElement>('[data-places-dishes]')?.removeAttribute('hidden');
     sec.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => {
-      const key = `${CAPITAL_OF_REGION[code]}/${b.dataset.place!}`;
+      const key = `${city}/${b.dataset.place!}`;
+      if (!onPaper) return showExplainer('capitals', b, key);
       void openFocusPlace(b.dataset.place!).then((ok) => { if (!ok) showExplainer('capitals', b, key); }, () => showExplainer('capitals', b, key));
     }));
   };
   const known = placeRowsOf.get(code);
   if (known) return show(known);
-  // kawałek karty się nie wczytał: listy nie ma, panel jak poza fokusem
-  void loadFc().then((m) => m.placeRows(code, s.places.map((p) => p.id))).then((rows) => { placeRowsOf.set(code, rows); show(rows); }, () => {});
+  // kawałek karty albo miasta się nie wczytał: listy nie ma, panel jak poza fokusem
+  const rows = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : import('./map/focus-places').then((m) => m.boardPlaces(city));
+  void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
@@ -450,14 +467,15 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
     else if (how !== 'keep') setHash(hash);
   } else if (how !== 'keep') setHash(hash);
   // `keep` (B-137): adres i wpis ustawia już router (adres z miejscem: fokus i jego duża karta)
-  // dane dużej karty miejsca (B-137) w tle, zanim ktoś kliknie naklejkę albo listę miejsc
-  void loadFc().then((m) => m.prefetch(code), () => {});
+  // dane dużej karty miejsca (B-137) w tle, zanim ktoś kliknie naklejkę albo listę miejsc; fokus wektorowy (B-153) ich
+  // nie potrzebuje (miejsca otwierają planszę), a listę miejsc wczytuje fillPlaces
+  if (paper(code)) void loadFc().then((m) => m.prefetch(code), () => {});
   focusCode = code;
   state.selectedRegion = code;
   state.selectedProvince = null;
   // telefon: karta zwinięta do tytułu regionu, więcej mapy nad nią; przed kadrem, bo kadr liczy się nad kartą
   if (isPhone()) sheet.set('peek');
-  if (!seamless.has(code) && !seamlessLoading.has(code)) loadSeamless(code);
+  if (paper(code) && !seamless.has(code) && !seamlessLoading.has(code)) loadSeamless(code);
   focusSync();
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
@@ -466,7 +484,16 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
 function focusSync() {
   svg.classed('region-focus', !!focusCode);
   for (const [code, s] of seamless) s.focus(code === focusCode);
+  drawFocusProv();
+  // herb stolicy regionu z fokusem otwiera planszę (napis dla czytnika ekranu)
+  drawCapitals();
   seamlessZoom();
+}
+/** Granice prowincji regionu z fokusem wektorowym (B-153); na mapie z papieru przy pełnym kryciu spodu ich nie widać. */
+function drawFocusProv() {
+  const code = focusCode && !paper(focusCode) && provMeshWhere ? focusCode : null;
+  if (code && !focusProvMesh.has(code)) focusProvMesh.set(code, provMeshWhere!((c) => c === code));
+  gFocusProvBorders.attr('d', code ? path(focusProvMesh.get(code)) : null);
 }
 /** Kamera na region z fokusem: kadr jak zoomToFeature, ale co najmniej FOCUS_K; przy ograniczonym ruchu bez animacji. */
 function zoomToFocus(code: string) {
@@ -632,9 +659,10 @@ function drawCapitals() {
   btn.append('text').attr('class', 'capital-name');
   const all = enter.merge(sel);
   all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion);
-  // herb stolicy regionu z fokusem (B-131) przybliża region zamiast otwierać planszę
+  // herb stolicy przybliża region (fokus, B-131, B-153) zamiast otwierać planszę; w fokusie jego regionu otwiera planszę
+  const opensCity = (c: Capital) => c.built && (!canFocus(c.code) || c.code === focusCode);
   all.select('g.capital-btn')
-    .attr('aria-label', (c) => canFocus(c.code) ? `${c.name}: zoom to ${regionName(c.code)}` : c.built ? `${c.name}: open the city` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
+    .attr('aria-label', (c) => opensCity(c) ? `${c.name}: open the city` : canFocus(c.code) ? `${c.name}: zoom to ${regionName(c.code)}` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
   // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
   // pilot ?seamless (B-086): herb stolicy gaśnie pod mapą z papieru regionu (.seamless-under, src/map/seamless.ts); nazwa zostaje
   if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code))
@@ -653,17 +681,24 @@ function drawCapitals() {
     .attr('y', 4)
     .attr('text-anchor', (c) => (c.side === 'r' ? 'start' : 'end'));
   all.select<SVGGElement>('g.capital-btn')
-    .on('click', function (e, c) { e.stopPropagation(); hideTip(); goRegion(c.code, true, this as unknown as HTMLElement); })
-    .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(c.code, true, this as unknown as HTMLElement); } })
-    .on('mousemove', (e, c) => showTip(e, canFocus(c.code) ? `${c.name} · zoom to ${regionName(c.code)}` : c.built ? `${c.name} · open the city` : `${c.name} · capital of ${regionName(c.code)}`))
+    .on('click', function (e, c) { e.stopPropagation(); hideTip(); pickCapital(c, this as unknown as HTMLElement); })
+    .on('keydown', function (e: KeyboardEvent, c) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCapital(c, this as unknown as HTMLElement); } })
+    .on('mousemove', (e, c) => showTip(e, opensCity(c) ? `${c.name} · open the city` : canFocus(c.code) ? `${c.name} · zoom to ${regionName(c.code)}` : `${c.name} · capital of ${regionName(c.code)}`))
     .on('mouseenter.demo', (_, c) => mapPlots?.hover(c.code, true))
     .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); });
 }
 
+/** Herb (winieta) stolicy regionu z fokusem otwiera planszę miasta, która zdejmuje fokus (D-053, B-153); poza nim jak
+ *  kliknięcie regionu. W fokusie z mapą z papieru herb leży pod spodem, a planszę otwiera naklejka miasta (seamless.ts). */
+function pickCapital(c: Capital, trigger: HTMLElement) {
+  if (c.built && c.code === focusCode) showExplainer('capitals', trigger, CAPITAL_OF_REGION[c.code]);
+  else goRegion(c.code, true, trigger);
+}
+
 /** Stolica z planszą otwiera miasto; inaczej panel regionu. Kliknięcie regionu robi to samo co kliknięcie jego stolicy,
  *  także na telefonie (B-147; dziś obie wołają z `viaCity` true, a false na telefonie otwiera panel w karcie od dołu).
- *  Region z mapą z papieru w kamerze mapy kraju (i herb jego stolicy) robi fokus regionu (B-131), na komputerze
- *  i telefonie; w fokusie inny region bez niej robi to, co dotąd, po zdjęciu fokusu. */
+ *  Z płynnym przybliżaniem (bez ?seamless=off) region i herb jego stolicy robią fokus regionu (B-131, od B-153 każdy
+ *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. */
 function goRegion(code: string, viaCity: boolean, trigger?: HTMLElement | null) {
   if (canFocus(code)) { enterFocus(code, 'push'); return; }
   const city = CAPITAL_OF_REGION[code];
@@ -700,6 +735,9 @@ function render() {
     .data(regions, (d) => d.properties.reg_istat_code)
     .join('path')
     .attr('class', 'region')
+    // przerysowanie (start, zmiana okna) nie gubi wyboru: bez tego wybrany region (i nakładka mapy z papieru, B-149)
+    // po starcie z adresem albo zmianie okna był przygaszony jak pozostałe
+    .classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion)
     .attr('data-region', (d) => d.properties.reg_istat_code)
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
@@ -744,6 +782,7 @@ function drawProvinces() {
     .attr('d', path);
   gProvBorders.attr('d', path(provincesMesh));
   for (const [code, p] of gSeamlessProvBorders) p.attr('d', path(seamlessProvMesh[code]));
+  drawFocusProv();
 }
 
 /** Znaki, nazwy i etykiety zachowują stały rozmiar na ekranie niezależnie od zoomu. */
@@ -849,7 +888,7 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: (c) => selectRegion(c, true), onPickRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   if (p.kind === 'region' && p.code === focusCode) fillPlaces(p.code);
   highlight();
@@ -858,9 +897,10 @@ function setPanel(p: PanelState) {
   syncPage();
 }
 
-/** Wybór regionu z wyszukiwarki i z listy regionów w panelu startowym (B-137): region z mapą z papieru robi fokus jak
- *  kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy
- *  stolicy, którą na komputerze otwiera kliknięcie regionu na mapie, goRegion). */
+/** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania albo
+ *  prowincji (B-152): region z mapą z papieru robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii,
+ *  więc „wstecz” wraca do dania), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy stolicy, którą na komputerze
+ *  otwiera kliknięcie regionu na mapie, goRegion). */
 function pickRegion(code: string) {
   if (!canFocus(code)) return selectRegion(code, true);
   // fokus żyje na mapie: z widoku listy (wyszukiwarka) najpierw mapa, jak okolica i miejsce z adresu
@@ -1103,6 +1143,16 @@ function route(hash = location.hash, boot = false) {
     if (id === 'thread') { if (isThread(extra)) setLayer('thread', false, extra); }
     else setLayer(isLayer(id) ? id : 'capitals', false);
     if (viewPrefs.view === 'list') setView('map', false);
+  } else if (kind === 'region') {
+    // #region/<kod ISTAT> (B-153): adres fokusu regionu bez mapy z papieru (fokus wektorowy). Region z mapą z papieru
+    // dostaje swój adres fokusu (plansza stolicy, enterFocus), a bez fokusu (?seamless=off) region jest tylko wybrany
+    const how = boot || location.hash === hash ? 'replace' : 'push';
+    const go = () => {
+      if (canFocus(id)) enterFocus(id, how, focusCode !== id);
+      else if (regionsMeta.has(id)) selectRegion(id, true);
+      else syncHash();
+    };
+    if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'dish') {
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku

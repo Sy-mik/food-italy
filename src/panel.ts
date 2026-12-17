@@ -37,10 +37,9 @@ interface Ctx {
   activeCats: Set<Category>;
   onDish: (d: DishEntry) => void;
   onExplainer: (id: ExplainerId, trigger: HTMLElement, dishId?: string) => void;
+  /** Wybór regionu z listy regionów w panelu startowym i przyciskiem „← region” w karcie dania albo prowincji: region
+   *  z fokusem robi fokus jak kliknięcie na mapie (B-137, od B-152 także „← region”). */
   onRegion: (code: string) => void;
-  /** Wybór regionu z listy regionów w panelu startowym (B-137: region z mapą z papieru robi fokus jak kliknięcie na mapie);
-   *  bez tego onRegion. Przyciski „← region” w kartach dania i prowincji zostają przy onRegion. */
-  onPickRegion?: (code: string) => void;
   /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
    *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta. */
   placesSlot?: boolean;
@@ -257,10 +256,11 @@ function list(items: DishEntry[]) {
 }
 
 /** Miejsca regionu z mapy z papieru w panelu fokusu (B-137): te same naklejki co na mapie, w wierszach jak dania
- *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca. */
-export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[]) {
+ *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca.
+ *  W fokusie wektorowym (B-153) miejsca z planszy stolicy pod innym tytułem; kliknięcie otwiera planszę na tym miejscu. */
+export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[], title = 'Places on the map') {
   if (!rows.length) return '';
-  return `<h3>Places on the map</h3><ul class="dish-list place-list">${rows.map((r) => {
+  return `<h3>${esc(title)}</h3><ul class="dish-list place-list">${rows.map((r) => {
     const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
     return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
         <strong>${esc(r.name)}</strong>${r.about ? `<small>${esc(r.about)}</small>` : ''}
@@ -402,7 +402,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   }
   el.querySelectorAll<HTMLButtonElement>('[data-id]').forEach((b) => (b.onclick = () => ctx.onDish(dishes.find((d) => d.id === b.dataset.id)!)));
   el.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.region!)));
-  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => (ctx.onPickRegion ?? ctx.onRegion)(b.dataset.pickRegion!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-pick-region]').forEach((b) => (b.onclick = () => ctx.onRegion(b.dataset.pickRegion!)));
   wireCuisine(el, (id) => { const d = dishes.find((x) => x.id === id); if (d) ctx.onDish(d); });
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));
