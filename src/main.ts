@@ -866,7 +866,9 @@ function render() {
   const top = phone ? 58 : pad;
   // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
   const padX = phone ? Math.max(pad, 44) : pad;
-  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
+  // w fokusie (karta zwinięta do tytułu) Włochy liczone nad połową karty, jak na starcie: inaczej wejście z linku albo
+  // zmiana okna w fokusie daje inną skalę mapy, a z nią inne przybliżenie fokusu niż po kliknięciu regionu (B-151)
+  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
   regionBounds.clear(); regionRings.clear();
   for (const s of seamless.values()) s.reproject();
