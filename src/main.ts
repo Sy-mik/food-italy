@@ -10,7 +10,6 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { boardPlaces } from './map/focus-places';
 import { placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
 import { createSheet, isPhone } from './bottom-sheet';
 import { initSearch } from './search';
@@ -432,7 +431,7 @@ async function openFocusPlace(id: string): Promise<boolean> {
 const placeRowsOf = new Map<string, Awaited<ReturnType<FocusCardMod['placeRows']>>>();
 /** Lista miejsc w panelu fokusu (sekcja data-places z panel.ts). Mapa z papieru: naklejki regionu z danymi kart, gdy obie
  *  rzeczy są wczytane; wiersz otwiera dużą kartę miejsca. Fokus wektorowy (B-153): miejsca z planszy stolicy
- *  (src/map/focus-places.ts); wiersz otwiera planszę na tym miejscu, która zdejmuje fokus (D-053). Region bez planszy
+ *  (src/map/focus-places.ts, leniwie: poza kawałkiem startowym); wiersz otwiera planszę na tym miejscu, która zdejmuje fokus (D-053). Region bez planszy
  *  stolicy listy nie ma. */
 function fillPlaces(code: string) {
   const sec = panelEl.querySelector<HTMLElement>('[data-places]'), city = CAPITAL_OF_REGION[code];
@@ -452,7 +451,7 @@ function fillPlaces(code: string) {
   const known = placeRowsOf.get(code);
   if (known) return show(known);
   // kawałek karty albo miasta się nie wczytał: listy nie ma, panel jak poza fokusem
-  const rows = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : boardPlaces(city);
+  const rows = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : import('./map/focus-places').then((m) => m.boardPlaces(city));
   void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 
