@@ -82,6 +82,10 @@ Po B-098 (B-142):
 
 - **„Wstecz” z dania otwartego z objaśnienia bez wjazdu z lewej** (Family, Pasta shape, plansza okolicy, paszport; kalendarz sezonów tak samo, choć dziś otwiera się na stronie Seasons) wraca do objaśnienia, w każdym trybie ruchu; kolejny „wstecz” wraca do dania sprzed objaśnienia, a „dalej” znowu do dania z objaśnienia. Miejsce z planszy okolicy wraca tak samo. Inne objaśnienie otwarte z Family (np. „What's in it”) wraca do Family po drodze przez kartę dania: między objaśnieniami zostaje wpis `#dish/…` z routera (`openDish` → `syncHash`, potem `pushState` w `showExplainer`), jak przy adresie wpisanym ręcznie. Mechanizm z B-098 jest wspólny: przejście z objaśnienia pod inny adres idzie przez `closeTo` (`explainers/close-to.ts`), które po zamknięciu przywraca wpis objaśnienia sprzed `syncHash` i dodaje nowy wpis. Wpis objaśnienia ma znacznik `fmXp` (`showExplainer` w `main.ts`), więc „wstecz” albo „dalej” na niego otwiera objaśnienie znowu na tym samym wpisie (z kartą dania pod spodem), bez nowego wpisu. Adres objaśnienia z daniem wpisany ręcznie dalej dodaje wpis karty dania pod objaśnieniem, jak dotąd. Zamknięcie ✕ i Esc bez zmian. Objaśnienie otwiera się na nowo z adresu: zakładka albo zaznaczenie zmienione w nim przed przejściem, których nie ma w adresie, wracają do stanu z adresu.
 
+Po B-130 (B-145):
+
+- **Ręcznie wpisany `#explainer/capitals/<klucz bez planszy>`** (stolica bez planszy albo nieznane id), gdy wpis pod spodem pokazuje to samo (mapa albo ta sama karta dania): `route` cofa się z nowego wpisu przeglądarki (`history.back()`), więc „wstecz” nie stoi już w miejscu. Usunąć wpisu przeglądarka nie pozwala: zostaje jako „dalej”, a przejście na niego od razu wraca. Bez zmian: otwarta plansza, fokus regionu, planer, link w aplikacji, start z adresu i danie (`#explainer/capitals/fontina` otwiera kartę dania).
+
 ## Nachylenie: na razie nie
 
 ### Dlaczego to nie jest mała zmiana
