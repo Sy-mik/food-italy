@@ -30,17 +30,7 @@ const at = (a: number, ds: number): [number, number] => { const r = coastR(a) + 
 const bump = (x: number, y: number, cx: number, cy: number, r: number, h: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * (0.5 + 0.5 * Math.cos(Math.PI * d)); };
 const cone = (x: number, y: number, cx: number, cy: number, r: number, h: number, p: number) => { const d = Math.hypot(x - cx, y - cy) / r; return d >= 1 ? 0 : h * Math.pow(1 - d, p); };
 
-// Wezuwiusz: szeroka podstawa o wklęsłych zboczach, na niej dwa stożki. Gran Cono (ścięty, z kraterem) jest wyższy
-// i stoi z prawej, Monte Somma niższa z lewej, między nimi wyraźne siodło. Oba wierzchołki leżą prawie na tej samej
-// przekątnej (x + y), bo w rzucie izometrycznym to, co dalej, wypada wyżej na ekranie i Somma przerastałaby stożek.
-const VX = 78, VY = 19, GX = 80, GY = 17, SX = 63, SY = 28, VCITY = 6.5;   // do VCITY miasto wchodzi na dolne zbocza
-const VBARE = 24, VSCRUB = 15;   // od VBARE goła skała, od VSCRUB zarośla, niżej las
-// Próba z 8 grudnia 2026: wulkan nie stoi już na kaflu, tylko w tle na własnym, dużym polu (buildVolcano, World.field).
-// Na kaflu jego wysokość jest zerowa, więc wschodni brzeg zajmują przedmieścia, pola i miasteczka; gałęzie kodu
-// dla zboczy na kaflu zostały, ale nic nie rysują. Jeśli próba zostaje, trzeba je usunąć.
-function vesu(_x: number, _y: number) { return 0; }
-/** strugi zastygłej lawy schodzące ze stożka */
-const flow = (x: number, y: number) => { const a = Math.atan2(y - GY, x - GX), d = Math.hypot(x - GX, y - GY); return d < 30 && h3(Math.round(a * 8 + Math.sin(d / 5) * 0.8), 5, 5) < 0.22; };
+// Wezuwiusz nie stoi na kaflu, tylko w tle na własnym, dużym polu (buildVolcano, World.field); na kaflu nie ma kodu zboczy.
 // wzgórza: Vomero i Capodimonte
 const VOX = 22, VOY = 100;
 const vomero = (x: number, y: number) => bump(x, y, VOX, VOY, 22, 18);
@@ -55,13 +45,12 @@ function height(x: number, y: number) {
   const ds = dSea(x, y); if (ds <= 0) return -1;
   for (const [a, b, c, d, h] of FLATS) if (x >= a && x <= b && y >= c && y <= d) return h;
   // szczyt Vomero jest ścięty na płasko pod zamek
-  return Math.max(0, Math.round(Math.min(vesu(x, y) > 1 ? 99 : 22, (Math.min(8, ds / 5.5) + vesu(x, y) + vomero(x, y) + capod(x, y))) * Math.min(1, ds / 4)));
+  return Math.max(0, Math.round(Math.min(22, (Math.min(8, ds / 5.5) + vomero(x, y) + capod(x, y))) * Math.min(1, ds / 4)));
 }
 /** dzielnice: 1 stare miasto, 2 Chiaia i Vomero, 3 pas przy porcie, 4 przedmieścia i pola, 5 miasteczka pod wulkanem, 0 nic */
 function zone(x: number, y: number) {
-  const v = vesu(x, y), ds = dSea(x, y);
+  const ds = dSea(x, y);
   if (ds < 1) return 0;
-  if (v > VCITY) return v < 9.5 && ds < 18 ? 5 : 0;
   if (x > 92) return 5;
   if (y < 24) return 4;
   if (x > 57 && y <= 50) return 3;
@@ -113,21 +102,17 @@ function build(w: World): CityActors {
         }
         continue;
       }
-      const v = vesu(x, y), volc = v > VCITY && !islet(x, y), zn = zone(x, y);
+      const zn = zone(x, y);
       let top: Mat;
       if (islet(x, y)) top = y >= 91 ? 'stoneL' : n < 0.5 ? 'tufU1' : 'tufU2';
-      else if (volc) top = v >= VBARE || (v >= 12 && flow(x, y)) ? (n < 0.45 ? 'vesA' : n < 0.8 ? 'vesB' : 'vesC')
-        : v >= VSCRUB ? (n < 0.3 ? 'vesB' : n < 0.68 ? 'scrub1' : n < 0.94 ? 'scrub2' : 'broom')
-        : n < 0.42 ? 'pop2' : n < 0.78 ? 'tree2' : 'scrub2';
       else if (ds < 1.3) top = 'stoneL';
       else if (promenade(x, y)) top = ds < 3 ? ((x + y) & 1 ? 'paveL' : 'trav') : n < 0.5 ? 'bas1' : 'bas2';
       else if (villa(x, y) || capod(x, y) > 2.5 || (vomero(x, y) > 4 && vomero(x, y) < 15.5)) top = grass(x, y);
       else if (zn === 1) top = n < 0.5 ? 'bas1' : 'bas2';
       else if (zn === 4 || (zn === 5 && ds > 5)) top = patch(x, y) === 1 ? (x % 2 ? 'soil' : n < 0.5 ? 'tomG' : 'pop2') : grass(x, y);
       else top = n < 0.5 ? 'side1' : 'side2';
-      tag(volc ? T.vesuvio : 0);
-      for (let z = 0; z <= h; z++) set(x, y, z, z === h ? top : volc ? (h3(x, y, z) < 0.5 ? 'lava2' : 'soil2') : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2');
-      tag(0);
+      tag(0);   // po polach morza tag zostaje ustawiony
+      for (let z = 0; z <= h; z++) set(x, y, z, z === h ? top : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2');
       for (let z = -1; z >= ZMIN; z--) {
         const k = h3(x, y, z);
         set(x, y, z, z === -1 ? 'bed' : z >= -9 ? (k < 0.05 ? 'stoneS' : h3(x >> 1, y >> 1, z) < 0.5 ? 'tuff1' : 'tuff2') : h3(x >> 1, y, z) < 0.5 ? 'rock' : 'rock2');
@@ -366,20 +351,10 @@ function build(w: World): CityActors {
     seed(77);
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
       const h = H(x, y); if (h < 0 || get(x, y, h + 1) || isBlocked(x, y)) continue;
-      const r = rnd(), vo = vomero(x, y), v = vesu(x, y), zn = zone(x, y);
+      const r = rnd(), vo = vomero(x, y), zn = zone(x, y);
       if ((vo > 4 && vo < 15.5 && r < 0.3) || (capod(x, y) > 2.5 && r < 0.4)) { set(x, y, h + 1, r < 0.1 ? 'tree3' : r < 0.2 ? 'tree1' : 'tree2'); if (r < 0.08) set(x, y, h + 2, 'tree3'); }
-      else if (v > VCITY && v < VSCRUB && zn !== 5 && r < 0.2) { tag(T.vesuvio); set(x, y, h + 1, r < 0.1 ? 'tree2' : 'pop2'); tag(0); }
       else if (zn === 4) { const k = patch(x, y); if (k === 2 ? x % 3 === 0 && y % 3 === 0 : k === 0 && r < 0.05) set(x, y, h + 1, k === 2 ? ((x + y) % 2 ? 'olive1' : 'olive2') : 'tree2'); }
     }
-    // pola pomidorów między miasteczkami pod wulkanem
-    tag(T.vesuvio);
-    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
-      const v = vesu(x, y), h = H(x, y);
-      if (h < 0 || zone(x, y) !== 5 || v < 2 || get(x, y, h + 1) || h3(x >> 3, y >> 3, 12) < 0.4) continue;
-      if (x % 2) { set(x, y, h, 'soil'); continue; }
-      set(x, y, h, h3(x, y, 6) < 0.5 ? 'tomG' : 'tomG2'); if (h3(x, y, 8) < 0.3) set(x, y, h + 1, 'tomR');
-    }
-    tag(0);
   }
 
   /* ---------- pole w tle: Wezuwiusz. Szeroki masyw za miastem, poza siatką działek ---------- */
