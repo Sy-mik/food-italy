@@ -2,11 +2,15 @@
 // 1) `coords`, jeśli są (na razie żaden wpis ich nie ma), 2) środek prowincji z `provinces` leżących w danym regionie
 //    (średnia środków, gdy jest ich kilka), 3) punkt wewnątrz regionu (createInterior, ten sam co dla etykiet).
 // Napój z `alsoIn` ma pieczątkę w każdym swoim regionie. Pieczątki w tym samym punkcie rozkładamy w siatkę
-// (przesunięcia w pikselach ekranu, więc siatka ma stały rozmiar przy każdym zoomie).
+// (przesunięcia w pikselach ekranu, więc siatka ma stały rozmiar przy każdym zoomie). Tak samo stoją pieczątki dań
+// w fokusie wektorowym regionu na mapie dań (B-157, src/main.ts).
 import type { DrinkEntry } from './data';
 
-export interface Spot {
-  d: DrinkEntry;
+/** Co trzeba wiedzieć o wpisie, żeby postawić jego pieczątkę: napój albo danie. */
+type Placeable = { region: string; coords?: [number, number]; provinces?: string[]; alsoIn?: string[] };
+
+export interface Spot<T extends Placeable = DrinkEntry> {
+  d: T;
   /** region, w którym stoi ta pieczątka (główny albo z alsoIn) */
   region: string;
   x: number;
@@ -27,8 +31,9 @@ export const STAMP_GAP = 30;
 /** Próg łączenia punktów w grupę, w jednostkach mapy przy zoomie 1 (≈ piksele widoku całych Włoch). */
 const MERGE = 14;
 
-export function placeDrinks(list: DrinkEntry[], ctx: PlaceCtx): Spot[] {
-  const spots: Spot[] = [];
+/** `merge`: próg łączenia w tych samych jednostkach (fokus regionu na mapie dań liczy go z przybliżenia fokusu). */
+export function placeDrinks<T extends Placeable>(list: T[], ctx: PlaceCtx, merge = MERGE): Spot<T>[] {
+  const spots: Spot<T>[] = [];
   for (const d of list) {
     for (const region of [d.region, ...(d.alsoIn ?? [])]) {
       let pt: [number, number] | null = null;
@@ -43,9 +48,9 @@ export function placeDrinks(list: DrinkEntry[], ctx: PlaceCtx): Spot[] {
   }
   // punkty bliżej niż MERGE jednostek mapy łączymy w jedną grupę (np. środek prowincji i punkt regionu w Valle d'Aosta),
   // grupa stoi w średnim punkcie, a pieczątki układają się w siatkę
-  const groups: Spot[][] = [];
+  const groups: Spot<T>[][] = [];
   for (const s of spots) {
-    const g = groups.find((g) => Math.hypot(g[0].x - s.x, g[0].y - s.y) < MERGE);
+    const g = groups.find((g) => Math.hypot(g[0].x - s.x, g[0].y - s.y) < merge);
     if (g) g.push(s); else groups.push([s]);
   }
   for (const g of groups) {
