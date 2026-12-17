@@ -71,8 +71,10 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url, { waitUntil: 'networkidle' });
-  // plansza buduje się kilka sekund; strona ustawia body[data-ready] albo body[data-error]
-  await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error, null, { timeout: 180_000 });
+  // plansza buduje się kilka sekund; strona ustawia body[data-ready] albo body[data-error]. Strona, która zawisła po
+  // błędzie, nie ustawi żadnego, więc przy limicie czasu zgłaszamy też zebrane błędy strony
+  await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error, null, { timeout: 180_000 })
+    .catch((e) => { throw new Error([e.message, ...errors].join('\n')); });
   const err = await page.evaluate(() => document.body.dataset.error);
   if (err || errors.length) throw new Error(err ?? errors.join('\n'));
   // czcionki, których slajdy faktycznie używają, są wczytane (scripts/export-fonts.mjs)
