@@ -193,7 +193,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Gotowe, gdy:** domyślna mapa Sycylii to mapa z papieru z 16 miejscami planszy Palermo (11 winiet i 5 pieczątek), z dużą kartą, panelem i adresami miejsc. Flaga pokazuje pixel-art ze zbliżeniami jak dziś, a `?board3x3` planszę 3×3. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca z `WIDOK-PLANSZY.md` (dopasowanie konturów, zrzuty, pomiar klatek). Kontrola przed oddaniem (niżej) przechodzi.
 
-   **Stan (15 grudnia 2026): nie zaczęte.** Od 17 grudnia 2026 wiadomo, na co czeka: B-124 idzie po B-106, a cały łańcuch płynnego przybliżania (poprawki Kalabrii B-102 i paczki B-104–B-106) czeka na werdykt próby B-114, czyli wybór sposobu rysowania mapy z papieru od oddalenia do pełnej planszy, z pomiarem w Safari na iPhonie. Po B-106 idą też 7c i, za nią, 7d.
+   **Stan (15 grudnia 2026): nie zaczęte.** Stan na 17 grudnia 2026: B-124 idzie po B-106, a cały łańcuch płynnego przybliżania (poprawki Kalabrii B-102 i paczki B-104–B-106) czeka na werdykt próby B-114, czyli wybór sposobu rysowania mapy z papieru od oddalenia do pełnej planszy, z pomiarem w Safari na iPhonie. Po B-106 idą też 7c i, za nią, 7d.
 
    **7b. Treść czterech regionów** (B-125; po B-123). Tylko ramy; miejsc i faktów ten plan nie wybiera.
    - **Ile:** 5–7 miejsc na region (liczba z pozycji B-125). Każde w kształcie tagu planszy (`TagInfo` w `engine.ts`: `id`, nazwa „miejsce · co”, tekst, dania, `more`, źródła) i z punktem [długość, szerokość].
