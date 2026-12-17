@@ -14,11 +14,9 @@
 // Użycie (d3-contour w devDependencies): node scripts/flat-map/build.mjs <region>
 // Wynik: src/explainers/capitals/regions/data/<region>.flat.json
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
+import { contours } from 'd3-contour';
 
-const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url);
-const { contours } = require('d3-contour');
 const ROOT = new URL('../../', import.meta.url).pathname, CACHE = `${ROOT}.geo-cache`;
 const OSM = JSON.parse(readFileSync(new URL('./osm-places.json', import.meta.url), 'utf8'));
 const { REGIONS } = await import('./regions.mjs');
