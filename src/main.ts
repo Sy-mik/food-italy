@@ -508,6 +508,8 @@ const FM_R = 13, FM_ICON = 16;
 let osmTowns: Record<string, [number, number]> | null = null, osmLoading = false;
 type FocusTown = { name: string; x: number; y: number };
 let focusTowns: FocusTown[] = [], focusSpots: Spot<DishEntry>[] = [];
+/** region, filtry i wczytanie miast, dla których liczono miejsca; render (nowy rzut) czyści */
+let marksKey = '';
 /** zoom, przy którym liczono nazwy miast; 0: do przeliczenia (placeCapitals przestawia nazwy stolic) */
 let marksAtK = 0;
 const dishPlaceCtx = {
@@ -523,15 +525,20 @@ function drawFocusMarks() {
     osmLoading = true;
     void import('../scripts/flat-map/osm-places.json').then((m) => { osmTowns = m.towns as unknown as Record<string, [number, number]>; drawFocusMarks(); }, () => { osmLoading = false; });
   }
-  const f = code ? regions.find((r) => r.properties.reg_istat_code === code) : undefined;
-  focusTowns = f && osmTowns ? Object.entries(osmTowns).flatMap(([name, ll]) => {
-    const p = projection(ll);
-    return p && name !== REGION_CAPITALS[code!]?.name && regionHas(f, p) ? [{ name, x: p[0], y: p[1] }] : [];
-  }) : [];
-  // w siatkę łączą się pieczątki bliżej niż dwie komórki siatki na ekranie w kadrze fokusu (zoomToFocus)
-  const kf = f ? frameK(f, 9, FOCUS_K) : 1;
-  focusSpots = f ? placeDrinks(dishesByRegion(code!).filter((d) => state.activeCats.has(d.category)), dishPlaceCtx, (2 * STAMP_GAP) / kf) : [];
-  if (code) clearCapital(focusSpots, code, kf);
+  // miejsca liczone raz na region, filtry i rzut: wybór dania (na telefonie karta od dołu zmienia kadr) ich nie przestawia
+  const key = code ? `${code}|${[...state.activeCats].join()}|${!!osmTowns}` : '';
+  if (key !== marksKey) {
+    marksKey = key;
+    const f = code ? regions.find((r) => r.properties.reg_istat_code === code) : undefined;
+    focusTowns = f && osmTowns ? Object.entries(osmTowns).flatMap(([name, ll]) => {
+      const p = projection(ll);
+      return p && name !== REGION_CAPITALS[code!]?.name && regionHas(f, p) ? [{ name, x: p[0], y: p[1] }] : [];
+    }) : [];
+    // w siatkę łączą się pieczątki bliżej niż dwie komórki siatki na ekranie w kadrze fokusu (zoomToFocus)
+    const kf = f ? frameK(f, 9, FOCUS_K) : 1;
+    focusSpots = f ? placeDrinks(dishesByRegion(code!).filter((d) => state.activeCats.has(d.category)), dishPlaceCtx, (2 * STAMP_GAP) / kf) : [];
+    if (code) { clearCapital(focusSpots, code, kf); spreadSpots(focusSpots, code, kf); }
+  }
   const tg = gFocusTowns.selectAll<SVGGElement, FocusTown>('g.focus-town').data(focusTowns, (t) => t.name).join((e) => {
     const g = e.append('g').attr('class', 'focus-town').attr('aria-hidden', 'true');
     g.append('circle').attr('r', 2.5);
@@ -559,14 +566,17 @@ function drawFocusMarks() {
     .on('click', open)
     .on('keydown', (e: KeyboardEvent, s) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e, s); } });
   mg.select('use').attr('href', (s) => `#ic-${iconFor(s.d)}`);
+  // wybrana pieczątka (×1,35) na wierzchu; przeniesienie w drzewie zdejmuje fokus klawiatury, więc wraca na nią
+  const active = document.activeElement;
   mg.filter('.selected').raise();
+  if (active instanceof SVGElement && active !== document.activeElement && active.isConnected) active.focus({ preventScroll: true });
   marksAtK = 0;
   rescaleFocusMarks();
 }
 /** Grupa pieczątek, która w kadrze fokusu (przybliżenie k) wchodzi na herb albo kropkę stolicy regionu, wisi pod nim
  *  (np. sześć dań z prowincji MI pod herbem Milano), żeby herb, który otwiera planszę, nie zasłaniał pieczątek. */
 function clearCapital(spots: Spot<DishEntry>[], code: string, k: number) {
-  const [cx, cy] = projection(REGION_CAPITALS[code].coords)!, r = (CAPITAL_OF_REGION[code] ? CAP_BUILT_R : CAP_R) + 2;
+  const [cx, cy] = projection(REGION_CAPITALS[code].coords)!, r = (CAPITAL_OF_REGION[code] ? CAP_BUILT_R + 4 : CAP_R + 2);
   const groups = new Map<string, Spot<DishEntry>[]>();
   for (const s of spots) groups.set(`${s.x},${s.y}`, [...(groups.get(`${s.x},${s.y}`) ?? []), s]);
   for (const g of groups.values()) {
@@ -575,6 +585,32 @@ function clearCapital(spots: Spot<DishEntry>[], code: string, k: number) {
     const top = Math.min(...g.map((s) => s.dy));
     for (const s of g) { s.x = cx; s.y = cy; s.dy += r + FM_R + 2 - top; }
   }
+}
+/** Pieczątki, które w kadrze fokusu (przybliżenie k) stoją bliżej niż komórka siatki od siebie (siatki sąsiednich grup,
+ *  grupa pod herbem) albo od herbu stolicy, rozsuwamy parami (kilkadziesiąt kroków, jak miejsca otwartej okolicy w warstwie
+ *  Places); przesunięcie w px ekranu, jak siatka. */
+function spreadSpots(spots: Spot<DishEntry>[], code: string, k: number) {
+  const [cx, cy] = projection(REGION_CAPITALS[code].coords)!.map((v) => v * k), min = (CAPITAL_OF_REGION[code] ? CAP_BUILT_R + 4 : CAP_R + 2) + FM_R;
+  const at = spots.map((s) => ({ x: s.x * k + s.dx, y: s.y * k + s.dy }));
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let i = 0; i < at.length; i++) {
+      for (let j = i + 1; j < at.length; j++) {
+        let ux = at[j].x - at[i].x, uy = at[j].y - at[i].y;
+        const d = Math.hypot(ux, uy);
+        if (d >= STAMP_GAP) continue;
+        if (d < 0.01) { ux = 1; uy = 0; } else { ux /= d; uy /= d; }
+        const push = (STAMP_GAP - d) / 2 + 0.5;
+        at[i].x -= ux * push; at[i].y -= uy * push; at[j].x += ux * push; at[j].y += uy * push;
+        moved = true;
+      }
+      // herb stoi w miejscu: odsuwa się tylko pieczątka (prosto w dół, gdy leży dokładnie na nim)
+      const ux = at[i].x - cx, uy = at[i].y - cy, d = Math.hypot(ux, uy);
+      if (d < min) { at[i].x += d < 0.01 ? 0 : (ux / d) * (min - d + 0.5); at[i].y += d < 0.01 ? min : (uy / d) * (min - d + 0.5); moved = true; }
+    }
+    if (!moved) break;
+  }
+  spots.forEach((s, i) => { s.dx = at[i].x - s.x * k; s.dy = at[i].y - s.y * k; });
 }
 /** Stały rozmiar kropek i pieczątek na ekranie; nazwy miast przeliczane, gdy zoom zmieni się o ponad 3% (jak placeCapitals). */
 function rescaleFocusMarks() {
@@ -818,6 +854,7 @@ function goRegion(code: string, viaCity: boolean, trigger?: HTMLElement | null) 
 
 // ---------- rysowanie ----------
 function render() {
+  marksKey = '';
   width = wrap.clientWidth;
   height = wrap.clientHeight;
   svg.attr('viewBox', `0 0 ${width} ${height}`);
