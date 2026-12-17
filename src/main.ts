@@ -1119,7 +1119,7 @@ function showPlanner(hash: string, boot: boolean) {
 const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h); };
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
-function route(hash = location.hash, boot = false) {
+function route(hash = location.hash, boot = false, from?: string) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'plan') {
     // #plan albo #plan/liguria:2,lazio:3: trasę czyta planer (src/planner/plan.ts)
@@ -1193,6 +1193,9 @@ function route(hash = location.hash, boot = false) {
     // otwiera swoją kartę, reszta zostaje na mapie Włoch, a adres pokazuje to, co widać (syncHash). Sam
     // #explainer/capitals (bez klucza) dalej otwiera domyślną planszę
     const d = dishes.find((x) => x.id === extra);
+    // B-145: adres wpisany ręcznie (from: adres wpisu pod spodem), który nic nie zmienia, bo wpis pod spodem pokazuje to samo:
+    // cofamy się z nowego wpisu przeglądarki, żeby „wstecz” nie stało w miejscu (hashchange po powrocie pomija focusSkip)
+    if (!d && from === panelHash() && !explainerOpen && !focusCode) { focusSkip = { h: from, t: Date.now() }; history.back(); return; }
     const go = () => { if (d) openDish(d); else syncHash(); };
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && isExplainerId(id)) {
@@ -1260,7 +1263,7 @@ window.addEventListener('hashchange', (e) => {
     closeExplainer();
     if (location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
-  route();
+  route(location.hash, false, new URL(e.oldURL).hash);
 });
 initPassportToast((href) => route(href));
 // nitki: danie otwarte w innej karcie przeglądarki przesuwa postęp bez przerysowania karty (scena 8-bit gra dalej)

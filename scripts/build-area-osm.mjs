@@ -15,7 +15,8 @@ const outDir = join(root, 'src', 'explainers', 'areas', 'boards', 'data');
 /** origin: [lat, lon] punktu, który trafia w pole `at`; scale: voxele na km; north: kierunek północy na siatce; nx, ny: wymiary siatki
  *  x0, y0: pole projekcji w rogu siatki. Projekcja się nie zmienia, gdy siatka rośnie: nowe klocki dostają tylko inne x0, y0, nx, ny,
  *  więc pola wpisane w plikach plansz zostają ważne (Mondello: od Capo Gallo po Arenellę, z całym Monte Pellegrino).
- *  check: punkty z nagłówka planszy v1 (lat, lon → oczekiwane pole) do samokontroli projekcji. points: budowle stawiane ręcznie. */
+ *  check: punkty kontrolne (nazwa, lat, lon → oczekiwane pole) do samokontroli projekcji; dla `mondello` przepisane z nagłówka
+ *  usuniętej planszy v1 (boards/mondello.ts). points: budowle stawiane ręcznie. */
 const AREAS = {
   // Same wysokości dla planszy mondello-monti (rzeźba Monte Gallo i Monte Pellegrino): projekcja jak `mondello`, siatka sięga
   // 24 pola dalej na północ, żeby objąć całe Monte Gallo z tylną ścianą nad Barcarello. Tryb `eleOnly`: bez zapytania do Overpass,
@@ -419,7 +420,7 @@ writeFileSync(file, A.slim
   ? `{\n${Object.entries(out).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'streets' ? `[\n${v.map((q) => `  ${JSON.stringify(q)}`).join(',\n')}\n ]` : JSON.stringify(v)}`).join(',\n')}\n}\n`
   : JSON.stringify(out, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 
-console.log(`Samokontrola projekcji (pole wyliczone / pole z nagłówka planszy v1):`);
+console.log(`Samokontrola projekcji (pole wyliczone / pole oczekiwane):`);
 for (const [name, la, lo, ex, ey] of A.check) { const [x, y] = proj(la, lo).map((v, i) => v + (i ? A.y0 : A.x0)); console.log(`  ${name}: (${x.toFixed(1)}, ${y.toFixed(1)}) / (${ex}, ${ey})  różnica ${Math.hypot(x - ex, y - ey).toFixed(1)}`); }
 const cnt = {}; for (const c of cover) cnt[c] = (cnt[c] ?? 0) + 1;
 console.log(`Linia brzegowa: ${coast.length} odcinków, obszary: ${nc}. Pokrycie: ${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(', ')}.`);

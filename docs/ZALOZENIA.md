@@ -40,7 +40,7 @@ Danie ma trzy poziomy dokładności położenia. Wyższy poziom ma pierwszeństw
 2. `provinces` (sigle, np. `GE`): jedna lub kilka prowincji.
 3. Brak obu pól: danie całego regionu.
 
-Pozostałe pola: `id`, `name.it`/`name.pl`, `category` (10 kategorii), `featured` (czy danie widać na widoku krajowym), `icon`, `tags` (DOP/IGP/STG/PAT/Slow Food), `description.pl`, `sources` (co najmniej jedno źródło).
+Pozostałe pola: `id`, `name.it` (opcjonalnie `name.en` i `name.pl`), `category` (10 kategorii), `featured` (czy danie widać na widoku krajowym), `icon`, `tags` (DOP/IGP/STG/PAT/Slow Food), `description.en` i/lub `description.pl` (nowe opisy po angielsku), `sources` (co najmniej jedno źródło).
 
 **Decyzje:**
 - Regiony są identyfikowane kodem ISTAT, a prowincje siglą. Sigle są czytelne przy ręcznej edycji, a reforma sardyńska z 2026 r. przenumerowała kody prowincji na Sardynii.

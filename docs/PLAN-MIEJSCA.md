@@ -1,6 +1,6 @@
 # Plan: miejsca z kanału na mapie (do realizacji w Claude Code)
 
-*Stan na 7 grudnia 2026. Repo: `food-italy`. Krok 7 dotyczy repo `sycylia-pipeline`.*
+*Zapisany 7 grudnia 2026, uzupełniany przy kolejnych krokach: stan podają daty przy wpisach. Repo: `food-italy`. Krok 7 dotyczy repo `sycylia-pipeline`.*
 
 ## Po co
 
@@ -229,10 +229,10 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 
 - Nowy zestaw `dev/carousel-kit.ts` i strona `dev/<okolica>-carousel.html`. Skrypt `npm run export:carousel -- <okolica>` (flagi tylko po `--`) zapisuje `exports/<okolica>-NN.png`. Wymóg slajdu z profilem smaku dotyczy tylko story, tu go nie ma.
 - Slajdy, które eksport produkuje:
-  1. **Mapa do zapisania:** cała plansza z numerami miejsc i legendą po polsku.
+  1. **Mapa do zapisania:** cała plansza z numerami miejsc i legendą (domyślnie po angielsku, `--lang pl` po polsku).
   2. **Po jednym zbliżeniu na miejsce:** przybliżony fragment planszy, nazwa i jeden konkret z `facts` albo `tip`.
 - Plansza skalowana tylko o całkowitą krotność, bez wygładzania (`image-rendering: pixelated`), żeby piksele zostały ostre.
-- Teksty slajdów z pól `pl`. Kontrola strefy bezpiecznej jak w story.
+- Teksty slajdów z pól `en`, a z `--lang pl` z pól `pl`. Kontrola strefy bezpiecznej jak w story.
 - Eksport nie składa całego posta. Zdjęcia i kolejność zostają w `sycylia-pipeline`, a Szymon wstawia slajdy z planszą między zdjęcia.
 
 **Gotowe, gdy:** `npm run export:carousel -- mondello-capo-gallo` daje pliki 1080×1350 (z `--ratio 3:4`: 1080×1440), czytelne na telefonie w skali siatki profilu, a błąd strefy bezpiecznej przerywa eksport.
@@ -241,7 +241,7 @@ W repo jest już eksport story: `npm run export`, `scripts/export-story.mjs`, `d
 - `dev/carousel-kit.ts` (`renderCarousel(okolica, { rotation })`), `dev/carousel.css`, strona `dev/mondello-capo-gallo-carousel.html`, skrypt `scripts/export-carousel.mjs`. Eksport daje 9 plików: mapa i 8 zbliżeń, w kolejności miejsc z planszy `mondello-monti`. Skrypt sprawdza wymiary zapisanych PNG.
 - Plansza powstaje raz, bez nieba i chmur (papier slajdu za nią), w pierwszym obrocie, w którym widać wszystkie miejsca. Dla Mondello to obrót 1: w startowym Barcarello stoi za Monte Gallo. Inny obrót: `renderCarousel(…, { rotation })`.
 - Cała plansza ma 2836 × 1650 pikseli, więc na slajd 1 jest **zmniejszona dokładnie 3 razy** (piksel ze środka bloku 3 × 3, bez mieszania kolorów). Powiększenie całkowite nie jest tu możliwe. Zbliżenia są powiększone 1–4 razy (`image-rendering: pixelated`), największa krotność, przy której miejsce mieści się w kadrze.
-- Numery i legenda są w HTML z pól `pl`. Konkret na slajdzie zbliżenia to `tip`, a bez niego pierwszy fakt. Brak obu przerywa eksport. Pod planszą jest podpis źródeł (OSM, kafle wysokości), jak pod planszą na stronie.
+- Numery i legenda są w HTML z pól `pl` (od B-111 domyślnie z pól `en`, `--lang pl` daje polskie). Konkret na slajdzie zbliżenia to `tip`, a bez niego pierwszy fakt. Brak obu przerywa eksport. Pod planszą jest podpis źródeł (OSM, kafle wysokości), jak pod planszą na stronie.
 - Strefa bezpieczna: wszystko w `.frame` (ramka 72–84 px od krawędzi). Eksport przerywa się bez zapisu plików, gdy treść się nie mieści albo jakikolwiek element, także numer na planszy, wystaje z ramki.
 
 ## Krok 6. Publikacja i indeks dla kanału
