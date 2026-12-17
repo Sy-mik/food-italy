@@ -1,6 +1,6 @@
 import './tokens.css';
 import './style.css';
-import { geoPath, geoContains } from 'd3-geo';
+import { geoPath } from 'd3-geo';
 import { pointers, select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
@@ -49,7 +49,6 @@ const state = {
   activeCats: new Set<Category>(Object.keys(CATEGORIES) as Category[]),
   panel: { kind: 'intro' } as PanelState,
   selectedRegion: null as string | null,
-  selectedProvince: null as string | null,
 };
 
 // ---------- dane geograficzne (src/map/geo.ts) ----------
@@ -362,7 +361,7 @@ let focusCode: string | null = null;
 /** znacznik programowego ruchu kamery fokusu (zoomToFocus, zmiana okna): w jego trakcie małe k nie wychodzi z fokusu */
 let focusFly: object | null = null;
 /** mapa sprzed fokusu (panel, zaznaczenie, kadr): „wstecz” z fokusu do niej wraca */
-let focusUnder: { panel: PanelState; region: string | null; province: string | null; t: ZoomTransform } | null = null;
+let focusUnder: { panel: PanelState; region: string | null; t: ZoomTransform } | null = null;
 /** wyjście bez „wstecz” zdejmuje wpis fokusu (history.back); `then` po popstate */
 let focusPop: { then?: () => void; from: string } | null = null;
 /** zdarzenie hashchange po tym zdjęciu nie idzie do routera (adres i panel ustawia już leaveFocus) */
@@ -461,7 +460,7 @@ function fillPlaces(code: string) {
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true) {
   const hash = focusHash(code);
   if (!focusCode) {
-    focusUnder = { panel: state.panel, region: state.selectedRegion, province: state.selectedProvince, t: state.transform };
+    focusUnder = { panel: state.panel, region: state.selectedRegion, t: state.transform };
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
     else if (how !== 'keep') setHash(hash);
@@ -472,7 +471,6 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (paper(code)) void loadFc().then((m) => m.prefetch(code), () => {});
   focusCode = code;
   state.selectedRegion = code;
-  state.selectedProvince = null;
   // telefon: karta zwinięta do tytułu regionu, więcej mapy nad nią; przed kadrem, bo kadr liczy się nad kartą
   if (isPhone()) sheet.set('peek');
   if (paper(code) && !seamless.has(code) && !seamlessLoading.has(code)) loadSeamless(code);
@@ -548,7 +546,6 @@ function exitFocusBack() {
   const u = focusUnder;
   dropFocus();
   state.selectedRegion = u?.region ?? null;
-  state.selectedProvince = u?.province ?? null;
   const p = u?.panel ?? { kind: 'intro' };
   if (p.kind === 'intro') sheet.set('peek');
   if (u) {
@@ -561,7 +558,6 @@ function exitFocusBack() {
 /** Zdjęcie zaznaczenia (morze, Esc): panel startowy, kamera zostaje; z fokusem wychodzi przez drawFocus. */
 function clearSelection() {
   state.selectedRegion = null;
-  state.selectedProvince = null;
   sheet.set('peek');
   setPanel({ kind: 'intro' });
 }
@@ -850,7 +846,6 @@ function inView(f: Feature) {
 
 function highlight() {
   gRegions.selectAll<SVGPathElement, Geo<RegionProps>>('path').classed('selected', (d) => d.properties.reg_istat_code === state.selectedRegion);
-  gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('selected', (d) => d.properties.prov_acr === state.selectedProvince);
   drawCapitals();
   mapPlots?.region(state.selectedRegion);
   drawFocus();
@@ -897,8 +892,8 @@ function setPanel(p: PanelState) {
   syncPage();
 }
 
-/** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania albo
- *  prowincji (B-152): region z mapą z papieru robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii,
+/** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania
+ *  (B-152): region z mapą z papieru robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii,
  *  więc „wstecz” wraca do dania), inne tylko zaznaczenie i kadr, jak dotąd (bez planszy stolicy, którą na komputerze
  *  otwiera kliknięcie regionu na mapie, goRegion). */
 function pickRegion(code: string) {
@@ -910,17 +905,9 @@ function pickRegion(code: string) {
 
 function selectRegion(code: string, zoomIn: boolean) {
   state.selectedRegion = code;
-  state.selectedProvince = null;
   sheet.raise('half');
   if (zoomIn) frameRegion(regions.find((r) => r.properties.reg_istat_code === code)!);
   setPanel({ kind: 'region', code });
-}
-
-function selectProvince(p: Geo<ProvProps>) {
-  state.selectedRegion = p.properties.reg_istat_code;
-  state.selectedProvince = p.properties.prov_acr;
-  sheet.raise('half');
-  setPanel({ kind: 'province', code: p.properties.reg_istat_code, acr: p.properties.prov_acr, name: p.properties.prov_name, contains: (c) => geoContains(p, c) });
 }
 
 function openDish(d: DishEntry, vs?: string) {
@@ -943,7 +930,6 @@ function openArea(id: string, spotIds?: string[]) {
   const a = areaById(id);
   if (!a) return;
   state.selectedRegion = a.region;
-  state.selectedProvince = null;
   sheet.raise('half');
   state.panel = { kind: 'area', id };
   if (layers.layer !== 'areas') setLayer('areas', false);
@@ -956,7 +942,6 @@ function openSpot(id: string) {
   const hit = spotById(id);
   if (!hit) return;
   state.selectedRegion = hit.area.region;
-  state.selectedProvince = null;
   sheet.raise('half');
   state.panel = { kind: 'spot', id };
   if (layers.layer !== 'areas') setLayer('areas', false);
@@ -966,7 +951,6 @@ function openSpot(id: string) {
 
 function resetView() {
   state.selectedRegion = null;
-  state.selectedProvince = null;
   sheet.set('peek');
   svg.transition().duration(750).call(zoom.transform, zoomIdentity);
   setPanel({ kind: 'intro' });
@@ -1011,8 +995,8 @@ let pendingExplainer: (() => void) | null = null;
 let openHash = '';
 /** Panel mapy na wpisie bez adresu, nad którym objaśnienie albo planer dodało własny wpis: „wstecz” na ten wpis wraca do
  *  niego (B-089). keepMapUnder() tuż przed pushState. */
-let mapUnder: { panel: PanelState; region: string | null; province: string | null } | null = null;
-const keepMapUnder = () => { if (!location.hash) mapUnder = { panel: state.panel, region: state.selectedRegion, province: state.selectedProvince }; };
+let mapUnder: { panel: PanelState; region: string | null } | null = null;
+const keepMapUnder = () => { if (!location.hash) mapUnder = { panel: state.panel, region: state.selectedRegion }; };
 function backToCity() {
   if (!cityBack || !cityPanel) return;
   const back = cityBack;
@@ -1257,8 +1241,8 @@ window.addEventListener('hashchange', (e) => {
   // otwartego regionu (cityBack) zostaje jak dotąd i samo wpisuje się w adres (B-080).
   const kind = state.panel.kind;
   if (!location.hash && (kind === 'dish' || kind === 'area' || kind === 'spot') && !cityBack) {
-    const m = mapUnder ?? { panel: { kind: 'intro' }, region: null, province: null };
-    state.selectedRegion = m.region; state.selectedProvince = m.province;
+    const m = mapUnder ?? { panel: { kind: 'intro' }, region: null };
+    state.selectedRegion = m.region;
     if (m.panel.kind === 'intro') sheet.set('peek');
     setPanel(m.panel);
   }
@@ -1372,7 +1356,6 @@ function syncPage() {
 }
 function closeDishPage() {
   state.selectedRegion = null;
-  state.selectedProvince = null;
   setPanel({ kind: 'intro' });
 }
 matchMedia('(max-width: 800px)').addEventListener('change', () => { if (state.panel.kind === 'dish') setPanel(state.panel); else syncPage(); });
