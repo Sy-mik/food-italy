@@ -374,6 +374,8 @@ let focusRestoring = false;
 const canFocus = (code: string) => SEAMLESS && regionsMeta.has(code);
 /** Czy fokus regionu ma spód z mapy z papieru i duże karty miejsc (B-131, B-137); inaczej fokus wektorowy (B-153). */
 const paper = (code: string) => SEAMLESS_CODES.includes(code) && !!CAPITAL_OF_REGION[code];
+/** B-168/B-170 (D-070, D-071): na telefonie region ze stolicą z planszą otwiera od razu planszę, nie fokus regionu. */
+const phoneBoard = (code: string) => isPhone() && canFocus(code) && !!CAPITAL_OF_REGION[code];
 const focusHash = (code: string) => paper(code) ? `#explainer/capitals/${CAPITAL_OF_REGION[code]}` : `#region/${code}`;
 /** Region z mapą z papieru, którego fokus otwiera adres planszy tego miasta (#explainer/capitals/<miasto>), albo undefined. */
 const focusOfCity = (city: string) => Object.keys(CAPITAL_OF_REGION).find((code) => CAPITAL_OF_REGION[code] === city && canFocus(code) && paper(code));
@@ -847,7 +849,7 @@ function pickCapital(c: Capital, trigger: HTMLElement) {
 function goRegion(code: string, trigger?: HTMLElement | null) {
   const city = CAPITAL_OF_REGION[code];
   // B-168 (D-070): telefon, region ze stolicą z planszą: od razu plansza, jak przycisk „Food capitals” w karcie (bez fokusu)
-  if (city && isPhone() && canFocus(code)) { showExplainer('capitals', trigger, city); return; }
+  if (phoneBoard(code)) { showExplainer('capitals', trigger, city); return; }
   if (canFocus(code)) { enterFocus(code, 'push'); return; }
   const go = () => {
     if (city) showExplainer('capitals', trigger, city);
@@ -1057,11 +1059,13 @@ function setPanel(p: PanelState) {
 /** Wybór regionu z wyszukiwarki, z listy regionów w panelu startowym (B-137) i przyciskiem „← region” w karcie dania
  *  (B-152): każdy region robi fokus jak kliknięcie na mapie (lot kamery, sąsiedzi, wpis w historii, więc „wstecz”
  *  wraca do dania; od B-153 też fokus wektorowy). Z ?seamless=off tylko zaznaczenie i kadr, jak dotąd (bez planszy
- *  stolicy, którą wtedy otwiera kliknięcie regionu na mapie, goRegion, na komputerze i telefonie). */
+ *  stolicy, którą wtedy otwiera kliknięcie regionu na mapie, goRegion, na komputerze i telefonie). Wyjątek (B-170, D-071):
+ *  na telefonie region ze stolicą z planszą otwiera od razu planszę, jak stuknięcie na mapie (B-168, `phoneBoard`). */
 function pickRegion(code: string) {
   if (!canFocus(code)) return selectRegion(code, true);
   // fokus żyje na mapie: z widoku listy (wyszukiwarka) najpierw mapa, jak okolica i miejsce z adresu
   if (viewPrefs.view === 'list') setView('map', false);
+  if (phoneBoard(code)) return showExplainer('capitals', document.activeElement as HTMLElement | null, CAPITAL_OF_REGION[code]);
   enterFocus(code, 'push');
 }
 
@@ -1292,11 +1296,14 @@ function route(hash = location.hash, boot = false, from?: string) {
     else setLayer(isLayer(id) ? id : 'capitals', false);
     if (viewPrefs.view === 'list') setView('map', false);
   } else if (kind === 'region') {
-    // #region/<kod ISTAT> (B-153): adres fokusu regionu bez mapy z papieru (fokus wektorowy). Region z mapą z papieru
+    // #region/<kod ISTAT> (B-153): adres fokusu regionu bez mapy z papieru (fokus wektorowy); na telefonie region ze
+    // stolicą z planszą otwiera planszę (B-170, D-071). Region z mapą z papieru
     // dostaje swój adres fokusu (plansza stolicy, enterFocus), a bez fokusu (?seamless=off) region jest tylko wybrany
     const how = boot || location.hash === hash ? 'replace' : 'push';
     const go = () => {
-      if (canFocus(id)) enterFocus(id, how, focusCode !== id);
+      // B-170 (D-071): plansza przejmuje wpis #region/<kod> (start, wpisany adres), a link z aplikacji (adres jeszcze stary) dodaje wpis
+      if (phoneBoard(id)) showExplainer('capitals', null, CAPITAL_OF_REGION[id], how === 'replace');
+      else if (canFocus(id)) enterFocus(id, how, focusCode !== id);
       else if (regionsMeta.has(id)) selectRegion(id, true);
       else syncHash();
     };
@@ -1313,8 +1320,9 @@ function route(hash = location.hash, boot = false, from?: string) {
     // stary adres kalendarza (#explainer/seasons[/<danie>]) przenosi na stronę Seasons bez wpisu w historii
     location.replace(seasonsHref(extra));
   } else if (kind === 'explainer' && id === 'capitals' && extra && vs === undefined && focusOfCity(extra)
-    && !(history.state?.fmBoard && location.hash === hash)) {
-    // B-131: plansza stolicy regionu z mapą z papieru w kamerze mapy kraju to fokus tego regionu; z miejscem
+    && !isPhone() && !(history.state?.fmBoard && location.hash === hash)) {
+    // B-131: plansza stolicy regionu z mapą z papieru w kamerze mapy kraju to fokus tego regionu (na telefonie nie: B-170,
+    // D-071, tam adres planszy otwiera planszę, jak #region/<kod> regionu ze stolicą z planszą); z miejscem
     // (#explainer/capitals/<miasto>/<miejsce>) dalej plansza, bo duża karta miejsca żyje tylko na niej.
     // Wpis planszy (fmBoard, np. plansza otwarta z fokusu przejęła wpis fokusu) zostaje planszą przy „wstecz” i „dalej”
     // (B-158): otwiera go ostatnia gałąź, jak wpis planszy z miejscem (B-137)
@@ -1322,9 +1330,10 @@ function route(hash = location.hash, boot = false, from?: string) {
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
     const go = () => enterFocus(code, how, focusCode !== code);
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
-  } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !(explainerOpen && openCity === extra)
+  } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !isPhone() && !(explainerOpen && openCity === extra)
     && !history.state?.fmCard && !history.state?.fmBoard && !(boot && (bootCard || bootBoard))) {
-    // B-137: adres z miejscem regionu z fokusem to fokus i duża karta miejsca nad mapą kraju (bez planszy). Wpis karty:
+    // B-137: adres z miejscem regionu z fokusem to fokus i duża karta miejsca nad mapą kraju (bez planszy; na telefonie
+    // nie: B-170, D-071, tam plansza na tym miejscu, ostatnia gałąź). Wpis karty:
     // przejęty (przeładowanie, „dalej”: znacznik fmFocusCard w stanie), ten sam wpis (adres zmieniony w trakcie fokusu)
     // albo nowy nad wpisem fokusu, który przejmuje adres fokusu (link, wejście z adresu). Plansza tego miasta, otwarta,
     // sama pisze adresy swoich miejsc, więc wtedy nic nie przejmujemy. Miejsce bez karty (np. danie miasta) otwiera planszę.
