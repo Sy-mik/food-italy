@@ -468,6 +468,9 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
     else if (how !== 'keep') setHash(hash);
   } else if (how !== 'keep') setHash(hash);
+  // B-167: fokus na wpisie planszy tego samego adresu (region z wyszukiwarki przy jego planszy) zdejmuje fmBoard,
+  // inaczej „wstecz” i „dalej” otwierałyby planszę zamiast fokusu
+  if (how !== 'keep' && history.state?.fmBoard && location.hash === hash) history.replaceState(null, '', hash);
   // `keep` (B-137): adres i wpis ustawia już router (adres z miejscem: fokus i jego duża karta)
   // dane dużej karty miejsca (B-137) w tle, zanim ktoś kliknie naklejkę albo listę miejsc; fokus wektorowy (B-153) ich
   // nie potrzebuje (miejsca otwierają planszę), a listę miejsc wczytuje fillPlaces
@@ -1086,6 +1089,21 @@ function openDish(d: DishEntry, vs?: string) {
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
 }
 
+/** Panel i tekst planszy w panelu obok, gdy danie z wyszukiwarki otworzyło się obok planszy stolicy na komputerze (B-167):
+ *  „wstecz” je przywraca (jak backToCity dla dania z planszy). */
+let boardPanel: { panel: PanelState; side: ChildNode[] } | null = null;
+/** Danie z wyszukiwarki: przy otwartej planszy na komputerze (panel obok) dostaje wpis w historii (B-167), a kolejne
+ *  danie z wyszukiwarki podmienia ten wpis, więc „wstecz” zawsze wraca do planszy. */
+function openDishBeside(d: DishEntry) {
+  const beside = explainerOpen && insetOpen && !cityBack;
+  const first = beside && !boardPanel;
+  if (first) boardPanel = { panel: state.panel, side: [...panelEl.childNodes] };
+  openDish(d);
+  if (!beside) return;
+  const h = `#dish/${encodeURIComponent(d.id)}`;
+  if (first) history.pushState(null, '', h); else history.replaceState(null, '', h);
+}
+
 /** Przybliżenie do miejsc okolicy (wszystkich albo podanych): kadr obejmuje je wszystkie, aż do największego zoomu. */
 function zoomToSpots(coords: [number, number][]) {
   zoomToFeature({ type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: coords } }, MAX_K);
@@ -1227,7 +1245,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
-      explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = '';
+      explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
@@ -1388,6 +1406,15 @@ function route(hash = location.hash, boot = false, from?: string) {
   }
 }
 window.addEventListener('hashchange', (e) => {
+  // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
+  if (boardPanel && explainerOpen && insetOpen && location.hash === openHash) {
+    state.panel = boardPanel.panel;
+    panelEl.replaceChildren(...boardPanel.side);
+    panelEl.scrollTop = 0;
+    boardPanel = null;
+    highlight();
+    return;
+  }
   // „wstecz” z dużej karty miejsca na telefonie (capitals/regions/flat, B-077): karta się zamknęła, mapa regionu zostaje,
   // a adres już pokazuje jej bieżące miejsce, więc nie otwieramy regionu od nowa. Pomijamy tylko zdarzenie z tym adresem
   // (fmView.h) w ciągu sekundy; każda inna zmiana adresu (link, wpisany adres) idzie do routera jak zwykle
@@ -1545,7 +1572,7 @@ matchMedia('(max-width: 800px)').addEventListener('change', () => { if (state.pa
 setView(viewPrefs.view, false);
 
 // ---------- wyszukiwarka w nagłówku ----------
-initSearch(document.getElementById('search')!, { onDish: openDish, onRegion: pickRegion, onArea: (id) => openArea(id), onSpot: openSpot });
+initSearch(document.getElementById('search')!, { onDish: openDishBeside, onRegion: pickRegion, onArea: (id) => openArea(id), onSpot: openSpot });
 
 // ---------- skróty w nagłówku (na telefonie są w panelu startowym) ----------
 const quicklinks = document.getElementById('quicklinks')!;
