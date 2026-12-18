@@ -1414,8 +1414,10 @@ function route(hash = location.hash, boot = false, from?: string) {
 }
 window.addEventListener('hashchange', (e) => {
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
-  // plansza sama podmienia swój adres (miejsce, miasto), więc porównujemy z adresem planszy, nie z openHash (B-173)
-  if (boardPanel && explainerOpen && insetOpen && location.hash.startsWith('#explainer/capitals/')) {
+  // plansza sama podmienia swój adres (miejsce), więc porównujemy miasto z adresu (jak openCity, cityOf) z otwartym, nie
+  // adres z openHash (B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
+  const P = '#explainer/capitals/';
+  if (boardPanel && explainerOpen && insetOpen && location.hash.startsWith(P) && cityOf(location.hash.slice(P.length)) === openCity) {
     state.panel = boardPanel.panel;
     panelEl.replaceChildren(...boardPanel.side);
     panelEl.scrollTop = 0;
@@ -1471,8 +1473,9 @@ window.addEventListener('hashchange', (e) => {
   if (explainerOpen && !location.hash.startsWith('#explainer/')) {
     const h = location.hash, dishBeside = !!cityBack && state.panel.kind === 'dish';
     closeExplainer();
-    // danie obok planszy zostaje w panelu, więc jego adres (onClose → setPanel) ma zostać (B-143)
-    if (!(dishBeside && !explainerOpen) && location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
+    // danie obok planszy zostaje w panelu, więc przy pustym adresie celu zostaje jego adres (onClose → setPanel, B-143);
+    // niepusty cel (#region/…, #dish/… sprzed planszy) wraca jak dotąd, inaczej router otworzyłby danie zamiast niego
+    if (!(dishBeside && !explainerOpen && !h) && location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
   route(location.hash, false, new URL(e.oldURL).hash);
 });
