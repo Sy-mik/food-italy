@@ -1414,10 +1414,11 @@ function route(hash = location.hash, boot = false, from?: string) {
 }
 window.addEventListener('hashchange', (e) => {
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
-  // plansza sama podmienia swój adres (miejsce), więc porównujemy miasto z adresu (jak openCity, cityOf) z otwartym, nie
-  // adres z openHash (B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
+  // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
+  // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
   const P = '#explainer/capitals/';
-  if (boardPanel && explainerOpen && insetOpen && location.hash.startsWith(P) && cityOf(location.hash.slice(P.length)) === openCity) {
+  if (boardPanel && explainerOpen && insetOpen && (location.hash === openHash
+    || (!!openCity && location.hash.startsWith(P) && cityOf(location.hash.slice(P.length)) === openCity))) {
     state.panel = boardPanel.panel;
     panelEl.replaceChildren(...boardPanel.side);
     panelEl.scrollTop = 0;
