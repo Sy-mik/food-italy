@@ -123,12 +123,18 @@ const path = geoPath(projection);
 // Wczytany tu, przed znacznikami niżej, bo jego warstwa ma leżeć pod nimi (insert przed .capitals).
 // Nieudane wczytanie (brak sieci, plik spod starej nazwy po wdrożeniu; B-100) nie zatrzymuje startu mapy: zostaje styl
 // 'plain' (mapPlots = null). Przy błędzie wstępnego pobierania import może też zwrócić undefined zamiast wyjątku
-// (vite:preloadError w src/explainers/index.ts przeładowuje wtedy raz stronę), więc createMapPlots jest w tym samym try.
+// (vite:preloadError w src/explainers/index.ts przeładowuje wtedy raz stronę), więc wynik importu sprawdza ten sam try, a błąd wykonania createMapPlots ma osobny komunikat (B-143).
 let mapPlots: ReturnType<typeof import('./map-plots').createMapPlots> | null = null;
 if (mapDesign() === 'voxel') {
   try {
-    mapPlots = (await import('./map-plots')).createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key),
-      SEAMLESS ? (city) => SEAMLESS_CODES.find((code) => CAPITAL_OF_REGION[code] === city) : undefined);
+    const mod = await import('./map-plots');
+    if (!mod) throw new Error('empty module'); // preloadError: import bez wyjątku
+    try {
+      mapPlots = mod.createMapPlots(viewport, projection, (key, trigger) => showExplainer('capitals', trigger, key),
+        SEAMLESS ? (city) => SEAMLESS_CODES.find((code) => CAPITAL_OF_REGION[code] === city) : undefined);
+    } catch (e) {
+      console.warn('map plots: module loaded but failed to run, showing the plain map style', e);
+    }
   } catch (e) {
     console.warn('map plots: module failed to load, showing the plain map style', e);
   }
@@ -1186,6 +1192,7 @@ function backToCity() {
   const back = cityBack;
   state.panel = cityPanel;
   cityBack = cityPanel = null;
+  boardPanel = null; // plansza wraca z własnym tekstem w panelu obok, więc stary panel sprzed dania z wyszukiwarki go nie nadpisze (B-173)
   highlight();
   back.restore();
 }
@@ -1407,11 +1414,16 @@ function route(hash = location.hash, boot = false, from?: string) {
 }
 window.addEventListener('hashchange', (e) => {
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
-  if (boardPanel && explainerOpen && insetOpen && location.hash === openHash) {
+  // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
+  // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
+  const P = '#explainer/capitals/';
+  if (boardPanel && explainerOpen && insetOpen && (location.hash === openHash
+    || (!!openCity && location.hash.startsWith(P) && cityOf(location.hash.slice(P.length)) === openCity))) {
     state.panel = boardPanel.panel;
     panelEl.replaceChildren(...boardPanel.side);
     panelEl.scrollTop = 0;
     boardPanel = null;
+    cityBack = cityPanel = null; // danie z planszy (jeśli było) zostało w panelu pod spodem
     highlight();
     return;
   }
@@ -1460,9 +1472,11 @@ window.addEventListener('hashchange', (e) => {
   // Bez animacji (ograniczony ruch) onClose przychodzi od razu i jego syncHash wpisałby adres panelu spod objaśnienia
   // (np. regionu po planszy z fokusu, B-131) w miejsce adresu, na który przeszła przeglądarka: ten adres wraca dla routera
   if (explainerOpen && !location.hash.startsWith('#explainer/')) {
-    const h = location.hash;
+    const h = location.hash, dishBeside = !!cityBack && state.panel.kind === 'dish';
     closeExplainer();
-    if (location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
+    // danie obok planszy zostaje w panelu, więc przy pustym adresie celu zostaje jego adres (onClose → setPanel, B-143);
+    // niepusty cel (#region/…, #dish/… sprzed planszy) wraca jak dotąd, inaczej router otworzyłby danie zamiast niego
+    if (!(dishBeside && !explainerOpen && !h) && location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
   route(location.hash, false, new URL(e.oldURL).hash);
 });
