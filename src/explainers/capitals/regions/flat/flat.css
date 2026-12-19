@@ -137,6 +137,10 @@
   background: repeating-linear-gradient(90deg, rgba(232, 206, 150, 0.82) 0 9px, rgba(184, 85, 58, 0.35) 9px 12px); box-shadow: 0 1px 3px rgba(25, 18, 10, 0.25); }
 .fm-card-sheet::before { left: -44px; transform: rotate(-32deg); }
 .fm-card-sheet::after { right: -44px; transform: rotate(28deg); }
+/* węższe okno i telefon: margines wokół kartki jest mniejszy niż 44 px, więc taśma bliżej rogu, żeby nie wystawała poza ekran */
+@media (max-width: 1240px) { .fm-card-sheet::before { left: -18px; } .fm-card-sheet::after { right: -18px; } }
+@media (max-width: 860px) { .fm-card-sheet::before { left: -6px; } .fm-card-sheet::after { right: -6px; } }
+.fm-card-phone .fm-card-sheet::before { left: -6px; } .fm-card-phone .fm-card-sheet::after { right: -6px; }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 6px; }
 .fm-card-left { display: contents; }

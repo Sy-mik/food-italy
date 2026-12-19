@@ -213,7 +213,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n"><span class="fm-card-dots" aria-hidden="true">${ORDER.map((_, k) => `<i${k === at ? ' class="on"' : ''}></i>`).join('')}</span><span class="fm-sr">Place ${at + 1} of ${n}</span></span>${navBtn('next')}</nav>` : '';
     // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami
     const more = t.more ?? [];
-    const tabs = more.flatMap(([k], i) => (hsN[i] ? [`<button type="button" class="fm-tab" data-fact="${i}" aria-expanded="false"><span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>${esc(k)}</button>`] : []));
+    const tabs = more.flatMap(([k], i) => (hsN[i] ? [`<button type="button" class="fm-tab" data-fact="${i}" aria-label="Fact ${hsN[i]}: ${esc(k)}" aria-expanded="false" aria-controls="fm-note-${u}"><span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>${esc(k)}</button>`] : []));
     const scraps = more.flatMap(([k, v], i) => (hsN[i] ? [] : [`<div class="fm-scrap"><b>${esc(k)}</b> ${esc(v)}</div>`]));
     // telefon (pasek kart): karta na całą nakładkę; inaczej okno nad całą stroną, także nad panelem obok, który
     // pokazuje ten sam opis miejsca (rozmowa 11 grudnia 2026: tekst był widać dwa razy); gdzie, mówi gospodarz
@@ -308,14 +308,15 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       if (!p || !nums[i]) return [];
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'fm-hs'; b.dataset.fact = String(i); b.textContent = String(nums[i]);
-      b.setAttribute('aria-label', `${nums[i]}: ${k}`); b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-label', `Fact ${nums[i]}: ${k}`); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', `fm-note-${uid}`);
       scene.append(b);
       return [{ b, i, p }];
     });
     const tip = document.createElement('div');
-    tip.className = 'fm-hs-tip'; tip.setAttribute('role', 'status'); tip.hidden = true;
+    // grupa, nie live region: notatka otwiera się sama przy każdej karcie, czytnik czytałby ją za każdym razem
+    tip.className = 'fm-hs-tip'; tip.id = `fm-note-${uid}`; tip.setAttribute('role', 'group'); tip.hidden = true;
     scene.append(tip);
-    let open = -1;
+    let open = -1, from: HTMLElement | null = null;
     const box = () => { const W = scene.clientWidth, H = scene.clientHeight, k = Math.max(W / 320, H / 200); return { W, H, k, ox: (W - 320 * k) / 2, oy: (H - 200 * k) / 2 }; };
     function place() {
       const g = box();
@@ -337,34 +338,38 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     }
     const light = (i: number) => {
       for (const { b, i: j } of btns) b.classList.toggle('on', j === i);
+      // zakładka i numerek mają ten sam warunek (hsN liczony z hsAt w openCard), więc każda zakładka ma swój numerek
       facts.forEach((f) => f.classList.toggle('on', +f.dataset.fact! === i));
     };
-    function show(i: number) {
-      open = i;
+    /** `by`: zakładka albo numerek, który otworzył notatkę (po zamknięciu wraca na niego fokus); domyślnie numerek */
+    function show(i: number, by?: HTMLElement) {
+      open = i; from = by ?? btns.find((x) => x.i === i)?.b ?? null;
       const [k, v] = more[i];
       tip.innerHTML = `<i class="fm-pin" aria-hidden="true"></i><button type="button" class="fm-hs-x" aria-label="Close note">✕</button><span class="fm-hs-tn">${nums[i]}</span><b>${esc(k)}</b><p>${esc(v)}</p>`;
-      tip.style.setProperty('--rot', `${i % 2 ? 1.4 : -1.2}deg`);
-      tip.querySelector<HTMLButtonElement>('.fm-hs-x')!.onclick = (e) => { e.stopPropagation(); hide(); };
+      tip.style.setProperty('--rot', `${i % 2 ? 1.4 : -1.2}deg`); tip.setAttribute('aria-label', `Fact ${nums[i]}: ${k}`);
+      tip.querySelector<HTMLButtonElement>('.fm-hs-x')!.onclick = (e) => { e.stopPropagation(); hide(true); };
       tip.hidden = false;
       for (const { b, i: j } of btns) b.setAttribute('aria-expanded', String(j === i));
       for (const f of facts) f.setAttribute('aria-expanded', String(+f.dataset.fact! === i));
       light(i); placeTip();
     }
-    function hide() {
+    /** `back`: fokus wraca na zakładkę albo numerek (✕, Esc z fokusem w notatce), żeby nie przepadł na body */
+    function hide(back = tip.contains(document.activeElement)) {
       if (open < 0) return false;
       open = -1; tip.hidden = true;
+      if (back) from?.focus({ preventScroll: true });
       for (const { b } of btns) b.setAttribute('aria-expanded', 'false');
       for (const f of facts) f.setAttribute('aria-expanded', 'false');
       light(-1);
       return true;
     }
     for (const { b, i } of btns) {
-      b.onclick = (e) => { e.stopPropagation(); if (open === i) hide(); else show(i); };
+      b.onclick = (e) => { e.stopPropagation(); if (open === i) hide(); else show(i, b); };
       b.onmouseenter = b.onfocus = () => light(i);
       b.onmouseleave = b.onblur = () => light(open);
     }
     // podświetlają się tylko ciekawostki ze znacznikiem na scenie
-    facts.forEach((f) => { const i = +f.dataset.fact!; f.onmouseenter = () => light(i); f.onmouseleave = () => light(open); f.onclick = () => (open === i ? hide() : show(i)); });
+    facts.forEach((f) => { const i = +f.dataset.fact!; f.onmouseenter = () => light(i); f.onmouseleave = () => light(open); f.onclick = () => (open === i ? hide() : show(i, f)); });
     // stuknięcie w scenę poza znacznikiem zamyka dymek
     scene.addEventListener('click', (e) => { if (!(e.target as Element).closest('.fm-hs, .fm-hs-tip')) hide(); });
     const ro2 = new ResizeObserver(place);
