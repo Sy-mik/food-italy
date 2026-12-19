@@ -50,6 +50,8 @@ export interface FlatRegion {
   borderClip?: string;
   /** skala podpisów, pieczątek i kropek na większych mapach (domyślnie 1, jak Sardynia i Kalabria) */
   ui?: number;
+  /** miejsca w stolicy jako pieczątki na karteczkach z podpisem (jak miejsca na mapie), nie jako pieczątki z drobnym podpisem pod spodem */
+  stampCards?: boolean;
   /** szerokość winiety w km (domyślnie 26) */
   vigW?: number;
   /** własne sceny dużej karty według id tagu (pozostałe miejsca pokazują winietę w powiększeniu) */

@@ -37,20 +37,22 @@ export const SARDEGNA_MAP: FlatRegion = {
     gallura: { vig: 'gallura', off: [2, -2] },
     barbagia: { vig: 'carasau', off: [11, -11], sub: 'Nuoro' },
     gavoi: { vig: 'gavoi', off: [-1, 8] },
-    ogliastra: { vig: 'ogliastra', off: [13, 9], sub: 'Lanusei' },
+    ogliastra: { vig: 'ogliastra', off: [2, 9], sub: 'Lanusei' },
     cabras: { vig: 'cabras', off: [-11, 0] },
     // nazwa taka jak pierwsza część tagu (cities/cagliari.ts): bez niej naklejka pilota nie zna nazwy miejsca (B-087)
     pastori: { vig: 'pastori', near: 'gavoi', off: [-35, -13], name: 'Shepherds’ fire' },
-    mercato: { stamp: [-12, 14], short: 'Market' },
-    trattoria: { stamp: [0, 19], short: 'Trattoria' },
-    pasticceria: { stamp: [12, 14], short: 'Pastry shop' },
+    mercato: { stamp: [-27, 14], short: 'Market' },
+    trattoria: { stamp: [0, 25], short: 'Trattoria' },
+    pasticceria: { stamp: [27, 14], short: 'Pastry shop' },
   },
+  stampCards: true,
   cityVig: 'castello', cityOff: [-2, -17],
   areas: ['Nurra', 'Logudoro', 'Anglona', 'Baronia', 'Planargia', 'Marmilla', 'Campidano', 'Sulcis', 'Iglesiente', 'Sarrabus', 'Trexenta'],
   towns: { sassari: 'Sassari', olbia: 'Olbia', oristano: 'Oristano', alghero: 'Alghero', iglesias: 'Iglesias' },
   townsLeft: ['olbia'],
-  decor: `<g filter="url(#fm-stickC)">${nuraghe(M.barumini[0], M.barumini[1], 0.32)}</g>
-  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(60, 136, '#fbf4e4')}
+  // nuraghe w Marmilli to tylko ozdoba: bez białego brzegu naklejki i blada, żeby nie wyglądała na miejsce do kliknięcia
+  decor: `<g opacity=".5" pointer-events="none">${nuraghe(M.barumini[0], M.barumini[1], 0.32)}</g>
+  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(60, 126, '#fbf4e4')}
   <g filter="url(#fm-stickC)">${boat(-90, 70, 0.34)}</g>`,
   frame: [-92, -140, 88, 142],
 };
