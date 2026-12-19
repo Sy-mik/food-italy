@@ -368,7 +368,12 @@ let focusCode: string | null = null;
 /** znacznik programowego ruchu kamery fokusu (zoomToFocus, zmiana okna): w jego trakcie małe k nie wychodzi z fokusu */
 let focusFly: object | null = null;
 /** mapa sprzed fokusu (panel, zaznaczenie, kadr): „wstecz” z fokusu do niej wraca */
-let focusUnder: { panel: PanelState; region: string | null; t: ZoomTransform } | null = null;
+type MapUnder = { panel: PanelState; region: string | null; t: ZoomTransform };
+let focusUnder: MapUnder | null = null;
+/** Plansza otwarta z fokusu przejmuje jego wpis (B-131), a fokus się kończy: mapa sprzed fokusu czeka tu na „wstecz” i ✕
+ *  (B-138). `boardBack`: zamknięcie z „wstecz”. `boardOwn`: wpis planszy ma pod sobą wpis aplikacji, więc ✕ może go zdjąć.
+ *  `userClosing`: zamyka użytkownik (✕, Esc, „← All of Italy”), nie router. */
+let boardUnder: MapUnder | null = null, boardBack = false, boardOwn = false, userClosing = false;
 /** wyjście bez „wstecz” zdejmuje wpis fokusu (history.back); `then` po popstate */
 let focusPop: { then?: () => void; from: string } | null = null;
 /** zdarzenie hashchange po tym zdjęciu nie idzie do routera (adres i panel ustawia już leaveFocus) */
@@ -697,17 +702,28 @@ window.addEventListener('popstate', () => {
   syncHash();
   pop.then?.();
 });
+/** ✕ albo Esc na planszy ze swoim wpisem (B-138): wpis znika (history.back, jak przy wyjściu z fokusu), więc nie zostaje
+ *  martwy krok „wstecz”, a „dalej” otwiera planszę znowu. Plansza otwarta z fokusu zostawia widok sprzed fokusu (panel,
+ *  zaznaczenie, kadr), jak „wstecz”; danie z planszy w panelu zostaje (B-143). */
+function popBoard(under: MapUnder | null) {
+  if (under) exitFocusBack(under);
+  const pop = { from: location.hash };
+  focusPop = pop;
+  history.back();
+  window.setTimeout(() => { if (focusPop === pop) { focusPop = null; syncHash(); } }, 800);
+}
 /** „Wstecz” z fokusu: panel, zaznaczenie i kadr sprzed fokusu (bez nich, np. po wejściu z linku, mapa bez zaznaczenia). */
-function exitFocusBack() {
-  const u = focusUnder;
+function exitFocusBack(u = focusUnder, withPanel = true) {
   dropFocus();
-  state.selectedRegion = u?.region ?? null;
-  const p = u?.panel ?? { kind: 'intro' };
-  if (p.kind === 'intro') sheet.set('peek');
   if (u) {
     if (reduceMotion.matches) svg.call(zoom.transform, u.t);
     else svg.transition().duration(750).call(zoom.transform, u.t);
   }
+  // bez panelu (B-138: „wstecz” z planszy na adres, który otwiera router) wraca tylko kadr
+  if (!withPanel) return;
+  state.selectedRegion = u?.region ?? null;
+  const p = u?.panel ?? { kind: 'intro' };
+  if (p.kind === 'intro') sheet.set('peek');
   focusRestoring = true;
   try { setPanel(p); } finally { focusRestoring = false; }
 }
@@ -1187,6 +1203,12 @@ let openHash = '';
  *  niego (B-089). keepMapUnder() tuż przed pushState. */
 let mapUnder: { panel: PanelState; region: string | null } | null = null;
 const keepMapUnder = () => { if (!location.hash) mapUnder = { panel: state.panel, region: state.selectedRegion }; };
+/** Adres otwartej planszy: ten, z którym ją otwarto (openHash), albo adres jej miasta (#explainer/capitals/<miasto>[/<miejsce>]),
+ *  bo plansza sama podmienia swój adres przez replaceState (miejsce, zakładka, danie obok; B-173, B-175). */
+function sameBoard(hash: string) {
+  const P = '#explainer/capitals/';
+  return hash === openHash || (!!openCity && hash.startsWith(P) && cityOf(hash.slice(P.length)) === openCity);
+}
 function backToCity() {
   if (!cityBack || !cityPanel) return;
   const back = cityBack;
@@ -1224,7 +1246,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   if (explainerOpen) {
     // inne objaśnienie z adresu (link, „wstecz”/„dalej”) przy otwartym: zamykamy bieżące, nowe otwiera się po nim.
     // Gdy adres już jest bieżącym wpisem historii, nowe go tylko podmienia (free).
-    if (hash === openHash) return;
+    // pomijamy tylko ten sam adres albo adres samego miasta planszy (bez miejsca); inne miejsce tego miasta przechodzi przez zamknięcie i otwarcie
+    if (hash === openHash || (sameBoard(hash) && !hash.slice('#explainer/capitals/'.length).includes('/'))) return;
     const replace = free || location.hash === hash;
     pendingExplainer = () => showExplainer(id, trigger, dishId, replace);
     return closeExplainer();
@@ -1240,7 +1263,12 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // (…/<miasto>/<miejsce>), więc po przeładowaniu i „dalej” router wie, że to plansza, a nie link do karty w fokusie.
   // Wpis innego objaśnienia ma znacznik fmXp (B-142): przejście z objaśnienia do dania zostawia ten wpis (closeTo
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
-  const fromFocus = id === 'capitals' && !!focusCode, mark = id === 'capitals' ? { fmBoard: 1 } : { fmXp: 1 };
+  // B-138: wpis planszy, pod którym jest wpis aplikacji (wpis fokusu, nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
+  // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
+  const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus : free || location.hash === hash ? !!history.state?.fmOwn : true;
+  const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }) } : { fmXp: 1 };
+  boardOwn = id === 'capitals' && own;
+  boardUnder = fromFocus ? focusUnder : null;
   if (fromFocus) { dropFocus(); history.replaceState(mark, '', hash); }
   else if (free || location.hash === hash) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
   else {
@@ -1252,11 +1280,15 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
+      const under = boardUnder, back = boardBack, pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
+      boardUnder = null; boardBack = boardOwn = userClosing = false;
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
-      if ((fromCity && state.panel.kind === 'dish') || panelStale) setPanel(state.panel); else syncHash();
+      if (back && under) exitFocusBack(under, location.hash === ''); // „wstecz” z planszy otwartej z fokusu (B-138)
+      else if (pop) popBoard(under);
+      else if ((fromCity && state.panel.kind === 'dish') || panelStale) setPanel(state.panel); else syncHash();
       panelStale = false;
       const next = pendingExplainer;
       pendingExplainer = null;
@@ -1268,7 +1300,11 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       if (!cityBack) cityPanel = state.panel;
       cityBack = back;
       openDish(d);
+      // plansza z daniem z wyszukiwarki obok (wpis #dish/<id> nad planszą, boardPanel): wpis pokazuje teraz danie z planszy (B-175)
+      if (boardPanel) history.replaceState(null, '', `#dish/${encodeURIComponent(d.id)}`);
     },
+    onUserClose: () => { userClosing = true; },
+    onCity: (c) => { openCity = c as CapitalId; },
   };
   if (host) insetCtx = ctx;
   void openExplainer(id, trigger, ctx);
@@ -1416,9 +1452,7 @@ window.addEventListener('hashchange', (e) => {
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
   // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
   // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
-  const P = '#explainer/capitals/';
-  if (boardPanel && explainerOpen && insetOpen && (location.hash === openHash
-    || (!!openCity && location.hash.startsWith(P) && cityOf(location.hash.slice(P.length)) === openCity))) {
+  if (boardPanel && explainerOpen && insetOpen && sameBoard(location.hash)) {
     state.panel = boardPanel.panel;
     panelEl.replaceChildren(...boardPanel.side);
     panelEl.scrollTop = 0;
@@ -1473,6 +1507,7 @@ window.addEventListener('hashchange', (e) => {
   // (np. regionu po planszy z fokusu, B-131) w miejsce adresu, na który przeszła przeglądarka: ten adres wraca dla routera
   if (explainerOpen && !location.hash.startsWith('#explainer/')) {
     const h = location.hash, dishBeside = !!cityBack && state.panel.kind === 'dish';
+    boardBack = true;
     closeExplainer();
     // danie obok planszy zostaje w panelu, więc przy pustym adresie celu zostaje jego adres (onClose → setPanel, B-143);
     // niepusty cel (#region/…, #dish/… sprzed planszy) wraca jak dotąd, inaczej router otworzyłby danie zamiast niego
