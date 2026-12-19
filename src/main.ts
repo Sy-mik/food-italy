@@ -471,10 +471,14 @@ function fillPlaces(code: string) {
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
  *  B-137). `frame`: kamera leci do regionu. */
+/** Trasa startu strony (route(…, true)) i fokus na pierwszym wpisie historii (B-186): taki wpis ✕ i Esc na planszy tylko
+ *  podmieniają (history.back wyszłoby ze strony); fokus z linku zmienionego w trakcie sesji ma wpis własny, który zdejmują. */
+let bootRoute = false, focusFirst = false;
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true) {
   const hash = focusHash(code);
   if (!focusCode) {
     focusUnder = { panel: state.panel, region: state.selectedRegion, t: state.transform };
+    focusFirst = how === 'replace' && bootRoute && !history.state;
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
     else if (how !== 'keep') setHash(hash);
@@ -1214,9 +1218,11 @@ function backToCity() {
   const back = cityBack;
   state.panel = cityPanel;
   cityBack = cityPanel = null;
+  const dishEntry = !!boardPanel; // wpis #dish/<id> nad planszą (danie z wyszukiwarki obok, B-167)
   boardPanel = null; // plansza wraca z własnym tekstem w panelu obok, więc stary panel sprzed dania z wyszukiwarki go nie nadpisze (B-173)
   highlight();
   back.restore();
+  if (dishEntry) popBoard(null); // B-186: wpis dania znika, więc „wstecz” z planszy nie prowadzi do dania, którego już nie widać
 }
 // znacznik wpisu fokusu regionu (fmFocus, B-131) zostaje, gdy adres w nim się zmienia (danie z panelu, przeniesienie fokusu)
 const setHash = (h: string) => { if (location.hash !== h) history.replaceState(history.state?.fmFocus ? { fmFocus: 1 } : null, '', h || location.pathname + location.search); };
@@ -1265,7 +1271,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
   // B-138: wpis planszy, pod którym jest wpis aplikacji (wpis fokusu, nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
   // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
-  const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus : free || location.hash === hash ? !!history.state?.fmOwn : true;
+  const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus || (!history.state && !focusFirst) : free || location.hash === hash ? !!history.state?.fmOwn : true;
   const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }) } : { fmXp: 1 };
   boardOwn = id === 'capitals' && own;
   boardUnder = fromFocus ? focusUnder : null;
@@ -1347,6 +1353,7 @@ const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceStat
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
 function route(hash = location.hash, boot = false, from?: string) {
+  bootRoute = boot;
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'plan') {
     // #plan albo #plan/liguria:2,lazio:3: trasę czyta planer (src/planner/plan.ts)
