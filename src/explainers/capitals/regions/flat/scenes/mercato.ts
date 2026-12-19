@@ -39,14 +39,18 @@ export function sceneMercato(u: string): string {
     <filter id="fm-obj-${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".8" dy=".8" stdDeviation=".8" flood-color="#10140a" flood-opacity=".4"/></filter>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#d6e2d2"/>
   <g ${O}>${[[24, 92], [124, 196], [224, 296]].map(([a, b]) => `<path fill="#b9cbc0" d="M${a - 3} 76V30c0-12 ${(b - a) / 2 - 9} -20 ${(b - a) / 2 + 3} -20s${(b - a) / 2 + 3} 8 ${(b - a) / 2 + 3} 20v46z"/><path fill="#eef6f6" d="M${a} 74V30c0-10 ${(b - a) / 2 - 6} -17 ${(b - a) / 2} -17s${(b - a) / 2} 7 ${(b - a) / 2} 17v44z"/>
     <path d="M${(a + b) / 2} 13v61M${a} 34h${b - a}M${a} 54h${b - a}M${a + (b - a) / 4} 20v54M${a + (3 * (b - a)) / 4} 20v54" stroke="#9fb4a8" stroke-width="1.2"/>`).join('')}</g>
+  </g><g data-layer="1">
   <path class="c-stone o" ${O} d="M0 0h320v8H0z"/>
   <path fill="#bcd2c4" d="M0 80h320v60H0z"/><path d="${Array.from({ length: 33 }, (_, i) => `M${i * 10} 80v60`).join('')}${Array.from({ length: 6 }, (_, i) => `M0 ${80 + i * 10}h320`).join('')}" stroke="#a6bfb1" stroke-width=".6"/>
   ${lamp(60, 0)}${lamp(160, -1.3)}${lamp(260, -2.4)}
+  </g><g data-layer="2">
   <g ${O}><path class="c-white o" d="M22 66h96v16H22z"/><g transform="translate(58 75) scale(1.2)"><path class="c-water o" d="M15 0c-2.6-3-8-4-12-1.4L-.4-4v7l3.4-2.4c4 2.8 9.4 2 12-.6z"/></g><path class="c-water o" d="M82 72h28v2H82zM82 77h20v2H82z"/></g>
   <g ${O} transform="translate(72 122)">${bust('c-water', 'c-white', '<path class="c-white o" d="M-6.4-30c0-5 3-7.4 6.4-7.4s6.4 2.4 6.4 7.4z"/>')}</g>
+  </g><g data-layer="3">
   <g ${O}>
     <path fill="#e6f0f2" d="M10 122h132l8 20H2z"/>
     <path class="c-white o" d="M2 142h148v34H2z"/><path d="M2 150h148M2 152h148" stroke="#5c9db2" stroke-width="1.4"/><path d="M2 164h148M38 152v24M76 152v24M114 152v24" stroke="#dcd2c0" stroke-width=".7"/>
@@ -59,6 +63,7 @@ export function sceneMercato(u: string): string {
   ${glint(26, 125, 0)}${glint(60, 134, 1)}${glint(82, 140, 2)}${glint(120, 126, 3)}${glint(140, 138, 4)}
   <g transform="translate(72 122)"><g class="a-graze" style="animation-delay:-.8s"><path class="c-water o" d="M4.4-19.6l2.6-.4 6 10.4-2.4 1.2z"/><circle class="c-pork o" cx="11.8" cy="-9.6" r="1.8"/>
     ${fish(10, -8, 1.5, 'c-fish', '#6b787e', 70)}</g></g>
+  </g><g data-layer="4">
   <path fill="#9aa8a6" d="M0 176h320v24H0z"/><path d="M0 186h320M40 176v24M100 176v24M160 176v24M220 176v24M280 176v24" stroke="#8a9896" stroke-width=".7"/>
   <path fill="#c9d4d4" opacity=".6" d="M20 182h30v1.4H20zM120 190h40v1.4h-40zM230 184h24v1.4h-24z"/>
   ${crate(168, 172, 0)}${crate(200, 176, 3)}${crate(184, 158, 5)}
@@ -82,6 +87,7 @@ export function sceneMercato(u: string): string {
       <circle class="c-pork o" cx="0" cy="-27.6" r="5.8"/><path class="c-dark o" d="M-5-29c0-5 2-7.6 5-7.6s6 2.4 6 7c-1.4-1.8-3-2.6-5-2.6s-4 1.2-6 3.2z"/></g>
     <path class="c-white o" d="M-2-60l2.6-.4 2 15-2.6.6z"/><circle class="c-pork o" cx="1.4" cy="-44.6" r="1.7"/>
     <path class="c-straw o" d="M-6-44h14l-2 10H-4z"/><path d="M-1-44c0-6 8-6 8 0" stroke="#a8843a" stroke-width="1" fill="none"/><path d="M-5-40h12M-4.6-37h11" stroke="#a8843a" stroke-width=".6"/>
+  </g>
   </g>
   </g></svg>`;
 }

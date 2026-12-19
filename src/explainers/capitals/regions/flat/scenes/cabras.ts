@@ -82,6 +82,7 @@ export function sceneCabras(u: string): string {
     <radialGradient id="fm-sun-${u}"><stop offset="0" stop-color="#fff1c4" stop-opacity=".95"/><stop offset=".3" stop-color="#f9d27c" stop-opacity=".5"/><stop offset="1" stop-color="#f2a03c" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#38406c"/>
   ${([[22, 12], [58, 24], [104, 8], [14, 34], [146, 18], [300, 14], [272, 30]] as const).map(([x, y], i) => star(x, y, i)).join('')}
   <path ${S} fill="#58548a" d="M0 30c40-4 80 3 120 0s80-5 120-1 60 4 80 0v170H0z"/>
@@ -95,13 +96,16 @@ export function sceneCabras(u: string): string {
   <path ${O} fill="#e8a19c" d="M18 74c7-3 16-3 22 0 5-2 11-2 15 1 5 0 9 2 11 4H13c1-3 3-4 5-5z"/>
   <path ${O} fill="#f6c99a" d="M258 72c7-3 16-2 20 1 6-2 13-1 17 3 4 0 8 2 10 4h-56c2-4 5-7 9-8z"/>
   ${gull(116, 46, 1, 0)}${gull(132, 40, 0.8, -1.4)}${gull(240, 60, 0.7, -2.3)}
+  </g><g data-layer="1">
   <path ${L} fill="#a48aa9" d="M0 100C20 92 44 88 64 92S100 102 120 98 156 88 172 94 196 106 214 106 246 100 262 94 296 86 320 92V124H0z"/>
   <path ${L} fill="#7b6f93" d="M0 107C30 103 60 104 90 106S150 103 180 105 240 107 270 105 310 103 320 104V124H0z"/>
   <path fill="#7b6f93" d="M146 106v-4h5l3-2.4 3 2.4v4zM158 106v-6h7v6zM166 106v-3h3v-9.4l1.6-2.4 1.6 2.4V103h3v3zM177 106v-5l3.4-2.4 3.4 2.4v5zM185 106v-3h6v3z"/>
   <path fill="#edc6a0" d="M0 110h320v90H0z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#dfb2a2" d="M0 118c30-2 60 1 90 0s60-2 90 0 60 2 90 0 40-1 50 0v82H0z"/>
   <path ${L} fill="#b9a1b2" d="M0 131c40-3 70 1 110-1s70-2 110 1 70 1 100-1v70H0z"/>
   <path ${L} fill="#8f9fb6" d="M0 149c40-2 80 2 120 0s80-3 120 0 60 2 80 0v51H0z"/>
+  </g><g data-layer="3">
   <path ${L} class="c-water" d="M0 171c40-3 80 1 120-1s80-2 120 1 60 1 80-1v30H0z"/>
   ${sunPath}
   <path class="c-white a-ripple" style="animation-delay:-1.3s;animation-duration:9s" opacity=".3" d="M-6 115c40-2 90-1 140 0s70 1 100 0v2.6c-40 1.6-90 1.2-130 0s-80-.6-110 0z"/>
@@ -129,6 +133,7 @@ export function sceneCabras(u: string): string {
   <path class="lw a-ripple" style="animation-delay:-.6s" d="M88 157.4c2 1 5 1 7 0M74 155h9M66 158.4h7"/>
   <g transform="translate(128 152)"><g class="a-bob">${fassone()}</g></g>
   ${jump(48, 156, 1.6, 0.55, 0)}${jump(192, 127, 1.2, 0.45, -2.1)}${jump(70, 178, 2, 0.6, -4.2)}
+  </g><g data-layer="4">
   <path ${L} class="c-stone2" d="M178 200c4-10 14-18 30-22 24-6 52-10 80-12 12-1 24-2 32-2v36z"/>
   <g ${O}><path class="c-wood o" d="M213 194l1-46h2.6l1 46zM289 194l1-46h2.6l1 46z"/><path class="c-wood o" d="M208 149h90v2.4h-90zM208 166h90v2.2h-90z"/>
     <path d="M213.6 148.4l3.8 3.4M213.6 165.4l3.8 3.4M289.6 148.4l3.8 3.4M289.6 165.4l3.8 3.4" stroke="#6e4a1e" stroke-width="1"/></g>
@@ -150,5 +155,6 @@ export function sceneCabras(u: string): string {
   <path ${L} class="c-green2" d="M0 200v-12c10-5 22-6 34-4 10 2 16 8 20 16z"/>
   ${([[3, 72, -2, 0], [8, 84, 1, -1.1], [13, 66, -1, -2.3], [18, 90, 2, -0.6], [24, 76, 0, -1.8], [30, 70, 3, -3], [36, 58, 1, -0.3], [42, 64, 4, -2.6], [48, 48, 2, -1.4]] as const)
     .map(([x, h, lean, d]) => reed(x, 196, h, lean, d)).join('')}
+  </g>
   </g></svg>`;
 }

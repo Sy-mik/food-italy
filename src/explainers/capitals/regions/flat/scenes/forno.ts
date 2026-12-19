@@ -74,6 +74,7 @@ export function sceneForno(u: string): string {
     <radialGradient id="fm-pool-${u}"><stop offset="0" stop-color="#f6c768" stop-opacity=".45"/><stop offset="1" stop-color="#f6c768" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#28305a"/>
   ${([[190, 14], [214, 30], [252, 10], [282, 26], [306, 12], [170, 34], [120, 12], [96, 28], [236, 44], [300, 44]] as const).map(([x, y], i) => star(x, y, i)).join('')}
   <path ${S} fill="#3b3f6e" d="M0 34c40-3 80 2 120 0s80-4 120-1 60 3 80 0v166H0z"/>
@@ -81,8 +82,10 @@ export function sceneForno(u: string): string {
   <path ${S} fill="#8c6283" d="M0 66c40-2 80 2 120 0s80-3 120 0 60 2 80-1v134H0z"/>
   <path ${S} fill="#c48280" d="M0 78c40-2 80 1 120 0s80-2 120 0 60 1 80 0v122H0z"/>
   <circle cx="268" cy="30" r="12" fill="#f4e6c4" opacity=".12"/><path fill="#f4e6c4" d="M268 22a8 8 0 1 0 6.4 12.8 6.6 6.6 0 1 1-6.4-12.8z"/>
+  </g><g data-layer="1">
   <path ${L} fill="#4a4f6c" d="M0 88C20 76 40 70 64 72S100 82 124 78 160 64 186 62 226 72 250 70 290 62 320 66V200H0z"/>
   ${[[150, 72, 0.8], [160, 69, 0.9], [172, 66, 1], [184, 64, 0.9], [196, 66, 0.8], [214, 70, 0.9], [228, 70, 0.8], [262, 68, 0.9], [276, 66, 1], [290, 64, 0.9], [304, 66, 0.8]].map(([x, y, s]) => pine(x, y + 2, s)).join('')}
+  </g><g data-layer="2">
   <path ${L} fill="#3b4258" d="M0 96C30 88 60 86 90 90S150 96 180 90 240 82 270 86 310 90 320 90V200H0z"/>
   ${[[176, 92, 1], [190, 90, 1.1], [204, 89, 1], [246, 86, 1.1], [258, 86, 1], [282, 88, 1.1], [296, 89, 1], [312, 90, 1.1]].map(([x, y, s]) => pine(x, y + 2, s)).join('')}
   <g ${O}>${house(150, 28, 84, '#b49a84', [1])}${house(260, 30, 80, '#a98f7c', [0, 3])}${house(290, 32, 88, '#b49a84', [2])}</g>
@@ -92,6 +95,7 @@ export function sceneForno(u: string): string {
     <path fill="#c9bfb0" d="M240 114V52h14v62z"/><path class="c-concrete2 o" d="M239 52l8-10 8 10z"/>
     <path class="c-dark o" d="M244.6 60a2.4 2.4 0 0 1 4.8 0v5h-4.8zM244.6 76a2.4 2.4 0 0 1 4.8 0v5h-4.8z"/><path fill="${LIT}" d="M245 96h4v6h-4z"/>
   </g>
+  </g><g data-layer="3">
   <path ${L} fill="#6c6680" d="M150 112h170v88H150z"/>
   <g ${O}>
     <path fill="#c8a67c" d="M0 158V54h164v104z"/><path fill="#8e4a36" d="M-2 56l2-6h164l2 6z"/>
@@ -132,6 +136,7 @@ export function sceneForno(u: string): string {
   <path d="M${sx.toFixed(1)} ${sy.toFixed(1)}v4" stroke="#1d1a2a" stroke-width=".5"/>
   <circle class="a-glow" cx="${sx.toFixed(1)}" cy="${(sy + 14).toFixed(1)}" r="16" fill="url(#fm-glow-${u})"/>
   <path fill="#f6d27a" d="M${starPts}z"/><path fill="#fff3cf" d="M${sx.toFixed(1)} ${(sy + 9).toFixed(1)}l1.4 3.4 3.4.6-2.6 2.2.8 3.4-3-1.8-3 1.8.8-3.4-2.6-2.2 3.4-.6z" opacity=".8"/>
+  </g><g data-layer="4">
   <path ${L} fill="#5d5872" d="M0 156h320v44H0z"/>
   <ellipse cx="70" cy="166" rx="86" ry="18" fill="url(#fm-pool-${u})"/>
   <ellipse cx="296" cy="190" rx="34" ry="8" fill="url(#fm-pool-${u})"/>
@@ -166,5 +171,6 @@ export function sceneForno(u: string): string {
     <path class="c-green o" d="M-6-6l2-14c1-2 7-2 8 0l2 14z"/><circle class="c-pork o" cy="-24" r="3.6"/><path class="c-red o" d="M-3.8-25c0-4 1.6-6 3.8-6s3.8 2 3.8 6c-2.4-.8-5.2-.8-7.6 0z"/><circle class="c-white o" cy="-31.4" r="1.4"/>
   </g>
   <g transform="translate(210 192)"><g class="a-graze" style="animation-duration:3.6s"><path class="c-green o" d="M3-19l2 1.2 6.6-11.2-2-1.2z"/><circle class="c-pork o" cx="10.6" cy="-30.2" r="1.3"/></g></g>
+  </g>
   </g></svg>`;
 }

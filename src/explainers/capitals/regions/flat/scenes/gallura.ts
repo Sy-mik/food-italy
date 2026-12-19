@@ -48,15 +48,19 @@ export function sceneGallura(u: string): string {
     <filter id="fm-sky-${u}" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="-.5" stdDeviation="1.2" flood-color="#2a4050" flood-opacity=".18"/></filter>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#6fa3c6"/>
   <path ${S} fill="#88b5d0" d="M0 26c40-3 80 2 120 0s80-4 120-1 60 3 80 0v174H0z"/>
   <path ${S} fill="#a4c6d8" d="M0 46c30-3 70 2 110-1s90-3 130 0 60 3 80 0v154H0z"/>
   <path ${S} fill="#c4d8de" d="M0 64c40-2 80 2 120 0s80-3 120 0 60 2 80-1v136H0z"/>
   ${cloud(70, 28, 1, 0)}${cloud(196, 20, 0.8, -4)}
   ${bird(150, 36, 1, 0)}${bird(164, 30, 0.8, -1.3)}
+  </g><g data-layer="1">
   <path ${L} fill="#a3adbd" d="M0 92c14-6 26-14 38-14l8-8 8 6 10-10 10 8c12 0 22 8 34 12 10-4 22-12 34-14l8-10 10 8 10-6 12 10c12 2 22 8 34 10 14-4 26-10 40-10l14 6 22-2v122H0z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#8d9a68" d="M0 108C30 102 60 100 90 103S150 110 180 106 240 98 270 100 310 106 320 104V200H0z"/>
   ${([[30, 104], [70, 102], [176, 104], [206, 101], [232, 99]] as const).map(([x, y]) => `<path fill="#c9c0b0" d="M${x - 6} ${y}c0-4 2-6 6-6s6 2 6 6z"/>`).join('')}
+  </g><g data-layer="3">
   <path ${L} class="c-straw" d="M0 122C40 118 80 118 120 120S200 116 240 118 300 122 320 120V200H0z"/>
   <g ${O} transform="translate(152 128)"><path fill="#7b6a55" d="M-1.6 0l.4-12h2.4l.4 12z"/><path class="c-cork o" d="M-1.6 0l.2-6h2.8l.2 6z"/></g>
   <path class="c-green2 o a-sway" style="animation-delay:-2s" d="M140 118c-4-6 0-12 6-11 2-6 12-6 14 0 6-1 8 6 5 10-3 3-22 4-25 1z"/>
@@ -115,7 +119,9 @@ export function sceneGallura(u: string): string {
   </g>
   ${puff(50, 138, 0)}${puff(58, 138, -1.1)}${puff(64, 138, -2.2)}
   ${boulder(300, 192, 0.9)}
+  </g><g data-layer="4">
   <path ${L} class="c-straw" d="M0 188C60 184 120 186 180 187S280 184 320 186V200H0z"/>
   <path d="M90 193l1-4 1 4M96 192l1-3 1 3M150 195l1-4 1 4M210 193l1-4 1 4M216 192l1-3 1 3M262 194l1-4 1 4" stroke="#a8843a" stroke-width=".9" fill="none"/>
+  </g>
   </g></svg>`;
 }

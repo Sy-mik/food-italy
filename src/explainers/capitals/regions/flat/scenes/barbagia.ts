@@ -42,11 +42,13 @@ export function sceneBarbagia(u: string): string {
     <linearGradient id="fm-sky-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2c4c"/><stop offset="1" stop-color="#55608e"/></linearGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#6e5541"/>
   ${wall}
   <ellipse class="a-glow" cx="230" cy="126" rx="150" ry="110" fill="url(#fm-glow-${u})"/>
   <path fill="#b08a54" d="M0 0h320v14H0z"/><path d="${Array.from({ length: 64 }, (_, i) => `M${i * 5 + 2.5} 0v14`).join('')}" stroke="#93703f" stroke-width=".8"/>
   <path class="c-wood o" ${O} d="M0 13h320v6H0z"/>
+  </g><g data-layer="1">
   <g ${O}><path fill="#5a4230" d="M22 32h48v48H22z"/><path fill="url(#fm-sky-${u})" d="M28 38h36v38H28z"/>
     <path fill="#18213a" d="M28 66c6-6 12-8 18-5 6-4 12-3 18 1v14H28z"/><circle cx="54" cy="47" r="4" fill="#f4e6c4"/><circle cx="56" cy="45.6" r="3.6" fill="url(#fm-sky-${u})"/>
     <path class="c-wood o" d="M14 34l8-2v48l-8-2zM70 32l8 2v44l-8 2z"/><path class="c-stone3 o" d="M20 80h52v4H20z"/></g>
@@ -55,8 +57,10 @@ export function sceneBarbagia(u: string): string {
   <g transform="translate(118 19) scale(1 -1)"><g class="a-sway" style="animation-delay:-.8s">
     <path d="M0 0v-22" stroke="#2a1c12" stroke-width=".8"/><path class="c-dark o" d="M-6-22h12l-2 4h-8z"/><path class="c-stone3 o" d="M-5-26c0-2 2-3 5-3s5 1 5 3l-1 4h-8z"/>
     <g transform="translate(0 -29) scale(1 -1)"><path class="c-flame o a-flame" d="M-1.4 0c-.6-2 .4-4 1.4-5.6 1 1.6 2 3.6 1.4 5.6z"/></g></g></g>
+  </g><g data-layer="2">
   <path fill="#5c4434" d="M0 152h320v48H0z"/><path d="M0 164h320M0 180h320M20 152v12M70 152v12M120 152v12M180 152v12M240 152v12M300 152v12M0 164l0 16M45 164v16M100 164v16M160 164v16M215 164v16M275 164v16" stroke="#4c372a" stroke-width=".8"/>
   <ellipse class="a-glow" cx="232" cy="166" rx="70" ry="14" fill="url(#fm-glow-${u})"/>
+  </g><g data-layer="3">
   <g ${O}>
     <path class="c-stone3 o" d="M214 70l5-51h22l5 51z"/>
     <path class="c-stone2 o" d="M168 150c0-48 28-86 64-86s64 38 64 86z"/>
@@ -84,6 +88,7 @@ export function sceneBarbagia(u: string): string {
   </g>
   <g ${O} transform="translate(74 136)">${woman('c-dark', 'c-dark', 8)}<path class="c-white o" d="M-2.6-20l2.6-.8 7 28-2.6.8z"/><circle class="c-pork o" cx="5.6" cy="7.8" r="1.6"/></g>
   <g ${O} transform="translate(122 136)">${woman('c-red', 'c-wood', 8)}</g>
+  </g><g data-layer="4">
   <g ${O}>
     <path class="c-wood o" d="M48 146h100v4H48z"/><path class="c-wood o" d="M52 150h4v36h-4zM140 150h4v36h-4zM56 154h84v2.6H56z"/>
     <path class="c-white o" d="M52 146c0-2 2-3 8-3h10c4 0 6 1 6 3z"/>${[0, 1, 2, 3].map((i) => `<ellipse class="c-stone o" cx="64" cy="${144.6 - i * 1.6}" rx="10" ry="1.6"/>`).join('')}<path class="c-white o" d="M53 138.6c0-1.6 3-2.4 11-2.4s11 .8 11 2.4c-4 1.2-18 1.2-22 0z"/>
@@ -95,5 +100,6 @@ export function sceneBarbagia(u: string): string {
     <path class="c-white o" d="M-6.4-19.8l2.6-.8 4 27.6-2.6.8zM3-20.6l2.6.4-.2 27.6-2.6-.2z"/><path class="c-wood o" d="M-11 6.6h24v2.6h-24z"/><path class="c-wood o" d="M-14 7.2h3v1.4h-3zM13 7.2h3v1.4h-3z"/>
     <circle class="c-pork o" cx="-1.4" cy="7.4" r="1.6"/><circle class="c-pork o" cx="4.8" cy="7.4" r="1.6"/></g></g>
   ${basket(286, 185, 18, 1)}${basket(30, 186, 11, 0.9)}
+  </g>
   </g></svg>`;
 }

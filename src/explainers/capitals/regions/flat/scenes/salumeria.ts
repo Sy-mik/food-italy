@@ -44,22 +44,26 @@ export function sceneSalumeria(u: string): string {
     <radialGradient id="fm-sun-${u}"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff6d8" stop-opacity=".4"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#5f9fc6"/>
   <path ${S} fill="#78b1d2" d="M0 20c40-3 80 2 120 0s80-4 120-1 60 3 80 0v180H0z"/>
   <path ${S} fill="#98c4dc" d="M0 38c30-3 70 2 110-1s90-3 130 0 60 3 80 0v162H0z"/>
   <path ${S} fill="#bcd9e3" d="M0 56c40-2 80 2 120 0s80-3 120 0 60 2 80-1v144H0z"/>
   <circle class="a-glow" cx="270" cy="20" r="36" fill="url(#fm-sun-${u})"/><circle cx="270" cy="20" r="7.4" fill="#fffbea"/>
   ${gull(206, 40, 0.9, 0)}${gull(224, 32, 0.7, -1.4)}${gull(300, 52, 0.6, -2.4)}
+  </g><g data-layer="1">
   <path ${L} fill="#3f86a6" d="M140 70h180v130H140z"/>
   <path ${L} class="c-water" d="M140 82c40-1 80 1 120 0s40-1 60 0v118H140z"/>
   <path ${L} fill="#79b6c4" d="M140 94c40-1 80 1 120 0s40-1 60 0v106H140z"/>
   <path class="lw a-ripple" d="M168 76h10M232 78h8M290 75h9"/><path class="lw a-ripple" style="animation-delay:-1.6s" d="M156 88h8M206 86h12M268 89h9"/>
   <g transform="translate(250 80) scale(.7)"><g class="a-bob" style="animation-delay:-.8s"><path class="c-wood o" d="M-10 0h20l-4 4H-6z"/><path class="c-white o" d="M-1 0V-18L11-1z"/><path class="c-white o" d="M-2-1l-8-12 8-4z"/></g></g>
+  </g><g data-layer="2">
   <path ${L} class="c-sand" d="M140 101c40-2 90-3 180-2v8H140z"/>
   ${[[180, 100.4, 'c-red'], [196, 100, 'c-yellow'], [262, 99.6, 'c-red'], [292, 99.4, 'c-blue']].map(([x, y, c]) => `<path class="${c} o" d="M${+x - 4} ${y}c1-2.4 7-2.4 8 0z"/><path d="M${x} ${y}v2.4" stroke="#2a1c12" stroke-width=".5"/>`).join('')}
   <g ${O}><path class="c-stone2 o" d="M140 106h180v2.6H140z"/>
     ${([[150, 10, '#efe0b8'], [161, 12, '#e7a993'], [174, 9, '#e4c07a'], [184, 11, '#cfe0d6'], [214, 12, '#efe0b8'], [227, 9, '#e7a993'], [237, 12, '#e4c07a'], [272, 10, '#cfe0d6'], [283, 12, '#efe0b8'], [296, 10, '#e7a993'], [307, 13, '#e4c07a']] as const).map(([x, w, f], i) => `<path fill="${f}" d="M${x} 114v-${7 + (i % 3) * 2}h${w}v${7 + (i % 3) * 2}z"/><path class="c-roof o" d="M${x - 0.4} ${114 - 7 - (i % 3) * 2}h${w + 0.8}v1.4h-${w + 0.8}z"/>`).join('')}</g>
   ${[156, 180, 210, 246, 268, 302].map((x) => palm(x, 108.6, 0.62)).join('')}
+  </g><g data-layer="3">
   <path ${L} fill="#a5ad6b" d="M140 112c30-1 70 0 110-.6S300 111 320 111v89H140z"/>
   <path ${L} fill="#94a05e" d="M140 117c40-1 80 0 120-.4S300 116 320 116v84H140z"/>
   <path ${L} fill="#839355" d="M140 122c40-.6 80 0 120-.2S300 121 320 121v79H140z"/>
@@ -92,6 +96,7 @@ export function sceneSalumeria(u: string): string {
     <path class="c-dark o" d="M-3.6 7h1.2v2h-1.2zM2.4 7h1.2v2H2.4z"/><circle class="c-dark" cx="4.4" cy="0" r=".5"/></g></g>
   <path class="c-dark o" d="M92 92h58v1.6H92z"/><path d="M92 92v-4M150 92v-4" stroke="#2a1c12" stroke-width=".9"/>
   ${rail.map(([x, k], i) => (k === 'c' ? chilli(x, 93.6, -i * 0.45) : sopp(x, 93.6, -i * 0.45))).join('')}
+  </g><g data-layer="4">
   <path ${L} fill="#d6c3a0" d="M0 152h320v48H0z"/>
   <path d="M0 158h320M0 166h320M0 176h320M0 189h320${Array.from({ length: 19 }, (_, i) => { const xb = -120 + i * 31; return `M${(160 + (xb - 160) * 0.5).toFixed(1)} 152L${xb} 200`; }).join('')}" stroke="#c2ad86" stroke-width=".6"/>
   <g ${O} transform="translate(80 152)"><path class="c-white o" d="M-8 0l.8-21c1.2-3.4 12.4-3.4 13.6 0l.8 21z"/><path class="c-stone2 o" d="M-7-14l1-6c1-2 3-2.4 5-2.4v8.4z"/><path class="c-stone2 o" d="M7-14l-1-6c-1-2-3-2.4-5-2.4v8.4z"/>
@@ -130,5 +135,6 @@ export function sceneSalumeria(u: string): string {
     <path class="c-stone3 o" d="M-6-1h3v1h-3zM1-1h3v1H1z"/>
   </g>
   <g transform="translate(180 189)"><g class="a-sway" style="animation-duration:1.4s"><path class="c-stone2 o" d="M0 0c3-1 6-4 6-8l1.4.4c0 4.6-3 8-6.4 9z"/></g></g>
+  </g>
   </g></svg>`;
 }

@@ -63,6 +63,7 @@ export function sceneOsteria(u: string): string {
     <radialGradient id="fm-sun-${u}"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".35" stop-color="#fff1c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff1c0" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#a9cad8"/>
   <path ${S} fill="#bcd6df" d="M0 20c40-3 80 2 120 0s80-4 120-1 60 3 80 0v180H0z"/>
   <path ${S} fill="#d2e2e0" d="M0 38c30-3 70 2 110-1s90-3 130 0 60 3 80 0v162H0z"/>
@@ -70,8 +71,10 @@ export function sceneOsteria(u: string): string {
   <path ${S} fill="#f4e4bf" d="M0 66c40-2 80 1 120 0s80-2 120 0 60 1 80 0v134H0z"/>
   <circle class="a-glow" cx="30" cy="30" r="40" fill="url(#fm-sun-${u})"/><circle cx="30" cy="30" r="9" fill="#fff6d6"/>
   ${bird(118, 40, 0.9, 0)}${bird(134, 34, 0.7, -1.3)}${bird(92, 52, 0.6, -2.5)}
+  </g><g data-layer="1">
   <path ${L} fill="#a9b9b0" d="M0 76C16 70 32 64 50 66S80 74 98 72 126 62 146 62 172 70 200 68V200H0z"/>
   <path ${L} fill="#8fa48f" d="M0 88C20 82 40 80 58 84S88 96 96 104L120 110 132 98C150 88 170 86 200 86V200H0z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#6f8a5f" d="M0 96C24 92 50 94 70 102S92 118 96 124H0z"/>
   <path ${L} fill="#5f7a50" d="M200 92C176 94 158 98 146 106S126 120 122 124H200z"/>
   <path fill="#8fbcc6" d="M94 124c4-3 10-4 14-3s8 1 12 3z"/>
@@ -87,6 +90,7 @@ export function sceneOsteria(u: string): string {
     <path class="c-white o" d="M222 92V30h28v62z"/><path class="c-concrete2 o" d="M224.6 30a11.4 11.4 0 0 1 22.8 0z"/><path class="c-concrete2 o" d="M235.2 18.6v-4h1.6v4z"/>
     <path class="c-dark o" d="M233 92v-12a3 3 0 0 1 6 0v12zM234.4 44h3.2v7h-3.2z"/><circle class="c-dark o" cx="236" cy="62" r="2.4"/>
   </g>
+  </g><g data-layer="3">
   <path ${L} class="c-stone2" d="M0 122h190v14H0z"/>
   <path class="c-stone o" d="M-2 119h192v4H-2z"/>
   <path d="M0 128h190M0 133h190${Array.from({ length: 19 }, (_, i) => `M${i * 10 + (i % 2) * 5} 123v5M${i * 10 + 5 - (i % 2) * 5} 128v5`).join('')}" stroke="#b89b6e" stroke-width=".55"/>
@@ -103,6 +107,7 @@ export function sceneOsteria(u: string): string {
   <path class="c-wood o" d="M298 112h12v1.6h-12z"/>
   ${chilli(300.4, 113.6, 6, 0)}${chilli(304, 113.6, 7, -0.8)}${chilli(307.6, 113.6, 5, -1.5)}
   <g class="a-swing" style="animation-delay:-.4s"><path class="l" d="M262 111v3"/><path class="c-green2 o" d="M262 114c-3 2-4 6-3 10 2-3 3-6 3-10zM262 114c3 2 4 6 3 10-2-3-3-6-3-10zM262 118c-3 2-4 5-3 9 2-3 3-5 3-9zM262 118c3 2 4 5 3 9-2-3-3-5-3-9z"/></g>
+  </g><g data-layer="4">
   <path ${L} fill="#c9b48e" d="M0 136h320v64H0z"/>
   <path d="M0 141h320M0 148h320M0 157h320M0 169h320M0 184h320${Array.from({ length: 19 }, (_, i) => { const xb = -120 + i * 31; return `M${(160 + (xb - 160) * 0.5).toFixed(1)} 136L${xb} 200`; }).join('')}" stroke="#b39d74" stroke-width=".6"/>
   <ellipse cx="140" cy="186" rx="34" ry="5" fill="#3a2a18" opacity=".2"/>
@@ -158,6 +163,7 @@ export function sceneOsteria(u: string): string {
   <g ${O}>
     <path class="c-wood o" d="M300 192l13-62 1.6.4-12.6 61.8z"/><path class="c-granite2 o" d="M305 131c4-3 10-3 15 0l-.6 1.6c-4-2-9-2-13.4 0z"/>
     <path class="c-wood o" d="M309 180l-3-50h1.6l3 50z"/><path class="c-wood o" d="M304.4 130h5v1.4h-5z"/><path class="c-granite2 o" d="M305.4 179h8.4l.4 9c-2.4 2-6.6 2-9.2 0z"/>
+  </g>
   </g>
   </g></svg>`;
 }

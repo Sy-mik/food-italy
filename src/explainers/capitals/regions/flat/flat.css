@@ -153,6 +153,33 @@
 .fm-card-scene { position: relative; height: min(38.46cqw, 62dvh); width: 100%; background: #22435a; overflow: hidden; }
 .fm-card-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fm-card-scene .fm-grain { opacity: 0.35; }
+/* scena jako pop-up (B-177, KARTA-PAPIER.md, zasada 2): 5 arkuszy <svg> na głębokościach Z w ramie z perspektywą (card.ts popUp);
+   brzeg cięcia i cień arkusza wypalone w rysunku (niżej); wstają od dolnej krawędzi 0,62 s, kolejne co 90 ms;
+   oprawa: biały passe-partout 7 px z cieniem */
+.fm-card-scene { box-shadow: 3px 4px 0 rgba(42, 28, 18, 0.18); }
+.fm-card-scene::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 7px solid #fffaf0; pointer-events: none; }
+.fm-card-scene .fm-pop { position: absolute; inset: 0; perspective: 700px; perspective-origin: 50% 20%; }
+.fm-pop-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.25s ease-out; }
+.fm-card-scene svg.fm-sheet { transform-origin: 50% 100%; transform: translateZ(var(--z));
+  animation: fm-rise 0.62s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--i) * 90ms); }
+/* cięcie arkusza: sylwetki arkusza przesunięte w górę (card.ts popUp): biała (brzeg cięcia 2 px) i ciemna (cień na arkusz niżej);
+   bez gradientów i animacji, kreski bez wypełnienia */
+.fm-sil-w { --sil: #fffaf0; } .fm-sil-d { --sil: #19120a; }
+.fm-card-scene :is(.fm-sil-w, .fm-sil-d) * { animation: none !important; }
+.fm-card-scene :is(.fm-sil-w, .fm-sil-d) :is(path, circle, ellipse, rect, polygon, polyline, line) { fill: var(--sil) !important; stroke: var(--sil) !important; }
+.fm-card-scene :is(.fm-sil-w, .fm-sil-d) :is(.l, .lw, [fill="none"]) { fill: none !important; }
+.fm-card-scene :is(.fm-sil-w, .fm-sil-d) [fill^="url"] { display: none; }
+@keyframes fm-rise {
+  from { transform: translateZ(var(--z)) rotateX(84deg); }
+  70% { transform: translateZ(var(--z)) rotateX(-6deg); }
+  to { transform: translateZ(var(--z)) rotateX(0); }
+}
+.fm-pop-still .fm-pop-in { transition: none; transform: none !important; }
+.fm-pop-still .fm-sheet { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .fm-pop-in { transition: none; transform: none !important; }
+  .fm-card-scene svg.fm-sheet { animation: none !important; }
+}
 /* zakładki faktów pod sceną: numer i tytuł; otwierają tę samą notatkę co numerek na scenie */
 .fm-card-facts { display: flex; flex-wrap: wrap; gap: 8px 10px; padding: 0 14px 12px; }
 .fm-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 14px 4px 10px; border: 0; border-radius: 0 0 8px 8px; background: #f6ead2;

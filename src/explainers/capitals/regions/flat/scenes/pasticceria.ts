@@ -48,10 +48,12 @@ export function scenePasticceria(u: string): string {
     <radialGradient id="fm-glow-${u}"><stop offset="0" stop-color="#f6a442" stop-opacity=".55"/><stop offset="1" stop-color="#f6a442" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#ecdcbc"/>
   <path fill="#e3d1ad" d="M0 108h320v42H0z"/>
   <path d="${Array.from({ length: 41 }, (_, i) => `M${i * 8} 108v42`).join('')}${[116, 124, 132, 140].map((y) => `M0 ${y}h320`).join('')}" stroke="#d2bd94" stroke-width=".6"/>
   <path class="c-water" opacity=".55" d="${Array.from({ length: 20 }, (_, i) => `M${i * 16 + 8} 109l3.4 3.4-3.4 3.4-3.4-3.4z`).join('')}"/>
+  </g><g data-layer="1">
   <path class="c-wood o" ${O} d="M0 0h320v9H0z"/>
   <ellipse class="a-glow" cx="54" cy="128" rx="80" ry="60" fill="url(#fm-glow-${u})"/>
   <g ${O}>
@@ -62,11 +64,13 @@ export function scenePasticceria(u: string): string {
   <g transform="translate(244 68)"><g class="a-sway" style="animation-delay:-.8s;animation-duration:4s"><path class="c-green2 o" d="M0 0c-6-4-14-4-20 0 6-2 13-1 20 2zM0 0c6-4 14-4 20 0-6-2-13-1-20 2zM0 0c-4-6-12-10-18-8 6 1 12 4 18 10zM0 0c4-6 12-10 18-8-6 1-12 4-18 10zM0 0c-1-6 1-12 4-14-1 5-2 9-2 14z"/></g></g>
   <g transform="translate(232 44) scale(.8)"><g class="a-bob" style="animation-delay:-1s"><path class="l" d="M-5 0q2.5-3 5 0 2.5-3 5 0"/></g></g>
   <g ${O}><path class="c-white o" d="M218 106V28h92v78h-4V32h-84v74z"/><path class="c-white o" d="M262 32h4v74h-4zM222 66h84v3h-84z"/><path class="c-white o" d="M216 106h96v4h-96z"/></g>
+  </g><g data-layer="2">
   <g ${O}>
     <path class="c-wood o" d="M8 60h96v3H8z"/>
     ${[[16, 'c-cheese'], [30, 'c-flame'], [44, 'c-white'], [76, 'c-cheese'], [90, 'c-red']].map(([x, c]) => `<path fill="#e9eef0" opacity=".9" d="M${x} 60v-12c0-1.4 1-2 2-2h6c1 0 2 .6 2 2v12z"/><path class="${c}" d="M${Number(x) + 1.2} 59v-7h7.6v7z"/><path class="c-wood o" d="M${Number(x) + 1} 46v-2h8v2z"/>`).join('')}
     <path class="c-roof o" d="M56 60c-2-3-2-7 0-9h10c2 2 2 6 0 9z"/>
   </g>
+  </g><g data-layer="3">
   <g ${O}>
     <path fill="#b9654a" d="M6 152V84c0-10 22-18 50-18s50 8 50 18v68z"/>
     <path d="${[92, 100, 108, 116, 124, 132, 140, 148].map((y) => `M6 ${y}h100`).join('')}${[92, 100, 108, 116, 124, 132, 140, 148].map((y, r) => Array.from({ length: 9 }, (_, i) => 6 + i * 12 + (r % 2) * 6).filter((x) => x > 6 && x < 106).map((x) => `M${x} ${y - 8}v8`).join('')).join('')}" stroke="#9c5038" stroke-width=".6"/>
@@ -83,6 +87,7 @@ export function scenePasticceria(u: string): string {
     <circle fill="none" stroke="#b08a3a" stroke-width=".5" cx="${x}" cy="${y}" r="${r * 0.82}"/><circle fill="none" stroke="#b08a3a" stroke-width=".5" cx="${x}" cy="${y}" r="${r * 0.3}"/>
     <path class="${c}" d="${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4, b = a + Math.PI / 8, r1 = r * 0.36, r2 = r * 0.76; return `M${(x + r1 * Math.cos(a)).toFixed(1)} ${(y + r1 * Math.sin(a)).toFixed(1)}L${(x + r2 * Math.cos(b)).toFixed(1)} ${(y + r2 * Math.sin(b)).toFixed(1)}L${(x + r1 * Math.cos(a + Math.PI / 4)).toFixed(1)} ${(y + r1 * Math.sin(a + Math.PI / 4)).toFixed(1)}z`; }).join('')}"/>`).join('')}</g>
   ${lamp(152, 0)}
+  </g><g data-layer="4">
   <path fill="#c8b48e" d="M0 150h320v50H0z"/><path d="${Array.from({ length: 21 }, (_, i) => { const xb = -160 + i * 32; return `M${(160 + (xb - 160) * 0.5).toFixed(1)} 150L${xb} 200`; }).join('')}M0 156h320M0 165h320M0 178h320M0 195h320" stroke="#b39f78" stroke-width=".6"/>
   <g ${O} transform="translate(150 151) scale(1.3)">${bust('c-red', 'c-white', CAP)}</g>
   <g ${O}>
@@ -115,6 +120,7 @@ export function scenePasticceria(u: string): string {
     <ellipse class="c-white o" cx="262" cy="119.4" rx="10" ry="2"/><circle class="c-flame o" cx="257" cy="116.4" r="3.4"/><path class="c-flame o" d="M260 115.4l2.4-1 .4 2.4z"/>
     <circle class="c-fire o" cx="265" cy="116" r="3.6"/><path class="c-green2 o" d="M265 112.4c1-1.4 3-1.6 4-1-1 .8-2.4 1.2-4 1z"/><path class="c-flame o" d="M267.6 119a3 3 0 0 1 6 0z"/><path class="c-white" d="M268.4 119a2.2 2.2 0 0 1 4.4 0z"/>
     <ellipse class="c-white o" cx="284" cy="119" rx="5" ry="1.6"/>${[[281.6, 118.6], [283.4, 119.2], [285.2, 118.4], [286.6, 119]].map(([x, y]) => `<path d="M${x} ${y}l1.4.6" stroke="#b8321f" stroke-width=".5"/>`).join('')}
+  </g>
   </g>
   </g></svg>`;
 }
