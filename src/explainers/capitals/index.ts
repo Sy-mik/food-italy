@@ -17,7 +17,7 @@ import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
 import { CAPITAL_OF_REGION } from './members';
 import { regionName } from '../../strings';
-import { dishRowsHtml } from '../../panel';
+import { dishRowsHtml, placeRowsHtml } from '../../panel';
 import { hasShield, shieldSvg } from './shields';
 import { demo } from '../../demo-flags';
 import { applyThumbs, createMinimap, thumbImg } from './demos';
@@ -273,7 +273,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** stolice, których miejsca w samym mieście stoją w panelu pod jednym nagłówkiem z herbem (bez miniatur każdego z nich:
    *  na mapie 2D Sycylii miasto to jeden znak, a wycinki kafla miasta jako miniatury wyglądały słabo) */
   const GROUP_TOWN = new Set(['palermo']);
-  function placesHtml(id: CapitalId, code: string | undefined) {
+  function placesHtml(id: CapitalId, code: string | undefined, paper = false) {
     const city = CITIES[id], seen = new Set<string>();
     const groups = city.tags.map((t, i) => ({ t, i: i + 1 })).filter(({ t }) => t.chip !== false);
     const grouped = GROUP_TOWN.has(id), inTown = (t: { id: string }) => grouped && !whereOf(id, t.id);
@@ -289,16 +289,22 @@ export const mount: MountExplainer = (root, close, ctx) => {
       </section>`;
     };
     const town = groups.filter(({ t }) => inTown(t)), out = groups.filter(({ t }) => !inTown(t));
-    const html = town.length
+    // mapa z papieru (B-178): lista miejsc jak „Places on the map” w fokusie regionu (placeRowsHtml), nad profilem kuchni
+    const rows = paper ? groups.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: t.id, name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [] }; }) : [];
+    if (paper) groups.forEach(({ t }) => (t.dishes ?? []).forEach((d) => seen.add(d)));
+    const html = paper ? '' : town.length
       ? `<div class="cp-town"><p class="cp-town-h">${hasShield(id) ? shieldSvg(id, 26) : ''}<span>In ${esc(city.name)}</span><small>${town.length} places</small></p>${town.map(place).join('')}</div>
         ${out.length ? `<p class="cp-town-h cp-town-out"><span>Around ${esc(city.name)}</span><small>${out.length} places</small></p>` : ''}${out.map(place).join('')}`
       : groups.map(place).join('');
     const own = new Set(city.dishes);
     const rest = dishes.filter((d) => !seen.has(d.id) && (d.region === code || own.has(d.id))).sort((a, b) => +own.has(b.id) - +own.has(a.id));
     // ukryte miejsca (chip: false, np. easter egg za obrotem) dostają opis tutaj, dopiero po kliknięciu na planszy
-    return `<h3 class="cp-side-h">On the board</h3><section class="cp-place cp-secret" hidden><p class="cp-k">FOUND IT</p><h3 class="cp-secret-h"></h3><div class="cp-place-body"></div></section>${html}
-      ${rest.length ? `<section class="cp-rest" data-tag="0"><h3 class="cp-side-h">${code ? `More dishes of ${esc(regionName(code))}` : 'More dishes'} · ${rest.length}</h3>
-        <p class="cp-hint">Not on the board yet.</p>${dishRowsHtml(rest)}</section>` : ''}`;
+    const secret = `<section class="cp-place cp-secret" hidden><p class="cp-k">FOUND IT</p><h3 class="cp-secret-h"></h3><div class="cp-place-body"></div></section>`;
+    const restHtml = (head: string) => rest.length ? `<section class="cp-rest" data-tag="0"><h3 class="cp-side-h">${head} · ${rest.length}</h3>
+        <p class="cp-hint">Not on the board yet.</p>${dishRowsHtml(rest)}</section>` : '';
+    if (paper) return `${placeRowsHtml(rows)}${secret}${cuisineHtml(code, { city: true })}${restHtml(`More dishes of ${esc(regionName(code!))}`)}`;
+    return `<h3 class="cp-side-h">On the board</h3>${secret}${html}
+      ${restHtml(code ? `More dishes of ${esc(regionName(code))}` : 'More dishes')}`;
   }
   /** Stan listy: wskazane miejsce podświetlone, przypięte (kliknięte) rozwinięte z opisem. */
   let opened = 0;
@@ -516,6 +522,31 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // Nakładka wjeżdża z boku (EXPLAINER_META.capitals.slide): budowa czeka na koniec wjazdu, żeby liczenie nie szarpało animacją.
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
+  /** Obsługa listy w panelu obok (po każdym wypełnieniu dishList). */
+  function wireList() {
+    wireCuisine(dishList, openDish);
+    // danie w grupie miejsca podświetla to miejsce, danie z reszty: swoją działkę, jeśli jakąś ma
+    dishList.querySelectorAll<HTMLButtonElement>('.dish-row:not([data-place]), [data-dish]').forEach((b) => {
+      const dishId = b.dataset.id ?? b.dataset.dish!, sec = +(b.closest<HTMLElement>('[data-tag]')?.dataset.tag ?? 0);
+      b.onclick = () => openDish(dishId);
+      b.onmouseenter = b.onfocus = () => board?.highlight(sec || tagOfDish(dishId) || hover || pinned);
+      b.onmouseleave = b.onblur = () => board?.highlight(hover || pinned);
+    });
+    // mapa z papieru (B-178): wiersz miejsca robi to samo co kliknięcie jego karteczki na mapie
+    dishList.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => {
+      const i = board?.T[b.dataset.place!] ?? 0;
+      b.onclick = () => goPlace(i);
+      b.onmouseenter = b.onfocus = () => { hover = i; show(); };
+      b.onmouseleave = b.onblur = () => { hover = 0; show(); };
+    });
+    dishList.querySelectorAll<HTMLButtonElement>('.cp-place-h').forEach((b) => {
+      const i = +b.dataset.tag!;
+      b.onmouseenter = b.onfocus = () => { hover = i; show(); };
+      b.onmouseleave = b.onblur = () => { hover = 0; show(); };
+      b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoom(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    });
+  }
+
   function open(id: CapitalId) {
     regLede = '';
     cityId = id; ctx.onCity?.(id); hover = pinned = 0; view.reset();
@@ -533,20 +564,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
       sideBox.querySelector('h2')!.textContent = city.name;
       // profil kuchni regionu nad miejscami (docs/PLAN-PROFIL.md, D1: miasto pokazuje profil swojego regionu)
       dishList.innerHTML = cuisineHtml(code, { city: true }) + placesHtml(id, code); opened = -1;
-      wireCuisine(dishList, openDish);
-      // danie w grupie miejsca podświetla to miejsce, danie z reszty: swoją działkę, jeśli jakąś ma
-      dishList.querySelectorAll<HTMLButtonElement>('.dish-row, [data-dish]').forEach((b) => {
-        const dishId = b.dataset.id ?? b.dataset.dish!, sec = +(b.closest<HTMLElement>('[data-tag]')?.dataset.tag ?? 0);
-        b.onclick = () => openDish(dishId);
-        b.onmouseenter = b.onfocus = () => board?.highlight(sec || tagOfDish(dishId) || hover || pinned);
-        b.onmouseleave = b.onblur = () => board?.highlight(hover || pinned);
-      });
-      dishList.querySelectorAll<HTMLButtonElement>('.cp-place-h').forEach((b) => {
-        const i = +b.dataset.tag!;
-        b.onmouseenter = b.onfocus = () => { hover = i; show(); };
-        b.onmouseleave = b.onblur = () => { hover = 0; show(); };
-        b.onclick = () => { pinned = pinned === i ? 0 : i; hover = 0; show(); zoom(pinned); if (pinned) b.parentElement!.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-      });
+      wireList();
+      sideBox.querySelector<HTMLElement>('.cp-side-lede')!.hidden = false;
       sideBox.querySelector('.cp-side-lede')!.textContent = city.lede;
     }
     cv.setAttribute('aria-label', city.alt);
@@ -593,12 +612,18 @@ export const mount: MountExplainer = (root, close, ctx) => {
       $<HTMLElement>('.cp-lede').textContent = reg.city.lede;
       root.querySelectorAll('.cp-info-lede').forEach((p) => (p.textContent = reg.city.lede));
       sideBox.querySelector('.cp-side-lede')?.replaceChildren(reg.city.lede);
+      // mapa z papieru (B-178): na górze panelu lista miejsc, niżej kuchnia; opis mapy zostaje tylko jako ALT płótna
+      if (side && reg.card) {
+        sideBox.querySelector<HTMLElement>('.cp-side-lede')!.hidden = true;
+        dishList.innerHTML = placesHtml(cityId, regionOf(cityId), true); opened = -1;
+      }
       cv.setAttribute('aria-label', reg.city.alt);
       // podpis źródeł wysokości (wymóg licencji): w panelu obok, gdy plansza stoi w miejscu mapy, inaczej pod planszą
       if (!stripMode && !root.querySelector('.cp-credit') && !sideBox.querySelector('.cp-credit')) (side ? sideBox : $<HTMLElement>('.cp-card')).insertAdjacentHTML('beforeend', `<p class="cp-src cp-credit">${reg.credit}</p>`);
     }
     board = (reg ? reg.make : engineFor(city)).createBoard(cv, reg ? reg.city : city, { night: view.night, t: q.has('cpt') ? +q.get('cpt')! : 60, rotation: q.has('cprot') ? +q.get('cprot')! : 0, turns: true });
     view.setSize(board.size);
+    if (side && reg?.card) wireList();
     building.hidden = true;
     board.tags.forEach((t, i) => {
       if (!t || t.chip === false) return;
