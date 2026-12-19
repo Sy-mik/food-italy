@@ -11,6 +11,7 @@ import { markOf, onProgressChange, toggleMark, type Mark } from '../../../../pro
 import { canon, triedIn } from '../../../../passport/rules';
 import { passportHref } from '../../../../passport/toast';
 import { regionName } from '../../../../strings';
+import { cutTitle } from '../../../../cut-title';
 import { REGION_CAPITALS } from '../../../../region-capitals';
 import { sceneVignette } from './art';
 import type { FlatRegion } from './region';
@@ -63,8 +64,6 @@ function jag(w: number, h: number) {
   for (let y = h; y > 0; y -= s) p.push(`${d(i++).toFixed(1)}px ${y}px`);
   return `polygon(${p.join(',')})`;
 }
-/** Tytuł z wyciętych liter: każda litera na własnym skrawku, słowa nie łamią się w środku (aria-label niesie całą nazwę). */
-const cutTitle = (name: string) => name.split(' ').map((w) => `<span class="fm-w">${[...w].map((c) => `<i aria-hidden="true">${esc(c)}</i>`).join('')}</span>`).join(' ');
 
 /** Ziarno papieru: szum na płótnie jako tło nakładki (raz na stronę). Ciemny i półprzezroczysty, w zwykłym mieszaniu,
  *  bez mix-blend-mode (B-139, D-055): jasny szum z multiply Safari na iPhonie kładł bez mnożenia, jako jasną zasłonę na
