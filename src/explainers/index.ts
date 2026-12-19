@@ -12,6 +12,10 @@ export interface ExplainerContext {
   showDish?: (id: string, back: { label: string; restore: () => void }) => void;
   /** Wypełnia samo objaśnienie: panel obok otworzył danie, więc pokaż jego miejsce (stolice: podświetlona działka). */
   focus?: (dishId: string) => void;
+  /** Zamknięcie przez użytkownika (✕, Esc, „← All of Italy”), nie przez router: plansza zdejmuje wtedy swój wpis historii (B-138). */
+  onUserClose?: () => void;
+  /** Plansza stolic przeszła na inne miasto (zakładka): adres i otwarte miasto w main.ts (B-175). */
+  onCity?: (city: string) => void;
 }
 /** Montuje objaśnienie w `root` i zwraca funkcję sprzątającą. */
 export type MountExplainer = (root: HTMLElement, close: () => void, ctx: ExplainerContext) => () => void;
@@ -79,6 +83,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     if (document.querySelector('[data-own-escape]')) return;
     e.stopImmediatePropagation();
     e.preventDefault();
+    ctx.onUserClose?.();
     close();
   };
   const close = () => {

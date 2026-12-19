@@ -76,7 +76,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const go = (hash: string) => closeTo(close, hash);
   const cv = $<HTMLCanvasElement>('canvas'), info = $<HTMLElement>('.cp-info'), legend = $<HTMLElement>('.cp-legend');
   const building = $<HTMLElement>('.cp-building');
-  $<HTMLButtonElement>('[data-close]').onclick = close;
+  $<HTMLButtonElement>('[data-close]').onclick = () => { ctx.onUserClose?.(); close(); };
   const touch = matchMedia('(hover: none)').matches;
   const pointHint = touch ? 'Tap anything on the board to see what it is.' : 'Hover or tap anything on the board to see what it is.';
 
@@ -99,7 +99,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // Najechanie na miejsce albo danie podświetla działkę, kliknięcie miejsca rozwija jego opis.
     dishList.className = 'cp-places';
     sideBox.append(dishList);
-    sideBox.querySelector<HTMLButtonElement>('[data-cp-back]')!.onclick = close;
+    sideBox.querySelector<HTMLButtonElement>('[data-cp-back]')!.onclick = () => { ctx.onUserClose?.(); close(); };
     sidePrev = [...side.childNodes];
     side.replaceChildren(sideBox);
     side.scrollTop = 0;
@@ -511,14 +511,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
   // w miejscu mapy między miastami przechodzi się przez mapę
   tabs.hidden = full || stripMode || CAPITAL_IDS.length < 2;
   tabs.innerHTML = CAPITAL_IDS.map((id) => `<button type="button" data-city="${id}">${esc(CITIES[id].name)}</button>`).join('');
-  tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(null, '', `#explainer/capitals/${cityId}`); } }));
+  tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(history.state?.fmBoard ? { fmBoard: 1, ...(history.state.fmOwn && { fmOwn: 1 }) } : null, '', `#explainer/capitals/${cityId}`); } }));
 
   // Nakładka wjeżdża z boku (EXPLAINER_META.capitals.slide): budowa czeka na koniec wjazdu, żeby liczenie nie szarpało animacją.
   const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
   function open(id: CapitalId) {
     regLede = '';
-    cityId = id; hover = pinned = 0; view.reset();
+    cityId = id; ctx.onCity?.(id); hover = pinned = 0; view.reset();
     const city = CITIES[id];
     board?.destroy(); board = null;
     minimap?.destroy(); minimap = null;
