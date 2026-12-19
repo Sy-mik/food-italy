@@ -94,7 +94,7 @@ export const REGION: FlatRegion = {
   spots: {
     radicchio: { vig: 'radicchio', off: [16, -22] },
     tiramisu: { vig: 'tiramisu', near: 'radicchio', off: [-30, -6], name: 'Tiramisù' },
-    pandoro: { vig: 'pandoro', off: [-6, 30] },
+    pandoro: { vig: 'pandoro', off: [-14, 30] },
     asiago: { vig: 'asiago', off: [-14, -30] },
     baccala: { vig: 'baccala', off: [-10, 30] },
     laguna: { vig: 'laguna', off: [34, -14] },

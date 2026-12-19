@@ -100,7 +100,7 @@ export const REGION: FlatRegion = {
   spots: {
     campotosto: { vig: 'campotosto', off: [-26, -26] },
     teramo: { vig: 'teramo', off: [16, -26] },
-    imperatore: { vig: 'imperatore', off: [30, -14] },
+    imperatore: { vig: 'imperatore', off: [19, -14] },
     pescara: { vig: 'pescara', off: [26, -8] },
     vasto: { vig: 'vasto', off: [26, 4] },
     navelli: { vig: 'navelli', off: [-2, 34] },

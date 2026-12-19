@@ -54,7 +54,7 @@ export const SARDEGNA_MAP: FlatRegion = {
   vig: VIG,
   spots: {
     gallura: { vig: 'gallura', off: [2, -2] },
-    barbagia: { vig: 'carasau', off: [11, -11], sub: 'Nuoro' },
+    barbagia: { vig: 'carasau', off: [17, -11], sub: 'Nuoro' },
     gavoi: { vig: 'gavoi', off: [-1, 8] },
     ogliastra: { vig: 'ogliastra', off: [-7, 9], sub: 'Lanusei' },
     cabras: { vig: 'cabras', off: [-11, 0] },
