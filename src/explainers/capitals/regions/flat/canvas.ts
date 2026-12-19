@@ -822,10 +822,10 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     // światło: ton całego kadru (mnożenie) i ciepło od zachodu
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = LIGHT.gradeA; ctx.fillStyle = LIGHT.grade; ctx.fillRect(0, 0, out.width, out.height); ctx.restore();
     ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = warm; ctx.fillRect(0, 0, out.width, out.height); ctx.restore();
-    // noc (przycisk NIGHT): granatowa zasłona jak .fm-veil w flat.css, wchodzi w 0,4 s
-    const nt = night ? 0.6 : 0, step = (Math.min(100, Math.max(0, t - lastT)) / 400) * 0.6;
+    // noc (przycisk NIGHT): granatowa zasłona (te same kolor i krycie co .fm-veil w flat.css, bez mieszania, B-140), wchodzi w 0,4 s
+    const nt = night ? 0.55 : 0, step = (Math.min(100, Math.max(0, t - lastT)) / 400) * 0.55;
     if (nightA !== nt) nightA = st ? nt : nt > nightA ? Math.min(nt, nightA + step) : Math.max(nt, nightA - step);
-    if (nightA > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = nightA; ctx.fillStyle = '#14204a'; ctx.fillRect(0, 0, out.width, out.height); ctx.restore(); }
+    if (nightA > 0.001) { ctx.save(); ctx.globalAlpha = nightA; ctx.fillStyle = '#00071f'; ctx.fillRect(0, 0, out.width, out.height); ctx.restore(); }
     // rama: cztery pasy obrazka (bez rysowania pustego środka)
     if (!frameImg) frameImg = buildFrame();
     const fb = Math.min(out.width / 2, out.height / 2, Math.ceil(40 * dpr)), W = out.width, H = out.height;
