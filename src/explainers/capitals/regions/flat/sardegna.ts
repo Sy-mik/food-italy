@@ -52,7 +52,7 @@ export const SARDEGNA_MAP: FlatRegion = {
   townsLeft: ['olbia'],
   // nuraghe w Marmilli to tylko ozdoba: bez białego brzegu naklejki i blada, żeby nie wyglądała na miejsce do kliknięcia
   decor: `<g opacity=".5" pointer-events="none">${nuraghe(M.barumini[0], M.barumini[1], 0.32)}</g>
-  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(48, 136, '#fbf4e4')}
+  <g color="#fbf4e4">${compass(-79, 112, 1)}</g>${scaleBar(48, 136, '#fbf4e4')}
   <g filter="url(#fm-stickC)">${boat(-90, 70, 0.34)}</g>`,
   frame: [-92, -140, 88, 142],
 };

@@ -96,7 +96,7 @@ export const REGION: FlatRegion = {
     tiramisu: { vig: 'tiramisu', near: 'radicchio', off: [-30, -6], name: 'Tiramisù' },
     pandoro: { vig: 'pandoro', off: [-6, 30] },
     asiago: { vig: 'asiago', off: [-14, -30] },
-    baccala: { vig: 'baccala', off: [-6, 30] },
+    baccala: { vig: 'baccala', off: [-10, 30] },
     laguna: { vig: 'laguna', off: [34, -14] },
     rialto: { stamp: [30, 10], short: 'Rialto' },
     bacaro: { stamp: [48, 14], short: 'Bàcaro' },

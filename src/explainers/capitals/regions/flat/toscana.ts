@@ -106,7 +106,7 @@ export const REGION: FlatRegion = {
   townsLeft: ['pisa'],
   outAreas: ['Liguria', 'Emilia-Romagna', 'Umbria', 'Lazio', 'Marche'], seas: ['Mar Tirreno'],
   decor: peak('amiata', 'Monte Amiata 1738 m', 2.4, 1.2)
-    + `<g color="#fbf4e4">${compass(-100, 120, 1.1)}</g>${scaleBar(-140, 130, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-115, -10, 0.4)}${mapBoat(-60, 120, 0.36)}</g>`,
+    + `<g color="#fbf4e4">${compass(-92, 120, 1.1)}</g>${scaleBar(-143, 130, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-115, -10, 0.4)}${mapBoat(-60, 120, 0.36)}</g>`,
   frame: [-150, -140, 140, 145],
   // granica lądowa z Ligurią, Emilią-Romanią, Marche, Umbrią i Lazio: od ujścia Magry na północy po ujście Chiarone na południu
   borderClip: poly([[9.95, 44.03], [9.7, 44.35], [10.3, 44.6], [11.5, 44.6], [12.5, 44.0], [12.6, 43.3], [12.3, 42.7], [11.9, 42.35], [11.5, 42.3],

@@ -65,11 +65,11 @@ function glyphSvg(glyph: string, x: number, y: number, r: number) {
     <svg class="vig" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" viewBox="0 0 20 20">${glyph}</svg></g>`;
 }
 /** Podpis miejsca na papierowej karteczce; `n` pieczątek dań leży na samej karteczce, na prawo od tekstu. Tekst stoi
- *  pod winietą, a karteczka rośnie tylko w prawo, tam gdzie dawniej stały pieczątki obok niej: ustawienia regionów
+ *  pod winietą, a karteczka rośnie w prawo i w dół (górna krawędź jak bez pieczątek, żeby nie wchodziła na własną winietę), tam gdzie dawniej stały pieczątki obok niej: ustawienia regionów
  *  (off) są dobrane do tego miejsca. Zwraca lewą krawędź i szerokość karteczki oraz środki pieczątek (cx, cy). */
 function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0) {
   const tw = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0) * k, sd = 9.4 * k, w = tw + (n ? n * sd + 0.4 * k : 0);
-  const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k - (h - h0) / 2, left = x - tw / 2, tx = x;
+  const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k, left = x - tw / 2, tx = x;
   return { left, w, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
 }
 /** Łebek szpilki na prawdziwym punkcie miejsca (NAKLEJKI.md, zasada 8): zamiast pustego kółka. */
