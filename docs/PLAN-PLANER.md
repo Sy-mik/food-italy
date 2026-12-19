@@ -27,13 +27,14 @@ Dni jednego miasta stoją obok siebie, regiony w kolejności wybranej przez uży
 
 ## Miejsce miasta na mapie
 
-Lokale nie mają współrzędnych (`coords` jest puste we wszystkich 66 wpisach), więc miasto stawiamy po kolei:
+Lokale mają `coords` (B-092, 19 grudnia 2026): [lon, lat] z OpenStreetMap (Nominatim, najwyżej 1 zapytanie na sekundę, wyniki zapisane w repo; dane © współtwórcy OpenStreetMap, ODbL). Adres lokalu albo jego nazwa z gminą. Pole `coordsApprox: true` oznacza punkt przybliżony: środek ulicy (OSM nie ma numeru) albo środek miasta (Trattoria Casalinga da Aldo, brak adresu). Miasto stawiamy po kolei:
 
-1. w stolicy regionu (`src/region-capitals.ts`), gdy gmina nią jest;
-2. w miejscu dania z tego regionu, które ma `place` równe gminie i `coords` (dziś tylko Recco);
-3. w punkcie najgłębiej wewnątrz prowincji lokalu (granice prowincji ISTAT). To przybliżenie (Ferrara, Rimini, Catania, Trapani, Noto, Taormina), a podpis pod mapą o tym mówi.
+1. w środku dokładnych `coords` otwartych lokali tej gminy (bez `coordsApprox`);
+2. w stolicy regionu (`src/region-capitals.ts`), gdy gmina nią jest;
+3. w miejscu dania z tego regionu, które ma `place` równe gminie i `coords`;
+4. w punkcie najgłębiej wewnątrz prowincji lokalu (granice prowincji ISTAT). To przybliżenie, a podpis pod mapą o tym mówi; przy dzisiejszych danych każde miasto ma lokal z dokładnym punktem, więc krok 4 się nie zdarza.
 
-Gdy lokale dostaną `coords`, wystarczy dodać je jako pierwszy krok w `townCoords` (`src/planner/map.ts`).
+Podpis miasta ma 24 miejsca do wyboru (po bokach, nad, pod i na ukos, w trzech odległościach) i jest pomijany dopiero, gdy żadne nie jest wolne.
 
 ## Próg
 
@@ -42,5 +43,5 @@ Gdy lokale dostaną `coords`, wystarczy dodać je jako pierwszy krok w `townCoor
 ## Co dalej
 
 - Lokale dla kolejnych regionów (po progu), a z nimi nowe regiony w planerze bez zmian w kodzie.
-- `coords` lokali (ze źródłem), żeby miasta i lokale stały na mapie dokładnie.
+- Pinezki samych lokali na mapie trasy (B-030); `coords` już są.
 - Ewentualnie podział dnia na posiłki albo kolejność lokali w mieście według dzielnic, gdy będą dane, które to uzasadniają.

@@ -63,6 +63,8 @@ export const PlaceSchema = z.object({
   address: z.string().optional(),
   /** [lon, lat] na przyszłe pinezki na mapie (sekcja 2, etap 3). */
   coords: LonLat.optional(),
+  /** true: coords to środek ulicy albo miasta, nie sam lokal (OSM nie ma numeru albo lokalu). Bez pola: punkt lokalu. */
+  coordsApprox: z.boolean().optional(),
   website: z.string().url().optional(),
   /** Dania z bazy i krótka notatka własnymi słowami (po angielsku). */
   dishes: z.array(z.object({ dish: z.string(), note: z.string().optional() })).min(1),

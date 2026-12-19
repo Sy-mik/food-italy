@@ -129,3 +129,5 @@ Dane są zagnieżdżone według kodów ISTAT: region → prowincja → gmina. Ko
 Granice administracyjne: © ISTAT, CC-BY, via [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy).
 
 Nazwy miast i szczyty: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL (`scripts/flat-map/osm-places.json`).
+
+Współrzędne lokali planera (`coords` w `data/places/`): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL, przez Nominatim.

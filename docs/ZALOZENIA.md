@@ -25,7 +25,7 @@ Interaktywna mapa kulinarna Włoch. Dania są pokazane jako ikony SVG w miejscac
 
 - **Stack:** Vite + TypeScript + D3 (`d3-geo`, `d3-zoom`), rysowanie w SVG. Nie ma backendu ani mapy kafelkowej, więc całość to statyczna strona, którą łatwo hostować.
 - **Projekcja:** stożkowa konforemna, dopasowana do Włoch.
-- **Geodane:** granice regionów i prowincji ISTAT (CC-BY) z repozytorium [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy), w wersji 1.01.2026. Skrypt `npm run geo` pobiera je, upraszcza do 15% punktów (zachowując małe wyspy) i zapisuje jako TopoJSON (ok. 80 kB regiony, ok. 155 kB prowincje). Prowincje wczytują się w tle.
+- **Geodane:** granice regionów i prowincji ISTAT (CC-BY) z repozytorium [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy), w wersji 1.01.2026. Skrypt `npm run geo` pobiera je, upraszcza do 15% punktów (zachowując małe wyspy) i zapisuje jako TopoJSON (ok. 80 kB regiony, ok. 155 kB prowincje). Prowincje wczytują się w tle. Współrzędne lokali (`coords` w `data/places/`) pochodzą z OpenStreetMap przez Nominatim (ODbL); `coordsApprox: true` oznacza środek ulicy albo miasta, a pole `sources` lokali zostaje bez OSM.
 - **Ikony:** pliki `src/icons/*.svg` (viewBox 64×64, kontur `#2a1c12`), wczytywane automatycznie i osadzane jako `<symbol>`.
 - **Rozmiar ikon:** pieczątki dań w fokusie regionu mają stały rozmiar na ekranie przy każdym zoomie (B-157).
 - **Bez nakładania ikon:** pieczątki leżące blisko siebie stoją w siatce, a te, które dalej na siebie wchodzą, rozsuwają się parami. Miejsca liczą się raz na region, filtry i rozmiar okna, nie przy zmianie zoomu (B-157, `drawFocusMarks` w `src/main.ts`).

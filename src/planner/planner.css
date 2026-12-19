@@ -94,6 +94,7 @@ html.plan-open, html.plan-open body { overflow: hidden; }
 .plan-skip { margin: 0 0 12px; }
 .plan-more { margin: 8px 0 0; }
 .plan-foot { margin-top: 32px; padding-top: 10px; border-top: var(--line); font-size: 12.5px; }
+.plan-foot a { color: inherit; }
 
 @media (max-width: 800px) {
   .plan-bar { padding: 10px 14px; }

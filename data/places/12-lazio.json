@@ -8,6 +8,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via di Monte Testaccio 97",
+      "coords": [12.47609, 41.87663],
       "dishes": [
         {
           "dish": "carbonara",
@@ -41,6 +42,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via dei Giubbonari 21",
+      "coords": [12.47426, 41.89422],
       "dishes": [
         {
           "dish": "carbonara",
@@ -69,6 +71,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via Saturnia 18",
+      "coords": [12.50563, 41.87906],
       "dishes": [
         {
           "dish": "carbonara",
@@ -91,6 +94,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via dei Vascellari 29",
+      "coords": [12.47781, 41.88809],
       "dishes": [
         {
           "dish": "carciofi-alla-giudia",
@@ -119,6 +123,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via del Leone 4",
+      "coords": [12.47743, 41.90374],
       "dishes": [
         {
           "dish": "amatriciana",
@@ -151,6 +156,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Piazza delle Cinque Scole 28",
+      "coords": [12.47637, 41.89296],
       "dishes": [
         {
           "dish": "cacio-e-pepe",
@@ -183,6 +189,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Piazza dei Ponziani 7A",
+      "coords": [12.47767, 41.88850],
       "dishes": [
         {
           "dish": "carciofi-alla-giudia",
@@ -212,6 +219,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via di Ponte Quattro Capi 16",
+      "coords": [12.47813, 41.89070],
       "dishes": [
         {
           "dish": "saltimbocca",
@@ -241,6 +249,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via Benedetta 10",
+      "coords": [12.46938, 41.89159],
       "dishes": [
         {
           "dish": "suppli",
@@ -270,6 +279,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via del Portico d'Ottavia 21/a",
+      "coords": [12.47837, 41.89266],
       "dishes": [
         {
           "dish": "carciofi-alla-giudia",
@@ -292,6 +302,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via del Portico d'Ottavia 16",
+      "coords": [12.47812, 41.89275],
       "dishes": [
         {
           "dish": "carciofi-alla-giudia",
@@ -314,6 +325,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via dei Banchi Vecchi 143",
+      "coords": [12.46790, 41.89747],
       "dishes": [
         {
           "dish": "suppli",
@@ -337,6 +349,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via San Francesco a Ripa 137",
+      "coords": [12.47099, 41.88823],
       "dishes": [
         {
           "dish": "suppli",
@@ -360,6 +373,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Piazza Re di Roma 20",
+      "coords": [12.51335, 41.88142],
       "dishes": [
         {
           "dish": "suppli",
@@ -383,6 +397,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via della Meloria 43",
+      "coords": [12.44666, 41.90670],
       "dishes": [
         {
           "dish": "suppli",
@@ -406,6 +421,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Via dello Statuto 60",
+      "coords": [12.50094, 41.89488],
       "dishes": [
         {
           "dish": "maritozzo",
@@ -428,6 +444,7 @@
       "comune": "Roma",
       "province": "RM",
       "address": "Piazza Benedetto Cairoli 16",
+      "coords": [12.47444, 41.89414],
       "dishes": [
         {
           "dish": "maritozzo",
