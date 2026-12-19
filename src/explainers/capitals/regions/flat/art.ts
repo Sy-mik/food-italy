@@ -107,7 +107,7 @@ export function scaleBar(x: number, y: number, color: string) {
 export const boat = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})" class="vig"><g class="a-bob"><path class="c-wood o" d="M-10 0h20l-4 4H-6z"/><path class="c-white o" d="M-1 0V-18L11-1z"/><path class="c-white o" d="M-2-1l-8-12 8-4z" opacity=".95"/><path class="l" d="M-1 0v-18"/></g></g>`;
 /** łódź rybacka z boku: kadłub, kabina, maszt i sieć za rufą (ozdoba morza, B-183) */
 export const fishBoat = (x: number, y: number, s: number, f = 1) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})" class="vig"><path class="lw" d="M-11 2q-6 3-12 1" opacity=".8"/><path class="c-wood o" d="M-11 0h22l-3 4.4H-8z"/><path class="c-red o" d="M-11 0h22v1.2h-22z"/><path class="c-white o" d="M-5 0v-5h6v5z"/><path class="l" d="M4 0v-9"/></g>`;
-/** tonnara z góry: cztery komory z sieci na pływakach, „ogon” sieci ku brzegowi (wschód) i łódź rais; ozdoba morza, B-183 */
+/** tonnara z góry: schematycznie cztery komory z sieci na pływakach, „ogon” sieci ku brzegowi (wschód) i łódź rais; ozdoba morza, B-183 */
 export const tonnara = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})" class="vig"><path class="lw" d="M-30-9h36v18h-36zM-18-9v18M-6-9v18M6 0l24 7M6-4l22 4"/>
   <g class="c-white o"><circle cx="-30" cy="-9" r="1.3"/><circle cx="-30" cy="9" r="1.3"/><circle cx="-18" cy="-9" r="1.3"/><circle cx="-18" cy="9" r="1.3"/><circle cx="-6" cy="-9" r="1.3"/><circle cx="-6" cy="9" r="1.3"/><circle cx="6" cy="-9" r="1.3"/><circle cx="6" cy="9" r="1.3"/><circle cx="18" cy="3.5" r="1.3"/><circle cx="30" cy="7" r="1.3"/></g>
   <path class="c-wood o" d="M-40 -3c3-3 9-3 12 0l-2 5h-8z"/></g>`;

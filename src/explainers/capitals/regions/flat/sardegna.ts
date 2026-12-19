@@ -29,9 +29,10 @@ const M = GEO.marks as Record<string, number[]>;
 /** Ozdoby pustego morza z kuchni regionu (B-183), bez podpisów, blade jak nuraghe. Wspólne dla SVG (decor) i Canvas
  *  (dio.props w sardegna-board.ts, SEA_PROPS). Położenia umowne, blisko miejsc, które rysunek ma przypominać, współrzędne: lon/lat
  *  przeliczone jak punkty miejsc (x = (lon − 9,03)·85, y = (40,09 − lat)·111 km):
- *  - tonnara na zachód od Isola Piana i wyspy San Pietro (Carloforte, Sulcis): działa od założenia Carloforte w 1738,
- *    https://girotonno.it/torna-il-girotonno-dal-30-maggio-al-2-giugno/ ; szczątki dużej tonnary stoją na Isola Piana,
- *    https://en.wikipedia.org/wiki/San_Pietro_Island (bez przypisu na stronie, dlatego tylko jako zgodność z pierwszym);
+ *  - tonnara na północny zachód od San Pietro / Carloforte (Sulcis; położenie umowne, ok. 12 km od wyspy): tonnara
+ *    Carloforte działa od założenia miasta w 1738, https://girotonno.it/torna-il-girotonno-dal-30-maggio-al-2-giugno/ ;
+ *    szczątki dużej tonnary stoją na Isola Piana, https://en.wikipedia.org/wiki/San_Pietro_Island (bez przypisu na stronie,
+ *    dlatego tylko jako zgodność z pierwszym; rysunek nie stoi w miejscu tych szczątków);
  *  - łodzie w zatoce Oristano przy Cabras: laguna Cabras leży w północnej części zatoki Oristano, łowią w niej
  *    spółdzielnie rybaków (ok. 130 rybaków w dziesięciu), głównie cefale na bottargę (Presidio Slow Food),
  *    https://slowfish.slowfood.it/bottarga-muggine-cabras/ i https://www.slowfood.it/comunicati-stampa/da-cabras-oristano-un-nuovo-presidio-slow-food-tutela-la-bottarga-di-muggine-e-la-pesca-tradizionale-nello-stagno-di-cabras/ ;
@@ -40,7 +41,7 @@ const M = GEO.marks as Record<string, number[]>;
 const seaBoat = (x: number, y: number, k: number, f = 1) => ({ svg: fishBoat(x, y, k, f), box: [x - 24 * k - 1, y - 10 * k - 1, 48 * k + 2, 15 * k + 2] });
 export const SEA_PROPS = [
   { svg: tonnara(-71, 88, 0.42), box: [-89, 83, 32, 10] },
-  seaBoat(-82, 22, 0.5), seaBoat(-75, 41, 0.46, -1), seaBoat(30, 133, 0.5), seaBoat(35, 125, 0.4, -1),
+  seaBoat(-78, 22, 0.5), seaBoat(-75, 41, 0.46, -1), seaBoat(30, 133, 0.5), seaBoat(35, 125, 0.4, -1),
 ];
 const SEA_DECOR = SEA_PROPS.map((p) => p.svg).join('');
 
