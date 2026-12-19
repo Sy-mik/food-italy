@@ -7,9 +7,8 @@ import './flat.css';
 import type { TagInfo } from '../../engine';
 import { dishes, dishesByRegion, type DishEntry } from '../../../../data';
 import { dishRowsHtml } from '../../../../panel';
-import { markOf, onProgressChange, toggleMark, triedAt, type Mark } from '../../../../progress';
+import { markOf, onProgressChange, toggleMark, type Mark } from '../../../../progress';
 import { canon, triedIn } from '../../../../passport/rules';
-import { regionStamp, stampDate, tiltFor } from '../../../../passport/pixelart';
 import { passportHref } from '../../../../passport/toast';
 import { regionName } from '../../../../strings';
 import { REGION_CAPITALS } from '../../../../region-capitals';
@@ -37,26 +36,35 @@ function markRow(d: DishEntry) {
     <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
     <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button></div>`;
 }
-const passHtml = (code: string) => `<div class="fm-pp" data-region="${esc(code)}"><span class="fm-pp-stamp" data-on=""></span>
-  <p class="fm-pp-t"><b>${esc(regionName(code))}</b> in your passport<br><span class="fm-pp-n"></span></p>
-  <a class="fm-pp-a" href="${passportHref(code)}">Open your passport</a></div>`;
-/** Licznik i pieczątka regionu; `thud`: nowa pieczątka uderza w kartę (bez ruchu przy ograniczonym ruchu). */
+const passHtml = (code: string) => `<div class="fm-pp" data-region="${esc(code)}" data-on="0"><span class="fm-pp-stamp"></span>
+  <p class="fm-pp-t"></p><a class="fm-pp-a" href="${passportHref(code)}">Open your passport</a></div>`;
+/** Pieczątka regionu dopiero po pierwszym spróbowanym daniu (KARTA-PAPIER.md, zasada 7); przedtem jedna linijka.
+ *  `thud`: nowa pieczątka spada na kartę (bez ruchu przy ograniczonym ruchu). */
 function passFill(box: HTMLElement, thud: boolean) {
-  const code = box.dataset.region!, all = canon(dishesByRegion(code)), tried = triedIn(code);
-  box.querySelector('.fm-pp-n')!.textContent = !tried.length ? `Try any of its ${all.length} dishes to get the stamp.`
-    : tried.length === all.length ? `All ${all.length} dishes tried: region complete.` : `${tried.length} of ${all.length} dishes tried.`;
-  const slot = box.querySelector<HTMLElement>('.fm-pp-stamp')!, on = tried.length > 0;
-  if (slot.dataset.on === (on ? '1' : '0')) return;
-  slot.dataset.on = on ? '1' : '0';
+  const code = box.dataset.region!, all = canon(dishesByRegion(code)), tried = triedIn(code).length, name = esc(regionName(code));
+  const slot = box.querySelector<HTMLElement>('.fm-pp-stamp')!, was = box.dataset.on === '1', on = tried > 0;
+  box.dataset.on = on ? '1' : '0';
+  box.querySelector('.fm-pp-t')!.innerHTML = !on ? `Tried it? You get the <b>${name}</b> stamp in your passport.`
+    : `<b>${name}</b> in your passport<br><span class="fm-pp-n">${tried === all.length ? `All ${all.length} dishes tried: region complete.` : `${tried} of ${all.length} dishes tried.`}</span>`;
   slot.classList.remove('fm-pp-thud');
   if (!on) { slot.replaceChildren(); slot.removeAttribute('role'); slot.removeAttribute('aria-label'); return; }
-  const ts = tried.map((d) => triedAt(d.id)).filter((x): x is number => Number.isFinite(x));
-  const c = regionStamp(code, ts.length ? stampDate(Math.min(...ts)) : null);
-  slot.replaceChildren(c);
-  slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', `${regionName(code)} stamp`);
-  slot.style.setProperty('--tilt', `${tiltFor(Number(code) * 3)}deg`);
-  if (thud) { void slot.offsetWidth; slot.classList.add('fm-pp-thud'); }
+  slot.innerHTML = `<b>${name}</b><i>${tried} / ${all.length}</i>`;
+  slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', `${regionName(code)} stamp, ${tried} of ${all.length}`);
+  if (thud && !was) { void slot.offsetWidth; slot.classList.add('fm-pp-thud'); }
 }
+
+/** Krawędź kartki: wielokąt o skoku 20 px i odchyleniu do 5 px (clip-path z px, więc liczony na rozmiar kartki). */
+function jag(w: number, h: number) {
+  const s = 20, d = (i: number) => (((Math.sin(i * 78.233) * 43758.5453) % 1) + 1) % 1 * 5, p: string[] = [];
+  let i = 0;
+  for (let x = 0; x < w; x += s) p.push(`${x}px ${d(i++).toFixed(1)}px`);
+  for (let y = 0; y < h; y += s) p.push(`${(w - d(i++)).toFixed(1)}px ${y}px`);
+  for (let x = w; x > 0; x -= s) p.push(`${x}px ${(h - d(i++)).toFixed(1)}px`);
+  for (let y = h; y > 0; y -= s) p.push(`${d(i++).toFixed(1)}px ${y}px`);
+  return `polygon(${p.join(',')})`;
+}
+/** Tytuł z wyciętych liter: każda litera na własnym skrawku, słowa nie łamią się w środku (aria-label niesie całą nazwę). */
+const cutTitle = (name: string) => name.split(' ').map((w) => `<span class="fm-w">${[...w].map((c) => `<i aria-hidden="true">${esc(c)}</i>`).join('')}</span>`).join(' ');
 
 /** Ziarno papieru: szum na płótnie jako tło nakładki (raz na stronę). Ciemny i półprzezroczysty, w zwykłym mieszaniu,
  *  bez mix-blend-mode (B-139, D-055): jasny szum z multiply Safari na iPhonie kładł bez mnożenia, jako jasną zasłonę na
@@ -137,7 +145,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
   let cardDish: (id: string) => void = () => {}, cardGo: Go | undefined, navFocus: '' | 'prev' | 'next' = '';
   let cardEl: HTMLElement | null = null, cardFrom: Element | null = null, uid = 0, cardTag = 0;
   /** znaczniki sceny otwartej karty: zamknięcie dymka (true, gdy był otwarty) i sprzątanie */
-  let hsTipClose: (() => boolean) | null = null, hsStop: (() => void) | null = null;
+  let hsTipClose: (() => boolean) | null = null, hsStop: (() => void) | null = null, jagStop: (() => void) | null = null;
   /** następne albo poprzednie miejsce; `button`: po przejściu fokus na tym samym przycisku nowej karty */
   function page(dir: 'prev' | 'next', button = false) {
     const i = ORDER.indexOf(cardTag);
@@ -173,6 +181,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
   function dropCard() {
     if (!cardEl) return;
     hsStop?.(); hsStop = hsTipClose = null;
+    jagStop?.(); jagStop = null;
     cardEl.remove(); cardEl = null;
     host.shown?.(false);
     window.removeEventListener('keydown', onKey, true);
@@ -201,7 +210,11 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       const lbl = `<span class="fm-card-nl">${esc(os?.short ?? shortName(o))}</span>`, arrow = `<span aria-hidden="true">${dir === 'next' ? '→' : '←'}</span>`;
       return `<button type="button" class="fm-card-${dir}" aria-label="${dir === 'next' ? 'Next' : 'Previous'} place: ${esc(shortName(o))}">${dir === 'next' ? lbl + arrow : arrow + lbl}</button>`;
     };
-    const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n">${at + 1} / ${n}</span>${navBtn('next')}</nav>` : '';
+    const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n"><span class="fm-card-dots" aria-hidden="true">${ORDER.map((_, k) => `<i${k === at ? ' class="on"' : ''}></i>`).join('')}</span><span class="fm-sr">Place ${at + 1} of ${n}</span></span>${navBtn('next')}</nav>` : '';
+    // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami
+    const more = t.more ?? [];
+    const tabs = more.flatMap(([k], i) => (hsN[i] ? [`<button type="button" class="fm-tab" data-fact="${i}" aria-expanded="false"><span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>${esc(k)}</button>`] : []));
+    const scraps = more.flatMap(([k, v], i) => (hsN[i] ? [] : [`<div class="fm-scrap"><b>${esc(k)}</b> ${esc(v)}</div>`]));
     // telefon (pasek kart): karta na całą nakładkę; inaczej okno nad całą stroną, także nad panelem obok, który
     // pokazuje ten sam opis miejsca (rozmowa 11 grudnia 2026: tekst był widać dwa razy); gdzie, mówi gospodarz
     const { parent, phone, cls } = host.place();
@@ -212,15 +225,16 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     cardEl.dataset.ownEscape = '';
     // fokus na treść karty, nie na przycisk (po kliknięciu myszą obwódka na przycisku wyglądała jak zaznaczenie);
     // treść przewija się pod przyciskiem, który stoi w miejscu
-    cardEl.innerHTML = `<div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
+    cardEl.innerHTML = `<div class="fm-card-sheet"><div class="fm-card-paper"><div class="fm-card-shadow" aria-hidden="true"><div></div></div><div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
       <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div></div>
-        ${t.more?.length ? `<dl class="fm-card-facts">${t.more.map(([k, v], i) => `<div data-fact="${i}"><dt>${hsN[i] ? `<span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>` : ''}${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
-      <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}">${esc(name)}</h2>
+        ${tabs.length ? `<div class="fm-card-facts" role="group" aria-label="Notes on the scene">${tabs.join('')}</div>` : ''}</div>
+      <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
+        ${scraps.join('')}
         ${ds[0] ? passHtml(ds[0].region) : ''}
-      </div></div>${nav}</div>`;
+      </div></div></div></div>${nav}</div>`;
     parent.append(cardEl);
     // wpis w historii dla karty, jeśli gospodarz go chce (plansza na telefonie: index.ts, B-077/B-080; fokus: main.ts)
     host.opened?.(tag, u);
@@ -246,7 +260,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     // gdy treść jest przewinięta na samą górę, ciągnie kartę za palcem i po 110 px (albo szybkim ruchu) ją zamyka (B-077).
     // Nasłuchy na całej karcie, nie tylko na treści: od B-091 przycisk zamknięcia ma na telefonie własny pasek nad treścią,
     // a tam palec najczęściej łapie kartę; pasek z poprzednim i następnym miejscem na dole zostaje poza gestem, jak dotąd
-    const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!, box = cardEl.querySelector<HTMLElement>('.fm-card-box')!;
+    const inner = cardEl.querySelector<HTMLElement>('.fm-card-in')!, box = cardEl.querySelector<HTMLElement>('.fm-card-sheet')!;
     let sw: number[] | null = null, top = false, pull = 0;
     const unpull = () => { pull = 0; box.classList.remove('fm-card-drag'); box.style.transform = ''; };
     box.addEventListener('touchstart', (e) => {
@@ -275,6 +289,9 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       if (fast && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) page(dx < 0 ? 'next' : 'prev');
     }, { passive: true });
     box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
+    const paper = cardEl.querySelector<HTMLElement>('.fm-card-paper')!;
+    const ro = new ResizeObserver(() => paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight)));
+    ro.observe(paper); jagStop = () => ro.disconnect();
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
@@ -308,11 +325,15 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     function placeTip() {
       const it = btns.find((x) => x.i === open);
       if (!it) return;
-      const g = box(), x = g.ox + it.p[0] * g.k, y = g.oy + it.p[1] * g.k, w = Math.min(290, g.W - 16);
+      const g = box(), x = g.ox + it.p[0] * g.k, y = g.oy + it.p[1] * g.k, w = Math.min(250, g.W - 16);
       tip.style.width = `${w}px`;
-      tip.style.left = `${Math.max(8, Math.min(g.W - w - 8, x - w / 2))}px`;
-      // nad znacznikiem, gdy jest w dolnej połowie sceny, inaczej pod nim
-      if (y > g.H / 2) { tip.style.top = ''; tip.style.bottom = `${g.H - y + 20}px`; } else { tip.style.bottom = ''; tip.style.top = `${y + 20}px`; }
+      const h = tip.offsetHeight;
+      // notatka obok numerka (na lewo, gdy numerek jest w prawej części sceny); na wąskiej scenie nad albo pod nim
+      const narrow = g.W < w + 80;
+      const left = narrow ? x - w / 2 : x / g.W > 0.55 ? x - w - 26 : x + 26;
+      const top = narrow ? (y > g.H / 2 ? y - h - 24 : y + 24) : y - 24;
+      tip.style.left = `${Math.max(8, Math.min(g.W - w - 8, left))}px`;
+      tip.style.top = `${Math.max(14, Math.min(g.H - h - 8, top))}px`;
     }
     const light = (i: number) => {
       for (const { b, i: j } of btns) b.classList.toggle('on', j === i);
@@ -321,15 +342,19 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     function show(i: number) {
       open = i;
       const [k, v] = more[i];
-      tip.innerHTML = `<b>${esc(k)}</b> ${esc(v)}`;
+      tip.innerHTML = `<i class="fm-pin" aria-hidden="true"></i><button type="button" class="fm-hs-x" aria-label="Close note">✕</button><span class="fm-hs-tn">${nums[i]}</span><b>${esc(k)}</b><p>${esc(v)}</p>`;
+      tip.style.setProperty('--rot', `${i % 2 ? 1.4 : -1.2}deg`);
+      tip.querySelector<HTMLButtonElement>('.fm-hs-x')!.onclick = (e) => { e.stopPropagation(); hide(); };
       tip.hidden = false;
       for (const { b, i: j } of btns) b.setAttribute('aria-expanded', String(j === i));
+      for (const f of facts) f.setAttribute('aria-expanded', String(+f.dataset.fact! === i));
       light(i); placeTip();
     }
     function hide() {
       if (open < 0) return false;
       open = -1; tip.hidden = true;
       for (const { b } of btns) b.setAttribute('aria-expanded', 'false');
+      for (const f of facts) f.setAttribute('aria-expanded', 'false');
       light(-1);
       return true;
     }
@@ -339,12 +364,14 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       b.onmouseleave = b.onblur = () => light(open);
     }
     // podświetlają się tylko ciekawostki ze znacznikiem na scenie
-    facts.filter((f) => nums[+f.dataset.fact!]).forEach((f) => { f.onmouseenter = () => light(+f.dataset.fact!); f.onmouseleave = () => light(open); });
+    facts.forEach((f) => { const i = +f.dataset.fact!; f.onmouseenter = () => light(i); f.onmouseleave = () => light(open); f.onclick = () => (open === i ? hide() : show(i)); });
     // stuknięcie w scenę poza znacznikiem zamyka dymek
     scene.addEventListener('click', (e) => { if (!(e.target as Element).closest('.fm-hs, .fm-hs-tip')) hide(); });
     const ro2 = new ResizeObserver(place);
     ro2.observe(scene);
     place();
+    // pierwszy fakt jest otwarty od razu przy wejściu na kartę
+    if (btns.length) show(btns[0].i);
     hsTipClose = hide;
     hsStop = () => ro2.disconnect();
   }

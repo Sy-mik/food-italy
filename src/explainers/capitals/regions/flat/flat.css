@@ -112,90 +112,131 @@
   :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump) { opacity: 0; }
 }
 
-/* ---------- duża karta miejsca ----------
-   Komputer: okno w body nad całą stroną (panel obok pokazuje ten sam opis, więc zostaje pod przyciemnieniem),
-   wysokość według treści: u góry scena i obok opis, pod nimi fakty w rzędzie na całą szerokość (bez pustej
-   kolumny, zwykle bez przewijania). Telefon: na całą nakładkę .cp.
+/* ---------- duża karta miejsca: kartka z papieru (B-176, docs/KARTA-PAPIER.md, część 1 bez pop-upu sceny) ----------
+   Komputer: okno w body nad całą stroną (panel obok pokazuje ten sam opis, więc zostaje pod przygaszeniem),
+   wysokość według treści: u góry scena i obok opis, pod sceną zakładki faktów. Telefon: na całą nakładkę .cp.
+   Papier i treść karty są papierowe; przyciski, linki i tekst ciągły zostają plakatem (STYL.md).
    Czcionki i kolory wpisane wprost, bo w body nie ma zmiennych --cp-* z .cp. */
-.fm-card { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 24px; background: #1d1208b8;
+.fm-card { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 24px; background: rgba(29, 18, 8, 0.5);
   font: 400 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); color: #2a1c12; }
 .fm-card button { font: inherit; color: inherit; cursor: pointer; }
 .fm-card a { color: #b8321f; }
 .fm-card :focus-visible { outline: 3px solid #b8321f; outline-offset: 2px; }
-.fm-card-box { position: relative; display: flex; flex-direction: column; width: min(1180px, 100%); max-height: calc(100dvh - 48px); background: #fbf4e4;
-  border-radius: 6px; box-shadow: 0 0 0 5px #fbf4e4, 0 14px 34px #0007; overflow: hidden; }
+.fm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* kartka: obrócona o −0,35°; krawędź postrzępiona clip-path (--jag liczy card.ts), a cień to statyczna płyta o tym samym
+   kształcie pod treścią (drop-shadow na rodzicu, bo clip-path ucina box-shadow; na płycie, nie na całej karcie, żeby
+   animacje sceny nie odświeżały rozmycia) */
+.fm-card-sheet { position: relative; display: flex; flex-direction: column; width: min(1180px, 100%); max-height: calc(100dvh - 48px); transform: rotate(-0.35deg); }
+.fm-card-paper { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.fm-card-shadow { position: absolute; inset: 0; filter: drop-shadow(10px 14px 0 rgba(20, 12, 6, 0.35)) drop-shadow(0 18px 30px rgba(20, 12, 6, 0.45)); }
+.fm-card-shadow > div { position: absolute; inset: 0; background: #fbf4e4; clip-path: var(--jag); }
+.fm-card-box { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; clip-path: var(--jag); overflow: hidden;
+  background: radial-gradient(rgba(118, 96, 74, 0.06) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(118, 96, 74, 0.05) 1px, transparent 1.6px) 3px 4px / 11px 11px, #fbf4e4; }
+/* taśma w górnych rogach: 110 × 30 px, −32° i 28°, paski jak etykiety w NAKLEJKI.md (zasada 7) */
+.fm-card-sheet::before, .fm-card-sheet::after { content: ''; position: absolute; z-index: 3; top: -16px; width: 110px; height: 30px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(232, 206, 150, 0.82) 0 9px, rgba(184, 85, 58, 0.35) 9px 12px); box-shadow: 0 1px 3px rgba(25, 18, 10, 0.25); }
+.fm-card-sheet::before { left: -44px; transform: rotate(-32deg); }
+.fm-card-sheet::after { right: -44px; transform: rotate(28deg); }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; }
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 6px; }
 .fm-card-left { display: contents; }
-.fm-card-in > .fm-card-text { grid-area: 1 / 2; }
+.fm-card-in > .fm-card-text { grid-area: 1 / 2 / 3 / 3; }
 .fm-card-left > .fm-card-scene { grid-area: 1 / 1; }
-.fm-card-left > .fm-card-facts { grid-area: 2 / 1 / 3 / 3; border-top: 1.5px solid #2a1c1222; }
+.fm-card-left > .fm-card-facts { grid-area: 2 / 1; }
 /* scena w dwóch kolumnach: stała wysokość z szerokości karty (kolumna sceny to 1,6/2,6 szerokości, scena 16:10),
    najwyżej 62% ekranu; samo aspect-ratio nie wystarczało: gdy treść nie mieściła się w oknie, siatka ściskała rząd
    do wysokości tekstu i scena wchodziła na fakty (zgłoszenie food-italy-35, 1280 × 640) */
 .fm-card-scene { position: relative; height: min(38.46cqw, 62dvh); width: 100%; background: #22435a; overflow: hidden; }
 .fm-card-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fm-card-scene .fm-grain { opacity: 0.35; }
-.fm-card-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 28px; margin: 0; padding: 14px 26px 22px; }
-.fm-card-facts dt { font: 700 17px/1.2 var(--font-display, 'Bodoni Moda', Georgia, serif); margin-top: 8px; }
-.fm-card-facts dd { margin: 2px 0 6px; font-size: 14.5px; }
-/* znaczniki na scenie (punkt 7, 12 grudnia 2026): numer ciekawostki nad rysunkiem, ten sam numer przy ciekawostce
-   na liście; najechanie na jedno podświetla drugie, kliknięcie otwiera dymek z ciekawostką */
-.fm-hs { position: absolute; z-index: 2; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 2px solid #2a1c12; border-radius: 50%;
-  background: #fbf3e2; color: #2a1c12; font: 700 14px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); cursor: pointer;
-  box-shadow: 0 2px 0 #2a1c12, 0 0 0 4px #fbf3e266; transition: transform .12s, background-color .12s; }
-.fm-hs::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; } /* większe pole do stuknięcia */
-.fm-hs:hover, .fm-hs.on { background: #c0392b; color: #fff; transform: scale(1.12); }
-.fm-hs[aria-expanded="true"] { background: #2a1c12; color: #fbf3e2; }
+/* zakładki faktów pod sceną: numer i tytuł; otwierają tę samą notatkę co numerek na scenie */
+.fm-card-facts { display: flex; flex-wrap: wrap; gap: 8px 10px; padding: 0 14px 12px; }
+.fm-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 14px 4px 10px; border: 0; border-radius: 0 0 8px 8px; background: #f6ead2;
+  box-shadow: 2px 3px 0 rgba(25, 18, 10, 0.3); font: 600 14px var(--font-ui, 'Libre Franklin', system-ui, sans-serif) !important; transition: background-color .12s; }
+.fm-tab:hover, .fm-tab.on { background: #f3dfb6; }
+.fm-tab[aria-expanded="true"] { background: #b8321f; color: #fff; }
+/* numerek: papierowy krążek 40 px na scenie (3 px biały brzeg, numer Bodoni 19 px), wybrany czerwony z białą cyfrą */
+.fm-hs { position: absolute; z-index: 2; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 3px solid #fffaf0; border-radius: 50%;
+  background: #fbf3df; color: #2a1c12; font: 700 19px/1 var(--font-display, 'Bodoni Moda', Georgia, serif); cursor: pointer;
+  box-shadow: 2px 3px 0 rgba(25, 18, 10, 0.45); transition: transform .12s, background-color .12s; }
+.fm-hs::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; } /* większe pole do stuknięcia */
+.fm-hs:hover, .fm-hs.on { background: #f3dfb6; transform: scale(1.08); }
+.fm-hs[aria-expanded="true"] { background: #b8321f; color: #fff; }
 .fm-hs:focus-visible { outline: 3px solid #f4c430; outline-offset: 3px; }
-.fm-hs-tip { position: absolute; z-index: 3; box-sizing: border-box; padding: 9px 12px; border: 2px solid #2a1c12; border-radius: 4px;
-  background: #fbf3e2; color: #2a1c12; font-size: 14px; line-height: 1.4; box-shadow: 3px 3px 0 #2a1c12; }
-.fm-hs-tip b { font-family: var(--font-display, 'Bodoni Moda', Georgia, serif); font-size: 15px; margin-right: 4px; }
-.fm-hs-n { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 7px; border: 1.5px solid #2a1c12; border-radius: 50%;
-  font: 700 12px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); vertical-align: 2px; transition: background-color .12s, color .12s; }
-.fm-card-facts [data-fact] { border-radius: 4px; transition: background-color .12s; }
-.fm-card-facts [data-fact].on { background: #f3dfb6; box-shadow: 0 0 0 6px #f3dfb6; }
-.fm-card-facts [data-fact].on .fm-hs-n { background: #c0392b; border-color: #c0392b; color: #fff; }
-.fm-card-phone .fm-hs-tip { font-size: 13px; line-height: 1.35; padding: 7px 10px; }
-.fm-card-phone .fm-hs-tip b { font-size: 14px; }
-@media (prefers-reduced-motion: reduce) { .fm-hs, .fm-hs-n, .fm-card-facts [data-fact] { transition: none; } .fm-hs:hover, .fm-hs.on { transform: none; } }
+/* notatka przypięta szpilką: 250 px, obrót ±1,2–1,4°, szpilka jak na mapie (#b8372a z odblaskiem) */
+.fm-hs-tip { position: absolute; z-index: 3; box-sizing: border-box; padding: 18px 34px 14px 16px; background: #fbf3df; color: #2a1c12;
+  font-size: 14px; line-height: 1.4; box-shadow: 3px 5px 10px rgba(25, 18, 10, 0.35); transform: rotate(var(--rot, -1.2deg)); }
+.fm-hs-tip[hidden] { display: none; }
+.fm-pin { position: absolute; top: -7px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #f6b7ae 0 14%, #b8372a 40%); box-shadow: 1px 3px 3px rgba(20, 10, 0, 0.45); }
+.fm-hs-tn { display: block; font: 700 13px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); color: #b8321f; }
+.fm-hs-tip b { display: block; margin: 2px 0 4px; font: 700 19px/1.15 var(--font-display, 'Bodoni Moda', Georgia, serif); }
+.fm-hs-tip p { margin: 0; }
+.fm-hs-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: 14px; line-height: 1; }
+.fm-hs-x::after { content: ''; position: absolute; inset: -8px; }
+.fm-hs-n { display: inline-grid; place-items: center; width: 21px; height: 21px; border: 1.5px solid currentColor; border-radius: 50%;
+  font: 700 12px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); }
+.fm-card-phone .fm-hs { width: 36px; height: 36px; margin: -18px 0 0 -18px; font-size: 17px; }
+.fm-card-phone .fm-hs-tip { font-size: 13px; line-height: 1.35; padding: 16px 32px 11px 13px; }
+.fm-card-phone .fm-hs-tip b { font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .fm-hs, .fm-tab { transition: none; } .fm-hs:hover, .fm-hs.on { transform: none; } }
 .fm-card-text { padding: 64px 26px 26px; }
-.fm-card-text h2 { font: 700 32px/1.08 var(--font-display, 'Bodoni Moda', Georgia, serif); margin: 0 0 14px; text-wrap: balance; }
+/* tytuł z wyciętych liter: każda litera na skrawku, obrót −3,4°…4° w powtarzalnej kolejności (jak zasada 10 w NAKLEJKI.md) */
+.fm-card-text h2 { margin: 0 0 16px; font: italic 700 46px/1.25 var(--font-display, 'Bodoni Moda', Georgia, serif); color: #b4553a; }
+.fm-w { display: inline-block; white-space: nowrap; }
+.fm-w i { display: inline-block; margin: 0 1px 4px 0; padding: 0 3px; background: #fbf3df; box-shadow: 2px 3px 4px rgba(25, 18, 10, 0.3); font-style: italic; }
+.fm-w i:nth-child(6n+1) { transform: rotate(-3.4deg); } .fm-w i:nth-child(6n+2) { transform: rotate(2.6deg) translateY(1px); } .fm-w i:nth-child(6n+3) { transform: rotate(-1.4deg); }
+.fm-w i:nth-child(6n+4) { transform: rotate(4deg) translateY(-1px); } .fm-w i:nth-child(6n+5) { transform: rotate(-2.6deg); } .fm-w i:nth-child(6n) { transform: rotate(1.6deg); }
 .fm-card-text > p { margin: 12px 0 0; }
-.fm-card-k { font-size: 13px; color: #76604a; margin: 0 0 4px !important; }
+.fm-card-k { font-size: 14px; color: #76604a; margin: 0 0 8px !important; }
 .fm-card-src { font-size: 13px; color: #76604a; }
 .fm-card-text .dish-list { margin: 4px 0 0; }
+/* fakt bez numerka (np. „The label”): skrawek papieru w prawej kolumnie */
+.fm-scrap { margin: 14px 0 0; padding: 10px 14px; background: #f6ead2; transform: rotate(-0.6deg); font-size: 14px; box-shadow: 1px 2px 3px rgba(25, 18, 10, 0.18); }
+.fm-scrap b { display: block; font: 700 17px/1.2 var(--font-display, 'Bodoni Moda', Georgia, serif); }
 .fm-card-x { position: absolute; top: 12px; right: 12px; z-index: 2; font: 600 13px var(--font-ui, system-ui, sans-serif) !important; min-height: 40px; padding: 0 14px;
   border: 1.5px solid #2a1c12; border-radius: 4px; background: #fbf4e4; box-shadow: 3px 3px 0 #2a1c12; }
-/* paszport w karcie (index.ts, markRow i passFill): „Tried it / Want to try” pod daniem, pieczątka regionu z licznikiem */
+/* danie to duża naklejka: 112 px, biały brzeg cięcia 6 px, pierścień 4 px w kolorze kategorii, obrót −4° (rozmiar z src/stamp.ts jest w stylu, stąd !important) */
 .fm-card-dish + .fm-card-dish { margin-top: 6px; }
+.fm-card-dish .dish-row { gap: 18px; }
+.fm-card-dish .dish-icon { width: 112px !important; height: 112px !important; padding: 4px; border: 6px solid #fffaf0; box-shadow: 3px 4px 0 rgba(25, 18, 10, 0.25); transform: rotate(-4deg); }
+.fm-card-dish .dish-text strong { font-size: 26px; }
+.fm-card-dish .tag { background: #f6ead2; border-color: #2a1c1255; transform: rotate(-1.5deg); }
+.fm-card-dish .mark-dot { left: 96px; top: 98px; }
 .fm-card .fm-mark { margin: 6px 0 2px; }
 .fm-card .fm-mark .mark-btn { font-family: var(--font-ui, system-ui, sans-serif) !important; }
-.fm-pp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; margin: 18px 0 0; padding: 12px 14px;
-  border: 1.5px dashed #2a1c1240; border-radius: 6px; background: #f6ead2; }
-.fm-pp-stamp { grid-row: span 2; display: grid; place-items: center; width: 108px; height: 72px; transform: rotate(var(--tilt, 0deg)); }
-.fm-pp-stamp canvas { display: block; width: 108px; height: 72px; }
-.fm-pp-stamp[data-on="0"] { border: 2px dashed #76604a88; border-radius: 8px; transform: none; }
-.fm-pp-stamp[data-on="0"]::after { content: 'No stamp yet'; font-size: 11.5px; color: #76604a; }
+/* paszport w karcie (card.ts, markRow i passFill): przed „Tried it” jedna linijka, po nim spada pieczątka regionu */
+.fm-pp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; margin: 18px 0 0; }
+.fm-pp[data-on="0"] { grid-template-columns: minmax(0, 1fr); }
+.fm-pp[data-on="0"] .fm-pp-stamp { display: none; }
+.fm-pp-stamp { grid-row: span 2; display: grid; place-content: center; width: 92px; height: 92px; box-sizing: border-box; border: 3px solid #b8321f; border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #fbf4e4, inset 0 0 0 5.5px #b8321f; color: #b8321f; text-align: center; transform: rotate(-11deg); }
+.fm-pp-stamp b { font: italic 700 12px/1.1 var(--font-display, 'Bodoni Moda', Georgia, serif); max-width: 66px; overflow-wrap: anywhere; }
+.fm-pp-stamp i { margin-top: 3px; font: 700 13px/1 var(--font-display, 'Bodoni Moda', Georgia, serif); font-style: normal; }
 .fm-pp-t { margin: 0; font-size: 14px; line-height: 1.35; }
 .fm-pp-n { color: #76604a; font-size: 13px; }
 .fm-pp-a { align-self: start; font-size: 13px; font-weight: 600; }
-/* nowa pieczątka uderza w kartę (przy ograniczonym ruchu stoi od razu: reguła reduced-motion wyżej) */
-@keyframes fm-thud { 0% { transform: scale(1.7) rotate(calc(var(--tilt, 0deg) - 10deg)); opacity: 0; } 60% { transform: scale(0.94) rotate(var(--tilt, 0deg)); opacity: 1; } 100% { transform: scale(1) rotate(var(--tilt, 0deg)); opacity: 1; } }
-.fm-card .fm-pp-thud { animation: fm-thud 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes fm-thud { 0% { transform: scale(1.9) rotate(-11deg); opacity: 0; } 60% { transform: scale(0.94) rotate(-11deg); opacity: 1; } 100% { transform: scale(1) rotate(-11deg); opacity: 1; } }
+.fm-card .fm-pp-thud { animation: fm-thud 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 /* powiadomienie „NEW STAMP” (passport/toast.ts, z-index 900) czekałoby przyciemnione pod oknem karty: karta ma własną pieczątkę */
 body:has(.fm-card) .pp-toast { visibility: hidden; }
 
-/* pasek przeglądania na dole karty: poprzednie i następne miejsce (strzałki ← → i przesunięcie palcem robią to samo) */
-.fm-card-nav { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1.5px solid #2a1c1222; background: #f6ead2; }
-.fm-card-nav button { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 42%; min-height: 40px; padding: 0 12px;
-  border: 1.5px solid #2a1c12; border-radius: 4px; background: #fbf4e4; box-shadow: 2px 2px 0 #2a1c12; font: 600 13.5px var(--font-ui, system-ui, sans-serif) !important; }
+/* nawigacja: papierowe zakładki wystające spod dolnych rogów kartki, między nimi kropki (jedna na miejsce);
+   strzałki ← → i przesunięcie palcem robią to samo */
+.fm-card-nav { position: relative; z-index: 0; flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: -8px 18px 0; }
+.fm-card-nav button { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 42%; min-height: 52px; padding: 14px 18px 4px; border: 0; border-radius: 0 0 6px 6px;
+  background: #f6ead2; box-shadow: 3px 4px 0 rgba(25, 18, 10, 0.35); font: 700 18px var(--font-display, 'Bodoni Moda', Georgia, serif) !important; }
+.fm-card-prev { transform: rotate(-2deg); } .fm-card-next { transform: rotate(2deg); }
 .fm-card-nav button:hover { background: #fff3d4; }
 .fm-card-nl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fm-card-n { flex: 1; text-align: center; font-size: 12.5px; color: #76604a; font-variant-numeric: tabular-nums; }
+.fm-card-n { flex: 1; display: flex; justify-content: center; padding-top: 16px; }
+.fm-card-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.fm-card-dots i { width: 8px; height: 8px; border-radius: 50%; background: #fbf4e4a0; }
+.fm-card-dots i.on { background: #b8321f; box-shadow: 0 0 0 2px #fbf4e4; }
 /* telefon: karta na całą nakładkę */
-.fm-card-phone { position: absolute; display: block; padding: 0; background: none; z-index: 20; }
-.fm-card-phone .fm-card-box { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+.fm-card-phone { position: absolute; display: block; padding: 0; z-index: 20; }
+.fm-card-phone .fm-card-sheet { width: calc(100% - 20px); height: calc(100% - 12px); max-height: none; margin: 6px auto 0; }
+.fm-card-phone .fm-card-paper { flex: 1 1 auto; }
 /* karta z fokusu regionu na mapie kraju (B-137, src/map/focus-card.ts): w body, więc na cały ekran nad kartą od dołu i paskiem */
 .fm-card-phone.fm-card-over { position: fixed; inset: 0; z-index: 1100; }
 /* „✕ Back to the map” stoi nad przewijaną treścią (w .fm-card-box, nie w .fm-card-in), cel dotyku 44 px (docs/STYL.md, B-077) */
@@ -203,28 +244,34 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 /* …w pasku nad sceną, nie na niej: na scenie zasłaniał prawą górną ćwierć rysunku (szczyt wieży w Trattorii, niebo
    w Cabras; B-091). Scena dalej 16:10 na całą szerokość, więc kadr jak na komputerze. */
 .fm-card-phone .fm-card-box { padding-top: 60px; }
-.fm-card-phone .fm-card-in { border-top: 1.5px solid #2a1c1222; }
-/* przesunięcie karty w dół od góry treści zamyka ją (index.ts, openCard); w trakcie karta jedzie za palcem */
-.fm-card-phone .fm-card-box { transition: transform 0.2s ease; }
-.fm-card-phone .fm-card-box.fm-card-drag { transition: none; }
-@media (prefers-reduced-motion: reduce) { .fm-card-phone .fm-card-box { transition: none; } }
-.fm-card-phone .fm-card-text h2 { font-size: 24px; }
-/* telefon i wąskie okno: jedna kolumna, scena u góry, pod nią opis, na końcu fakty */
+.fm-card-phone .fm-card-in { padding: 0; }
+/* przesunięcie karty w dół od góry treści zamyka ją (card.ts, openCard); w trakcie karta jedzie za palcem */
+.fm-card-phone .fm-card-sheet { transition: transform 0.2s ease; }
+.fm-card-phone .fm-card-sheet.fm-card-drag { transition: none; }
+@media (prefers-reduced-motion: reduce) { .fm-card-phone .fm-card-sheet { transition: none; } }
+.fm-card-phone .fm-card-text h2 { font-size: 32px; }
+.fm-card-phone .fm-card-dish .dish-icon { width: 96px !important; height: 96px !important; }
+.fm-card-phone .fm-card-dish .mark-dot { left: 82px; top: 84px; }
+.fm-card-phone .fm-card-dish .dish-text strong { font-size: 22px; }
+/* telefon i wąskie okno: jedna kolumna, scena u góry, pod nią zakładki, potem opis */
 .fm-card-phone .fm-card-in { display: flex; flex-direction: column; }
 .fm-card-phone .fm-card-left { display: contents; }
 .fm-card-phone .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
-.fm-card-phone .fm-card-text { order: 2; padding: 14px 16px 4px; }
-.fm-card-phone .fm-card-facts { order: 3; padding: 4px 16px 24px; }
-.fm-card-phone .fm-card-nav { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.fm-card-phone .fm-card-facts { order: 2; padding: 0 10px 8px; }
+.fm-card-phone .fm-card-text { order: 3; padding: 14px 16px 12px; }
+.fm-card-phone .fm-card-nav { margin: -8px 10px 0; padding-bottom: env(safe-area-inset-bottom); }
+.fm-card-phone .fm-card-nav button { max-width: 44%; font-size: 16px !important; }
 @media (max-width: 860px) {
   .fm-card:not(.fm-card-phone) { padding: 12px; }
-  .fm-card:not(.fm-card-phone) .fm-card-box { max-height: calc(100dvh - 24px); }
-  .fm-card-in { display: flex; flex-direction: column; }
+  .fm-card:not(.fm-card-phone) .fm-card-sheet { max-height: calc(100dvh - 24px); }
+  .fm-card-in { display: flex; flex-direction: column; padding: 8px 4px 4px; }
   .fm-card-left { display: contents; }
   .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
-  .fm-card-text { order: 2; padding: 16px 18px 4px; }
-  .fm-card-facts { order: 3; padding: 4px 18px 22px; }
+  .fm-card-facts { order: 2; padding: 0 10px 8px; }
+  .fm-card-text { order: 3; padding: 16px 18px 12px; }
+  .fm-card-text h2 { font-size: 36px; }
 }
+@media (prefers-reduced-motion: reduce) { .fm-card .fm-pp-thud { animation: none; } }
 
 /* „Open the big card” w panelu obok i w karcie paska na telefonie */
 .cp-open-card { font: 600 14px var(--font-ui, system-ui, sans-serif) !important; min-height: 44px; padding: 0 16px; margin: 0 0 10px;
