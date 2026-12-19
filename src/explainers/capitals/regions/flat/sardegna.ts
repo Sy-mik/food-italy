@@ -37,7 +37,7 @@ export const SARDEGNA_MAP: FlatRegion = {
     gallura: { vig: 'gallura', off: [2, -2] },
     barbagia: { vig: 'carasau', off: [11, -11], sub: 'Nuoro' },
     gavoi: { vig: 'gavoi', off: [-1, 8] },
-    ogliastra: { vig: 'ogliastra', off: [2, 9], sub: 'Lanusei' },
+    ogliastra: { vig: 'ogliastra', off: [-7, 9], sub: 'Lanusei' },
     cabras: { vig: 'cabras', off: [-11, 0] },
     // nazwa taka jak pierwsza część tagu (cities/cagliari.ts): bez niej naklejka pilota nie zna nazwy miejsca (B-087)
     pastori: { vig: 'pastori', near: 'gavoi', off: [-35, -13], name: 'Shepherds’ fire' },
@@ -52,7 +52,7 @@ export const SARDEGNA_MAP: FlatRegion = {
   townsLeft: ['olbia'],
   // nuraghe w Marmilli to tylko ozdoba: bez białego brzegu naklejki i blada, żeby nie wyglądała na miejsce do kliknięcia
   decor: `<g opacity=".5" pointer-events="none">${nuraghe(M.barumini[0], M.barumini[1], 0.32)}</g>
-  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(60, 126, '#fbf4e4')}
+  <g color="#fbf4e4">${compass(-96, 112, 1)}</g>${scaleBar(48, 136, '#fbf4e4')}
   <g filter="url(#fm-stickC)">${boat(-90, 70, 0.34)}</g>`,
   frame: [-92, -140, 88, 142],
 };
