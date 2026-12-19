@@ -17,10 +17,12 @@
 /* ziarno bez mix-blend-mode (B-139): Safari na iPhonie kładło jasny szum z multiply jako jasną zasłonę; szum jest teraz
    ciemny i półprzezroczysty (grainUrl w card.ts), więc zwykłe mieszanie daje to samo co dawne mnożenie */
 .fm-grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.5; }
-/* visibility: w dzień zasłony nie ma wcale; z samym opacity: 0 przeglądarka i tak mieszała (multiply) całą mapę pod nią
-   w każdej klatce przybliżania */
-.fm-veil { position: absolute; inset: 0; pointer-events: none; background: #14204a; mix-blend-mode: multiply; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
-.fm-night .fm-veil { opacity: 0.6; visibility: visible; transition: opacity 0.4s, visibility 0s; }
+/* noc bez mix-blend-mode (B-140, D-080): Safari na iPhonie nie stosował mnożenia (jak przy ziarnie, B-139). Zwykła warstwa
+   ciemnego granatu #00071f z kryciem 0,55 daje na komputerze to, co dawne mnożenie przez #14204a z kryciem 0,6 (średni błąd
+   piksela ok. 2 z 255 na Sardynii i Kalabrii); kolor i krycie dobrane pomiarem zrzutów, w canvas.ts te same liczby.
+   visibility: w dzień zasłony nie ma wcale, więc nie kosztuje nic przy przybliżaniu */
+.fm-veil { position: absolute; inset: 0; pointer-events: none; background: #00071f; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+.fm-night .fm-veil { opacity: 0.55; visibility: visible; transition: opacity 0.4s, visibility 0s; }
 
 /* ---------- mapa: arkusze papieru, podpisy, naklejki ---------- */
 .fm .sea { fill: #3d7f95; }
