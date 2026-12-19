@@ -66,13 +66,16 @@ export function sceneTrattoria(u: string): string {
     <filter id="fm-sky-${u}" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="-.5" stdDeviation="1.2" flood-color="#2a4050" flood-opacity=".18"/></filter>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#7aaecb"/>
+  </g><g data-layer="1">
   <path ${S} fill="#9cc2d6" d="M0 22c40-3 80 2 120 0s80-4 120-1 60 3 80 0v178H0z"/>
   <path ${S} fill="#c2d8de" d="M0 40c30-3 70 2 110-1s90-3 130 0 60 3 80 0v160H0z"/>
   ${cloud(60, 22, 1, 0)}${cloud(150, 12, 0.7, -5)}
   <g ${O}>
     ${house(0, 30, 40, '#e4c07a')}${house(30, 38, 48, '#e7a993')}${house(68, 34, 34, '#efe0b8')}${house(102, 46, 44, '#dca868')}${house(148, 56, 50, '#e7a993')}${house(254, 36, 40, '#efe0b8')}${house(290, 30, 50, '#e4c07a')}
   </g>
+  </g><g data-layer="2">
   <path ${L} class="c-stone" d="M0 70h320v130H0z"/>
   <path class="c-stone2 o" d="M0 70h320v3.4H0z"/>
   <path d="${[80, 89, 98, 107, 116, 125, 134, 143].map((y) => `M0 ${y}h320`).join('')}${[80, 89, 98, 107, 116, 125, 134, 143].map((y, r) => Array.from({ length: 16 }, (_, i) => `M${i * 21 + (r % 2) * 10} ${y - 9}v9`).join('')).join('')}" stroke="#d8c7a2" stroke-width=".6"/>
@@ -89,6 +92,7 @@ export function sceneTrattoria(u: string): string {
       <ellipse class="c-granite o" cx="-3" cy="-6.2" rx="1.6" ry="2.2"/><circle class="c-dark" cx="-5.4" cy="-7.2" r=".4"/><path d="M-6.4-4.8l-1.4 1" stroke="#ddd2c2" stroke-width=".6"/></g>
   </g>
   ${bird(258, 18, 0.8, 0)}${bird(196, 30, 0.7, -1.4)}${bird(272, 34, 0.6, -2.6)}
+  </g><g data-layer="3">
   <g ${O}>
     <path class="c-bread o" d="M0 152V84h128v68z"/>
     <path class="c-wood o" d="M30 86h66v9H30z"/><circle class="c-white o" cx="63" cy="90.5" r="3.2"/><path d="M56 88v5M70 88v5M69 88v2" stroke="#fbf4e4" stroke-width=".8"/>
@@ -103,6 +107,7 @@ export function sceneTrattoria(u: string): string {
   ${lantern(46, 0)}${lantern(104, -1.4)}
   <path d="M124 98Q166 ${SAG} 208 104" stroke="#2a1c12" stroke-width=".5" fill="none"/>
   ${bulbs}
+  </g><g data-layer="4">
   <path ${L} fill="#bba98a" d="M0 150h320v50H0z"/>
   <path d="M0 155h320M0 162h320M0 171h320M0 183h320M0 198h320${Array.from({ length: 19 }, (_, i) => { const xb = -120 + i * 31; return `M${(160 + (xb - 160) * 0.5).toFixed(1)} 150L${xb} 200`; }).join('')}" stroke="#a5946f" stroke-width=".6"/>
   <g ${O} transform="translate(124 152)">${bust('c-water', '', HAIR_SHORT)}</g>
@@ -141,5 +146,6 @@ export function sceneTrattoria(u: string): string {
   <g transform="translate(270 152)"><path class="c-green o" d="M5.4-19.6l2.6-.4 6 24.6-2.6.6z"/><circle class="c-pork o" cx="12.8" cy="5" r="1.8"/></g>
   <g ${O} transform="translate(46 192)"><path class="c-dark o" d="M-6 0c-1-5 0-9 3-11l-1-4 2 1.4c1-.4 2-.4 3 0l2-1.4-1 4c3 2 4 6 3 11z"/></g>
   <g transform="translate(51 191)"><g class="a-sway" style="animation-duration:2.6s"><path class="c-dark o" d="M0 0c3-2 5-6 4-11l1.4-.2c1.4 5-.6 9.6-4 12z"/></g></g>
+  </g>
   </g></svg>`;
 }

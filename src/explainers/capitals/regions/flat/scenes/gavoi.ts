@@ -59,6 +59,7 @@ export function sceneGavoi(u: string): string {
     <radialGradient id="fm-sun-${u}"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".35" stop-color="#fff1c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff1c0" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#78a9c6"/>
   <path ${S} fill="#8fb9d0" d="M0 24c40-3 80 2 120 0s80-4 120-1 60 3 80 0v177H0z"/>
   <path ${S} fill="#a8c8d7" d="M0 42c30-3 70 2 110-1s90-3 130 0 60 3 80 0v159H0z"/>
@@ -67,6 +68,7 @@ export function sceneGavoi(u: string): string {
   <circle class="a-glow" cx="58" cy="26" r="44" fill="url(#fm-sun-${u})"/><circle cx="58" cy="26" r="10" fill="#fff6d6"/>
   ${cloud(150, 30, 1, 0)}${cloud(250, 46, 0.8, -3)}${cloud(104, 56, 0.6, -6)}
   <g transform="translate(206 40)"><g class="a-bob" style="animation-delay:-1.2s"><path class="l" d="M-6 0q3-3.4 6 0 3-3.4 6 0"/></g></g>
+  </g><g data-layer="1">
   <path ${L} fill="#a7b8c6" d="M0 86C14 78 28 70 44 70S70 76 86 72 112 58 128 58 150 66 168 64 194 54 212 52 240 60 258 62 290 56 320 62V200H0z"/>
   <path ${L} fill="#8ea3b3" d="M0 98C20 92 40 86 60 88S96 96 116 92 150 80 172 82 206 92 226 90 262 82 282 84 314 92 320 92V200H0z"/>
   <path ${L} fill="#7f9a6c" d="M0 108C30 102 60 98 90 102S140 110 170 106 220 96 250 98 300 106 320 104V200H0z"/>
@@ -74,6 +76,7 @@ export function sceneGavoi(u: string): string {
   <g fill="#e2d6bc"><path d="M232 102v-5h7v5zM240 102v-7h8v7zM250 102v-4h6v4zM262 102v-6h7v6zM270 102v-4h8v4z"/><path d="M256 102V87h4v15z"/></g>
   <g fill="#b47258"><path d="M231 97l4.5-3 4.5 3zM239 95l5-3 5 3zM249 98l4-2.4 4 2.4zM261 96l4.5-3 4.5 3zM269 98l5-2.6 5 2.6zM255.4 87l2.6-3.4 2.6 3.4z"/></g>
   <path fill="#6e7f62" d="M243.4 102v-3h2v3zM265 102v-2.6h1.6v2.6zM257.4 92h1.2v1.6h-1.2z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#b2b57c" d="M0 118C40 112 80 114 120 116S200 110 240 112 300 116 320 114V200H0z"/>
   ${sheep(268, 118, 0.3, 1, -0.4)}${sheep(286, 120, 0.28, -1, -2.2)}${sheep(214, 117, 0.3, 1, -3.6)}
   <path ${L} fill="#9ca566" d="M0 132C40 126 90 128 140 130S230 124 270 126 320 128 320 128V200H0z"/>
@@ -81,6 +84,7 @@ export function sceneGavoi(u: string): string {
     ${[136, 146, 156, 166, 176, 186, 196, 206, 216, 226, 236, 246, 256, 266, 276, 286, 296, 306, 316].map((x, i) => `<rect class="${i % 3 ? 'c-granite' : 'c-stone3'} o" x="${x}" y="${134.6 - (x - 134) * 0.035 - (i % 2) * 0.8}" width="${8.6 - (i % 3)}" height="4" rx="1.6"/>`).join('')}</g>
   ${sheep(152, 128, 0.5, 1, 0)}${sheep(178, 124, 0.45, -1, -1.7)}${sheep(198, 131, 0.55, 1, -3.1)}${sheep(286, 128, 0.5, -1, -2.4)}${sheep(308, 133, 0.55, -1, -0.9)}
   ${oak(238, 126, 0.9, -0.7)}
+  </g><g data-layer="3">
   <path ${L} fill="#8b9a58" d="M0 156C50 150 100 152 150 154S250 148 320 152V200H0z"/>
   <g ${O}><path class="c-granite o" d="M138 152c-2-10 3-18 11-19 6-4 15-2 18 5 6 2 8 9 6 14z"/><path class="c-granite2 o" d="M146 142c1.6-2.4 4.6-2.4 5.4 0s-1.6 4-3.2 4-3-1.6-2.2-4zM160 140c1.4-1.4 3.6-.8 3.6 1s-2.2 3-3.6 2.2zM164 148c.8-.8 2.2-.6 2.2.6s-1.4 1.6-2.2.8z"/></g>
   ${oak(304, 152, 1.4, -2)}
@@ -121,9 +125,11 @@ export function sceneGavoi(u: string): string {
   <g transform="translate(14 182)"><path class="c-wood o" d="M-2 0c2-12 2-30-2-46h8c-2 16-1 32 2 46zM2-30l10-12 2 2-9 12z"/></g>
   <g class="a-sway" style="animation-delay:-1s"><path class="c-green2 o" d="M-4 128c-8-8-4-22 8-22 2-12 20-16 30-6 12-4 22 6 18 18 8 6 4 18-6 18-4 6-18 8-26 2-10 4-24 0-24-10z"/>
     <path class="c-green o" opacity=".55" d="M6 112c2-6 10-8 14-4 4-4 12-2 12 4-4 2-10 2-14 1-4 1-9 1-12-1z"/></g>
+  </g><g data-layer="4">
   <path ${L} class="c-green" d="M0 188C60 184 120 186 180 187S280 184 320 186V200H0z"/>
   ${sheep(40, 187, 1.25, 1, -0.5)}${sheep(214, 187, 1.3, -1, -2.6)}${sheep(296, 186, 1.1, -1, -4)}
   <path d="M70 192l1-4 1 4M76 191l1-3 1 3M150 194l1-4 1 4M156 193l1-3 1 3M250 193l1-4 1 4M266 192l1-3 1 3" stroke="#55632a" stroke-width=".9" fill="none"/>
   ${([[84, 190], [96, 193], [176, 191], [244, 190]] as const).map(([x, y]) => `<path d="M${x} ${y}v-6" stroke="#55632a" stroke-width=".7"/><circle class="c-white" cx="${x}" cy="${y - 6.4}" r="1.1"/><circle class="c-white" cx="${x + 1.2}" cy="${y - 4.6}" r=".9"/>`).join('')}
+  </g>
   </g></svg>`;
 }

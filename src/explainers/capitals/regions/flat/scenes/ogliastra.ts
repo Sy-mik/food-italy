@@ -44,21 +44,26 @@ export function sceneOgliastra(u: string): string {
     <filter id="fm-sky-${u}" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="-.5" stdDeviation="1.2" flood-color="#2a4050" flood-opacity=".18"/></filter>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#7ba5c3"/>
   <path ${S} fill="#9cbad0" d="M0 30c40-3 80 2 120 0s80-4 120-1 60 3 80 0v170H0z"/>
   <path ${S} fill="#c3c6cc" d="M0 54c30-3 70 2 110-1s90-3 130 0 60 3 80 0v146H0z"/>
   <path ${S} fill="#e3c9bc" d="M0 72c40-2 80 2 120 0s80-3 120 0 60 2 80-1v128H0z"/>
   <path ${S} fill="#efd8bf" d="M0 86c40-2 80 1 120 0s80-2 120 0 60 1 80 0v114H0z"/>
+  </g><g data-layer="1">
   <path ${L} fill="#a3a8bb" d="M0 98C14 90 30 82 48 84S76 92 92 90 116 82 132 86 156 96 170 98V120H0z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#4f8fa8" d="M0 98h320v40H0z"/>
   <path ${L} class="c-water" d="M0 108c40-2 80 1 120 0s80-2 120 0 60 1 80 0v32H0z"/>
   <path class="lw a-ripple" d="M20 104h10M70 102h12M120 105h9M160 101h10M40 114h12M100 118h10M150 113h12M24 124h10M80 128h12"/>
   <g transform="translate(120 99)"><g class="a-bob" style="animation-delay:-.6s"><path class="c-wood o" d="M-7 0h14l-3 3H-4z"/><path class="c-white o" d="M-.6 0v-13L8-1z"/><path class="c-white o" d="M-1.4-.6l-5.6-8.4 5.6-3z"/></g></g>
+  </g><g data-layer="3">
   <g ${L}><path class="c-rock o" d="M196 140c2-14 6-24 12-30l4-14 10-8 6 6 10-14 12 4 6-10 10 6 8-4 12 10 14 2v52z"/>
     <path fill="#d4805b" d="M212 96l10-8 6 6-8 14zM238 80l12 4-4 16-10-6zM256 76l10 6-6 12-6-6zM274 78l12 10-10 6z"/>
     <path d="M214 112l6 10M232 100l2 14M262 96l-4 18M290 98l4 16" stroke="#8e3f28" stroke-width=".9" fill="none"/></g>
   <g ${O}><path class="c-stone2 o" d="M258 74l1.6-24h14l1.6 24z"/><path class="c-stone o" d="M257 50h18v-3h-3v2h-3v-2h-3v2h-3v-2h-3v2h-3z"/><path class="c-dark o" d="M264.6 74v-6a2 2 0 014 0v6zM265 58h2.6v4H265z"/></g>
   <path class="lw a-ripple" style="animation-delay:-1.4s" d="M192 138c4-1 8-1 12 0M300 136h10"/>
+  </g><g data-layer="4">
   <path ${L} class="c-stone" d="M0 124h320v26H0z"/><path ${L} class="c-stone2" d="M0 122h320v5H0z"/>
   <path d="M40 127v23M110 127v23M180 127v23M250 127v23" stroke="#d9c9a6" stroke-width=".8"/>
   <g ${O}>${([[18, 'c-green2'], [214, 'c-green'], [300, 'c-green2']] as const).map(([x, c]) => `<path class="c-roof o" d="M${x - 6} 122l1.4-9h9.2l1.4 9z"/><path class="${c} o" d="M${x - 7} 113c0-4 3-6 7-6s7 2 7 6z"/><path class="${c} o" d="M${x - 2} 108c-1-3 0-5 2-6 2 1 3 3 2 6z"/>`).join('')}</g>
@@ -104,5 +109,6 @@ export function sceneOgliastra(u: string): string {
   <g transform="translate(124 152) scale(1.2)"><g class="a-graze" style="animation-delay:-.4s">
     <path class="c-white o" d="M1.6-20.8l2.6-.6 4.4 15.4-2.6.8zM-2.6-20l2.6-.8 8.6 14.6-2.4 1.4z"/>
     <g transform="translate(9.4 -1) rotate(-8) scale(1.1)">${CULURGIONE}</g><circle class="c-pork o" cx="7.2" cy="-6" r="1.8"/><circle class="c-pork o" cx="11.8" cy="-5" r="1.8"/></g></g>
+  </g>
   </g></svg>`;
 }

@@ -19,19 +19,24 @@ export function scenePastori(u: string) {
     <radialGradient id="fm-glow-${u}"><stop offset="0" stop-color="#f8cf5a" stop-opacity=".95"/><stop offset=".55" stop-color="#f2a03c" stop-opacity=".35"/><stop offset="1" stop-color="#f2a03c" stop-opacity="0"/></radialGradient>
   </defs>
   <g class="vig scene">
+  <g data-layer="0">
   <rect width="320" height="200" fill="#22435a"/>
   <circle cx="262" cy="30" r="17" fill="#f4e6c4" opacity=".12"/><circle cx="262" cy="30" r="10" fill="#f4e6c4"/><circle cx="259" cy="27" r="2" fill="#e6d4ad"/><circle cx="265" cy="33" r="1.4" fill="#e6d4ad"/>
   ${([[30, 18], [58, 34], [96, 14], [132, 30], [176, 12], [204, 36], [300, 56], [232, 18], [150, 44], [12, 40]] as const).map(([x, y], i) => star(x, y, i)).join('')}
+  </g><g data-layer="1">
   <path ${L} fill="#2f5a6e" d="M0 50c40-8 70 6 110 0s70-10 110-2 70 8 100-2v154H0z"/>
   <path ${L} fill="#4f7d88" d="M0 78c30-6 60 4 100-2s70-10 110-2 70 8 110-2v128H0z"/>
   <path ${L} fill="#e1b07a" d="M0 102c40-6 80 4 120-2s80-8 120-1 60 5 80-1v102H0z"/>
+  </g><g data-layer="2">
   <path ${L} fill="#4d6b74" d="M0 114l14-12 8 4 12-18 8 6 10-12 8 8 12-4 12 12 16-6 16 8 14-10 12 6 16-12 12 8 14-4 14 10 16-6 16-12 10 8 12-4 12 10 16-4 16 10 14-6 10 4v104H0z"/>
   <path ${L} fill="#62806a" d="M0 124c20-10 40-16 62-12 14-10 28-12 42-4 20 6 36-2 56 2s40-8 62-10 40 8 60 6 28 4 38 2v92H0z"/>
   <path fill="#56725e" d="M83 104l2-14h12l2 14z"/><path fill="#56725e" d="M84 90h14v-2.4H84z"/><path d="M84 98h15M85 94h13" stroke="#4a6452" stroke-width=".6"/><path fill="#3c5242" d="M89.6 104v-4h2.8v4z"/>
+  </g><g data-layer="3">
   <path ${L} fill="#7f8e52" d="M0 138c30-10 60-12 90-8s60-4 90 2 60-8 90-4 40 2 50 2v70H0z"/>
   ${oak(30, 131, 0.9)}${oak(52, 128, 0.7)}${oak(214, 128, 0.8)}${oak(244, 125, 1)}${oak(296, 129, 0.8)}
   <path d="M114 134c22-4 50-3 72-4" stroke="#c7bba5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.2 1"/>
   ${sheep(134, 131, 0.5, 1, 0)}${sheep(150, 130, 0.45, -1, -1.6)}${sheep(170, 131, 0.5, 1, -3)}
+  </g><g data-layer="4">
   <path ${L} fill="#9ca566" d="M0 152c40-8 80-6 120-4s80-8 120-4 60-4 80-2v58H0z"/>
   <path ${L} fill="#c9c48a" d="M0 168c40-8 90-10 140-8s90-4 130 0 40 2 50 2v38H0z"/>
   <ellipse class="a-glow" cx="150" cy="170" rx="80" ry="30" fill="url(#fm-glow-${u})"/>
@@ -58,5 +63,6 @@ export function scenePastori(u: string) {
   ${myrtle('M280 200c-2-14 4-22 12-20 4-8 16-8 20 0 6-2 10 4 8 20z', [[290, 186], [300, 182], [310, 188], [296, 194]])}
   <path ${O} fill="#dcd59c" d="M0 192c60-4 120 2 180-2s100 4 140-2v12H0z"/>
   <path d="M66 192l1-4 1 4M70 191l1-3 1 3M240 190l1-4 1 4M246 191l1-3 1 3M120 194l1-3 1 3" stroke="#7f8e52" stroke-width=".8" fill="none"/>
+  </g>
   </g></svg>`;
 }

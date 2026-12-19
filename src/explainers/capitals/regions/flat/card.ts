@@ -86,6 +86,46 @@ export function grainUrl() {
   return (grain = c.toDataURL());
 }
 
+/** Scena jako pop-up (KARTA-PAPIER.md, zasada 2): scena rozcięta na arkusze `<g data-layer="0…4">` (0 = niebo, 4 = pas
+ *  z przodu) staje jako 5 osobnych <svg> na głębokościach Z (SVG nie składa się w 3D wewnątrz jednego <svg>). Ruchome
+ *  części (a-*) zostają na swoich arkuszach. Zwraca ramę do przechylania albo null, gdy scena nie ma arkuszy (winieta). */
+const SHEET_Z = [-40, -22, -8, 8, 22], SHEET_EXTRA = [1.05, 1.03, 1.02, 1.015, 1.01], PERSPECTIVE = 700;
+function popUp(scene: HTMLElement) {
+  const svg = scene.querySelector('svg');
+  if (!svg?.querySelector('g[data-layer]')) return null;
+  const pop = document.createElement('div'), tilt = document.createElement('div');
+  pop.className = 'fm-pop'; tilt.className = 'fm-pop-in';
+  if (still()) pop.classList.add('fm-pop-still');
+  SHEET_Z.forEach((z, i) => {
+    const sheet = svg.cloneNode(true) as SVGSVGElement;
+    sheet.querySelectorAll<SVGGElement>('g[data-layer]').forEach((g) => { if (g.dataset.layer !== String(i)) g.remove(); });
+    // przy spoczynku arkusz wygląda jak w płaskiej scenie (perspektywa kurczy go o 700 / (700 − z)); tylne są większe,
+    // żeby przy przechyle nie wyszły krawędzie
+    const m = (((PERSPECTIVE - z) / PERSPECTIVE) * SHEET_EXTRA[i] - 1) * 50;
+    sheet.setAttribute('class', 'fm-sheet'); sheet.style.cssText = `--z:${z}px;--i:${i};inset:${(-m).toFixed(2)}%;width:${(100 + 2 * m).toFixed(2)}%;height:${(100 + 2 * m).toFixed(2)}%`;
+    // cięcie papieru wypalone w rysunku zamiast filtra CSS (pomiar w raporcie B-177): biały brzeg 2 px i miękki cień 3 px
+    // na arkusz niżej to dwie przesunięte sylwetki arkusza (kolor z flat.css, .fm-sil-*), poza niebem. Leżą w osobnym,
+    // nieruchomym <svg> tuż za arkuszem, żeby ruch a-* przemalowywał tylko sam arkusz
+    const layer = sheet.querySelector('g[data-layer]');
+    if (i && layer) {
+      const cut = sheet.cloneNode(true) as SVGSVGElement, cl = cut.querySelector('g[data-layer]')!;
+      cut.querySelector('defs')?.remove(); cut.removeAttribute('role'); cut.removeAttribute('aria-label'); cut.setAttribute('aria-hidden', 'true');
+      cut.style.setProperty('--z', `${z - 0.3}px`);
+      for (const [cls, dy, op] of [['fm-sil-d', -1.5, 0.3], ['fm-sil-w', -0.9, 1]] as const) {
+        const c = cl.cloneNode(true) as SVGGElement;
+        c.removeAttribute('data-layer'); c.setAttribute('class', cls); c.setAttribute('transform', `translate(0 ${dy})`);
+        if (op < 1) c.setAttribute('opacity', String(op));
+        cl.before(c);
+      }
+      cl.remove(); tilt.append(cut);
+    }
+    if (i) { sheet.removeAttribute('role'); sheet.removeAttribute('aria-label'); sheet.setAttribute('aria-hidden', 'true'); }
+    tilt.append(sheet);
+  });
+  pop.append(tilt); svg.replaceWith(pop);
+  return tilt;
+}
+
 /** Gospodarz karty: plansza stolicy (regions/flat/index.ts) albo fokus regionu na mapie kraju (src/map/focus-card.ts). */
 export interface CardHost {
   /** rodzic karty i styl telefonu (karta na całą nakładkę albo ekran, z gestami palca); `cls`: dodatkowa klasa */
@@ -239,6 +279,16 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     // wpis w historii dla karty, jeśli gospodarz go chce (plansza na telefonie: index.ts, B-077/B-080; fokus: main.ts)
     host.opened?.(tag, u);
     if (!TEST_Q.has('oldfx')) unfilter(cardEl.querySelector('.fm-card-scene') ?? cardEl);
+    // scena jako pop-up; przechył za kursorem (do ±7° w poziomie i ±5° w pionie) tylko na komputerze, mysz, bez ograniczonego ruchu
+    const sceneEl = cardEl.querySelector<HTMLElement>('.fm-card-scene')!, tiltEl = popUp(sceneEl);
+    if (tiltEl && !phone) {
+      sceneEl.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || still()) return;
+        const r = sceneEl.getBoundingClientRect(), nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        tiltEl.style.transform = `rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 7).toFixed(2)}deg)`;
+      });
+      sceneEl.addEventListener('pointerleave', () => { tiltEl.style.transform = ''; });
+    }
     // mapa pod kartą stoi (plansza: .fm-card-open w flat.css; Canvas: bez rysowania, póki karta jest otwarta)
     host.shown?.(true);
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = () => closeCard();
