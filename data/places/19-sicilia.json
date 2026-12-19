@@ -8,6 +8,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Alessandro Paternostro 58",
+      "coords": [13.36614, 38.11633],
       "dishes": [
         { "dish": "pani-ca-meusa", "note": "Historic street-food spot facing the church of San Francesco, run by the fifth generation of the family since 1834. Open every day." },
         { "dish": "sarde-a-beccafico" },
@@ -26,6 +27,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Vittorio Emanuele 176",
+      "coords": [13.36518, 38.11710],
       "dishes": [
         { "dish": "pasta-con-le-sarde", "note": "Old-town trattoria with a Michelin Bib Gourmand. Bucatini with sardines is one of its signature dishes." },
         { "dish": "sarde-a-beccafico", "note": "On a seasonal menu of traditional Palermo dishes." }
@@ -42,6 +44,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Maqueda 174",
+      "coords": [13.36127, 38.11585],
       "dishes": [
         { "dish": "cannolo", "note": "Short, wide cannoli filled almost to order, with a ricotta full of flavour. A winner in Dissapore’s taste test." },
         { "dish": "cassata", "note": "Praised for its candied fruit." }
@@ -61,6 +64,8 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Principe di Belmonte 107",
+      "coords": [13.35769, 38.12408],
+      "coordsApprox": true,
       "dishes": [
         { "dish": "cassata", "note": "Near Teatro Politeama. Top score in Dissapore’s cassata taste test, with fresh candied fruit." },
         { "dish": "cannolo" }
@@ -80,6 +85,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Colonna Rotta 68",
+      "coords": [13.35025, 38.11214],
       "dishes": [
         { "dish": "cannolo", "note": "Cannoli filled to order." },
         { "dish": "cassata", "note": "Its cassata is as famous as its cannoli." }
@@ -96,6 +102,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Mariano Migliaccio 39",
+      "coords": [13.33245, 38.12883],
       "dishes": [
         { "dish": "cassata", "note": "A cassata Scatti di Gusto calls outstanding." },
         { "dish": "cannolo" },
@@ -113,6 +120,7 @@
       "comune": "Palermo",
       "province": "PA",
       "address": "Via Riccardo Wagner 8c",
+      "coords": [13.35804, 38.12458],
       "dishes": [
         { "dish": "cannolo", "note": "One of three Sicilian pastry shops with Gambero Rosso’s top award (Tre Torte) in 2026." },
         { "dish": "cassata", "note": "Single-portion cassata." }
@@ -132,6 +140,7 @@
       "comune": "Catania",
       "province": "CT",
       "address": "Via Cardinale Dusmet 35",
+      "coords": [15.08852, 37.50213],
       "dishes": [{ "dish": "pasta-alla-norma", "note": "In an old boathouse near Piazza del Duomo, with a Michelin Bib Gourmand. Serves its own take on pasta alla Norma." }],
       "recommendedBy": ["Michelin Guide"],
       "sources": ["https://guide.michelin.com/gb/en/sicilia/catania/restaurant/osteria-acqualavica"],
@@ -144,6 +153,8 @@
       "type": "trattoria",
       "comune": "Catania",
       "province": "CT",
+      "coords": [15.08300, 37.50790],
+      "coordsApprox": true,
       "dishes": [{ "dish": "pasta-alla-norma", "note": "A home-style trattoria picked by Gambero Rosso among the best places for Norma in its home town." }],
       "recommendedBy": ["Gambero Rosso"],
       "sources": ["https://www.gamberorosso.it/ristoranti/pasta-alla-norma-catania-migliori-ristoranti/"],
@@ -156,6 +167,7 @@
       "type": "ristorante",
       "comune": "Trapani",
       "province": "TP",
+      "coords": [12.50687, 38.01492],
       "dishes": [{ "dish": "cuscus-trapanese", "note": "In an old fishermen’s tavern in the centre of Trapani, run by the Lorito brothers." }],
       "recommendedBy": ["Gambero Rosso"],
       "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-cous-cous-trapanese-ristoranti/"],
@@ -169,6 +181,7 @@
       "comune": "Trapani",
       "province": "TP",
       "address": "Contrada Soria",
+      "coords": [12.60371, 37.97834],
       "dishes": [{ "dish": "cuscus-trapanese", "note": "A wine resort on the hills outside Trapani. Couscous from local semolina, served with fish soup." }],
       "recommendedBy": ["Gambero Rosso"],
       "sources": ["https://www.gamberorosso.it/ristoranti/dove-mangiare-cous-cous-trapanese-ristoranti/"],
@@ -181,6 +194,7 @@
       "type": "pasticceria",
       "comune": "Noto",
       "province": "SR",
+      "coords": [15.06970, 36.89108],
       "dishes": [
         { "dish": "granita-siciliana", "note": "Corrado Assenza’s café, top of nearly every granita ranking. Try almond, or mulberry in season." }
       ],
@@ -198,6 +212,7 @@
       "type": "bar",
       "comune": "Taormina",
       "province": "ME",
+      "coords": [15.28885, 37.85313],
       "dishes": [{ "dish": "granita-siciliana", "note": "Famous for lemon granita, and for the queue." }],
       "recommendedBy": ["Scatti di Gusto"],
       "sources": ["https://www.scattidigusto.it/le-10-migliori-granite-siciliane-limone-caffe-cioccolato"],
