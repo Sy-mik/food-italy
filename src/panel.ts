@@ -10,6 +10,7 @@ import { BORDER_OF } from './explainers/borders/members';
 import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capitals/members';
 import { similarDishes, tasteHtml, wireTaste } from './taste';
 import { cuisineHtml, wireCuisine } from './cuisine';
+import { cutTitle } from './cut-title';
 import { isVisited, markVisited } from './visited';
 import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
@@ -93,10 +94,13 @@ const markDot = (d: DishEntry) => { const m = markOf(d.id); return m ? `<span cl
 const passportLink = (from?: string, text = 'Passport') => `<a class="ql pp-link" href="${passportHref(from)}"><span aria-hidden="true">✦</span> ${text} <b data-pp-count>${stampCount()}</b></a>`;
 function progressHtml(list: DishEntry[], what: string, from?: string) {
   const t = tally(list), pct = t.total ? Math.round((t.tried / t.total) * 100) : 0;
+  const line = `<p><b>${t.tried}</b> of ${t.total} ${what} tried${t.want ? ` <span class="muted">· ${t.want} on your list</span>` : ''}</p>`;
+  // panel regionu (B-179): jeden sygnał, wiersz tekstu; pasek i licznik paszportu (0/20 jest też w nagłówku) tam odpadają
+  if (from) return `<div class="progress-box">${line}<a class="ql pp-link" href="${passportHref(from)}"><span aria-hidden="true">✦</span> Stamps in your passport</a></div>`;
   return `<div class="progress-box">
-    <p><b>${t.tried}</b> of ${t.total} ${what} tried${t.want ? ` <span class="muted">· ${t.want} on your list</span>` : ''}</p>
+    ${line}
     <div class="progress-bar" role="progressbar" aria-label="Dishes tried" aria-valuemin="0" aria-valuemax="${t.total}" aria-valuenow="${t.tried}"><span style="width:${pct}%"></span></div>
-    ${passportLink(from, from ? 'Stamps in your passport' : 'Open your passport')}
+    ${passportLink(from, 'Open your passport')}
   </div>`;
 }
 const regionTally = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${t.tried} of ${t.total} tried`; };
@@ -352,10 +356,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const items = dishesByRegion(p.code).filter(vis);
     const capitalOfRegion = CAPITAL_OF_REGION[p.code];
     html = `<button class="back" data-reset>← All of Italy</button>
-      <h2>${esc(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
+      <h2 class="fm-cut" aria-label="${esc(regionName(p.code))}">${cutTitle(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
+      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
       ${cuisineHtml(p.code)}
-      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${planEntryHtml(p.code)}
       ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
       ${ctx.placesSlot ? `<h3 data-places-dishes hidden>Dishes</h3>` : ''}${list(items)}`;
