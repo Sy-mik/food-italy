@@ -97,7 +97,7 @@ export const REGION: FlatRegion = {
     gambrinus: { stamp: [8, 16], short: 'Gambrinus' },
     sea: { stamp: [-12, 31], short: 'The gulf' },
   },
-  cityVig: 'napoli', cityOff: [12, -30],
+  cityVig: 'napoli', cityOff: [13, -30],
   areas: ['Cilento', 'Irpinia', 'Sannio'],
   towns: { benevento: 'Benevento', salerno: 'Salerno' },
   outAreas: ['Lazio', 'Molise', 'Puglia', 'Basilicata'], seas: ['Mar Tirreno'],
