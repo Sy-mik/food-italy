@@ -38,7 +38,7 @@ export const SARDEGNA_FLAT: FlatRegion = {
   },
   /** mapa na Canvas (?render=canvas, canvas.ts): te same ozdoby co w `decor` (nuraghe w Barumini, kompas, podziałka, łódź) */
   dio: {
-    compass: [-96, 112], bar: [60, 136], boats: [[-90, 70]],
+    compass: [-96, 112], bar: [48, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] }],
     // winiety w stylu dioramy (B-013); mapa SVG zostaje przy VIG, a duża karta ma własne sceny wszystkich miejsc (B-067)
     vig: VIG_DIO,

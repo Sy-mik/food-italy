@@ -64,11 +64,16 @@ function glyphSvg(glyph: string, x: number, y: number, r: number) {
   return `<g filter="url(#fm-stickC)"><circle cx="${x}" cy="${y}" r="${r}" fill="#76604a"/><circle cx="${x}" cy="${y}" r="${r * 0.74}" fill="#fbf4e4"/>
     <svg class="vig" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" viewBox="0 0 20 20">${glyph}</svg></g>`;
 }
-/** Podpis miejsca na papierowej karteczce; zwraca też szerokość (pieczątki stoją na prawo od niej). */
-function label(x: number, y: number, text: string, sub?: string, k = 1) {
-  const w = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0) * k, h = (sub ? 10.4 : 7.2) * k;
-  return { w, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${x - w / 2}" y="${y - 5.2 * k}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${x}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${x}" y="${y + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
+/** Podpis miejsca na papierowej karteczce; `n` pieczątek dań leży na samej karteczce, na prawo od tekstu. Tekst stoi
+ *  pod winietą, a karteczka rośnie tylko w prawo, tam gdzie dawniej stały pieczątki obok niej: ustawienia regionów
+ *  (off) są dobrane do tego miejsca. Zwraca lewą krawędź i szerokość karteczki oraz środki pieczątek (cx, cy). */
+function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0) {
+  const tw = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0) * k, sd = 9.4 * k, w = tw + (n ? n * sd + 0.4 * k : 0);
+  const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k - (h - h0) / 2, left = x - tw / 2, tx = x;
+  return { left, w, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
 }
+/** Łebek szpilki na prawdziwym punkcie miejsca (NAKLEJKI.md, zasada 8): zamiast pustego kółka. */
+const pinHead = (x: number, y: number, k: number) => `<g filter="url(#fm-stickC)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${(x - 0.35 * k).toFixed(1)}" cy="${(y - 0.4 * k).toFixed(1)}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/></g>`;
 
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
@@ -108,23 +113,32 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
     const top = ay - VH2, bottom = ay + VH2;
     let g = '';
     if (pt && Math.hypot(pt[0] - ax, pt[1] - bottom) > 5 * k) g += `<path class="lead" d="M${pt[0].toFixed(1)} ${pt[1].toFixed(1)}L${ax.toFixed(1)} ${bottom.toFixed(1)}"/>`;
-    if (pt) g += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${1.2 * k}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="${0.4 * k}"/>`;
+    if (pt) g += pinHead(pt[0], pt[1], k);
     g += sticker(R.vig[vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
     const ly = bottom + 5.6 * k;
-    const { svg, w } = label(ax, ly, name, sub, k);
-    const stamps = ds.map((d, i) => stampSvg(d, ax + w / 2 + 5.2 * k + i * sd, ly - 1.2 * k, sr, `${id}-${i}`)).join('');
+    const { svg, left, w, cx, cy } = label(ax, ly, name, sub, k, ds.length);
+    const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr, `${id}-${i}`)).join('');
     places += `<g class="fm-pl" data-tag="${tag}">${g}${svg}${stamps}</g>`;
-    const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, ly + 5 * k], rl = [ax - w / 2, ly - 6 * k, ax + w / 2 + 10 * k + ds.length * sd, ly + 5 * k];
+    const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, ly + 5 * k], rl = [left, ly - 6 * k, left + w, ly + 5 * k];
     hits.push({ tag, rects: [rv, rl], box: [Math.min(rv[0], rl[0]), rv[1], Math.max(rv[2], rl[2]), rl[3]] });
   }
   // stolica: winieta miasta (bez tagu) i miejsca w niej jako pieczątki obok
   const { at: [cx, cy], pt: cityPt } = L.city;
   let city = sticker(R.vig[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
-  city += `<circle cx="${cityPt[0].toFixed(1)}" cy="${cityPt[1].toFixed(1)}" r="${1.2 * k}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="${0.4 * k}"/>`;
+  city += pinHead(cityPt[0], cityPt[1], k);
   city += label(cx, cy + VH2 + 5.6 * k, L.city.name, undefined, k).svg;
   for (const { tag, id, at: [sx, sy], dish: d, glyph, short } of L.stamps) {
-    places += `<g class="fm-pl fm-st" data-tag="${tag}"><path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>
-      ${glyph ? glyphSvg(glyph, sx, sy, 4.8 * k) : d ? stampSvg(d, sx, sy, 4.8 * k, id) : ''}<text class="stl" x="${sx.toFixed(1)}" y="${(sy + 8.6 * k).toFixed(1)}" text-anchor="middle">${esc(short)}</text></g>`;
+    const pic = glyph ? glyphSvg(glyph, sx, sy, 4.8 * k) : d ? stampSvg(d, sx, sy, 4.8 * k, id) : '';
+    const lead = `<path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>`;
+    if (R.stampCards) {
+      // karteczka z podpisem pod pieczątką (jak miejsca na mapie), pieczątka stoi na jej górnej krawędzi
+      const ly = sy + 9.6 * k, { svg, w } = label(sx, ly, short, undefined, k);
+      places += `<g class="fm-pl fm-st" data-tag="${tag}">${lead}${svg}${pic}</g>`;
+      hits.push({ tag, rects: [[sx - Math.max(w / 2, 5 * k), sy - 5 * k, sx + Math.max(w / 2, 5 * k), ly + 2.4 * k]], circle: [sx, sy, 6.5 * k], box: [sx - 22 * k, sy - 26 * k, sx + 22 * k, sy + 16 * k] });
+      continue;
+    }
+    places += `<g class="fm-pl fm-st" data-tag="${tag}">${lead}
+      ${pic}<text class="stl" x="${sx.toFixed(1)}" y="${(sy + 8.6 * k).toFixed(1)}" text-anchor="middle">${esc(short)}</text></g>`;
     hits.push({ tag, rects: [[sx - 7 * k, sy + 5 * k, sx + 7 * k, sy + 10 * k]], circle: [sx, sy, 6.5 * k], box: [sx - 22 * k, sy - 26 * k, sx + 22 * k, sy + 16 * k] });
   }
   const A = GEO.areas, marks = GEO.marks;
