@@ -1246,7 +1246,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   if (explainerOpen) {
     // inne objaśnienie z adresu (link, „wstecz”/„dalej”) przy otwartym: zamykamy bieżące, nowe otwiera się po nim.
     // Gdy adres już jest bieżącym wpisem historii, nowe go tylko podmienia (free).
-    if (sameBoard(hash)) return;
+    // pomijamy tylko ten sam adres albo adres samego miasta planszy (bez miejsca); inne miejsce tego miasta przechodzi przez zamknięcie i otwarcie
+    if (hash === openHash || (sameBoard(hash) && !hash.slice('#explainer/capitals/'.length).includes('/'))) return;
     const replace = free || location.hash === hash;
     pendingExplainer = () => showExplainer(id, trigger, dishId, replace);
     return closeExplainer();
