@@ -422,7 +422,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   const coast = new Path2D(GEO.coast), sheets = [coast, ...R.bands.map((b) => new Path2D(GEO.bands[b]))];
   const fullBox = [VX, VY, VW, VH];
   const coastBox = pathBox(GEO.coast) ?? fullBox;
-  const props: { img: HTMLCanvasElement; box: number[] }[] = [];
+  const props: { img: HTMLCanvasElement; box: number[]; alpha?: number }[] = [];
   const layers: Layer[] = [
     { h: 0, box: pad(coastBox, 34), draw: drawSea },
     ...sheets.map((p, i) => ({ h: 1 + i, box: pad((i ? pathBox(GEO.bands[R.bands[i - 1]]) : coastBox) ?? fullBox, 6), draw: (c: CanvasRenderingContext2D, k: number) => drawSheet(c, k, p, i) })),
@@ -470,7 +470,8 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
       c.fillStyle = '#3b2e22'; c.textAlign = left ? 'right' : 'left'; c.fillText(n, x + (left ? -2 : 2), y + 0.1);
     }
     // małe rysunki (nuraghe) wypalone raz
-    for (const p of props) c.drawImage(p.img, p.box[0], p.box[1], p.box[2], p.box[3]);
+    for (const p of props) { c.globalAlpha = p.alpha ?? 1; c.drawImage(p.img, p.box[0], p.box[1], p.box[2], p.box[3]); }
+    c.globalAlpha = 1;
     const D = R.dio;
     if (D?.compass) compass(c, D.compass[0], D.compass[1]);
     if (D?.bar) scaleBar(c, D.bar[0], D.bar[1]);
@@ -686,7 +687,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
       if (dead) { free(src); return; }
       const e = edgeOf(src, 0.5 * pk, 0.8 * pk, 0.3 * pk, 0.5 * pk);
       ctx2d(e).drawImage(src, 0, 0); free(src);
-      props.push({ img: e, box: p.box });
+      props.push({ img: e, box: p.box, alpha: p.alpha });
     }
     host.replaceChildren();
     await fontsOk;
