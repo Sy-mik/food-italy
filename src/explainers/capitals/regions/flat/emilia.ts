@@ -92,10 +92,10 @@ export const REGION: FlatRegion = {
   vig: VIG,
   vigW: 30, ui: 1.2,
   spots: {
-    parmigiano: { vig: 'parmigiano', off: [4, -34], name: 'Parmigiano' },
+    parmigiano: { vig: 'parmigiano', off: [4, -37], name: 'Parmigiano' },
     acetaia: { vig: 'acetaia', off: [0, 30] },
     piadina: { vig: 'piadina', off: [22, -10] },
-    culatello: { vig: 'culatello', off: [8, -24] },
+    culatello: { vig: 'culatello', off: [8, -27] },
     prosciutto: { vig: 'prosciutto', off: [-30, 6] },
     cappellacci: { vig: 'cappellacci', off: [10, -26] },
     salumeria: { stamp: [20, -14], short: 'Salumeria' },

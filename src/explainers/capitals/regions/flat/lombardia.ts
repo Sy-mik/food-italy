@@ -104,7 +104,7 @@ export const REGION: FlatRegion = {
   vigW: 28, ui: 1.15,
   spots: {
     risaia: { vig: 'risaia', off: [-28, 24] },
-    valtellina: { vig: 'valtellina', off: [-24, -22] },
+    valtellina: { vig: 'valtellina', off: [-24, -26] },
     marcite: { vig: 'marcite', off: [-4, 40] },
     brianza: { vig: 'brianza', off: [16, 22] },
     novara: { vig: 'novara', off: [-30, -12] },
