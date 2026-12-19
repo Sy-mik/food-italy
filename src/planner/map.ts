@@ -1,7 +1,5 @@
-// Mała mapa trasy planera (B-083): regiony z granic ISTAT w tej samej projekcji co mapa główna, miasta w kolejności dni
-// połączone linią. Bez kafli i zewnętrznych map. Miasto stawiamy (docs/PLAN-PLANER.md):
-// 1) w środku dokładnych współrzędnych lokali gminy (`coords` w data/places), 2) w stolicy regionu (src/region-capitals.ts), 3) w miejscu dania z tego regionu, które ma `place` równe gminie
-// i `coords`, 4) w punkcie najgłębiej wewnątrz prowincji lokalu (przybliżenie, podpisane pod mapą).
+// Mała mapa trasy planera (B-083): regiony z granic ISTAT (projekcja mapy głównej), miasta w kolejności dni połączone linią.
+// Kolejność ustalania punktu miasta: docs/PLAN-PLANER.md.
 import { geoPath } from 'd3-geo';
 import type { Feature } from 'geojson';
 import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from '../map/geo';
