@@ -338,22 +338,26 @@ function build(w: World): CityActors {
     // przedmieścia za miastem
     for (let y0 = 1; y0 <= 20; y0 += 6) for (let x0 = 1; x0 <= 52; x0 += 7) {
       const r1 = rnd(), r2 = rnd();
-      if (!all(x0, y0, 5, 4, 4) || r1 > 0.65) continue;
+      if (!all(x0, y0, 5, 4, 4) || r1 > 0.5) continue;
       block(x0, y0, 5, 4, 2 + (r2 < 0.5 ? 1 : 0), WALLS[(r2 * 97 | 0) % WALLS.length], r2 > 0.6 ? 'terra' : null);
     }
-    // miasteczka pod wulkanem
+    // miasteczka pod wulkanem; domy dołożone w B-172 (r1 ponad dawnym progiem) zapamiętane w `added`
+    const added = new Set<number>();
     for (let y0 = 1; y0 <= 52; y0 += 4) for (let x0 = 74; x0 <= 116; x0 += 4) {
       const r1 = rnd(), r2 = rnd(), ds = dSea(x0 + 1, y0 + 1);
       if (!all(x0, y0, 3, 3, 5) || ds < 3 || r1 > (ds < 12 ? 0.85 : 0.55)) continue;
-      block(x0, y0, 3, 3, 2 + (r2 < 0.35 ? 1 : 0), WALLS[(r2 * 97 | 0) % WALLS.length], r2 > 0.5 ? 'terra' : null);
+      if (block(x0, y0, 3, 3, 2 + (r2 < 0.35 ? 1 : 0), WALLS[(r2 * 97 | 0) % WALLS.length], r2 > 0.5 ? 'terra' : null) && r1 > (ds < 12 ? 0.62 : 0.3))
+        for (let y = y0; y < y0 + 3; y++) for (let x = x0; x < x0 + 3; x++) added.add(y * N + x);
     }
     // drzewa: stok Vomero, park Capodimonte, lasy i gaje
     seed(77);
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      // pole pod dołożonym domem też losuje, żeby drzewa w reszcie planszy stały tam, gdzie przed B-172
+      if (added.has(y * N + x)) { rnd(); continue; }
       const h = H(x, y); if (h < 0 || get(x, y, h + 1) || isBlocked(x, y)) continue;
       const r = rnd(), vo = vomero(x, y), zn = zone(x, y);
       if ((vo > 4 && vo < 15.5 && r < 0.3) || (capod(x, y) > 2.5 && r < 0.4)) { set(x, y, h + 1, r < 0.1 ? 'tree3' : r < 0.2 ? 'tree1' : 'tree2'); if (r < 0.08) set(x, y, h + 2, 'tree3'); }
-      else if (zn === 4 || zn === 5) { const k = patch(x, y); if (k === 2 ? x % 3 === 0 && y % 3 === 0 : k === 0 && r < 0.05) set(x, y, h + 1, k === 2 ? ((x + y) % 2 ? 'olive1' : 'olive2') : 'tree2'); }
+      else if (zn === 4 || (zn === 5 && dSea(x, y) > 5)) { const k = patch(x, y); if (k === 2 ? x % 3 === 0 && y % 3 === 0 : k === 0 && r < 0.05) set(x, y, h + 1, k === 2 ? ((x + y) % 2 ? 'olive1' : 'olive2') : 'tree2'); }
     }
   }
 
