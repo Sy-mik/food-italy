@@ -600,7 +600,7 @@ a.dish-row { color: inherit; text-decoration: none; }
   .sheet[data-state='peek'] .panel { overflow: hidden; }
   .panel h2 { font-size: 26px; margin-top: 0; }
   /* najdłuższe słowa nazw („Emilia-Romagna”, „Friuli-Venezia”) mieszczą się w panelu 360 px */
-  .panel h2.fm-cut { font-size: 28px; }
+  .panel h2.fm-cut { font-size: 28px; margin-top: 0; }
   .dish-name { font-size: 28px !important; }
   .back { min-height: 40px; }
   .dish-row { min-height: 52px; }
