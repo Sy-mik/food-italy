@@ -5,6 +5,7 @@ import './planner.css';
 import { placeRegions, mapsHref } from '../places';
 import { cityName, regionName } from '../strings';
 import { dishStamp } from '../stamp';
+import { BORDERS_CREDIT } from '../panel';
 import { gygHref, affiliateOn } from '../monetize';
 import { dishes, type DishEntry } from '../data';
 import type { Place } from '../schema';
@@ -171,7 +172,7 @@ function render() {
       <section class="plan-days" aria-label="Day by day">
         ${legs.length ? `<p class="plan-print-route">${esc(legs.map((l) => `${regionName(l.code)} (${dayWord(l.days)})`).join(' → '))}</p>${plan.map(regionHtml).join('')}`
           : `<div class="plan-intro"><p>Each day lists dishes worth trying there and the places we picked for them, with the date we last checked each place.</p><p class="muted">We cover ${placeRegions.length} regions so far: ${placeRegions.map((r) => esc(regionName(r.code))).join(', ')}.</p></div>`}
-        <footer class="plan-foot muted"><p>Places are picked by hand from the guides and reviews linked on each entry. We do not list opening hours or prices: places change, so check before you go. Place locations © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL.${affiliateOn() ? ' Links marked “Affiliate link” go to GetYourGuide: if you book through one, we may earn a commission at no extra cost to you. The places we list are not paid for.' : ''}</p></footer>
+        <footer class="plan-foot muted"><p>Places are picked by hand from the guides and reviews linked on each entry. We do not list opening hours or prices: places change, so check before you go. ${BORDERS_CREDIT} Place locations © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL.${affiliateOn() ? ' Links marked “Affiliate link” go to GetYourGuide: if you book through one, we may earn a commission at no extra cost to you. The places we list are not paid for.' : ''}</p></footer>
       </section>
     </div>`;
   void drawRoute(root.querySelector<HTMLElement>('.plan-map-svg')!, legs.map((l) => l.code), stops);
