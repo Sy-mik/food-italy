@@ -88,6 +88,7 @@ export function grainUrl() {
 /** Scena jako pop-up (KARTA-PAPIER.md, zasada 2): scena rozcięta na arkusze `<g data-layer="0…4">` (0 = niebo, 4 = pas
  *  z przodu) staje jako 5 osobnych <svg> na głębokościach Z (SVG nie składa się w 3D wewnątrz jednego <svg>). Ruchome
  *  części (a-*) zostają na swoich arkuszach. Zwraca ramę do przechylania albo null, gdy scena nie ma arkuszy (winieta). */
+const HS_Z = 30; // numerki faktów: przed najwyższym arkuszem (22)
 const SHEET_Z = [-40, -22, -8, 8, 22], SHEET_EXTRA = [1.05, 1.03, 1.02, 1.015, 1.01], PERSPECTIVE = 700;
 function popUp(scene: HTMLElement) {
   const svg = scene.querySelector('svg');
@@ -97,6 +98,7 @@ function popUp(scene: HTMLElement) {
   if (still()) pop.classList.add('fm-pop-still');
   SHEET_Z.forEach((z, i) => {
     const sheet = svg.cloneNode(true) as SVGSVGElement;
+    if (i) sheet.querySelector('defs')?.remove(); // gradienty i wzory (url(#…)) działają w całym dokumencie, defs tylko w arkuszu 0
     sheet.querySelectorAll<SVGGElement>('g[data-layer]').forEach((g) => { if (g.dataset.layer !== String(i)) g.remove(); });
     // przy spoczynku arkusz wygląda jak w płaskiej scenie (perspektywa kurczy go o 700 / (700 − z)); tylne są większe,
     // żeby przy przechyle nie wyszły krawędzie
@@ -108,7 +110,7 @@ function popUp(scene: HTMLElement) {
     const layer = sheet.querySelector('g[data-layer]');
     if (i && layer) {
       const cut = sheet.cloneNode(true) as SVGSVGElement, cl = cut.querySelector('g[data-layer]')!;
-      cut.querySelector('defs')?.remove(); cut.removeAttribute('role'); cut.removeAttribute('aria-label'); cut.setAttribute('aria-hidden', 'true');
+      cut.removeAttribute('role'); cut.removeAttribute('aria-label'); cut.setAttribute('aria-hidden', 'true');
       cut.style.setProperty('--z', `${z - 0.3}px`);
       for (const [cls, dy, op] of [['fm-sil-d', -1.5, 0.3], ['fm-sil-w', -0.9, 1]] as const) {
         const c = cl.cloneNode(true) as SVGGElement;
@@ -358,7 +360,8 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'fm-hs'; b.dataset.fact = String(i); b.textContent = String(nums[i]);
       b.setAttribute('aria-label', `Fact ${nums[i]}: ${k}`); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', `fm-note-${uid}`);
-      scene.append(b);
+      // numerek stoi w ramie przechylanej (tuż przed najwyższym arkuszem), więc przechyla się ze sceną; bez pop-upu: na scenie
+      (scene.querySelector('.fm-pop-in') ?? scene).append(b);
       return [{ b, i, p }];
     });
     const tip = document.createElement('div');
@@ -369,7 +372,12 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     const box = () => { const W = scene.clientWidth, H = scene.clientHeight, k = Math.max(W / 320, H / 200); return { W, H, k, ox: (W - 320 * k) / 2, oy: (H - 200 * k) / 2 }; };
     function place() {
       const g = box();
-      for (const { b, p } of btns) { b.style.left = `${g.ox + p[0] * g.k}px`; b.style.top = `${g.oy + p[1] * g.k}px`; }
+      // numerek na głębokości HS_Z kurczy się ku punktowi zbiegu perspektywy, więc przesuwamy go, by przy spoczynku stał nad swoim miejscem
+      const f = scene.querySelector('.fm-pop-in') ? (PERSPECTIVE - HS_Z) / PERSPECTIVE : 1, vx = g.W / 2, vy = g.H * 0.2;
+      for (const { b, p } of btns) {
+        const x = g.ox + p[0] * g.k, y = g.oy + p[1] * g.k;
+        b.style.left = `${(vx + (x - vx) / f).toFixed(1)}px`; b.style.top = `${(vy + (y - vy) / f).toFixed(1)}px`;
+      }
       if (open >= 0) placeTip();
     }
     function placeTip() {
