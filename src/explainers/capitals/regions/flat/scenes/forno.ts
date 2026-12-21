@@ -16,7 +16,8 @@
 // oba: płaski krąg z różyczkami na wierzchu); ciasto znane w całej Sili, na północ od miasta (tło: góry Sili z sosnami
 // na północy); robiona na wesela i typowe ciasto bożonarodzeniowe (fakt „When”: wieczór przed świętami, sznur lampek
 // i gwiazda nad placem); wspomina o niej akt notarialny z San Giovanni in Fiore z 1728 r. (fakt „On paper”: oprawiony
-// stary dokument z pieczęcią w drzwiach piekarni, umowny; znacznik stoi obok na ścianie, żeby go nie zasłaniał). Tło z opisu planszy Catanzaro: miasto na grzbiecie, katedra
+// stary dokument z pieczęcią w drzwiach piekarni, umowny; znacznik stoi obok na ścianie, żeby go nie zasłaniał). Tło z opisu planszy Catanzaro:
+// miasto na grzbiecie, katedra
 // z szarą kopułą i dzwonnica. Umowne: widok z placu na północ, wygląd piekarni (markiza w pasy jak na planszy
 // Catanzaro), piec opalany drewnem, piekarz, kobieta z dzieckiem, księżyc, dekoracje świąteczne, oprawiony dokument,
 // stół przed piekarnią zamiast lady z tekstu tagu (pitta ma być duża i z przodu) i ułożenie składników na nim.
