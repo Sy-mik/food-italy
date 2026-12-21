@@ -2,7 +2,7 @@
 // 2026, Szymon wybrał ten styl dla Sardynii; 12 grudnia doszła Kalabria. Region z pasów wysokości wyciętych jak arkusze
 // papieru, miejsca to naklejki z ręcznie rysowanymi winietami, a na nich ruch (ogień, rożen, dym, łódź, owce, flaga).
 // Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (card.ts, od B-137 osobno; własne sceny ma tylko część
-// miejsc, pozostałe pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D Sardynii (regions/index.ts).
+// miejsc, pozostałe pokazują swoją winietę w powiększeniu). Makietę 3D Sardynii (?island3d) usunięto w B-108 (D-040).
 //
 // Wszystko, czym regiony się różnią, jest w ustawieniach regionu (region.ts; sardegna.ts, calabria.ts): geometria,
 // winiety, miejsca, podpisy, ozdoby, sceny. flatBoard(region) daje createBoard dla silnika.

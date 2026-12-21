@@ -1,8 +1,8 @@
 // Sycylia jako płaska mapa pixel-art zamiast makiety 3D (rozmowa 11 grudnia 2026: Szymon wybrał makietę 2 z
 // dev/region-2d.html w worktree food-italy-toy i poprosił, żeby zastąpiła widok Sycylii). Mapa udaje Board silnika
 // (engine.ts), więc panel z miejscami, karty na telefonie, adresy miejsc i zbliżenia działają jak przy makiecie 3D.
-// Kliknięte miejsce otwiera swoją działkę z dawnej planszy Palermo 3×3 (bez osadzania w terenie wyspy: old-plots.ts liczy
-// do tego całą wyspę 3D), położoną nad mapą w miejscu miniatury. ?island3d przywraca makietę 3D (regions/index.ts).
+// Kliknięte miejsce otwiera swoją działkę z dawnej planszy Palermo 3×3 (bez osadzania w terenie wyspy), położoną nad mapą
+// w miejscu miniatury. Makietę 3D Sycylii (?island3d, ?hd) usunięto w B-108 (D-040).
 // Z danych: rzeźba terenu i linia brzegu z sicilia.relief.json (Tilezen Terrain Tiles / EU-DEM), położenia miejsc
 // z plot-geo.ts, miniatury z planszy Palermo (tylko nad wskazanym miejscem poza miastem), produkty i ich punkty z data/seasons/produce.json (tylko te z `at` w ramce),
 // migdały z sagry w Agrigento (SAGRE), produkt każdego miejsca z opisu jego działki, miesiące sezonu z produce.json,

@@ -13,7 +13,7 @@ Ten plik zbiera stan map z papieru, decyzje, kolejne kroki i sprawy do rozstrzyg
 ## Decyzje
 
 1. **Mapa z papieru 2D jest standardem map regionów** (Szymon, 13 grudnia 2026; D-001).
-   - Makiety 3D (`?island3d`, `?hd`) zostają w kodzie, ale nie dostają nowych prac.
+   - Makiety 3D (`?island3d`, `?hd`) zostawały w kodzie bez nowych prac; usunięto je w B-108 (D-040).
    - Plansze stolic 3×3 zostają, ale bez nowych plansz i działek.
    - Warunek powrotu: decyzja Szymona o powrocie do 3D albo nowych plansz stolic.
 2. **Styl: diorama z papieru** (Szymon, 13 grudnia 2026, po próbie czterech stylów na mapie Sardynii; D-010).
@@ -44,8 +44,8 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 
 | Region (stolica) | Domyślnie | Inne widoki |
 | --- | --- | --- |
-| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?island3d` albo `?hd`: makieta 3D; `?board3x3`: plansza 3×3 |
-| Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?island3d`: makieta 3D; `?board3x3`: plansza 3×3 |
+| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` / `?hd` usunięta w B-108) |
+| Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` usunięta w B-108) |
 | Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
 | Basilicata (Matera), Apulia (Bari), Kampania (Neapol), Molise (Campobasso) | mapa z papieru, `regions/flat/<region>.ts` przez `FLAT_LAZY` (od B-103, D-035) | `?board3x3`: plansza 3×3 |
 | 9 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
@@ -117,7 +117,7 @@ Flagi testu w Firefoksie `?nofx`, `?noscale`, `?oldfx`, `?nograin` i `?svghide` 
 
 ### Makiety 3D
 
-Kod makiet zostaje: `regions/sardegna.ts`, `regions/sicilia.ts`, sceny w `regions/scenes/` i `regions/scenes-sicilia/`, `?hd` i `?scenes`. Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
+Kod makiet 3D (`regions/sardegna.ts`, `regions/sicilia.ts`, `regions/old-plots.ts`, `regions/scenes/`, `regions/scenes-sicilia/`, `?hd`, `?scenes`) i dane `sicilia2.relief.json` usunięto w B-108 (D-040); `sardegna.relief.json` zostaje jako wejście generatora map z papieru (`prototypes/sardegna-2d-src/gen.mjs`). Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
 
 ## Kroki
 
@@ -177,7 +177,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - **Miejsca:** tagi planszy Palermo (`cities/palermo.ts`, 16 tagów). Pięć miejsc w samym Palermo (`TOWN` w `sicilia-2d.ts`: Ballarò, meusa, friggitoria, Cala, pasticceria) to pieczątki (`stamp`, `short`), jak trzy miejsca Catanzaro. Jedenaście pozostałych ma punkty w `PLOT_WHERE.palermo` i dostaje winiety.
    - **Winiety:** 12 rysunków pixel-artu (`sicilia-2d-marks.ts`: Palermo i jedenaście miejsc) to piksele, więc winiety trzeba narysować od nowa. Rysunek pixel-artu podpowiada znak miejsca, a znak i produkt mają się zgadzać z tekstem tagu (`NAKLEJKI.md`, zasada 9).
    - **Duża karta:** `openFlatCard`, jak na innych mapach z papieru. Bez własnych scen karta pokazuje winietę w powiększeniu (`sceneVignette`).
-   - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Bez flagi mapa z papieru Sycylii musi dostać z `closeup()` null, jak Sardynia (`regions/index.ts`, linia 144): inaczej `closeup('palermo', …)` przechodzi dalej do `OLD_PLOTS.palermo` (linia 145) i `SCENE_OF.palermo` (linie 146–149) i kładzie zbliżenia na mapie z papieru. Jeśli B-108 usunie te gałęzie razem z Sycylią 3D, B-124 sprawdza, że nic z nich nie zostało. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
+   - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Bez flagi mapa z papieru Sycylii musi dostać z `closeup()` null, jak Sardynia (`regions/index.ts`, linia 144): inaczej `closeup('palermo', …)` przechodzi dalej do `OLD_PLOTS.palermo` (linia 145) i `SCENE_OF.palermo` (linie 146–149) i kładzie zbliżenia na mapie z papieru. Jeśli B-108 usunie te gałęzie razem z Sycylią 3D, B-124 sprawdza, że nic z nich nie zostało. Stan po B-108: gałęzie `OLD_PLOTS`, `SCENE_OF` i `sicily2d()` usunięto, `DEFS.palermo` i `closeup('palermo', …)` (`closeup2d`) są bezwarunkowe, a `closeup()` zwraca null dla reszty. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
    - **Warstwy pixel-artu** (produkty sezonowe jako piktogramy, auta, promy, dym nad Etną): co z nich przechodzi na papier, rozstrzyga B-124. Mapy z papieru mają dziś tylko ozdoby (`decor`: kompas, skala, łodzie, szczyty).
    - **Płynne przybliżanie** według wzorca B-095 zamiast georeferencji pixel-artu (B-097 odrzucona): maska `node scripts/seamless-clip.mjs 19 sicilia`, wpis `'19'` w `SEAMLESS_REGIONS`. Za Cieśniną Mesyńską leży Kalabria ze spodem z papieru: do sprawdzenia zrzutami przy ×8–×12, czy dwa spody i pas `GAP_KM` zostawiają w cieśninie szczelinę albo zachodzą na siebie (por. klin morza w B-103).
    - **B-098:** prostokąt zbliżenia (`insetBounds` w `capitals/index.ts`) jest tylko na mapie pixel-art, bo `closeup()` daje zbliżenie na mapie 2D tylko Sycylii (mapy z papieru dostają null). Od B-098 `pinHidden` sprawdza `insetBounds ?? tagBounds`. Po B-124 dotyczy to tylko mapy za flagą.
