@@ -113,8 +113,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions); od B-103 (D-035) także mapy z papieru
-   *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso; od B-104 Rzym, L’Aquila, Perugia, Florencja */
-  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso', 'roma', 'laquila', 'perugia', 'firenze']);
+   *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso; od B-104 Rzym, L’Aquila, Perugia, Florencja; od B-105 Genua, Turyn, Mediolan */
+  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso', 'roma', 'laquila', 'perugia', 'firenze', 'genova', 'torino', 'milano']);
   // telefon z makietą regionu: makieta na cały ekran, pod nią pasek (phone-strip.ts): domyślnie jedna linia z daniami
   // bieżącego miejsca (B-072); plansze 3×3 mają na telefonie okno z kartami pod spodem (warianty ?phone= usunięto w B-109)
   const qs = new URLSearchParams(location.search);
