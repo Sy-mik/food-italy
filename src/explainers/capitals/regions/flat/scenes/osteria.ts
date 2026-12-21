@@ -12,14 +12,16 @@
 // elementy stoją poza filtrami cienia; a-* nigdy na elemencie z własnym transform, zawsze w grupie z przesunięciem.
 // Treść z tagu osteria i opisu dania: osteria na placu z dużym garnkiem nad ogniem (tekst tagu); morzello to ostry
 // gulasz z flaków i podrobów cielęcych z pomidorem, papryczką, oregano i liściem laurowym (skrzynka pomidorów,
-// a obok garnka miska papryczek z pęczkiem oregano, gałązka lauru wisi przy drzwiach osterii); podany w pitcie, okrągłym chlebie „a ruota di carro” (fakt „In bread”:
+// a obok garnka miska papryczek z pęczkiem oregano, gałązka lauru wisi przy drzwiach osterii); podany w pitcie,
+// okrągłym chlebie „a ruota di carro” (fakt „In bread”:
 // kosz okrągłych chlebów i chleb z gulaszem w ręku robotnika); przekąska robotników przed południem w latach ok.
 // 1800–1970 (fakt „Morning snack”: dwaj robotnicy przy stole, kilof i łopata oparte o stół, więc pora przed
 // południem); nazwa od „morzha morzha”, pokrojone na kawałeczki (fakt „The name”: deska z drobno pokrojonymi
 // podrobami i nóż). Tło z opisu planszy Catanzaro: stare miasto na wysokim grzbiecie, betonowy wiadukt z jednym
 // łukiem nad wąwozem na zachód od miasta. Umowne: plac na skraju grzbietu z widokiem na wiadukt, wygląd osterii,
 // ludzi i ich ubrań, kształt chleba (okrągły płaski bochenek, tekst nie mówi więcej), trójnóg nad ogniem, kolor
-// garnka (miedź jak na planszy Catanzaro), dzbanek wody, ptaki.
+// garnka (miedź jak na planszy Catanzaro), dzbanek wody, ptaki, słońce nad wschodnią stroną placu (po prawej,
+// bo wiadukt na zachodzie jest po lewej).
 
 /** Gulasz: czerwień pomidora z papryczką; w palecie c-* nie ma takiego koloru (c-tomato jest jaśniejszy, do surowych). */
 const STEW = '#a8341f';
@@ -55,7 +57,7 @@ export function sceneOsteria(u: string): string {
   const bits = ([[58, 165.6], [61.4, 166.4], [64.6, 165.4], [67.6, 166.6], [60, 167.8], [63.4, 168], [66.4, 168.2], [70.4, 167.4], [56.6, 167.8]] as const)
     .map(([x, y], i) => `<rect ${i % 3 ? 'class="c-pork"' : 'fill="#b9584a"'} x="${x}" y="${y}" width="2.2" height="1.7" rx=".5"/>`).join('');
 
-  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paper-cut scene: mid-morning on a square at the edge of Catanzaro, with the concrete arch bridge over the gorge behind; a cook stirs a big copper pot of red morzello over a fire, beside a board of offal cut into small pieces, tomatoes and a bowl of chillies with a bunch of oregano, a bay branch hanging by the osteria door; two labourers at a table outside the osteria eat it inside round pitta loaves, their pickaxe and shovel leaning on the table">
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paper-cut scene: mid-morning on a square at the edge of Catanzaro, with the concrete arch bridge over the gorge behind and the morning sun rising in the east, on the right; a cook stirs a big copper pot of red morzello over a fire, beside a board of offal cut into small pieces, tomatoes and a bowl of chillies with a bunch of oregano, a bay branch hanging by the osteria door; two labourers at a table outside the osteria eat it inside round pitta loaves, their pickaxe and shovel leaning on the table">
   <defs>
     <filter id="fm-lay-${u}" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-.7" stdDeviation="1.3" flood-color="#0e1e28" flood-opacity=".45"/></filter>
     <filter id="fm-obj-${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".8" dy=".7" stdDeviation=".8" flood-color="#10140a" flood-opacity=".45"/></filter>
@@ -69,7 +71,7 @@ export function sceneOsteria(u: string): string {
   <path ${S} fill="#d2e2e0" d="M0 38c30-3 70 2 110-1s90-3 130 0 60 3 80 0v162H0z"/>
   <path ${S} fill="#e8e7d2" d="M0 54c40-2 80 2 120 0s80-3 120 0 60 2 80-1v146H0z"/>
   <path ${S} fill="#f4e4bf" d="M0 66c40-2 80 1 120 0s80-2 120 0 60 1 80 0v134H0z"/>
-  <circle class="a-glow" cx="30" cy="30" r="40" fill="url(#fm-sun-${u})"/><circle cx="30" cy="30" r="9" fill="#fff6d6"/>
+  <circle class="a-glow" cx="292" cy="16" r="40" fill="url(#fm-sun-${u})"/><circle cx="292" cy="16" r="9" fill="#fff6d6"/>
   ${bird(118, 40, 0.9, 0)}${bird(134, 34, 0.7, -1.3)}${bird(92, 52, 0.6, -2.5)}
   </g><g data-layer="1">
   <path ${L} fill="#a9b9b0" d="M0 76C16 70 32 64 50 66S80 74 98 72 126 62 146 62 172 70 200 68V200H0z"/>
