@@ -370,3 +370,5 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-bench button { margin-left: 6px; font: 600 12px var(--font-ui, system-ui, sans-serif); padding: 3px 8px; border: 1.5px solid #2a1c12; border-radius: 4px; background: #fff3d4; cursor: pointer; }
 .fm-bench-ok { color: #2f7a3b; font-weight: 700; }
 .fm-bench-bad { color: #b8321f; font-weight: 700; }
+/* PROTOTYP lupy miasta */
+.fm .ins-area { font: italic 600 2.6px var(--font-display, Georgia, serif); fill: #8a7356; letter-spacing: .3px; }
