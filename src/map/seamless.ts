@@ -52,6 +52,8 @@ import { dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from '../region-capitals';
 import { regionName } from '../strings';
+import { SMALL_ICONS } from '../demo-flags';
+import { createPlaceIcons } from './place-icons';
 
 /** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
 export const FADE_K0 = 2.2, FADE_K1 = 4;
@@ -97,6 +99,8 @@ export interface Seamless {
   focus(on: boolean): void;
   /** kamera, w której region leży tam, gdzie na planszy stolicy w oknie w × h (cały viewBox mapy z papieru, na środku) */
   boardView(w: number, h: number): { k: number; x: number; y: number };
+  /** dania miejsc (id miejsca → id dań) dla pieczątek przy małych ikonach (?icons) */
+  setDishes?: (of: Map<string, string[]>) => void;
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
   /** miejsca z naklejkami (bez winiety stolicy), w kolejności z danych mapy: lista miejsc w panelu fokusu (B-137);
@@ -195,6 +199,8 @@ export function createSeamless(o: {
   stickersBefore: Element;
   /** otwarcie planszy: '<stolica>/<miejsce>' albo '<stolica>' (winieta miasta), np. 'cagliari/pastori' */
   open: (key: string, trigger: Element) => void;
+  /** pieczątka dania przy małej ikonie miejsca (?icons) */
+  openDish: (id: string) => void;
 }): Seamless {
   const { projection, R } = o, dio = !!o.dio && !R.geo.region, mode = dio ? 'img' : o.mode;
   const GEO = R.geo, code = R.code, bandKeys = R.bands;
@@ -381,6 +387,7 @@ export function createSeamless(o: {
     reproject: reprojectAll,
     ready,
     focus: stickers.focus,
+    setDishes: 'setDishes' in stickers ? stickers.setDishes : undefined,
     places: stickers.list,
     boardView(w, h) {
       const [VX, VY, VW, VH] = GEO.viewBox, [a, b, cc, dd, e, f] = fit(), mx = VX + VW / 2, my = VY + VH / 2;
@@ -430,7 +437,7 @@ function namesSvg(R: FlatRegion) {
 
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; dio?: boolean; stickersBefore: Element; open: (key: string, trigger: Element) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const km = (p: readonly number[]): [number, number] => [(p[0] - c[1]) * KM_LON, -(p[1] - c[0]) * KM_LAT];
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
@@ -455,6 +462,16 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; stickersBefore: Eleme
   // niższe na wierzchu (jak wioski i klocki)
   places.sort((a, b) => a.at[1] - b.at[1]);
 
+  if (SMALL_ICONS) return {
+    ...createPlaceIcons({
+      before: o.stickersBefore, filter: `seamless-stickV-${R.code}`, defs: STICK_FILTER(`seamless-stickV-${R.code}`), open: o.open, openDish: o.openDish,
+      project: ([x, y]) => projection(lonLat(x, y))!,
+      icons: places.map((p) => {
+        const id = p.key.slice(R.city.length + 1), near = R.spots[id]?.near;
+        return { key: p.key, id, art: R.vig[p.vig], label: `${p.label}: open the place`, name: p.name, at: (p.pt ?? km(where[near!])) as [number, number] };
+      }),
+    }), list,
+  };
   const g = document.createElementNS(NS, 'g');
   // .fm: kolory i ruch winiet z flat.css; ta klasa wyłącza też trafianie (pointer-events: none), więc trafia tylko .seamless-hit
   g.setAttribute('class', 'seamless-stickers fm');
