@@ -75,6 +75,34 @@ function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0) {
 /** Łebek szpilki na prawdziwym punkcie miejsca (NAKLEJKI.md, zasada 8): zamiast pustego kółka. */
 const pinHead = (x: number, y: number, k: number) => `<g filter="url(#fm-stickC)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${(x - 0.35 * k).toFixed(1)}" cy="${(y - 0.4 * k).toFixed(1)}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/></g>`;
 
+/** PROTOTYP lupy: [lon, lat] → km mapy względem środka wycinka (skala r / span). */
+function insetPt(ins: NonNullable<FlatRegion['inset']>, [lon, lat]: number[]): [number, number] {
+  const kx = 111.32 * Math.cos((ins.center[1] * Math.PI) / 180), f = ins.r / ins.span;
+  return [(lon - ins.center[0]) * kx * f, -(lat - ins.center[1]) * 110.99 * f];
+}
+/** PROTOTYP lupy: okrągły wycinek z planem miasta (papier, rzeka, dzielnice), linia do punktu miasta. */
+function insetSvg(R: FlatRegion, cityPt: [number, number], k: number) {
+  const ins = R.inset!, [ox, oy] = add(cityPt, ins.off), r = ins.r;
+  const P = (ll: number[]) => { const [x, y] = insetPt(ins, ll); return [ox + x, oy + y]; };
+  const river = 'M' + ins.river.map((ll) => P(ll).map((v) => v.toFixed(2)).join(' ')).join('L');
+  // linia od miasta do krawędzi wycinka
+  const dx = cityPt[0] - ox, dy = cityPt[1] - oy, d = Math.hypot(dx, dy), ex = ox + (dx / d) * r, ey = oy + (dy / d) * r;
+  const labels = ins.labels.map(([t, lon, lat]) => { const [x, y] = P([lon, lat]); return `<text class="ins-area" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${2.6 * k}px">${esc(t)}</text>`; }).join('');
+  return `<g class="fm-inset"><path class="lead" d="M${cityPt[0].toFixed(1)} ${cityPt[1].toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}"/>
+    <circle cx="${cityPt[0].toFixed(1)}" cy="${cityPt[1].toFixed(1)}" r="${2.2 * k}" fill="none" stroke="#fbf4e4" stroke-width="${0.5 * k}"/>
+    <g filter="url(#fm-stickC)"><circle cx="${ox}" cy="${oy}" r="${r + 1.6 * k}" fill="#fbf4e4"/><circle cx="${ox}" cy="${oy}" r="${r}" fill="#efe2c2"/></g>
+    <clipPath id="fm-ins-clip"><circle cx="${ox}" cy="${oy}" r="${r}"/></clipPath>
+    <g clip-path="url(#fm-ins-clip)">
+      ${[...Array(9)].map((_, i) => `<path d="M${ox - r} ${oy - r + i * r / 4}h${2 * r}M${ox - r + i * r / 4} ${oy - r}v${2 * r}" stroke="#d9c79f" stroke-width="${0.25 * k}" fill="none"/>`).join('')}
+      <path d="${river}" stroke="#4f8fa6" stroke-width="${3.2 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${river}" stroke="#86b9c9" stroke-width="${1.4 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${labels}
+    </g>
+    <circle cx="${ox}" cy="${oy}" r="${r}" fill="none" stroke="#76604a" stroke-width="${0.7 * k}"/>
+    <g transform="rotate(-2 ${ox} ${oy - r})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${ox - 15 * k}" y="${oy - r - 5.6 * k}" width="${30 * k}" height="${7.6 * k}" rx="${k}"/>
+      <text class="lbl" x="${ox}" y="${oy - r - 0.2 * k}" text-anchor="middle">${esc(ins.title)}</text></g></g>`;
+}
+
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
 /** Gdzie stoją miejsca (km mapy): winiety z podpisami i pieczątki w stolicy. Wspólne dla SVG (buildMap) i Canvas (canvas.ts). */
@@ -97,7 +125,9 @@ function layoutOf(R: FlatRegion, tags: (TagInfo | null)[], T: Record<string, num
   for (const t of tags) {
     const s = t && SPOTS[t.id];
     if (!t || !s?.stamp || t.chip === false) continue;
-    stamps.push({ tag: T[t.id], id: t.id, at: add(cityPt, s.stamp), dish: s.dish ?? t.dishes?.[0], glyph: s.glyph, short: s.short ?? shortName(t) });
+    const ins = R.inset, ia = ins?.at[t.id];
+    const at = ins && ia ? add(add(cityPt, ins.off), insetPt(ins, ia)) : add(cityPt, s.stamp);
+    stamps.push({ tag: T[t.id], id: t.id, at, dish: s.dish ?? t.dishes?.[0], glyph: s.glyph, short: s.short ?? shortName(t) });
   }
   return { spots, stamps, city: { vig: R.cityVig, at: add(cityPt, R.cityOff), pt: cityPt, name: REGION_CAPITALS[R.code].name } };
 }
@@ -127,9 +157,10 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
   let city = sticker(R.vig[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
   city += pinHead(cityPt[0], cityPt[1], k);
   city += label(cx, cy + VH2 + 5.6 * k, L.city.name, undefined, k).svg;
+  if (R.inset) places += insetSvg(R, cityPt, k);
   for (const { tag, id, at: [sx, sy], dish: d, glyph, short } of L.stamps) {
     const pic = glyph ? glyphSvg(glyph, sx, sy, 4.8 * k) : d ? stampSvg(d, sx, sy, 4.8 * k, id) : '';
-    const lead = `<path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>`;
+    const lead = R.inset ? '' : `<path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>`;
     if (R.stampCards) {
       // karteczka z podpisem pod pieczątką (jak miejsca na mapie), pieczątka stoi na jej górnej krawędzi
       const ly = sy + 9.6 * k, { svg, w } = label(sx, ly, short, undefined, k);

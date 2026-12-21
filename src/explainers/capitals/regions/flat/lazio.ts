@@ -91,6 +91,22 @@ export const REGION: FlatRegion = {
     testaccio: { stamp: [-93, 88], short: 'Testaccio' },
   },
   cityVig: 'roma', cityOff: [12, -28],
+  // PROTOTYP lupy Rzymu (21 grudnia 2026): sześć miejsc miasta na planie centrum zamiast łańcuszka w morzu
+  inset: {
+    off: [-74, 60], r: 42, center: [12.4765, 41.8890], span: 2.25, title: 'Roma · centro',
+    // punkty lekko rozsunięte względem prawdziwych (cztery miejsca leżą w promieniu 1 km), kierunki zachowane
+    at: {
+      trattoria: [12.4618, 41.8935], // Trastevere
+      suppli: [12.4690, 41.8842], // Trastevere, okolice San Francesco a Ripa
+      ghetto: [12.4818, 41.8930], // Portico d’Ottavia
+      campo: [12.4735, 41.8990], // Campo de’ Fiori
+      pasticceria: [12.4935, 41.8968], // Esquilino / Monti
+      testaccio: [12.4775, 41.8752], // Monte dei Cocci
+    },
+    river: [[12.4700, 41.9200], [12.4735, 41.9105], [12.4742, 41.9052], [12.4705, 41.9032], [12.4665, 41.9015], [12.4658, 41.8985], [12.4688, 41.8940], [12.4712, 41.8920],
+      [12.4770, 41.8905], [12.4795, 41.8888], [12.4780, 41.8840], [12.4745, 41.8805], [12.4705, 41.8762], [12.4655, 41.8700]],
+    labels: [['TRASTEVERE', 12.4625, 41.8815], ['CENTRO', 12.4800, 41.9035], ['TESTACCIO', 12.4850, 41.8775], ['MONTI', 12.4920, 41.9020]],
+  },
   areas: ['Tuscia', 'Ciociaria'],
   towns: { viterbo: 'Viterbo', rieti: 'Rieti', latina: 'Latina', frosinone: 'Frosinone' },
   outAreas: ['Toscana', 'Umbria', 'Abruzzo', 'Campania', 'Marche'], seas: ['Mar Tirreno'],
