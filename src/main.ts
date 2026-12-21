@@ -503,7 +503,11 @@ function fillPlaces(code: string) {
     if (!sec.isConnected || focusCode !== code || !rows.length) return;
     sec.innerHTML = placeRowsHtml(rows, onPaper ? 'Places on the map' : 'Places on the board');
     sec.hidden = false;
-    panelEl.querySelector<HTMLElement>('[data-places-dishes]')?.removeAttribute('hidden');
+    // „Dishes” tylko z daniami, których nie ma przy żadnym miejscu (B-225); ukryte, nie usunięte: wracają po wyjściu z fokusu
+    const shown = new Set(rows.flatMap((r) => r.dishes)), rest = panelEl.querySelector<HTMLElement>('[data-region-dishes]')!;
+    const lis = [...rest.querySelectorAll<HTMLElement>('li')];
+    for (const li of lis) li.hidden = shown.has(li.querySelector<HTMLElement>('[data-id]')!.dataset.id!);
+    rest.hidden = lis.length > 0 && lis.every((li) => li.hidden);
     sec.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => {
       const key = `${city}/${b.dataset.place!}`;
       if (!onPaper) return showExplainer('capitals', b, key);
@@ -723,7 +727,8 @@ function dropFocus() {
   // duża karta miejsca i lista miejsc w panelu należą do fokusu (B-137); region zostaje wybrany bez nich
   if (fcOpen()) fcMod!.closePlace();
   fcTok = '';
-  panelEl.querySelectorAll('[data-places], [data-places-dishes]').forEach((el) => el.remove());
+  panelEl.querySelector('[data-places]')?.remove();
+  panelEl.querySelectorAll<HTMLElement>('[data-capital-card], [data-region-dishes], [data-region-dishes] li').forEach((el) => (el.hidden = false));
   focusSync();
 }
 /** Wyjście z fokusu bez „wstecz” (morze, Esc, oddalenie, inny region w panelu, sąsiad bez spodu z papieru): sąsiedzi
@@ -1125,7 +1130,7 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, paper: p.kind === 'region' && paper(p.code), onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
   if (p.kind === 'region' && p.code === focusCode) fillPlaces(p.code);
   highlight();

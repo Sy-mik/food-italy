@@ -396,6 +396,9 @@ a.dish-row { color: inherit; text-decoration: none; }
 .mark-dot.mark-tried { background: var(--tried); color: #fff; }
 .mark-dot.mark-want { background: var(--want); color: var(--ink); }
 
+.progress-line { margin: 8px 0 14px; font-size: 14px; }
+.progress-line a { color: var(--accent); }
+.how-btn[hidden] { display: none; }
 .progress-box { margin: 10px 0 14px; }
 .progress-box p { margin: 0 0 6px; font-size: 14px; }
 .progress-box b { font: 700 20px var(--font-display); }

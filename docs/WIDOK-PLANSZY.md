@@ -471,6 +471,10 @@ Karteczki naklejek w fokusie mają krążki dań, a miejsca w stolicy (szlak pie
 - **Pomiar** (Lacjum, Chrome bez okna, kółko 3 s, mediana z 5 na przemian, obciążenie komputera ok. 27): ×1 → ×12 bez fokusu 32,0 → 30,7 klatki/s; ×3 dalej już w fokusie 30,7 → 23,7.
 - **Znane braki:** kadr fokusu liczy się z granic regionu, więc przy 1440 × 900 brzeg panelu ucina krążki Ascoli Piceno i Campofilone (Marche); przygaszona nazwa Perugii leży na karteczce Val di Chiana (Toskania).
 
+### Panel regionu zaczyna się od jedzenia (B-225)
+
+Kolejność (`renderPanel` w `src/panel.ts`): nazwa, jedna linia postępu z linkiem do paszportu, „Places on the map”, „Dishes”, planer, profil kuchni, karta „Food capital”. „Dishes” to od razu pełna lista dań; gdy dojdą miejsca (`fillPlaces`), zostają w niej tylko dania spoza miejsc, a pusta sekcja znika. Dania i karta „Food capital” są ukryte (`hidden`), nie usunięte: po wyjściu z fokusu przez oddalenie `dropFocus` je przywraca bez przerysowania panelu. Karty „Food capital” nie ma tylko w fokusie z mapą z papieru. Sprawdzone w Chrome 1440 × 900 (Lacjum, Sardynia, Wenecja, Marche, `?pixel` Sycylia, `?seamless=off`): dolna krawędź pierwszego wiersza z daniem jest najniżej na 392 px.
+
 ### Telefon: stuknięcie regionu otwiera planszę stolicy (B-168, D-070)
 
 17 grudnia 2026. Na telefonie (`isPhone()`) stuknięcie regionu na mapie albo herbu jego stolicy, gdy region ma planszę stolicy (`CAPITAL_OF_REGION`), otwiera planszę tą samą drogą co „Food capitals” w karcie regionu (`showExplainer('capitals', …)`: ten sam wjazd i ten sam wpis w historii), bez fokusu regionu. Regiony bez planszy zostają z fokusem, komputer bez zmian (kliknięcie regionu = fokus). Zmienia to B-131 i B-153 tylko na telefonie: zdania o fokusie po kliknięciu regionu dotyczą na telefonie już tylko regionów bez planszy. „Wstecz” z planszy wraca na mapę Włoch w widoku sprzed stuknięcia (adres bez wpisu), „dalej” otwiera planszę. Wyszukiwarka, lista regionów i link `#region/<kod>` robiły wtedy dalej fokus; poprawia to B-170 (niżej).
