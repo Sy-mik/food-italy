@@ -1,7 +1,7 @@
-// Spód z papieru całych Włoch (B-203, krok 1 z 3 podziału B-201), tylko z ?relief: wybrzeże i 5 arkuszy wysokości
+// Spód z papieru całych Włoch (B-203, krok 1 z 3 podziału B-201; domyślny od B-209, ?relief=off wyłącza): wybrzeże i 5 arkuszy wysokości
 // (scripts/flat-map/country.mjs → data/country-relief.json) w kamerze mapy kraju, pod regionami. Jedna grupa 6 ścieżek bez
 // filtrów, przeliczana tylko przy zmianie rozmiaru okna (render()), nie w klatkach zoomu. Kolory jak .p0–.p5 map regionów.
-// Moduł z danymi (~170 kB) ładuje main.ts dynamicznym import() tylko przy ?relief, poza główną paczką.
+// Moduł z danymi (~170 kB) ładuje main.ts dynamicznym import() poza główną paczką (loadRelief), dopiero gdy widać mapę kraju.
 import type { GeoProjection } from 'd3-geo';
 import data from './data/country-relief.json';
 

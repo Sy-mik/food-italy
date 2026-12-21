@@ -207,6 +207,8 @@ export function createMapLayers(
     const st = layer === 'thread' ? steps() : [];
     const onRegions = new Set(st.map((s) => s.d.region));
     svg.selectAll<SVGPathElement, RegionGeo>('path.region').classed('thread-on', (d) => onRegions.has(d.properties.reg_istat_code));
+    // regiony z co najmniej jednym spróbowanym daniem (CSS: nad spodem kraju mniej kryjące niż przygaszone, B-209)
+    svg.selectAll<SVGPathElement, RegionGeo>('path.region').classed('pp-on', (d) => layer === 'passport' && triedIn(d.properties.reg_istat_code).length > 0);
     // wypełnienie regionów wg postępu (CSS: #map.layer-passport .region); poza warstwą zmienna nie działa
     svg.selectAll<SVGPathElement, RegionGeo>('path.region').style('--pp', (d) => {
       if (layer !== 'passport') return null;

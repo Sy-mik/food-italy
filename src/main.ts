@@ -107,13 +107,10 @@ const underGroup = (code: string) => { const g = viewport.append('g'); (seamless
 const gSeamlessShadow = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'land-shadow')] as const);
 const gRegions = viewport.append('g').attr('class', 'regions');
 // spód z papieru całych Włoch pod regionami (B-203, src/map/relief.ts), domyślnie od B-209; ?relief=off przywraca dawny wygląd
-// dane spodu to osobny chunk; pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
+// dane spodu (~170 kB) to osobny chunk, ładowany dopiero, gdy widać mapę kraju (loadRelief niżej: start bez planera i objaśnienia,
+// zamknięcie planera albo objaśnienia); pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
 let drawRelief: (() => void) | null = null;
-if (new URLSearchParams(location.search).get('relief') !== 'off') void import('./map/relief').then((m) => {
-  svg.classed('relief', true);
-  drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
-  drawRelief();
-});
+let reliefAsked = new URLSearchParams(location.search).get('relief') === 'off';
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
 // granice prowincji regionu z fokusem wektorowym (B-153): w fokusie pozostałe granice prowincji znikają (style.css)
@@ -185,7 +182,10 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     // (wejście z widoku kraju, zmiana okna) przechodzi przez małe k, więc wtedy nie. Tylko krok, który faktycznie oddala:
     // gest przerywający lot wejścia (przesunięcie, stuknięcie, przybliżenie) przy k < FOCUS_OUT_K fokusu nie zdejmuje
     if (focusCode && !focusFly && state.k < FOCUS_OUT_K && state.k < prevK) leaveFocus();
-  });
+  })
+  // w trakcie gestu i lotu kamery bez obrysów regionów nad spodem kraju (style.css, .zooming): to one, nie spód, zjadały klatki zoomu (B-209)
+  .on('start.zooming', () => svg.classed('zooming', true))
+  .on('end.zooming', () => svg.classed('zooming', false));
 svg.call(zoom).on('dblclick.zoom', null);
 
 // ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru regionu w kamerze mapy ----------
@@ -1306,6 +1306,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       const next = pendingExplainer;
       pendingExplainer = null;
       next?.();
+      loadRelief();
     },
     showDish: (dishId, back) => {
       const d = dishes.find((x) => x.id === dishId);
@@ -1350,13 +1351,24 @@ function showPlanner(hash: string, boot: boolean) {
     planner = m;
     if (!planOpen) return;
     m.openPlanner(location.hash.startsWith('#plan') ? location.hash : hash, {
-      onClose: () => { if (!planOpen) return; planOpen = false; syncHash(); },
+      onClose: () => { if (!planOpen) return; planOpen = false; syncHash(); loadRelief(); },
       onChange: (h) => setHashRaw(h),
     });
-  }, (err) => { console.error(err); planOpen = false; syncHash(); });
+  }, (err) => { console.error(err); planOpen = false; syncHash(); loadRelief(); });
 }
 /** Adres bez wpisu w historii, także gdy planer jest otwarty (setHash pomija się przy otwartym planerze). */
 const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h); };
+/** Spód kraju (wyżej, drawRelief) raz, gdy mapa kraju jest widoczna: pod planerem i objaśnieniem na pełnym ekranie (także
+ *  stolica w miejscu mapy) dane czekają do ich zamknięcia; ?relief=off nie ładuje nic. */
+function loadRelief() {
+  if (reliefAsked || planOpen || explainerOpen) return;
+  reliefAsked = true;
+  void import('./map/relief').then((m) => {
+    svg.classed('relief', true);
+    drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
+    drawRelief();
+  });
+}
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */
 function route(hash = location.hash, boot = false, from?: string, typed = false) {
@@ -1539,6 +1551,7 @@ window.addEventListener('hashchange', (e) => {
     if (!(dishBeside && !explainerOpen && !h) && location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
   route(location.hash, false, new URL(e.oldURL).hash, typed);
+  loadRelief();
 });
 initPassportToast((href) => route(href));
 // nitki: danie otwarte w innej karcie przeglądarki przesuwa postęp bez przerysowania karty (scena 8-bit gra dalej)
@@ -1748,6 +1761,7 @@ const bootFocusCard = history.state?.fmFocusCard as string | undefined;
 const bootBoard = !!history.state?.fmBoard;
 setPanel({ kind: 'intro' });
 route(initialHash, true);
+loadRelief();
 if (bootCard && location.hash.startsWith('#explainer/capitals/')) history.replaceState({ ...(history.state ?? {}), fmCard: bootCard }, '');
 provincesReady.then(() => { drawProvinces(); rescale(); });
 
