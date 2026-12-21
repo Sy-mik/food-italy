@@ -41,11 +41,12 @@ const LOADERS: Record<ExplainerId, () => Promise<{ mount: MountExplainer }>> = {
 // Komunikaty przeglądarek, gdy dynamiczny import nie znajdzie pliku (Chrome, Safari, Firefox).
 const STALE = /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch/i;
 const RELOAD_KEY = 'flavours-of-italy:xp-reload';
-/** Przeładowuje stronę najwyżej raz na sesję karty (bez pętli, gdy plik naprawdę jest zepsuty). */
+/** Przeładowuje stronę najwyżej raz na minutę (bez pętli, gdy plik naprawdę jest zepsuty; po kolejnym wdrożeniu znów może).
+ *  Udany mount() nie zeruje znacznika: plansza stolic wczytuje plik regionu dopiero później (B-221). */
 function reloadOnce() {
   try {
-    if (sessionStorage.getItem(RELOAD_KEY)) return false;
-    sessionStorage.setItem(RELOAD_KEY, '1');
+    if (Date.now() - Number(sessionStorage.getItem(RELOAD_KEY)) < 60_000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
   } catch { return false; }
   location.reload();
   return true;
@@ -133,7 +134,6 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
       if (closed) return;
       root.replaceChildren();
       dispose = mod.mount(root, close, ctx);
-      try { sessionStorage.removeItem(RELOAD_KEY); } catch { /* bez sessionStorage */ }
     } catch (err) {
       console.error(err);
       if (closed) return;
