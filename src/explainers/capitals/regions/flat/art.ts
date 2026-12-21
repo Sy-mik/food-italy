@@ -94,6 +94,10 @@ export function sticker(vig: string, transform: string, filter: string) {
   return `<g class="vig still" transform="${transform}" filter="url(#${filter})">${still}</g><g class="vig" transform="${transform}">${body}</g>${puffs ? `<g class="vig" transform="${transform}">${puffs}</g>` : ''}`;
 }
 
+/* ---------- diorama ---------- */
+/** Dwa paski taśmy w górnych rogach karteczki (NAKLEJKI.md, zasada 7), przekrzywione w przeciwne strony. */
+export const tapeSvg = (left: number, top: number, w: number, k: number) => [[left + 0.8 * k, -28], [left + w - 0.8 * k, 26]].map(([x, a]) => `<g transform="translate(${x.toFixed(2)} ${(top + 0.5 * k).toFixed(2)}) rotate(${a}) scale(${k})"><path fill="#e8ce96" fill-opacity=".85" d="M-2.3-.85h4.6v1.7h-4.6z"/><path fill="#b8553a" fill-opacity=".35" d="M-1.9-.85h.4v1.7h-.4zM-.9-.85h.4v1.7h-.4zM.1-.85h.4v1.7h-.4zM1.1-.85h.4v1.7h-.4z"/></g>`).join('');
+
 /* ---------- ozdoby mapy ---------- */
 export function compass(x: number, y: number, s: number) {
   return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="none" stroke="currentColor" stroke-width=".5"/><circle r="7.4" fill="none" stroke="currentColor" stroke-width=".3"/>

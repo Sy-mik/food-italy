@@ -26,7 +26,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { demo, mapDesign, PIXEL } from './demo-flags';
+import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
@@ -61,8 +61,14 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] } }>> = {
-  '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
+/** Sardynia w stylu dioramy; gaśnie, gdy jej bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+let dioramaOn = DIORAMA;
+const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
+  // Sardynia w stylu dioramy (D-114; ?dio=off: dawne naklejki), z winietami dioramy i ich wielkością jak na planszy
+  '20': () => (dioramaOn
+    ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
+      .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
+    : import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP }))),
   '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
     .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
   // paczka 1 B-096 (B-103): południe
@@ -367,9 +373,9 @@ function seamlessZoom(ev?: Event | null) {
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip }]) => {
+  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip, dio }]) => {
     const s = m.createSeamless({
-      R, clip, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
+      R, clip, dio, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
       under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
@@ -386,11 +392,14 @@ function loadSeamless(code: string) {
     await s.ready;
     seamless.set(code, s);
     s.focus(code === focusCode);
+    frameSync();
     if (code === focusCode) fillPlaces(code);
     s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
-    if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
+    // (diorama Sardynii to też bitmapa: następna próba idzie bez niej)
+    if (code === '20' && dioramaOn) { dioramaOn = false; seamlessLoading.delete(code); }
+    else if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
     console.warn('seamless: paper base failed to load for region', code, e);
   });
 }
@@ -545,9 +554,14 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
 }
+/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (Sardynia), gdy jego spód jest już wczytany. */
+function frameSync() {
+  document.getElementById('map-wrap')!.classList.toggle('dio-frame', focusCode === '20' && dioramaOn && seamless.has('20'));
+}
 /** Klasa mapy, podpisy naklejek i wyłączeni sąsiedzi po zmianie fokusu. */
 function focusSync() {
   svg.classed('region-focus', !!focusCode);
+  frameSync();
   for (const [code, s] of seamless) s.focus(code === focusCode);
   drawFocusProv();
   drawFocusMarks();
