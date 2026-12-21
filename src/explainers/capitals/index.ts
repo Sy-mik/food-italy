@@ -570,7 +570,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     tabs.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     legend.replaceChildren();
     if (cards) { info.innerHTML = cardsHtml(id); wireCards(); cp.scrollTop = 0; }
-    building.hidden = false;
+    building.hidden = false; building.textContent = 'Building the city…'; building.classList.remove('cp-failed');
     renderInfo();
     // dwie klatki przerwy: najpierw pokazuje się układ strony i napis, potem budowa (kilkaset ms liczenia)
     cancelAnimationFrame(raf);
@@ -592,7 +592,10 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && (boardless || !q.has('board3x3'));
     if (useRegion && regionMod === undefined) {
       regionMod = null;
-      void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
+      // po błędzie regionMod zostaje null: niżej komunikat (BOARDLESS) albo zwykła plansza, jak po błędzie prepare()
+      // osobny .catch, nie drugi argument .then: z nim build Vite 8.4 nie zgłaszał vite:preloadError i strona się nie odświeżała
+      void import('./regions').then((m) => { regionMod = m; }).catch((e) => console.warn('capitals: regions failed to load', e))
+        .then(() => { if (!disposed && city.id === cityId) build(city); });
       return;
     }
     // mapy z papieru kolejnych regionów (FLAT_LAZY w regions/index.ts: domyślne z REGION_CITIES i spod ?region): dane
@@ -600,7 +603,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (useRegion && regionMod && !regionMod.ready(city.id)) { void regionMod.prepare(city.id).then(() => { if (!disposed && city.id === cityId) build(city); }); return; }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
     // nieudane wczytanie mapy stolicy bez planszy 3×3: żadnej planszy (silnik rzuciłby wyjątek), tylko komunikat
-    if (!reg && boardless) { building.textContent = 'The map could not be loaded. Close it and try again.'; building.hidden = false; return; }
+    if (!reg && boardless) { building.textContent = 'The map could not be loaded. Close it and try again.'; building.classList.add('cp-failed'); building.hidden = false; return; }
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
     // płaska mapa (Sycylia: regions/sicilia-2d.ts, Sardynia: regions/flat/): bez obrotu, wokół mapy morze zamiast nieba
     root.querySelector<HTMLElement>('[data-rot]')!.hidden = !!reg?.map2d;
