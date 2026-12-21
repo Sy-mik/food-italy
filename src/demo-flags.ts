@@ -32,3 +32,7 @@ export const SMALL_ICONS = q.has('icons');
 // ?pixel (B-124, D-050): Sycylia w pixel-arcie (regions/sicilia-2d.ts) zamiast mapy z papieru (regions/flat/sicilia.ts); bez
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts) i bez jej fokusu wektorowego, jak przed B-124.
 export const PIXEL = q.has('pixel');
+
+// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii na planszy i w płynnym przybliżaniu;
+// ?dio=off przywraca dawne naklejki (do porównania).
+export const DIORAMA = q.get('dio') !== 'off';

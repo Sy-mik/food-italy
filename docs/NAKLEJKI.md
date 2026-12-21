@@ -11,10 +11,10 @@ Pierwsza wersja z 12 grudnia 2026 opisywała naklejki (wzór: Pizzo i Tropea w `
 
 Liczby niżej pochodzą z tego kodu. Na mapie 1 jednostka = 1 km, jak w `regions/flat/`.
 
-**Stan kodu:** domyślne mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
+**Stan kodu:** od 21 grudnia 2026 diorama jest domyślna na Sardynii (decyzja Szymona, D-114), na planszy i w płynnym przybliżaniu mapy kraju (tam rama tylko w fokusie regionu). Rysuje ją SVG, a teren i morze to obraz z `dio-paint.ts`; `?dio=off` przywraca dawny wygląd. Bez paralaksy, wstawania i kołysania figurek (są tylko na Canvas). Pozostałe mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
 
 - silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056): zrobione;
-- winiety Sardynii w nowym stylu (B-013): zrobione, tylko na Canvas (`VIG_DIO` w `art-dio.ts`, `dio.vig` w `sardegna-board.ts`). Mapa SVG zostaje przy dawnych rysunkach (`VIG`); duża karta Sardynii pokazuje od B-067 własne sceny wszystkich miejsc, a nie winiety.
+- winiety Sardynii w nowym stylu (B-013): zrobione (`VIG_DIO` w `art-dio.ts`, `dio.vig` w `sardegna-board.ts`), na mapie SVG od 21 grudnia; `VIG` zostaje pod `?dio=off`; duża karta Sardynii pokazuje od B-067 własne sceny wszystkich miejsc, a nie winiety.
 
 Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba używa pola 120 × 100 z ziemią na y ≈ 84. Duża karta pokazuje winietę w powiększeniu (`sceneVignette`), jeśli miejsce nie ma własnej sceny.
 

@@ -45,9 +45,10 @@
 // z nazwami miejsc jak na mapie z papieru (focus(), klasa .seamless-focused).
 import type { GeoProjection } from 'd3-geo';
 import '../explainers/capitals/regions/flat/flat.css';
-import { sticker } from '../explainers/capitals/regions/flat/art';
+import { sticker, tapeSvg } from '../explainers/capitals/regions/flat/art';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
+import { dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from '../region-capitals';
 import { regionName } from '../strings';
@@ -66,6 +67,8 @@ const SHALLOW_KM = 7;
 const SHALLOW_TOL = 1, SHADOW_TOL = 0.8;
 /** bitmapa ('img'): pikseli na km, w granicach płótna Safari na iOS (bok 4096, 16,7 Mpx) */
 const IMG_PPK = 10;
+/** diorama: zapas wokół mapy na warstwy morza (26 km od brzegu i cień) i najwięcej pikseli bitmapy na km */
+const DIO_PAD = 32, DIO_PPK = 12;
 /** krycie spodu, od którego kliknięcia idą do naklejek, a nie do gasnących ikon (spód p, ikony 1 − p²: równo przy ok. 0,62) */
 const SWAP = 0.6;
 /** najmniejszy obszar trafienia naklejki na ekranie (px), gdy sama winieta jest mniejsza (telefon przy małym przybliżeniu) */
@@ -187,6 +190,8 @@ export function createSeamless(o: {
   /** maska regionu z sąsiadami (src/map/clip/<region>.json): pierścienie [długość, szerokość, …]; wyspa jej nie ma */
   clip?: { rings: number[][] };
   after: Element; projection: GeoProjection; mode: SeamlessMode;
+  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; tylko region bez sąsiadów */
+  dio?: boolean;
   region: () => SVGElement | null;
   /** elementy regionu na mapie kraju, które gasną razem z nim (cień lądu, granice prowincji) */
   under: SVGElement[];
@@ -197,7 +202,7 @@ export function createSeamless(o: {
   /** pieczątka dania przy małej ikonie miejsca (?icons) */
   openDish: (id: string) => void;
 }): Seamless {
-  const { projection, mode, R } = o;
+  const { projection, R } = o, dio = !!o.dio && !R.geo.region, mode = dio ? 'img' : o.mode;
   const GEO = R.geo, code = R.code, bandKeys = R.bands;
   // region z sąsiadami: wierzchołki daleko poza maską (ląd sąsiadów) odpadają od razu; zapas ok. 7 km na płyciznę i cień
   let box: number[] | undefined;
@@ -213,6 +218,7 @@ export function createSeamless(o: {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless');
   g.dataset.seamless = code;
+  if (dio) g.classList.add('seamless-dio');
   g.setAttribute('pointer-events', 'none');
   g.setAttribute('aria-hidden', 'true');
   g.style.display = 'none';
@@ -309,26 +315,32 @@ export function createSeamless(o: {
     };
   } else {
     const img = document.createElementNS(NS, 'image');
-    const [VX, VY, VW, VH] = GEO.viewBox;
+    const [VX, VY, VW, VH] = imgBox();
     img.setAttribute('x', String(VX)); img.setAttribute('y', String(VY));
     img.setAttribute('width', String(VW)); img.setAttribute('height', String(VH));
     img.setAttribute('preserveAspectRatio', 'none');
     g.append(img);
+    const names = dio ? document.createElementNS(NS, 'g') : null;
+    if (names) { names.setAttribute('class', 'fm fm-dio seamless-names'); names.innerHTML = namesSvg(R); g.append(names); }
     // nieudane rysowanie bitmapy: bez pustej, ukrytej grupy w mapie (main.ts nie próbuje drugi raz w tym trybie)
     ready = bake().then((url) => { img.setAttribute('href', url); }, (e) => { watch.disconnect(); g.remove(); stickers.g.remove(); css.remove(); throw e; });
     reproject = () => {
       pxPerKm = scaleAt();
-      img.setAttribute('transform', `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`);
+      const m = `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`;
+      img.setAttribute('transform', m); names?.setAttribute('transform', m);
     };
   }
 
   /** Spód w km mapy z papieru (płycizna, ląd, arkusze) narysowany na Canvas 2D z miękkimi cieniami (shadowBlur jak filtr
    *  fm-paper) i zapisany jako PNG. Nie przez obraz SVG z feDropShadow: WebKit rysował go 2,3–2,9 s bez klatek. */
   async function bake() {
-    const [VX, VY, VW, VH] = GEO.viewBox;
-    const w = Math.round(VW * IMG_PPK), h = Math.round(VH * IMG_PPK);
+    const [VX, VY, VW, VH] = imgBox();
+    // płótno Safari na iOS: bok 4096 i 16,7 Mpx
+    const ppk = dio ? Math.min(DIO_PPK, 4096 / Math.max(VW, VH), Math.sqrt(12e6 / (VW * VH))) : IMG_PPK;
+    const w = Math.round(VW * ppk), h = Math.round(VH * ppk);
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
+    if (dio) { await dioCutout(R, cv, [VX, VY, VW, VH], ppk); return toUrl(cv); }
     const c = cv.getContext('2d')!;
     c.setTransform(IMG_PPK, 0, 0, IMG_PPK, -VX * IMG_PPK, -VY * IMG_PPK);
     c.shadowColor = 'rgba(29, 18, 8, 0.45)';
@@ -338,6 +350,14 @@ export function createSeamless(o: {
     c.stroke(coast);
     c.fillStyle = COLOR.sheets[0]; c.fill(coast);
     bandKeys.forEach((key, i) => { c.fillStyle = COLOR.sheets[i + 1] ?? COLOR.sheets.at(-1)!; c.fill(new Path2D(GEO.bands[key])); });
+    return toUrl(cv);
+  }
+  /** kadr bitmapy w km mapy z papieru */
+  function imgBox() {
+    const [x, y, w, h] = GEO.viewBox, m = dio ? DIO_PAD : 0;
+    return [x - m, y - m, w + 2 * m, h + 2 * m];
+  }
+  async function toUrl(cv: HTMLCanvasElement) {
     const blob = await new Promise<Blob>((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
     cv.width = cv.height = 0;
     return URL.createObjectURL(blob);
@@ -404,9 +424,20 @@ export function createSeamless(o: {
   };
 }
 
+/** Nazwy krain i miasta ze szpilkami (km mapy z papieru), jak na planszy (buildMap w regions/flat/index.ts). */
+function namesSvg(R: FlatRegion) {
+  const k = R.ui ?? 1, { areas, marks } = R.geo;
+  return R.areas.map((a) => (areas[a] ? `<text class="area" x="${areas[a][0]}" y="${areas[a][1]}" text-anchor="middle">${a}</text>` : '')).join('')
+    + Object.entries(R.towns).map(([id, n]) => {
+      const p = marks[id], left = R.townsLeft?.includes(id);
+      return p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${p[0] - 0.35 * k}" cy="${p[1] - 0.4 * k}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/>
+        <text class="town" x="${p[0] + (left ? -2 : 2) * k}" y="${p[1] + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${n}</text>` : '';
+    }).join('');
+}
+
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const km = (p: readonly number[]): [number, number] => [(p[0] - c[1]) * KM_LON, -(p[1] - c[0]) * KM_LAT];
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
@@ -457,7 +488,7 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
     const w = Math.max(p.name.length * 2.55 + 6, p.sub ? p.sub.length * 1.7 + 5 : 0) * ui, h = (p.sub ? 10.4 : 7.2) * ui;
     return `<g class="seamless-label" aria-hidden="true"><g transform="rotate(${(p.name.length % 3) - 1.2} ${x.toFixed(2)} ${y.toFixed(2)})" filter="url(#${lblFilter})">
       <rect class="lbl-bg" x="${(x - w / 2).toFixed(2)}" y="${(y - 5.2 * ui).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${ui}"/>
-      <text class="lbl" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" style="font-size:${5 * ui}px">${esc(p.name)}</text>${p.sub ? `<text class="lbl2" x="${x.toFixed(2)}" y="${(y + 3.9 * ui).toFixed(2)}" text-anchor="middle" style="font-size:${3.1 * ui}px">${esc(p.sub)}</text>` : ''}</g></g>`;
+      <text class="lbl" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" style="font-size:${5 * ui}px">${esc(p.name)}</text>${p.sub ? `<text class="lbl2" x="${x.toFixed(2)}" y="${(y + 3.9 * ui).toFixed(2)}" text-anchor="middle" style="font-size:${3.1 * ui}px">${esc(p.sub)}</text>` : ''}</g>${o.dio ? tapeSvg(x - w / 2, y - 5.2 * ui, w, ui) : ''}</g>`;
   };
   g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>` + places.map((p) => {
     const [ax, ay] = p.at, label = `${p.label}: open the place on the ${mapName} map`;

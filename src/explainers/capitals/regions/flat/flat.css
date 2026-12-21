@@ -58,7 +58,7 @@
 .fm-card .vig .l { fill: none; stroke: #2a1c12; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .fm-card .vig .lw { fill: none; stroke: #fbf4e4; stroke-width: 1.1; stroke-linecap: round; }
 .fm-card .scene .o { stroke: none; }
-/* winiety w stylu dioramy (art-dio.ts, VIG_DIO; tylko mapa na Canvas, canvas.ts): paleta z docs/NAKLEJKI.md, zasada 5.
+/* winiety w stylu dioramy (art-dio.ts, VIG_DIO; mapa Sardynii): paleta z docs/NAKLEJKI.md, zasada 5.
    Bez konturów i kresek: szczegół robią plamy koloru (ciemniejszy odcień po stronie cienia, na wschodzie). */
 .fm .d-water { fill: #5d9fae; } .fm .d-water2 { fill: #cfe6e4; } .fm .d-reed { fill: #d9b25e; } .fm .d-reed2 { fill: #7d9a4f; }
 .fm .d-wall { fill: #efe1c4; } .fm .d-dark { fill: #4a3a2c; } .fm .d-boat { fill: #a9643b; } .fm .d-skin { fill: #e2b48f; }
@@ -373,7 +373,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 /* PROTOTYP lupy miasta */
 .fm .ins-area { font: italic 600 2.6px var(--font-display, Georgia, serif); fill: #8a7356; letter-spacing: .3px; }
 
-/* ---------- diorama na mapie SVG (?dio, dio-paint.ts; docs/NAKLEJKI.md, zasady 7, 8, 10 i 11) ---------- */
+/* ---------- diorama na mapie SVG (dio-paint.ts; docs/NAKLEJKI.md, zasady 7, 8, 10 i 11) ---------- */
 .cp-stagewrap.fm-dio-on { background: #2d6676; }
 /* spód ma już własne ziarno; światło złotej godziny od zachodu (zasada 4) */
 .fm-dio-on .fm-grain { opacity: 0.12; }
