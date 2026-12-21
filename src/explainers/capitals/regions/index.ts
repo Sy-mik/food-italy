@@ -52,7 +52,7 @@ const DEFS: Record<string, () => RegionModel> = {
 interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
 const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   bari: () => import('./flat/puglia'),
-  napoli: () => import('./flat/campania'),
+  napoli: () => import('./flat/campania-board'),
   firenze: () => import('./flat/toscana'),
   milano: () => import('./flat/lombardia'),
   torino: () => import('./flat/piemonte'),
