@@ -90,6 +90,11 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '03': () => Promise.all([import('./explainers/capitals/regions/flat/lombardia'), import('./map/clip/lombardia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  // paczka 4 B-096 (B-106): północny wschód
+  '08': () => Promise.all([import('./explainers/capitals/regions/flat/emilia'), import('./map/clip/emilia.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '05': () => Promise.all([import('./explainers/capitals/regions/flat/veneto'), import('./map/clip/veneto.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
