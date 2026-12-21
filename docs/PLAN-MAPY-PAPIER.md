@@ -102,7 +102,7 @@ Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFl
 - pieczątka regionu z paszportu;
 - przejście do sąsiednich miejsc strzałkami w karcie, klawiszami ← → albo przesunięciem palcem.
 
-Karta otwiera się też w trybie `?phone=cards`.
+Karta otwierała się też w trybie `?phone=cards` (wariant usunięty w B-109, D-040).
 
 Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i pozostałych map z `FLAT_LAZY`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
@@ -228,7 +228,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 - każde miejsce regionu: wskazanie, przybliżenie i duża karta;
 - tryb nocny;
 - `?board3x3` i `?region`;
-- telefon: pasek kart i `?phone=cards` (ten drugi do czasu B-109, która usuwa ten wariant);
+- telefon: pasek kart (`?phone=cards` usunięto w B-109, D-040);
 - konsola bez błędów, `npm run build`.
 
 ## Spód z papieru całych Włoch (domyślnie; `?relief=off` wyłącza, B-203, B-209)
@@ -248,5 +248,5 @@ Pierwszy krok B-201 (mapa kraju od wczytania jako papier): mapa kraju rysuje pod
 - **Sycylia: rozstrzygnięte** (15 grudnia 2026, D-050). Przechodzi na papier, a ta mapa będzie domyślna (B-124, krok 7). Pixel-art zostaje za flagą; nazwa to propozycja do B-124, np. `?pixel`. Do B-124 domyślny jest pixel-art.
 - **Sześć scen Sardynii z 90ca666.** Podłączone w obecnym stylu (D-024, B-067). Otwarte zostaje, czy po przejściu na dioramę trzeba je przerysować (próba ma scenę Cabras w stylu dioramy).
 - **Makieta Kalabrii poza repo.** Generator `prototypes/calabria-2d-src/` jest w repo od B-115, a `d3-contour` w `package.json`; geometria Sycylii i czterech regionów z kroku 7 nie czeka już na generator. Zbudowana makieta `prototypes/calabria-2d.html` leży dalej tylko w głównym katalogu roboczym, nieśledzona; da się ją odtworzyć przez `build.mjs` (wynik identyczny). O niej decyduje Szymon.
-- **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
+- **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` (usunięty w B-109) i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
 - **Licencja wysokości:** kafle Tilezen wymagają podpisu źródeł, a warunków użycia komercyjnego nie potwierdzono (jak w `PLAN-MODEL-OSM.md` § Otwarte sprawy).
