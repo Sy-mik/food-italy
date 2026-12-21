@@ -46,7 +46,7 @@ export const VIG_CALABRIA: Record<string, string> = {
     <path class="c-water o" d="M38 60c12-4 42-5 62-2v16H38z"/><path class="lw a-ripple" d="M50 65h8M74 63h9M88 68h6"/>
     <path class="c-green o" d="M0 80V66c18-5 36-6 52-4 20 2 36 4 48 8v10z"/>
     ${pine(8, 68, 1.35, 0)}${pine(20, 64, 1.6, -1.2)}${pine(32, 67, 1.25, -0.6)}${pine(84, 60, 1.25, -1.6)}${pine(94, 62, 1.1, -2)}
-    ${cow(80, 76, 0.85, -1, -2.4)}
+    ${cow(80, 75.5, 0.85, -1, -2.4)}
     <path class="c-wood o" d="M42 78V42h1.8v36zM66 78V42h1.8v36zM40.6 42h28.6v2.2H40.6z"/>
     <g class="a-swing"><path class="l" d="M49 44.2l5.8 3.4 5.8-3.4"/>${cacio(49, 47, 2.2)}${cacio(60.6, 47, 2.2)}</g>`,
   // Rossano: znak to concio z ceglanym kominem; rzędy lukrecji, z przodu wiązka korzeni i kocioł czarnej pasty, morze Jońskie

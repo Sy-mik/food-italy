@@ -58,7 +58,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone3 o" d="M0 80V56h100v24z"/><path class="l" d="M6 62h12M30 66h18M66 60h14"/>
     <path class="c-white o" d="M52 66V42h46v24z"/><path class="c-red o" d="M48 44l27-14 27 14z"/><path class="l" d="M75 30v36"/>
     ${cauldron(66, 66, 0.8)}${cauldron(84, 66, 0.7)}
-    ${cow(18, 74, 1.05, 1, 0, 'c-white', false)}${cow(42, 75.5, 0.95, -1, -2, 'c-white', false)}`,
+    ${cow(18, 74, 1.05, 1, 0, 'c-white', false)}${cow(42, 75, 0.95, -1, -2, 'c-white', false)}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;
