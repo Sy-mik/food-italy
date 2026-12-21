@@ -65,7 +65,7 @@ const SHALLOW_KM = 7;
 const SHALLOW_TOL = 1, SHADOW_TOL = 0.8;
 /** bitmapa ('img'): pikseli na km, w granicach płótna Safari na iOS (bok 4096, 16,7 Mpx) */
 const IMG_PPK = 10;
-/** diorama (?dio): zapas wokół mapy na warstwy morza (26 km od brzegu i cień) i najwięcej pikseli bitmapy na km */
+/** diorama: zapas wokół mapy na warstwy morza (26 km od brzegu i cień) i najwięcej pikseli bitmapy na km */
 const DIO_PAD = 32, DIO_PPK = 12;
 /** krycie spodu, od którego kliknięcia idą do naklejek, a nie do gasnących ikon (spód p, ikony 1 − p²: równo przy ok. 0,62) */
 const SWAP = 0.6;
@@ -184,7 +184,7 @@ export function createSeamless(o: {
   /** maska regionu z sąsiadami (src/map/clip/<region>.json): pierścienie [długość, szerokość, …]; wyspa jej nie ma */
   clip?: { rings: number[][] };
   after: Element; projection: GeoProjection; mode: SeamlessMode;
-  /** ?dio: spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; tylko region bez sąsiadów */
+  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; tylko region bez sąsiadów */
   dio?: boolean;
   region: () => SVGElement | null;
   /** elementy regionu na mapie kraju, które gasną razem z nim (cień lądu, granice prowincji) */
