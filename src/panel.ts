@@ -41,7 +41,7 @@ interface Ctx {
    *  z fokusem robi fokus jak kliknięcie na mapie (B-137, od B-152 także „← region”). */
   onRegion: (code: string) => void;
   /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
-   *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta. */
+   *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta i widać pełną listę dań. */
   placesSlot?: boolean;
   /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
   onArea?: (id: string) => void;
@@ -94,9 +94,10 @@ const markDot = (d: DishEntry) => { const m = markOf(d.id); return m ? `<span cl
 const passportLink = (from?: string, text = 'Passport') => `<a class="ql pp-link" href="${passportHref(from)}"><span aria-hidden="true">✦</span> ${text} <b data-pp-count>${stampCount()}</b></a>`;
 function progressHtml(list: DishEntry[], what: string, from?: string) {
   const t = tally(list), pct = t.total ? Math.round((t.tried / t.total) * 100) : 0;
-  const line = `<p><b>${t.tried}</b> of ${t.total} ${what} tried${t.want ? ` <span class="muted">· ${t.want} on your list</span>` : ''}</p>`;
-  // panel regionu (B-179): jeden sygnał, wiersz tekstu; pasek i licznik paszportu (0/20 jest też w nagłówku) tam odpadają
-  if (from) return `<div class="progress-box">${line}<a class="ql pp-link" href="${passportHref(from)}"><span aria-hidden="true">✦</span> Stamps in your passport</a></div>`;
+  const mine = t.want ? ` <span class="muted">· ${t.want} on your list</span>` : '';
+  // panel regionu (B-179, B-225): jedna linia; pasek i licznik paszportu (0/20 jest też w nagłówku) tam odpadają
+  if (from) return `<p class="progress-line"><b>${t.tried}</b> of ${t.total} tried${mine} · <a data-route href="${passportHref(from)}"><span aria-hidden="true">✦</span> Stamps in your passport</a></p>`;
+  const line = `<p><b>${t.tried}</b> of ${t.total} ${what} tried${mine}</p>`;
   return `<div class="progress-box">
     ${line}
     <div class="progress-bar" role="progressbar" aria-label="Dishes tried" aria-valuemin="0" aria-valuemax="${t.total}" aria-valuenow="${t.tried}"><span style="width:${pct}%"></span></div>
@@ -357,12 +358,12 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const capitalOfRegion = CAPITAL_OF_REGION[p.code];
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2 class="fm-cut" aria-label="${esc(regionName(p.code))}">${cutTitle(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
-      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
-      ${cuisineHtml(p.code)}
-      ${planEntryHtml(p.code)}
       ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
-      ${ctx.placesSlot ? `<h3 data-places-dishes hidden>Dishes</h3>` : ''}${list(items)}`;
+      <section data-region-dishes><h3>Dishes</h3>${list(items)}</section>
+      ${planEntryHtml(p.code)}
+      ${cuisineHtml(p.code)}
+      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}`;
   } else if (p.kind === 'area') {
     html = areaHtml(areaById(p.id)!);
   } else if (p.kind === 'spot') {

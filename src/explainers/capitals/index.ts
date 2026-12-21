@@ -516,7 +516,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { if (b.dataset.city !== cityId) { open(b.dataset.city as CapitalId); history.replaceState(history.state?.fmBoard ? { fmBoard: 1, ...(history.state.fmOwn && { fmOwn: 1 }) } : null, '', `#explainer/capitals/${cityId}`); } }));
 
   // Nakładka wjeżdża z boku (EXPLAINER_META.capitals.slide): budowa czeka na koniec wjazdu, żeby liczenie nie szarpało animacją.
-  const slidIn = Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
+  const slidIn = ctx.morph ?? Promise.all(root.getAnimations().map((a) => a.finished.catch(() => {})));
 
   /** Obsługa listy w panelu obok (po każdym wypełnieniu dishList). */
   function wireList() {
@@ -668,6 +668,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     cardFromHistory(false);
     // B-205: adres z miejscem na telefonie otwiera od razu dużą kartę, jak na komputerze (wpis fmCard przejmuje cardFromHistory)
     if (fromUrl && urlTag && !document.querySelector('.fm-card')) openCard(urlTag);
+    ctx.onReady?.();
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok

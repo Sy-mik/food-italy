@@ -105,6 +105,12 @@ html.xp-open, html.xp-open body { overflow: hidden; }
 /* Wjazd z lewej („Food capitals”): mapa zostaje pod spodem i widać, jak plansza ją przykrywa. */
 .xp-overlay.xp-slide { animation: xp-slide-in 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both; box-shadow: 12px 0 40px #2a1c1240; }
 .xp-overlay.xp-slide.xp-leaving { animation: xp-slide-out 0.4s cubic-bezier(0.6, 0, 0.8, 0.4) both; pointer-events: none; }
+/* Plansza otwarta z fokusu regionu: mapa dolatuje do jej kadru, a gotowa plansza przenika na wierzch (main.ts, boardMorph). */
+.xp-overlay.xp-morph { opacity: 0; }
+.xp-overlay.xp-morph.xp-shown { animation: xp-fade-in 0.4s ease-out both; }
+.xp-overlay.xp-morph.xp-leaving { animation: xp-fade-out 0.3s ease-in both; pointer-events: none; }
+@keyframes xp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes xp-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes xp-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes xp-slide-out { from { transform: none; } to { transform: translateX(-100%); } }
 

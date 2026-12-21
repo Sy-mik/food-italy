@@ -14,6 +14,10 @@ export interface ExplainerContext {
   focus?: (dishId: string) => void;
   /** Zamknięcie przez użytkownika (✕, Esc, „← All of Italy”), nie przez router: plansza zdejmuje wtedy swój wpis historii (B-138). */
   onUserClose?: () => void;
+  /** Plansza przenika nad mapą zamiast wjeżdżać z lewej: obietnica końca lotu kamery do jej kadru (main.ts). Budowa czeka
+   *  na nią, a plansza pokazuje się po `onReady`. */
+  morph?: Promise<void>;
+  onReady?: () => void;
   /** Plansza stolic przeszła na inne miasto (zakładka): adres i otwarte miasto w main.ts (B-175). */
   onCity?: (city: string) => void;
 }
@@ -59,7 +63,14 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
   root.className = 'xp-overlay';
   // wjazd z lewej (tylko przy ruchu dozwolonym w systemie; bez niego nakładka pokazuje się od razu)
   const slide = !!EXPLAINER_META[id].slide && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (slide) root.classList.add('xp-slide');
+  const morph = slide && !!ctx.morph;
+  if (slide) root.classList.add(morph ? 'xp-morph' : 'xp-slide');
+  const reveal = () => root.classList.add('xp-shown');
+  if (morph) {
+    ctx.onReady = reveal;
+    // wolna sieć albo błąd planszy: jej komunikat ma być widoczny
+    setTimeout(reveal, 2500);
+  }
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', EXPLAINER_META[id].label);
@@ -90,7 +101,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     if (closed) return;
     closed = true;
     window.removeEventListener('keydown', onKey, true);
-    const finish = () => {
+    let finish = () => {
       root.remove();
       siblings.forEach((c) => (c.inert = false));
       document.documentElement.classList.remove('xp-open');
@@ -98,8 +109,10 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
       trigger?.focus();
       ctx.onClose?.();
     };
-    try { dispose?.(); } finally {
-      if (!slide) finish();
+    // przenikanie: plansza ma być widoczna do końca, więc sprzątanie dopiero po nim
+    if (morph) { const f = finish; finish = () => { try { dispose?.(); } finally { f(); } }; }
+    try { if (!morph) dispose?.(); } finally {
+      if (!slide || (morph && !root.classList.contains('xp-shown'))) finish();
       else {
         // wyjazd w lewo; zapas czasowy, gdyby animationend nie przyszedł (np. karta w tle)
         root.classList.add('xp-leaving');
@@ -124,6 +137,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     } catch (err) {
       console.error(err);
       if (closed) return;
+      reveal();
       // Strona otwarta przed wdrożeniem szuka pliku planszy pod starą nazwą (hash w nazwie), którego już nie ma.
       // Wtedy raz przeładowujemy: adres (#explainer/…) zostaje, więc plansza otworzy się z nowej wersji.
       if (STALE.test(String(err)) && reloadOnce()) return;

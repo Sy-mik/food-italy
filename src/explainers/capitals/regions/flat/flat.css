@@ -341,9 +341,9 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 :is(.fm-map, .fm-lift)[style*="--fm-k"] .area.out { font-size: calc(5px * var(--fm-k)); }
 :is(.fm-map, .fm-lift)[style*="--fm-k"] .area.seaname { font-size: calc(5.4px * var(--fm-k)); }
 :is(.fm-map, .fm-lift)[style*="--fm-k"] .town { font-size: calc(3.3px * var(--fm-k)); }
-:is(.fm-map, .fm-lift)[style*="--fm-k"] .lbl { font-size: calc(5px * var(--fm-k)); }
-:is(.fm-map, .fm-lift)[style*="--fm-k"] .lbl2 { font-size: calc(3.1px * var(--fm-k)); }
-:is(.fm-map, .fm-lift)[style*="--fm-k"] .stl { font-size: calc(3.1px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
+:is(.fm-map, .fm-lift, .seamless-stickers)[style*="--fm-k"] .lbl { font-size: calc(5px * var(--fm-k)); }
+:is(.fm-map, .fm-lift, .seamless-stickers)[style*="--fm-k"] .lbl2 { font-size: calc(3.1px * var(--fm-k)); }
+:is(.fm-map, .fm-lift, .seamless-stickers)[style*="--fm-k"] .stl { font-size: calc(3.1px * var(--fm-k)); stroke-width: calc(1px * var(--fm-k)); }
 :is(.fm-map, .fm-lift)[style*="--fm-k"] .peak { font-size: calc(3.3px * var(--fm-k)); stroke-width: calc(0.9px * var(--fm-k)); }
 :is(.fm-map, .fm-lift)[style*="--fm-k"] .fm-cmp { font-size: calc(4px * var(--fm-k)); }
 .fm .lake { fill: #5c9db2; }
