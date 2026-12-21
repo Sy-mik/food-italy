@@ -117,7 +117,7 @@
    wysokość według treści: u góry scena i obok opis, pod sceną zakładki faktów. Telefon: na całą nakładkę .cp.
    Papier i treść karty są papierowe; przyciski, linki i tekst ciągły zostają plakatem (STYL.md).
    Czcionki i kolory wpisane wprost, bo w body nie ma zmiennych --cp-* z .cp. */
-.fm-card { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 24px; background: rgba(29, 18, 8, 0.5);
+.fm-card { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 38px 24px 24px; background: rgba(29, 18, 8, 0.5);
   font: 400 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); color: #2a1c12; }
 .fm-card button { font: inherit; color: inherit; cursor: pointer; }
 .fm-card a { color: #b8321f; }
@@ -126,14 +126,14 @@
 /* kartka: obrócona o −0,35°; krawędź postrzępiona clip-path (--jag liczy card.ts), a cień to statyczna płyta o tym samym
    kształcie pod treścią (drop-shadow na rodzicu, bo clip-path ucina box-shadow; na płycie, nie na całej karcie, żeby
    animacje sceny nie odświeżały rozmycia) */
-.fm-card-sheet { position: relative; display: flex; flex-direction: column; width: min(1180px, 100%); max-height: calc(100dvh - 48px); transform: rotate(-0.35deg); }
+.fm-card-sheet { position: relative; display: flex; flex-direction: column; width: min(1180px, 100%); max-height: calc(100dvh - 62px); transform: rotate(-0.35deg); }
 .fm-card-paper { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 .fm-card-shadow { position: absolute; inset: 0; filter: drop-shadow(10px 14px 0 rgba(20, 12, 6, 0.35)) drop-shadow(0 18px 30px rgba(20, 12, 6, 0.45)); }
 .fm-card-shadow > div { position: absolute; inset: 0; background: #fbf4e4; clip-path: var(--jag); }
 .fm-card-box { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; clip-path: var(--jag); overflow: hidden;
   background: radial-gradient(rgba(118, 96, 74, 0.06) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(118, 96, 74, 0.05) 1px, transparent 1.6px) 3px 4px / 11px 11px, #fbf4e4; }
-/* taśma w górnych rogach: 110 × 30 px, −32° i 28°, paski jak etykiety w NAKLEJKI.md (zasada 7) */
-.fm-card-sheet::before, .fm-card-sheet::after { content: ''; position: absolute; z-index: 3; top: -16px; width: 110px; height: 30px; pointer-events: none;
+/* taśma w górnych rogach (B-188: cała na ekranie, więc .fm-card ma u góry 38 px zapasu, a taśma wystaje ponad kartkę najwyżej ok. 33 px): 110 × 30 px, −32° i 28°, paski jak etykiety w NAKLEJKI.md (zasada 7) */
+.fm-card-sheet::before, .fm-card-sheet::after { content: ''; position: absolute; z-index: 3; top: -6px; width: 110px; height: 30px; pointer-events: none;
   background: repeating-linear-gradient(90deg, rgba(232, 206, 150, 0.82) 0 9px, rgba(184, 85, 58, 0.35) 9px 12px); box-shadow: 0 1px 3px rgba(25, 18, 10, 0.25); }
 .fm-card-sheet::before { left: -44px; transform: rotate(-32deg); }
 .fm-card-sheet::after { right: -44px; transform: rotate(28deg); }
@@ -142,7 +142,9 @@
 @media (max-width: 860px) { .fm-card-sheet::before { left: -6px; } .fm-card-sheet::after { right: -6px; } }
 .fm-card-phone .fm-card-sheet::before { left: -6px; } .fm-card-phone .fm-card-sheet::after { right: -6px; }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 6px; }
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 28px;
+  /* dół kolumny tekstu zanika w papierze zamiast być ucięty przy krawędzi (B-188); 28 px dołu to zapas, żeby ostatnia linia po przewinięciu nie była w zaniku */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .fm-card-left { display: contents; }
 .fm-card-in > .fm-card-text { grid-area: 1 / 2 / 3 / 3; }
 .fm-card-left > .fm-card-scene { grid-area: 1 / 1; }
@@ -262,7 +264,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-dots i.on { background: #b8321f; box-shadow: 0 0 0 2px #fbf4e4; }
 /* telefon: karta na całą nakładkę */
 .fm-card-phone { position: absolute; display: block; padding: 0; z-index: 20; }
-.fm-card-phone .fm-card-sheet { width: calc(100% - 20px); height: calc(100% - 12px); max-height: none; margin: 6px auto 0; }
+.fm-card-phone .fm-card-sheet { width: calc(100% - 20px); height: calc(100% - 44px); max-height: none; margin: 38px auto 0; }
 .fm-card-phone .fm-card-paper { flex: 1 1 auto; }
 /* karta z fokusu regionu na mapie kraju (B-137, src/map/focus-card.ts): w body, więc na cały ekran nad kartą od dołu i paskiem */
 .fm-card-phone.fm-card-over { position: fixed; inset: 0; z-index: 1100; }
@@ -271,7 +273,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 /* …w pasku nad sceną, nie na niej: na scenie zasłaniał prawą górną ćwierć rysunku (szczyt wieży w Trattorii, niebo
    w Cabras; B-091). Scena dalej 16:10 na całą szerokość, więc kadr jak na komputerze. */
 .fm-card-phone .fm-card-box { padding-top: 60px; }
-.fm-card-phone .fm-card-in { padding: 0; }
+.fm-card-phone .fm-card-in { padding: 0 0 28px; }
 /* przesunięcie karty w dół od góry treści zamyka ją (card.ts, openCard); w trakcie karta jedzie za palcem */
 .fm-card-phone .fm-card-sheet { transition: transform 0.2s ease; }
 .fm-card-phone .fm-card-sheet.fm-card-drag { transition: none; }
@@ -289,9 +291,9 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-phone .fm-card-nav { margin: -8px 10px 0; padding-bottom: env(safe-area-inset-bottom); }
 .fm-card-phone .fm-card-nav button { max-width: 44%; font-size: 16px !important; }
 @media (max-width: 860px) {
-  .fm-card:not(.fm-card-phone) { padding: 12px; }
-  .fm-card:not(.fm-card-phone) .fm-card-sheet { max-height: calc(100dvh - 24px); }
-  .fm-card-in { display: flex; flex-direction: column; padding: 8px 4px 4px; }
+  .fm-card:not(.fm-card-phone) { padding: 38px 12px 12px; }
+  .fm-card:not(.fm-card-phone) .fm-card-sheet { max-height: calc(100dvh - 50px); }
+  .fm-card-in { display: flex; flex-direction: column; padding: 8px 4px 28px; }
   .fm-card-left { display: contents; }
   .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
   .fm-card-facts { order: 2; padding: 0 10px 8px; }
