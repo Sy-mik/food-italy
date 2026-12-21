@@ -26,7 +26,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { demo, mapDesign } from './demo-flags';
+import { demo, mapDesign, PIXEL } from './demo-flags';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
@@ -102,7 +102,11 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '06': () => Promise.all([import('./explainers/capitals/regions/flat/friuli'), import('./map/clip/friuli.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  // B-124: Sycylia (mapa z papieru zamiast pixel-artu, D-050)
+  '19': () => Promise.all([import('./explainers/capitals/regions/flat/sicilia'), import('./map/clip/sicilia.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
+if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
 /** granice prowincji jednego regionu (fokus wektorowy, B-153), liczone przy pierwszym fokusie regionu */

@@ -44,25 +44,25 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 
 | Region (stolica) | Domyślnie | Inne widoki |
 | --- | --- | --- |
-| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` / `?hd` usunięta w B-108) |
+| Sycylia (Palermo) | mapa z papieru, `regions/flat/sicilia.ts` przez `FLAT_LAZY` (od B-124, D-050) | `?pixel`: pixel-art `regions/sicilia-2d.ts` (od 9df3280) bez płynnego przybliżania; `?board3x3`: plansza 3×3 (makieta 3D `?island3d` / `?hd` usunięta w B-108) |
 | Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` usunięta w B-108) |
 | Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
 | Basilicata (Matera), Apulia (Bari), Kampania (Neapol), Molise (Campobasso) | mapa z papieru, `regions/flat/<region>.ts` przez `FLAT_LAZY` (od B-103, D-035) | `?board3x3`: plansza 3×3 |
 | 9 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
 
-Mapy z `FLAT_LAZY` (dane każdej ok. 250 kB ładują się osobno): domyślne od B-103 Basilicata (Matera), Apulia (Bari), Kampania (Neapol) i Molise (Campobasso), stolice w `REGION_CITIES`, a regiony w `SEAMLESS_REGIONS` (płynne przybliżanie na mapie Włoch); pod `?region` Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila) i Umbria (Perugia). Regiony bez planszy stolicy (Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska, Marche) nie mają mapy; plan ich map jest w kroku 7 (B-125–B-127).
+Mapy z `FLAT_LAZY` (dane każdej ok. 250 kB ładują się osobno): domyślne od B-103 Basilicata (Matera), Apulia (Bari), Kampania (Neapol) i Molise (Campobasso), stolice w `REGION_CITIES`, a regiony w `SEAMLESS_REGIONS` (płynne przybliżanie na mapie Włoch); pod `?region` Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila) i Umbria (Perugia). Z regionów bez planszy stolicy Dolina Aosty, Trydent-Górna Adyga i Friuli-Wenecja Julijska mają mapy od B-126, a Marche jeszcze nie ma; plan tych map jest w kroku 7 (B-125–B-127).
 
-### Sycylia: pixel-art, nie papier
+### Sycylia: pixel-art za `?pixel`
 
-Mapa Sycylii powstała przed mapami z papieru i ma inny styl:
+Mapa Sycylii w pixel-arcie powstała przed mapami z papieru i ma inny styl:
 
 - 12 rysunków miejsc w pikselach (`sicilia-2d-marks.ts`);
 - ruch w 12 klatkach na sekundę: auta na autostradach, promy, łodzie i dym nad Etną;
 - produkty sezonowe jako piktogramy.
 
-Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeup2d`). Dużej karty Sycylia nie ma.
+Kliknięte miejsce otwiera nad mapą działkę z dawnej planszy Palermo (`closeup2d`). Dużej karty pixel-art nie ma.
 
-Od B-124 domyślna będzie mapa z papieru, a pixel-art zostanie za flagą (decyzja 5, krok 7).
+Od B-124 domyślna jest mapa z papieru, a pixel-art został za flagą `?pixel` (decyzja 5, krok 7).
 
 ### Mapy z papieru (`regions/flat/`)
 
@@ -184,7 +184,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Gotowe, gdy:** domyślna mapa Sycylii to mapa z papieru z 16 miejscami planszy Palermo (11 winiet i 5 pieczątek), z dużą kartą, panelem i adresami miejsc. Flaga pokazuje pixel-art ze zbliżeniami jak dziś, a `?board3x3` planszę 3×3. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca z `WIDOK-PLANSZY.md` (dopasowanie konturów, zrzuty, pomiar klatek). Kontrola przed oddaniem (niżej) przechodzi.
 
-   **Stan (15 grudnia 2026): nie zaczęte.** Stan na 17 grudnia 2026: B-124 idzie po B-106, a cały łańcuch płynnego przybliżania (poprawki Kalabrii B-102 i paczki B-104–B-106; B-104 i B-105 scalone, B-106 gotowa w PR; paczki B-103–B-106 domykają płynne przybliżanie i mapę z papieru jako domyślną planszę dla 13 regionów, B-096 i B-004) czeka na werdykt próby B-114, czyli wybór sposobu rysowania mapy z papieru od oddalenia do pełnej planszy, z pomiarem w Safari na iPhonie. Po B-106 idą też 7c i, za nią, 7d.
+   **Stan (21 grudnia 2026): zrobione w B-124** (PR do przeglądu). Mapa z papieru jest domyślna: `scripts/flat-map/regions.mjs` (wpis `sicilia`; nowe pole `keep` w `build.mjs` odcina Wyspy Pelagie, w kadrze zostają Liparyjskie, Ustica, Egady i Pantelleria), `regions/data/sicilia.flat.json`, `regions/flat/sicilia.ts` (12 winiet: miasto i 11 miejsc, 5 pieczątek Palermo, bez własnych scen dużej karty), maska `src/map/clip/sicilia.json`, wpisy `'19'` w `SEAMLESS_REGIONS` i `CARD_DATA`. Flaga to `?pixel` (`PIXEL` w `src/demo-flags.ts`): `DEFS.palermo` i `closeup()` działają tylko z nią, a `SEAMLESS_REGIONS['19']` znika. Warstwy pixel-artu (produkty sezonowe, auta, promy, dym) zostają tylko za flagą. Stan na 17 grudnia 2026 (przed B-124): B-124 idzie po B-106, a cały łańcuch płynnego przybliżania (poprawki Kalabrii B-102 i paczki B-104–B-106; B-104 i B-105 scalone, B-106 gotowa w PR; paczki B-103–B-106 domykają płynne przybliżanie i mapę z papieru jako domyślną planszę dla 13 regionów, B-096 i B-004) czeka na werdykt próby B-114, czyli wybór sposobu rysowania mapy z papieru od oddalenia do pełnej planszy, z pomiarem w Safari na iPhonie. Po B-106 idą też 7c i, za nią, 7d.
 
    **7b. Treść czterech regionów** (B-125; po B-123). Tylko ramy; miejsc i faktów ten plan nie wybiera.
    - **Ile:** 5–7 miejsc na region (liczba z pozycji B-125). Każde w kształcie tagu planszy (`TagInfo` w `engine.ts`: `id`, nazwa „miejsce · co”, tekst, dania, `more`, źródła) i z punktem [długość, szerokość].

@@ -83,13 +83,14 @@ const GJ = JSON.parse(readFileSync(`${CACHE}/limits_IT_regions.geojson`, 'utf8')
 const polysOf = (g) => (g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]);
 const feat = GJ.features.find((f) => f.properties.reg_name === C.istat);
 if (!feat) throw new Error(`ISTAT: brak regionu ${C.istat}`);
+const inKeep = (ring) => !C.keep || ring.some(([lon, lat]) => lon >= C.keep[0] && lon <= C.keep[2] && lat >= C.keep[1] && lat <= C.keep[3]);
 let lo0 = 1e9, lo1 = -1e9, la0 = 1e9, la1 = -1e9;
-for (const poly of polysOf(feat.geometry)) for (const [lon, lat] of poly[0]) { lo0 = Math.min(lo0, lon); lo1 = Math.max(lo1, lon); la0 = Math.min(la0, lat); la1 = Math.max(la1, lat); }
+for (const poly of polysOf(feat.geometry).filter((p) => inKeep(p[0]))) for (const [lon, lat] of poly[0]) { lo0 = Math.min(lo0, lon); lo1 = Math.max(lo1, lon); la0 = Math.min(la0, lat); la1 = Math.max(la1, lat); }
 const center = C.center ?? [Math.round(((la0 + la1) / 2) * 100) / 100, Math.round(((lo0 + lo1) / 2) * 100) / 100];
 const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((center[0] * Math.PI) / 180);
 const geo = (lon, lat) => [(lon - center[1]) * KM_LON, -(lat - center[0]) * KM_LAT];
 const ungeo = (x, y) => [center[0] - y / KM_LAT, center[1] + x / KM_LON]; // → [lat, lon]
-const regionRings = polysOf(feat.geometry).map((poly) => poly[0].map(([lon, lat]) => geo(lon, lat)));
+const regionRings = polysOf(feat.geometry).filter((poly) => inKeep(poly[0])).map((poly) => poly[0].map(([lon, lat]) => geo(lon, lat)));
 let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
 for (const r of regionRings) for (const [x, y] of r) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
 
