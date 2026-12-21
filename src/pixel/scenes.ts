@@ -1867,7 +1867,7 @@ const wrap: Scene = {
 };
 
 /* ---------- AGE: dojrzewanie sera ---------- */
-/** AGE: gorgonzola przekłuwana igłami (przybywa niebieskich żyłek) albo formaggio di fossa wyciągany z dołu w tufie. */
+/** AGE: gorgonzola przekłuwana igłami (przybywa niebieskich żyłek) albo formaggio di fossa wyciągany z dołu w piaskowcu. */
 const age: Scene = {
   word: 'AGED!', dur: 3.8, alt: 'Cheese ages in a cellar: wheels are pierced so blue veins can grow, or sacks come out of a pit in the rock',
   act: { verb: 'AGE', hint: 'Let it age a little more', dur: 1.6 },
@@ -1903,7 +1903,7 @@ const age: Scene = {
       if (cheer) { sparkle(ctx, cx - 8, cy - 16, t); sparkle(ctx, cx + 8, cy - 14, t + 0.4, C.yellow); if (showLabel(t, idle)) label(ctx, this.word, 4, C.w); }
       return;
     }
-    // formaggio di fossa: przekrój ziemi z dołem w tufie, worki na linie
+    // formaggio di fossa: przekrój ziemi z dołem w piaskowcu, worki na linie
     R(ctx, 0, 0, W, 20, '#bfe3f0'); R(ctx, 0, 20, W, H - 20, '#c9a86a');
     for (let i = 0; i < 30; i++) P(ctx, Math.floor(rnd(i) * W), 22 + Math.floor(rnd(i + 9) * 40), '#b8955a');
     R(ctx, 0, 18, W, 3, '#7d9a4a');
