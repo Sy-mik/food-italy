@@ -16,8 +16,9 @@ import { MO, N, SLOT, ZMIN, type City, type CityActors, type Mat, type World } f
 // Współrzędne świata w układzie SLOT (kafel główny zajmuje 52..171), +x południe, +y zachód; kierunki z plot-geo.ts:
 // Wezuwiusz na wschód (14 km), tarasy pomidorów na jego południowym podnóżu, Gragnano dalej na południowy wschód (28 km),
 // Sorrento na południe z odchyleniem na wschód (26 km, za zatoką). Pozzuoli (zachód) i Castel Volturno (północny zachód)
-// zostały w slotach (1, 2) i (0, 2), bo te wypadają we właściwych kierunkach. Odległości są ściśnięte.
-const P_VOL = [120, -40], P_GRA = [220, -52], P_LIM = [200, 52];
+// zostały w slotach (1, 2) i (0, 2), bo te wypadają we właściwych kierunkach. Odległości są ściśnięte. Gragnano jest o 12 pól
+// dalej na południe (x 232), żeby jego podpis w obrocie 0 nie zachodził na prawy brzeg dysku Wezuwiusza.
+const P_VOL = [120, -40], P_GRA = [232, -52], P_LIM = [200, 52];
 const RAD = Math.PI / 180, SCX = 128, SCY = 112;   // środek łuku zatoki leży poza kaflem
 const gs = (t: number) => Math.exp(-t * t);
 /** kąt punktu widziany ze środka zatoki, w stopniach (176 = Chiaia, 204 = cypel, 225 = port, 255 = pod Wezuwiuszem) */
