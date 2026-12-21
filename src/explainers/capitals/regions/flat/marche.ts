@@ -74,7 +74,7 @@ const VIG: Record<string, string> = {
 
 const M = GEO.marks as Record<string, number[]>;
 const [vx, vy] = M.vettore;
-const VETTORE = `<path d="M${vx - 1.5} ${vy + 0.9}l1.5-2.6 1.5 2.6z" fill="#2a1c12"/><text class="peak" x="${vx + 2.2}" y="${vy + 1}">Monte Vettore 2476 m</text>`;
+const VETTORE = `<path d="M${vx - 1.5} ${vy + 0.9}l1.5-2.6 1.5 2.6z" fill="#2a1c12"/><text class="peak" x="${vx - 2.4}" y="${vy + 1.2}" text-anchor="end">Monte Vettore 2476 m</text>`;
 
 const { poly } = (() => { const [c0, c1] = GEO.center; const kx = 111.32 * Math.cos((c0 * Math.PI) / 180);
   return { poly: (pts: number[][]) => `M${pts.map(([lon, lat]) => `${((lon - c1) * kx).toFixed(1)} ${(-(lat - c0) * 110.99).toFixed(1)}`).join('L')}Z` }; })();
@@ -88,8 +88,8 @@ export const REGION: FlatRegion = {
   spots: {
     urbino: { vig: 'urbino', at: P.at.urbino, off: [-24, 24], name: 'Urbino' },
     macerata: { vig: 'macerata', at: P.at.macerata, off: [-30, -4], name: 'Macerata' },
-    campofilone: { vig: 'campofilone', at: P.at.campofilone, off: [30, -10], name: 'Campofilone' },
-    ascoli: { vig: 'ascoli', at: P.at.ascoli, off: [28, 8], name: 'Ascoli Piceno' },
+    campofilone: { vig: 'campofilone', at: P.at.campofilone, off: [18, -11], name: 'Campofilone' },
+    ascoli: { vig: 'ascoli', at: P.at.ascoli, off: [28, 12], name: 'Ascoli Piceno' },
     visso: { vig: 'visso', at: P.at.visso, off: [-32, 8], name: 'Visso' },
     osteria: { stamp: [-16, 4], short: 'Stoccafisso' },
     porto: { stamp: [2, 12], short: 'Brodetto' },
@@ -98,7 +98,7 @@ export const REGION: FlatRegion = {
   areas: ['Montefeltro', 'Sibillini'],
   towns: { pesaro: 'Pesaro' },
   outAreas: ['Emilia-Romagna', 'San Marino', 'Toscana', 'Umbria', 'Lazio', 'Abruzzo'], seas: ['Mare Adriatico'],
-  decor: VETTORE + `<g color="#3b2a1c">${compass(-92, 76, 1)}</g>${scaleBar(58, -86, '#fbf4e4')}`,
+  decor: VETTORE + `<g color="#3b2a1c">${compass(-52, 76, 1)}</g>${scaleBar(58, -86, '#fbf4e4')}`,
   frame: [-112, -96, 122, 98],
   // granica lądowa z Emilią-Romanią, San Marino, Toskanią, Umbrią, Lazio i Abruzją: bez wybrzeża Adriatyku
   borderClip: poly([[11.9, 42.5], [11.9, 44.2], [12.7, 44.2], [12.74, 43.95], [12.9, 43.88], [13.2, 43.69], [13.35, 43.6], [13.5, 43.56], [13.57, 43.45],

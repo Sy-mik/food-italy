@@ -434,11 +434,11 @@ Marche (11), ostatni region bez mapy z papieru: po tej paczce ma ją 20 z 20. Ta
 
 **Wczytywanie.** Dane Marche (gzip według Vite) 21,3 kB plus maska; wspólny kawałek `four-regions` urósł do 8,9 kB gzip, bo tagi Marche przestały być usuwane przez tree-shaking. Główna paczka `main`: 57,94 → 58,18 kB (gzip 20,17 → 20,22).
 
-**Sprawdzone** (Chrome, `vite preview`, 1440×900 i 390×844 z emulacją dotyku): kliknięcie regionu i Ankony; siedem adresów `#explainer/capitals/ancona/<id>` z dużą kartą, także z `?board3x3`; `#region/11`; „Food capital” z karty dania (brodetto) i z panelu (komputer); płynne przybliżenie nad Marche (kółko i szczypanie); Esc, Tab i „wstecz” na komputerze; `#region/19`, `?pixel#region/19`, `#region/02`, `?seamless=off` (region i adres Ankony); brak błędów w konsoli. Nieudane wczytanie pliku regionu (serwer deweloperski, telefon, `?board3x3`) pokazuje komunikat. Zrzuty końców granicy na wybrzeżu (Gabicce, Tronto): mały klin morza bez płycizny, jak w „Pułapkach” (dwaj sąsiedzi z mapą z papieru, niepoprawione). Przy San Marino maska nie wchodzi na enklawę; `seamless-clip.mjs` bez zmian.
+**Sprawdzone** (Chrome, `vite preview`, 1440×900 i 390×844 z emulacją dotyku): kliknięcie regionu i Ankony; siedem adresów `#explainer/capitals/ancona/<id>` z dużą kartą, także z `?board3x3`; `#region/11`; „Food capital” z karty dania (brodetto) i z panelu (komputer); płynne przybliżenie nad Marche (kółko i szczypanie); Esc, Tab i „wstecz” na komputerze; `#region/19`, `?pixel#region/19`, `#region/02`, `?seamless=off` (region i adres Ankony); brak błędów w konsoli. Tryb nocny (telefon) i `?region` (komputer) działają. Nieudane wczytanie pliku regionu (serwer deweloperski, telefon, `?board3x3`) pokazuje komunikat. Zrzuty końców granicy na wybrzeżu (Gabicce, Tronto): mały klin morza bez płycizny, jak w „Pułapkach” (dwaj sąsiedzi z mapą z papieru, niepoprawione). Maska `marche.json` nie obejmuje San Marino (sprawdzone punktem w wielokącie); `seamless-clip.mjs` bez zmian.
 
 **Klatki.** Nie mierzono (stary Mac, D-115); WebKitu i prawdziwego telefonu w środowisku nie było.
 
-**Nie sprawdzone.** Dopasowanie konturów liczbowo, tryb nocny, Esc i Tab na telefonie, arkusz porównawczy `dev/vignette-sheet.html` (nie zna regionów z paczek 5 i 6).
+**Nie sprawdzone.** Dopasowanie konturów liczbowo, Esc i Tab na telefonie, arkusz porównawczy `dev/vignette-sheet.html` (nie zna regionów z paczek 5 i 6).
 
 ## Fokus regionu po kliknięciu (B-131)
 
