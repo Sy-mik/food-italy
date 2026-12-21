@@ -68,7 +68,7 @@ function glyphSvg(glyph: string, x: number, y: number, r: number) {
  *  pod winietą, a karteczka rośnie w prawo i w dół (górna krawędź jak bez pieczątek, żeby nie wchodziła na własną winietę), tam gdzie dawniej stały pieczątki obok niej: ustawienia regionów
  *  (off) są dobrane do tego miejsca. Zwraca lewą krawędź i szerokość karteczki oraz środki pieczątek (cx, cy). */
 function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0) {
-  const tw = Math.max(text.length * 2.55 + 6, sub ? sub.length * 1.7 + 5 : 0) * k, sd = 9.4 * k, w = tw + (n ? n * sd + 0.4 * k : 0);
+  const tw = Math.max(text.length * (n ? 2.8 : 2.55) + 6, sub ? sub.length * 1.7 + 5 : 0) * k, sd = 9.4 * k, w = tw + (n ? n * sd + 0.4 * k : 0);
   const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k, left = x - tw / 2, tx = x, dy = (h - h0) / 2; // dy: tekst na środku wyższej karteczki z pieczątkami
   return { left, w, bottom: top + h, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y + dy}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + dy + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
 }
