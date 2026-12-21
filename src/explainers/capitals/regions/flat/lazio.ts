@@ -1,5 +1,7 @@
-// Lacjum jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Rzymu
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Rzymu (cities/roma.ts), punkty miejsc z plot-geo.ts;
+// Lacjum jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-104 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Rzymu (cities/roma.ts), punkty miejsc z plot-geo.ts;
 // Ariccia stoi w swoim prawdziwym miejscu (12,67° E), nie w odsuniętym z plot-geo.
 //
 // Z danych: wybrzeże, jeziora wulkaniczne i arkusze wysokości z regions/data/lazio.flat.json (scripts/flat-map/build.mjs),
@@ -78,7 +80,7 @@ export const REGION: FlatRegion = {
   vigW: 30, ui: 1.2,
   spots: {
     ariccia: { vig: 'ariccia', off: [30, -1], at: [12.67, 41.72] },
-    campagna: { vig: 'campagna', off: [6, 32] },
+    campagna: { vig: 'campagna', off: [6, 32], name: 'Campagna Romana' },
     ladispoli: { vig: 'ladispoli', off: [-34, -16] },
     amatrice: { vig: 'amatrice', off: [-32, -14] },
     trattoria: { stamp: [-16, 14], short: 'Trattoria' },

@@ -74,6 +74,15 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '14': () => Promise.all([import('./explainers/capitals/regions/flat/molise'), import('./map/clip/molise.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  // paczka 2 B-096 (B-104): centrum
+  '12': () => Promise.all([import('./explainers/capitals/regions/flat/lazio'), import('./map/clip/lazio.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '13': () => Promise.all([import('./explainers/capitals/regions/flat/abruzzo'), import('./map/clip/abruzzo.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '10': () => Promise.all([import('./explainers/capitals/regions/flat/umbria'), import('./map/clip/umbria.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '09': () => Promise.all([import('./explainers/capitals/regions/flat/toscana'), import('./map/clip/toscana.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};

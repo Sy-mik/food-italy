@@ -1,5 +1,7 @@
-// Abruzja jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy L’Aquili
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy L’Aquili (cities/laquila.ts), punkty miejsc z plot-geo.ts.
+// Abruzja jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-104 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy L’Aquili (cities/laquila.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/abruzzo.flat.json (scripts/flat-map/build.mjs), miasta,
 // Corno Grande (2912 m) i Monte Amaro (2793 m, tagi ele) z OpenStreetMap. Jezioro Campotosto nie wychodzi z DEM
@@ -100,7 +102,7 @@ export const REGION: FlatRegion = {
   spots: {
     campotosto: { vig: 'campotosto', off: [-26, -26] },
     teramo: { vig: 'teramo', off: [16, -26] },
-    imperatore: { vig: 'imperatore', off: [30, -14] },
+    imperatore: { vig: 'imperatore', off: [30, -14], name: 'Campo Imperatore' },
     pescara: { vig: 'pescara', off: [26, -8] },
     vasto: { vig: 'vasto', off: [26, 4] },
     navelli: { vig: 'navelli', off: [-2, 34] },
