@@ -104,4 +104,10 @@ export const REGIONS = {
     areas: { Carnia: [12.95, 46.27], Carso: [13.78, 45.78], 'Bassa Friulana': [13.2, 45.82],
       Veneto: [12.55, 45.85], Austria: [13.0, 46.62], Slovenia: [14.2, 46.52], 'Mare Adriatico': [12.75, 45.45] },
   },
+  marche: {
+    istat: 'Marche', bands: [100, 300, 600, 1000, 1500], pad: [40, 24, 40, 26],
+    marks: { pesaro: 'Pesaro', vettore: 'Monte Vettore' },
+    areas: { Montefeltro: [12.42, 43.82], Sibillini: [13.18, 42.98],
+      'Emilia-Romagna': [12.15, 44.05], Toscana: [12.08, 43.66], Umbria: [12.55, 43.15], Lazio: [13.02, 42.65], Abruzzo: [13.6, 42.67], 'San Marino': [12.45, 43.94], 'Mare Adriatico': [13.55, 43.85] },
+  },
 };

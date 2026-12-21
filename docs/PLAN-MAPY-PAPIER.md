@@ -50,7 +50,7 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 | Basilicata (Matera), Apulia (Bari), Kampania (Neapol), Molise (Campobasso) | mapa z papieru, `regions/flat/<region>.ts` przez `FLAT_LAZY` (od B-103, D-035) | `?board3x3`: plansza 3×3 |
 | 9 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
 
-Mapy z `FLAT_LAZY` (dane każdej ok. 250 kB ładują się osobno): domyślne od B-103 Basilicata (Matera), Apulia (Bari), Kampania (Neapol) i Molise (Campobasso), stolice w `REGION_CITIES`, a regiony w `SEAMLESS_REGIONS` (płynne przybliżanie na mapie Włoch); pod `?region` Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila) i Umbria (Perugia). Z regionów bez planszy stolicy Dolina Aosty, Trydent-Górna Adyga i Friuli-Wenecja Julijska mają mapy od B-126, a Marche jeszcze nie ma; plan tych map jest w kroku 7 (B-125–B-127).
+Mapy z `FLAT_LAZY` (dane każdej ok. 250 kB ładują się osobno): domyślne od B-103 Basilicata (Matera), Apulia (Bari), Kampania (Neapol) i Molise (Campobasso), stolice w `REGION_CITIES`, a regiony w `SEAMLESS_REGIONS` (płynne przybliżanie na mapie Włoch); pod `?region` Toskania (Florencja), Lombardia (Mediolan), Piemont (Turyn), Emilia-Romania (Bolonia), Wenecja Euganejska (Wenecja), Lacjum (Rzym), Liguria (Genua), Abruzja (L’Aquila) i Umbria (Perugia). Z regionów bez planszy stolicy Dolina Aosty, Trydent-Górna Adyga i Friuli-Wenecja Julijska mają mapy od B-126, a Marche od B-127; plan tych map jest w kroku 7 (B-125–B-127).
 
 ### Sycylia: pixel-art za `?pixel`
 
@@ -221,7 +221,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Gotowe, gdy:** jak w 7c, dla Marche.
 
-   **Stan (15 grudnia 2026): nie zaczęte.**
+   **Stan (21 grudnia 2026): zrobione w B-127, czeka na przegląd i merge.** Wejście sposobem 1 jak w 7c (`ancona` w `BOARDLESS`), mapa `regions/flat/marche.ts`, maska bez zmian w skrypcie (San Marino jest już w `LAND`). Klin morza na końcach granicy na wybrzeżu zostaje (B-128). Opis: `WIDOK-PLANSZY.md`, „Paczka 6”.
 
 **Kontrola przed oddaniem** (z `MAKIETY-REGIONOW.md`, dostosowana do map 2D):
 

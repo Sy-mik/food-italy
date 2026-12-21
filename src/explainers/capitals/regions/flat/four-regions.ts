@@ -1,8 +1,8 @@
 // Treść map z papieru dla czterech regionów bez planszy stolicy (B-125, docs/PLAN-MAPY-PAPIER.md § 7b):
 // Dolina Aosty, Trydent-Górna Adyga, Friuli-Wenecja Julijska i Marche. Plik zbiera miejsca w kształcie tagów planszy
-// (TagInfo z engine.ts) z punktami [długość, szerokość]. Od B-126 importują go cities/aosta.ts, trento.ts i trieste.ts
-// (tagi bez zmian, wejście sposobem 1: wpis miasta bez planszy) oraz regions/flat/aosta.ts, trentino.ts i friuli.ts
-// (punkty jako `at` w FlatSpot, winiety narysowane według `draw`); Marche (B-127) nadal nic nie importuje.
+// (TagInfo z engine.ts) z punktami [długość, szerokość]. Od B-126 (Marche od B-127) importują go cities/aosta.ts, trento.ts,
+// trieste.ts i ancona.ts (tagi bez zmian, wejście sposobem 1: wpis miasta bez planszy) oraz regions/flat/aosta.ts,
+// trentino.ts, friuli.ts i marche.ts (punkty jako `at` w FlatSpot, winiety narysowane według `draw`).
 //
 // STATUS: propozycja, czeka na akceptację Szymona. Przed rysowaniem Szymon akceptuje motywy i miejsca (lista niżej).
 //
