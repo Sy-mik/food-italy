@@ -92,6 +92,8 @@ export interface Seamless {
   zoom(k: number, inView?: boolean, off?: boolean): void;
   /** fokus tego regionu (B-131): podpisy naklejek */
   focus(on: boolean): void;
+  /** kamera, w której region leży tam, gdzie na planszy stolicy w oknie w × h (cały viewBox mapy z papieru, na środku) */
+  boardView(w: number, h: number): { k: number; x: number; y: number };
   /** gotowe do pokazania (bitmapa narysowana) */
   ready: Promise<void>;
   /** miejsca z naklejkami (bez winiety stolicy), w kolejności z danych mapy: lista miejsc w panelu fokusu (B-137);
@@ -360,6 +362,12 @@ export function createSeamless(o: {
     ready,
     focus: stickers.focus,
     places: stickers.list,
+    boardView(w, h) {
+      const [VX, VY, VW, VH] = GEO.viewBox, [a, b, cc, dd, e, f] = fit(), mx = VX + VW / 2, my = VY + VH / 2;
+      // skala z macierzy najlepszego dopasowania; obrót (do ok. 3°) zostaje, kamera mapy go nie ma
+      const k = Math.min(w / VW, h / VH) / Math.sqrt(a * dd - b * cc);
+      return { k, x: w / 2 - k * (a * mx + cc * my + e), y: h / 2 - k * (b * mx + dd * my + f) };
+    },
     zoom(k: number, inView = true, off = false) {
       // wyłączony (fokus innego regionu): krycie 0, więc spód i naklejki znikają, a region, jego granice prowincji, cień
       // lądu i herb wracają do mapy kraju (inaczej w miejscu sąsiada byłaby dziura z morzem)
