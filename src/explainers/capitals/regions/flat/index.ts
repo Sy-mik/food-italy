@@ -50,7 +50,7 @@ interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[]
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
 function buildMap(R: FlatRegion, L: FlatLayout, dio = false) {
-  // ?dio: winiety, taśma, szpilki i tytuł dioramy; układ miejsc i karteczki z pieczątkami bez zmian
+  // diorama: winiety, taśma, szpilki i tytuł dioramy; układ miejsc i karteczki z pieczątkami bez zmian
   const vigs = dio ? { ...R.vig, ...R.dio?.vig } : R.vig;
   const { VX, VY, VW, VH, VIG_W, VS, VH2 } = metrics(R), GEO = R.geo;
   // k: skala podpisów i pieczątek na większych mapach (Kalabria i Sardynia: 1)
@@ -136,7 +136,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (?dio, dio-paint.ts), tylko regiony z `R.dio` i bez sąsiadów */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, wyłącza je ?dio=off), tylko regiony z `R.dio` i bez sąsiadów */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {

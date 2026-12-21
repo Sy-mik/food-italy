@@ -1,5 +1,5 @@
 // Papier dioramy (docs/NAKLEJKI.md, zasady 1–5): faktury, morze z warstw i arkusze wysokości rysowane na płótnie 2D.
-// Wspólne dla mapy na Canvas (canvas.ts, ?render=canvas) i dla spodu mapy SVG (?dio: base.ts rysuje nim obraz spodu).
+// Wspólne dla mapy na Canvas (canvas.ts, ?render=canvas) i dla spodu mapy SVG (base.ts rysuje nim obraz spodu).
 import type { FlatRegion } from './region';
 
 /** Światło: złota godzina, słońce od zachodu (NAKLEJKI.md, zasada 4). Dzień i wieczór z próby na razie bez przełącznika. */
@@ -96,7 +96,7 @@ export function paintSheet(c: CanvasRenderingContext2D, k: number, path: Path2D,
 /** Rysuje na płótnie `c` prostokąt mapy `box` [x, y, w, h] km, `k` pikseli na km. `false`: przerwane, bo `live()` już nie jest prawdą. */
 export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live: () => boolean) => Promise<boolean>;
 
-/** Spód mapy SVG w stylu dioramy (?dio): całe morze, arkusze, zgięcia i ton złotej godziny w jednym obrazie. Oddaje wątek
+/** Spód mapy SVG w stylu dioramy: całe morze, arkusze, zgięcia i ton złotej godziny w jednym obrazie. Oddaje wątek
  *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Tylko regiony bez sąsiadów na lądzie (bez geo.region). */
 export function dioPainter(R: FlatRegion): BasePainter {
   const [VX, VY, VW, VH] = R.geo.viewBox, coast = new Path2D(R.geo.coast);
@@ -123,4 +123,15 @@ export function dioPainter(R: FlatRegion): BasePainter {
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     return true;
   };
+}
+
+/** Spód regionu na przezroczystym tle do płynnego przybliżania mapy kraju (src/map/seamless.ts): warstwy morza przy
+ *  brzegu i arkusze, bez głębokiego morza (to jest morze mapy kraju), zgięć i ramy. */
+export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
+  const x = ctx2d(c), coast = new Path2D(R.geo.coast), sheets = [coast, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
+  x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
+  paintSea(x, k, coast);
+  for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
+  // ton złotej godziny tylko na lądzie: morze ma pasować do nieprzyciemnionego morza mapy kraju obok
+  x.save(); x.clip(coast); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
 }

@@ -692,6 +692,15 @@ a.dish-row { color: inherit; text-decoration: none; }
 #map.region-focus .seamless-stickers.seamless-focused:not(.seamless-lbl-small) ~ .capitals .capital.selected .capital-name { visibility: hidden; }
 /* razem z podpisami: krążki dań na karteczkach i miejsca w stolicy (pieczątki, lupa miasta) */
 .seamless-stickers:not(.seamless-focused) .seamless-label, .seamless-lbl-small .seamless-label { display: none; }
+/* rama dioramy w fokusie regionu (main.ts, frameSync; wzór ramy: .fm-frame w regions/flat/flat.css): leży nad mapą, a przyciski
+   i podpis poziomu odsuwają się do jej wnętrza */
+.map-frame { display: none; }
+.map-wrap.dio-frame .map-frame { display: block; }
+.map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 14px; }
+@media (max-width: 700px) { .map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 8px; } }
+/* diorama: czerwony obrys granicy ISTAT biegnie obok wybrzeża dioramy i zasłania jej brzeg, a region w fokusie i tak jest jedyny
+   jasny na mapie (zostaje do pełnego krycia spodu, potem gaśnie) */
+#map.region-focus .seamless-full-20:has(.seamless-dio) .region-outline { display: none; }
 /* fokus wektorowy (B-157, main.ts, drawFocusMarks): miasta regionu (kropka jak stolica, mniejsza; nazwa jak nazwa stolicy,
    cieńsza) i pieczątki dań (.marker, ta sama pieczątka co na mapie napojów) */
 .focus-town { pointer-events: none; }

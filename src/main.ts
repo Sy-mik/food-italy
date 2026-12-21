@@ -26,7 +26,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { demo, mapDesign, PIXEL } from './demo-flags';
+import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
@@ -61,8 +61,14 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] } }>> = {
-  '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
+/** Sardynia w stylu dioramy; gaśnie, gdy jej bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+let dioramaOn = DIORAMA;
+const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
+  // Sardynia w stylu dioramy (D-114; ?dio=off: dawne naklejki), z winietami dioramy i ich wielkością jak na planszy
+  '20': () => (dioramaOn
+    ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
+      .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
+    : import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP }))),
   '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
     .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
   // paczka 1 B-096 (B-103): południe
@@ -216,8 +222,14 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     // fokus regionu (B-131): oddalenie poniżej progu przenikania wychodzi z fokusu; programowy ruch kamery fokusu
     // (wejście z widoku kraju, zmiana okna) przechodzi przez małe k, więc wtedy nie. Tylko krok, który faktycznie oddala:
     // gest przerywający lot wejścia (przesunięcie, stuknięcie, przybliżenie) przy k < FOCUS_OUT_K fokusu nie zdejmuje
-    if (focusCode && !focusFly && state.k < FOCUS_OUT_K && state.k < prevK) leaveFocus();
+    if (focusCode && !focusFly && state.k < FOCUS_OUT_K && state.k < prevK) {
+      // fokus ze scrolla znika tak, jak przyszedł: razem z panelem regionu (danie otwarte w fokusie zostaje)
+      if (focusAuto && state.panel.kind === 'region') clearSelection(); else leaveFocus();
+    }
+    scrollAim = state.k > prevK ? gestureFocus(e.sourceEvent) : null;
   })
+  // po obsłudze kliknięcia (mouseup kończy gest przed click) i po zmianach panelu z tego samego kroku
+  .on('end.scrollfocus', () => { const aim = scrollAim; scrollAim = null; window.setTimeout(() => scrollFocus(aim)); })
   // w trakcie gestu i lotu kamery bez obrysów regionów nad spodem kraju (style.css, .zooming): to one, nie spód, zjadały klatki zoomu (B-209)
   .on('start.zooming', () => svg.classed('zooming', true))
   .on('end.zooming', () => svg.classed('zooming', false));
@@ -353,23 +365,32 @@ let seamlessAim: [number, number] | null = null;
 function seamlessZoom(ev?: Event | null) {
   const zooming = state.k !== seamlessK;
   seamlessK = state.k;
+  const focus = focusCode ?? focusHold;
   for (const code of SEAMLESS_CODES) {
     const s = seamless.get(code);
     // spód i naklejki poza kadrem nie rysują się (display: none); zapas na naklejki wystające za wybrzeże (B-086);
     // przy fokusie innego regionu (B-131) region jest wyłączony: płaska sylwetka bez spodu i naklejek
-    if (s) s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
+    if (s) s.zoom(state.k, regionInView(code, 20), !!focus && code !== focus);
   }
   if (state.k < 1.8) return;
   // w fokusie (B-131) sąsiedzi i tak się nie rysują, więc się nie wczytują
-  const want = new Set(SEAMLESS_CODES.filter((code) => !seamless.has(code) && !seamlessLoading.has(code) && (!focusCode || code === focusCode)));
+  const want = new Set(SEAMLESS_CODES.filter((code) => !seamless.has(code) && !seamlessLoading.has(code) && (!focus || code === focus)));
   if (!want.size) return;
   for (const code of targetedRegions(ev, zooming, want)) if (code && want.has(code)) { want.delete(code); loadSeamless(code); }
 }
+/** Same pliki regionu w tle po najechaniu, bez rysowania: spód jest gotowy, zanim scroll dojdzie do przenikania.
+ *  Chwila zwłoki, żeby kursor w drodze przez Włochy nie pobierał każdego regionu. */
+let prefetchTimer = 0;
+function prefetchSeamless(code: string) {
+  clearTimeout(prefetchTimer);
+  if (seamless.has(code) || seamlessLoading.has(code) || !SEAMLESS_CODES.includes(code)) return;
+  prefetchTimer = window.setTimeout(() => void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).catch(() => {}), 120);
+}
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip }, tags]) => {
+  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip, dio }, tags]) => {
     const s = m.createSeamless({
-      R, clip, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
+      R, clip, dio, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
       under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
@@ -387,11 +408,14 @@ function loadSeamless(code: string) {
     await s.ready;
     seamless.set(code, s);
     s.focus(code === focusCode);
+    frameSync();
     if (code === focusCode) fillPlaces(code);
     s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
-    if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
+    // (diorama Sardynii to też bitmapa: następna próba idzie bez niej)
+    if (code === '20' && dioramaOn) { dioramaOn = false; seamlessLoading.delete(code); }
+    else if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
     console.warn('seamless: paper base failed to load for region', code, e);
   });
 }
@@ -427,6 +451,14 @@ let boardUnder: MapUnder | null = null, boardBack = false, boardOwn = false, use
 let focusPop: { then?: () => void; from: string } | null = null;
 /** zdarzenie hashchange po tym zdjęciu nie idzie do routera (adres i panel ustawia już leaveFocus) */
 let focusSkip: { h: string; t: number } | null = null;
+/** Fokus ze scrolla (scrollFocus), jeszcze bez własnego wpisu w historii: „wstecz” go nie dotyczy, daje mu go ownFocus. */
+let focusAuto = false;
+/** region pod planszą, która z niego przeniknęła (boardMorph): mapa pod spodem wygląda jak w fokusie do jej zamknięcia */
+let focusHold: string | null = null;
+/** punkt ostatniego kroku przybliżania (kursor, palce); null: przesuwanie, oddalanie, przyciski */
+let scrollAim: [number, number] | null = null;
+/** regiony, z których użytkownik wyszedł (morze, Esc) bez oddalania: scroll nie włącza ich fokusu od nowa */
+let scrollSkip: string[] = [];
 /** „wstecz” z fokusu (exitFocusBack) przywraca panel bez zapisu adresu: adres wpisu, na który przeszła przeglądarka,
  *  zostaje dla routera (np. #dish/… z linku), zamiast zniknąć pod syncHash */
 let focusRestoring = false;
@@ -521,11 +553,55 @@ function fillPlaces(code: string) {
   void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 
+const allRegions = new Set(regions.map((r) => r.properties.reg_istat_code));
+const midMap = (): [number, number] => [width / 2, height / 2];
+/** Fokus ze scrolla: po geście, który kończy się przy co najmniej FOCUS_K, region pod kursorem (przybliżanie) albo w środku
+ *  kadru dostaje ten sam fokus co po kliknięciu, bez lotu kamery i bez wpisu w historii. Tylko z panelu startowego
+ *  i panelu regionu, żeby scroll nie zamykał otwartego dania; na telefonie nie (D-070: tam region otwiera planszę). */
+function scrollFocus(aim: [number, number] | null) {
+  if (state.k < FOCUS_OUT_K) scrollSkip = [];
+  if (state.k < FOCUS_K || isPhone() || focusFly || explainerOpen || planOpen || fcOpen() || layers.layer !== 'capitals'
+    || viewPrefs.view === 'list' || (state.panel.kind !== 'intro' && state.panel.kind !== 'region')) return;
+  const p = aim ?? midMap(), code = regionAt(p, allRegions);
+  if (!code || code === focusCode || !canFocus(code) || scrollSkip.includes(code)) return;
+  // region z fokusem trzyma go, póki jego ląd jest blisko: środek kadru np. Ligurii leży przy sąsiedzie albo w morzu
+  const cur = focusCode && regions.find((r) => r.properties.reg_istat_code === focusCode);
+  if (cur && regionDist(cur, state.transform.invert(p)) * state.k < Math.min(width, height) / 4) return;
+  scrollSkip = [];
+  const auto = !focusCode || focusAuto;
+  enterFocus(code, 'replace', false);
+  focusAuto = auto;
+}
+/** Świadome kliknięcie w fokusie ze scrolla (region, plansza) daje mu wpis w historii, jak fokusowi z kliknięcia: „wstecz”
+ *  wraca do tego kadru, a nie poza stronę. */
+function ownFocus() {
+  if (!focusCode || !focusAuto) return;
+  const hash = location.hash;
+  focusAuto = false;
+  focusUnder = { panel: state.panel, region: state.selectedRegion, t: state.transform };
+  setHash('');
+  keepMapUnder();
+  history.pushState({ fmFocus: 1 }, '', hash);
+}
+
+/** Plansza stolicy otwierana z fokusu jej regionu: kamera leci do kadru planszy, a plansza przenika nad tą samą mapą.
+ *  Zwraca koniec lotu; undefined: wjazd z lewej (region bez spodu, inne miasto, dawna plansza 3×3, ograniczony ruch). */
+function boardMorph(city: CapitalId | undefined): Promise<void> | undefined {
+  const code = focusCode, s = code ? seamless.get(code) : undefined;
+  if (!code || !s || isPhone() || reduceMotion.matches || CAPITAL_OF_REGION[code] !== city || new URLSearchParams(location.search).has('board3x3')) return;
+  focusHold = code;
+  const v = s.boardView(width, height);
+  return new Promise((done) => {
+    svg.transition().duration(500).call(zoom.transform, zoomIdentity.translate(v.x, v.y).scale(v.k)).on('end.morph interrupt.morph cancel.morph', () => done());
+  });
+}
+
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
  *  B-137). `frame`: kamera leci do regionu. `typed`: wpis dodała przeglądarka (wpisany adres, `<a href="#…">`, `location.hash`; B-186). */
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true, typed = false) {
   const hash = focusHash(code);
+  if (how === 'push') ownFocus();
   if (!focusCode) {
     focusUnder = { panel: state.panel, region: state.selectedRegion, t: state.transform };
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
@@ -550,10 +626,16 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
 }
+/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (Sardynia), gdy jego spód jest już wczytany. */
+function frameSync() {
+  document.getElementById('map-wrap')!.classList.toggle('dio-frame', (focusCode ?? focusHold) === '20' && dioramaOn && seamless.has('20'));
+}
 /** Klasa mapy, podpisy naklejek i wyłączeni sąsiedzi po zmianie fokusu. */
 function focusSync() {
-  svg.classed('region-focus', !!focusCode);
-  for (const [code, s] of seamless) s.focus(code === focusCode);
+  const focus = focusCode ?? focusHold;
+  svg.classed('region-focus', !!focus);
+  frameSync();
+  for (const [code, s] of seamless) s.focus(code === focus);
   drawFocusProv();
   drawFocusMarks();
   // herb stolicy regionu z fokusem otwiera planszę (napis dla czytnika ekranu)
@@ -723,7 +805,7 @@ function frameRegion(f: Geo<RegionProps>) {
   else zoomToFeature(f);
 }
 function dropFocus() {
-  focusCode = null; focusFly = null; focusUnder = null;
+  focusCode = null; focusFly = null; focusUnder = null; focusAuto = false;
   // duża karta miejsca i lista miejsc w panelu należą do fokusu (B-137); region zostaje wybrany bez nich
   if (fcOpen()) fcMod!.closePlace();
   fcTok = '';
@@ -785,6 +867,7 @@ function exitFocusBack(u = focusUnder, withPanel = true) {
 }
 /** Zdjęcie zaznaczenia (morze, Esc): panel startowy, kamera zostaje; z fokusem wychodzi przez drawFocus. */
 function clearSelection() {
+  if (state.k >= FOCUS_OUT_K) scrollSkip = [focusCode, regionAt(midMap(), allRegions)].filter((c) => c !== null);
   state.selectedRegion = null;
   sheet.set('peek');
   setPanel({ kind: 'intro' });
@@ -922,16 +1005,21 @@ function pickCapital(c: Capital, trigger: HTMLElement) {
   else goRegion(c.code, trigger);
 }
 
+/** Czy kliknięcie lądu regionu otwiera planszę: region ma już fokus i kadr (przerwany lot kamery kończy się od nowa). */
+const opensBoard = (code: string) => code === focusCode && state.k >= FOCUS_K && !!CAPITAL_OF_REGION[code] && state.panel.kind === 'region';
+
 /** Stolica z planszą otwiera miasto; inaczej panel regionu. Kliknięcie regionu robi to samo co kliknięcie jego stolicy,
  *  także na telefonie (B-147).
  *  Z płynnym przybliżaniem (bez ?seamless=off) region i herb jego stolicy robią fokus regionu (B-131, od B-153 każdy
  *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. Wyjątek (B-168, D-070): na
  *  telefonie region ze stolicą z planszą albo mapą z papieru otwiera od razu planszę (jak „Food capitals” w karcie), bez
  *  fokusu; od B-127 każdy region ma stolicę w CAPITAL_OF_REGION. */
-function goRegion(code: string, trigger?: HTMLElement | null) {
+function goRegion(code: string, trigger?: HTMLElement | null, again = false) {
   const city = CAPITAL_OF_REGION[code];
   // B-168 (D-070): telefon, region ze stolicą z planszą: od razu plansza, jak przycisk „Food capitals” w karcie (bez fokusu)
   if (phoneBoard(code)) { showExplainer('capitals', trigger, city); return; }
+  // drugie kliknięcie regionu: z fokusu w planszę; `again` (podwójne kliknięcie) zostaje przy fokusie
+  if (!again && opensBoard(code)) { showExplainer('capitals', trigger, city); return; }
   if (canFocus(code)) { enterFocus(code, 'push'); return; }
   const go = () => {
     if (city) showExplainer('capitals', trigger, city);
@@ -976,14 +1064,18 @@ function render() {
     .attr('data-region', (d) => d.properties.reg_istat_code)
     .attr('fill', (_, i) => `var(--land-${landTint[i]})`)
     .attr('d', path)
-    .on('mousemove', (e, d) => showTip(e, layers.tip(d.properties.reg_istat_code)))
+    .on('mousemove', (e, d) => {
+      const code = d.properties.reg_istat_code, tip = layers.tip(code);
+      showTip(e, layers.layer !== 'passport' && opensBoard(code) ? `${tip} · open the city` : tip);
+    })
     .on('mouseenter.demo', (_, d) => mapPlots?.hover(d.properties.reg_istat_code))
-    .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); })
+    .on('mouseenter.prefetch', (_, d) => prefetchSeamless(d.properties.reg_istat_code))
+    .on('mouseleave', () => { clearTimeout(prefetchTimer); hideTip(); mapPlots?.hover(null); })
     .on('click', (e, d) => {
       e.stopPropagation();
       // warstwa paszportu: region otwiera swoją stronę w paszporcie zamiast karty regionu
       if (layers.layer === 'passport') showExplainer('passport', null, d.properties.reg_istat_code);
-      else goRegion(d.properties.reg_istat_code);
+      else goRegion(d.properties.reg_istat_code, null, e.detail > 1);
     });
 
   gRegBorders.attr('d', path(regionBorders));
@@ -1325,10 +1417,12 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
   // B-138: wpis planszy, pod którym jest wpis aplikacji (wpis fokusu, nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
   // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
+  if (id === 'capitals') ownFocus();
   const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus : free || location.hash === hash ? !!history.state?.fmOwn : true;
   const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }) } : { fmXp: 1 };
   boardOwn = id === 'capitals' && own;
   boardUnder = fromFocus ? focusUnder : null;
+  const morph = fromFocus ? boardMorph(cityOf(dishId)) : undefined;
   if (fromFocus) { dropFocus(); history.replaceState(mark, '', hash); }
   else if (free || location.hash === hash) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
   else {
@@ -1339,9 +1433,10 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   insetOpen = !!host;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
-  const ctx: ExplainerContext = { dishId, host, side: host ? panelEl : undefined, onClose: () => {
+  const ctx: ExplainerContext = { dishId, host, morph, side: host ? panelEl : undefined, onClose: () => {
       const under = boardUnder, back = boardBack, pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
       boardUnder = null; boardBack = boardOwn = userClosing = false;
+      if (focusHold) { focusHold = null; focusSync(); }
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
