@@ -70,6 +70,9 @@ const SWAP = 0.6;
 const HIT_PX = 44;
 /** po tylu ms bez kroku zoomu (albo przesunięcia) winiety naklejek znów się ruszają (B-087, .seamless-moving w style.css) */
 const MOVING_MS = 200;
+/** naklejka dalej od swojego miejsca niż tyle szerokości winiety dostaje linię do miejsca (Kalabria: Pizzo 40 km,
+ *  Tropea 35, Spilinga 31 przy winiecie 24 km; Rossano 28 i Reggio 26 bez) */
+const LEAD_VIG = 1.2;
 /** podpis naklejki w fokusie (B-131): znika, gdy jego czcionka (5 km, jak .lbl na mapie z papieru) ma na ekranie mniej
  *  niż tyle px (telefon przy małym przybliżeniu); podpisy mają wielkość w km jak na planszy, więc nie wchodzą na siebie */
 const LABEL_MIN_PX = 7;
@@ -99,7 +102,7 @@ export interface Seamless {
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
  *  bliższe niż tyle od poprzedniego (jak `simplify` w generatorze), dla płycizny i cieni, gdzie szczegół nie jest widoczny.
  *  `box` [zachód, południe, wschód, północ]: pierścienie przycięte do prostokąta (regiony z sąsiadami, clipBox niżej). */
-function rings(d: string, c: number[], tol = 0, box?: number[]): Float64Array[] {
+function rings(d: string, c: number[], tol = 0, box?: number[], mask?: Float64Array[]): Float64Array[] {
   const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const out: Float64Array[] = [];
   for (const sub of d.split('M').slice(1)) {
@@ -114,9 +117,27 @@ function rings(d: string, c: number[], tol = 0, box?: number[]): Float64Array[] 
       r.push(c[1] + x / KM_LON, c[0] - y / KM_LAT);
     }
     const rc = box ? clipBox(r, box) : r;
-    if (rc.length >= 6) out.push(Float64Array.from(rc));
+    if (rc.length >= 6 && !(mask?.length && outsideMask(rc, mask))) out.push(Float64Array.from(rc));
   }
   return out;
+}
+
+/** Punkt w wielokącie maski (reguła parzystości, jak clip-rule evenodd). */
+function inRings(x: number, y: number, rs: ArrayLike<number>[]): boolean {
+  let ins = false;
+  for (const r of rs) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if ((r[i + 1] > y) !== (r[j + 1] > y) && x < ((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) ins = !ins;
+  }
+  return ins;
+}
+
+/** Pierścień bez części wspólnej z maską (B-102): żaden jego wierzchołek nie leży w masce i maska nie leży w nim (ląd
+ *  sąsiadów w prostokącie maski, np. wnętrze Basilicaty): maska i tak by go ucięła, a każdy wierzchołek kosztuje przy
+ *  przeliczeniu projekcji. Pierścień przecinający maskę samymi bokami, bez wierzchołka w środku, odpadłby błędnie, ale
+ *  wierzchołki co ok. 1 km i morze 6,5 km w masce tego nie dopuszczają. */
+function outsideMask(r: number[], mask: Float64Array[]): boolean {
+  for (let i = 0; i < r.length; i += 2) if (inRings(r[i], r[i + 1], mask)) return false;
+  return !inRings(mask[0][0], mask[0][1], [r]);
 }
 
 /** Pierścień przycięty do prostokąta (Sutherland–Hodgman, prostokąt jest wypukły, więc wynik jest dokładny dla wypełnienia;
@@ -179,7 +200,8 @@ export function createSeamless(o: {
     }
     box = [box[0] - 0.09, box[1] - 0.065, box[2] + 0.09, box[3] + 0.065];
   }
-  const ringsOf = (d: string, tol = 0) => rings(d, GEO.center, tol, box);
+  const clipRings = o.clip?.rings.map((r) => Float64Array.from(r)) ?? [];
+  const ringsOf = (d: string, tol = 0) => rings(d, GEO.center, tol, box, clipRings);
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless');
   g.dataset.seamless = code;
@@ -226,7 +248,6 @@ export function createSeamless(o: {
     g.append(cp);
     g.setAttribute('clip-path', `url(#${cp.id})`);
   }
-  const clipRings = o.clip?.rings.map((r) => Float64Array.from(r)) ?? [];
 
   let reproject = () => {};
   let ready = Promise.resolve();
@@ -381,17 +402,17 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
   // nazwa miejsca: `name` z danych mapy (gdzie różni się od identyfikatora, np. ognisko pasterzy), inaczej identyfikator
   // wielką literą; bez tagów planszy stolicy, które leżą w kawałku danych miast (B-087)
   const cap = REGION_CAPITALS[R.code], name = (id: string) => R.spots[id]?.name ?? id[0].toUpperCase() + id.slice(1);
-  const places = Object.entries(R.spots).flatMap(([id, s]) => {
+  const places: { key: string; vig: string; at: number[]; pt: number[] | null; label: string; name: string; sub?: string }[] = Object.entries(R.spots).flatMap(([id, s]) => {
     const base = s.near ? where[s.near] : s.at ?? where[id];
     if (!s.vig || !base) return [];
     const [x, y] = km(base), off = s.off ?? [0, 0];
     const sub = s.near ? `beside ${name(s.near)}` : s.sub;
-    return [{ key: `${R.city}/${id}`, vig: s.vig, at: [x + off[0], y + off[1]], label: s.near ? `${name(id)}, beside ${name(s.near)}` : name(id), name: name(id), sub }];
+    return [{ key: `${R.city}/${id}`, vig: s.vig, at: [x + off[0], y + off[1]], pt: s.near ? null : [x, y], label: s.near ? `${name(id)}, beside ${name(s.near)}` : name(id), name: name(id), sub }];
   });
   // lista miejsc w panelu fokusu (B-137): te same naklejki, przed dołożeniem stolicy i sortowaniem
   const list = places.map((p) => ({ id: p.key.slice(R.city.length + 1), key: p.key, name: p.name, sub: p.sub }));
   const [cx, cy] = km(cap.coords);
-  places.push({ key: R.city, vig: R.cityVig, at: [cx + R.cityOff[0], cy + R.cityOff[1]], label: cap.name, name: cap.name, sub: undefined });
+  places.push({ key: R.city, vig: R.cityVig, at: [cx + R.cityOff[0], cy + R.cityOff[1]], pt: [cx, cy], label: cap.name, name: cap.name, sub: undefined });
   // niższe na wierzchu (jak wioski i klocki)
   places.sort((a, b) => a.at[1] - b.at[1]);
 
@@ -415,7 +436,10 @@ function createStickers(o: { R: FlatRegion; stickersBefore: Element; open: (key:
   };
   g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>` + places.map((p) => {
     const [ax, ay] = p.at, label = `${p.label}: open the place on the ${mapName} map`;
-    return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(label)}"><title>${esc(p.label)}</title>
+    // naklejka odsunięta od swojego miejsca (w morzu): linia i kropka jak na mapie z papieru (.lead, buildMap w index.ts)
+    const lead = p.pt && Math.hypot(p.pt[0] - ax, p.pt[1] - ay) > LEAD_VIG * VIG_W
+      ? `<path class="lead" d="M${p.pt[0].toFixed(1)} ${p.pt[1].toFixed(1)}L${ax.toFixed(1)} ${(ay + VH2).toFixed(1)}"/><circle class="seamless-pin" cx="${p.pt[0].toFixed(1)}" cy="${p.pt[1].toFixed(1)}" r="1.15"/>` : '';
+    return `<g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(label)}"><title>${esc(p.label)}</title>${lead}
       ${sticker(still(R.vig[p.vig]), `translate(${(ax - VIG_W / 2).toFixed(2)} ${(ay - VH2).toFixed(2)}) scale(${VS})`, filter)}
       ${labelSvg(p)}<rect class="seamless-hit"/></g>`;
   }).join('');

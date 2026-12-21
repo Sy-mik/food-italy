@@ -287,7 +287,8 @@ function regionAt(p: [number, number], want: ReadonlySet<string>) {
 /** Czy gest celuje w region (B-095): punkt gestu (kursor przy kółku i przesuwaniu, środek palców) albo środek kadru leży
  *  w regionie. Dawniej wystarczał region gdziekolwiek w kadrze, więc na telefonie przybliżanie Lacjum ×2,5 pobierało
  *  Sardynię. Przyciski +/− i kadrowanie regionu nie mają punktu gestu: środek kadru, liczony jak w zoomToFeature
- *  w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy).
+ *  w części mapy nad kartą panelu (na telefonie; na komputerze karta nie zasłania mapy), a przyciski +/− także środek
+ *  całego SVG, wokół którego przybliżają (B-102).
  *  Do B-103 „w regionie” znaczyło „w prostokącie regionu z zapasem FOCUS_PX”, ale prostokąty regionów południa zachodzą
  *  na siebie (Basilicata leży prawie cała w prostokącie Apulii), więc przybliżanie jednego regionu pobierało dwa–trzy
  *  sąsiednie. Teraz punkt celuje w jeden region, ten spod regionAt. Przy przybliżaniu z punktem gestu (kółko,
@@ -297,7 +298,11 @@ function regionAt(p: [number, number], want: ReadonlySet<string>) {
 function targetedRegions(ev: Event | null | undefined, zooming: boolean, want: ReadonlySet<string>) {
   const focus = gestureFocus(ev);
   const centre: [number, number] = seamlessAim ? state.transform.apply(seamlessAim) : [width / 2, Math.max(120, height - sheet.inset()) / 2];
-  return [...(focus ? [focus] : []), ...(focus && zooming ? [] : [centre])].map((p) => regionAt(p, want));
+  // bez punktu gestu (przyciski +/−, B-102) przybliżenie obraca się wokół środka całego SVG, który na telefonie leży wyżej niż
+  // środek części nad kartą: region stojący pośrodku ekranu też ma się wczytać od razu
+  const mid: [number, number] = [width / 2, height / 2];
+  const aim = !focus && !seamlessAim && (mid[0] !== centre[0] || mid[1] !== centre[1]) ? [mid] : [];
+  return [...(focus ? [focus] : []), ...(focus && zooming ? [] : [centre]), ...aim].map((p) => regionAt(p, want));
 }
 /** Punkt gestu w pikselach mapy: kursor albo środek palców; null bez zdarzenia (przejście kamery, przyciski). */
 function gestureFocus(ev: Event | null | undefined): [number, number] | null {
