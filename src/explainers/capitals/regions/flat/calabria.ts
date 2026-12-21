@@ -140,7 +140,7 @@ export const CALABRIA_MAP: FlatRegion = {
   vig: VIG_CALABRIA,
   vigW: 24,
   spots: {
-    sila: { vig: 'sila', off: [-2, -15] },
+    sila: { vig: 'sila', off: [11, -15] },
     rossano: { vig: 'rossano', off: [25, -12] },
     pizzo: { vig: 'pizzo', off: [-26, -30] },
     tropea: { vig: 'tropea', off: [-32, -14] },

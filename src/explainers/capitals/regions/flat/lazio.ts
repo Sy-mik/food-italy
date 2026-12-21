@@ -79,8 +79,8 @@ export const REGION: FlatRegion = {
   spots: {
     ariccia: { vig: 'ariccia', off: [30, -1], at: [12.67, 41.72] },
     campagna: { vig: 'campagna', off: [6, 32] },
-    ladispoli: { vig: 'ladispoli', off: [-24, -16] },
-    amatrice: { vig: 'amatrice', off: [-26, -14] },
+    ladispoli: { vig: 'ladispoli', off: [-34, -16] },
+    amatrice: { vig: 'amatrice', off: [-32, -14] },
     trattoria: { stamp: [-16, 14], short: 'Trattoria' },
     suppli: { stamp: [-31, 28], short: 'Supplì' },
     ghetto: { stamp: [-46, 42], short: 'Ghetto' },
