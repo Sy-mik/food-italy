@@ -341,7 +341,11 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     }, { passive: true });
     box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     const paper = cardEl.querySelector<HTMLElement>('.fm-card-paper')!;
-    const ro = new ResizeObserver(() => paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight)));
+    const ro = new ResizeObserver(() => {
+      paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight));
+      // B-194: scena z faktami na środku wysokości tekstu tylko wtedy, gdy nic się nie przewija (inaczej scena zjechałaby pod krawędź okna)
+      inner.classList.toggle('fm-mid', inner.scrollHeight <= inner.clientHeight + 1);
+    });
     ro.observe(paper); jagStop = () => ro.disconnect();
     window.addEventListener('keydown', onKey, true);
     collect();
