@@ -468,21 +468,18 @@ function fillPlaces(code: string) {
   void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 
-/** Trasa startu strony (route(…, true)) i fokus na pierwszym wpisie historii (B-186): taki wpis ✕ i Esc na planszy tylko
- *  podmieniają (history.back wyszłoby ze strony); fokus z linku zmienionego w trakcie sesji ma wpis własny, który zdejmują.
- *  shortcut: pierwszy wpis rozpoznany tylko przy starcie strony (boot); po „wstecz” na niego z dalszej sesji ✕/Esc zdejmują wpis, więc wychodzą ze strony. */
-let bootRoute = false, focusFirst = false;
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
- *  B-137). `frame`: kamera leci do regionu. */
-function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true) {
+ *  B-137). `frame`: kamera leci do regionu. `typed`: wpis dodała przeglądarka (wpisany adres, link w aplikacji; B-186). */
+function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true, typed = false) {
   const hash = focusHash(code);
   if (!focusCode) {
     focusUnder = { panel: state.panel, region: state.selectedRegion, t: state.transform };
-    focusFirst = how === 'replace' && bootRoute && !history.state;
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
     else if (how !== 'keep') setHash(hash);
+    // B-186: nowy wpis z adresu (nie „wstecz”, „dalej” ani start) ma pod sobą wpis tej strony, więc jest wpisem fokusu jak po kliknięciu
+    if (typed && how === 'replace' && !history.state) history.replaceState({ fmFocus: 1 }, '');
   } else if (how !== 'keep') setHash(hash);
   // B-167: fokus na wpisie planszy tego samego adresu (region z wyszukiwarki przy jego planszy) zdejmuje fmBoard,
   // inaczej „wstecz” i „dalej” otwierałyby planszę zamiast fokusu
@@ -1272,7 +1269,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
   // B-138: wpis planszy, pod którym jest wpis aplikacji (wpis fokusu, nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
   // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
-  const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus || (!history.state && !focusFirst) : free || location.hash === hash ? !!history.state?.fmOwn : true;
+  const fromFocus = id === 'capitals' && !!focusCode, own = fromFocus ? !!history.state?.fmFocus : free || location.hash === hash ? !!history.state?.fmOwn : true;
   const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }) } : { fmXp: 1 };
   boardOwn = id === 'capitals' && own;
   boardUnder = fromFocus ? focusUnder : null;
@@ -1352,9 +1349,8 @@ function showPlanner(hash: string, boot: boolean) {
 /** Adres bez wpisu w historii, także gdy planer jest otwarty (setHash pomija się przy otwartym planerze). */
 const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h); };
 
-/** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). */
-function route(hash = location.hash, boot = false, from?: string) {
-  bootRoute = boot;
+/** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */
+function route(hash = location.hash, boot = false, from?: string, typed = false) {
   const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   if (kind === 'plan') {
     // #plan albo #plan/liguria:2,lazio:3: trasę czyta planer (src/planner/plan.ts)
@@ -1372,7 +1368,7 @@ function route(hash = location.hash, boot = false, from?: string) {
     const go = () => {
       // B-170 (D-071): plansza przejmuje wpis #region/<kod> (start, wpisany adres), a link z aplikacji (adres jeszcze stary) dodaje wpis
       if (phoneBoard(id)) showExplainer('capitals', null, CAPITAL_OF_REGION[id], how === 'replace');
-      else if (canFocus(id)) enterFocus(id, how, focusCode !== id);
+      else if (canFocus(id)) enterFocus(id, how, focusCode !== id, typed);
       else if (regionsMeta.has(id)) selectRegion(id, true);
       else syncHash();
     };
@@ -1397,7 +1393,7 @@ function route(hash = location.hash, boot = false, from?: string) {
     // (B-158): otwiera go ostatnia gałąź, jak wpis planszy z miejscem (B-137)
     const code = focusOfCity(extra)!, how = boot || location.hash === focusHash(code) ? 'replace' : 'push';
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
-    const go = () => enterFocus(code, how, focusCode !== code);
+    const go = () => enterFocus(code, how, focusCode !== code, typed);
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !isPhone() && !(explainerOpen && openCity === extra)
     && !history.state?.fmCard && !history.state?.fmBoard && !(boot && (bootCard || bootBoard))) {
@@ -1456,7 +1452,16 @@ function route(hash = location.hash, boot = false, from?: string) {
     showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), own);
   }
 }
+// B-186: ostatnia nawigacja to nowy wpis z adresu (wpisany, link, location.hash), nie pushState aplikacji ani „wstecz”/„dalej”;
+// bez Navigation API (starsze przeglądarki) zostaje false, jak przed B-186
+let navTyped = false;
+(window as { navigation?: EventTarget }).navigation?.addEventListener('navigate', (e) => {
+  const n = e as Event & { navigationType: string; hashChange: boolean };
+  navTyped = n.navigationType === 'push' && n.hashChange;
+});
 window.addEventListener('hashchange', (e) => {
+  const typed = navTyped; // przed replaceState niżej (każdy to też nawigacja)
+  navTyped = false;
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
   // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
   // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
@@ -1521,7 +1526,7 @@ window.addEventListener('hashchange', (e) => {
     // niepusty cel (#region/…, #dish/… sprzed planszy) wraca jak dotąd, inaczej router otworzyłby danie zamiast niego
     if (!(dishBeside && !explainerOpen && !h) && location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
-  route(location.hash, false, new URL(e.oldURL).hash);
+  route(location.hash, false, new URL(e.oldURL).hash, typed);
 });
 initPassportToast((href) => route(href));
 // nitki: danie otwarte w innej karcie przeglądarki przesuwa postęp bez przerysowania karty (scena 8-bit gra dalej)
