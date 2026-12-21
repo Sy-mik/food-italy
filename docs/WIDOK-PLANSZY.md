@@ -474,7 +474,7 @@ Karteczki naklejek w fokusie mają krążki dań, a miejsca w stolicy (szlak pie
 
 ### Panel regionu zaczyna się od jedzenia (B-225)
 
-Kolejność (`renderPanel` w `src/panel.ts`): nazwa, jedna linia postępu z linkiem do paszportu, „Places on the map”, „Dishes”, planer, profil kuchni, karta „Food capital”. „Dishes” to od razu pełna lista dań; gdy dojdą miejsca (`fillPlaces`), zostają w niej tylko dania spoza miejsc, a pusta sekcja znika. Dania i karta „Food capital” są ukryte (`hidden`), nie usunięte: po wyjściu z fokusu przez oddalenie `dropFocus` je przywraca bez przerysowania panelu. Karty „Food capital” nie ma tylko w fokusie z mapą z papieru. Sprawdzone w Chrome 1440 × 900 (Lacjum, Sardynia, Wenecja, Marche, `?pixel` Sycylia, `?seamless=off`): dolna krawędź pierwszego wiersza z daniem jest najniżej na 392 px.
+Kolejność (`renderPanel` w `src/panel.ts`): nazwa, jedna linia postępu z linkiem do paszportu, „Places on the map”, „Dishes”, planer, profil kuchni, karta „Food capital”. „Dishes” to od razu pełna lista dań; gdy dojdą miejsca (`fillPlaces`), zostają w niej tylko dania spoza miejsc, a pusta sekcja znika. Dania są ukryte (`hidden`), nie usunięte: po wyjściu z fokusu przez oddalenie `dropFocus` je przywraca bez przerysowania panelu. Karta „Food capital” zostaje na końcu także w fokusie, bo plansza jest osobnym widokiem. Sprawdzone w Chrome 1440 × 900 (Lacjum, Sardynia, Wenecja, Marche, `?pixel` Sycylia, `?seamless=off`): dolna krawędź pierwszego wiersza z daniem jest najniżej na 392 px.
 
 ### Telefon: stuknięcie regionu otwiera planszę stolicy (B-168, D-070)
 

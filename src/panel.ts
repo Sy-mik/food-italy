@@ -43,8 +43,6 @@ interface Ctx {
   /** Panel regionu w fokusie (B-137): miejsce na listę miejsc z mapy z papieru; main.ts wypełnia je (placeRowsHtml), gdy
    *  dane miejsc są wczytane, a do tego czasu sekcja jest ukryta i widać pełną listę dań. */
   placesSlot?: boolean;
-  /** Fokus z mapą z papieru: bez karty „Food capital”, bo widok już jest tą mapą (B-225). */
-  paper?: boolean;
   /** Warstwa Places: karta okolicy i karta miejsca (docs/PLAN-MIEJSCA.md). */
   onArea?: (id: string) => void;
   onSpot?: (id: string) => void;
@@ -365,7 +363,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <section data-region-dishes><h3>Dishes</h3>${list(items)}</section>
       ${planEntryHtml(p.code)}
       ${cuisineHtml(p.code)}
-      ${capitalOfRegion ? `<button class="how-btn how-family" data-capital-card${ctx.placesSlot && ctx.paper ? ' hidden' : ''} data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}`;
+      ${capitalOfRegion ? `<button class="how-btn how-family" data-explainer="capitals" data-dish="${capitalOfRegion}"><span class="how-play" aria-hidden="true">${EXPLAINER_META.capitals.glyph}</span><span><strong>${esc(EXPLAINER_META.capitals.label)}: ${esc(CAPITAL_NAMES[capitalOfRegion])}</strong><small>${esc(EXPLAINER_META.capitals.sub)}</small></span></button>` : ''}`;
   } else if (p.kind === 'area') {
     html = areaHtml(areaById(p.id)!);
   } else if (p.kind === 'spot') {
