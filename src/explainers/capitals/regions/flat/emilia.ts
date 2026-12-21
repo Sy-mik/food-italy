@@ -1,5 +1,7 @@
-// Emilia-Romania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Bolonii
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Bolonii (cities/bologna.ts), punkty miejsc z plot-geo.ts.
+// Emilia-Romania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-106 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Bolonii (cities/bologna.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/emilia.flat.json (scripts/flat-map/build.mjs), miasta i Monte
 // Cimone (2165 m, tag ele) z OpenStreetMap. Umowne: kolory, rysunki, przesunięcia naklejek, rząd czterech pieczątek
@@ -94,10 +96,10 @@ export const REGION: FlatRegion = {
   spots: {
     parmigiano: { vig: 'parmigiano', off: [4, -37], name: 'Parmigiano' },
     acetaia: { vig: 'acetaia', off: [0, 30] },
-    piadina: { vig: 'piadina', off: [22, -10] },
-    culatello: { vig: 'culatello', off: [8, -27] },
-    prosciutto: { vig: 'prosciutto', off: [-30, 6] },
-    cappellacci: { vig: 'cappellacci', off: [10, -38] },
+    piadina: { vig: 'piadina', off: [22, -10], name: 'Rimini' },
+    culatello: { vig: 'culatello', off: [8, -27], name: 'Zibello' },
+    prosciutto: { vig: 'prosciutto', off: [-30, 6], name: 'Langhirano' },
+    cappellacci: { vig: 'cappellacci', off: [10, -38], name: 'Ferrara' },
     salumeria: { stamp: [20, -14], short: 'Salumeria' },
     osteria: { stamp: [40, -14], short: 'Osteria', glyph: JUG },
     sfoglina: { stamp: [60, -14], short: 'Sfoglina' },

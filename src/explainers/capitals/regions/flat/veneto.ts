@@ -1,5 +1,7 @@
-// Wenecja Euganejska jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy
-// Wenecji (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Wenecji (cities/venezia.ts), punkty z plot-geo.ts.
+// Wenecja Euganejska jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-106 (D-035) domyślna plansza
+// stolicy (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS
+// w main.ts; naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Wenecji (cities/venezia.ts), punkty z plot-geo.ts.
 //
 // Z danych: wybrzeże, laguna (strefa ≤ 0,3 m w build.mjs), jeziora i arkusze wysokości z regions/data/veneto.flat.json
 // (scripts/flat-map/build.mjs), miasta i Marmolada (Punta Penia 3343 m, tag ele) z OpenStreetMap. Umowne: kolory,
@@ -92,12 +94,12 @@ export const REGION: FlatRegion = {
   vig: VIG,
   vigW: 30, ui: 1.2,
   spots: {
-    radicchio: { vig: 'radicchio', off: [16, -22] },
+    radicchio: { vig: 'radicchio', off: [16, -22], name: 'Treviso' },
     tiramisu: { vig: 'tiramisu', near: 'radicchio', off: [-30, -6], name: 'Tiramisù' },
-    pandoro: { vig: 'pandoro', off: [-14, 30] },
+    pandoro: { vig: 'pandoro', off: [-14, 30], name: 'Verona' },
     asiago: { vig: 'asiago', off: [-14, -30] },
-    baccala: { vig: 'baccala', off: [-10, 30] },
-    laguna: { vig: 'laguna', off: [34, -14] },
+    baccala: { vig: 'baccala', off: [-10, 30], name: 'Vicenza' },
+    laguna: { vig: 'laguna', off: [34, -14], name: 'Lagoon' },
     rialto: { stamp: [30, 10], short: 'Rialto' },
     bacaro: { stamp: [48, 14], short: 'Bàcaro' },
     trattoria: { stamp: [66, 18], short: 'Trattoria' },
