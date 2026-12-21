@@ -667,6 +667,18 @@ a.dish-row { color: inherit; text-decoration: none; }
 .seamless-pin { fill: #b8372a; stroke: #fbf4e4; stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
 .seamless-swap .seamless-hit { pointer-events: all; cursor: pointer; }
 .seamless-sticker:focus-visible .seamless-hit { stroke: #e0a21a; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+/* ?icons (próba, src/map/place-icons.ts): małe ikony miejsc o stałym rozmiarze, w px ekranu */
+.place-icons .pi-stem { stroke: #fbf4e4; stroke-width: 2px; }
+.place-icons .seamless-pin { stroke-width: 1.2px; }
+.place-icons .pi-icon { outline: none; }
+.place-icons .pi-art { transition: transform 0.15s; }
+.place-icons .pi-icon:is(:hover, :focus-visible) .pi-art { transform: scale(1.35); }
+.place-icons .pi-icon:focus-visible .seamless-hit { stroke: #e0a21a; stroke-width: 3px; }
+.place-icons .seamless-label > rect { fill: #fbf4e4; stroke: #2a1c12; stroke-opacity: 0.25; }
+.place-icons .seamless-label > text { font: 600 13px var(--font-ui, sans-serif); fill: #2a1c12; }
+.place-icons .pi-crowded { visibility: hidden; }
+.place-icons .seamless-sticker:has(.pi-icon:is(:hover, :focus-visible)) .pi-crowded:not(.pi-dishes) { visibility: visible; }
+.seamless-swap .pi-dishes .marker { pointer-events: all; }
 #map.layer-this-month .seamless-stickers { display: none; }
 #map:is(.layer-passport, .layer-thread, .layer-areas) .seamless-sticker { opacity: 0.35; }
 #map:is(.layer-passport, .layer-thread, .layer-areas) .seamless-hit { pointer-events: none; }

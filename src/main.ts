@@ -397,6 +397,7 @@ function loadSeamless(code: string) {
         if (place && focusCode === code) void openFocusPlace(place).then((ok) => { if (!ok) board(); }, board);
         else board();
       },
+      openDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
     });
     await s.ready;
     seamless.set(code, s);
@@ -536,7 +537,7 @@ function fillPlaces(code: string) {
   if (known) return show(known);
   // kawałek karty albo miasta się nie wczytał: listy nie ma, panel jak poza fokusem
   const rows = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : import('./map/focus-places').then((m) => m.boardPlaces(city));
-  void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
+  void rows.then((r) => { placeRowsOf.set(code, r); s?.setDishes?.(new Map(r.map((p) => [p.id, p.dishes]))); show(r); }, () => {});
 }
 
 const allRegions = new Set(regions.map((r) => r.properties.reg_istat_code));
