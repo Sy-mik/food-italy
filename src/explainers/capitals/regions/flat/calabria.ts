@@ -6,16 +6,20 @@
 // generator prototypes/calabria-2d-src/: gen.mjs, potem flat.mjs), granica regionu z ISTAT (openpolis/geojson-italy,
 // CC-BY) tylko jako maska kolorowych arkuszy: sąsiedzi (Basilicata, Cilento, czubek Sycylii) zostają bladym arkuszem.
 // Umowne: kolory, rysunki, przesunięcia naklejek (Pizzo, Tropea i Spilinga leżą w promieniu 25 km, więc naklejki stoją
-// w morzu z linią do kropki) i pieczątki trzech miejsc Catanzaro w Zatoce Squillace. Wysokości szczytów z OpenStreetMap (tag ele, ODbL): Serra
+// w morzu z linią do kropki) i położenie winiet trzech miejsc Catanzaro (osteria, salumeria, forno) w Zatoce Squillace. Wysokości szczytów z OpenStreetMap (tag ele, ODbL): Serra
 // Dolcedorme 2267 m, Montalto 1956 m. Dodane do rysunków, spoza tekstów miejsc (znaki według docs/NAKLEJKI.md): most, katedra z kopułą (z opisu planszy)
 // i dzwonnica w winiecie Catanzaro, zamek Murata w Pizzo, sanktuarium Santa Maria dell’Isola na skale w Tropei, Etna za
 // cieśniną w Reggio, pergola zamiast ścian wędzarni w Spilinga.
 import GEO from '../data/calabria.flat.json';
 import { compass, scaleBar, boat } from './art';
+import { REGION_CAPITALS } from '../../../../region-capitals';
 import type { FlatRegion } from './region';
 
+/** miejsca na placu w Catanzaro (osteria, salumeria, forno) mają punkt w mieście, bez własnego w PLOT_WHERE (to punkty wiosek mapy kraju) */
+const CATANZARO_PT = REGION_CAPITALS['18'].coords as [number, number];
+
 export const CALABRIA_FLAT_LEDE = 'All of Calabria as a paper map, north at the top: the region is cut from stacked sheets, one for each band of height (Pollino, Sila, Serre and Aspromonte), and its neighbours stay one pale sheet. The pictures of the places are drawn much larger than they really are; Pizzo, Tropea and Spilinga are close together, so their pictures stand out at sea with a line to the real spot. Catanzaro is near the Ionian coast. Pick a place to open its big card.';
-export const CALABRIA_FLAT_ALT = 'Paper-cut map of Calabria with north at the top, the Tyrrhenian Sea to the west and the Ionian Sea to the east; Basilicata and the tip of Sicily are pale. The region is cut from stacked sheets of coloured paper, darker green on the Pollino, the Sila, the Serre and the Aspromonte. Paper stickers mark the food places: Catanzaro on its ridge with a concrete arch bridge, a domed cathedral and a bell tower, and three dish stamps in the Gulf of Squillace; tall pines over a lake and a rack with a pair of caciocavallo cheeses on the Sila; a brick liquorice works with a smoking chimney, a bundle of roots and a pot of black paste at Rossano; a giant tartufo, a café umbrella and a yellow castle at Pizzo; a white church on a rock above the beach, tall houses on the cliff and red onions at Tropea; a pergola hung with ’nduja and chillies beside a smoking stone hut at Spilinga; and Etna across the Strait, palms, a crate of bergamots and a copper still at Reggio.';
+export const CALABRIA_FLAT_ALT = 'Paper-cut map of Calabria with north at the top, the Tyrrhenian Sea to the west and the Ionian Sea to the east; Basilicata and the tip of Sicily are pale. The region is cut from stacked sheets of coloured paper, darker green on the Pollino, the Sila, the Serre and the Aspromonte. Paper stickers mark the food places: Catanzaro on its ridge with a concrete arch bridge, a domed cathedral and a bell tower, and, in the Gulf of Squillace, an osteria with a copper pot of stew over a fire, a salumeria with salami and chilli strings under a striped awning and a bakery with a wood oven and a big round pitta; tall pines over a lake and a rack with a pair of caciocavallo cheeses on the Sila; a brick liquorice works with a smoking chimney, a bundle of roots and a pot of black paste at Rossano; a giant tartufo, a café umbrella and a yellow castle at Pizzo; a white church on a rock above the beach, tall houses on the cliff and red onions at Tropea; a pergola hung with ’nduja and chillies beside a smoking stone hut at Spilinga; and Etna across the Strait, palms, a crate of bergamots and a copper still at Reggio.';
 
 const puff = (x: number, y: number, r: number, d: number) => `<circle class="a-smoke" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="${r}" fill="#ddd5c6"/>`;
 /** Sosna kalabryjska (laricio): prosty wysoki pień, korona tylko u góry. */
@@ -111,6 +115,46 @@ export const VIG_CALABRIA: Record<string, string> = {
     <path class="c-wood o" d="M36 72h52v2.4H36zM39 74.4h2V80h-2zM83 74.4h2V80h-2z"/><ellipse class="c-white o" cx="50" cy="71.4" rx="10" ry="1.8"/>
     ${[0, 1, 2, 3].map((i) => `<path class="c-pasta o" d="M${43 + i * 4} 70.4c1-2.4 2.4-2.4 3.4 0s-1.2 2.4 0 2.4-2.4 0-3.4-2.4z"/>`).join('')}
     <path class="c-nduja o" d="M66 72c0-3 2-5 6-5h8c3 0 4 2 4 5z"/><path class="c-chili o" d="M80 67c3 0 4 2 4 5h-4z"/><path class="l" d="M72 67v5M77 67v5"/>`,
+  // Catanzaro, miejsca na placu (B-102): osteria z garnkiem morzello na ogniu i chlebem „a ruota di carro”, salumeria z szyną
+  // soppressat i sznurami papryczek pod markizą, piekarnia z piecem i wielką pitta ’mpigliata na ladzie (treść z cities/catanzaro.ts)
+  osteria: `
+    <path class="c-green2 o" d="M0 52c20-10 40-12 62-6 16-4 28-2 38 4v30H0z"/>
+    <path class="c-stone o" d="M0 80V66h100v14z"/>
+    <path class="c-cream o" d="M8 68V30h58v38z"/><path class="c-roof o" d="M4 30l33-15 33 15z"/>
+    <path class="c-dark o" d="M20 68V50a7 7 0 0114 0v18z"/><path class="c-dark o" d="M44 38h9v10h-9z"/><path class="c-wood o" d="M43 48h11v2H43z"/>
+    <path class="c-wood o" d="M36 40h1.2v12H36z"/><path class="c-chili o" d="M37.2 41c2 .6 2.4 2 1.2 4l-1.2 1.6zM37.2 47c2 .6 2.4 2 1.2 4l-1.2 1.6z"/>
+    ${puff(78, 33, 3, 0)}${puff(78, 33, 3, -1.8)}
+    <g class="a-flame"><path class="c-fire o" d="M66 80c-1-6 2-10 5-12 0 3 2 4 3 5 1-3 3-6 6-8 0 5 3 7 2 11 1-1 2-2 2-4 2 4 1 7-1 8z"/></g><g class="a-flame2"><path class="c-flame o" d="M72 80c0-4 2-6 4-7 0 2 2 3 2 5l1 2z"/></g>
+    <path class="c-wood o" d="M62 79l14 1v2H62zM82 79l12-1v2H82z"/>
+    <path class="c-copper o" d="M60 58c0-7 7-10 16-10s16 3 16 10c0 7-7 11-16 11s-16-4-16-11z"/><path class="c-copper2 o" d="M58.6 50.4a17.4 4 0 0 1 34.8 0 17.4 4 0 0 1-34.8 0z"/><ellipse class="c-red o" cx="76" cy="50.4" rx="14" ry="2.6"/>
+    <path class="c-copper2 o" d="M56 54h-3v3h3zM96 54h3v3h-3z"/><path class="l" d="M64 60c3 2 8 3 12 3"/>
+    <ellipse class="c-bread o" cx="22" cy="76" rx="14" ry="5"/><path class="l" d="M12 76c4 2 12 2 20 0M22 71.4v9.2"/>`,
+  salumeria: `
+    <path class="c-stone o" d="M0 80V68h100v12z"/>
+    <path class="c-cream o" d="M6 70V30h88v40z"/>
+    <path class="c-dark o" d="M72 70V46h14v24z"/><path class="c-glass o" d="M74.4 48h9.2v8h-9.2z"/>
+    ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path class="${i % 2 ? 'c-white' : 'c-red'} o" d="M${4 + i * 13.14} 22h13.14l-1.6 14H${5.6 + i * 13.14}z"/>`).join('')}
+    <path class="c-wood o" d="M12 42h56v2.2H12z"/><path class="c-wood o" d="M12 42v28h2.2V42zM66 42v28h2.2V42z"/>
+    ${[18, 30, 42].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.6}s"><path class="l" d="M${x} 44.2v3"/><path class="c-salame o" d="M${x - 3.4} 47.2h6.8v14c0 3.4-1.6 4.6-3.4 4.6s-3.4-1.2-3.4-4.6z"/><path class="l" d="M${x - 3.4} 52h6.8M${x - 3.4} 58h6.8"/></g>`).join('')}
+    ${[24, 36, 54, 62].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.5}s"><path class="l" d="M${x} 44.2v1.6"/>${[0, 1, 2, 3, 4].map((k) => `<path class="c-chili o" d="M${x} ${46 + k * 4}c1.6.4 2 1.6 1 3.4l-1 1.4-1-1.4c-1-1.8-.6-3 1-3.4z"/>`).join('')}</g>`).join('')}
+    <path class="c-wood o" d="M10 78v-9h50v9z"/><path class="c-wood o" d="M8 68.4h54v2.2H8z"/>
+    <path class="c-salame o" d="M16 62h32a4 4 0 010 7.6H16a4 4 0 010-7.6z"/><path class="l" d="M22 62v7.6M30 62v7.6M38 62v7.6"/>
+    <path class="c-salame o" d="M42 55.4h22a3.8 3.8 0 010 7.2H42a3.8 3.8 0 010-7.2z"/><path class="l" d="M48 55.4v7.2M56 55.4v7.2"/>`,
+  forno: `
+    <path class="c-green2 o" d="M0 46c20-10 44-12 66-6 14-4 26-2 34 4v36H0z"/>
+    <path class="c-stone o" d="M0 80V70h100v10z"/>
+    <path class="c-cream o" d="M6 72V30h88v42z"/><path class="c-roof o" d="M2 30l48-18 48 18z"/>
+    <path class="c-brick o" d="M72 28V8h8v20z"/><path class="c-brick2 o" d="M71 8h10v3H71z"/>
+    ${puff(76, 5, 2.6, 0)}${puff(76, 5, 2.6, -1.8)}
+    <path class="c-brick2 o" d="M14 72V47a15 15 0 0130 0v25z"/><path class="c-dark o" d="M19 72V50a10 10 0 0120 0v22z"/>
+    <g class="a-flame"><path class="c-fire o" d="M22 72c-1-7 2-11 5-14 0 3 2 4 3 5 1-3 3-5 5-7 0 5 3 8 2 12z"/></g><g class="a-flame2"><path class="c-flame o" d="M26 72c0-4 1-6 3-8 0 2 2 4 1 8z"/></g>
+    <path class="c-dark o" d="M52 44h12v14H52z"/><path class="c-wood o" d="M50 58h16v2H50z"/>
+    <path class="c-wood o" d="M4 80V66h92v14z"/><path class="c-wood o" d="M2 64h96v3H2z"/>
+    <ellipse class="c-white o" cx="58" cy="63" rx="26" ry="4.4"/>
+    <path class="c-bread o" d="M36 60c0-7 10-10 22-10s22 3 22 10c0 3-10 5-22 5s-22-2-22-5z"/>
+    ${[[44, 57], [52, 54.6], [60, 54], [68, 55.4], [74, 58.4], [50, 60.6], [66, 60.8]].map(([x, y]) => `<circle class="c-straw o" cx="${x}" cy="${y}" r="2.4"/>`).join('')}
+    <ellipse class="c-wood o" cx="56" cy="57" rx="2.2" ry="1.7"/><ellipse class="c-wood o" cx="64" cy="57.6" rx="2.2" ry="1.7"/><ellipse class="c-wood o" cx="46" cy="61" rx="1.8" ry="1.4"/>
+    <circle class="c-dark" cx="50" cy="57.6" r=".9"/><circle class="c-dark" cx="70" cy="60.2" r=".9"/><circle class="c-dark" cx="58" cy="61.4" r=".9"/><circle class="c-dark" cx="42" cy="58.4" r=".9"/>`,
   // Reggio: znak to Etna za Cieśniną Mesyńską; nabrzeże z balustradą i palmami, z przodu skrzynka bergamotek i alembik
   reggio: `
     <path class="c-water o" d="M0 46h100v34H0z"/>
@@ -146,9 +190,9 @@ export const CALABRIA_MAP: FlatRegion = {
     tropea: { vig: 'tropea', off: [-32, -14] },
     spilinga: { vig: 'spilinga', off: [-30, 8] },
     reggio: { vig: 'reggio', off: [16, 20] },
-    osteria: { stamp: [14, 14], short: 'Osteria' },
-    salumeria: { stamp: [26, 19], short: 'Salumeria' },
-    forno: { stamp: [38, 14], short: 'Bakery' },
+    osteria: { vig: 'osteria', at: CATANZARO_PT, off: [30, 14] },
+    salumeria: { vig: 'salumeria', at: CATANZARO_PT, off: [14, 50] },
+    forno: { vig: 'forno', at: CATANZARO_PT, off: [50, 40] },
   },
   cityVig: 'catanzaro', cityOff: [24, -14],
   areas: ['Pollino', 'Serre', 'Aspromonte', 'Piana di Sibari', 'Marchesato', 'Locride', 'Poro'],
