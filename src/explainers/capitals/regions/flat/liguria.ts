@@ -1,5 +1,7 @@
-// Liguria jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Genui
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Genui (cities/genova.ts), punkty miejsc z plot-geo.ts.
+// Liguria jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-105 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Genui (cities/genova.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże i arkusze wysokości z regions/data/liguria.flat.json (scripts/flat-map/build.mjs), miasta
 // i Monte Saccarello (2200 m, tag ele, szczyt na granicy z Francją) z OpenStreetMap. Umowne: kolory, rysunki,
@@ -58,7 +60,7 @@ export const REGION: FlatRegion = {
   vig: VIG,
   vigW: 26, ui: 1,
   spots: {
-    basilico: { vig: 'basilico', off: [-30, 32] },
+    basilico: { vig: 'basilico', off: [-30, 32], name: 'Pra’' },
     recco: { vig: 'recco', off: [30, -24] },
     focacceria: { stamp: [14, 22], short: 'Focacceria' },
     sciamadda: { stamp: [30, 29], short: 'Farinata' },

@@ -1,5 +1,7 @@
-// Piemont jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Turynu
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Turynu (cities/torino.ts), punkty miejsc z plot-geo.ts.
+// Piemont jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-105 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Turynu (cities/torino.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: arkusze wysokości i jeziora z regions/data/piemonte.flat.json (scripts/flat-map/build.mjs), miasta
 // i Monviso (3841 m, tag ele) z OpenStreetMap. Region nie ma morza, więc przerywana granica biegnie dookoła.
@@ -73,9 +75,9 @@ export const REGION: FlatRegion = {
   vigW: 36, ui: 1.3,
   spots: {
     langhe: { vig: 'langhe', off: [36, 4] },
-    castelmagno: { vig: 'castelmagno', off: [-26, 16] },
+    castelmagno: { vig: 'castelmagno', off: [-26, 16], name: 'Valle Grana' },
     monferrato: { vig: 'monferrato', off: [38, -14] },
-    carru: { vig: 'carru', off: [34, 32] },
+    carru: { vig: 'carru', off: [34, 32], name: 'Carrù' },
     cioccolateria: { stamp: [-24, -17], short: 'Chocolate' },
     vermouth: { stamp: [-46, -17], short: 'Vermouth', glyph: VERMOUTH },
     piola: { stamp: [-24, 5], short: 'Piola' },

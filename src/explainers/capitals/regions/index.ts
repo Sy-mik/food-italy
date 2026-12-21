@@ -28,7 +28,7 @@ const DEFS: Record<string, () => RegionModel> = {
   palermo: () => ({ city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true }),
 };
 /* Mapy z papieru kolejnych regionów (noc 12/13 grudnia 2026, Szymon: „alternatywa do obecnych widoków”): pod ?region,
-   a regiony z płynnym przybliżaniem mapy Włoch domyślnie (D-035; od B-103 Basilicata, Apulia, Kampania i Molise, od B-104 Lacjum, Abruzja, Umbria i Toskania; lista
+   a regiony z płynnym przybliżaniem mapy Włoch domyślnie (D-035; od B-103 Basilicata, Apulia, Kampania i Molise, od B-104 Lacjum, Abruzja, Umbria i Toskania, od B-105 Liguria, Piemont i Lombardia; lista
    REGION_CITIES w capitals/index.ts); ?board3x3 przywraca planszę 3×3. Każda ładuje się osobno (dane ok. 250 kB), ten sam
    kawałek co przy płynnym przybliżaniu (SEAMLESS_REGIONS w main.ts): capitals/index.ts woła prepare() przed regionModel(). */
 interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
