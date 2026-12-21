@@ -2,6 +2,29 @@
 
 > **Zamknięty 13 grudnia 2026** (zastąpiony przez `PLAN-MAPY-PAPIER.md`). Od b2c240c (11 grudnia 2026) Sardynia otwiera się domyślnie jako mapa z papieru 2D; makieta 3D opisana niżej działała pod `?island3d`; kod i sceny (`regions/sardegna.ts`, `regions/scenes/`) usunięto w B-108 (D-040), opis zostaje jako historia.
 
+## Archiwum usuniętego kodu (B-107–B-109)
+
+Kod nie jest trzymany w repo. Ostatnia wersja jest w historii gita, w commicie `25d2151` (ostatni `main` przed usunięciem).
+
+Usunięte ścieżki (w `src/explainers/capitals/regions/`):
+
+- `sicilia.ts`, `sardegna.ts`, `old-plots.ts`
+- `data/sicilia2.relief.json`
+- `scenes/` (7 plików: `barbagia`, `cabras`, `cagliari`, `gallura`, `gavoi`, `kit`, `ogliastra`)
+- `scenes-sicilia/` (4 pliki: `base`, `catania`, `modica`, `palermo`)
+
+Podgląd i przywrócenie:
+
+```
+git show 25d2151:src/explainers/capitals/regions/sicilia.ts
+git checkout 25d2151 -- src/explainers/capitals/regions/sicilia.ts
+```
+
+Przywrócony kod może się nie kompilować z nowszym `engine.ts`.
+
+W tym samym commicie są też usunięte flagi B-107 (`?oldfx`, `?nofx`, `?nograin`, `?noscale`, `?svghide`) i warianty paska B-109 (`?phone=cards|bare|strip`) w `regions/flat/index.ts`, `capitals/index.ts` i `phone-strip.ts`.
+
+
 Zasady i wnioski z pilotażu Sardynii (8–9 grudnia 2026). Kod jest na `main` od commitu 25c0fec „Region maps”. Ta sama metoda jest w próbie dla Sycylii; jej stan opisuje `PLAN-MODEL-OSM.md`.
 
 ## Decyzje Szymona

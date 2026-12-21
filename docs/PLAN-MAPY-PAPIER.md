@@ -117,7 +117,7 @@ Flagi testu w Firefoksie `?nofx`, `?noscale`, `?oldfx`, `?nograin` i `?svghide` 
 
 ### Makiety 3D
 
-Kod makiet 3D (`regions/sardegna.ts`, `regions/sicilia.ts`, `regions/old-plots.ts`, `regions/scenes/`, `regions/scenes-sicilia/`, `?hd`, `?scenes`) i dane `sicilia2.relief.json` usunięto w B-108 (D-040); `sardegna.relief.json` zostaje jako wejście generatora map z papieru (`prototypes/sardegna-2d-src/gen.mjs`). Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
+Kod makiet 3D (`regions/sardegna.ts`, `regions/sicilia.ts`, `regions/old-plots.ts`, `regions/scenes/`, `regions/scenes-sicilia/`, `?hd`, `?scenes`) i dane `sicilia2.relief.json` usunięto w B-108 (D-040; archiwum: `docs/MAKIETY-REGIONOW.md` § Archiwum usuniętego kodu); `sardegna.relief.json` zostaje jako wejście generatora map z papieru (`prototypes/sardegna-2d-src/gen.mjs`). Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
 
 ## Kroki
 
