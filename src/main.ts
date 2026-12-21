@@ -470,7 +470,7 @@ function fillPlaces(code: string) {
 
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
- *  B-137). `frame`: kamera leci do regionu. `typed`: wpis dodała przeglądarka (wpisany adres, link w aplikacji; B-186). */
+ *  B-137). `frame`: kamera leci do regionu. `typed`: wpis dodała przeglądarka (wpisany adres, `<a href="#…">`, `location.hash`; B-186). */
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true, typed = false) {
   const hash = focusHash(code);
   if (!focusCode) {
@@ -1452,15 +1452,18 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), own);
   }
 }
-// B-186: ostatnia nawigacja to nowy wpis z adresu (wpisany, link, location.hash), nie pushState aplikacji ani „wstecz”/„dalej”;
+// B-186: ostatnia nawigacja to nowy wpis z adresu (wpisany, link, location.hash), nie pushState aplikacji ani „wstecz”/„dalej”,
+// nad wpisem bez znacznika aplikacji (history.state to tu jeszcze stan wpisu pod spodem, np. fmXp objaśnienia z closeTo);
 // bez Navigation API (starsze przeglądarki) zostaje false, jak przed B-186
 let navTyped = false;
 (window as { navigation?: EventTarget }).navigation?.addEventListener('navigate', (e) => {
   const n = e as Event & { navigationType: string; hashChange: boolean };
-  navTyped = n.navigationType === 'push' && n.hashChange;
+  navTyped = n.navigationType === 'push' && n.hashChange && !history.state;
 });
 window.addEventListener('hashchange', (e) => {
-  const typed = navTyped; // przed replaceState niżej (każdy to też nawigacja)
+  // tylko nad samą mapą z panelem: wyjście z fokusu wraca do niej (focusUnder) i wpisuje jej adres we wpis pod spodem, a objaśnienie,
+  // plansza, planer albo inny fokus by w nim przepadły; odczyt przed replaceState niżej (każdy to też nawigacja)
+  const typed = navTyped && !explainerOpen && !planOpen && !focusCode;
   navTyped = false;
   // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
   // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
