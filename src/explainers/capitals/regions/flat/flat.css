@@ -140,7 +140,7 @@
 /* węższe okno i telefon: margines wokół kartki jest mniejszy niż 44 px, więc taśma bliżej rogu, żeby nie wystawała poza ekran */
 @media (max-width: 1290px) { .fm-card-sheet::before { left: -18px; } .fm-card-sheet::after { right: -18px; } }
 @media (max-width: 860px) { .fm-card-sheet::before { left: -6px; } .fm-card-sheet::after { right: -6px; } }
-.fm-card-phone .fm-card-sheet::before, .fm-card-phone .fm-card-sheet::after { width: 60px; height: 22px; top: 8px; } /* B-196: krótsze i niżej, żeby nie zachodziły na „Close” */
+.fm-card-phone .fm-card-sheet::before, .fm-card-phone .fm-card-sheet::after { width: 60px; height: 22px; top: 36px; } /* B-196: krótsze i niżej, żeby nie zachodziły na „Close”; B-198: jeszcze niżej, bo obrócona lewa taśma sięgała mini-mapy hosta w rogu (kończy się ok. 75 px od góry ekranu) */
 .fm-card-phone .fm-card-sheet::before { left: -6px; } .fm-card-phone .fm-card-sheet::after { right: -6px; }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 28px;
@@ -291,7 +291,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-phone .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
 .fm-card-phone .fm-card-facts { order: 2; padding: 0 10px 8px; }
 .fm-card-phone .fm-card-text { order: 3; padding: 14px 16px 12px; }
-.fm-card-phone .fm-card-nav { margin: -8px 10px 0; padding-bottom: env(safe-area-inset-bottom); }
+.fm-card-phone .fm-card-nav { margin: 8px 10px 0; /* B-198: zakładki pod kartką, nie na jej dolnym tekście */ padding-bottom: env(safe-area-inset-bottom); }
 .fm-card-phone .fm-card-nav button { max-width: 44%; font-size: 16px !important; }
 @media (max-width: 860px) {
   .fm-card:not(.fm-card-phone) { padding: 38px 12px 12px; }
