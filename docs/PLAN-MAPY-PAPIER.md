@@ -113,16 +113,7 @@ Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejs
 
 ### Tymczasowe flagi testowe (90ca666)
 
-Flagi są w `flat/index.ts` (`TEST_Q`) i mają zniknąć, gdy skończą się testy w Firefoksie:
-
-| Flaga | Co robi |
-| --- | --- |
-| `?nofx` | mapa bez filtrów SVG |
-| `?noanim` | bez ruchu |
-| `?noscale` | przybliżanie bez skalowania obrazu w trakcie gestu |
-| `?oldfx` | stare filtry SVG zamiast rysunku z `unfilter.ts` i bez obrazu spodu |
-| `?nograin` | bez ziarna papieru |
-| `?svghide` | na czas gestu bez SVG, widać tylko obraz spodu |
+Flagi testu w Firefoksie `?nofx`, `?noscale`, `?oldfx`, `?nograin` i `?svghide` usunięto w B-107 (D-040), razem z gałęzią kodu bez `createBase` i `unfilter`. Zostaje `?noanim` (bez ruchu) i `?bench`.
 
 ### Makiety 3D
 

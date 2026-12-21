@@ -243,7 +243,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
     const settleNow = () => {
       const w = cv.offsetWidth, h = cv.offsetHeight;
-      if (w !== rw || h !== rh) base.resized();
+      if (w !== rw || h !== rh) base?.resized();
       settle = 0; rw = w; rh = h;
       wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
     };
@@ -278,7 +278,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
       highlight(tag) { wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
-        ro.disconnect(); clearTimeout(settle); base.destroy();
+        ro.disconnect(); clearTimeout(settle); base?.destroy();
         wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea');
       },
     };
