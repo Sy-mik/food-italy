@@ -279,7 +279,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     parent.append(cardEl);
     // wpis w historii dla karty, jeśli gospodarz go chce (plansza na telefonie: index.ts, B-077/B-080; fokus: main.ts)
     host.opened?.(tag, u);
-    if (!TEST_Q.has('oldfx')) unfilter(cardEl.querySelector('.fm-card-scene') ?? cardEl);
+    unfilter(cardEl.querySelector('.fm-card-scene') ?? cardEl);
     // scena jako pop-up; przechył za kursorem (do ±7° w poziomie i ±5° w pionie) tylko na komputerze, mysz, bez ograniczonego ruchu
     const sceneEl = cardEl.querySelector<HTMLElement>('.fm-card-scene')!, tiltEl = popUp(sceneEl);
     if (tiltEl && !phone) {

@@ -24,7 +24,7 @@ import { applyThumbs, createMinimap, thumbImg } from './demos';
 import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
 import { cuisineHtml, wireCuisine } from '../../cuisine';
-import { createPhoneStrip, type PhoneStrip, type StripMode } from './phone-strip';
+import { createPhoneStrip, type PhoneStrip } from './phone-strip';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Ikona dania jako pikselowy obrazek na szyld: SVG z grubszym konturem, bez półprzezroczystych brzegów. */
@@ -116,16 +116,14 @@ export const mount: MountExplainer = (root, close, ctx) => {
    *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso */
   const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso']);
   // telefon z makietą regionu: makieta na cały ekran, pod nią pasek (phone-strip.ts): domyślnie jedna linia z daniami
-  // bieżącego miejsca (B-072), ?phone=bare bez paska, ?phone=strip dawny pasek kart przesuwanych w bok;
-  // ?phone=cards przywraca dawne okno z kartami pod spodem (plansze 3×3 zostają przy nim zawsze)
+  // bieżącego miejsca (B-072); plansze 3×3 mają na telefonie okno z kartami pod spodem (warianty ?phone= usunięto w B-109)
   const qs = new URLSearchParams(location.search);
-  const stripMode = phone && qs.get('phone') !== 'cards' && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
-  const stripKind: StripMode = qs.get('phone') === 'bare' ? 'bare' : qs.get('phone') === 'strip' ? 'strip' : 'min';
+  const stripMode = phone && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
   const cards = phone && !stripMode;
   let strip: PhoneStrip | null = null;
   /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */
   let regionMod: typeof import('./regions') | null | undefined;
-  /* Makieta regionu: wskazane miejsce przybliża kamerę na wyspie jak zwykle, a gdy ma szczegółową scenę (regions/scenes),
+  /* Makieta regionu: wskazane miejsce przybliża kamerę na wyspie jak zwykle, a gdy ma szczegółową scenę (sicilia-2d.ts),
      ta pojawia się w tym samym miejscu mapy: na przezroczystym tle, w obrocie wyspy, przyklejona do niej przy przewijaniu
      i przybliżaniu, z brzegiem rozmytym w teren. Powrót: przycisk z nazwą regionu albo ponowne kliknięcie miejsca. */
   let regActive = false, cBoard: Board | null = null, cKey = '', insetTag = 0, insetTags: number[] = [], cTags: number[] = [], insetRaf = 0, insetT = 0;
@@ -147,13 +145,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** voxel sceny to pół voxela makiety (scena ma skalę dwa razy drobniejszą), więc jest stałej wielkości względem wyspy */
   const INSET_SCALE = 0.5;
   let cScale = INSET_SCALE, cZoom = 0, cPin: (() => { isl: [number, number, number]; scn: [number, number, number] } | null) | undefined, cByTag = false;
-  /** ?scenes: zbliżenia ze scen także tam, gdzie domyślnie pochodzą z dawnej planszy 3×3 (Sycylia, regions/old-plots.ts) */
-  const scenesOnly = new URLSearchParams(location.search).has('scenes');
   /** Zbliżenie przypięte do makiety co do pola: prostokąt wskazanego miejsca (albo całego zbliżenia) w pikselach płótna
    *  makiety, żeby kamera kadrowała to, co widać w zbliżeniu, a nie małą winietkę pod nim. */
   function insetBounds(tag: number): number[] | null {
     const pin = cPin?.(), t = board?.tags[tag];
-    if (!pin || !cBoard || !board || !t || regionMod?.closeup(cityId, t.id, scenesOnly)?.key !== cKey) return null;
+    if (!pin || !cBoard || !board || !t || regionMod?.closeup(cityId, t.id)?.key !== cKey) return null;
     // miasto z kilkoma miejscami: na szerokim ekranie w kadrze jest cały kafel (obrys wskazuje miejsce, kamera nie skacze
     // między miejscami), na telefonie kadr idzie na samo miejsce, bo cały kafel byłby za mały
     const b = (cByTag && phone ? cBoard.tagBounds(cBoard.T[t.id]) : null) ?? cBoard.bounds(), A = board.project(...pin.isl), B = cBoard.project(...pin.scn);
@@ -191,7 +187,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!regActive) { view.zoomTo(tag, animate); return; }
     // duża karta innego miejsca (mapa Sardynii) zamyka się, gdy wskazano inne miejsce, np. w panelu obok
     regionMod?.regionModel(cityId)?.syncCard?.(tag);
-    const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id, scenesOnly) : null;
+    const t = tag ? board?.tags[tag] : null, c = t && regionMod ? regionMod.closeup(cityId, t.id) : null;
     backBtn.hidden = !tag;
     backBtn.textContent = `← ${regionMod?.regionModel(cityId)?.city.label ?? 'BACK'}`;
     // inne miejsce tej samej sceny (np. ognisko obok Gavoi): scena zostaje, przesuwa się tylko kamera
@@ -232,7 +228,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // dookoła robiła się za gruba
     zoomMax: (tag) => (insetBounds(tag) ? cZoom : 3),
   });
-  if (stripMode) strip = createPhoneStrip({ cp, openDish, mode: stripKind, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
+  if (stripMode) strip = createPhoneStrip({ cp, openDish, onPick: (t) => { pinned = t; hover = 0; show(); zoom(t); } });
 
   const dishBtns = (ids: string[]) => ids.map((id) => dishes.find((d) => d.id === id)).filter((d) => !!d)
     .map((d) => `<button type="button" data-dish="${esc(d.id)}">${esc(d.name.it)}</button>`).join('');
@@ -447,7 +443,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const sign = board.signAt(e.clientX, e.clientY);
     if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
-    // miejsca (regCard, ?phone=cards na Sardynii) otwiera ją jak w pasku kart
+    // miejsca (regCard) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: przybliżenie i adres (pinHidden; linia `min` wraca wtedy do regionu: strip.sync)
     // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` i `bare` się rozwija
@@ -475,7 +471,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
    *  (phone-strip.ts, pick), więc link z nim otwiera mapę na tym miejscu (B-076). Miejsca, którego mapa nie rysuje (Largo
    *  Maradona na mapie z papieru Kampanii), nie ma czego wskazać: zostaje cała mapa, bez „← region”. Miejsce leżące
    *  w otwartym zbliżeniu liczy się po prostokącie zbliżenia, jak kadr kamery (bounds w createBoardView; B-098). Różnica
-   *  tylko tam, gdzie zbliżenie chowa winietkę (hide: makieta 3D Sycylii, ?island3d, regions/old-plots.ts); na mapie 2D
+   *  tylko tam, gdzie zbliżenie chowa winietkę (hide); na mapie 2D
    *  Sycylii każde miejsce ma też prostokąt winietki */
   function pinHidden(t: number, animate = true) {
     if (!board || !(insetBounds(t) ?? board.tagBounds(t))) return;
@@ -594,8 +590,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && !q.has('board3x3');
     if (useRegion && regionMod === undefined) {
       regionMod = null;
-      // ?hd: gęstsza makieta Sycylii (próbna, osobne dane)
-      void import('./regions').then(async (m) => { if (q.has('hd')) await m.loadHd(); regionMod = m; if (!disposed && city.id === cityId) build(city); });
+      void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
       return;
     }
     // mapy z papieru kolejnych regionów (FLAT_LAZY w regions/index.ts: domyślne z REGION_CITIES i spod ?region): dane

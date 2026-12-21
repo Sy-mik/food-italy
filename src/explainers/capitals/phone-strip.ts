@@ -1,16 +1,12 @@
-// Telefon: „mapa na cały ekran + pasek na dole”, widok makiet regionów (capitals/regions) od 2026-12-09;
-// ?phone=cards przywraca dawne okno z kartami pod spodem.
-// Trzy odmiany paska (B-072; wybiera je capitals/index.ts z ?phone=):
-// - domyślna `min`: zwinięty pasek to jedna niska linia z daniami i produktami bieżącego miejsca (przed wyborem miejsca:
-//   całego regionu), bez nazw, opisów i profilu kuchni. Pełne informacje: stuknięcie miejsca na mapie (duża karta na mapie
-//   z papieru, gdzie jej nie ma: rozwinięty pasek z kartą miejsca), stuknięcie tła linii albo strzałki, pociągnięcie w górę.
-// - `bare` (?phone=bare): zwiniętego paska nie ma, mapa na cały ekran; stuknięcie miejsca jak wyżej.
-// - `strip` (?phone=strip): dawny pełny pasek kart, opis niżej.
-// Rozwinięty pasek jest we wszystkich odmianach ten sam: karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta
+// Telefon: „mapa na cały ekran + pasek na dole”, widok map regionów (capitals/regions) od 2026-12-09. Warianty
+// ?phone=cards, bare i strip usunięto w B-109 (D-040); został pasek minimalny (B-072):
+// zwinięty pasek to jedna niska linia z daniami i produktami bieżącego miejsca (przed wyborem miejsca:
+// całego regionu), bez nazw, opisów i profilu kuchni. Pełne informacje: stuknięcie miejsca na mapie (duża karta na mapie
+// z papieru, gdzie jej nie ma: rozwinięty pasek z kartą miejsca), stuknięcie tła linii albo strzałki, pociągnięcie w górę.
+// Rozwinięty pasek: karty przesuwane w bok, po jednej (scroll-snap). Pierwsza karta
 // to cały region (profil kuchni), kolejne to miejsca po kolei wokół wyspy, od stolicy. Zatrzymanie się na karcie
-// przelatuje kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts); w `strip` karty widać też zwinięte,
-// a stuknięcie karty rozwija pasek w górę ze szczegółami i daniami, mapa zostaje nad nim. Stuknięcie miejsca na mapie
-// przewija pasek do jego karty (w `min` i `bare` zwinięty pasek nie przewija się: miejsce od razu staje się bieżące).
+// przelatuje kamerą do miejsca i kładzie jego scenę na mapie (zoom() w index.ts). Stuknięcie miejsca na mapie
+// przewija rozwinięty pasek do jego karty (zwinięty pasek nie przewija się: miejsce od razu staje się bieżące).
 // Gesty: pasek pociągnięty w górę się rozwija, w dół zwija; stuknięcie pustej mapy też go zwija.
 // Adres: bieżące miejsce trafia do adresu (#explainer/capitals/<miasto>/<miejsce>, replaceState, bez wpisów w historii),
 // więc link otwiera pasek od razu na tej karcie.
@@ -40,22 +36,18 @@ export interface StripOpts {
   /** zatrzymanie na karcie: 0 = cały region */
   onPick: (tag: number) => void;
   openDish: (id: string) => void;
-  /** odmiana zwiniętego paska (opis na górze pliku); domyślnie `min` */
-  mode?: StripMode;
 }
-export type StripMode = 'min' | 'bare' | 'strip';
 
 export function createPhoneStrip(o: StripOpts) {
-  const mode = o.mode ?? 'min';
   const el = document.createElement('section');
-  el.className = `cps${mode === 'strip' ? '' : ` cps-${mode}`}`; el.setAttribute('aria-label', 'Places');
-  // linia `min`: dania bieżącego miejsca (przewijane w bok) i strzałka, która rozwija pasek
-  el.innerHTML = `${mode === 'min' ? '<div class="cps-line"><div class="cps-line-row"></div><button type="button" class="cps-line-up" aria-label="More about this region" aria-expanded="false">▲</button></div>' : ''}<div class="cps-row"></div>`;
+  el.className = 'cps cps-min'; el.setAttribute('aria-label', 'Places');
+  // linia zwiniętego paska: dania bieżącego miejsca (przewijane w bok) i strzałka, która rozwija pasek
+  el.innerHTML = `<div class="cps-line"><div class="cps-line-row"></div><button type="button" class="cps-line-up" aria-label="More about this region" aria-expanded="false">▲</button></div><div class="cps-row"></div>`;
   o.cp.append(el);
   o.cp.classList.add('cp-full', 'cp-strip');
   const row = el.querySelector<HTMLElement>('.cps-row')!;
   const minEl = el.querySelector<HTMLElement>('.cps-line'), minRow = el.querySelector<HTMLElement>('.cps-line-row');
-  /** linia `min` dla każdej karty (data-tag): chipy dań, a miejsce bez dań tylko z nazwą */
+  /** linia zwiniętego paska dla każdej karty (data-tag): chipy dań, a miejsce bez dań tylko z nazwą */
   let minHtml = new Map<number, string>();
   function fillMin(tag: number) {
     if (!minRow) return;
@@ -153,9 +145,9 @@ export function createPhoneStrip(o: StripOpts) {
     const was = el.classList.contains('open');
     el.classList.toggle('open', open); o.cp.classList.toggle('cps-open', open);
     el.querySelectorAll('.cps-h, .cps-line-up').forEach((b) => b.setAttribute('aria-expanded', String(open)));
-    // `min` i `bare`: zwinięte karty były ukryte, więc rząd od razu staje na karcie bieżącego miejsca (bez przewijania,
+    // zwinięte karty były ukryte, więc rząd od razu staje na karcie bieżącego miejsca (bez przewijania,
     // które po zatrzymaniu wzięłoby kartę ze środka); blokada jak w select(), gdyby przeglądarka jeszcze przesunęła rząd
-    if (open && !was && mode !== 'strip') {
+    if (open && !was) {
       const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${Math.max(0, cur)}"]`);
       if (c) { lock = Math.max(0, cur); lockUntil = performance.now() + 500; row.scrollLeft = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2; }
     }
@@ -207,8 +199,8 @@ export function createPhoneStrip(o: StripOpts) {
   function select(tag: number, smooth = true) {
     const c = row.querySelector<HTMLElement>(`.cps-card[data-tag="${tag}"]`);
     if (!c) return false;
-    // `min` i `bare` ze zwiniętym paskiem: kart nie widać, więc nie ma czego przewijać
-    if (mode !== 'strip' && !el.classList.contains('open')) { lock = -1; if (tag !== cur) pick(tag); return true; }
+    // zwinięty pasek: kart nie widać, więc nie ma czego przewijać
+    if (!el.classList.contains('open')) { lock = -1; if (tag !== cur) pick(tag); return true; }
     const left = c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2;
     if (Math.abs(row.scrollLeft - left) < 2) { lock = -1; if (tag !== cur) pick(tag); return true; }
     lock = tag; lockUntil = performance.now() + 1500; mark(tag);
@@ -263,15 +255,15 @@ export function createPhoneStrip(o: StripOpts) {
 
   return {
     render, select,
-    /** stuknięte miejsce na mapie bez dużej karty: w `min` i `bare` rozwija pasek z jego kartą (w `strip` karta już widać) */
-    reveal() { if (mode !== 'strip') setOpen(true); },
+    /** stuknięte miejsce na mapie bez dużej karty: rozwija pasek z jego kartą */
+    reveal() { setOpen(true); },
     /** wskazanie spoza paska (np. ukryte miejsce): tylko podświetlenie */
-    // `min` i `bare`: linia wraca do dań regionu, a żadna karta nie jest bieżąca, więc ponowne stuknięcie poprzedniego
+    // linia wraca do dań regionu, a żadna karta nie jest bieżąca, więc ponowne stuknięcie poprzedniego
     // miejsca znów je wybiera (kamera, adres, linia)
     sync(tag: number) {
       if (tag === cur || row.querySelector(`.cps-card[data-tag="${tag}"]`)) return;
       mark(-1);
-      if (mode !== 'strip') { cur = -1; fillMin(0); }
+      cur = -1; fillMin(0);
     },
     destroy() { clearTimeout(settle); el.remove(); mapCv?.removeEventListener('pointerdown', onDown); mapCv?.removeEventListener('click', onTap); },
   };

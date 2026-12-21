@@ -27,16 +27,15 @@ Sprawdzone w emulacji na Mediolanie (komputer), na Sardynii w pasku kart (telefo
 
 ## Telefon: mapa regionu i pasek na dole (B-072)
 
-Szymon poprosił o prostszy widok mapy regionu na telefonie: mniej paska na dole, więcej mapy, pełne informacje dopiero po stuknięciu miejsca. Dotyczy szerokości poniżej 700 px: Sardynii, Kalabrii, Sycylii i map z papieru spod `?region`. Kod jest w `capitals/phone-strip.ts` i `phone-strip.css`, a odmianę wybiera `?phone=` w adresie. Komputer się nie zmienia.
+Szymon poprosił o prostszy widok mapy regionu na telefonie: mniej paska na dole, więcej mapy, pełne informacje dopiero po stuknięciu miejsca. Dotyczy szerokości poniżej 700 px: Sardynii, Kalabrii, Sycylii i map z papieru spod `?region`. Kod jest w `capitals/phone-strip.ts` i `phone-strip.css`, a do B-109 odmianę wybierał `?phone=` w adresie. Komputer się nie zmienia.
 
 | Adres | Zwinięty pasek | Pełne informacje o miejscu |
 | --- | --- | --- |
 | domyślny | jedna niska linia z daniami i produktami bieżącego miejsca, przewijana w bok; przed wyborem miejsca dania całego regionu; bez nazw, opisów i profilu kuchni | stuknięcie miejsca na mapie otwiera dużą kartę (mapy z papieru), a na Sycylii rozwija pasek z kartą miejsca; stuknięcie linii, strzałka ▲ albo pociągnięcie w górę rozwija pasek |
-| `?phone=bare` | brak, mapa na cały ekran | stuknięcie miejsca jak wyżej; rozwinięty pasek po zamknięciu znika |
-| `?phone=strip` | dawny pasek kart przesuwanych w bok | jak dotąd |
-| `?phone=cards` | dawne okno z kartami pod spodem | bez zmian |
 
-Chip dania w linii otwiera danie. Rozwinięty pasek wygląda tak samo we wszystkich odmianach: karty przesuwane w bok, w tym karta regionu z profilem kuchni i źródłami oraz „More from…”. W `?phone=bare` na mapach z papieru (Sardynia, Kalabria, `?region`) paska nie da się rozwinąć, bo stuknięcie miejsca otwiera dużą kartę, więc karty regionu, „More from…” i źródeł danych tam nie widać. Między miejscami przechodzi się stuknięciem na mapie, strzałkami albo przesunięciem dużej karty i przesunięciem kart w rozwiniętym pasku. Bieżące miejsce dalej trafia do adresu, a link z miejscem otwiera mapę od razu na nim.
+**B-109 (D-040):** warianty `?phone=bare`, `?phone=strip` i `?phone=cards` usunięto, razem z `stripKind` w `capitals/index.ts` i parametrem `mode` w `createPhoneStrip`. Został domyślny pasek `min`. Plansze 3×3 (`?board3x3`) i stolice poza mapami regionów nadal mają na telefonie okno z kartami pod spodem, jak dotąd. Opis niżej to stan z B-072; odmiany `bare`, `strip` i `cards` istniały tylko do B-109.
+
+Chip dania w linii otwiera danie. Rozwinięty pasek: karty przesuwane w bok, w tym karta regionu z profilem kuchni i źródłami oraz „More from…”. Między miejscami przechodzi się stuknięciem na mapie, strzałkami albo przesunięciem dużej karty i przesunięciem kart w rozwiniętym pasku. Bieżące miejsce dalej trafia do adresu, a link z miejscem otwiera mapę od razu na nim.
 
 ### Powrót z dużej karty do mapy (B-077)
 
@@ -445,6 +444,6 @@ Niesprawdzone: prawdziwy iPhone i Safari z ekranem, Firefox na Windowsie i Linuk
 
 ## Ziarno papieru bez trybu mieszania (B-139, 16 grudnia 2026)
 
-Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: multiply`) bez mnożenia, jako jasną zasłonę na mapę i naklejki; z `?nograin` zasłony nie było, emulacja WebKit na Macu błędu nie pokazuje (D-055). Szum z `grainUrl()` w `regions/flat/index.ts` jest teraz ciemny i półprzezroczysty, a warstwa ma zwykłe mieszanie, z tym samym kryciem co dawniej (0,5 na mapie, 0,35 w dużej karcie). Krycie piksela 1 − 0,9·v/255 to dawne przyciemnienie kanału niebieskiego, brązowy kolor piksela zostawia czerwonemu i zielonemu słabsze przyciemnienie, jak przy mnożeniu. Wygląd prawie bez zmian: w emulacji WebKit (Cagliari, `?seamless=off`, iPhone 13 i 1440 × 900, ten sam szum przed i po) średnia różnica kanałów 1,7–1,9 z 255 na mapie i 0,6 w karcie, żaden piksel o więcej niż 16; niebieski bez zmian, na morzu czerwony jaśniejszy o ok. 5, na lądzie ciemniejszy o ok. 1. Nocna zasłona `.fm-veil` też jest bez `multiply` (B-140, D-080): kolor `#00071f` z kryciem 0,55 zamiast `#14204a` z 0,6 (te same liczby w `canvas.ts`); w emulacji WebKit (Cagliari i Catanzaro, NIGHT) średnia różnica kanałów od dawnej nocy 1,9–3,4 z 255, odchylenie średnie poniżej 0,7. W dużej karcie nocy nie ma; `?nograin` wyłącza teraz ziarno także w niej.
+Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: multiply`) bez mnożenia, jako jasną zasłonę na mapę i naklejki; z `?nograin` (flaga usunięta w B-107, D-040) zasłony nie było, emulacja WebKit na Macu błędu nie pokazuje (D-055). Szum z `grainUrl()` w `regions/flat/index.ts` jest teraz ciemny i półprzezroczysty, a warstwa ma zwykłe mieszanie, z tym samym kryciem co dawniej (0,5 na mapie, 0,35 w dużej karcie). Krycie piksela 1 − 0,9·v/255 to dawne przyciemnienie kanału niebieskiego, brązowy kolor piksela zostawia czerwonemu i zielonemu słabsze przyciemnienie, jak przy mnożeniu. Wygląd prawie bez zmian: w emulacji WebKit (Cagliari, `?seamless=off`, iPhone 13 i 1440 × 900, ten sam szum przed i po) średnia różnica kanałów 1,7–1,9 z 255 na mapie i 0,6 w karcie, żaden piksel o więcej niż 16; niebieski bez zmian, na morzu czerwony jaśniejszy o ok. 5, na lądzie ciemniejszy o ok. 1. Nocna zasłona `.fm-veil` też jest bez `multiply` (B-140, D-080): kolor `#00071f` z kryciem 0,55 zamiast `#14204a` z 0,6 (te same liczby w `canvas.ts`); w emulacji WebKit (Cagliari i Catanzaro, NIGHT) średnia różnica kanałów od dawnej nocy 1,9–3,4 z 255, odchylenie średnie poniżej 0,7. W dużej karcie nocy nie ma; `?nograin` wyłącza teraz ziarno także w niej.
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).

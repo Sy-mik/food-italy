@@ -13,7 +13,7 @@ Ten plik zbiera stan map z papieru, decyzje, kolejne kroki i sprawy do rozstrzyg
 ## Decyzje
 
 1. **Mapa z papieru 2D jest standardem map regionów** (Szymon, 13 grudnia 2026; D-001).
-   - Makiety 3D (`?island3d`, `?hd`) zostają w kodzie, ale nie dostają nowych prac.
+   - Makiety 3D (`?island3d`, `?hd`) zostawały w kodzie bez nowych prac; usunięto je w B-108 (D-040).
    - Plansze stolic 3×3 zostają, ale bez nowych plansz i działek.
    - Warunek powrotu: decyzja Szymona o powrocie do 3D albo nowych plansz stolic.
 2. **Styl: diorama z papieru** (Szymon, 13 grudnia 2026, po próbie czterech stylów na mapie Sardynii; D-010).
@@ -44,8 +44,8 @@ Domyślny widok wybiera `REGION_CITIES` w `capitals/index.ts`, a mapy regionów 
 
 | Region (stolica) | Domyślnie | Inne widoki |
 | --- | --- | --- |
-| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?island3d` albo `?hd`: makieta 3D; `?board3x3`: plansza 3×3 |
-| Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?island3d`: makieta 3D; `?board3x3`: plansza 3×3 |
+| Sycylia (Palermo) | płaska mapa w pixel-arcie, `regions/sicilia-2d.ts` (od 9df3280) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` / `?hd` usunięta w B-108) |
+| Sardynia (Cagliari) | mapa z papieru, `regions/flat/sardegna.ts` (od b2c240c) | `?board3x3`: plansza 3×3 (makieta 3D `?island3d` usunięta w B-108) |
 | Kalabria (Catanzaro) | mapa z papieru, `regions/flat/calabria.ts` (od 90ca666) | `?board3x3`: plansza Catanzaro; makiety 3D nie ma |
 | Basilicata (Matera), Apulia (Bari), Kampania (Neapol), Molise (Campobasso) | mapa z papieru, `regions/flat/<region>.ts` przez `FLAT_LAZY` (od B-103, D-035) | `?board3x3`: plansza 3×3 |
 | 9 pozostałych stolic z planszą | plansza 3×3 | `?region`: mapa z papieru |
@@ -102,7 +102,7 @@ Kliknięte miejsce na mapie z papieru otwiera nad stroną dużą kartę (`openFl
 - pieczątka regionu z paszportu;
 - przejście do sąsiednich miejsc strzałkami w karcie, klawiszami ← → albo przesunięciem palcem.
 
-Karta otwiera się też w trybie `?phone=cards`.
+Karta otwierała się też w trybie `?phone=cards` (wariant usunięty w B-109, D-040).
 
 Mechanizm karty jest wspólny dla wszystkich map z papieru: Sardynii, Kalabrii i pozostałych map z `FLAT_LAZY`. Własne sceny mają Sardynia (wszystkie miejsca, B-067) i Kalabria (Osteria, Salumeria i Forno w Catanzaro, B-036); numerowane znaczniki na scenach (`hotspots`) mają tylko część z nich. W pozostałych miejscach karta pokazuje winietę z mapy w powiększeniu (`sceneVignette`).
 
@@ -113,20 +113,11 @@ Sceny Sardynii (`scenes` w `sardegna.ts`) są podłączone we wszystkich 9 miejs
 
 ### Tymczasowe flagi testowe (90ca666)
 
-Flagi są w `flat/index.ts` (`TEST_Q`) i mają zniknąć, gdy skończą się testy w Firefoksie:
-
-| Flaga | Co robi |
-| --- | --- |
-| `?nofx` | mapa bez filtrów SVG |
-| `?noanim` | bez ruchu |
-| `?noscale` | przybliżanie bez skalowania obrazu w trakcie gestu |
-| `?oldfx` | stare filtry SVG zamiast rysunku z `unfilter.ts` i bez obrazu spodu |
-| `?nograin` | bez ziarna papieru |
-| `?svghide` | na czas gestu bez SVG, widać tylko obraz spodu |
+Flagi testu w Firefoksie `?nofx`, `?noscale`, `?oldfx`, `?nograin` i `?svghide` usunięto w B-107 (D-040), razem z gałęzią kodu bez `createBase` i `unfilter`. Zostaje `?noanim` (bez ruchu) i `?bench`.
 
 ### Makiety 3D
 
-Kod makiet zostaje: `regions/sardegna.ts`, `regions/sicilia.ts`, sceny w `regions/scenes/` i `regions/scenes-sicilia/`, `?hd` i `?scenes`. Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
+Kod makiet 3D (`regions/sardegna.ts`, `regions/sicilia.ts`, `regions/old-plots.ts`, `regions/scenes/`, `regions/scenes-sicilia/`, `?hd`, `?scenes`) i dane `sicilia2.relief.json` usunięto w B-108 (D-040; archiwum: `docs/MAKIETY-REGIONOW.md` § Archiwum usuniętego kodu); `sardegna.relief.json` zostaje jako wejście generatora map z papieru (`prototypes/sardegna-2d-src/gen.mjs`). Sprawy otwarte z `MAKIETY-REGIONOW.md` i `PLAN-SYCYLIA.md` są odłożone (B-034, B-049).
 
 ## Kroki
 
@@ -186,7 +177,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
    - **Miejsca:** tagi planszy Palermo (`cities/palermo.ts`, 16 tagów). Pięć miejsc w samym Palermo (`TOWN` w `sicilia-2d.ts`: Ballarò, meusa, friggitoria, Cala, pasticceria) to pieczątki (`stamp`, `short`), jak trzy miejsca Catanzaro. Jedenaście pozostałych ma punkty w `PLOT_WHERE.palermo` i dostaje winiety.
    - **Winiety:** 12 rysunków pixel-artu (`sicilia-2d-marks.ts`: Palermo i jedenaście miejsc) to piksele, więc winiety trzeba narysować od nowa. Rysunek pixel-artu podpowiada znak miejsca, a znak i produkt mają się zgadzać z tekstem tagu (`NAKLEJKI.md`, zasada 9).
    - **Duża karta:** `openFlatCard`, jak na innych mapach z papieru. Bez własnych scen karta pokazuje winietę w powiększeniu (`sceneVignette`).
-   - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Bez flagi mapa z papieru Sycylii musi dostać z `closeup()` null, jak Sardynia (`regions/index.ts`, linia 144): inaczej `closeup('palermo', …)` przechodzi dalej do `OLD_PLOTS.palermo` (linia 145) i `SCENE_OF.palermo` (linie 146–149) i kładzie zbliżenia na mapie z papieru. Jeśli B-108 usunie te gałęzie razem z Sycylią 3D, B-124 sprawdza, że nic z nich nie zostało. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
+   - **Pixel-art za flagą** (decyzja 5). Za flagą zostają `sicilia-2d.ts`, `sicilia-2d-marks.ts` i zbliżenia z dawnej planszy Palermo (`closeup2d`). Nazwa flagi to propozycja do B-124: `?pixel` (dziś nieużywana). Po B-108 Sycylia nie ma już `?island3d` ani `?hd`, więc `sicily2d()` w `regions/index.ts` (dziś: brak `?island3d` i `?hd`) staje się sprawdzeniem tej flagi w `DEFS.palermo` i w `closeup()`. Bez flagi mapa z papieru Sycylii musi dostać z `closeup()` null, jak Sardynia (`regions/index.ts`, linia 144): inaczej `closeup('palermo', …)` przechodzi dalej do `OLD_PLOTS.palermo` (linia 145) i `SCENE_OF.palermo` (linie 146–149) i kładzie zbliżenia na mapie z papieru. Jeśli B-108 usunie te gałęzie razem z Sycylią 3D, B-124 sprawdza, że nic z nich nie zostało. Stan po B-108: gałęzie `OLD_PLOTS`, `SCENE_OF` i `sicily2d()` usunięto, `DEFS.palermo` i `closeup('palermo', …)` (`closeup2d`) są bezwarunkowe, a `closeup()` zwraca null dla reszty. Mapa z papieru idzie jak pozostałe przez `FLAT_LAZY`, więc plansza i płynne przybliżanie pobierają ten sam kawałek (D-035); `regionModel` bierze `DEFS` przed `FLAT_LAZY`, więc `DEFS.palermo` musi działać tylko pod flagą. `?board3x3` dalej otwiera planszę Palermo 3×3 (D-001).
    - **Warstwy pixel-artu** (produkty sezonowe jako piktogramy, auta, promy, dym nad Etną): co z nich przechodzi na papier, rozstrzyga B-124. Mapy z papieru mają dziś tylko ozdoby (`decor`: kompas, skala, łodzie, szczyty).
    - **Płynne przybliżanie** według wzorca B-095 zamiast georeferencji pixel-artu (B-097 odrzucona): maska `node scripts/seamless-clip.mjs 19 sicilia`, wpis `'19'` w `SEAMLESS_REGIONS`. Za Cieśniną Mesyńską leży Kalabria ze spodem z papieru: do sprawdzenia zrzutami przy ×8–×12, czy dwa spody i pas `GAP_KM` zostawiają w cieśninie szczelinę albo zachodzą na siebie (por. klin morza w B-103).
    - **B-098:** prostokąt zbliżenia (`insetBounds` w `capitals/index.ts`) jest tylko na mapie pixel-art, bo `closeup()` daje zbliżenie na mapie 2D tylko Sycylii (mapy z papieru dostają null). Od B-098 `pinHidden` sprawdza `insetBounds ?? tagBounds`. Po B-124 dotyczy to tylko mapy za flagą.
@@ -237,7 +228,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 - każde miejsce regionu: wskazanie, przybliżenie i duża karta;
 - tryb nocny;
 - `?board3x3` i `?region`;
-- telefon: pasek kart i `?phone=cards` (ten drugi do czasu B-109, która usuwa ten wariant);
+- telefon: pasek kart (`?phone=cards` usunięto w B-109, D-040);
 - konsola bez błędów, `npm run build`.
 
 ## Spód z papieru całych Włoch (domyślnie; `?relief=off` wyłącza, B-203, B-209)
@@ -257,5 +248,5 @@ Pierwszy krok B-201 (mapa kraju od wczytania jako papier): mapa kraju rysuje pod
 - **Sycylia: rozstrzygnięte** (15 grudnia 2026, D-050). Przechodzi na papier, a ta mapa będzie domyślna (B-124, krok 7). Pixel-art zostaje za flagą; nazwa to propozycja do B-124, np. `?pixel`. Do B-124 domyślny jest pixel-art.
 - **Sześć scen Sardynii z 90ca666.** Podłączone w obecnym stylu (D-024, B-067). Otwarte zostaje, czy po przejściu na dioramę trzeba je przerysować (próba ma scenę Cabras w stylu dioramy).
 - **Makieta Kalabrii poza repo.** Generator `prototypes/calabria-2d-src/` jest w repo od B-115, a `d3-contour` w `package.json`; geometria Sycylii i czterech regionów z kroku 7 nie czeka już na generator. Zbudowana makieta `prototypes/calabria-2d.html` leży dalej tylko w głównym katalogu roboczym, nieśledzona; da się ją odtworzyć przez `build.mjs` (wynik identyczny). O niej decyduje Szymon.
-- **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
+- **Telefon:** oddalanie gestem czasem otwierało widok wszystkich kart (B-053). W aplikacji nic nie otwiera kart na gest dwoma palcami: w emulacji Chrome (390 × 844) duża karta i rozwinięty pasek otworzyły się 0 razy na 8 prób w każdym wariancie, przed zmianą i po niej. Najbardziej prawdopodobna przyczyna (niesprawdzona na iPhonie): szczypanie trafiało do przeglądarki zamiast do mapy, a ściśnięcie strony w Safari na iPhonie otwiera przegląd kart przeglądarki. Działo się tak, gdy jeden palec zaczął przesuwać mapę przed dotknięciem drugiego albo gdy palec leżał na pasku kart lub przycisku. Ściśnięcia strony Chrome nie pokazuje, więc miarą jest rozsunięcie palców: przed zmianą w tych sytuacjach przybliżała się cała strona (8 na 8 prób), po zmianie (`touch-action: pan-x pan-y` na `.cp-strip`, `phone-strip.css`) w żadnej. Bez zmian zostają `?phone=cards` (usunięty w B-109) i plansze 3×3 na telefonie (szczypanie przybliża tam całą stronę, bo plansza nie ma własnego) oraz telefon w poziomie (szerokość od 700 px to układ komputera, bez paska kart). Do sprawdzenia na prawdziwym iPhonie.
 - **Licencja wysokości:** kafle Tilezen wymagają podpisu źródeł, a warunków użycia komercyjnego nie potwierdzono (jak w `PLAN-MODEL-OSM.md` § Otwarte sprawy).

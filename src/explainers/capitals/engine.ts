@@ -155,7 +155,7 @@ export interface Geo {
    *  Współrzędne budowania się nie zmieniają: pola dopłaty mają współrzędne ujemne. `side` ma już zawierać dopłatę. */
   pad?: [number, number];
   /** skala nakładek (podpisy, kompas, etykieta z szyldami, nazwa w rogu): 2 = dwa razy większe w pikselach płótna. Dla
-   *  bardzo dużych płócien (makieta Sycylii ?hd), które na ekranie są pomniejszone, żeby podpisy dało się przeczytać. */
+   *  bardzo dużych płócien (dawna makieta Sycylii ?hd, B-108), które na ekranie są pomniejszone, żeby podpisy dało się przeczytać. */
   ui?: number;
 }
 
@@ -599,7 +599,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
   const acts = city.build(world.w);
   const { vox, tagG, lights, chimneys, bulbs } = world;
   // opts.only(x, y): które pola świata zostają (bez dopłaty `pad`); z całej planszy zostaje jedna działka albo kafel główny,
-  // osadzane potem na makiecie regionu (capitals/regions/old-plots.ts). Reszta voxeli, świateł, kominów i aktorów znika.
+  // osadzane potem na makiecie regionu (zbliżenia Sycylii 2D, regions/sicilia-2d.ts). Reszta voxeli, świateł, kominów i aktorów znika.
   const only = opts.only, inOnly = (x: number, y: number) => !only || only(x - PX, y - PY);
   if (only) {
     for (let z = 0; z < NZ; z++) for (let y = 0; y < WY; y++) for (let x = 0; x < WN; x++) if (!inOnly(x, y)) { const i = z * NN + y * WN + x; vox[i] = 0; tagG[i] = 0; }
@@ -643,7 +643,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     show(p.key);
   }
   // tło sceny (`back`) jest zapamiętane pod obrotem i trybem, nie pod listą: po zmianie wariantu liczy się od nowa
-  // w pamięci zostają tylko cała plansza, wariant pokazany i czekający (lista wariantu z buforami płótna to przy ?hd ok. 95 MB)
+  // w pamięci zostają tylko cała plansza, wariant pokazany i czekający (lista wariantu z buforami płótna to przy dużych płótnach ok. 95 MB)
   function show(key: string) {
     lists = variants.get(key)!; shownKey = key; boxes.clear(); backKey = ''; needFull = true; kick();
     for (const k of [...variants.keys()]) if (k && k !== key && k !== voxKey) variants.delete(k);
@@ -815,7 +815,7 @@ function createBoard(cv: HTMLCanvasElement, city: City, opts: { night?: boolean;
     } else {
       turn = null;
       settledFrame(now, t, mode, L);
-      // wariant (Board.hide) trzyma tylko obrót bieżący i przygotowany następny: lista z buforami płótna to przy ?hd ok. 80 MB
+      // wariant (Board.hide) trzyma tylko obrót bieżący i przygotowany następny: lista z buforami płótna to przy dużych płótnach ok. 80 MB
       if (shownKey) for (let r = 0; r < 4; r++) if (r !== rotation && r !== ((rotation + 1) & 3)) lists[r] = undefined;
       prepareNext();
     }

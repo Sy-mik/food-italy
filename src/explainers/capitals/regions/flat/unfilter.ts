@@ -1,5 +1,5 @@
 // Filtry SVG mapy z papieru zamienione na zwykły rysunek (12 grudnia 2026). Szymon testował na Firefoksie: przybliżanie
-// gładzikiem było wyraźnie płynniejsze bez filtrów (przełącznik ?nofx), bo Firefox liczy feMorphology i rozmyte
+// gładzikiem było wyraźnie płynniejsze bez filtrów (próba bez filtrów, przełącznik ?nofx usunięty w B-107), bo Firefox liczy feMorphology i rozmyte
 // feDropShadow na procesorze, od nowa przy każdej zmianie skali. Wygląd zostaje prawie ten sam:
 //  - naklejka (feMorphology dilate + feFlood + feDropShadow): kopia rysunku z grubym konturem w kolorze obwódki
 //    (sylwetka poszerzona o promień) i pod nią ta sama sylwetka przesunięta, ciemna, półprzezroczysta jako cień;

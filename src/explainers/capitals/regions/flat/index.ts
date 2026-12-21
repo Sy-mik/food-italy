@@ -2,7 +2,7 @@
 // 2026, Szymon wybrał ten styl dla Sardynii; 12 grudnia doszła Kalabria. Region z pasów wysokości wyciętych jak arkusze
 // papieru, miejsca to naklejki z ręcznie rysowanymi winietami, a na nich ruch (ogień, rożen, dym, łódź, owce, flaga).
 // Kliknięte miejsce otwiera dużą kartę ze sceną i dłuższym opisem (card.ts, od B-137 osobno; własne sceny ma tylko część
-// miejsc, pozostałe pokazują swoją winietę w powiększeniu). ?island3d przywraca makietę 3D Sardynii (regions/index.ts).
+// miejsc, pozostałe pokazują swoją winietę w powiększeniu). Makietę 3D Sardynii (?island3d) usunięto w B-108 (D-040).
 //
 // Wszystko, czym regiony się różnią, jest w ustawieniach regionu (region.ts; sardegna.ts, calabria.ts): geometria,
 // winiety, miejsca, podpisy, ozdoby, sceny. flatBoard(region) daje createBoard dla silnika.
@@ -150,7 +150,7 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
   const bands = GEO.bands;
   // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
   // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki). Filtr cienia na grupie zewnętrznej (żeby maska go
-  // nie cięła) działa tylko w żywym SVG: do pierwszego obrazu spodu (ok. 0,1–0,3 s), z ?oldfx albo gdy obraz się nie uda.
+  // nie cięła) działa tylko w żywym SVG: do pierwszego obrazu spodu (ok. 0,1–0,3 s), albo gdy obraz się nie uda.
   // W obrazie spodu (base.ts, unshadow) cień to kopie w środku jednej maski, więc kończy się na granicy regionu
   const reg = GEO.region, inReg = (el: string) => (reg ? `<g filter="url(#fm-paper)"><g mask="url(#fm-reg)">${el}</g></g>` : el.replace('/>', ' filter="url(#fm-paper)"/>'));
   const bb = R.borderBox;
@@ -181,9 +181,7 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
 /** Rożen na mapie: obrót wokół osi to spłaszczanie w pionie, ze stroną skóry (spit-a) i mięsa (spit-b). */
 interface Spit { el: SVGGElement; cx: number; cy: number; a: number; per: number; ph: number; sa: HTMLElement | null; sb: HTMLElement | null }
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-// TYMCZASOWE przełączniki (też ?nograin) do testu w Firefoksie (12 grudnia 2026, do usunięcia po teście): ?nofx: mapa bez filtrów SVG
-// (cieni arkuszy i obwódek naklejek), ?noanim: bez ruchu, ?noscale: przybliżanie bez skalowania obrazu w trakcie gestu,
-// ?oldfx: stare filtry SVG zamiast rysunku z unfilter.ts
+// ?noanim: bez ruchu (flaga pomiarowa, zostaje; pozostałe flagi testu w Firefoksie usunięto w B-107, D-040)
 const TEST_Q = new URLSearchParams(location.search);
 const still = () => reduceMotion.matches || TEST_Q.has('noanim');
 
@@ -221,13 +219,12 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     const wrap = document.createElement('div');
     wrap.className = 'fm';
     wrap.innerHTML = svg;
-    if (TEST_Q.has('nofx')) wrap.querySelectorAll('[filter]').forEach((e) => e.removeAttribute('filter'));
     if (TEST_Q.has('noanim')) wrap.querySelectorAll<SVGElement>('*').forEach((e) => (e.style.animation = 'none'));
     stage.append(wrap);
-    // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts; ?oldfx: TYMCZASOWO stare filtry do porównania)
+    // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts)
     // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
-    const base = TEST_Q.has('oldfx') ? null : createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH]);
-    if (!TEST_Q.has('oldfx')) unfilter(wrap);
+    const base = createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH]);
+    unfilter(wrap);
     // ruch winiet we własnych warstwach nad mapą (motion.ts): w WebKicie odświeżał całe SVG mapy w każdej klatce
     if (!still()) liftMotion(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap);
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
@@ -235,7 +232,6 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     paper.className = 'fm-paper';
     paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>`;
     stage.after(paper);
-    if (TEST_Q.has('nograin')) paper.querySelector<HTMLElement>('.fm-grain')!.style.display = 'none';
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
     // z filtrami od nowa w każdej klatce), tylko skaluje się transformacją jak gotowy obraz; ostro, w nowym rozmiarze,
     // rysuje się dopiero, gdy płótno przez SETTLE ms stoi (pomiar 12 grudnia 2026: przy przybliżaniu kółkiem GPU
@@ -244,24 +240,20 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     // obrazu dałoby tylko rozmycie i SETTLE ms czekania. Obraz skaluje się dopiero, gdy zmiany idą seriami (kółko,
     // gładzik, dwa palce, płynne przybliżanie do miejsca), czyli następna przychodzi przed upływem BURST ms.
     const SETTLE = 180, BURST = 120;
-    const liveSvg = wrap.querySelector<SVGSVGElement>('svg.fm-map')!;
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
     const settleNow = () => {
       const w = cv.offsetWidth, h = cv.offsetHeight;
       if (w !== rw || h !== rh) base?.resized();
       settle = 0; rw = w; rh = h;
       wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
-      if (TEST_Q.has('svghide')) liveSvg.style.visibility = '';
     };
     const sync = () => {
       wrap.style.left = `${cv.offsetLeft}px`; wrap.style.top = `${cv.offsetTop}px`;
       const w = cv.offsetWidth, h = cv.offsetHeight, now = performance.now(), burst = now - last < BURST;
       last = now;
-      if (!rw || !rh || !w || !h || (!burst && !settle) || TEST_Q.has('noscale')) { clearTimeout(settle); settleNow(); return; }
+      if (!rw || !rh || !w || !h || (!burst && !settle)) { clearTimeout(settle); settleNow(); return; }
       // własna warstwa tylko na czas gestu: na stałe trzymała rozmyte kafelki tam, gdzie winiety się ruszają
       if (w !== rw || h !== rh) wrap.style.willChange = 'transform';
-      // TYMCZASOWE ?svghide: na czas gestu bez SVG (tylko obraz spodu), próba, czy to SVG spowalnia Firefoksa
-      if (TEST_Q.has('svghide') && (w !== rw || h !== rh)) liveSvg.style.visibility = 'hidden';
       wrap.style.transform = w === rw && h === rh ? '' : `scale(${w / rw}, ${h / rh})`;
       clearTimeout(settle); settle = window.setTimeout(settleNow, SETTLE);
     };
