@@ -67,7 +67,7 @@ const VIG: Record<string, string> = {
     <path class="c-cliff o" d="M48 80V48c10-8 30-10 52-8v40z"/>${house(56, 48, 12, 12, 'c-cream', 'c-roof')}${house(68, 46, 12, 14, 'c-stone2', 'c-roof')}${tower(82, 46, 8, 20, 'c-stone', 'pyr')}
     <path class="c-wood o" d="M8 62h28v2H8z"/>${[10, 18, 26, 34].map((x) => `<path class="c-wood o" d="M${x} 64h1.2v12H${x}z"/>`).join('')}<path class="c-wood o" d="M36 62.6h14v1.2H36z"/>
     <path class="l" d="M12 62L2 48M30 62l12-14M2 48h40"/><path class="c-white" d="M4 50h36v4c-4 4-28 4-36 0z" opacity=".55"/>
-    ${salame(60, 70, 'c-salame', 12)}`,
+    ${salame(60, 64, 'c-salame', 12)}`,
   // Navelli: wieś na południowym zboczu wzgórza, pole fioletowych krokusów, sito ze znamionami nad żarem
   navelli: `
     <path class="c-green2 o" d="M0 56c16-18 40-28 60-26 20 2 34 12 40 22v28H0z"/>

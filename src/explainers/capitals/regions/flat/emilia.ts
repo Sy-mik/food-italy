@@ -38,7 +38,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V56h100v24z"/>
     <path class="c-cream o" d="M2 66V40h44v26z"/><path class="c-roof o" d="M0 41l24-10 24 10z"/>${vat(12, 64)}${vat(26, 64)}${vat(40, 64)}
     <path class="c-stone2 o" d="M54 66V30h44v36z"/><path class="c-roof o" d="M52 31l24-10 24 10z"/>${cheeseShelf(57, 63, 3, 5, 12, 5, 'c-cheese')}
-    ${cow(20, 78, 0.85, 1, 0)}${cow(46, 79, 0.8, -1, -2)}${cow(80, 79, 0.8, 1, -3.4)}`,
+    ${cow(20, 75.5, 0.85, 1, 0)}${cow(46, 76, 0.8, -1, -2)}${cow(80, 76, 0.8, 1, -3.4)}`,
   // Modena: strych domu otwarty, w nim bateria beczek od największej do najmniejszej
   acetaia: `
     <path class="c-green o" d="M0 80V66h100v14z"/>
@@ -59,7 +59,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 50h100v30H0z"/>
     <path class="c-green2 o" d="M0 50c10-6 20-8 30-8h40c10 0 20 2 30 8z"/>
     ${house(30, 58, 40, 16, 'c-brick', 'c-roof')}
-    <path class="c-white" d="M0 46h40M54 44h46M10 40h30" stroke="#f6efe2" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <path class="c-white" d="M8 51h30M56 50h34M14 55h22" stroke="#f6efe2" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
     <path class="c-stone3 o" d="M0 80V60h100v20z"/><path class="c-dark o" d="M8 80V63h84v17z"/>
     <path class="c-wood o" d="M10 64h80v1.4H10z"/>${[18, 30, 42, 54, 66, 78].map((x) => culatello(x, 65.4)).join('')}`,
   // Langhirano: dom do suszenia przecięty, szynki na stojakach piętro nad piętrem, wzgórza

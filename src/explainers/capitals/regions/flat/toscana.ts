@@ -64,8 +64,8 @@ const VIG: Record<string, string> = {
   // Maremma: szare krowy z rogami, buttero na koniu, owce, gospodarstwo z pecorino na półkach
   maremma: `
     <path class="c-green o" d="M0 80V54c24-6 60-8 100-2v28z"/>
-    ${rider(18, 66, 0.95, 1)}${maremmana(40, 76, 0.95, -1, 0)}${maremmana(14, 78, 0.85, 1, -2)}
-    ${sheep(56, 78, 0.8, 1, -1)}${sheep(64, 76, 0.7, -1, -3)}
+    ${rider(18, 66, 0.95, 1)}${maremmana(40, 75.5, 0.95, -1, 0)}${maremmana(14, 75.5, 0.85, 1, -2)}
+    ${sheep(56, 77, 0.8, 1, -1)}${sheep(64, 76, 0.7, -1, -3)}
     <path class="c-stone2 o" d="M66 66V46h30v20z"/><path class="c-roof o" d="M63 47l18-8 18 8z"/>${cheeseShelf(70, 64, 2, 2, 7, 3.4)}`,
   // Colonnata: marmurowe kamieniołomy w Alpach Apuańskich, wieś, piwnica z marmurowymi wannami z lardo
   colonnata: `
