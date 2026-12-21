@@ -9,6 +9,8 @@
 // w WebKicie klatki na 3–3,5 s. Napisy, naklejki i ruch zostają w SVG nad obrazem. Gdy obraz się nie uda (np. przeglądarka
 // nie narysuje SVG na płótnie), grupa zostaje w SVG jak dawniej, z filtrami.
 
+import type { BasePainter } from './dio-paint';
+
 const NS = 'http://www.w3.org/2000/svg';
 /** najwięcej pikseli jednego płótna (pamięć: 4 bajty na piksel) */
 const MAX_PX = 12e6, MAX_SIDE = 8192;
@@ -140,9 +142,10 @@ export interface Base {
 
 /**
  * Zamienia grupę `.fm-base` w `svg` na obraz pod nim. `wrap`: nakładka (pozycjonowana, w niej płótna obrazu),
- * `stage`: okno z przewijaniem, `vb`: viewBox mapy [x, y, w, h] w jednostkach mapy.
+ * `stage`: okno z przewijaniem, `vb`: viewBox mapy [x, y, w, h] w jednostkach mapy. `paint`: rysuje spód wprost na
+ * płótnie (diorama, dio-paint.ts) zamiast z grupy `.fm-base`; grupa zostaje wtedy tylko na czas pierwszego obrazu.
  */
-export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLElement, vb: number[]): Base | null {
+export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLElement, vb: number[], paint?: BasePainter): Base | null {
   const group = svg.querySelector<SVGGElement>('.fm-base');
   if (!group || typeof XMLSerializer === 'undefined') return null;
   const [VX, VY, VW, VH] = vb;
@@ -150,7 +153,7 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   // definicje (filtry cieni, maski, przycięcia) i sama grupa, ze stylami wpisanymi wprost
   const defs = svg.querySelector('defs');
   const defsXml = defs ? new XMLSerializer().serializeToString(defs) : '';
-  const bodyXml = new XMLSerializer().serializeToString(unshadow(inlineClone(group, dpr), defs));
+  const bodyXml = paint ? '' : new XMLSerializer().serializeToString(unshadow(inlineClone(group, dpr), defs));
 
   let dead = false, seq = 0, timer = 0, low: Shot | null = null, high: Shot | null = null, pending: Shot | null = null;
 
@@ -166,24 +169,31 @@ export function createBase(svg: SVGSVGElement, wrap: HTMLElement, stage: HTMLEle
   async function draw(box: number[], pw: number, maxPx = MAX_PX, live = () => !dead) {
     const [x, y, w, h] = box;
     const [px, ph] = sizeOf(box, pw, maxPx);
+    const c = document.createElement('canvas');
+    c.width = px; c.height = ph;
+    if (paint) {
+      if (!(await paint(c, box, px / w, live)) || !live()) return null;
+      return place(c, box);
+    }
     const doc = `<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${px}" height="${ph}" preserveAspectRatio="none">${defsXml}${bodyXml}</svg>`;
     const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
     try {
-      const c = document.createElement('canvas');
-      c.width = px; c.height = ph;
       const img = new Image();
       img.src = url;
       await img.decode();
       if (!live()) return null;
       c.getContext('2d')!.drawImage(img, 0, 0, px, ph);
-      c.className = 'fm-base-img';
-      c.setAttribute('aria-hidden', 'true');
-      // położenie w procentach nakładki: idzie za jej rozmiarem i skalą jak SVG
-      const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
-      c.style.left = pc((x - VX) / VW); c.style.top = pc((y - VY) / VH);
-      c.style.width = pc(w / VW); c.style.height = pc(h / VH);
-      return c;
+      return place(c, box);
     } finally { URL.revokeObjectURL(url); }
+  }
+  /** Położenie obrazu w procentach nakładki: idzie za jej rozmiarem i skalą jak SVG. */
+  function place(c: HTMLCanvasElement, [x, y, w, h]: number[]) {
+    const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
+    c.className = 'fm-base-img';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.left = pc((x - VX) / VW); c.style.top = pc((y - VY) / VH);
+    c.style.width = pc(w / VW); c.style.height = pc(h / VH);
+    return c;
   }
 
   /** Widok: prostokąt mapy widoczny w oknie (`view`) i z zapasem 10% (`box`), w jednostkach mapy, szerokość `box`

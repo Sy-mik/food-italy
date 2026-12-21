@@ -23,6 +23,7 @@ import type { FlatRegion, FlatLayout, SpotLayout, StampLayout } from './region';
 import { unfilter } from './unfilter';
 import { createBase } from './base';
 import { liftMotion } from './motion';
+import { dioPainter } from './dio-paint';
 import { createCanvasMap, type MapLayer } from './canvas';
 
 export { SARDEGNA_FLAT } from './sardegna-board';
@@ -67,13 +68,27 @@ function glyphSvg(glyph: string, x: number, y: number, r: number) {
 /** Podpis miejsca na papierowej karteczce; `n` pieczątek dań leży na samej karteczce, na prawo od tekstu. Tekst stoi
  *  pod winietą, a karteczka rośnie w prawo i w dół (górna krawędź jak bez pieczątek, żeby nie wchodziła na własną winietę), tam gdzie dawniej stały pieczątki obok niej: ustawienia regionów
  *  (off) są dobrane do tego miejsca. Zwraca lewą krawędź i szerokość karteczki oraz środki pieczątek (cx, cy). */
-function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0) {
+function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0, tape = false) {
   const tw = Math.max(text.length * (n ? 2.8 : 2.55) + 6, sub ? sub.length * 1.7 + 5 : 0) * k, sd = 9.4 * k, w = tw + (n ? n * sd + 0.4 * k : 0);
   const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k, left = x - tw / 2, tx = x, dy = (h - h0) / 2; // dy: tekst na środku wyższej karteczki z pieczątkami
-  return { left, w, bottom: top + h, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y + dy}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + dy + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>` };
+  return { left, w, bottom: top + h, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y + dy}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + dy + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>${tape ? tapeSvg(left, top, w, k) : ''}` };
+}
+/** Dwa paski taśmy w górnych rogach karteczki (NAKLEJKI.md, zasada 7), przekrzywione w przeciwne strony. */
+const tapeSvg = (left: number, top: number, w: number, k: number) => [[left + 0.8 * k, -28], [left + w - 0.8 * k, 26]].map(([x, a]) => `<g transform="translate(${x.toFixed(2)} ${(top + 0.5 * k).toFixed(2)}) rotate(${a}) scale(${k})"><path fill="#e8ce96" fill-opacity=".85" d="M-2.3-.85h4.6v1.7h-4.6z"/><path fill="#b8553a" fill-opacity=".35" d="M-1.9-.85h.4v1.7h-.4zM-.9-.85h.4v1.7h-.4zM.1-.85h.4v1.7h-.4zM1.1-.85h.4v1.7h-.4z"/></g>`).join('');
+/** Tytuł z wyciętych liter, każda na swoim skrawku (NAKLEJKI.md, zasada 10); szerokości liter z kroju strony. */
+function titleSvg(R: FlatRegion) {
+  const c = document.createElement('canvas').getContext('2d')!;
+  c.font = 'italic 600 90px "Bodoni Moda", Georgia, serif';
+  let x = R.frame[0] + 2;
+  const y = R.frame[1] + 12;
+  return `<g class="fm-title">${[...R.name].map((ch, i) => {
+    const w = c.measureText(ch).width / 10, cx = x + w / 2, a = [-3, 2, -1.5, 3, -2.5, 1, 2.5, -2][i % 8];
+    x += w + 1.6;
+    return `<g transform="translate(${cx.toFixed(2)} ${y}) rotate(${a})"><g filter="url(#fm-paper)"><path fill="#fbf3df" d="M${(-w / 2 - 0.8).toFixed(2)}-6L${(w / 2 + 0.9).toFixed(2)}-5.6 ${(w / 2 + 0.6).toFixed(2)} 3.2 ${(-w / 2 - 0.6).toFixed(2)} 3z"/></g><text y="1.6" text-anchor="middle">${esc(ch)}</text></g>`;
+  }).join('')}</g>`;
 }
 /** Łebek szpilki na prawdziwym punkcie miejsca (NAKLEJKI.md, zasada 8): zamiast pustego kółka. */
-const pinHead = (x: number, y: number, k: number) => `<g filter="url(#fm-stickC)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${(x - 0.35 * k).toFixed(1)}" cy="${(y - 0.4 * k).toFixed(1)}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/></g>`;
+const pinHead = (x: number, y: number, k: number, edge = true) => `<g filter="url(#${edge ? 'fm-stickC' : 'fm-paper'})"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${(x - 0.35 * k).toFixed(1)}" cy="${(y - 0.4 * k).toFixed(1)}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/></g>`;
 
 /** PROTOTYP lupy: [lon, lat] → km mapy względem środka wycinka (skala r / span). */
 function insetPt(ins: NonNullable<FlatRegion['inset']>, [lon, lat]: number[]): [number, number] {
@@ -133,7 +148,9 @@ function layoutOf(R: FlatRegion, tags: (TagInfo | null)[], T: Record<string, num
 }
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
-function buildMap(R: FlatRegion, L: FlatLayout) {
+function buildMap(R: FlatRegion, L: FlatLayout, dio = false) {
+  // ?dio: winiety, taśma, szpilki i tytuł dioramy; układ miejsc i karteczki z pieczątkami bez zmian
+  const vigs = dio ? { ...R.vig, ...R.dio?.vig } : R.vig;
   const { VX, VY, VW, VH, VIG_W, VS, VH2 } = metrics(R), GEO = R.geo;
   // k: skala podpisów i pieczątek na większych mapach (Kalabria i Sardynia: 1)
   const k = R.ui ?? 1, sr = 4.3 * k, sd = 9.4 * k;
@@ -144,9 +161,9 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
     let g = '';
     if (pt && Math.hypot(pt[0] - ax, pt[1] - bottom) > 5 * k) g += `<path class="lead" d="M${pt[0].toFixed(1)} ${pt[1].toFixed(1)}L${ax.toFixed(1)} ${bottom.toFixed(1)}"/>`;
     if (pt) g += pinHead(pt[0], pt[1], k);
-    g += sticker(R.vig[vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
+    g += sticker(vigs[vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
     const ly = bottom + 5.6 * k;
-    const { svg, left, w, cx, cy, bottom: lb } = label(ax, ly, name, sub, k, ds.length);
+    const { svg, left, w, cx, cy, bottom: lb } = label(ax, ly, name, sub, k, ds.length, dio);
     const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr, `${id}-${i}`)).join('');
     places += `<g class="fm-pl" data-tag="${tag}">${g}${svg}${stamps}</g>`;
     const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, lb], rl = [left, ly - 6 * k, left + w, lb];
@@ -154,16 +171,16 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
   }
   // stolica: winieta miasta (bez tagu) i miejsca w niej jako pieczątki obok
   const { at: [cx, cy], pt: cityPt } = L.city;
-  let city = sticker(R.vig[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
+  let city = sticker(vigs[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
   city += pinHead(cityPt[0], cityPt[1], k);
-  city += label(cx, cy + VH2 + 5.6 * k, L.city.name, undefined, k).svg;
+  city += label(cx, cy + VH2 + 5.6 * k, L.city.name, undefined, k, 0, dio).svg;
   if (R.inset) places += insetSvg(R, cityPt, k);
   for (const { tag, id, at: [sx, sy], dish: d, glyph, short } of L.stamps) {
     const pic = glyph ? glyphSvg(glyph, sx, sy, 4.8 * k) : d ? stampSvg(d, sx, sy, 4.8 * k, id) : '';
     const lead = R.inset ? '' : `<path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>`;
     if (R.stampCards) {
       // karteczka z podpisem pod pieczątką (jak miejsca na mapie), pieczątka stoi na jej górnej krawędzi
-      const ly = sy + 9.6 * k, { svg, w } = label(sx, ly, short, undefined, k);
+      const ly = sy + 9.6 * k, { svg, w } = label(sx, ly, short, undefined, k, 0, dio);
       places += `<g class="fm-pl fm-st" data-tag="${tag}">${lead}${svg}${pic}</g>`;
       hits.push({ tag, rects: [[sx - Math.max(w / 2, 5 * k), sy - 5 * k, sx + Math.max(w / 2, 5 * k), ly + 2.4 * k]], circle: [sx, sy, 6.5 * k], box: [sx - 22 * k, sy - 26 * k, sx + 22 * k, sy + 16 * k] });
       continue;
@@ -177,7 +194,7 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
     return p ? `<text class="${cls}" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(up ? a.toUpperCase() : a)}</text>` : ''; }).join('');
   const area = txt(R.areas, 'area') + txt(R.outAreas, 'area out') + txt(R.seas, 'area seaname', true);
   const towns = Object.entries(R.towns).map(([key, n]) => { const p = marks[key]; if (!p) return ''; const [x, y] = p, left = R.townsLeft?.includes(key);
-    return `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/><text class="town" x="${x + (left ? -1.6 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text>`; }).join('');
+    return `${dio ? pinHead(x, y, k, false) : `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/>`}<text class="town" x="${x + (left ? -1 : 1) * (dio ? 2 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text>`; }).join('');
   const bands = GEO.bands;
   // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
   // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki). Filtr cienia na grupie zewnętrznej (żeby maska go
@@ -191,7 +208,7 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
     ? `<path class="nb" d="${GEO.coast}" filter="url(#fm-paper)"/>${inReg(`<path class="p0" d="${GEO.coast}"/>`)}`
     : `<path class="p0" d="${GEO.coast}" filter="url(#fm-paper)"/>`;
   const border = reg && (bb || R.borderClip) ? `<g clip-path="url(#fm-land)"><path class="border" d="${reg}" clip-path="url(#fm-bb)"/></g>` : '';
-  const svg = `<svg class="fm-map" viewBox="${VX} ${VY} ${VW} ${VH}" preserveAspectRatio="none" overflow="visible" aria-hidden="true"${k !== 1 ? ` style="--fm-k:${k}"` : ''}><defs>
+  const svg = `<svg class="fm-map${dio ? ' fm-dio' : ''}" viewBox="${VX} ${VY} ${VW} ${VH}" preserveAspectRatio="none" overflow="visible" aria-hidden="true"${k !== 1 ? ` style="--fm-k:${k}"` : ''}><defs>
     <filter id="fm-paper" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx=".35" dy=".55" stdDeviation=".45" flood-color="#1d1208" flood-opacity=".45"/></filter>
     <filter id="fm-stickC" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".9" result="d"/><feFlood flood-color="#fbf4e4"/><feComposite in2="d" operator="in" result="edge"/>
       <feDropShadow in="edge" dx=".3" dy=".5" stdDeviation=".35" flood-color="#1d1208" flood-opacity=".45" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -204,7 +221,7 @@ function buildMap(R: FlatRegion, L: FlatLayout) {
   ${land}
   ${R.bands.map((th, i) => inReg(`<path class="p${i + 1}" d="${bands[th]}"/>`)).join('')}
   ${border}</g>${area}${towns}
-  ${R.decor}
+  ${R.decor}${dio ? titleSvg(R) : ''}
   <g class="fm-city">${city}</g>${places}</svg>`;
   return { svg, hits };
 }
@@ -226,10 +243,13 @@ export function openFlatCard(tag: number, openDish: (id: string) => void, go?: G
 export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
- *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd */
-export const flatBoard = (R: FlatRegion, canvas = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas);
+ *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
+ *  `dio`: to samo SVG w stylu dioramy (?dio, dio-paint.ts), tylko regiony z `R.dio` i bez sąsiadów */
+export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
-function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false): Board {
+function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {
+  // diorama: winiety odrobinę większe, bo są główną ozdobą mapy (jak w canvas.ts, vigSize)
+  const R = dio ? { ...R0, vigW: (R0.vigW ?? 26) * 1.12 } : R0;
   const { VX, VY, VW, VH } = metrics(R), SPOTS = R.spots, frame = R.frame;
   const W = Math.round(VW * U), H = Math.round(VH * U);
   cv.width = W; cv.height = H;
@@ -238,7 +258,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
   TAGS.forEach((t, i) => { if (t) known[t.id] = i; });
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
   const lay = layoutOf(R, TAGS, known);
-  const { svg, hits } = buildMap(R, lay);
+  const { svg, hits } = buildMap(R, lay, dio);
   const stage = cv.parentElement!, stagewrap = cv.closest<HTMLElement>('.cp-stagewrap'), cp = cv.closest<HTMLElement>('.cp');
   // mapa: na Canvas (canvas.ts) albo SVG nad pustym płótnem planszy (niżej, svgLayer)
   const layer: MapLayer = canvas && stagewrap ? createCanvasMap({ R, cv, stage, stagewrap, lay, metrics: metrics(R), night: !!opts.night }) : svgLayer();
@@ -254,14 +274,15 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
     stage.append(wrap);
     // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts)
     // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
-    const base = createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH]);
+    const base = createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH], dio ? dioPainter(R) : undefined);
     unfilter(wrap);
     // ruch winiet we własnych warstwach nad mapą (motion.ts): w WebKicie odświeżał całe SVG mapy w każdej klatce
     if (!still()) liftMotion(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap);
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>`;
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? '<div class="fm-light"></div><div class="fm-frame"></div>' : ''}`;
+    stagewrap?.classList.toggle('fm-dio-on', dio);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
     // z filtrami od nowa w każdej klatce), tylko skaluje się transformacją jak gotowy obraz; ostro, w nowym rozmiarze,
@@ -310,7 +331,7 @@ function createFlatBoard(R: FlatRegion, cv: HTMLCanvasElement, city: City, opts:
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
         ro.disconnect(); clearTimeout(settle); base?.destroy();
-        wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea');
+        wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea', 'fm-dio-on');
       },
     };
   }
