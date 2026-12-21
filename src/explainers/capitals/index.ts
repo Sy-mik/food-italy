@@ -652,6 +652,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (focusDish) { pinned = tagOfDish(focusDish); show(); }
     // miejsce z adresu (tylko przy pierwszym otwarciu): wskazane i przybliżone; telefon przewija do jego karty niżej
     const fromUrl = !!placeTodo && !!board.T[placeTodo];
+    let urlTag = 0;
     if (fromUrl) { pinned = board.T[placeTodo]; show(); }
     placeTodo = '';
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
@@ -663,9 +664,11 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem
     if (cards && pinned) { const t = pinned; pinned = 0; view.scrollToCard(t, false); }
     // ukryte miejsce z adresu nie ma karty w pasku: przybliżenie jak przy zwykłym miejscu (B-076)
-    if (strip && pinned) { const t = pinned; pinned = 0; if (!strip.select(t, false)) pinHidden(t, false); }
+    if (strip && pinned) { const t = pinned; pinned = 0; if (!strip.select(t, false)) pinHidden(t, false); urlTag = t; }
     else if (fromUrl && !cards) zoom(pinned, false);
     cardFromHistory(false);
+    // B-205: adres z miejscem na telefonie otwiera od razu dużą kartę, jak na komputerze (wpis fmCard przejmuje cardFromHistory)
+    if (fromUrl && urlTag && !document.querySelector('.fm-card')) openCard(urlTag);
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
