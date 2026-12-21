@@ -19,6 +19,7 @@ import { PERUGIA } from './perugia';
 import { AOSTA } from './aosta';
 import { TRENTO } from './trento';
 import { TRIESTE } from './trieste';
+import { ANCONA } from './ancona';
 
 /** Wszystkie zbudowane stolice. Nowe miasto: plik obok, wpis tutaj i w ../members.ts. */
-export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO, bari: BARI, matera: MATERA, cagliari: CAGLIARI, campobasso: CAMPOBASSO, laquila: LAQUILA, perugia: PERUGIA, aosta: AOSTA, trento: TRENTO, trieste: TRIESTE };
+export const CITIES: Record<CapitalId, City> = { milano: MILANO, napoli: NAPOLI, firenze: FIRENZE, torino: TORINO, bologna: BOLOGNA, genova: GENOVA, roma: ROMA, venezia: VENEZIA, palermo: PALERMO, catanzaro: CATANZARO, bari: BARI, matera: MATERA, cagliari: CAGLIARI, campobasso: CAMPOBASSO, laquila: LAQUILA, perugia: PERUGIA, aosta: AOSTA, trento: TRENTO, trieste: TRIESTE, ancona: ANCONA };

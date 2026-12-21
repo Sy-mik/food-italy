@@ -102,6 +102,9 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '06': () => Promise.all([import('./explainers/capitals/regions/flat/friuli'), import('./map/clip/friuli.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  // paczka 6 (B-127): Marche, Ankona też bez planszy 3×3
+  '11': () => Promise.all([import('./explainers/capitals/regions/flat/marche'), import('./map/clip/marche.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // B-124: Sycylia (mapa z papieru zamiast pixel-artu, D-050)
   '19': () => Promise.all([import('./explainers/capitals/regions/flat/sicilia'), import('./map/clip/sicilia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
@@ -886,7 +889,7 @@ function drawCapitals() {
     .attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
-    // stolica bez planszy 3×3 (Aosta, Trento, Trieste: BOARDLESS) otwiera mapę z papieru, ale herbu nie ma: kropka
+    // stolica bez planszy 3×3 (Aosta, Trento, Trieste, Ancona: BOARDLESS) otwiera mapę z papieru, ale herbu nie ma: kropka
     if (c.built && hasShield(CAPITAL_OF_REGION[c.code])) {
       // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
       const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
@@ -918,7 +921,7 @@ function pickCapital(c: Capital, trigger: HTMLElement) {
  *  Z płynnym przybliżaniem (bez ?seamless=off) region i herb jego stolicy robią fokus regionu (B-131, od B-153 każdy
  *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. Wyjątek (B-168, D-070): na
  *  telefonie region ze stolicą z planszą albo mapą z papieru otwiera od razu planszę (jak „Food capitals” w karcie), bez
- *  fokusu; region bez stolicy w CAPITAL_OF_REGION (Marche) zostaje z fokusem. */
+ *  fokusu; od B-127 każdy region ma stolicę w CAPITAL_OF_REGION. */
 function goRegion(code: string, trigger?: HTMLElement | null) {
   const city = CAPITAL_OF_REGION[code];
   // B-168 (D-070): telefon, region ze stolicą z planszą: od razu plansza, jak przycisk „Food capitals” w karcie (bez fokusu)
@@ -1486,7 +1489,7 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     }, board); };
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && id === 'capitals' && extra && !cityOf(extra)) {
-    // B-130: klucz bez planszy (stolica regionu bez wpisu w CAPITAL_IDS: ancona; od B-126 aosta, trento i trieste mają mapę z papieru; danie takiego regionu;
+    // B-130: klucz bez planszy (od B-127 każda stolica regionu jest w CAPITAL_IDS; zostają dania bez planszy i
     // nieznane id) nie otwiera cudzej planszy (w capitals/index.ts dałby CAPITAL_IDS[0], czyli Mediolan): danie
     // otwiera swoją kartę, reszta zostaje na mapie Włoch, a adres pokazuje to, co widać (syncHash). Sam
     // #explainer/capitals (bez klucza) dalej otwiera domyślną planszę
