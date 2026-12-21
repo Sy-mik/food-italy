@@ -3,6 +3,10 @@
 // (zoom 7), rozmycie siatki, d3-contour; wybrzeże z granic ISTAT (wszystkie regiony, z Sycylią i Sardynią) minus jeziora
 // Natural Earth, arkusze tylko nad lądem Włoch. Bez lagun i tafli (w skali kraju za drobne).
 //
+// Źródła: kafle wysokości Tilezen Terrain Tiles (terrarium, zoom 7; atrybucja według warunków Tilezen/Mapzen dla danych
+// wysokości), granice ISTAT (openpolis/geojson-italy, CC-BY, .geo-cache/limits_IT_regions.geojson), jeziora Natural Earth
+// 10m (domena publiczna, .geo-cache/ne_10m_lakes*.geojson).
+//
 // Użycie: node scripts/flat-map/country.mjs   (kafle i granice z .geo-cache/; brakujące kafle pobiera z S3 elevation-tiles-prod)
 // Wynik: src/map/data/country-relief.json: { coast, bands: { <próg m>: ... } }, każda warstwa to lista wielokątów, wielokąt to
 // lista pierścieni, pierścień to [x0, y0, dx1, dy1, …] w setnych stopnia (x: długość, y: szerokość), dalsze punkty jako różnice.
