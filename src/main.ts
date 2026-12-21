@@ -106,6 +106,14 @@ const seamlessUnder: Record<string, SVGGElement[]> = {};
 const underGroup = (code: string) => { const g = viewport.append('g'); (seamlessUnder[code] ??= []).push(g.node()!); return g; };
 const gSeamlessShadow = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'land-shadow')] as const);
 const gRegions = viewport.append('g').attr('class', 'regions');
+// ?relief (B-203): spód z papieru całych Włoch pod regionami (src/map/relief.ts); bez flagi nic nie powstaje
+// dane spodu to osobny chunk ładowany tylko z flagą; pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
+let drawRelief: (() => void) | null = null;
+if (new URLSearchParams(location.search).has('relief')) void import('./map/relief').then((m) => {
+  svg.classed('relief', true);
+  drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
+  drawRelief();
+});
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
 // granice prowincji regionu z fokusem wektorowym (B-153): w fokusie pozostałe granice prowincji znikają (style.css)
@@ -903,6 +911,7 @@ function render() {
   // zmiana okna w fokusie daje inną skalę mapy, a z nią inne przybliżenie fokusu niż po kliknięciu regionu (B-151)
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
+  drawRelief?.();
   regionBounds.clear(); regionRings.clear();
   for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);

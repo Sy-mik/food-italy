@@ -187,6 +187,12 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .region.selected { fill: var(--land-selected); }
 /* wybrany region (krok 2 planu UX): obrys w kolorze akcentu, pozostałe przygaszone */
 #map.focus .region:not(.selected) { fill: var(--map-dim); }
+/* ?relief (B-203): regiony nad spodem z papieru kraju przezroczyste, z cienkim obrysem; najechanie i wybór to półprzezroczyste
+   zalanie kolorem; warstwy paszportu i nitki oraz fokus regionu zostają bez zmian (kroki 2 i 3 podziału B-201) */
+#map.relief:not(.layer-passport, .layer-thread) .region { fill: transparent; stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+#map.relief:not(.layer-passport, .layer-thread, .region-focus) .region:hover { fill: color-mix(in srgb, var(--land-selected) 55%, transparent); }
+#map.relief:not(.layer-passport, .layer-thread, .region-focus) .region.selected { fill: color-mix(in srgb, var(--land-selected) 65%, transparent); }
+#map.relief.focus:not(.layer-passport, .layer-thread, .region-focus) .region:not(.selected) { fill: color-mix(in srgb, var(--map-dim) 60%, transparent); }
 .region-outline { fill: none; stroke: var(--map-selected-stroke); stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .province.origin { fill: color-mix(in srgb, var(--map-selected-stroke) 22%, transparent); }
 .origin-pin path { fill: var(--map-selected-stroke); stroke: var(--paper-light); stroke-width: 1.5px; }

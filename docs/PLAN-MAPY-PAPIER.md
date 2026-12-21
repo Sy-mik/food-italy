@@ -240,6 +240,10 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 - telefon: pasek kart i `?phone=cards` (ten drugi do czasu B-109, która usuwa ten wariant);
 - konsola bez błędów, `npm run build`.
 
+## Spód z papieru całych Włoch (`?relief`, B-203)
+
+Pierwszy krok B-201 (mapa kraju od wczytania jako papier): z `?relief` mapa kraju rysuje pod regionami wybrzeże i 5 arkuszy wysokości (progi 150, 400, 800, 1300 i 2000 m; kolory `.p0`–`.p5` jak w mapach regionów), a regiony są nad nim przezroczyste, z cienkim obrysem; najechanie i wybór zalewają region półprzezroczystym kolorem. Bez flagi mapa kraju jest jak dotąd. Dane to `src/map/data/country-relief.json` (ok. 170 kB), wygenerowane `node scripts/flat-map/country.mjs` (kafle Tilezen Terrain Tiles terrarium zoom 7 z `.geo-cache/`, atrybucja według warunków Tilezen/Mapzen dla danych wysokości; granice ISTAT z openpolis/geojson-italy, CC-BY; jeziora Natural Earth, domena publiczna); rysuje je `src/map/relief.ts` raz, jako 6 ścieżek bez filtrów, przeliczanych tylko przy zmianie rozmiaru okna. Warstwy paszportu i nitki oraz fokus regionu zostają bez zmian (kroki 2 i 3 B-201).
+
 ## Sprawy otwarte
 
 - **Kolejność regionów** (propozycja do decyzji Szymona, nie przesądzenie):
