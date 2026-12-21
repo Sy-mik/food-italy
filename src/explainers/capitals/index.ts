@@ -13,7 +13,7 @@ import { dishes, ICONS, iconFor, catVars } from '../../data';
 import { markOf } from '../../progress';
 import { engineFor, SIGN_ICON, type Board, type Sign } from './engine';
 import { boardLayout, createBoardView } from './board-view';
-import { CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
+import { BOARDLESS, CAPITAL_IDS, CAPITAL_OF, type CapitalId } from './members';
 import { CITIES } from './cities';
 import { CAPITAL_OF_REGION } from './members';
 import { regionName } from '../../strings';
@@ -113,12 +113,12 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const tagOfDish = (id: string) => Math.max(0, board?.tags.findIndex((t) => t?.dishes?.includes(id)) ?? 0);
   let board: Board | null = null, hover = 0, pinned = 0, raf = 0, disposed = false, opening = 0;
   /** stolice, które zamiast planszy 3×3 pokazują makietę regionu (capitals/regions); od B-103 (D-035) także mapy z papieru
-   *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso; od B-104 Rzym, L’Aquila, Perugia, Florencja; od B-105 Genua, Turyn, Mediolan; od B-106 Bolonia, Wenecja */
-  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso', 'roma', 'laquila', 'perugia', 'firenze', 'genova', 'torino', 'milano', 'bologna', 'venezia']);
+   *  regionów z płynnym przybliżaniem (SEAMLESS_REGIONS w main.ts): Matera, Bari, Neapol, Campobasso; od B-104 Rzym, L’Aquila, Perugia, Florencja; od B-105 Genua, Turyn, Mediolan; od B-106 Bolonia, Wenecja; od B-126 Aosta, Trydent, Triest (bez planszy 3×3: BOARDLESS) */
+  const REGION_CITIES = new Set(['cagliari', 'palermo', 'catanzaro', 'matera', 'bari', 'napoli', 'campobasso', 'roma', 'laquila', 'perugia', 'firenze', 'genova', 'torino', 'milano', 'bologna', 'venezia', 'aosta', 'trento', 'trieste']);
   // telefon z makietą regionu: makieta na cały ekran, pod nią pasek (phone-strip.ts): domyślnie jedna linia z daniami
   // bieżącego miejsca (B-072); plansze 3×3 mają na telefonie okno z kartami pod spodem (warianty ?phone= usunięto w B-109)
   const qs = new URLSearchParams(location.search);
-  const stripMode = phone && (REGION_CITIES.has(cityId) || qs.has('region')) && !qs.has('board3x3');
+  const stripMode = phone && (REGION_CITIES.has(cityId) || qs.has('region')) && (BOARDLESS.includes(cityId) || !qs.has('board3x3'));
   const cards = phone && !stripMode;
   let strip: PhoneStrip | null = null;
   /** moduł makiet regionów: undefined = nieładowany, null = w trakcie ładowania */
@@ -587,7 +587,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // makieta całego regionu zamiast kafla miasta z działkami (regions/), domyślnie dla stolic z REGION_CITIES; ?board3x3
     // przywraca dawną planszę. Moduł z danymi ładuje się dopiero tu.
     // ?region otwiera makietę także dla stolicy spoza REGION_CITIES (mapy z papieru regionów jeszcze bez płynnego przybliżania)
-    const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && !q.has('board3x3');
+    // stolice bez planszy 3×3 (BOARDLESS) mają tylko mapę z papieru, więc ?board3x3 ich nie dotyczy
+    const boardless = BOARDLESS.includes(city.id as CapitalId);
+    const useRegion = (REGION_CITIES.has(city.id) || q.has('region')) && (boardless || !q.has('board3x3'));
     if (useRegion && regionMod === undefined) {
       regionMod = null;
       void import('./regions').then((m) => { regionMod = m; if (!disposed && city.id === cityId) build(city); });
@@ -597,6 +599,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // każdej ładują się osobno, dopiero tutaj
     if (useRegion && regionMod && !regionMod.ready(city.id)) { void regionMod.prepare(city.id).then(() => { if (!disposed && city.id === cityId) build(city); }); return; }
     const reg = useRegion ? regionMod?.regionModel(city.id) : undefined;
+    // nieudane wczytanie mapy stolicy bez planszy 3×3: żadnej planszy (silnik rzuciłby wyjątek), tylko komunikat
+    if (!reg && boardless) { building.textContent = 'The map could not be loaded. Close it and try again.'; building.hidden = false; return; }
     regActive = !!reg; stageEl.classList.toggle('cp-has-inset', regActive);
     // płaska mapa (Sycylia: regions/sicilia-2d.ts, Sardynia: regions/flat/): bez obrotu, wokół mapy morze zamiast nieba
     root.querySelector<HTMLElement>('[data-rot]')!.hidden = !!reg?.map2d;

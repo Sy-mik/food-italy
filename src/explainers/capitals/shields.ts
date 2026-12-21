@@ -148,8 +148,9 @@ const GRIFO = [
   '.W....WW..',
 ];
 
+/** Stolice bez planszy 3×3 (BOARDLESS w members.ts) herbu nie mają: na mapie Włoch stoi przy nich kropka. */
 /** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
-const SHIELDS: Record<CapitalId, { alt: string; field: (x: number, y: number) => string }> = {
+const SHIELDS: Partial<Record<CapitalId, { alt: string; field: (x: number, y: number) => string }>> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
   milano: { alt: 'Coat of arms of Milano: a red cross on white', field: (x, y) => (x === 5 || x === 6 || y === 5 || y === 6 ? '#c0392b' : '#f4efe4') },
   // tarcza dzielona w pionie: złoto i czerwień
@@ -188,7 +189,7 @@ export const hasShield = (id: string): id is CapitalId => id in SHIELDS;
 
 /** Piksele herbu jako prostokąty SVG w jednostkach tarczy (12×14), do wstawienia we własne SVG (mapa). */
 export function shieldRects(id: CapitalId) {
-  const s = SHIELDS[id];
+  const s = SHIELDS[id]!;
   let rects = '';
   SHAPE.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === ' ') return;
@@ -199,7 +200,7 @@ export function shieldRects(id: CapitalId) {
   }));
   return rects;
 }
-export const shieldAlt = (id: CapitalId) => SHIELDS[id].alt;
+export const shieldAlt = (id: CapitalId) => SHIELDS[id]!.alt;
 
 /** Herb jako SVG o szerokości `px` (wysokość z proporcji 12:14). */
 export function shieldSvg(id: CapitalId, px = 36, cls = 'shield') {
