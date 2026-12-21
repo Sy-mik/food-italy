@@ -35,7 +35,7 @@ const VIG: Record<string, string> = {
   chianina: `
     <path class="c-green o" d="M0 80V52c20-8 48-10 70-8 14 1 24 4 30 8v28z"/>
     ${house(60, 60, 22, 14, 'c-ochre', 'c-roof')}${cypress(88, 60, 0.8, 0)}${cypress(94, 62, 0.65, -1.2)}
-    ${cow(20, 72, 1.15, 1, 0, 'c-white', false)}${cow(48, 76, 1.05, -1, -2.2, 'c-white', false)}${cow(78, 78, 0.9, 1, -3.6, 'c-white', false)}
+    ${cow(20, 74, 1.15, 1, 0, 'c-white', false)}${cow(48, 74.5, 1.05, -1, -2.2, 'c-white', false)}${cow(78, 75, 0.9, 1, -3.6, 'c-white', false)}
     <path class="l" d="M0 64h40"/>`,
   // Val d’Orcia: wzgórza pszenicy, cyprysy wzdłuż białej drogi, stół z pici przed domem
   orcia: `
@@ -64,7 +64,7 @@ const VIG: Record<string, string> = {
   // Maremma: szare krowy z rogami, buttero na koniu, owce, gospodarstwo z pecorino na półkach
   maremma: `
     <path class="c-green o" d="M0 80V54c24-6 60-8 100-2v28z"/>
-    ${rider(18, 66, 0.95, 1)}${maremmana(40, 75.5, 0.95, -1, 0)}${maremmana(14, 75.5, 0.85, 1, -2)}
+    ${rider(18, 66, 0.95, 1)}${maremmana(40, 75, 0.95, -1, 0)}${maremmana(14, 75.5, 0.85, 1, -2)}
     ${sheep(56, 77, 0.8, 1, -1)}${sheep(64, 76, 0.7, -1, -3)}
     <path class="c-stone2 o" d="M66 66V46h30v20z"/><path class="c-roof o" d="M63 47l18-8 18 8z"/>${cheeseShelf(70, 64, 2, 2, 7, 3.4)}`,
   // Colonnata: marmurowe kamieniołomy w Alpach Apuańskich, wieś, piwnica z marmurowymi wannami z lardo

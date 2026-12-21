@@ -38,7 +38,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V48c30-8 70-8 100 0v32z"/>
     ${tree(8, 56, 1, 'c-green2', 0)}${tree(26, 52, 0.9, 'c-olive', -1)}${tree(92, 56, 1, 'c-green2', -2)}
     ${house(54, 62, 30, 14, 'c-stone2', 'c-rockg', false)}<path class="c-dark o" d="M58 62V52h14v10z"/><path class="c-wood o" d="M58 53h14v1H58z"/>${[61, 68].map((x) => caciocavallo(x, 54)).join('')}
-    ${cow(20, 72, 0.95, 1, 0, 'c-grey', false)}${cow(42, 76, 0.85, -1, -2, 'c-grey', false)}${cow(80, 76, 0.85, 1, -3.4, 'c-grey', false)}`,
+    ${cow(20, 72, 0.95, 1, 0, 'c-grey', false)}${cow(42, 75.5, 0.85, -1, -2, 'c-grey', false)}${cow(80, 75.5, 0.85, 1, -3.4, 'c-grey', false)}`,
   // Picerno: wieś na wzgórzu, stojak z lucaniką w kształcie U, zagroda ze świniami, stół ze strascinati
   picerno: `
     <path class="c-green2 o" d="M0 52c14-14 30-20 44-18s28 8 36 18l20 2v26H0z"/>

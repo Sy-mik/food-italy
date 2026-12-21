@@ -41,7 +41,7 @@ const VIG: Record<string, string> = {
     <path class="c-lime o" d="M50 72V50h40v22z"/><path class="c-stone2 o" d="M49 50h42v2H49z"/><path class="c-dark o" d="M56 72V60a5 5 0 0110 0v12z"/><path class="c-dark o" d="M76 58h4v4h-4z"/>
     <path class="c-copper o" d="M58 72v-6h6v6z"/>${smoke(61, 62, 1.8)}
     ${table(68, 80, 22)}${burrata(73, 70.4)}${burrata(79, 70.4)}${burrata(85, 70.4)}
-    ${cow(16, 76, 0.85, 1, 0)}${cow(36, 78, 0.75, -1, -2.2)}`,
+    ${cow(16, 75.5, 0.85, 1, 0)}${cow(36, 76, 0.75, -1, -2.2)}`,
   // Altamura: kamienna piekarnia z piecem opalanym drewnem, bochny na deskach, stos drewna, pole pszenicy
   altamura: `
     <path class="c-wheat o" d="M0 80V56c20-6 40-6 56-2v26z"/>${wheat(4, 70, 30, 9, 0)}${wheat(10, 78, 34, 9, -1.4)}
