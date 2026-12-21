@@ -44,10 +44,10 @@ const VIG: Record<string, string> = {
     ${cypress(46, 62, 0.75, 0)}${cypress(56, 57, 0.68, -0.8)}${cypress(65, 54, 0.6, -1.6)}${cypress(73, 52, 0.52, -2.4)}
     ${house(74, 52, 20, 12, 'c-stone2', 'c-roof')}
     ${table(4, 80, 24)}${[0, 1, 2, 3].map((i) => `<path class="c-pasta o" d="M${7 + i * 5} 71.6c1-1 3 .6 4-.2.4.4.2.9-.4 1.2-1.2.6-2.6-.6-3.6.2z"/>`).join('')}
-    ${wheat(84, 80, 14, 5, -1)}`,
+    ${wheat(84, 77, 14, 5, -1)}`,
   // Siena: Campo w kształcie muszli pod Torre del Mangia, Palazzo Pubblico, stragan z panforte
   siena: `
-    <path class="c-redearth o" d="M0 80V66c20-4 60-4 100 0v14z"/><path class="l" d="M50 80L20 67M50 80l-14-13M50 80V66M50 80l14-13M50 80l30-13"/>
+    <path class="c-redearth o" d="M0 80V66c20-4 60-4 100 0v14z"/><path class="l" d="M50 77L20 67M50 77l-14-10M50 77V66M50 77l14-10M50 77l30-10"/>
     <path class="c-brick o" d="M14 66V44h56v22z"/><path class="l" d="M14 52h56M22 46v4M30 46v4M38 46v4M46 46v4M54 46v4M62 46v4"/><path class="c-brick2 o" d="M14 44h56v-2H14z"/>
     <path class="c-dark o" d="M24 66v-6a3 3 0 016 0v6zM54 66v-6a3 3 0 016 0v6z"/>
     ${tower(68, 66, 8, 54, 'c-brick', 'flat')}<path class="c-stone o" d="M67 16h10v-4H67z"/><path class="c-stone o" d="M69 12V7h6v5z"/><path class="l" d="M72 7V3"/>
