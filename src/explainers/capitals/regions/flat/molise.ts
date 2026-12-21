@@ -62,7 +62,7 @@ const VIG: Record<string, string> = {
     ${sea(40, 70, 100)}<path class="c-green2 o" d="M0 80V52c14-16 30-24 46-24s28 8 40 22l14 2v28z"/>
     ${house(26, 40, 12, 10, 'c-stone2', 'c-roof')}${house(38, 36, 12, 14, 'c-cream', 'c-roof')}${house(50, 38, 12, 12, 'c-stone2', 'c-roof')}${tower(44, 30, 6, 14, 'c-stone', 'pyr')}
     <path class="c-water o" d="M0 70c20-2 40 4 60 2s30-2 40 0v4c-10-2-20-2-40 0s-40-4-60-2z"/>
-    ${table(20, 80, 30)}${salame(26, 71.6, 'c-salame', 14)}`,
+    ${table(20, 80, 30)}<g transform="translate(40 68.6) rotate(90)">${salame(0, 0, 'c-salame', 14)}</g>`,
   // Termoli: stare miasto w murach na cyplu, port z łodzią, trabucco i garnek brodetto na nabrzeżu
   termoli: `
     ${sea(46)}${ripples([[6, 54], [40, 58, 8], [82, 56]])}
