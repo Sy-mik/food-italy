@@ -140,6 +140,7 @@
 /* węższe okno i telefon: margines wokół kartki jest mniejszy niż 44 px, więc taśma bliżej rogu, żeby nie wystawała poza ekran */
 @media (max-width: 1290px) { .fm-card-sheet::before { left: -18px; } .fm-card-sheet::after { right: -18px; } }
 @media (max-width: 860px) { .fm-card-sheet::before { left: -6px; } .fm-card-sheet::after { right: -6px; } }
+.fm-card-phone .fm-card-sheet::before, .fm-card-phone .fm-card-sheet::after { width: 60px; height: 22px; top: 8px; } /* B-196: krótsze i niżej, żeby nie zachodziły na „Close” */
 .fm-card-phone .fm-card-sheet::before { left: -6px; } .fm-card-phone .fm-card-sheet::after { right: -6px; }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 28px;
@@ -266,7 +267,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-dots i.on { background: #b8321f; box-shadow: 0 0 0 2px #fbf4e4; }
 /* telefon: karta na całą nakładkę */
 .fm-card-phone { position: absolute; display: block; padding: 0; z-index: 20; }
-.fm-card-phone .fm-card-sheet { width: calc(100% - 20px); height: calc(100% - 44px); max-height: none; margin: 38px auto 0; }
+.fm-card-phone .fm-card-sheet { width: calc(100% - 20px); height: calc(100% - 62px); max-height: none; margin: 56px auto 0; } /* B-196: kartka zaczyna się pod „Close” hosta (do 52 px), więc nie zasłania jego celu dotyku */
 .fm-card-phone .fm-card-paper { flex: 1 1 auto; }
 /* karta z fokusu regionu na mapie kraju (B-137, src/map/focus-card.ts): w body, więc na cały ekran nad kartą od dołu i paskiem */
 .fm-card-phone.fm-card-over { position: fixed; inset: 0; z-index: 1100; }
@@ -296,7 +297,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
   .fm-card:not(.fm-card-phone) { padding: 38px 12px 12px; }
   .fm-card:not(.fm-card-phone) .fm-card-sheet { max-height: calc(100dvh - 50px); }
   .fm-card-in { display: flex; flex-direction: column; padding: 8px 4px 28px; }
-  .fm-card:not(.fm-card-phone) .fm-card-nav { margin-top: 0; }
+  .fm-card:not(.fm-card-phone) .fm-card-nav { margin-top: 8px; } /* B-196: pod najgłębszą wyrwą krawędzi (5 px) plus obrót zakładki (±2,5 px), więc w wyrwach zakładki nie widać */
   .fm-card-left { display: contents; }
   .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
   .fm-card-facts { order: 2; padding: 0 10px 8px; }

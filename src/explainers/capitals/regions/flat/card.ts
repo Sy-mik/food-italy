@@ -341,12 +341,16 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     }, { passive: true });
     box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     const paper = cardEl.querySelector<HTMLElement>('.fm-card-paper')!;
+    const mid = () => inner.classList.toggle('fm-mid', inner.scrollHeight <= inner.clientHeight + 1);
     const ro = new ResizeObserver(() => {
       paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight));
       // B-194: scena z faktami na środku wysokości tekstu tylko wtedy, gdy nic się nie przewija (inaczej scena zjechałaby pod krawędź okna)
-      inner.classList.toggle('fm-mid', inner.scrollHeight <= inner.clientHeight + 1);
+      mid();
     });
-    ro.observe(paper); jagStop = () => ro.disconnect();
+    ro.observe(paper);
+    // B-196: papier na max-height nie zmienia rozmiaru, gdy font się doładuje, a zmienia się przewijanie: przelicz po załadowaniu fontu
+    document.fonts.addEventListener('loadingdone', mid);
+    jagStop = () => { ro.disconnect(); document.fonts.removeEventListener('loadingdone', mid); };
     window.addEventListener('keydown', onKey, true);
     collect();
     if (!raf) spin(performance.now());
