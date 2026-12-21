@@ -467,8 +467,9 @@ Karteczki naklejek w fokusie mają krążki dań, a miejsca w stolicy (szlak pie
 
 - **Kliknięcia:** krążek na karteczce otwiera kartę dania (osobny przycisk, co najmniej 32 px, w szerz najwyżej do sąsiedniego krążka), winieta i nazwa dużą kartę miejsca. Pieczątka w stolicy otwiera kartę miejsca, jak na planszy: miejsce bywa z kilkoma daniami, a pieczątka pokazuje jedno.
 - **Lista miejsc w panelu** ma teraz też miejsca w stolicy.
-- **Poza fokusem** naklejki są bez podpisów i dań, jak dotąd.
-- **Pomiar** (Lacjum, Chrome bez okna, kółko 3 s, mediana z 5 na przemian, obciążenie komputera ok. 27): ×1 → ×12 bez fokusu 32,0 → 30,7 klatki/s; ×3 dalej już w fokusie 30,7 → 23,7.
+- **Poza fokusem** naklejki są bez podpisów i dań, jak dotąd: pokazane we wszystkich regionach naraz karteczki zakrywają się na granicach (przy ×4 Spoleto leży na Amatrice).
+- **Regiony:** we wszystkich 20 są wszystkie naklejki sprzed zmiany, a po `unfilter` nie zostaje żaden filtr SVG.
+- **Pomiar** (Lacjum, Chrome bez okna, kółko 3 s, mediana z 5 na przemian, obciążenie komputera ok. 27): ×1 → ×12 bez fokusu 32,0 → 30,7 klatki/s; ×3 dalej już w fokusie 30,7 → 23,7 (−23%, w każdej z 5 par wolniej; do powtórzenia na nieobciążonym komputerze).
 - **Znane braki:** kadr fokusu liczy się z granic regionu, więc przy 1440 × 900 brzeg panelu ucina krążki Ascoli Piceno i Campofilone (Marche); przygaszona nazwa Perugii leży na karteczce Val di Chiana (Toskania).
 
 ### Panel regionu zaczyna się od jedzenia (B-225)
