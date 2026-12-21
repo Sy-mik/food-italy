@@ -6,6 +6,7 @@
 // (przekazane bez kopiowania), z których PNG robi główny wątek.
 import { engineFor } from './engine';
 import { CITIES } from './cities';
+import { BOARDLESS, type CapitalId } from './members';
 
 export interface SpriteMsg { city: string; urgent?: boolean }
 export interface SpritePlot { id: string; name: string; dishes: string[]; w: number; h: number; png?: Blob; px?: Uint32Array }
@@ -28,7 +29,7 @@ async function next() {
   try {
     const city = CITIES[id as keyof typeof CITIES];
     const plots: SpritePlot[] = [], transfer: Transferable[] = [];
-    if (city) {
+    if (city && !BOARDLESS.includes(id as CapitalId)) { // stolice bez planszy 3×3 nie mają działek
       const info = new Map(city.tags.map((t) => [t.id, t]));
       for (const s of engineFor(city).renderPlotPixels(city)) {
         const t = info.get(s.id)!, p: SpritePlot = { id: s.id, name: t.name, dishes: t.dishes ?? [], w: s.w, h: s.h };

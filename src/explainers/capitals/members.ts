@@ -1,9 +1,11 @@
 // Lekki indeks: które danie prowadzi do której „stolicy jedzenia” (przycisk „Food capital” w karcie dania)
 // i który region ma swoją stolicę (przycisk w panelu regionu). Wartość to id miasta z cities/.
 // Plansza z voxelami ładuje się dopiero po kliknięciu. npm run check pilnuje, żeby dania i miasta istniały.
-export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera', 'cagliari', 'campobasso', 'laquila', 'perugia'] as const;
+export const CAPITAL_IDS = ['milano', 'napoli', 'firenze', 'torino', 'bologna', 'genova', 'roma', 'venezia', 'palermo', 'catanzaro', 'bari', 'matera', 'cagliari', 'campobasso', 'laquila', 'perugia', 'aosta', 'trento', 'trieste'] as const;
 export type CapitalId = (typeof CAPITAL_IDS)[number];
-export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera', cagliari: 'Cagliari', campobasso: 'Campobasso', laquila: "L'Aquila", perugia: 'Perugia' };
+export const CAPITAL_NAMES: Record<CapitalId, string> = { milano: 'Milano', napoli: 'Napoli', firenze: 'Firenze', torino: 'Torino', bologna: 'Bologna', genova: 'Genova', roma: 'Roma', venezia: 'Venezia', palermo: 'Palermo', catanzaro: 'Catanzaro', bari: 'Bari', matera: 'Matera', cagliari: 'Cagliari', campobasso: 'Campobasso', laquila: "L'Aquila", perugia: 'Perugia', aosta: 'Aosta', trento: 'Trento', trieste: 'Trieste' };
+/** Stolice bez planszy 3×3 (B-126, PLAN-MAPY-PAPIER § 7c): wpis w CITIES niesie tylko tagi z B-125 i adresy, a jedyną planszą jest mapa z papieru. */
+export const BOARDLESS: readonly CapitalId[] = ['aosta', 'trento', 'trieste'];
 
 export const CAPITAL_OF: Record<string, CapitalId> = {
   'risotto-alla-milanese': 'milano',
@@ -166,6 +168,30 @@ export const CAPITAL_OF: Record<string, CapitalId> = {
   'prosciutto-di-norcia': 'perugia',
   'pasta-alla-norcina': 'perugia',
   'lenticchie-castelluccio': 'perugia',
+  'tegole-valdostane': 'aosta',
+  'carbonade-valdostana': 'aosta',
+  'lardo-di-arnad': 'aosta',
+  'fontina': 'aosta',
+  'seupa-valpellinentze': 'aosta',
+  'jambon-de-bosses': 'aosta',
+  'mocetta': 'aosta',
+  'strangolapreti': 'trento',
+  'zelten': 'trento',
+  'puzzone-di-moena': 'trento',
+  'strudel-di-mele': 'trento',
+  'speck-alto-adige': 'trento',
+  'schuttelbrot': 'trento',
+  'canederli': 'trento',
+  'carne-salada': 'trento',
+  'jota': 'trieste',
+  'presnitz': 'trieste',
+  'prosciutto-san-daniele': 'trieste',
+  'prosciutto-di-sauris': 'trieste',
+  'cjarsons': 'trieste',
+  'montasio': 'trieste',
+  'frico': 'trieste',
+  'gubana': 'trieste',
+  'pitina': 'trieste',
 };
 /** kod regionu (ISTAT) → stolica */
-export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera', '20': 'cagliari', '14': 'campobasso', '13': 'laquila', '10': 'perugia' };
+export const CAPITAL_OF_REGION: Record<string, CapitalId> = { '03': 'milano', '15': 'napoli', '09': 'firenze', '01': 'torino', '08': 'bologna', '07': 'genova', '12': 'roma', '05': 'venezia', '19': 'palermo', '18': 'catanzaro', '16': 'bari', '17': 'matera', '20': 'cagliari', '14': 'campobasso', '13': 'laquila', '10': 'perugia', '02': 'aosta', '04': 'trento', '06': 'trieste' };

@@ -215,7 +215,7 @@ Każdy krok to osobny commit, a po każdym jest przegląd.
 
    **Gotowe, gdy:** trzy mapy są domyślne dla swoich regionów i otwierają się wszystkimi wejściami z punktu wyżej. Kontrola przed oddaniem przechodzi, z tym że zamiast planszy pod `?board3x3` (tych plansz nie ma) sprawdza się, że `?board3x3` i nieudane wczytanie mapy nie otwierają pustej planszy. Płynne przybliżanie przechodzi kroki 3 i 6 wzorca, razem ze zrzutami przy granicy państwa.
 
-   **Stan (15 grudnia 2026): nie zaczęte.**
+   **Stan (21 grudnia 2026): zrobione w B-126, czeka na przegląd i merge.** Wybrany sposób 1 (wpis miasta bez planszy): `aosta`, `trento` i `trieste` w `CAPITAL_IDS`, `CITIES`, `CAPITAL_OF_REGION`, `REGION_CITIES` i `FLAT_LAZY`, lista `BOARDLESS` w `capitals/members.ts` (jej pilnują `?board3x3`, nieudane wczytanie mapy, worker i `map-plots.ts`), `SHIELDS` jako `Partial` (kropka zamiast herbu na mapie Włoch). Mapy `regions/flat/aosta.ts`, `trentino.ts`, `friuli.ts`, wpisy w `regions.mjs`, maski, wpisy w `SEAMLESS_REGIONS` i `CARD_DATA`. Opis i pomiary: `WIDOK-PLANSZY.md`, „Paczka 5”. Marche (7d) dostaje to samo wejście: `marche` w `BOARDLESS`.
 
    **7d. Paczka 6: Marche** (B-127; po B-126). Jak 7c: wpis w `regions.mjs` (ISTAT: `Marche`), `regions/flat/marche.ts`, miejsca z B-125, wejście tym sposobem, który wybrał B-126, i wpis `'11'` w `SEAMLESS_REGIONS`. Marche graniczy z pięcioma regionami z mapą z papieru (Emilia-Romania, Toskania, Umbria, Lacjum, Abruzja), a na wybrzeżu z Emilią-Romanią i Abruzją, więc przy obu końcach granicy na wybrzeżu będzie klin morza, chyba że wcześniej poprawi go B-128. Przy San Marino maska ma ten sam kłopot z granicą państwa co w 7c.
 

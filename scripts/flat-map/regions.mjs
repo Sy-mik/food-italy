@@ -79,4 +79,22 @@ export const REGIONS = {
     areas: { Dolomiti: [12.2, 46.35], Polesine: [11.55, 45.0], Valpolicella: [10.9, 45.56], 'Delta del Po': [12.5, 44.9],
       'Trentino-Alto Adige': [11.0, 46.45], 'Friuli-Venezia Giulia': [12.95, 46.1], Lombardia: [10.35, 45.3], 'Emilia-Romagna': [11.4, 44.85], Austria: [12.4, 46.75], 'Mare Adriatico': [13.25, 44.95] },
   },
+  aosta: {
+    istat: "Valle d'Aosta/Vallée d'Aoste", bands: [600, 1300, 2000, 2800, 3600], pad: [40, 24, 40, 26],
+    marks: { biancoMonte: [6.8651, 45.8326], cervino: [7.6586, 45.9763], granParadiso: [7.2672, 45.5178] },
+    areas: { 'Bassa Valle': [7.7, 45.72], 'Monte Rosa': [7.85, 45.9],
+      France: [6.75, 45.65], Switzerland: [7.95, 46.14], Piemonte: [7.35, 45.4] },
+  },
+  trentino: {
+    istat: 'Trentino-Alto Adige/Südtirol', bands: [200, 700, 1300, 2000, 2700], pad: [40, 24, 40, 26],
+    marks: { bolzano: 'Bolzano', merano: [11.1594, 46.6713], bressanone: [11.6567, 46.7166], ortles: [10.5447, 46.5086] },
+    areas: { Dolomiti: [11.85, 46.42], 'Val Venosta': [10.62, 46.68], 'Lago di Garda': [10.52, 45.7],
+      Lombardia: [10.12, 45.95], Veneto: [11.95, 45.85], Switzerland: [10.2, 46.75], Austria: [11.75, 47.04] },
+  },
+  friuli: {
+    istat: 'Friuli-Venezia Giulia', bands: [60, 250, 700, 1300, 2000], pad: [72, 40, 52, 48],
+    marks: { udine: 'Udine', gorizia: 'Gorizia', montasio: [13.4403, 46.4381] },
+    areas: { Carnia: [12.95, 46.27], Carso: [13.78, 45.78], 'Bassa Friulana': [13.2, 45.82],
+      Veneto: [12.55, 45.85], Austria: [13.0, 46.62], Slovenia: [14.2, 46.52], 'Mare Adriatico': [12.75, 45.45] },
+  },
 };

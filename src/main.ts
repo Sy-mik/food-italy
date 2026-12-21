@@ -23,7 +23,7 @@ import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/id
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import type { ExplainerContext } from './explainers';
-import { shieldRects } from './explainers/capitals/shields';
+import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
 import { demo, mapDesign } from './demo-flags';
@@ -94,6 +94,13 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '08': () => Promise.all([import('./explainers/capitals/regions/flat/emilia'), import('./map/clip/emilia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '05': () => Promise.all([import('./explainers/capitals/regions/flat/veneto'), import('./map/clip/veneto.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  // paczka 5 B-096 (B-126): Alpy i północny wschód, stolice bez planszy 3×3 (BOARDLESS w capitals/members.ts)
+  '02': () => Promise.all([import('./explainers/capitals/regions/flat/aosta'), import('./map/clip/aosta.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '04': () => Promise.all([import('./explainers/capitals/regions/flat/trentino'), import('./map/clip/trentino.json')])
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+  '06': () => Promise.all([import('./explainers/capitals/regions/flat/friuli'), import('./map/clip/friuli.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
 };
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
@@ -875,7 +882,8 @@ function drawCapitals() {
     .attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
     const g = select(this);
-    if (c.built) {
+    // stolica bez planszy 3×3 (Aosta, Trento, Trieste: BOARDLESS) otwiera mapę z papieru, ale herbu nie ma: kropka
+    if (c.built && hasShield(CAPITAL_OF_REGION[c.code])) {
       // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
       const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
       g.append('g').attr('class', 'capital-shield').attr('shape-rendering', 'crispEdges')
@@ -905,8 +913,8 @@ function pickCapital(c: Capital, trigger: HTMLElement) {
  *  także na telefonie (B-147).
  *  Z płynnym przybliżaniem (bez ?seamless=off) region i herb jego stolicy robią fokus regionu (B-131, od B-153 każdy
  *  region), na komputerze i telefonie; w fokusie kliknięcie innego regionu przenosi fokus. Wyjątek (B-168, D-070): na
- *  telefonie region ze stolicą z planszą otwiera od razu planszę (jak „Food capitals” w karcie), bez fokusu; regiony
- *  bez planszy (Dolina Aosty, Trydent, Friuli, Marche) zostają z fokusem. */
+ *  telefonie region ze stolicą z planszą albo mapą z papieru otwiera od razu planszę (jak „Food capitals” w karcie), bez
+ *  fokusu; region bez stolicy w CAPITAL_OF_REGION (Marche) zostaje z fokusem. */
 function goRegion(code: string, trigger?: HTMLElement | null) {
   const city = CAPITAL_OF_REGION[code];
   // B-168 (D-070): telefon, region ze stolicą z planszą: od razu plansza, jak przycisk „Food capitals” w karcie (bez fokusu)
@@ -1474,7 +1482,7 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     }, board); };
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && id === 'capitals' && extra && !cityOf(extra)) {
-    // B-130: klucz bez planszy (stolica regionu bez planszy: aosta, trento, trieste, ancona; danie takiego regionu;
+    // B-130: klucz bez planszy (stolica regionu bez wpisu w CAPITAL_IDS: ancona; od B-126 aosta, trento i trieste mają mapę z papieru; danie takiego regionu;
     // nieznane id) nie otwiera cudzej planszy (w capitals/index.ts dałby CAPITAL_IDS[0], czyli Mediolan): danie
     // otwiera swoją kartę, reszta zostaje na mapie Włoch, a adres pokazuje to, co widać (syncHash). Sam
     // #explainer/capitals (bez klucza) dalej otwiera domyślną planszę

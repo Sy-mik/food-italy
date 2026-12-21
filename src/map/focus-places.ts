@@ -23,6 +23,9 @@ const TAGS: Record<CapitalId, () => Promise<TagInfo[]>> = {
   campobasso: () => import('../explainers/capitals/cities/campobasso').then((m) => m.CAMPOBASSO.tags),
   laquila: () => import('../explainers/capitals/cities/laquila').then((m) => m.LAQUILA.tags),
   perugia: () => import('../explainers/capitals/cities/perugia').then((m) => m.PERUGIA.tags),
+  aosta: () => import('../explainers/capitals/cities/aosta').then((m) => m.AOSTA.tags),
+  trento: () => import('../explainers/capitals/cities/trento').then((m) => m.TRENTO.tags),
+  trieste: () => import('../explainers/capitals/cities/trieste').then((m) => m.TRIESTE.tags),
 };
 
 /** Wiersze listy miejsc (jak placeRows w focus-card.ts): id tagu (adres planszy <miasto>/<id>), nazwa bez drugiej części

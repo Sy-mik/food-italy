@@ -16,7 +16,7 @@ import type { GeoProjection } from 'd3-geo';
 import { demo } from './demo-flags';
 import { PLOT_WHERE } from './explainers/capitals/plot-geo';
 import { REGION_CAPITALS } from './region-capitals';
-import { CAPITAL_OF_REGION } from './explainers/capitals/members';
+import { BOARDLESS, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
 import { catVars, dishes, iconFor } from './data';
 import type { SpriteMsg, SpritePlot, SpriteReply } from './explainers/capitals/sprites.worker';
 
@@ -73,7 +73,7 @@ export function createMapPlots(viewport: Layer, projection: GeoProjection, open:
   async function onMainThread(cityId: string): Promise<Sprite[]> {
     const [{ engineFor }, { CITIES }] = await Promise.all([import('./explainers/capitals/engine'), import('./explainers/capitals/cities')]);
     const city = CITIES[cityId as keyof typeof CITIES];
-    if (!city) return [];
+    if (!city || BOARDLESS.includes(cityId as CapitalId)) return []; // stolice bez planszy 3×3 nie mają działek
     const imgs = engineFor(city).renderPlotSprites(city);
     return city.tags.flatMap((t) => { const img = imgs[t.id]; return img ? [{ id: t.id, name: t.name, dishes: t.dishes ?? [], w: img.width, h: img.height, href: img.toDataURL() }] : []; });
   }
