@@ -51,7 +51,7 @@ const DEFS: Record<string, () => RegionModel> = {
    kawałek co przy płynnym przybliżaniu (SEAMLESS_REGIONS w main.ts): capitals/index.ts woła prepare() przed regionModel(). */
 interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
 const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
-  bari: () => import('./flat/puglia'),
+  bari: () => import('./flat/puglia-board'),
   napoli: () => import('./flat/campania-board'),
   firenze: () => import('./flat/toscana'),
   milano: () => import('./flat/lombardia'),
