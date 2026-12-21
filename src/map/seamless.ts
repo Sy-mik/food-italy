@@ -1,6 +1,6 @@
 // Pilot płynnego przybliżania (B-079, krok 1 kierunku B-078; badanie R-001): spód mapy z papieru regionu, czyli
 // płycizna, wybrzeże i arkusze wysokości z regions/data/<region>.flat.json, narysowany w kamerze mapy Włoch (g.viewport,
-// d3-zoom) i przenikany samym kryciem, gdy mapa przybliża się do regionu. Najpierw Sardynia, od B-095 Kalabria, od B-103 Basilicata, Apulia, Kampania i Molise:
+// d3-zoom) i przenikany samym kryciem, gdy mapa przybliża się do regionu. Najpierw Sardynia, od B-095 Kalabria, od B-103 Basilicata, Apulia, Kampania i Molise, od B-104 Lacjum, Abruzja, Umbria i Toskania, od B-105 Liguria, Piemont i Lombardia:
 // jeden egzemplarz na region (createSeamless), regiony i ich dane wymienia SEAMLESS_REGIONS w main.ts. Bez winiet, podpisów, ramy, tytułu i szpilek:
 // znaki, nazwy i wioski mapy kraju zostają nad nim, a kliknięcia przechodzą do regionu i prowincji pod spodem.
 // Domyślnie włączony od B-094 (D-033), wyłącza go ?seamless=off (demo('seamless') w src/demo-flags.ts); main.ts wczytuje

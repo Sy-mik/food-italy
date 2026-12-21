@@ -21,6 +21,9 @@ const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '13': () => Promise.all([import('../explainers/capitals/regions/flat/abruzzo').then((m) => m.REGION), import('../explainers/capitals/cities/laquila').then((m) => m.LAQUILA.tags)]),
   '10': () => Promise.all([import('../explainers/capitals/regions/flat/umbria').then((m) => m.REGION), import('../explainers/capitals/cities/perugia').then((m) => m.PERUGIA.tags)]),
   '09': () => Promise.all([import('../explainers/capitals/regions/flat/toscana').then((m) => m.REGION), import('../explainers/capitals/cities/firenze').then((m) => m.FIRENZE.tags)]),
+  '07': () => Promise.all([import('../explainers/capitals/regions/flat/liguria').then((m) => m.REGION), import('../explainers/capitals/cities/genova').then((m) => m.GENOVA.tags)]),
+  '01': () => Promise.all([import('../explainers/capitals/regions/flat/piemonte').then((m) => m.REGION), import('../explainers/capitals/cities/torino').then((m) => m.TORINO.tags)]),
+  '03': () => Promise.all([import('../explainers/capitals/regions/flat/lombardia').then((m) => m.REGION), import('../explainers/capitals/cities/milano').then((m) => m.MILANO.tags)]),
 };
 
 /** Co karta mówi gospodarzowi w main.ts: wpis w historii i jego adres, danie z karty. */
