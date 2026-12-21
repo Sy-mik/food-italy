@@ -158,6 +158,8 @@ const LAGOONS = {
   orbetello: [[11.12, 42.40], [11.27, 42.40], [11.27, 42.47], [11.12, 42.47]],
   // Valli di Comacchio (Natural Earth ma tylko część)
   comacchio: [[12.05, 44.55], [12.25, 44.55], [12.25, 44.70], [12.05, 44.70]],
+  // laguna di Marano i Grado za wyspami Lignano i Grado (B-126)
+  marano: [[13.10, 45.715], [13.40, 45.705], [13.43, 45.735], [13.36, 45.79], [13.14, 45.80], [13.08, 45.76]],
 };
 const lagoon = raster(Object.values(LAGOONS).map((r) => [r.map(([lon, lat]) => geo(lon, lat))]));
 let nFlat = 0;
