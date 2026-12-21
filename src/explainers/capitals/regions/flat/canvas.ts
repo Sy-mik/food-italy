@@ -25,6 +25,7 @@ import { dishes, ICONS, iconFor } from '../../../../data';
 import { illustrationFor } from '../../../../illustrations';
 import type { FlatRegion, FlatLayout } from './region';
 import { inlineClone } from './base';
+import { LIGHT, SEA_TILE_KM, SEA_TILE_PX, canvas, ctx2d, free, grain, paintSea, paintSheet, rng, textures } from './dio-paint';
 
 /** Warstwa mapy w createFlatBoard (index.ts): SVG albo Canvas. */
 export interface MapLayer {
@@ -58,24 +59,7 @@ const VIG_MAX = 260, PAD = 14;
 /** brzeg i cień winiety w jednostkach pola 100 × 80 (NAKLEJKI.md, zasada 6: liczby z próby o 1/6 mniejsze) */
 const EDGE = 2.7, SH_BLUR = 5, SH_X = 1.7, SH_Y = 2.5;
 const SERIF = '"Bodoni Moda", Georgia, serif', SANS = '"Libre Franklin", system-ui, sans-serif';
-/** Światło: złota godzina, słońce od zachodu (NAKLEJKI.md, zasada 4). Dzień i wieczór z próby na razie bez przełącznika. */
-const LIGHT = { dx: 2.3, dy: 1.0, blur: 3.0, col: 'rgba(80,36,8,.42)', grade: '#ffcf8f', gradeA: 0.24 };
-/** arkusze od najniższego (NAKLEJKI.md, zasada 5) */
-const LAND = ['#efe2bd', '#d3d39a', '#aac27f', '#86a565', '#66854f'];
-const SEA_DEEP = '#2d6676', SHALLOW = '#7fb3b8';
-/** kafel głębokiego morza: 36 km, fale co 9 km */
-const SEA_TILE_KM = 36, SEA_TILE_PX = 1024;
-
 /* ---------- narzędzia ---------- */
-function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
-const ctx2d = (c: HTMLCanvasElement) => c.getContext('2d')!;
-/** Safari trzyma pamięć płótna, dopóki ma ono rozmiar; przy wielu bitmapach na zatrzymanie łatwo o limit na iOS */
-function free(c: HTMLCanvasElement | null | undefined) { if (c) c.width = c.height = 0; }
-function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-function shade(hex: string, f: number) {
-  const n = parseInt(hex.slice(1), 16), m = (v: number) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
-  return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`;
-}
 const inter = (a: number[], b: number[]) => {
   const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]), x1 = Math.min(a[0] + a[2], b[0] + b[2]), y1 = Math.min(a[1] + a[3], b[1] + b[3]);
   return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
@@ -103,45 +87,6 @@ function pathBox(d: string) {
   return x1 >= x0 ? [x0, y0, x1 - x0, y1 - y0] : null;
 }
 
-/* ---------- faktury: ziarno, włókna, brzeg cięcia, fale (raz na stronę) ---------- */
-interface Tex { noise: HTMLCanvasElement; fibres: HTMLCanvasElement; fibresW: HTMLCanvasElement; sea: HTMLCanvasElement }
-let TEX: Tex | null = null;
-function textures(): Tex {
-  if (TEX) return TEX;
-  const noise = canvas(256, 256), nx = ctx2d(noise), d = nx.createImageData(256, 256), r1 = rng(7);
-  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r1() - 0.5) * 120 + (r1() < 0.02 ? -70 : 0); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
-  nx.putImageData(d, 0, 0);
-  const fibres = canvas(512, 512), fx = ctx2d(fibres), r2 = rng(11);
-  fx.fillStyle = '#808080'; fx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 900; i++) {
-    fx.strokeStyle = r2() < 0.5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.25)'; fx.lineWidth = 0.6 + r2(); fx.beginPath();
-    const a = r2() * 6.28, l = 6 + r2() * 22, X = r2() * 512, Y = r2() * 512;
-    fx.moveTo(X, Y); fx.quadraticCurveTo(X + Math.cos(a + 0.6) * l * 0.5, Y + Math.sin(a + 0.6) * l * 0.5, X + Math.cos(a) * l, Y + Math.sin(a) * l); fx.stroke();
-  }
-  // białe włókna na przezroczystym: postrzępiony brzeg cięcia (NAKLEJKI.md, zasada 2)
-  const fibresW = canvas(256, 256), wx = ctx2d(fibresW), r3 = rng(31);
-  for (let i = 0; i < 700; i++) {
-    wx.strokeStyle = `rgba(255,251,238,${0.5 + r3() * 0.5})`; wx.lineWidth = 0.8 + r3() * 1.6; wx.beginPath();
-    const a = r3() * 6.28, l = 3 + r3() * 9, X = r3() * 256, Y = r3() * 256; wx.moveTo(X, Y); wx.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); wx.stroke();
-  }
-  // głębokie morze: kolor, włókna (nakładka 22%) i nadrukowane fale co 9 km (55%), jeden kafel 36 km
-  const waves = canvas(96, 96), vx = ctx2d(waves);
-  vx.strokeStyle = 'rgba(225,240,236,.55)'; vx.lineWidth = 2.2; vx.lineCap = 'round';
-  for (const [a, b] of [[14, 24], [62, 48], [30, 78]]) { vx.beginPath(); vx.arc(a, b, 7, Math.PI * 1.1, Math.PI * 1.9); vx.arc(a + 13, b, 7, Math.PI * 1.1, Math.PI * 1.9); vx.stroke(); }
-  const sea = canvas(SEA_TILE_PX, SEA_TILE_PX), sx = ctx2d(sea);
-  sx.fillStyle = SEA_DEEP; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
-  sx.globalAlpha = 0.22; sx.globalCompositeOperation = 'overlay'; sx.fillStyle = sx.createPattern(fibres, 'repeat')!; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
-  sx.globalCompositeOperation = 'source-over'; sx.globalAlpha = 0.55;
-  const wp = sx.createPattern(waves, 'repeat')!; wp.setTransform(new DOMMatrix().scale(SEA_TILE_PX / (96 * (SEA_TILE_KM / 9))));
-  sx.fillStyle = wp; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
-  free(waves);
-  return (TEX = { noise, fibres, fibresW, sea });
-}
-/** ziarno w pikselach bitmapy, niezależnie od skali kontekstu (k = piksele na km) */
-function grain(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, k: number, alpha: number, op: GlobalCompositeOperation = 'multiply', scale = 1) {
-  const pat = ctx.createPattern(img, 'repeat')!; pat.setTransform(new DOMMatrix().scale(scale / k));
-  ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = op; ctx.fillStyle = pat; ctx.fillRect(-1e5, -1e5, 2e5, 2e5); ctx.restore();
-}
 /** ziarno tylko tam, gdzie obrazek ma piksele */
 function grainInside(c: HTMLCanvasElement, alpha: number) {
   const t = canvas(c.width, c.height), x = ctx2d(t);
@@ -424,37 +369,10 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
   const coastBox = pathBox(GEO.coast) ?? fullBox;
   const props: { img: HTMLCanvasElement; box: number[]; alpha?: number }[] = [];
   const layers: Layer[] = [
-    { h: 0, box: pad(coastBox, 34), draw: drawSea },
-    ...sheets.map((p, i) => ({ h: 1 + i, box: pad((i ? pathBox(GEO.bands[R.bands[i - 1]]) : coastBox) ?? fullBox, 6), draw: (c: CanvasRenderingContext2D, k: number) => drawSheet(c, k, p, i) })),
+    { h: 0, box: pad(coastBox, 34), draw: (c, k) => paintSea(c, k, coast) },
+    ...sheets.map((p, i) => ({ h: 1 + i, box: pad((i ? pathBox(GEO.bands[R.bands[i - 1]]) : coastBox) ?? fullBox, 6), draw: (c: CanvasRenderingContext2D, k: number) => paintSheet(c, k, p, i) })),
     { h: 1.5, box: union(pad(coastBox, 10), pad([R.frame[0], R.frame[1], frameKm[0], frameKm[1]], 12)), draw: drawLabels },
   ];
-  function drawSea(c: CanvasRenderingContext2D, k: number) {
-    c.save(); c.lineJoin = 'round';
-    // dwie warstwy papieru wzdłuż wybrzeża (do 26 i 12 km), z cieniem i postrzępionym brzegiem; fale widać tylko dalej
-    for (const [d, col] of [[26, '#3a7a8b'], [12, '#4f92a1']] as const) {
-      c.save(); c.shadowColor = LIGHT.col; c.shadowBlur = LIGHT.blur * 0.8 * k; c.shadowOffsetX = LIGHT.dx * 0.6 * k; c.shadowOffsetY = LIGHT.dy * 0.6 * k;
-      c.fillStyle = c.strokeStyle = col; c.lineWidth = 2 * d; c.stroke(coast); c.fill(coast); c.restore();
-      c.save(); const fp = c.createPattern(tex.fibresW, 'repeat')!; fp.setTransform(new DOMMatrix().scale(1.2 / k)); c.strokeStyle = fp; c.globalAlpha = 0.35; c.lineWidth = 2 * d + 0.9; c.stroke(coast); c.restore();
-      c.fillStyle = c.strokeStyle = col; c.lineWidth = 2 * d; c.stroke(coast); c.fill(coast);
-    }
-    // płycizna przy samym brzegu: trzy pasy
-    for (const [w, a] of [[14, 0.18], [9, 0.3], [5, 0.45]]) { c.strokeStyle = SHALLOW; c.globalAlpha = a; c.lineWidth = w; c.stroke(coast); }
-    c.restore();
-  }
-  function drawSheet(c: CanvasRenderingContext2D, k: number, path: Path2D, i: number) {
-    const col = LAND[Math.min(i, LAND.length - 1)], n = Math.hypot(LIGHT.dx, LIGHT.dy);
-    // grubość arkusza po stronie cienia: trzy przesunięte kopie, ciemniejsze o 42%
-    c.fillStyle = shade(col, -0.42);
-    for (let j = 3; j >= 1; j--) { c.save(); c.translate((LIGHT.dx / n) * 0.3 * j, (LIGHT.dy / n) * 0.3 * j); c.fill(path); c.restore(); }
-    c.save(); c.shadowColor = LIGHT.col; c.shadowBlur = LIGHT.blur * k; c.shadowOffsetX = LIGHT.dx * k; c.shadowOffsetY = LIGHT.dy * k;
-    c.fillStyle = col; c.fill(path); c.restore();
-    c.fillStyle = col; c.fill(path);
-    c.save(); c.clip(path); grain(c, tex.noise, k, 0.16, 'multiply'); grain(c, tex.fibres, k, 0.18, 'overlay', 1.2); c.restore();
-    // złota godzina: jaśniejsza krawędź od strony słońca
-    c.save(); c.clip(path); c.strokeStyle = 'rgba(255,226,170,.55)'; c.lineWidth = 0.9; c.translate(0.35, 0.18); c.stroke(path); c.restore();
-    c.save(); const fp = c.createPattern(tex.fibresW, 'repeat')!; fp.setTransform(new DOMMatrix().scale(1.1 / k)); c.strokeStyle = fp; c.lineWidth = 0.7; c.lineJoin = 'round'; c.stroke(path); c.restore();
-    c.save(); c.strokeStyle = 'rgba(255,252,240,.6)'; c.lineWidth = 0.2; c.lineJoin = 'round'; c.stroke(path); c.restore();
-  }
   function drawLabels(c: CanvasRenderingContext2D, k: number) {
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     // krainy: szeryfowa kursywa z jasnym odbiciem (wytłoczone)

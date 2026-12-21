@@ -22,7 +22,7 @@ const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
   // Sardynia: mapa z papieru (flat/, 11 grudnia 2026); ?render=canvas: ta sama mapa
   // narysowana na Canvas w stylu dioramy (flat/canvas.ts, B-056)
-  cagliari: () => ({ city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT, canvasMap()) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
+  cagliari: () => ({ city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT, canvasMap(), dioMap()) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Kalabria: mapa z papieru jak Sardynia (flat/calabria.ts, 12 grudnia 2026); ?board3x3 przywraca planszę Catanzaro
   catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(CALABRIA) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Sycylia w pixel-arcie (sicilia-2d.ts, 11 grudnia 2026): tylko za flagą ?pixel (B-124, D-050); domyślnie mapa z papieru (FLAT_LAZY)
@@ -69,6 +69,8 @@ function lazyFlat(cityId: string): RegionModel | undefined {
 }
 /** ?render=canvas: mapa z papieru Sardynii na Canvas (flat/canvas.ts, B-056, D-012); domyślnie zostaje SVG */
 const canvasMap = () => new URLSearchParams(location.search).get('render') === 'canvas';
+/** ?dio: ta sama mapa SVG w stylu dioramy (B-215, podgląd na Sardynii, D-114 i D-115) */
+const dioMap = () => new URLSearchParams(location.search).has('dio');
 /** mapa regionu dla stolicy albo undefined, gdy region jeszcze jej nie ma */
 export function regionModel(cityId: string) {
   if (!DEFS[cityId]) { if (!cache.has(cityId)) { const m = lazyFlat(cityId); if (m) cache.set(cityId, m); } return cache.get(cityId); }
