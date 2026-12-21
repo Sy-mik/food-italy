@@ -99,7 +99,7 @@ export interface Seamless {
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
  *  bliższe niż tyle od poprzedniego (jak `simplify` w generatorze), dla płycizny i cieni, gdzie szczegół nie jest widoczny.
  *  `box` [zachód, południe, wschód, północ]: pierścienie przycięte do prostokąta (regiony z sąsiadami, clipBox niżej). */
-function rings(d: string, c: number[], tol = 0, box?: number[]): Float64Array[] {
+function rings(d: string, c: number[], tol = 0, box?: number[], mask?: Float64Array[]): Float64Array[] {
   const KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const out: Float64Array[] = [];
   for (const sub of d.split('M').slice(1)) {
@@ -114,9 +114,27 @@ function rings(d: string, c: number[], tol = 0, box?: number[]): Float64Array[] 
       r.push(c[1] + x / KM_LON, c[0] - y / KM_LAT);
     }
     const rc = box ? clipBox(r, box) : r;
-    if (rc.length >= 6) out.push(Float64Array.from(rc));
+    if (rc.length >= 6 && !(mask?.length && outsideMask(rc, mask))) out.push(Float64Array.from(rc));
   }
   return out;
+}
+
+/** Punkt w wielokącie maski (reguła parzystości, jak clip-rule evenodd). */
+function inRings(x: number, y: number, rs: ArrayLike<number>[]): boolean {
+  let ins = false;
+  for (const r of rs) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if ((r[i + 1] > y) !== (r[j + 1] > y) && x < ((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) ins = !ins;
+  }
+  return ins;
+}
+
+/** Pierścień bez części wspólnej z maską (B-102): żaden jego wierzchołek nie leży w masce i maska nie leży w nim (ląd
+ *  sąsiadów w prostokącie maski, np. wnętrze Basilicaty): maska i tak by go ucięła, a każdy wierzchołek kosztuje przy
+ *  przeliczeniu projekcji. Pierścień przecinający maskę samymi bokami, bez wierzchołka w środku, odpadłby błędnie, ale
+ *  wierzchołki co ok. 1 km i morze 6,5 km w masce tego nie dopuszczają. */
+function outsideMask(r: number[], mask: Float64Array[]): boolean {
+  for (let i = 0; i < r.length; i += 2) if (inRings(r[i], r[i + 1], mask)) return false;
+  return !inRings(mask[0][0], mask[0][1], [r]);
 }
 
 /** Pierścień przycięty do prostokąta (Sutherland–Hodgman, prostokąt jest wypukły, więc wynik jest dokładny dla wypełnienia;
@@ -179,7 +197,8 @@ export function createSeamless(o: {
     }
     box = [box[0] - 0.09, box[1] - 0.065, box[2] + 0.09, box[3] + 0.065];
   }
-  const ringsOf = (d: string, tol = 0) => rings(d, GEO.center, tol, box);
+  const clipRings = o.clip?.rings.map((r) => Float64Array.from(r)) ?? [];
+  const ringsOf = (d: string, tol = 0) => rings(d, GEO.center, tol, box, clipRings);
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless');
   g.dataset.seamless = code;
@@ -226,7 +245,6 @@ export function createSeamless(o: {
     g.append(cp);
     g.setAttribute('clip-path', `url(#${cp.id})`);
   }
-  const clipRings = o.clip?.rings.map((r) => Float64Array.from(r)) ?? [];
 
   let reproject = () => {};
   let ready = Promise.resolve();
