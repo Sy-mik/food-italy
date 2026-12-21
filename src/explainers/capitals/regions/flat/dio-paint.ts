@@ -124,3 +124,14 @@ export function dioPainter(R: FlatRegion): BasePainter {
     return true;
   };
 }
+
+/** Spód regionu na przezroczystym tle do płynnego przybliżania mapy kraju (src/map/seamless.ts, ?dio): warstwy morza przy
+ *  brzegu i arkusze, bez głębokiego morza (to jest morze mapy kraju), zgięć i ramy. */
+export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
+  const x = ctx2d(c), coast = new Path2D(R.geo.coast), sheets = [coast, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
+  x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
+  paintSea(x, k, coast);
+  for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
+  // ton złotej godziny tylko na lądzie: morze ma pasować do nieprzyciemnionego morza mapy kraju obok
+  x.save(); x.clip(coast); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
+}

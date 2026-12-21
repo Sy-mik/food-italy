@@ -17,7 +17,7 @@ import { dishes, ICONS, iconFor } from '../../../../data';
 import { illustrationFor } from '../../../../illustrations';
 import { PLOT_WHERE } from '../../plot-geo';
 import { REGION_CAPITALS } from '../../../../region-capitals';
-import { sticker } from './art';
+import { sticker, tapeSvg } from './art';
 import { createFlatCard, grainUrl } from './card';
 import type { FlatRegion, FlatLayout, SpotLayout, StampLayout } from './region';
 import { unfilter } from './unfilter';
@@ -73,8 +73,6 @@ function label(x: number, y: number, text: string, sub?: string, k = 1, n = 0, t
   const h0 = (sub ? 10.4 : 7.2) * k, h = n ? Math.max(h0, 10.6 * k) : h0, top = y - 5.2 * k, left = x - tw / 2, tx = x, dy = (h - h0) / 2; // dy: tekst na środku wyższej karteczki z pieczątkami
   return { left, w, bottom: top + h, cy: top + h / 2, cx: (i: number) => left + tw + 4.7 * k + i * sd, svg: `<g transform="rotate(${(text.length % 3) - 1.2} ${x} ${y})" filter="url(#fm-stickC)"><rect class="lbl-bg" x="${left}" y="${top}" width="${w}" height="${h}" rx="${k}"/><text class="lbl" x="${tx}" y="${y + dy}" text-anchor="middle">${esc(text)}</text>${sub ? `<text class="lbl2" x="${tx}" y="${y + dy + 3.9 * k}" text-anchor="middle">${esc(sub)}</text>` : ''}</g>${tape ? tapeSvg(left, top, w, k) : ''}` };
 }
-/** Dwa paski taśmy w górnych rogach karteczki (NAKLEJKI.md, zasada 7), przekrzywione w przeciwne strony. */
-const tapeSvg = (left: number, top: number, w: number, k: number) => [[left + 0.8 * k, -28], [left + w - 0.8 * k, 26]].map(([x, a]) => `<g transform="translate(${x.toFixed(2)} ${(top + 0.5 * k).toFixed(2)}) rotate(${a}) scale(${k})"><path fill="#e8ce96" fill-opacity=".85" d="M-2.3-.85h4.6v1.7h-4.6z"/><path fill="#b8553a" fill-opacity=".35" d="M-1.9-.85h.4v1.7h-.4zM-.9-.85h.4v1.7h-.4zM.1-.85h.4v1.7h-.4zM1.1-.85h.4v1.7h-.4z"/></g>`).join('');
 /** Tytuł z wyciętych liter, każda na swoim skrawku (NAKLEJKI.md, zasada 10); szerokości liter z kroju strony. */
 function titleSvg(R: FlatRegion) {
   const c = document.createElement('canvas').getContext('2d')!;

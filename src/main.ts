@@ -61,8 +61,13 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] } }>> = {
-  '20': () => import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP })),
+const DIO = new URLSearchParams(location.search).has('dio');
+const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
+  // ?dio: Sardynia w stylu dioramy (podgląd, D-114), z winietami dioramy i ich wielkością jak na planszy
+  '20': () => (DIO
+    ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
+      .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
+    : import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP }))),
   '18': () => Promise.all([import('./explainers/capitals/regions/flat/calabria'), import('./map/clip/calabria.json')])
     .then(([m, c]) => ({ R: m.CALABRIA_MAP, clip: c.default })),
   // paczka 1 B-096 (B-103): południe
@@ -367,9 +372,9 @@ function seamlessZoom(ev?: Event | null) {
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip }]) => {
+  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip, dio }]) => {
     const s = m.createSeamless({
-      R, clip, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
+      R, clip, dio, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
       under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
@@ -390,7 +395,7 @@ function loadSeamless(code: string) {
     s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
-    if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
+    if (SEAMLESS_MODE === 'svg' && !(DIO && code === '20')) seamlessLoading.delete(code);
     console.warn('seamless: paper base failed to load for region', code, e);
   });
 }
