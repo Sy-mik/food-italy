@@ -106,10 +106,10 @@ const seamlessUnder: Record<string, SVGGElement[]> = {};
 const underGroup = (code: string) => { const g = viewport.append('g'); (seamlessUnder[code] ??= []).push(g.node()!); return g; };
 const gSeamlessShadow = SEAMLESS_CODES.map((code) => [code, underGroup(code).append('path').attr('class', 'land-shadow')] as const);
 const gRegions = viewport.append('g').attr('class', 'regions');
-// ?relief (B-203): spód z papieru całych Włoch pod regionami (src/map/relief.ts); bez flagi nic nie powstaje
-// dane spodu to osobny chunk ładowany tylko z flagą; pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
+// spód z papieru całych Włoch pod regionami (B-203, src/map/relief.ts), domyślnie od B-209; ?relief=off przywraca dawny wygląd
+// dane spodu to osobny chunk; pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
 let drawRelief: (() => void) | null = null;
-if (new URLSearchParams(location.search).has('relief')) void import('./map/relief').then((m) => {
+if (new URLSearchParams(location.search).get('relief') !== 'off') void import('./map/relief').then((m) => {
   svg.classed('relief', true);
   drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
   drawRelief();
