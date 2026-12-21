@@ -97,7 +97,7 @@ export const REGION: FlatRegion = {
     piadina: { vig: 'piadina', off: [22, -10] },
     culatello: { vig: 'culatello', off: [8, -27] },
     prosciutto: { vig: 'prosciutto', off: [-30, 6] },
-    cappellacci: { vig: 'cappellacci', off: [10, -26] },
+    cappellacci: { vig: 'cappellacci', off: [10, -38] },
     salumeria: { stamp: [20, -14], short: 'Salumeria' },
     osteria: { stamp: [40, -14], short: 'Osteria', glyph: JUG },
     sfoglina: { stamp: [60, -14], short: 'Sfoglina' },

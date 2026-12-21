@@ -89,7 +89,7 @@ export const REGION: FlatRegion = {
   vigW: 24, ui: 1.05,
   spots: {
     vesuvio: { vig: 'vesuvio', off: [30, -18] },
-    bufala: { vig: 'bufala', off: [-26, -22], name: 'Castel Volturno' },
+    bufala: { vig: 'bufala', off: [-26, -34], name: 'Castel Volturno' },
     limoni: { vig: 'limoni', off: [-10, 30], name: 'Sorrento' },
     gragnano: { vig: 'gragnano', off: [30, 14] },
     pozzuoli: { vig: 'pozzuoli', off: [-30, 4] },

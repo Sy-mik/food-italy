@@ -108,7 +108,7 @@ export const REGION: FlatRegion = {
     marcite: { vig: 'marcite', off: [-4, 40] },
     brianza: { vig: 'brianza', off: [16, 22] },
     novara: { vig: 'novara', off: [-30, -12] },
-    mantova: { vig: 'mantova', off: [6, -24] },
+    mantova: { vig: 'mantova', off: [6, -36] },
     bergamo: { vig: 'bergamo', off: [30, 18] },
     xmas: { stamp: [-22, -2], short: 'Christmas market', glyph: XMAS },
     panettone: { stamp: [-6, -18], short: 'Panettone' },
