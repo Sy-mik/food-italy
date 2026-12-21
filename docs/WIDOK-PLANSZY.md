@@ -274,6 +274,13 @@ Przed i po B-095 (6 przebiegów na wariant; „przed” przy przybliżaniu Kalab
 
 Kalabria ze spodem z papieru ma ok. 55–65% klatek mapy bez spodu (Sardynia ok. 70–80%): spód Kalabrii jest większy (ląd i góry sąsiadów do maski, pięć arkuszy wysokości) i rysuje się w masce. Próbne wyłączenie samej maski, naklejek albo spodu w Chrome na komputerze nie wskazało jednego winowajcy. Sardynia przed i po jest w granicach rozrzutu. Do powtórzenia na nieobciążonym komputerze i na prawdziwym telefonie przed paczkami B-096; gdyby spadek był odczuwalny, pierwsze do sprawdzenia jest uproszczenie arkuszy sąsiadów przy maskowaniu albo bitmapa (`?seamless=img`).
 
+### Porządki po B-095 (B-102)
+
+- **Linie od naklejek w morzu.** Naklejka, która stoi dalej od swojego miejsca niż 1,2 szerokości winiety (`LEAD_VIG` w `src/map/seamless.ts`), dostaje cienką przerywaną linię (`.fm .lead`, jak na planszy) do kropki na prawdziwym punkcie miejsca (`.seamless-pin`). Kalabria: Pizzo 40 km, Tropea 35, Spilinga 31 (winieta 24 km); Rossano 28 i Reggio 26 bez linii. Reguła jest ogólna, dla każdego regionu z `SEAMLESS_REGIONS`; miejsca z `near` (bez własnego punktu) linii nie mają.
+- **Miejsca na placu w Catanzaro** (osteria, salumeria, forno) mają od B-102 winiety (`VIG_CALABRIA`) zamiast pieczątek w Zatoce Squillace; punkt to miasto (`at`), więc linie do niego prowadzą z morza.
+- **Tańsza maska.** Pierścienie spodu bez części wspólnej z maską (ląd sąsiadów w jej prostokącie) odpadają przed rzutem (`outsideMask`): 55 pierścieni, ok. 1,4 tys. z ok. 23 tys. wierzchołków grupy spodu Kalabrii; żaden nie przecina maski, więc wygląd jest ten sam. Zysk w klatkach niezmierzony (WebKit bez GPU: mediana 17 ms przed i po).
+- **Przyciski +/−** przybliżają wokół środka całego SVG, który na wąskim oknie z kartą leży wyżej niż środek części nad kartą, więc `targetedRegions` sprawdza oba środki (na prawdziwym telefonie przycisków nie ma: `@media (hover: none)`).
+
 ### Jak dodać kolejny region (B-096)
 
 Wzorzec dla regionu z mapą z papieru, który ma sąsiadów (wszystkie 13 spod `?region`). Mapy, winiety i miejsca już są (`regions/flat/<region>.ts`, eksport `REGION`, bez scen dużej karty, więc nie trzeba ich dzielić jak Kalabrii).
