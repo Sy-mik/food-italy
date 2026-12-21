@@ -468,12 +468,13 @@ function fillPlaces(code: string) {
   void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 
+/** Trasa startu strony (route(…, true)) i fokus na pierwszym wpisie historii (B-186): taki wpis ✕ i Esc na planszy tylko
+ *  podmieniają (history.back wyszłoby ze strony); fokus z linku zmienionego w trakcie sesji ma wpis własny, który zdejmują.
+ *  shortcut: pierwszy wpis rozpoznany tylko przy starcie strony (boot); po „wstecz” na niego z dalszej sesji ✕/Esc zdejmują wpis, więc wychodzą ze strony. */
+let bootRoute = false, focusFirst = false;
 /** Wejście w fokus albo przeniesienie go na inny region. `push`: nowy wpis w historii (kliknięcie); `replace`: adres
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
  *  B-137). `frame`: kamera leci do regionu. */
-/** Trasa startu strony (route(…, true)) i fokus na pierwszym wpisie historii (B-186): taki wpis ✕ i Esc na planszy tylko
- *  podmieniają (history.back wyszłoby ze strony); fokus z linku zmienionego w trakcie sesji ma wpis własny, który zdejmują. */
-let bootRoute = false, focusFirst = false;
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true) {
   const hash = focusHash(code);
   if (!focusCode) {
