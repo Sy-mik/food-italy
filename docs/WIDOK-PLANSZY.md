@@ -461,6 +461,16 @@ D-052 (16 grudnia 2026): kliknięcie regionu z mapą z papieru w kamerze mapy kr
 
 Sprawdzone w Chrome (komputer 1440 × 900 i telefon 390 × 844 z dotykiem, Playwright, serwer `vite`): wejście w Sardynię i Kampanię, Kampania → Basilicata → Kampania → Lacjum (plansza Rzymu, „wstecz” wraca do mapy), Esc, morze, „wstecz” i „dalej”, oddalenie kółkiem, link i przeładowanie, `?seamless=off`, danie z panelu i „wstecz”, zmiana okna, naklejka i dwa razy „wstecz”, ograniczony ruch, warstwa paszportu; konsola bez błędów. Przesuwanie w fokusie Kampanii (×7,4, komputer, trzy przebiegi): Chrome 59–60 klatek/s (bez fokusu w tym samym kadrze, z trzema spodami: 52–55), WebKit 35–42 (bez fokusu 26–29). Prawdziwego iPhone'a nie sprawdzano.
 
+### Dania na naklejkach w fokusie (B-223)
+
+Karteczki naklejek w fokusie mają krążki dań, a miejsca w stolicy (szlak pieczątek, w Rzymie lupa z PR #100) stoją na mapie kraju jak na planszy. Układ, karteczki, pieczątki i lupa są w `regions/flat/marks.ts`, wspólne dla planszy (`flat/index.ts`) i `src/map/seamless.ts`. Nazwy i dania pochodzą z tagów stolicy (`cityTags` w `src/map/focus-places.ts`), więc przybliżenie do regionu pobiera dodatkowo plik jej miasta (Rzym 12 kB, Mediolan 19 kB gzip).
+
+- **Kliknięcia:** krążek na karteczce otwiera kartę dania (osobny przycisk, co najmniej 32 px, w szerz najwyżej do sąsiedniego krążka), winieta i nazwa dużą kartę miejsca. Pieczątka w stolicy otwiera kartę miejsca, jak na planszy: miejsce bywa z kilkoma daniami, a pieczątka pokazuje jedno.
+- **Lista miejsc w panelu** ma teraz też miejsca w stolicy.
+- **Poza fokusem** naklejki są bez podpisów i dań, jak dotąd.
+- **Pomiar** (Lacjum, Chrome bez okna, kółko 3 s, mediana z 5 na przemian, obciążenie komputera ok. 27): ×1 → ×12 bez fokusu 32,0 → 30,7 klatki/s; ×3 dalej już w fokusie 30,7 → 23,7.
+- **Znane braki:** kadr fokusu liczy się z granic regionu, więc przy 1440 × 900 brzeg panelu ucina krążki Ascoli Piceno i Campofilone (Marche); przygaszona nazwa Perugii leży na karteczce Val di Chiana (Toskania).
+
 ### Telefon: stuknięcie regionu otwiera planszę stolicy (B-168, D-070)
 
 17 grudnia 2026. Na telefonie (`isPhone()`) stuknięcie regionu na mapie albo herbu jego stolicy, gdy region ma planszę stolicy (`CAPITAL_OF_REGION`), otwiera planszę tą samą drogą co „Food capitals” w karcie regionu (`showExplainer('capitals', …)`: ten sam wjazd i ten sam wpis w historii), bez fokusu regionu. Regiony bez planszy zostają z fokusem, komputer bez zmian (kliknięcie regionu = fokus). Zmienia to B-131 i B-153 tylko na telefonie: zdania o fokusie po kliknięciu regionu dotyczą na telefonie już tylko regionów bez planszy. „Wstecz” z planszy wraca na mapę Włoch w widoku sprzed stuknięcia (adres bez wpisu), „dalej” otwiera planszę. Wyszukiwarka, lista regionów i link `#region/<kod>` robiły wtedy dalej fokus; poprawia to B-170 (niżej).

@@ -367,9 +367,9 @@ function seamlessZoom(ev?: Event | null) {
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code]()]).then(async ([m, { R, clip }]) => {
+  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip }, tags]) => {
     const s = m.createSeamless({
-      R, clip, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
+      R, clip, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
       under: seamlessUnder[code],
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
@@ -382,6 +382,7 @@ function loadSeamless(code: string) {
         if (place && focusCode === code) void openFocusPlace(place).then((ok) => { if (!ok) board(); }, board);
         else board();
       },
+      openDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
     });
     await s.ready;
     seamless.set(code, s);
