@@ -1,5 +1,7 @@
-// Toskania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Florencji
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Florencji (cities/firenze.ts), punkty miejsc z plot-geo.ts.
+// Toskania jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-104 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Florencji (cities/firenze.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: wybrzeże, wyspy i arkusze wysokości z regions/data/toscana.flat.json (scripts/flat-map/build.mjs), miasta
 // i Monte Amiata (1738 m, tag ele) z OpenStreetMap. Umowne: kolory, rysunki, przesunięcia naklejek i pieczątki czterech
@@ -89,8 +91,8 @@ export const REGION: FlatRegion = {
   vig: VIG,
   vigW: 30, ui: 1.25,
   spots: {
-    chianina: { vig: 'chianina', off: [26, -6] },
-    orcia: { vig: 'orcia', off: [18, 30] },
+    chianina: { vig: 'chianina', off: [26, -6], name: 'Val di Chiana' },
+    orcia: { vig: 'orcia', off: [18, 30], name: 'Val d’Orcia' },
     siena: { vig: 'siena', off: [-26, 2] },
     livorno: { vig: 'livorno', off: [-34, 6] },
     maremma: { vig: 'maremma', off: [-30, 18] },

@@ -1,5 +1,7 @@
-// Umbria jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, alternatywa ?region na planszy Perugii
-// (domyślnie zostaje plansza 3×3). Tagi i treści z planszy Perugii (cities/perugia.ts), punkty miejsc z plot-geo.ts.
+// Umbria jako mapa z papieru (regions/flat): noc 12/13 grudnia 2026, od B-104 (D-035) domyślna plansza stolicy
+// (?board3x3 przywraca planszę 3×3) i spód płynnego przybliżania mapy Włoch (src/map/seamless.ts, SEAMLESS_REGIONS w main.ts;
+// naklejki dostają miejsca z `vig`, `name` to podpis z planszy).
+// Tagi i treści z planszy Perugii (cities/perugia.ts), punkty miejsc z plot-geo.ts.
 //
 // Z danych: arkusze wysokości i Trasimeno (płaska tafla z DEM) z regions/data/umbria.flat.json
 // (scripts/flat-map/build.mjs), miasta i Monte Vettore (2476 m, tag ele, szczyt już w Marche) z OpenStreetMap.
