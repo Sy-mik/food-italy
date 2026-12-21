@@ -1,6 +1,6 @@
 // Mapy regionów: cały region w uproszczeniu zamiast kafla miasta z działkami 3×3. Stolica z mapą (REGION_CITIES
 // w capitals/index.ts) otwiera ją domyślnie, ?board3x3 przywraca dawną planszę; moduł ładuje się dopiero wtedy.
-// Makiety 3D wysp (Sycylia, Sardynia) usunięto w B-108 (D-040). Tagi mapy są te same co na planszy
+// Makiety 3D wysp (Sycylia, Sardynia) usunięto w B-108 (D-040); pixel-art Sycylii jest od B-124 za flagą ?pixel. Tagi mapy są te same co na planszy
 // miasta, więc panel z miejscami i daniami działa bez zmian.
 import { engine, engineFor, type City } from '../engine';
 import { createBoard as createBoard2d, closeup2d, SICILIA_2D_LEDE, SICILIA_2D_ALT, OSM_CREDIT } from './sicilia-2d';
@@ -10,6 +10,7 @@ import { CAGLIARI } from '../cities/cagliari';
 import { CATANZARO } from '../cities/catanzaro';
 import { CITIES } from '../cities';
 import type { FlatRegion } from './flat/region';
+import { PIXEL } from '../../../demo-flags';
 
 /** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia i Kalabria z papieru, flat/) zamiast makiety 3D: bez obrotu.
  *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty, `go` przechodzi
@@ -24,11 +25,11 @@ const DEFS: Record<string, () => RegionModel> = {
   cagliari: () => ({ city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(SARDEGNA_FLAT, canvasMap()) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Kalabria: mapa z papieru jak Sardynia (flat/calabria.ts, 12 grudnia 2026); ?board3x3 przywraca planszę Catanzaro
   catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(CALABRIA) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
-  // Sycylia: płaska mapa 2D (sicilia-2d.ts, 11 grudnia 2026)
-  palermo: () => ({ city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true }),
+  // Sycylia w pixel-arcie (sicilia-2d.ts, 11 grudnia 2026): tylko za flagą ?pixel (B-124, D-050); domyślnie mapa z papieru (FLAT_LAZY)
+  ...(PIXEL ? { palermo: () => ({ city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true }) } : {}),
 };
 /* Mapy z papieru kolejnych regionów (noc 12/13 grudnia 2026, Szymon: „alternatywa do obecnych widoków”): pod ?region,
-   a regiony z płynnym przybliżaniem mapy Włoch domyślnie (D-035; od B-103 Basilicata, Apulia, Kampania i Molise, od B-104 Lacjum, Abruzja, Umbria i Toskania, od B-105 Liguria, Piemont i Lombardia, od B-106 Emilia-Romania i Wenecja Euganejska, od B-126 Dolina Aosty, Trydent-Górna Adyga i Friuli-Wenecja Julijska; lista
+   a regiony z płynnym przybliżaniem mapy Włoch domyślnie (D-035; od B-103 Basilicata, Apulia, Kampania i Molise, od B-104 Lacjum, Abruzja, Umbria i Toskania, od B-105 Liguria, Piemont i Lombardia, od B-106 Emilia-Romania i Wenecja Euganejska, od B-126 Dolina Aosty, Trydent-Górna Adyga i Friuli-Wenecja Julijska, od B-124 Sycylia; lista
    REGION_CITIES w capitals/index.ts); ?board3x3 przywraca planszę 3×3. Każda ładuje się osobno (dane ok. 250 kB), ten sam
    kawałek co przy płynnym przybliżaniu (SEAMLESS_REGIONS w main.ts): capitals/index.ts woła prepare() przed regionModel(). */
 interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
@@ -49,11 +50,12 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   aosta: () => import('./flat/aosta'),
   trento: () => import('./flat/trentino'),
   trieste: () => import('./flat/friuli'),
+  palermo: () => import('./flat/sicilia'),
 };
 const FLAT_CREDIT = 'Region borders: ISTAT via openpolis/geojson-italy (CC BY). Lakes: Natural Earth. Towns and peaks: © OpenStreetMap contributors (ODbL).';
 const flatLoaded = new Map<string, FlatMod | null>();
 /** dane regionu są gotowe (albo region ich nie potrzebuje) */
-export const ready = (cityId: string) => !FLAT_LAZY[cityId] || flatLoaded.has(cityId);
+export const ready = (cityId: string) => !FLAT_LAZY[cityId] || !!DEFS[cityId] || flatLoaded.has(cityId);
 /** ładuje mapę z papieru regionu stolicy; po błędzie zostaje zwykła plansza */
 export async function prepare(cityId: string) {
   if (ready(cityId)) return;
@@ -93,5 +95,5 @@ export interface Closeup {
 /** Zbliżenie miejsca `tagId` albo null, gdy go nie ma (wtedy zostaje samo przybliżenie kamery na mapie). Zbliżenia ma
  *  tylko mapa 2D Sycylii; mapy z papieru nie kładą zbliżeń: kliknięte miejsce otwiera dużą kartę (RegionModel.card). */
 export function closeup(cityId: string, tagId: string): Closeup | null {
-  return cityId === 'palermo' ? closeup2d(tagId) : null;
+  return cityId === 'palermo' && PIXEL ? closeup2d(tagId) : null;
 }
