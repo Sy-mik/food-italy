@@ -44,7 +44,7 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   roma: () => import('./flat/lazio'),
   genova: () => import('./flat/liguria'),
   laquila: () => import('./flat/abruzzo'),
-  campobasso: () => import('./flat/molise'),
+  campobasso: () => import('./flat/molise-board'),
   perugia: () => import('./flat/umbria'),
   matera: () => import('./flat/basilicata-board'),
   aosta: () => import('./flat/aosta'),
