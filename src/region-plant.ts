@@ -29,7 +29,22 @@ const cactus = () => {
     <path d="${ROCKS}" fill="#5a5048"/><path d="M46 173c6-8 22-9 30-2-4 4-5 10-4 19H50c-5-6-6-12-4-17z" fill="#6d6259"/><path d="M107 174c13-2 25 5 28 16h-20c0-7-3-12-8-16z" fill="#453c36"/></svg>`;
 };
 
+/** dynia: środek, promienie; żebra to coraz węższe elipsy */
+const squash = (x: number, y: number, rx: number, ry: number, [dark, mid, light]: string[]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${dark}"/>
+  ${[[-0.6, 0.38, mid], [0.6, 0.38, dark], [-0.3, 0.36, light], [0.32, 0.36, mid], [0, 0.32, light]].map(([dx, w, col]) => `<ellipse cx="${x + rx * +dx}" cy="${y}" rx="${rx * +w}" ry="${ry * (1.02 - Math.abs(+dx) * 0.2)}" fill="${col}" stroke="${dark}" stroke-width="1.4"/>`).join('')}
+  <path d="M${x - 4} ${y - ry + 4}c0-8-3-12-8-16l7-4c6 4 9 11 10 20z" fill="#6f7f3e"/><path d="M${x} ${y - ry + 3}c0-7-2-12-6-17l2-1.400c6 4 8 11 9 18.400z" fill="#4f5f2c"/>`;
+const pumpkins = () => {
+  const LEAF = 'M0 0c-16-2-26-12-27-25 7 1 10 0 14-4 1-10 7-16 15-18 5 8 11 10 19 9 2 9-1 15-7 19 3 5 3 9 0 14-5-1-9 0-14 5z';
+  const leaves = [[40, 118, -22, 1.05], [128, 112, 24, 1.1], [84, 84, 2, 1]].map(([x, y, a, s]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+  const VINE = 'M28 150C10 120 24 86 52 92M132 132c22-12 26-38 8-48-10-5-17 5-10 11M60 110C62 98 72 92 84 84', GROUND = 'M6 190c4-10 16-14 30-12 28-6 62-6 92 0 14-2 26 2 30 12z';
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${leaves.map((t) => `<path d="${LEAF}" transform="${t}"/>`).join('')}<path d="${VINE}" fill="none" stroke-width="10"/><ellipse cx="62" cy="142" rx="47" ry="36"/><ellipse cx="122" cy="160" rx="31" ry="23"/><path d="M58 110l-8-20 8-4 10 22zM118 140l-7-15 7-3 8 17z"/><path d="${GROUND}"/></g>
+    <path d="${VINE}" fill="none" stroke="${G2}" stroke-width="3.400" stroke-linecap="round"/>${leaves.map((t, i) => `<g transform="${t}"><path d="${LEAF}" fill="${[G, G3, G][i]}"/><path d="M0 0C-2-14 0-28 2-40M-2-14l-15-8M-1-18l15-10" fill="none" stroke="${G2}" stroke-width="1.800" stroke-linecap="round"/></g>`).join('')}
+    <path d="${GROUND}" fill="#8a6a45"/><path d="M60 190c6-8 40-9 98 0z" fill="#6f5436"/>${squash(62, 142, 47, 36, ['#4f6b52', '#6f8a68', '#8ea583'])}${squash(122, 160, 31, 23, ['#b4571d', '#d9772b', '#ea9440'])}</svg>`;
+};
+
 const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
+  '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
+    text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
 };

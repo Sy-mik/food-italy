@@ -128,6 +128,18 @@ function landLight(c: CanvasRenderingContext2D, land: Path2D, R: FlatRegion) {
   c.restore();
 }
 
+/** Woda jezior w kadrze regionu (R.lakes) na wierzchu arkuszy, z wąskim cieniem przy zachodnim brzegu. */
+function paintLakes(c: CanvasRenderingContext2D, R: FlatRegion) {
+  if (!R.lakes) return;
+  const [x, y, w, h] = R.geo.viewBox, coast = new Path2D(R.geo.coast), water = new Path2D();
+  water.rect(x, y, w, h); water.addPath(coast);
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.clip(water, 'evenodd');
+  c.fillStyle = '#4b9ab5'; c.fillRect(x, y, w, h);
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(190,228,230,.5)'; c.lineWidth = 1.3; c.stroke(coast);
+  c.translate(0.45, 0.2); c.strokeStyle = 'rgba(30,45,50,.45)'; c.lineWidth = 0.9; c.stroke(coast);
+  c.restore();
+}
+
 /** Rysuje na płótnie `c` prostokąt mapy `box` [x, y, w, h] km, `k` pikseli na km. `false`: przerwane, bo `live()` już nie jest prawdą. */
 export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live: () => boolean) => Promise<boolean>;
 
@@ -166,6 +178,7 @@ export function dioPainter(R: FlatRegion): BasePainter {
         if (!live()) return false;
         c.save(); if (mask) c.clip(mask, 'evenodd'); paintSheet(c, k, p, i); c.restore();
       }
+      paintLakes(c, R);
     }
     if (R.geo.region) paintSheet(c, k, nb, 0, NEIGHBOUR);
     // zgięcia mapy przez środek (zasada 10): jasna i ciemna linia
@@ -186,5 +199,6 @@ export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number
   paintSea(x, k, own, !R.mask);
   if (R.geo.region) { x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(nb); x.restore(); }
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
+  paintLakes(x, R);
   landLight(x, own, R);
 }

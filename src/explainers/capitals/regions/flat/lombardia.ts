@@ -100,7 +100,9 @@ const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y
 
 export const REGION: FlatRegion = {
   city: 'milano', code: '03', name: 'Lombardia',
-  geo: GEO,
+  // dwie krainy przesunięte z punktów generatora: karteczka Mantui i granica regionu zasłaniały ich nazwy
+  geo: { ...GEO, areas: { ...GEO.areas, 'Valcamonica': [14, -34], 'Pianura Padana': [2, 47] } },
+  lakes: true,
   bands: ['100', '300', '1000', '2000', '3000'],
   vig: VIG,
   vigW: 28, ui: 1.15,
@@ -121,8 +123,9 @@ export const REGION: FlatRegion = {
   townsLeft: ['varese'],
   outAreas: ['Switzerland', 'Piemonte', 'Emilia-Romagna', 'Veneto', 'Trentino-Alto Adige'], seas: [],
   decor: peak('adamello', 'Adamello 3539 m', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(128, 100, 1.1)}</g>${scaleBar(-140, 125, '#3b2a1c')}`,
+    + `<g color="#3b2a1c">${compass(128, 100, 1.1)}</g>${scaleBar(-95, 125, '#3b2a1c')}`,
   frame: [-150, -130, 150, 135],
+  frames: ['duomo', 'rice'].map((f) => `fm-frame-biscione fm-frame-${f}`),
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };
