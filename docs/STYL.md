@@ -117,6 +117,28 @@ Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terra
 
 **Kontrola:** każdą nową ilustrację porównaj z serią na stronie pilotażu, w zakładce „Series”. Szukaj innego kąta, światła, palety albo tła i odrzucaj obrazy, które odstają.
 
+## Styl okładek (G, od 22 grudnia 2026)
+
+Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i na próbę w daniach na stronie (mapa, listy, karty): `?dishes=cover`. Bez flagi strona pokazuje zwykłe ilustracje. Gotowe dania: Sycylia.
+
+**Wspólne zasady:**
+- **Jeden bohater.** Jeden duży przedmiot albo jedzenie robi układ całego obrazu. Bez talerza i bez kilku małych rysunków obok siebie.
+- **Kontur:** ciemny atrament `#241a22`, gruby, o równej grubości, z zaokrąglonymi łączeniami.
+- **Kolory:** płaskie, 2–4 mocne na rysunek, bez gradientów. Bierzemy je z samego jedzenia i miejsca (Bronte: zieleń i fiolet pistacji, czerń lawy), nie z flagi. Stałe: krem `#fff6e0`, żółty `#f7c51e`, czerwony `#d3261c`, pomarańczowy `#e8842a`, fiolet `#74305a`, zieleń `#4f8f34`.
+- **Skrót ważniejszy niż przepis:** pokazujemy to, po czym danie się poznaje (ogony sarde a beccafico, śmietana na granicie), także kosztem proporcji.
+
+**Dania (ikony):**
+- Pole 100 × 100, kontur 4, drobne kreski 2–3, biały brzeg `#fffaf0` dookoła całej sylwetki, pojedynczy jasny odblask. SVG do około 10 kB.
+- Najwyżej 2–3 duże kształty. Danie ma być rozpoznawalne w 22 px; sprawdzamy je na zieleni mapy w 22, 27 i 44 px obok reszty serii.
+- Bez ziarna: poniżej około 100 px i tak go nie widać.
+- Nowe danie dopisujemy do skryptu (`scripts/cover-dishes-sicilia.mjs`). Skrypt zapisuje `src/illustrations/cover/<id-dania>.svg`, a strona sama go wykrywa.
+- Automatyczne przerabianie starych ilustracji na ten styl nie działa: talerze zostają, a kolory się psują.
+
+**Druk i duże obrazy (od około 100 px):**
+- Cienie robi ziarno tej samej czerni zamiast półtonów, kolor jest minimalnie przesunięty względem konturu, a linie lekko drżą.
+- Tytuł: Bodoni Moda, kursywa 800, tylko nazwa miejsca albo regionu.
+- Plansza miejsca ma proporcje 320 × 200. Wzór i skrypt: `docs/druk/ksiazeczka-sycylia/plansze-bronte/`.
+
 ## Telefon
 
 - **Do 800 px szerokości:** mapa zajmuje cały ekran, a panel jest kartą wysuwaną od dołu (src/bottom-sheet.ts). Karta ma trzy pozycje: pasek (108 px), pół ekranu i pełny ekran. Przeciąga się ją za uchwyt albo za treść, a stuknięcie w uchwyt przechodzi do następnej pozycji. Wybór regionu lub dania podnosi kartę do połowy, a mapa kadruje się w części nad kartą.
