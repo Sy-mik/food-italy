@@ -10,6 +10,7 @@ import { dishPlaces } from '../src/dish-places';
 import { CATEGORIES } from '../src/categories';
 import { PROVINCE_NAMES } from '../src/province-names';
 import { cityName, regionName, regionSlug } from '../src/strings';
+import { ogImages, type OgImage } from './og-image';
 
 /** Publiczny adres strony (canonical i sitemap). Po przejściu na własną domenę zmień tutaj i w <link rel="canonical"> stron HTML. */
 const SITE = 'https://sy-mik.github.io/food-italy/';
@@ -34,13 +35,15 @@ const nameOf = (id: string) => names.get(id) ?? '';
 const assets = readdirSync(join(dist, 'assets'));
 /** ilustracja talerza, którą Vite już zapisał do assets/ z sumą w nazwie */
 const plate = (id: string) => assets.find((f) => f.startsWith(`${id}-`) && f.endsWith('.svg') && f.length === id.length + 13);
+/** ilustracja dania na obrazek podglądu linku (scripts/og-image.ts); [] gdy danie jej nie ma */
+const drawing = (d: Dish) => [join(root, 'src/illustrations', `${d.id}.svg`)].filter(existsSync);
 const dishLink = (d: Dish) => `<a href="${BASE}dish/${d.id}/">${esc(d.name.it)}</a>`;
 const about = (d: Dish) => d.description.en ?? '';
 const from = (d: Dish, code: string) => [...(d.place ? [d.place] : (d.provinces ?? []).map((p) => PROVINCE_NAMES[p] ?? p)).map(cityName), regionName(code)].filter(Boolean).join(', ');
 
-const urls: string[] = [''];
+const urls: string[] = [''], pictures: OgImage[] = [];
 const heads = new Map<string, string>();
-function page(path: string, title: string, desc: string, crumbs: [string, string][], body: string) {
+function page(path: string, title: string, desc: string, crumbs: [string, string][], body: string, og?: Omit<OgImage, 'file'>) {
   for (const h of [title, desc]) {
     if (heads.has(h)) throw new Error(`Strony ${heads.get(h)} i ${path} mają ten sam tytuł albo opis: ${h}`);
     heads.set(h, path);
@@ -48,6 +51,7 @@ function page(path: string, title: string, desc: string, crumbs: [string, string
   const trail = [['', 'Flavours of Italy'], ...crumbs];
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) };
   mkdirSync(join(dist, path), { recursive: true });
+  if (og) pictures.push({ ...og, file: join(dist, path, 'og.png') });
   writeFileSync(join(dist, path, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
@@ -60,7 +64,13 @@ function page(path: string, title: string, desc: string, crumbs: [string, string
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:type" content="article">
-${ICON}
+<meta property="og:site_name" content="Flavours of Italy">
+${og ? `<meta property="og:image" content="${SITE}${path}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(og.title)}">
+<meta name="twitter:card" content="summary_large_image">
+` : ''}${ICON}
 <link rel="stylesheet" href="${BASE}pages.css">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
@@ -96,18 +106,20 @@ ${served.length ? `<h2>Where to eat it</h2>${list(served)}` : ''}
 ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}drinks/#drink/${w.id}">${esc(w.name.it)}</a>`))}` : ''}
 <h2>More dishes from ${esc(name)}</h2>${list(r.dishes.filter((x) => x !== d).map(dishLink))}
 <h2>Sources</h2>${list(d.sources.map((s) => `<a href="${esc(s)}" rel="noopener">${esc(decodeURI(s).replace(/^https?:\/\/(www\.)?/, ''))}</a>`))}
-</article>`);
+</article>`, { kicker: from(d, code), title: d.name.it, sub: en, pictures: drawing(d) });
   }
   const staples = cuisine.get(code)?.staples.map((s) => s.name.en) ?? [];
   page(up[0], `Food of ${name}: ${r.dishes.length} dishes to try`, `What to eat in ${name}, Italy: ${r.dishes.slice(0, 5).map((d) => d.name.it).join(', ')} and more, with where each dish comes from.`, [up], `<h1>Food of ${esc(name)}</h1>
 ${staples.length ? `<p class="lede">The cuisine of ${esc(name)} is built on: ${esc(staples.map((s) => s[0].toLowerCase() + s.slice(1)).join('; '))}.</p>` : ''}
 <p><a class="cta" href="${BASE}#region/${code}">Open ${esc(name)} on the map</a></p>
-<h2>Dishes</h2><dl>${r.dishes.map((d) => `<dt>${dishLink(d)}</dt><dd>${esc(about(d))}</dd>`).join('')}</dl>`);
+<h2>Dishes</h2><dl>${r.dishes.map((d) => `<dt>${dishLink(d)}</dt><dd>${esc(about(d))}</dd>`).join('')}</dl>`,
+    { kicker: 'What to eat in', title: name, sub: `${r.dishes.length} dishes to try`, pictures: r.dishes.flatMap(drawing).slice(0, 3) });
 }
 const total = regions.reduce((n, r) => n + r.dishes.length, 0);
 page('dishes/', `All ${total} regional dishes of Italy`, `${total} Italian dishes, region by region, each with where it comes from and what to drink with it.`, [['dishes/', 'All dishes']],
   `<h1>Dishes of Italy, region by region</h1>${regions.map((r) => `<h2><a href="${BASE}region/${regionSlug(r.region)}/">${esc(regionName(r.region))}</a></h2>${list(r.dishes.map(dishLink))}`).join('')}`);
 urls.push('drinks/', 'seasons/');
+await ogImages(pictures);
 
 const css = (f: string) => readFileSync(join(root, 'src', f), 'utf8');
 writeFileSync(join(dist, 'pages.css'), css('tokens.css') + css('pages.css'));
