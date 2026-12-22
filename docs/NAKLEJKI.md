@@ -68,6 +68,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
      - najmniejszy szczegół co najmniej 2 jednostki;
      - najwyżej 1–2 ruchome rzeczy;
      - żadnych napisów w rysunku.
+   - **Stolica regionu wyróżniona** (decyzja Szymona, 22 grudnia 2026): w fokusie i na planszy obrazek 1,6 raza większy (telefon 1,4; `CAP` w `place-icons.ts`), karteczka purpurowa `#7a1f2b` ze złotą krawędzią i bez taśmy. Na mapie całych Włoch zwykły rozmiar, bo jest tam ciasno. Rzym stoi na cokole ze złotym laurem (`lazio-dio.ts`).
 7. **Etykiety na skrawku papieru z taśmą.**
    - Nazwa miejsca stoi pod figurką na skrawku `#fbf3df` o lekko krzywych bokach, z miękkim cieniem (`rgba(25,18,10,.35)`).
    - Nazwa jest pisana szeryfową kursywą (pogrubioną), drugi wiersz mniejszym bezszeryfowym krojem.
@@ -85,6 +86,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
     - Na pasie co 22 px powtarza się motyw `#f3e3c3`: romb z czerwonym kwadratem w środku i krótkimi kreskami po bokach.
     - Od środka pas zamyka cienka jasna linia.
     - Motyw jest ogólnym wzorem geometrycznym w duchu tkaniny, a nie kopią konkretnej tkaniny ani wzoru z regionu.
+    - Region może mieć własne ramy (`frames` w `*-board.ts`, klasy w `flat.css`). Lacjum ma trzy: mozaikę, purpurę ze złotem i terakotę, każdą z wilczycą kapitolińską; jedna losuje się przy wejściu na region, a plansza otwarta z fokusu ma tę samą (decyzja Szymona, 22 grudnia 2026).
     - Rama należy do kadru, nie do mapy, więc nie przesuwa się ani nie skaluje.
 12. **Wydajność przez wypalanie warstw do bitmap** (B-056). Diorama jest płynna tylko wtedy, gdy kosztowne rzeczy rysują się raz:
     - morze, arkusze i podpisy to osobne bitmapy; na start rysuje się cała mapa w niższej rozdzielczości, a po zatrzymaniu (160 ms bez ruchu) ostry wycinek tego, co widać;
@@ -92,6 +94,16 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
     - rama rysuje się raz na rozmiar kadru.
 
     W każdej klatce zostaje tylko składanie bitmap, ruch, ton światła i rama. Rozmycia, cienie i filtry są dozwolone tylko w tym, co się wypala.
+
+## Kolejny region w dioramie
+
+Wzory: Lacjum (sąsiedzi na lądzie) i Sycylia (wyspa). Zasada Szymona z 22 grudnia 2026: każdy region ma własny charakter, a jego stolica jest najważniejszym obrazkiem na mapie.
+
+1. **Rama z regionu.** Motyw i kolory biorą się z historii albo rzemiosła regionu (Lacjum: wilczyca kapitolińska, Sycylia: majolika z Caltagirone), najlepiej w 2–3 wersjach losowanych przy wejściu (`frames`). Symbol musi być czytelny na telefonie i nie może chować się pod przyciskami.
+2. **Stolica dostojna.** Większy obrazek i purpurowa karteczka są już dla wszystkich regionów. Przy przerysowaniu stolica dostaje najbardziej rozpoznawalną budowlę i cokół z ozdobą w kolorach regionu, jak Rzym.
+3. **Pozostałe miejsca spokojniejsze.** Jeden znak miejsca i duży produkt z przodu, bez cokołu, żeby nie konkurowały ze stolicą.
+4. **Granica na lądzie** wymaga maski (`mask`, `src/map/clip/<region>.json`). Wyspom i regionom za cieśniną wystarcza podział wybrzeża (`splitCoast`).
+5. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
 
 ## Sprawdzenie
 

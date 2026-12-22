@@ -3,7 +3,8 @@
 // Własne sceny mają wszystkie miejsca z winietą na mapie; sześć pieczątek Rzymu zostaje przy winiecie miasta.
 import { REGION as MAP, LEDE, ALT } from './lazio';
 import { SCENES, PINS } from './scenes/lazio';
+import CLIP from '../../../../map/clip/lazio.json';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS };
+export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [94, 0] };

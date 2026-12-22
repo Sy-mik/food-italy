@@ -369,7 +369,7 @@ export function createSeamless(o: {
     if (dio) {
       await dioCutout(R, cv, [VX, VY, VW, VH], ppk);
       const url = await toUrl(cv);
-      cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
+      if (!R.mask) cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
       return url;
     }
     const c = cv.getContext('2d')!;
