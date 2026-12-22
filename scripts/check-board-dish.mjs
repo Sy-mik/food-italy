@@ -55,7 +55,7 @@ async function lens() {
     const b = await stamp.boundingBox();
     await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await p.locator('.fm-card', { hasText: 'Portico d’Ottavia' }).waitFor({ timeout: 5000 });
-    await p.keyboard.press('Escape');
+    await p.locator('.fm-card-x').click(); // nie Esc: pierwszy zamyka karteczkę z faktem na scenie
     await p.waitForTimeout(1200);
   }
   console.log('ok lupa Rzymu');
