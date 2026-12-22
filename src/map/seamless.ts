@@ -189,7 +189,7 @@ const underCss = (c: string) => {
 .seamless-full-${c} ${u} { visibility: hidden; }
 .map-routes .map-route${u} { opacity: calc(0.75 * var(--seamless-fade-${c}, 1)); }
 .map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }${SMALL_ICONS ? `
-/* ?icons: nazwę stolicy niesie podpis jej ikony */
+/* małe ikony: nazwę stolicy niesie podpis jej ikony */
 .seamless-swap-${c} .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}${HQ && c === HQ_RICH ? `
 /* ?hq: podpisy widać bez fokusu, więc nazwę stolicy niesie podpis jej winiety */
 .seamless-stickers.seamless-focused:not(.seamless-lbl-small) ~ .capitals .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}`;
@@ -412,9 +412,20 @@ export function createSeamless(o: {
   }
 
   g.append(tint);
+  // ?hq: nazwy krain i miast oraz ozdoby planszy (szczyt, łodzie, kompas, podziałka) nad spodem, widoczne razem z podpisami;
+  // .seamless-moving: łodzie stoją, bo ich ruch odświeżałby całą mapę
+  const extras = rich ? document.createElementNS(NS, 'g') : null;
+  if (extras) {
+    const id = `seamless-extras-${code}`;
+    extras.setAttribute('class', 'fm seamless-extras seamless-moving');
+    extras.innerHTML = `<defs>${LABEL_FILTER(id)}</defs>${namesSvg(R)}${R.decor.replaceAll('url(#fm-stickC)', `url(#${id})`)}`;
+    g.append(extras);
+    unfilter(extras);
+    extras.style.display = 'none';
+  }
   let focused = false, full = false;
-  const labels = () => stickers.focus(focused || (rich && full));
-  const reprojectAll = () => { reproject(); tint.setAttribute('d', d(coast)); clipPath?.setAttribute('d', d(clipRings)); stickers.reproject(); };
+  const labels = () => { const on = focused || (rich && full); stickers.focus(on); if (extras) extras.style.display = on ? '' : 'none'; };
+  const reprojectAll = () => { reproject(); extras?.setAttribute('transform', `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`); tint.setAttribute('d', d(coast)); clipPath?.setAttribute('d', d(clipRings)); stickers.reproject(); };
   reprojectAll();
   return {
     reproject: reprojectAll,
@@ -523,20 +534,18 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
       <g class="seamless-label">${lb.svg}${stamps}${rect([lb.left, ay + VH2, lb.left + lb.w, lb.bottom])}</g><rect class="seamless-hit"/></g>
       ${hits && `<g class="seamless-label">${hits}</g>`}</g>`;
   }).join('');
-  // ?hq: nazwy krain i miast oraz ozdoby planszy (szczyt, łodzie, kompas, podziałka), widoczne razem z podpisami
-  const extras = HQ && R.code === HQ_RICH ? `<g class="seamless-extras seamless-label">${namesSvg(R)}${R.decor.replaceAll('url(#fm-stickC)', `url(#${lblFilter})`)}</g>` : '';
   // miejsca w samej stolicy (szlak pieczątek albo lupa miasta): jedna grupa z jedną macierzą, żeby punkty nie rozjechały się z planem
   const trail = L.stamps.length ? `<g class="seamless-trail seamless-label">${R.inset ? `<g class="seamless-inset">${insetSvg(R, L.city.pt, ui, lblFilter, `seamless-ins-${R.code}`)}</g>` : ''}${L.stamps.map((s) => {
     const { svg, rect: [x0, y0, x1, y1] } = trailStamp(R, s, L.city.pt, ui, { dio: !!o.dio, filter: lblFilter, uid: `${R.code}-${s.id}` });
     return `<g ${button(`${R.city}/${s.id}`, s.short)}><title>${esc(s.short)}</title>${svg}${rect([x0, Math.min(y0, s.at[1] - 5 * ui), x1, y1])}</g>`;
   }).join('')}</g>` : '';
-  g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>${extras}${trail}${stickersHtml}`;
+  g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>${trail}${stickersHtml}`;
   o.stickersBefore.before(g);
   // obwódka i cień naklejki jako zwykły rysunek (jak na planszy): filtr liczyłby się od nowa w każdej klatce zoomu
   unfilter(g);
   const items = [...g.querySelectorAll<SVGGElement>('g.seamless-place')].map((el, i) => ({ el, at: places[i].at, hit: el.querySelector<SVGRectElement>('.seamless-sticker > rect.seamless-hit')!, s: 1 }));
   const puckHits = [...g.querySelectorAll<SVGRectElement>('.seamless-puck > rect')];
-  const trailEl = g.querySelector<SVGGElement>('.seamless-trail'), extrasEl = g.querySelector<SVGGElement>('.seamless-extras'), buttons = [...g.querySelectorAll<SVGGElement>('.seamless-sticker, .seamless-puck')];
+  const trailEl = g.querySelector<SVGGElement>('.seamless-trail'), buttons = [...g.querySelectorAll<SVGGElement>('.seamless-sticker, .seamless-puck')];
   // klikalne i w kolejności tabulatora tylko po przejęciu kliknięć od ikon (.seamless-swap na grupie naklejek) i poza
   // warstwami, które przygaszają stolice (This month, paszport, nitka, Places; klasy layer-… na <svg>, map-layers.ts)
   const svg = (o.stickersBefore as SVGElement).ownerSVGElement!;
@@ -610,7 +619,6 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
       };
       for (const it of items) it.s = place(it.el, it.at);
       if (trailEl) place(trailEl, L.city.pt);
-      if (extrasEl) place(extrasEl, L.city.pt);
       if (hitK) { const k = hitK; hitK = 0; hit(k); }
     },
   };

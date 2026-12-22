@@ -396,7 +396,7 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
 
-/* ?icons (próba, src/map/place-icons.ts): małe ikony miejsc o stałym rozmiarze, w px ekranu; mapa kraju i plansza */
+/* src/map/place-icons.ts: małe ikony miejsc o stałym rozmiarze, w px ekranu; mapa kraju i plansza */
 .place-icons .pi-stem { stroke: #fbf4e4; stroke-width: 2px; }
 .place-icons .pi-pin { fill: #b8372a; stroke: #fbf4e4; stroke-width: 1.2px; }
 .place-icons .seamless-sticker { outline: none; }
