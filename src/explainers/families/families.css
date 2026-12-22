@@ -1,5 +1,5 @@
-/* „Family”: graf rodowodu. Wszystko pod .fm-*, kolory jak w tokens.css (nakładka .xp-overlay nadpisuje --paper i --ink). */
-.fm {
+/* „Family”: graf rodowodu. Wszystko pod .fm-*, korzeń .fam (.fm to mapa regionu z capitals/regions/flat, która wyłącza kliknięcia); kolory jak w tokens.css (nakładka .xp-overlay nadpisuje --paper i --ink). */
+.fam {
   --fm-ink: #2a1c12; --fm-muted: #76604a; --fm-paper: #f6ead2; --fm-light: #fbf4e4; --fm-accent: #b8321f;
   --fm-rule: #d9c7a5; --fm-doc: #2a1c12; --fm-told: #b8321f; --fm-kin: #2f6f86;
   height: 100%; overflow: auto; overscroll-behavior: contain;
@@ -7,7 +7,7 @@
   font: 16px/1.5 var(--font-ui, system-ui, sans-serif);
   padding: 22px 32px 32px;
 }
-.fm button { font: inherit; color: inherit; cursor: pointer; }
+.fam button { font: inherit; color: inherit; cursor: pointer; }
 .fm-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; max-width: 1480px; margin: 0 auto 16px; }
 .fm-kicker { margin: 0; font-size: 14px; color: var(--fm-muted); }
 .fm-head h1 { margin: 2px 0 0; font: italic 600 32px/1.1 var(--font-display, Georgia, serif); }
@@ -100,7 +100,7 @@
 .fm-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fm-ink); }
 
 @media (max-width: 1000px) {
-  .fm { padding: 14px 16px 28px; }
+  .fam { padding: 14px 16px 28px; }
   .fm-head h1 { font-size: 26px; }
   .fm-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 8px; }
   .fm-tab { flex: none; }
