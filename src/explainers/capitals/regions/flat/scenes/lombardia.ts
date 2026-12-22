@@ -98,7 +98,7 @@ export const SCENES = { risaia, valtellina, marcite, brianza, novara, mantova, b
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagów. */
 export const PINS: Record<string, Record<string, [number, number]>> = {
   risaia: { 'The year': [288, 127], 'In the pot': [286, 164], Water: [218, 154] },
-  valtellina: { Terraces: [100, 86], Pizzoccheri: [24, 156], Bresaola: [250, 164], 'The field': [148, 153] },
+  valtellina: { Terraces: [100, 86], Pizzoccheri: [32, 158], Bresaola: [250, 164], 'The field': [148, 153] },
   marcite: { 'The trick': [36, 156], 'Why it works': [276, 122], Who: [150, 84], 'In the pot': [196, 172] },
   brianza: { 'The frost': [44, 168], 'In the pot': [206, 156] },
   novara: { 'The needles': [136, 140], 'Dolce and piccante': [228, 164] },

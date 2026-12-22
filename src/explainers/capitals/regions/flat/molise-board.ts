@@ -5,12 +5,13 @@ import { sceneAgnone, HS_AGNONE } from './scenes/agnone';
 import { sceneCapracotta, HS_CAPRACOTTA } from './scenes/capracotta';
 import { sceneTartufo, HS_TARTUFO } from './scenes/tartufo';
 import { sceneTermoli, HS_TERMOLI } from './scenes/termoli';
+import { sceneConca, sceneMontenero, sceneSanMartino, HS_CONCA, HS_MONTENERO, HS_SANMARTINO } from './scenes/molise-2';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
 export const REGION: FlatRegion = {
   ...MAP,
-  // własne sceny czterech miejsc; Conca Casale, Montenero, San Martino i cztery pieczątki Campobasso zostają przy winiecie
-  scenes: { agnone: sceneAgnone, capracotta: sceneCapracotta, tartufo: sceneTartufo, termoli: sceneTermoli },
-  hotspots: { agnone: HS_AGNONE, capracotta: HS_CAPRACOTTA, tartufo: HS_TARTUFO, termoli: HS_TERMOLI },
+  // własne sceny wszystkich miejsc z winietą na mapie; cztery pieczątki Campobasso zostają przy winiecie miasta
+  scenes: { agnone: sceneAgnone, capracotta: sceneCapracotta, tartufo: sceneTartufo, termoli: sceneTermoli, conca: sceneConca, montenero: sceneMontenero, sanmartino: sceneSanMartino },
+  hotspots: { agnone: HS_AGNONE, capracotta: HS_CAPRACOTTA, tartufo: HS_TARTUFO, termoli: HS_TERMOLI, conca: HS_CONCA, montenero: HS_MONTENERO, sanmartino: HS_SANMARTINO },
 };

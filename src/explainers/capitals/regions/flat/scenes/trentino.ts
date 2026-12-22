@@ -60,7 +60,7 @@ export const SCENES = { moena, funes, appiano, riva };
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagów. */
 export const PINS: Record<string, Record<string, [number, number]>> = {
   moena: { 'The name': [196, 158], Strudel: [102, 160] },
-  funes: { 'The rule': [252, 160], 'Schüttelbrot': [24, 152] },
+  funes: { 'The rule': [252, 160], 'Schüttelbrot': [32, 150] },
   appiano: { 'The dumplings': [92, 152], 'The chapel': [116, 58] },
   riva: { 'The cure': [150, 156], 'How it is eaten': [32, 160] },
 };

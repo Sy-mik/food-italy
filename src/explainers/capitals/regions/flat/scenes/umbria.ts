@@ -73,6 +73,6 @@ export const PINS: Record<string, Record<string, [number, number]>> = {
   trasimeno: { 'The fortress': [264, 92], 'The islands': [88, 98], 'Lake fish': [190, 160] },
   assisi: { Red: [292, 170] },
   spoleto: { Strangozzi: [204, 164], 'With truffle': [278, 160], 'The bridge': [240, 100] },
-  norcia: { Norcini: [256, 150], 'Pasta alla norcina': [24, 168], 'Black truffle': [118, 160], 2016: [64, 72] },
+  norcia: { Norcini: [256, 150], 'Pasta alla norcina': [32, 170], 'Black truffle': [118, 160], 2016: [64, 72] },
   castelluccio: { 'The wood': [246, 92], 'How they are eaten': [178, 170] },
 };

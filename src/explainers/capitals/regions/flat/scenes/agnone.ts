@@ -29,4 +29,4 @@ export function sceneAgnone(u: string): string {
 }
 
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagu agnone. */
-export const HS_AGNONE: Record<string, [number, number]> = { 'In pairs': [186, 126], Ageing: [298, 140] };
+export const HS_AGNONE: Record<string, [number, number]> = { 'In pairs': [186, 126], Ageing: [286, 140] };
