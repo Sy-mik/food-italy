@@ -675,5 +675,7 @@ Danie kliknięte w dużej kartce miejsca nie zamyka jej i nie otwiera panelu, ty
 - **Treść:** ta sama co w panelu (`renderPanel`), przewijana w kartce. Podobne danie rozkłada się w tym samym miejscu; region, objaśnienie i inne linki zamykają kartkę miejsca.
 - **Układ:** na komputerze na kolumnie z tekstem, scena zostaje obok. Na telefonie i w wąskim oknie na całej kartce, pod „Back to the map”.
 - **Adres i „wstecz”:** `#explainer/capitals/<miasto>/<miejsce>/<danie>`, własny wpis w historii (`fmDish`). „Wstecz”, „Fold it up” i Esc składają samo danie, następne „wstecz” zamyka kartkę. Link i przeładowanie otwierają kartkę z daniem. Na planszy na komputerze kartka nie ma wpisu w historii, więc danie też nie.
+- **Ikona dania na mapie regionu (B-257, komputer):** otwiera kartkę swojego miejsca z już rozłożonym daniem. W panelu zostają: telefon, plansza stolicy (tam „wstecz” z dania wraca do planszy, a kartka nie ma wpisu w historii), mapa kraju, widok listy, wyszukiwarka i dania bez miejsca.
+- **Panel regionu (B-257, komputer):** miejsca z winietami z mapy, pod każdym jego dania (`placeGroupsHtml` w `src/panel.ts`). Winieta z nazwą otwiera kartkę miejsca, danie kartkę z rozłożonym daniem. Stolica stoi pierwsza, z daniami wszystkich swoich miejsc, a jej nagłówek otwiera planszę. Panel obok planszy stolicy i fokus bez mapy z papieru mają dawną listę.
 - **Ruch:** ok. 0,7 s; przy ograniczonym ruchu i `?noanim` kartka pojawia się od razu.
 - **Test:** `node scripts/check-dish-card.mjs <adres serwera>`.

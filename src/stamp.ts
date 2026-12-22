@@ -1,8 +1,8 @@
 import { iconFor, catVars, type DishEntry } from './data';
 import { illustrationFor } from './illustrations';
 
-/** Pieczątka dania poza mapą (karta, listy, wyszukiwarka): pierścień w kolorze kategorii, a w środku ilustracja
- *  talerza (src/illustrations), gdy danie ją ma, albo ikona. Na mapie zostają ikony: ilustracja w 30 px to plama. */
+/** Danie poza mapą (karta, listy, wyszukiwarka): papierowa figurka (src/illustrations), a gdy danie nie ma ilustracji,
+ *  pieczątka z pierścieniem w kolorze kategorii i ikoną. */
 export function dishStamp(d: DishEntry, size?: number, cls = '') {
   const illo = illustrationFor(d.id);
   const inner = illo
