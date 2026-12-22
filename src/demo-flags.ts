@@ -36,7 +36,7 @@ export const DISHES_COVER = q.get('dishes') === 'cover';
 
 // ?scenes=a, b, c…: jeden stały obraz w stylu okładek na dużej karcie miejsca (regions/flat/cover-scenes.ts), do porównania
 // (Bronte b i c, Modica od a do e, Marsala a i b, Catania od a do c). Bez tego Bronte pokazuje na zmianę b i c, Modica c i d, Marsala a i b, a Catania zwykłą scenę.
-// Cukiernia Santa Caterina w Palermo ma jeden obraz (b), zawsze ten sam.
+// Cukiernia Santa Caterina w Palermo (b) i Trapani (c) mają po jednym obrazie, zawsze ten sam.
 export const SCENES_COVER = q.get('scenes');
 
 // ?hq (próba): przybliżanie mapy kraju w jakości planszy. Spody regionów jako obrazy z miękkimi cieniami, doostrzane po
