@@ -11,5 +11,5 @@
 .pixel-act { opacity: 0.9; }
 .pixel-stage:hover :is(.pixel-act, .pixel-replay), :is(.pixel-act, .pixel-replay):focus-visible { opacity: 1; }
 .pixel-act:hover, .pixel-replay:hover { background: var(--accent); }
-@media (hover: none) { .pixel-replay { opacity: 0.85; } }
+@media (hover: none) { .pixel-replay { opacity: 0.85; } .pixel-act, .pixel-replay { padding: 9px 8px; } }
 
