@@ -1,4 +1,4 @@
-// Karta Bronte pokazuje na zmianę dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Adres serwera:
+// Karty Bronte i Modiki pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Adres serwera:
 //   node scripts/check-cover-scenes.mjs http://localhost:5173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -6,16 +6,16 @@ import { chromium } from 'playwright-core';
 const B = process.argv[2];
 if (!B) { console.error('podaj adres serwera, np. http://localhost:5173'); process.exit(1); }
 const browser = await chromium.launch({ channel: 'chrome' });
-/** wariant (b, c) przy czterech otwarciach karty: pierwsze z adresu, następne po przejściu dalej i z powrotem */
-async function seen(query, ctx) {
+/** wariant (litera) przy czterech otwarciach karty: pierwsze z adresu, następne po przejściu dalej i z powrotem */
+async function seen(place, query, ctx) {
   const p = await (await browser.newContext(ctx)).newPage(), errs = [], out = [];
   p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(`${B}/${query}#explainer/capitals/palermo/bronte`);
+  await p.goto(`${B}/${query}#explainer/capitals/palermo/${place}`);
   const img = p.locator('.fm-card-scene image');
   for (let i = 0; i < 4; i++) {
     const href = await img.getAttribute('href');
     assert.equal(await p.evaluate(async (u) => (await fetch(u)).status, href), 200, href);
-    out.push(/bronte-(\w)/.exec(href)[1]);
+    out.push(new RegExp(`${place}-(\\w)`).exec(href)[1]);
     await p.locator('.fm-card-next').click(); await img.waitFor({ state: 'detached' });
     await p.locator('.fm-pop').waitFor(); // sąsiad ma swoją dotychczasową scenę
     await p.locator('.fm-card-prev').click(); await img.waitFor();
@@ -24,7 +24,7 @@ async function seen(query, ctx) {
   return out.join('');
 }
 const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned] = await Promise.all([seen('', desk), seen('?scenes=b', desk)]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb');
+const [free, pinned, modica] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk)]);
+assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/);
 await browser.close();
-console.log('ok', free, pinned);
+console.log('ok', free, pinned, modica);
