@@ -15,6 +15,9 @@ import { cityName, regionName } from '../src/strings';
 const SITE = 'https://sy-mik.github.io/food-italy/';
 const BASE = process.env.BASE_PATH ?? '/';
 const root = join(import.meta.dirname, '..'), dist = join(root, 'dist');
+/** Ikonka karty przeglądarki, ta sama co w aplikacji; bez niej przeglądarka szuka /favicon.ico i dostaje 404. */
+const ICON = readFileSync(join(root, 'index.html'), 'utf8').match(/<link rel="icon"[^\n]*/)?.[0];
+if (!ICON) throw new Error('build-pages: no icon link in index.html');
 const read = (dir: string): unknown[] => readdirSync(join(root, 'data', dir)).filter((f) => f.endsWith('.json')).sort()
   .map((f) => JSON.parse(readFileSync(join(root, 'data', dir, f), 'utf8')));
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -58,6 +61,7 @@ function page(path: string, title: string, desc: string, crumbs: [string, string
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:type" content="article">
+${ICON}
 <link rel="stylesheet" href="${BASE}pages.css">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
