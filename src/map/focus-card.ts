@@ -23,7 +23,7 @@ const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '09': () => Promise.all([import('../explainers/capitals/regions/flat/toscana-board').then((m) => m.REGION), import('../explainers/capitals/cities/firenze').then((m) => m.FIRENZE.tags)]),
   '07': () => Promise.all([import('../explainers/capitals/regions/flat/liguria-board').then((m) => m.REGION), import('../explainers/capitals/cities/genova').then((m) => m.GENOVA.tags)]),
   '01': () => Promise.all([import('../explainers/capitals/regions/flat/piemonte-board').then((m) => m.REGION), import('../explainers/capitals/cities/torino').then((m) => m.TORINO.tags)]),
-  '03': () => Promise.all([import('../explainers/capitals/regions/flat/lombardia').then((m) => m.REGION), import('../explainers/capitals/cities/milano').then((m) => m.MILANO.tags)]),
+  '03': () => Promise.all([import('../explainers/capitals/regions/flat/lombardia-board').then((m) => m.REGION), import('../explainers/capitals/cities/milano').then((m) => m.MILANO.tags)]),
   '08': () => Promise.all([import('../explainers/capitals/regions/flat/emilia-board').then((m) => m.REGION), import('../explainers/capitals/cities/bologna').then((m) => m.BOLOGNA.tags)]),
   '05': () => Promise.all([import('../explainers/capitals/regions/flat/veneto').then((m) => m.REGION), import('../explainers/capitals/cities/venezia').then((m) => m.VENEZIA.tags)]),
   '02': () => Promise.all([import('../explainers/capitals/regions/flat/aosta-board').then((m) => m.REGION), import('../explainers/capitals/cities/aosta').then((m) => m.AOSTA.tags)]),
