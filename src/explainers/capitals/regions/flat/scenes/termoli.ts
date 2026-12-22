@@ -1,0 +1,33 @@
+// Scena dużej karty dla miejsca Termoli (regions/flat, tag termoli w cities/campobasso.ts), B-234 (22 grudnia 2026).
+// Treść z tagu: port, stare miasto w murach na cyplu nad Adriatykiem, garnek brodetto ze świeżą papryką na nabrzeżu; fakt
+// Trabucco (Trabucco di Bricche, nieużywane: stoi bez ludzi, z podniesioną siecią). Umowne: trabucco obok cypla (naprawdę
+// przy Rio Vivo), wygląd murów, domów i kościoła, łodzie, rybacy, ryby w skrzynce, ogień na nabrzeżu, kolory.
+import { fx, shell } from './shell';
+import { bench, birds, clouds, DAY, man, pot, sky, steam, town } from './figures';
+
+const boat = (O: string, x: number, y: number, s: number, hull: string, d: number) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="a-bob" style="animation-delay:${d}s"><g ${O}><path fill="${hull}" d="M-26-8c4 1 48 1 54-3-2 7-6 13-11 14h-34c-5-1-8-6-9-11z"/><path class="c-white o" d="M-26-8c4 1 48 1 54-3l-.8 2.800c-7 3.500-48 3.500-52.600 3z"/><path class="c-white o" d="M-12-8v-11h15v11z"/><path class="c-glass o" d="M-9-16.500h4v4h-4zM-3-16.500h4v4h-4z"/><path fill="${hull}" d="M-14-20.500h19v2h-19z"/><path class="c-wood o" d="M10-8v-26h1.400v26z"/><path d="M11-33l15 22M10-33l-20 14" stroke="#6e5a48" stroke-width=".7"/></g></g></g>`;
+const fish = (x: number, y: number, a: number, c: string) => `<g transform="translate(${x} ${y}) rotate(${a})"><path fill="${c}" d="M-7 0c3-3.500 8-3.500 11 0l3.500-2.500v5L4 0c-3 3.500-8 3.500-11 0z"/><circle cx="-4.500" cy="-.6" r=".6" fill="#2a1c12"/></g>`;
+
+export function sceneTermoli(u: string): string {
+  const { L, O, S } = fx(u);
+  const waves = (y: number, pts: number[]) => `<path class="a-ripple" stroke="#e6f1ee" stroke-width="1" stroke-linecap="round" fill="none" d="${pts.map((x, i) => `M${x} ${y + (i % 3) * 3}h${8 + (i % 2) * 5}`).join('')}"/>`;
+  const sea = `<path ${L} fill="#6faabd" d="M0 88h320v112H0z"/>${waves(93, [14, 52, 96, 128, 30, 74])}<path fill="#f6f1e6" d="M40 90l8-15v15zM49 90V73l9 17z"/><path fill="#8f5d28" d="M38 90h22l-3 3H41z"/>`;
+  const cape = `<path ${L} fill="#5c9db2" d="M0 106c50-2 110 1 170 0h150v94H0z"/>${waves(112, [10, 60, 110, 34, 84, 140])}
+  <g ${O}><path class="c-cliff o" d="M160 132c4-10 8-20 18-26h152v30c-60 4-130 4-170-4z"/><path class="c-cliff2" opacity=".6" d="M176 130l6-18 4 1-4 18zM214 134l2-20h5l-1 20zM262 135l2-20h5l-2 20z"/>
+    ${town(92, [[196, 12, 16], [209, 13, 20], [236, 13, 19], [250, 12, 16], [276, 13, 21], [290, 13, 17], [304, 14, 20]], [226, 42])}${town(98, [[186, 13, 13], [200, 13, 15], [214, 13, 12], [243, 14, 13], [258, 13, 16], [272, 13, 12], [286, 13, 14], [300, 14, 12]])}
+    <path class="c-stone2 o" d="M172 112V94h148v18z"/><path class="c-stone2 o" d="M172 94v-3h5v3zM182 94v-3h5v3zM192 94v-3h5v3zM202 94v-3h5v3zM212 94v-3h5v3zM222 94v-3h5v3zM232 94v-3h5v3zM242 94v-3h5v3zM252 94v-3h5v3zM262 94v-3h5v3zM272 94v-3h5v3zM282 94v-3h5v3zM292 94v-3h5v3zM302 94v-3h5v3zM312 94v-3h5v3z"/><path d="M174 100h146M174 106h146" stroke="#b39869" stroke-width=".7"/><path class="c-stone3 o" d="M168 116V86h15v30z"/><path class="c-stone3 o" d="M166.500 87v-4h4v2h3v-2h4v2h3v-2h4v4z"/></g>`;
+  const trabucco = `<g ${O}><path class="c-wood o" d="M26 140l2-40h1.800l1 40zM44 142l1-42h1.800l1 42zM62 142l1-42h1.800l1.500 42zM78 140l0-40h1.800l3 40z"/><path d="M29 128l17-26M46 130l18-28M64 130l15-26M29 104l17 26M46 102l18 28" stroke="#6e4a1e" stroke-width="1"/><path class="c-wood o" d="M20 98h66v3.600H20z"/><path fill="#a9763c" d="M46 98V80h24v18z"/><path d="M52 80v18M58 80v18M64 80v18" stroke="#7a5530" stroke-width=".7"/><path class="c-stone3 o" d="M43 81l15-8 15 8z"/><path class="c-dark o" d="M55 98V86h6v12z"/></g>
+  <path d="M34 98v-34M34 66L100 78M34 66L108 92M34 66L8 98M34 66L4 78" stroke="#6e4a1e" stroke-width="1.200" fill="none"/><path class="c-wood o" d="M33 99V60h2v39z"/><path d="M36 100L104 76M40 101L112 92" stroke="#8f5d28" stroke-width="1.800" stroke-linecap="round"/><path d="M104 76l8 16M92 80.500l7 13.500M80 85l6 11M104 76c-8 12-18 16-28 18M112 92c-12 6-26 8-36 6" stroke="#efe6d4" stroke-width=".8" fill="none"/>`;
+  const harbour = `${trabucco}<path ${L} fill="#4f8fa6" d="M0 134c60-2 120 2 180 1s100-2 140 0v65H0z"/>${waves(140, [6, 100, 60, 128, 150])}${boat(O, 118, 152, 0.98, '#3f6f9a', 0)}${boat(O, 206, 148, 0.72, '#b8321f', -1.500)}${boat(O, 286, 149, 0.8, '#5a8a6a', -2.400)}`;
+  const quay = `<path ${L} class="c-stone o" d="M0 164h320v36H0z"/><path d="M0 170h320M0 180h320M0 191h320${Array.from({ length: 13 }, (_, i) => `M${i * 26 + 6} 164l-3 6M${i * 26 - 4} 170l-4 10M${i * 26 + 10} 180l-5 11`).join('')}" stroke="#cdb48a" stroke-width=".9"/>
+  <ellipse cx="166" cy="190" rx="34" ry="4" fill="#3a2a18" opacity=".18"/>${pot(O, 166, 188, 1, '#b8371f')}${steam(166, 150, 3.200)}${fish(158, 154.500, 10, '#c9d2d0')}${fish(172, 154, -12, '#d98a6a')}<path d="M163 156c2-2 5-2 6 0" stroke="#7f9f3a" stroke-width="1.600" fill="none"/>
+  ${man(O, 126, 190, 1.250, { top: '#3f6f9a', legs: '#2f3f4a', hat: 'cap', apron: true, arms: [[13, -27, 21, -28], [10, -22, 18, -25]] })}<g ${O}><path class="c-wood o" d="M150 154l1.200-1.200 14 5-.6 1.600z"/></g>
+  <g ${O}>${bench(214, 194, 100, 22)}</g>${[[226, 0], [234, 24], [243, -14]].map(([x, a], i) => `<g ${O} transform="translate(${x} 168) rotate(${a})"><path fill="${['#7f9f3a', '#c7271b', '#8fae48'][i]}" d="M-4 0c-2-5 0-9 4-8 4-1 6 3 4 8-2 2-6 2-8 0z"/><path d="M0-8v-3" stroke="#55632a" stroke-width="1.400"/></g>`).join('')}
+  <g ${O}><path fill="#b5643f" d="M256 171c-3-3-4-6-4-9h26c0 3-1 6-4 9z"/><ellipse fill="#b8371f" cx="265" cy="162" rx="12" ry="2.400"/>${fish(262, 161, -6, '#d9dedb')}</g><g ${O}><path class="c-bread o" d="M286 170c0-7 18-7 18 0z"/><path d="M291 166l3 2M296 165l3 2" stroke="#c59a52" stroke-width=".8"/></g>
+  <g ${O}><path fill="#5f8fb8" d="M24 192v-14h54v14z"/><path d="M24 183h54M38 178v14M52 178v14M66 178v14" stroke="#456f94" stroke-width=".9"/><path fill="#eaf3f3" d="M26 178c4-5 46-5 50 0z"/>${fish(36, 175, 8, '#b9c4c2')}${fish(48, 173.500, -10, '#d98a6a')}${fish(60, 175, 12, '#c9d2d0')}${fish(69, 174, -4, '#b9c4c2')}</g>
+  <g ${O}><path class="c-dark o" d="M90 176c0-6 12-6 12 0l-2 3v5h-8v-5z"/></g>`;
+  return shell(u, 'Paper-cut scene: the harbour of Termoli with the walled old town on its promontory over the Adriatic, a wooden trabucco with its nets raised, fishing boats, and a big pot of brodetto cooking on the quay beside fresh peppers and fish', [sky(u, S, DAY, 140, 26) + clouds([56, 26, 0.9], [198, 20, 0.8], [292, 28, 0.8]) + birds([104, 44, 0.8], [118, 38, 0.6], [180, 46, 0.6]), sea, cape, harbour, quay]);
+}
+
+/** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagu termoli. */
+export const HS_TERMOLI: Record<string, [number, number]> = { Trabucco: [80, 88] };

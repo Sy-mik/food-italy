@@ -1,0 +1,75 @@
+// Wspólne postacie i plany scen dużej karty Basilicaty, Molise i Kalabrii (B-233, 22 grudnia 2026): poziom szczegółu scen
+// Sardynii (gavoi.ts), czyli pięć pasów nieba, dwa–trzy grzbiety, miasteczko w oddali, zwierzęta i ludzie w kilku skalach.
+// Klocki z ../kit.ts są rysowane dla winiet 100 × 80 i powiększone wyglądają na kanciaste, więc na pierwszym planie stoją te.
+// Każda postać stoi stopami w (x, y), `s` skaluje, `f = -1` odbija, `O` to filtr cienia przedmiotu z fx().
+import { cloud } from './shell';
+
+const at = (x: number, y: number, s = 1, f = 1) => `transform="translate(${x} ${y}) scale(${s * f} ${s})"`;
+
+/** Niebo: pięć pasów `tones` od góry i słońce w (sx, sy). */
+export const sky = (u: string, S: string, tones: string[], sx: number, sy: number) => `<rect width="320" height="200" fill="${tones[0]}"/>
+  <path ${S} fill="${tones[1]}" d="M0 24c40-3 80 2 120 0s80-4 120-1 60 3 80 0v177H0z"/><path ${S} fill="${tones[2]}" d="M0 42c30-3 70 2 110-1s90-3 130 0 60 3 80 0v159H0z"/>
+  <path ${S} fill="${tones[3]}" d="M0 58c40-2 80 2 120 0s80-3 120 0 60 2 80-1v143H0z"/><path ${S} fill="${tones[4]}" d="M0 72c40-2 80 1 120 0s80-2 120 0 60 1 80 0v130H0z"/>
+  <circle class="a-glow" cx="${sx}" cy="${sy}" r="42" fill="url(#fm-sun-${u})"/><circle cx="${sx}" cy="${sy}" r="9.6" fill="#fff6d6"/>`;
+export const DAY = ['#78a9c6', '#8fb9d0', '#a8c8d7', '#c2d7dc', '#dbe4da'];
+export const WARM = ['#9cc4d6', '#b4d2dc', '#cddfdd', '#e6e5cd', '#f3e2bb'];
+export const clouds = (...c: [number, number, number][]) => c.map(([x, y, s], i) => cloud(x, y, s, -i * 3)).join('');
+export const birds = (...b: [number, number, number][]) => b.map(([x, y, s], i) => `<g ${at(x, y, s)}><g class="a-bob" style="animation-delay:${-i * 1.2}s"><path class="l" d="M-6 0q3-3.4 6 0 3-3.4 6 0"/></g></g>`).join('');
+
+/** Drzewa w oddali, bez ruchu. */
+export const farTrees = (pts: number[][], fill = '#4f6a45') => pts.map(([x, y, s = 0.8]) => `<path ${at(x, y, s)} fill="${fill}" d="M-6-2c-2-4 1-7 4-6 1-3 6-3 7 0 3 0 4 4 2 6-2 2-11 2-13 0z"/>`).join('');
+/** Dąb: pień i dwie warstwy korony, chwieje się od podstawy. */
+export const oak = (x: number, y: number, s = 1, d = 0, a = 'c-green2', b = 'c-green') => `<g ${at(x, y, s)}><path class="c-wood o" d="M-1.8 0c.8-4 .8-8 .2-12h3.2c-.6 4-.4 8 .4 12z"/><g class="a-sway" style="animation-delay:${d}s"><path class="${a} o" d="M-13-10c-5-5-1-13 6-12 2-7 13-8 16-1 6-1 10 6 6 12-4 4-24 5-28 1z"/><path class="${b}" opacity=".55" d="M-8-15c1-4 6-5 8-2 2-3 7-1 7 2-3 2-12 2-15 0z"/></g></g>`;
+/** Domy miasteczka w oddali: [x, szerokość, wysokość] od podstawy y; `t`: wieża kościoła [x, wysokość]. */
+export const town = (y: number, houses: number[][], t?: number[], walls = ['#ead9b8', '#dcc6a0', '#f0e4cb']) => `${t ? `<path fill="${walls[1]}" d="M${t[0]} ${y}v-${t[1]}h5v${t[1]}z"/><path fill="#b47258" d="M${t[0] - 0.8} ${y - t[1]}l3.3-4.6 3.3 4.6z"/><path fill="#6e5a48" d="M${t[0] + 1.7} ${y - t[1] + 2.4}h1.6v2.6h-1.6z"/>` : ''}
+  ${houses.map(([x, w, h, dy = 0], i) => `<path fill="${walls[i % 3]}" d="M${x} ${y + dy}v-${h}h${w}v${h}z"/><path fill="${i % 2 ? '#b47258' : '#c07d5f'}" d="M${x - 0.8} ${y + dy - h + 0.2}l${w / 2 + 0.8}-3 ${w / 2 + 0.8} 3z"/><path fill="#6e5a48" d="M${x + w * 0.24} ${y + dy - h * 0.66}h1.5v2h-1.5zM${x + w * 0.62} ${y + dy - h * 0.66}h1.5v2h-1.5z"/>`).join('')}`;
+/** Kępki trawy na pasie z przodu. */
+export const tufts = (pts: number[][], c = '#55632a') => `<path d="${pts.map(([x, y]) => `M${x} ${y}l1-4 1 4M${x + 5} ${y - 0.6}l1-3 1 3`).join('')}" stroke="${c}" stroke-width=".9" fill="none"/>`;
+/** Kamienie w ścianie (x, y = lewy górny róg): rozrzucone, w dwóch odcieniach. */
+export const stones = (x: number, y: number, w: number, h: number, a = '#d9c6a0', b = '#c0a67a') => { const o: string[] = [];
+  for (let r = 0; r * 6 < h - 3; r++) for (let i = 0; i * 13 < w - 9; i++) if ((r * 5 + i * 3) % 4 < 2) o.push(`<rect fill="${(r + i) % 2 ? a : b}" x="${x + 2 + i * 13 + (r % 2) * 4}" y="${y + 2 + r * 6}" width="${5.6 + ((r + i) % 3) * 1.2}" height="3.4" rx="1.4"/>`);
+  return o.join(''); };
+/** Dachówki: dach od x na szerokość w, okap na y, wysokość h. */
+export const tiles = (x: number, y: number, w: number, h: number, c = 'c-roof', line = '#9a4c2c') => `<path class="${c} o" d="M${x} ${y}l5-${h}h${w - 10}l5 ${h}z"/><path d="${Array.from({ length: Math.floor(w / 6) - 1 }, (_, i) => `M${x + 6 + i * 6} ${y - 0.4}l${((w / 2 - 6 - i * 6) / w * 6).toFixed(1)}-${h - 1}`).join('')}M${x + 2.4} ${y - h / 2}h${w - 4.8}" stroke="${line}" stroke-width=".6" fill="none" opacity=".75"/>`;
+/** Okno z okiennicami, lewy górny róg szyby w (x, y). */
+export const win = (x: number, y: number, w = 10, h = 13, shut = 'c-green2') => `<path class="c-dark" opacity=".7" d="M${x} ${y}h${w}v${h}h-${w}z"/><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#e8d8b8" stroke-width=".8"/><path class="${shut} o" d="M${x - 4.6} ${y}h4.2v${h}h-4.2zM${x + w + 0.4} ${y}h4.2v${h}h-4.2z"/><path class="c-stone2 o" d="M${x - 2} ${y + h}h${w + 4}v1.8h-${w + 4}z"/>`;
+/** Stół z desek: blat od x na szerokość w, nogi do y, wysokość h. */
+export const bench = (x: number, y: number, w: number, h = 20) => `<path class="c-wood o" d="M${x + 4} ${y}v-${h - 4}h2.8v${h - 4}zM${x + w - 6.8} ${y}v-${h - 4}h2.8v${h - 4}z"/><path class="c-wood o" d="M${x + 3} ${y - h - 4}h${w - 6}l3 5h-${w}z"/><path fill="#a9763c" d="M${x} ${y - h + 1}h${w}v3.4h-${w}z"/>`;
+
+/** Kłęby dymu albo pary. */
+export const steam = (x: number, y: number, r = 2.8) => [0, -1.2, -2.4].map((d, i) => `<circle class="a-smoke" style="animation-delay:${d}s" cx="${x + (i - 1) * 3}" cy="${y}" r="${r}" fill="#f6f1e6"/>`).join('');
+/** Ognisko: kamienie, polana i trzy płomienie, środek podstawy w (x, y). */
+export const fire = (x: number, y: number, s = 1) => `<g ${at(x, y, s)}>${[-15, -9, -3, 3, 9, 15].map((a, i) => `<ellipse cx="${a}" cy="${1 + (i % 2) * 0.8}" rx="3.8" ry="2.4" fill="${i % 2 ? '#a3968a' : '#8c7f72'}"/>`).join('')}<path class="c-wood o" d="M-14-1l28-4 .6 2.2-28 4zM-13-5l27 5-.6 2.2-27-5z"/>
+  <path class="a-flame" fill="#d9532b" d="M-14-2c-2-5 1-10 4-13 0 3 2 5 3 6 1-4 3-8 7-10-1 5 2 7 3 10 1-4 3-7 6-8 0 5 3 9 3 15z"/><path class="a-flame2" fill="#ef8a2f" d="M-10-2c-1-4 1-7 3-9 1 2 2 3 3 4 1-3 2-6 5-7 0 4 2 6 3 8 1-2 2-4 4-5 1 4 1 6 1 9z"/><path class="a-flame3" fill="#f6c94e" d="M-5-2c-1-3 1-5 2-6 1 1 1 2 2 3 1-2 2-4 3-5 1 4 2 5 2 8z"/></g>`;
+/** Miedziany kocioł na trójnogu nad ogniskiem; `inside`: kolor zawartości, środek podstawy w (x, y), wysokość ok. 60. */
+export const pot = (O: string, x: number, y: number, s: number, inside: string) => `${fire(x, y, s)}<g ${O} ${at(x, y, s)}><path class="c-dark o" d="M-21 3L-1.2-57h2.4L-18.6 3zM21 3L1.2-57h-2.4L18.6 3z"/><path class="c-dark o" d="M-.6-57h1.2v20h-1.2z"/><path d="M-15-33c0-10 7-14 15-14s15 4 15 14" stroke="#2a1c12" fill="none"/>
+  <path class="c-copper o" d="M-18-33c-1 10 2 17 6 20 3 2 7 3 12 3s9-1 12-3c4-3 7-10 6-20z"/><path class="c-copper2 o" d="M-16-21c2 6 6 10 16 10s14-4 16-10c-2 9-7 11-16 11s-14-2-16-11z"/><ellipse class="c-copper2 o" cy="-33" rx="18.4" ry="4.2"/><ellipse cy="-33" rx="15.6" ry="3" fill="${inside}"/><path d="M-13-27c4 1.4 10 1.8 13 1.8" stroke="#e0a26a" stroke-width=".7" fill="none"/></g>`;
+
+const SKIN = '#c97a4a';
+const HATS: Record<string, string> = {
+  hair: '<path fill="#2a1c12" d="M-4.4-37c0-6 8.8-6 8.8 0-1.6-1.6-3-2-4.4-2s-2.8.4-4.4 2z"/>',
+  bun: '<circle cx="-4" cy="-39" r="2.4" fill="#4a2f1c"/><path fill="#4a2f1c" d="M-4.6-34.6c-1-7 10-8.600 9.200-1.6-2-2-4-2.800-6-2.400-1.400.6-2.600 2-3.200 4z"/>',
+  cap: '<path fill="#6b5a48" d="M-4.8-37c0-5.600 9.600-5.600 9.600 0zM1-37.600h6.600v1.500H1z"/>',
+  straw: '<path class="c-straw o" d="M-4.600-37.400c0-5.400 9.200-5.400 9.200 0zM-8.600-37.600h17.200l-1 1.600H-7.600z"/>',
+  scarf: '<path fill="#b8321f" d="M-4.800-34c-1.200-8 10.800-8 9.600 0l-1-2.400c-2-2.200-5.600-2.200-7.600 0zM-4.600-34.600l-3 3.600 4-1.400z"/>',
+  cook: '<path class="c-white o" d="M-4.600-37.600c-3-6 3-9 4.600-7 1.600-2 7.600 1 4.600 7zM-4.600-37.800h9.200v1.600h-9.200z"/>',
+};
+export interface Look { top: string; legs?: string; skirt?: boolean; hat: keyof typeof HATS & string; apron?: boolean; arms?: number[][]; f?: number }
+/** Człowiek, ok. 41 wysokości. `arms`: ramiona [łokieć x, y, dłoń x, y] od barku (barki w (±5, −29)). */
+export const man = (O: string, x: number, y: number, s: number, { top, legs = '#3a2c22', skirt, hat, apron, arms = [], f = 1 }: Look) => `<g ${O} ${at(x, y, s, f)}>${skirt ? `<path fill="${legs}" d="M-5.400-18h10.800l4 18h-18.800z"/>` : `<path fill="${legs}" d="M-5 0l1-18h8l1 18h-3l-2-13-2 13z"/>`}
+  <path fill="${top}" d="M-6-16l.6-14.600c1-2.800 9.800-2.800 10.800 0l.6 14.600z"/>${apron ? '<path class="c-white o" d="M-3.800-27h7.600l1.400 20H-5.200z"/>' : ''}<path fill="${SKIN}" d="M-1.600-34h3.200v3h-3.200z"/><circle fill="${SKIN}" cy="-36" r="4.200"/>${HATS[hat]}
+  ${arms.map(([ex, ey, hx, hy]) => `<path d="M${ex < 0 ? -4.4 : 4.4}-28.600Q${ex} ${ey} ${hx} ${hy}" stroke="${top}" stroke-width="3.200" stroke-linecap="round" fill="none"/><circle cx="${hx}" cy="${hy}" r="1.700" fill="${SKIN}"/>`).join('')}</g>`;
+
+/** Owca (jak w gavoi.ts): biała wełna, jasny pysk; głowa skubie trawę. */
+export const sheep = (O: string, x: number, y: number, s: number, f = 1, d = 0) => `<g ${at(x, y, s, f)}><g ${O}><path class="c-stone3 o" d="M-7.600-6h1.500v6h-1.500zM-3.800-6h1.500v6h-1.500zM4.200-6h1.500v6h-1.500zM7.400-6h1.500v6h-1.500z"/><path class="c-sheep o" d="M-10-8.500c-1.600-3.400.6-7 4-7 1.600-2 5.400-2.400 7.200-.6 2.400-1.200 5.800 0 6.400 2.800 2.600.8 3 4 1.200 5.800-.6 2.200-3 3.400-5.200 2.600-2 1.400-5.600 1.400-7.400 0-2.600.8-5.600-.6-6.200-3.600z"/></g>
+  <g class="a-graze" style="animation-delay:${d}s"><path class="c-stone o" d="M8.400-13.600c2-2.200 5.800-2.600 7.800-.6l2.800 4.200c.8 1.400-.2 2.800-1.800 2.400l-3.800-1.200c-2 0-3.800-1.200-5-2.800z"/><path class="c-stone o" d="M11.600-13.200l-3.800 2.200.6 1.200 3.600-1.600z"/><circle class="c-dark" cx="14.600" cy="-11.800" r=".55"/></g></g>`;
+/** Krowa, ok. 55 długości: `c` sierść, `sh` cień sierści, `patch` łaty, `horn` długie rogi (podolica). */
+export const cow = (O: string, x: number, y: number, s: number, f = 1, d = 0, { c = '#efe6d4', sh = '#d8cbb2', patch = '', horn = false } = {}) => `<g ${at(x, y, s, f)}><g ${O}><path fill="${sh}" d="M-11-14h3.600v14h-3zM9-14h3.600l-.4 14h-3z"/><path fill="${c}" d="M-17-15h4.400l-.6 15h-3.200zM13.400-15h4.400l-.8 15h-3.200z"/>
+  <path fill="${c}" d="M-20-22c0-6 3-9 8-9 8 1 15 1 22-1 6-1 10 1 11 6 0 6-2 11-6 13-9 3-21 3-28 1-5-1-7-5-7-10z"/>${patch ? `<path fill="${patch}" d="M-15-30c4-1 9 0 11 2 0 5-3 9-7 9-3-2-5-6-4-11zM3-31c3-1 6-1 8 0 1 5-1 10-5 11-3-2-4-7-3-11z"/>` : ''}<path fill="#dfa595" d="M-9-12.500h7c0 3-1.500 4.500-3.500 4.500s-3.500-1.500-3.500-4.500z"/><path d="M-19.600-25c-4 3-3.600 9-3.600 14" stroke="${sh}" stroke-width="1.500" fill="none"/><path fill="#2a1c12" d="M-24.600-12h2.600l-.8 5h-1.400z"/></g>
+  <g class="a-graze" style="animation-delay:${d}s"><path fill="${c}" d="M15-31l9-3 6 7-7 11-9-1z"/><path fill="${sh}" d="M22-34l-7-.6 1.400 3.200 5.600.6z"/><path fill="${c}" d="M22-36c3-2 7-1.600 9 1l5 9c1 3-1 5-4 4.200l-8-3c-4-2-5-8-2-11.200z"/><path fill="#3b3431" d="M31.600-25.400c2-1.400 4-1 4.600.4.8 2.400-.8 4.200-3.200 3.600z"/><circle cx="27.600" cy="-31" r=".9" fill="#2a1c12"/>
+  <path d="${horn ? 'M23-36c-3-6-1-12 4-15M28-36.400c1-6 6-10 11-10' : 'M23-36c-1-3 0-5 2-6M28-36.400c1-3 3-4 5-4'}" stroke="#6e5a48" stroke-width="1.500" stroke-linecap="round" fill="none"/></g></g>`;
+/** Świnia, ok. 36 długości. */
+export const pig = (O: string, x: number, y: number, s: number, f = 1, d = 0) => `<g ${at(x, y, s, f)}><g ${O}><path fill="#cf9482" d="M-7-6h3v6h-2.600zM6-6h3v6H6.400z"/><path class="c-pig o" d="M-12-7h3.200v7h-2.800zM10-7h3.200v7h-2.800z"/><path class="c-pig o" d="M-15-11c0-7 7-11 15-11s15 4 15 10-6 9.500-15 9.500-15-2.500-15-8.500z"/><path d="M-15-13c-3-1-4-4-1.600-4.600 2-.4 2 2 .2 2" stroke="#cf9482" stroke-width="1.100" fill="none"/></g>
+  <g class="a-graze" style="animation-delay:${d}s"><path class="c-pig o" d="M8-19c5-2.500 11 0 12.500 4l3.500 2.500v5l-5 1c-6 .6-11-2-12-6z"/><path fill="#cf9482" d="M22.600-12.800h1.800v5.200h-1.800zM10-19l6-4 .6 7z"/><circle cx="17.600" cy="-14" r=".8" fill="#2a1c12"/></g></g>`;
+/** Para caciocavallo na sznurku przewieszonym przez żerdź w (x, y); `c` skórka, `s` skala. */
+export const cacioPair = (x: number, y: number, s = 1, c = '#e9d18e', d = 0) => `<g ${at(x, y, s)}><g class="a-swing" style="animation-delay:${d}s"><path d="M-4.500 6Q0-3 4.500 6" stroke="#8a6a3a" stroke-width="1" fill="none"/>${[-4.5, 4.5].map((a) => `<path fill="${c}" d="M${a} 5c-1.800 0-2.600 1.600-2 3.400.4 1.600-1.800 3-1.800 6 0 3 1.700 4.600 3.800 4.600s3.800-1.600 3.800-4.600c0-3-2.200-4.400-1.800-6 .6-1.800-.2-3.400-2-3.400z"/><path d="M${a - 1.8} 8.600h3.600" stroke="#8a6a3a" stroke-width=".9"/><path d="M${a - 2} 12c-.6 1.400-.6 3 0 4.400" stroke="#fff6d6" stroke-width=".9" opacity=".7" fill="none"/>`).join('')}</g></g>`;
