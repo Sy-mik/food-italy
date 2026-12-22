@@ -119,7 +119,7 @@ Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terra
 
 ## Styl okładek (G, od 22 grudnia 2026)
 
-Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i na próbę w daniach na stronie (mapa, listy, karty): `?dishes=cover`. Bez flagi strona pokazuje zwykłe ilustracje. Gotowe dania: Sycylia.
+Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i w daniach na stronie (mapa, listy, karty), na stałe i bez flagi. Danie bez takiego rysunku pokazuje zwykłą ilustrację. Gotowe dania: Sycylia.
 
 **Wspólne zasady:**
 - **Jeden bohater.** Jeden duży przedmiot albo jedzenie robi układ całego obrazu. Bez talerza i bez kilku małych rysunków obok siebie.
@@ -146,7 +146,7 @@ Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiaze
 - Cienie robi ziarno tej samej czerni zamiast półtonów, kolor jest minimalnie przesunięty względem konturu, a linie lekko drżą.
 - Tytuł: Bodoni Moda, kursywa 800, tylko nazwa miejsca albo regionu.
 - Plansza miejsca ma proporcje 320 × 200. Wzór i skrypt: `docs/druk/ksiazeczka-sycylia/plansze-bronte/`.
-- Na stronie: duże karty Bronte, Modiki i Marsali pokazują na zmianę po dwa takie obrazy zamiast sceny z papieru (`src/illustrations/cover-places/`, `regions/flat/cover-scenes.ts`). Ciekawostki stoją wtedy pod obrazem, a na telefonie na końcu karty. Cukiernia Santa Caterina w Palermo ma jeden taki obraz: Fontana Pretoria jako cassata. Scopello też ma jeden: bliźniacze skały jako bottarga (plik `tonnara-b.webp`, bo id miejsca to `tonnara`). Acireale tak samo: Etna jako brioszka, której odrywają czubek (`granita-b.webp`, id `granita`).
+- Na stronie: duże karty Bronte, Modiki i Marsali pokazują na zmianę po dwa takie obrazy zamiast sceny z papieru (`src/illustrations/cover-places/`, `regions/flat/cover-scenes.ts`). Ciekawostki stoją wtedy pod obrazem, a na telefonie na końcu karty. Cukiernia Santa Caterina w Palermo ma jeden taki obraz: Fontana Pretoria jako cassata. Salina też ma jeden: Stromboli wybucha kwiatem kapara (plik `eolie-a.webp`). Scopello też ma jeden: bliźniacze skały jako bottarga (plik `tonnara-b.webp`, bo id miejsca to `tonnara`), a Trapani wiatrak z salin jako młynek do soli. Acireale tak samo: Etna jako brioszka, której odrywają czubek (`granita-b.webp`, id `granita`).
 
 ## Telefon
 
