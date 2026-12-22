@@ -27,7 +27,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
+import { DIORAMA, demo, DISH_CARD, mapDesign, PIXEL } from './demo-flags';
 import { cardDish } from './card-dish';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
@@ -422,7 +422,15 @@ function loadSeamless(code: string) {
         if (place && focusCode === code) void openFocusPlace(place).then((ok) => { if (!ok) board(); }, board);
         else board();
       },
-      openDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
+      // komputer: danie w fokusie rozłożone na kartce swojego miejsca (B-257); telefon, mapa kraju i brak kartki: panel
+      openDish: (id, key) => {
+        const d = dishes.find((x) => x.id === id), place = key?.split('/')[1];
+        if (!d) return;
+        if (!DISH_CARD || !place || focusCode !== code || isPhone()) return openDish(d);
+        const panel = () => { cardDish.want = ''; openDish(d); };
+        cardDish.want = `${key}/${id}`;
+        void openFocusPlace(place).then((ok) => { if (!ok) panel(); }, panel);
+      },
     });
     await s.ready;
     seamless.set(code, s);

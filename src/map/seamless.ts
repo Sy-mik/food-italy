@@ -212,8 +212,8 @@ export function createSeamless(o: {
   stickersBefore: Element;
   /** otwarcie planszy: '<stolica>/<miejsce>' albo '<stolica>' (winieta miasta), np. 'cagliari/pastori' */
   open: (key: string, trigger: Element) => void;
-  /** krążek dania na karteczce naklejki */
-  openDish: (id: string) => void;
+  /** krążek dania na karteczce naklejki; `key`: jej miejsce, jak w `open` (małe ikony) */
+  openDish: (id: string, key?: string) => void;
 }): Seamless {
   const { projection, R } = o, dio = !!o.dio && !R.geo.region, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
   const rich = hq && R.code === HQ_RICH;
@@ -484,7 +484,7 @@ function namesSvg(R: FlatRegion) {
 
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string, key?: string) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
   const { VIG_W, VS, VH2 } = metrics(R), ui = R.ui ?? 1;
