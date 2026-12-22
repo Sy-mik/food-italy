@@ -1,4 +1,4 @@
-// Obrazek podglądu linku (og:image, B-263): PNG 1200 × 630, papierowa kartka na morzu, po lewej ilustracje, po prawej nazwa.
+// Obrazek podglądu linku (og:image, B-263): PNG 1200 × 630, papierowa kartka na morzu, po lewej ilustracje albo scena miejsca, po prawej nazwa.
 // Rysuje resvg (WebAssembly), więc build nie potrzebuje przeglądarki. Fonty z scripts/fonts/ (OFL): resvg nie czyta
 // Google Fonts, a stałe odmiany Bodoni Moda 700 i Libre Franklin 600 to te same kroje co na stronie.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -53,18 +53,24 @@ const CARD = jagged(36, 32, OG_W - 72, OG_H - 64);
 const waves = Array.from({ length: 14 }, (_, r) => `<path d="M-20 ${r * 48 + 14}${'q15 -12 30 0t30 0'.repeat(21)}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>`).join('');
 const tape = (x: number, y: number, a: number) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-75" y="-19" width="150" height="38" fill="#e8cf9a" fill-opacity=".92"/>${[-50, -25, 0, 25, 50].map((k) => `<path d="M${k} -19v38" stroke="#fff" stroke-opacity=".45" stroke-width="7"/>`).join('')}</g>`;
 
-/** `pictures`: pliki SVG ilustracji (0, 1 albo 3); bez nich tekst stoi na całej szerokości. `file`: gdzie zapisać PNG. */
-export interface OgImage { file: string; kicker: string; title: string; sub?: string; pictures: string[] }
+/** `pictures`: pliki SVG ilustracji (0, 1 albo 3); bez nich tekst stoi na całej szerokości.
+ *  `scene`: plik SVG sceny miejsca (320 × 200) zamiast ilustracji. `file`: gdzie zapisać PNG. */
+export interface OgImage { file: string; kicker: string; title: string; sub?: string; pictures?: string[]; scene?: string }
 function draw(o: OgImage): Uint8Array {
   // trzy talerze regionu: jeden większy z przodu, dwa z tyłu
-  const at = o.pictures.length > 1 ? [[76, 92, 260], [292, 92, 260], [150, 262, 320]] : [[74, 92, 446]];
-  const pics = o.pictures.map((f, i) => {
+  const pictures = o.pictures ?? [];
+  const at = pictures.length > 1 ? [[76, 92, 260], [292, 92, 260], [150, 262, 320]] : [[74, 92, 446]];
+  const dishes = pictures.map((f, i) => {
     const [x, y, s] = at[i], src = readFileSync(f, 'utf8').replaceAll('id="a"', `id="p${i}"`).replaceAll('href="#a"', `href="#p${i}"`)
       .replace(/var\(--e,\s*([^)]+)\)/g, '$1'); // resvg nie zna var(); zapas to właściwy kolor, a biały brzeg daje obrys
     return `<g filter="url(#sh)">${src.replace(/<svg [^>]*?viewBox="([^"]+)"[^>]*>/, `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="$1">`)}</g>`;
   }).join('');
-  const x = pics ? 578 : 110, max = OG_W - 84 - x;
-  const t = fit(o.title, max, 3, [88, 80, 70, 62, 54, 46]), lh = t.size * 1.06;
+  // cienie arkuszy sceny to setki filtrów (2–3 s na obrazek), a w tej skali prawie ich nie widać
+  const scene = o.scene && `<rect x="80" y="129" width="550" height="350" fill="#173e4c" fill-opacity=".35"/><rect x="72" y="120" width="550" height="350" fill="#fff"/>${
+    readFileSync(o.scene, 'utf8').replace(/ filter="[^"]*"/g, '').replace(/<svg [^>]*>/, '<svg x="82" y="130" width="530" height="330" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">')}`;
+  const pics = scene || dishes;
+  const x = scene ? 662 : pics ? 578 : 110, max = OG_W - 84 - x;
+  const t = fit(o.title, max, 3, [88, 80, 70, 62, 54, 46, 40]), lh = t.size * 1.06;
   const sub = o.sub ? fit(o.sub, max, 2, [34, 30, 26], 'Libre Franklin') : { size: 0, out: [] };
   // blok tekstu na środku wysokości kartki, nad podpisem strony
   const h = 48 + t.out.length * lh + (sub.out.length ? 22 + sub.out.length * sub.size * 1.3 : 0);

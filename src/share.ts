@@ -1,4 +1,4 @@
-/** „Share” na karcie dania i regionu, na telefonie też w pasku pod planszą regionu (B-262). Wysyłamy adres statycznej strony (dish/<id>/, region/<nazwa>/, docs/STRONY.md),
+/** „Share” na karcie dania, regionu i miejsca, na telefonie też w pasku pod planszą regionu (B-262). Wysyłamy adres statycznej strony (dish/<id>/, region/<nazwa>/, place/<miasto>/<miejsce>/, docs/STRONY.md),
  *  nie adres z „#”: część po „#” nie trafia na serwer, więc komunikator nie pokazałby podglądu.
  *  To zwykły link: z klawiszem otwiera kartę, a bez schowka (np. http w sieci lokalnej) po prostu prowadzi na stronę. */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

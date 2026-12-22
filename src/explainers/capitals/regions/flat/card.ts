@@ -20,6 +20,7 @@ import { sceneVignette } from './art';
 import type { FlatRegion } from './region';
 import { unfilter } from './unfilter';
 import { still } from '../../../../motion-off';
+import { shareHtml, wireShare } from '../../../../share';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
@@ -354,6 +355,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       <div class="fm-card-text"><p class="fm-card-k">${regionFlag(R.code)}${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
+        <p class="share-row">${shareHtml(`place/${R.city}/${t.id}/`, name)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
         ${scraps.join('')}
         ${ds[0] ? passHtml(ds[0].region) : ''}
@@ -377,6 +379,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     cardEl.querySelector<HTMLButtonElement>('.fm-card-x')!.onclick = () => closeCard();
     cardEl.onclick = (e) => { if (e.target === cardEl) closeCard(); };
     wireDishes(cardEl);
+    wireShare(cardEl);
     cardEl.querySelectorAll<HTMLButtonElement>('.fm-mark [data-mark]').forEach((b) => (b.onclick = () => toggleMark(b.closest<HTMLElement>('.fm-mark')!.dataset.dish!, b.dataset.mark as Mark)));
     cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, false));
     // „Open your passport” na telefonie: najpierw zdjęcie wpisu karty z historii, potem przejście (jak dania, wireDishes)
