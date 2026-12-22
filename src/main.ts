@@ -30,6 +30,7 @@ import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
 import { DIORAMA, demo, FUN, FUN_PAPER, mapDesign, PIXEL } from './demo-flags';
+import { cardDish } from './card-dish';
 import type { Fun } from './map/fun';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
@@ -1707,7 +1708,9 @@ function loadRelief() {
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */
 function route(hash = location.hash, boot = false, from?: string, typed = false) {
-  const [kind, id, extra, vs] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const [kind, id, extra, vs, onCard] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  // danie rozłożone na kartce miejsca (B-255) otworzy sama karta
+  cardDish.want = id === 'capitals' && onCard ? `${extra}/${vs}/${onCard}` : '';
   if (kind === 'plan') {
     // #plan albo #plan/liguria:2,lazio:3: trasę czyta planer (src/planner/plan.ts)
     showPlanner(hash.startsWith('#') ? hash : `#${hash}`, boot);
@@ -1776,7 +1779,7 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
       // przy starcie stan wpisu czyści setPanel (jak fmCard, bootCard niżej), więc znacznik z chwili startu
       const tok = direct ? undefined : (history.state?.fmFocusCard as string | undefined) ?? (boot ? bootFocusCard : undefined);
       let how: 'keep' | 'push' = 'keep';
-      if (tok) history.replaceState({ fmFocusCard: tok }, '', placeHash(code, vs));
+      if (tok) history.replaceState({ fmFocusCard: tok, fmDish: history.state?.fmDish ?? (boot ? bootDish : undefined) }, '', placeHash(code, vs));
       // adres zmieniony w fokusie tego regionu (wpisany, link): nowy wpis jest wpisem karty
       // (adres miejsca, nie location.hash: objaśnienie zamknięte przed go, np. paszport, wpisało już adres fokusu, syncHash)
       else if (focusCode === code && !direct) history.replaceState({ fmFocusCard: `${Date.now()}` }, '', placeHash(code, vs));
@@ -1827,6 +1830,9 @@ window.addEventListener('hashchange', (e) => {
   // plansza, planer albo inny fokus by w nim przepadły; odczyt przed replaceState niżej (każdy to też nawigacja)
   const typed = navTyped && !explainerOpen && !planOpen && !focusCode;
   navTyped = false;
+  // danie rozłożone na kartce miejsca albo złożone („wstecz”, „dalej”, B-255): ta sama kartka, resztę robi card.ts
+  const was = new URL(e.oldURL).hash.split('/'), now = location.hash.split('/');
+  if ((was[4] || now[4]) && was.slice(0, 3).join() === now.slice(0, 3).join() && (was[3] === now[3] || !now[3]) && document.querySelector('.fm-card')) return;
   // „wstecz” z dania przy planszy (B-167): plansza zostaje, panel wraca do tego sprzed dania
   // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
   // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
@@ -2113,6 +2119,8 @@ const initialHash = location.hash;
 const bootCard = history.state?.fmCard as string | undefined;
 // tak samo duża karta miejsca w fokusie regionu (B-137): wpis karty zostaje wpisem karty
 const bootFocusCard = history.state?.fmFocusCard as string | undefined;
+// …i dania rozłożonego na niej (B-255)
+const bootDish = history.state?.fmDish as 1 | undefined;
 // i wpis planszy stolicy (fmBoard): adres z miejscem z paska kart dalej otwiera planszę
 const bootBoard = !!history.state?.fmBoard;
 // przeładowana plansza regionu otwiera się jako region, a jego wpis jest już pod spodem: bez tego „wstecz” stałoby w miejscu
@@ -2120,6 +2128,6 @@ if (history.state?.fmRegion) history.back();
 setPanel({ kind: 'intro' });
 route(initialHash, true);
 loadRelief();
-if (bootCard && location.hash.startsWith('#explainer/capitals/')) history.replaceState({ ...(history.state ?? {}), fmCard: bootCard }, '');
+if (bootCard && location.hash.startsWith('#explainer/capitals/')) history.replaceState({ ...(history.state ?? {}), fmCard: bootCard, fmDish: bootDish }, '');
 provincesReady.then(() => { drawProvinces(); rescale(); });
 
