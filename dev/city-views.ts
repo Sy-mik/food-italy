@@ -9,7 +9,7 @@ import { CITIES } from '../src/explainers/capitals/cities';
 import { BOARDLESS, CAPITAL_IDS, CAPITAL_NAMES, CAPITAL_OF_REGION, type CapitalId } from '../src/explainers/capitals/members';
 import { PLOT_WHERE } from '../src/explainers/capitals/plot-geo';
 import { createBoard, renderPlotSprites, type TagInfo } from '../src/explainers/capitals/engine';
-import { shieldSvg, shieldRects } from '../src/explainers/capitals/shields';
+import { shieldSvg, shieldArt } from '../src/explainers/capitals/shields';
 import { REGION_CAPITALS } from '../src/region-capitals';
 // tylko stolice z planszą 3×3 (Aosta, Trento, Triest i Ankona mają samą mapę z papieru)
 const BOARD_IDS = CAPITAL_IDS.filter((c) => !BOARDLESS.includes(c));
@@ -156,7 +156,7 @@ function viewIso() {
       + `<polygon points="${x + a},${yt} ${x},${yt + a / 2} ${x},${yt + a / 2 + h} ${x + a},${yt + h}" fill="${cr}"/>`
       + `<polygon class="top" points="${top}" fill="${ct}" stroke="#2a1c12" stroke-width="1"/>`;
     if (isCity) {
-      g += `<g transform="translate(${x - 15},${yt - 40}) scale(2.5)">${shieldRects(city)}</g>`;
+      g += `<g transform="translate(${x - 15},${yt - 40}) scale(2.5)">${shieldArt(city)}</g>`;
       labels += `<text class="iso-lbl" x="${x}" y="${yt + 22}" text-anchor="middle" style="font-size:13px">${CAPITAL_NAMES[city]}</text>`;
       svg += g;
       continue;
@@ -200,7 +200,7 @@ function viewRose() {
     svg += `<circle class="rose-ring" r="${rad(km)}"/><text class="rose-km" x="${rad(km) * 0.72 + 3}" y="${rad(km) * 0.72 - 2}">${km} km</text>`;
   }
   for (const [i, l] of ['N', 'E', 'S', 'W'].entries()) { const a = (i * Math.PI) / 2; svg += `<text class="rose-cmp" x="${Math.sin(a) * (R + 14)}" y="${-Math.cos(a) * (R + 14) + 4}">${l}</text>`; }
-  svg += `<circle r="${r0}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="1.5"/><g transform="translate(-12,-30) scale(2)">${shieldRects(city)}</g>`
+  svg += `<circle r="${r0}" fill="#fbf4e4" stroke="#2a1c12" stroke-width="1.5"/><g transform="translate(-12,-30) scale(2)">${shieldArt(city)}</g>`
     + `<text class="stamp-lbl" y="16" style="font-size:12px">${CAPITAL_NAMES[city]}</text>`;
   for (const p of pts) {
     const ic = iconOf(p.s.t);
@@ -275,7 +275,7 @@ function viewMap() {
     for (const f of all) if (f !== reg) svg += `<path class="rm-other" d="${path(f)}"/>`;
     svg += `<path class="rm-land" d="${path(reg)}"/>`;
     for (const p of pts) svg += `<path class="rm-line" d="M${cx},${cy}L${p.ox},${p.oy}L${p.x},${p.y}"/><circle cx="${p.ox}" cy="${p.oy}" r="2.5" fill="#b8321f"/>`;
-    svg += `<g transform="translate(${cx - 15},${cy - 18}) scale(2.5)">${shieldRects(id)}</g><text class="rm-lbl" x="${cx}" y="${cy + 30}" style="font-size:13px">${CAPITAL_NAMES[id]}</text>`;
+    svg += `<g transform="translate(${cx - 15},${cy - 18}) scale(2.5)">${shieldArt(id)}</g><text class="rm-lbl" x="${cx}" y="${cy + 30}" style="font-size:13px">${CAPITAL_NAMES[id]}</text>`;
     for (const p of pts) {
       const src = img[p.s.t.id], x = p.x - T / 2, y = p.y - T / 2;
       svg += `<g class="rm-tile" data-id="${p.s.t.id}" tabindex="0" role="button" aria-label="${esc(p.s.t.name)}">`

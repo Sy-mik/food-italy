@@ -38,10 +38,17 @@ export const HQ = q.has('hq');
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts); jej fokus jest wtedy wektorowy.
 export const PIXEL = q.has('pixel');
 
-// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii na planszy i w płynnym przybliżaniu;
+// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii i Sycylii na planszy i w płynnym przybliżaniu;
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
 
 // Danie kliknięte w dużej kartce miejsca rozkłada się na niej jak złożona kartka papieru (B-255, openSheet
 // w explainers/capitals/regions/flat/card.ts); domyślne, ?dishcard=off zamyka kartkę i otwiera panel, jak dawniej (do porównania).
 export const DISH_CARD = q.get('dishcard') !== 'off';
+
+// ?fun (próba, B-250): żywe morze na mapie kraju — płynące fale, płycizna z pianą, statki i dym nad Etną (src/map/fun.ts).
+// ?fun=paper (B-252): do tego ląd i pasy morza namalowane jak dioramy regionów (scripts/build-country-paper.mjs).
+export const FUN = q.has('fun'), FUN_PAPER = q.get('fun') === 'paper';
+
+// ?heat (próba): suwak temperatury sosu w carbonarze (explainers/roman-pasta): surowy, kremowy albo ścięty.
+export const HEAT = q.has('heat');

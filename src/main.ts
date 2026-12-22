@@ -24,11 +24,14 @@ import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/id
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import type { ExplainerContext } from './explainers';
-import { hasShield, shieldRects } from './explainers/capitals/shields';
+import { shieldArt } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
-import { DIORAMA, demo, DISH_CARD, mapDesign, PIXEL } from './demo-flags';
+import { regionPlant } from './region-plant';
+import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
+import { DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, mapDesign, PIXEL } from './demo-flags';
 import { cardDish } from './card-dish';
+import type { Fun } from './map/fun';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
@@ -80,11 +83,13 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Sardynia w stylu dioramy; gaśnie, gdy jej bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-let dioramaOn = DIORAMA;
+/** Regiony w stylu dioramy (Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+const dioramas = new Set(DIORAMA ? ['19', '20'] : []);
+/** ich własne ramy (R.frames) po wczytaniu mapy */
+const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
   // Sardynia w stylu dioramy (D-114; ?dio=off: dawne naklejki), z winietami dioramy i ich wielkością jak na planszy
-  '20': () => (dioramaOn
+  '20': () => (dioramas.has('20')
     ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
       .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
     : import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP }))),
@@ -132,7 +137,8 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // B-124: Sycylia (mapa z papieru zamiast pixel-artu, D-050)
   '19': () => Promise.all([import('./explainers/capitals/regions/flat/sicilia'), import('./map/clip/sicilia.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+    // diorama bez maski: warstwy morza sięgają 26 km od brzegu, a ląd Kalabrii wycina samo malowanie (dioCutout)
+    .then(([m, c]) => (dioramas.has('19') ? { R: m.REGION, dio: true } : { R: m.REGION, clip: c.default })),
 };
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
@@ -170,6 +176,8 @@ const gRegions = viewport.append('g').attr('class', 'regions');
 // dane spodu (~170 kB) to osobny chunk, ładowany dopiero, gdy widać mapę kraju (loadRelief niżej: start bez planera i objaśnienia,
 // zamknięcie planera albo objaśnienia); pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
 let drawRelief: (() => void) | null = null;
+/** próba ?fun: żywe morze pod mapą kraju (src/map/fun.ts), wczytywane razem ze spodem kraju */
+let fun: Fun | null = null;
 let reliefAsked = new URLSearchParams(location.search).get('relief') === 'off';
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
@@ -237,6 +245,7 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     state.k = e.transform.k;
     if (prevDetail !== state.k >= PROVINCE_K) updateLevel();
     rescale();
+    fun?.camera(state.transform, state.k >= PROVINCE_K);
     if (SEAMLESS) seamlessZoom(e.sourceEvent);
     // fokus regionu (B-131): oddalenie poniżej progu przenikania wychodzi z fokusu; programowy ruch kamery fokusu
     // (wejście z widoku kraju, zmiana okna) przechodzi przez małe k, więc wtedy nie. Tylko krok, który faktycznie oddala:
@@ -250,8 +259,8 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
   // po obsłudze kliknięcia (mouseup kończy gest przed click) i po zmianach panelu z tego samego kroku
   .on('end.scrollfocus', () => { const aim = scrollAim; scrollAim = null; window.setTimeout(() => scrollFocus(aim)); })
   // w trakcie gestu i lotu kamery bez obrysów regionów nad spodem kraju (style.css, .zooming): to one, nie spód, zjadały klatki zoomu (B-209)
-  .on('start.zooming', () => svg.classed('zooming', true))
-  .on('end.zooming', () => svg.classed('zooming', false));
+  .on('start.zooming', () => { svg.classed('zooming', true); fun?.rest(true); })
+  .on('end.zooming', () => { svg.classed('zooming', false); fun?.rest(false); });
 svg.call(zoom).on('dblclick.zoom', null);
 
 // ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru regionu w kamerze mapy ----------
@@ -434,6 +443,7 @@ function loadSeamless(code: string) {
     });
     await s.ready;
     seamless.set(code, s);
+    if (dio) dioMaps.set(code, R);
     s.focus(code === focusCode);
     frameSync();
     if (code === focusCode) fillPlaces(code);
@@ -441,8 +451,8 @@ function loadSeamless(code: string) {
     watchMotion();
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
-    // (diorama Sardynii to też bitmapa: następna próba idzie bez niej)
-    if (code === '20' && dioramaOn) { dioramaOn = false; seamlessLoading.delete(code); }
+    // (diorama to też bitmapa: następna próba idzie bez niej)
+    if (dioramas.delete(code)) seamlessLoading.delete(code);
     else if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
     console.warn('seamless: paper base failed to load for region', code, e);
   });
@@ -635,6 +645,7 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   // B-229: z dania z powrotem do jego regionu („← Lazio”, kliknięcie regionu): wpis dania znika, zamiast powtórzyć adres fokusu
   if (how === 'push' && code === focusCode && history.state?.fmFocusDish) { history.back(); return; }
   const hash = focusHash(code);
+  if (how === 'push' && code !== focusCode) dropFrame(); // losuje tylko nowe wejście: plansza i „wstecz” z niej mają tę samą ramę
   if (how === 'push') ownFocus();
   if (!focusCode) {
     focusUnder = (how === 'replace' && history.state?.fmFocus && dishUnder?.code === code && dishUnder) || { panel: state.panel, region: state.selectedRegion, t: state.transform };
@@ -661,9 +672,13 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
 }
-/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (Sardynia), gdy jego spód jest już wczytany. */
+/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (dioramas), gdy jego spód jest już wczytany. */
 function frameSync() {
-  document.getElementById('map-wrap')!.classList.toggle('dio-frame', (focusCode ?? focusHold) === '20' && dioramaOn && seamless.has('20'));
+  const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined, frame = document.querySelector<HTMLElement>('.map-frame')!;
+  document.getElementById('map-wrap')!.classList.toggle('dio-frame', !!R);
+  if (R) frame.className = `fm-frame map-frame ${pickFrame(R, true)}`;
+  // roślina regionu; bez rysowania od nowa przy każdej zmianie, żeby otwarta karteczka została otwarta
+  if (frame.dataset.code !== (R?.code ?? '')) { frame.dataset.code = R?.code ?? ''; frame.innerHTML = regionPlant(R?.code); }
 }
 /** Klasa mapy, podpisy naklejek i wyłączeni sąsiedzi po zmianie fokusu. */
 function focusSync() {
@@ -832,7 +847,7 @@ function rescaleFocusMarks() {
 }
 /** Kamera na region z fokusem: kadr jak zoomToFeature, ale co najmniej FOCUS_K; przy ograniczonym ruchu bez animacji. */
 /** Własny kadr regionu w fokusie [lon, lat]. Sycylia: z lupą nad Palermo, bez pustego morza do Lampedusy. */
-const FOCUS_FRAME: Record<string, [number, number][]> = { '19': [[11.95, 39.54], [15.66, 36.64]] };
+const FOCUS_FRAME: Record<string, [number, number][]> = { '19': [[11.95, 39.68], [15.66, 36.58]] };
 const focusFeature = (f: Geo<RegionProps>): Feature => {
   const c = FOCUS_FRAME[f.properties.reg_istat_code];
   return c ? { type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: c } } : f;
@@ -942,8 +957,10 @@ interface Capital {
   side: 'r' | 'l';
   /** danie flagowe regionu (pierwsze `featured` w danych, B-230) i przesunięcie jego pieczątki od znaku w px ekranu */
   dish?: { d: DishEntry; dx: number; dy: number };
-  /** telefon, cały kraj: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
+  /** telefon, cały kraj, włączony filtr: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
   solo?: boolean;
+  /** telefon, cały kraj: sam herb bez nazwy, odsunięty od sąsiadów o tyle px ekranu */
+  bare?: [number, number];
 }
 let capitals: Capital[] = [];
 
@@ -975,29 +992,30 @@ function placeCapitals(k: number) {
     c.side = !hit(right, block) || hit(left, block) ? 'r' : 'l';
     taken.push(c.side === 'r' ? right : left);
   };
+  // dania stoją na mapie kraju tylko z włączonym filtrem kategorii; bez niego same herby
+  const filtered = state.activeCats.size < Object.keys(CATEGORIES).length;
   const flagship = (c: Capital) => {
+    if (!filtered) return undefined;
     // z filtrem kategorii, gdy żadne `featured` nie pasuje: pierwsze pasujące danie regionu
     const ds = mapDesign() === 'voxel' ? [] : dishesByRegion(c.code).filter((x) => state.activeCats.has(x.category));
     return ds.find((x) => x.featured) ?? ds[0];
   };
-  const box = (c: Capital, [dx, dy]: number[]): Box => [c.x * k + dx - FM_R, c.y * k + dy - FM_R, c.x * k + dx + FM_R, c.y * k + dy + FM_R];
-  // herb i nazwa mieszczą się obok pieczątki dopiero po przybliżeniu
+  const box = (c: Capital, [dx, dy]: number[], r = FM_R): Box => [c.x * k + dx - r, c.y * k + dy - r, c.x * k + dx + r, c.y * k + dy + r];
+  // nazwy miast mieszczą się dopiero po przybliżeniu: z daleka sam herb albo (z filtrem) sama pieczątka dania
   if (isPhone() && k < 1.8 && layers.layer === 'capitals') for (const c of order) {
-    const d = flagship(c);
-    if (!d) continue;
-    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i) => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p), taken)) ?? [0, 0];
-    c.dish = { d, dx: spot[0], dy: spot[1] };
-    c.solo = true;
+    const d = flagship(c), r = d ? FM_R : CAP_BUILT_R;
+    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i): [number, number] => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p, r), taken)) ?? [0, 0];
+    if (d) { c.dish = { d, dx: spot[0], dy: spot[1] }; c.solo = true; } else c.bare = spot;
     dots.delete(c);
-    taken.push(box(c, spot));
+    taken.push(box(c, spot, r));
   }
   // miasta z planszą pierwsze, żeby nazwy sąsiadów ich nie wypychały
-  for (const c of order) if (c.built && !c.solo) placeName(c);
-  for (const c of order) if (!c.built && !c.solo) placeName(c);
+  for (const c of order) if (c.built && !c.solo && !c.bare) placeName(c);
+  for (const c of order) if (!c.built && !c.solo && !c.bare) placeName(c);
   // pieczątka dania flagowego: najbliższe wolne miejsce wokół znaku, najpierw po stronie bez nazwy (B-230)
   for (const c of order) {
     const d = flagship(c);
-    if (!d || c.solo) continue;
+    if (!d || c.solo || c.bare) continue;
     const away = c.side === 'r' ? -1 : 1, block = [...dots.values(), ...taken];
     const spot = [26, 34, 44].flatMap((r) => [[away * r, 0], [away * r * 0.7, -r * 0.7], [away * r * 0.7, r * 0.7], [0, -r], [0, r], [-away * r * 0.7, -r * 0.8], [-away * r * 0.7, r * 0.8]]).find((p) => !hit(box(c, p), block));
     if (!spot) continue;
@@ -1047,24 +1065,21 @@ function drawCapitals() {
   btn.append('text').attr('class', 'capital-name');
   drawFlagships(enter.merge(sel));
   const all = enter.merge(sel);
-  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion).classed('solo', (c) => !!c.solo);
+  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion).classed('solo', (c) => !!c.solo).classed('bare', (c) => !!c.bare);
   // herb stolicy przybliża region (fokus, B-131, B-153) zamiast otwierać planszę; w fokusie jego regionu otwiera planszę
   const opensCity = (c: Capital) => c.built && (!canFocus(c.code) || c.code === focusCode);
   all.select('g.capital-btn')
+    .attr('transform', (c) => (c.bare ? `translate(${c.bare})` : null))
     .attr('aria-label', (c) => opensCity(c) ? `${c.name}: open the city` : canFocus(c.code) ? `${c.name}: zoom to ${regionName(c.code)}` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
-  // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
+  // herb się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
   // pilot ?seamless (B-086): herb stolicy gaśnie pod mapą z papieru regionu (.seamless-under, src/map/seamless.ts); nazwa zostaje
   if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code))
     .attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
-    const g = select(this);
-    // stolica bez planszy 3×3 (Aosta, Trento, Trieste, Ancona: BOARDLESS) otwiera mapę z papieru, ale herbu nie ma: kropka
-    if (c.built && hasShield(CAPITAL_OF_REGION[c.code])) {
-      // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
-      const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
-      g.append('g').attr('class', 'capital-shield').attr('shape-rendering', 'crispEdges')
-        .attr('transform', `translate(${-6 * sc},${-7 * sc}) scale(${sc})`).html(shieldRects(city));
-    } else g.append('circle').attr('class', 'capital-dot').attr('r', CAP_R);
+    // herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
+    const sc = (CAP_BUILT_R * 1.8) / 12;
+    select(this).append('g').attr('class', 'capital-shield')
+      .attr('transform', `translate(${-6 * sc},${-7 * sc}) scale(${sc})`).html(shieldArt(CAPITAL_OF_REGION[c.code]));
   });
   all.select('text.capital-name').text((c) => c.name)
     .attr('x', (c) => (c.side === 'r' ? 1 : -1) * ((c.built ? CAP_BUILT_R : CAP_R) + 4))
@@ -1147,6 +1162,7 @@ function render() {
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
   drawRelief?.();
+  fun?.draw(width, height);
   regionBounds.clear(); regionRings.clear();
   for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
@@ -1237,7 +1253,7 @@ function updateLevel() {
   // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach; po przybliżeniu podpis się nie
   // zmienia, bo prowincji się nie klika (B-147)
   levelBadge.textContent = layers.layer === 'this-month' ? 'This month · pick a pin for the seasons calendar'
-    : 'Tap a dish or a region';
+    : 'Tap a region';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }
@@ -1689,6 +1705,13 @@ function loadRelief() {
     drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
     drawRelief();
   }).catch((e) => console.warn('relief: failed to load', e)); // mapa działa dalej, z dawnym wyglądem lądu
+  if (FUN) void import('./map/fun').then((m) => {
+    fun = m.createFun(svg.node()!, projection, FUN_PAPER);
+    fun.draw(width, height);
+    fun.camera(state.transform, state.k >= PROVINCE_K);
+    wrap.classList.add('fun-on');
+    watchMotion();
+  }).catch((e) => console.warn('fun: failed to load', e)); // zostaje zwykłe morze
 }
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */

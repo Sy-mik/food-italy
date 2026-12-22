@@ -1,0 +1,18 @@
+/* Roślina regionu w rogu ramy dioramy (src/region-plant.ts); --fw: szerokość ramy (.fm-frame w flat.css) */
+.region-plant { position: absolute; z-index: 2; left: calc(-1 * var(--fw) + 4px); bottom: calc(-1 * var(--fw)); width: 150px; pointer-events: none; line-height: 1.4; }
+.region-plant summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.region-plant summary::-webkit-details-marker { display: none; }
+.region-plant svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 3px 3px rgba(25, 18, 10, 0.45)); transform-origin: 50% 100%; transition: transform 0.25s; }
+/* klika się sama roślina, nie puste pole wokół niej */
+.region-plant svg * { pointer-events: visiblePainted; }
+.region-plant summary:is(:hover, :focus-visible) svg, .region-plant[open] svg { transform: rotate(2deg) scale(1.04); }
+.region-plant summary:focus-visible { outline: 3px solid #fff3d4; outline-offset: 2px; border-radius: 8px; }
+.region-plant-note { position: absolute; left: 100%; bottom: 30px; width: 236px; padding: 14px 16px; pointer-events: auto; background: #fbf3df; color: #3b2e22; font: 14px/1.45 var(--font-ui, system-ui, sans-serif); box-shadow: 0 0 0 1px rgba(25, 18, 10, 0.16), 3px 5px 10px rgba(25, 18, 10, 0.4); transform: rotate(-0.8deg); }
+.region-plant-note b { display: block; font: italic 700 21px/1.2 var(--font-display, Georgia, serif); color: #b4553a; }
+.region-plant-note i { color: #6b5a48; }
+.region-plant-note p { margin: 8px 0 0; }
+.region-plant-note a { display: inline-block; padding: 8px 0 2px; font-weight: 600; color: #b8321f; }
+@media (max-width: 700px) { .region-plant { width: 112px; } .region-plant-note { left: 84%; bottom: 62px; } }
+@media (prefers-reduced-motion: reduce) { .region-plant svg { transition: none; } }
+/* podpowiedź na mapie kraju stoi w tym samym rogu: odsuwa się na prawo od rośliny */
+.map-wrap.dio-frame:has(.region-plant) .level-badge { margin-left: 160px; }

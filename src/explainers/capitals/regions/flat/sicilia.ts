@@ -191,5 +191,7 @@ export const REGION: FlatRegion = {
   outAreas: ['Calabria'], seas: ['Mar Tirreno', 'Mar Ionio', 'Canale di Sicilia'],
   decor: peak('etna', 'Etna', 2.4, 1.2)
     + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
-  frame: [-205, -206, 215, 165],
+  titleAt: [22, -150], // nad Liparami: na telefonie róg kadru jest ucięty
+  frames: ['fm-frame-maiolica', 'fm-frame-maiolica fm-frame-lemon'],
+  frame: [-205, -216, 215, 165],
 };

@@ -88,10 +88,9 @@
   .cp:not(.cp-full) .cp-legend button { min-height: 40px; }
   .cp:not(.cp-full) .cp-dishes button { min-height: 40px; }
 }
-/* karta z nazwą miasta: pikselowy herb (shields.ts) obok nazwy */
+/* karta z nazwą miasta: herb (shields.ts) obok nazwy */
 .cp-name { display: flex; align-items: center; gap: 12px; }
 .cp-shield { display: block; line-height: 0; flex: none; filter: drop-shadow(2px 2px 0 #2a1c1240); }
-.cp-shield:empty { display: none; }
 
 /* W miejscu mapy (.cp-full): plansza na cały obszar, nazwa miasta i przyciski na niej, tekst w panelu obok (.cp-side). */
 .cp.cp-full { padding: 0; overflow: hidden; position: relative; }
@@ -160,7 +159,6 @@
 .cp-full .cp-stage::-webkit-scrollbar { display: none; }
 .cp-side-name { display: flex; align-items: center; gap: 10px; }
 .cp-side-shield { line-height: 0; flex: none; filter: drop-shadow(2px 2px 0 #2a1c1240); }
-.cp-side-shield:empty { display: none; }
 /* easter egg: opis ukrytego miejsca po kliknięciu na planszy */
 .cp-secret .cp-k { margin: 4px 0 2px; }
 .cp-secret-h { font: 700 19px/1.2 var(--cp-serif); margin: 0 0 6px; color: var(--cp-accent); }

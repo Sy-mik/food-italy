@@ -1,0 +1,48 @@
+/* Próba ?fun (B-250), src/map/fun.ts. Klasa .fun-on na #map-wrap: warstwa pod mapą nad kolorem morza, deseń fal z SVG ukryty. */
+.map-wrap.fun-on { isolation: isolate; }
+.fun-on .sea { display: none; }
+.fun { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fun-under { z-index: -1; }
+.fun-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: opacity 0.25s, visibility 0.25s; }
+.fun.near .fun-cam:not(.fun-sea-cam), .fun-under:not(.on-paper) .fun-sea-cam { opacity: 0; visibility: hidden; }
+.fun-waves { position: absolute; inset: -14px -28px; }
+.fun-waves div {
+  position: absolute; inset: 0 -26px 0 0;
+  /* ten sam łuk co wzór #waves w main.ts; w pliku CSS zmienna --sea-wave nie działa wewnątrz obrazka */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='12'%3E%3Cpath d='M0 8q6.500-6 13 0t13 0' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='1.2'/%3E%3C/svg%3E");
+  animation: fun-drift 9s linear infinite;
+}
+.fun-shore { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.fun-shoal { stroke: #6aa6b6; stroke-width: calc(11px * var(--fun-size, 1)); stroke-opacity: 0.55; }
+.fun-shoal.wide { stroke-width: calc(22px * var(--fun-size, 1)); stroke-opacity: 0.28; }
+.fun-foam { stroke: #fbf4e4; stroke-width: calc(5px * var(--fun-size, 1)); stroke-dasharray: 16 7 5 9; animation: fun-foam 4.5s ease-in-out infinite; }
+.fun-ship { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.fun-ship svg { position: absolute; left: -30px; top: -24px; width: 60px; height: 32px; overflow: visible; transform-origin: 50% 24px; animation: fun-bob 3.4s ease-in-out infinite; }
+.fun-etna { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.fun i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fbf4e4; }
+.fun-ship i { left: -5px; top: -15px; }
+.fun-puff { animation: fun-puff 3.9s linear infinite; }
+.fun-plume { animation: fun-plume 3.9s linear infinite; }
+
+/* ?fun=paper (B-252): ląd i pasy morza jako obrazy; klasa .paper na #map, gdy są wczytane, do ×4 (PAPER_K w fun.ts) */
+.fun-sea { position: absolute; max-width: none; }
+.on-paper .fun-shoal { display: none; }
+.on-paper .fun-foam { stroke-width: calc(3px * var(--fun-size, 1)); }
+.fun-land { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#map.paper .fun-land { opacity: 1; }
+.relief-base { transition: visibility 0.3s; }
+#map.paper :is(.relief-base, .land-shadow) { visibility: hidden; }
+
+@keyframes fun-drift { to { transform: translateX(26px); } }
+@keyframes fun-foam { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
+@keyframes fun-bob { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: translateY(1px) rotate(1.5deg); } }
+@keyframes fun-puff { 0% { transform: scale(0.5); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translate(-14px, -9px) scale(1.6); opacity: 0; } }
+@keyframes fun-plume { 0% { transform: scale(0.6); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(12px, -20px) scale(2.6); opacity: 0; } }
+
+/* gest, region, lista, plansza albo planer nad mapą, słaby komputer (.calm, motion-off.ts), ograniczony ruch: wszystko stoi */
+:is(.fun.rest, .fun.near, .listing .fun, .xp-host .fun, .xp-open .fun, .calm .fun) * { animation-play-state: paused !important; }
+.calm .fun :is(.fun-puff, .fun-plume) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fun * { animation-play-state: paused !important; }
+  .fun :is(.fun-puff, .fun-plume) { display: none; }
+}
