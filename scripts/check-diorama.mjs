@@ -20,6 +20,10 @@ async function region(city, code, land, hole) {
   }, [code, at]);
   assert.equal(await alpha(land), 255, `${city}: ląd regionu na spodzie`);
   if (hole) assert.equal(await alpha(hole), 0, `${city}: ląd sąsiada wycięty`);
+  // plansza otwarta z fokusu ma tę samą wylosowaną ramę
+  const frame = await p.locator('.map-frame').getAttribute('class');
+  await p.locator('#panel [data-explainer=capitals]').first().click();
+  assert.equal((await p.locator('.fm-paper .fm-frame').getAttribute('class')).trim(), frame.replace('map-frame ', '').trim(), `${city}: rama planszy jak w fokusie`);
   console.log(`ok ${city}`);
 }
 const res = await Promise.allSettled([region('palermo', '19', [14, 10], [165, -40]), region('cagliari', '20', [0, 0])]);
