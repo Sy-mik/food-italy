@@ -1,4 +1,6 @@
 /* Strona Seasons (/seasons/). Wartości z src/tokens.css, wszystko pod .sp-*. */
+/* bez dolnego paska zakładek, więc bez miejsca na niego */
+.seasons-page { --tabbar-h: 0px; }
 .sp-views { display: flex; gap: 4px; margin-left: auto; }
 .sp-views a {
   display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: var(--radius);
@@ -89,8 +91,8 @@
 .sp-main:has(.sp-cal) { overflow: hidden; }
 
 @media (max-width: 760px) {
-  .topbar { padding: 10px 12px; gap: 8px 12px; }
-  .topbar { flex-wrap: wrap; }
+  /* .seasons-page: silniejsze niż .topbar z style.css, które w gotowej paczce ładuje się później */
+  .seasons-page .topbar { padding: 10px 12px; gap: 8px 12px; flex-wrap: wrap; }
   .sp-views { margin-left: 0; flex: 1 0 100%; order: 3; }
   .sp-views a { flex: 1; justify-content: center; border: var(--line); background: var(--paper-light); }
   .sp-month { padding: 14px 12px 32px; }
