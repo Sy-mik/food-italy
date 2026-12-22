@@ -1,5 +1,6 @@
 // Mapa Włoch bez fokusu regionu: ikony miejsc z karteczkami nie wchodzą na siebie, także między regionami, z daleka jest
-// ich mało, a z przybliżaniem przybywa. Adres serwera z gotową stroną: node scripts/check-country-icons.mjs http://localhost:4173 [folder na zrzuty]
+// ich mało, a z przybliżaniem przybywa. Widok startowy: 20 herbów bez dań (na telefonie bez nazw miast) i bez nałożeń,
+// a dania wracają z filtrem kategorii. Adres serwera z gotową stroną: node scripts/check-country-icons.mjs http://localhost:4173 [folder na zrzuty]
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 const [, , base = 'http://localhost:4173', out] = process.argv;
@@ -15,7 +16,7 @@ const areas = {
   north: ['Bologna', 'Firenze', 'Genova', 'Torino', 'Aosta', 'Milano', 'Trento', 'Venezia', 'Trieste', 'Ancona', 'Bologna'],
 };
 let bad = 0;
-await Promise.all(Object.entries(views).flatMap(([view, v]) => Object.entries(areas).map(([area, cities]) => [`${view}-${area}`, v, cities])).map(async ([name, { ks, ctx }, cities]) => {
+const zoomed = Promise.all(Object.entries(views).flatMap(([view, v]) => Object.entries(areas).map(([area, cities]) => [`${view}-${area}`, v, cities])).map(async ([name, { ks, ctx }, cities]) => {
   const p = await (await browser.newContext(ctx)).newPage(), errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(base); await p.waitForSelector('#map .capital'); await p.waitForTimeout(1200);
@@ -50,5 +51,26 @@ await Promise.all(Object.entries(views).flatMap(([view, v]) => Object.entries(ar
   }
   if (errs.length) { bad++; console.log(name, 'errors:', errs.slice(0, 3).join(' | ')); }
 }));
+await Promise.all(Object.entries(views).map(async ([view, { ctx }]) => {
+  const p = await (await browser.newContext(ctx)).newPage();
+  await p.goto(base); await p.waitForSelector('#map .capital-shield'); await p.waitForTimeout(1200);
+  const look = () => p.evaluate(() => {
+    const seen = (sel) => [...document.querySelectorAll(`#map ${sel}`)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+    const crests = seen('.capital-shield');
+    const over = crests.flatMap((a, i) => crests.slice(i + 1).filter((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)).length;
+    return { crests: crests.length, names: seen('.capital-name').length, dishes: seen('.capital-dish').length, over };
+  });
+  const start = await look();
+  if (out) await p.screenshot({ path: `${out}/${view}-start.png` });
+  await p.evaluate(() => [...document.querySelectorAll('#filters button')].find((b) => /Dolc|Dessert|Sweet/i.test(b.textContent)).click()); await p.waitForTimeout(300);
+  const filtered = await look();
+  if (out) await p.screenshot({ path: `${out}/${view}-filter.png` });
+  await p.evaluate(() => document.getElementById('filters-reset').click()); await p.waitForTimeout(300);
+  const back = await look();
+  const ok = start.crests === 20 && !start.dishes && !start.over && start.names === (view === 'phone' ? 0 : 20) && filtered.dishes > 0 && filtered.crests === (view === 'phone' ? 20 - filtered.dishes : 20) && JSON.stringify(back) === JSON.stringify(start);
+  if (!ok) bad++;
+  console.log(`${view}-start`, ok ? 'ok' : 'FAIL', JSON.stringify({ start, filtered, back }));
+}));
+await zoomed;
 await browser.close();
 console.log(bad ? `FAIL (${bad})` : 'OK'); process.exit(bad ? 1 : 0);

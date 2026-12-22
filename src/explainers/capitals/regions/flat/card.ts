@@ -3,6 +3,7 @@
 // (src/map/focus-card.ts). Karta zna tylko region R (miejsca, winiety, własne sceny i ich znaczniki) i tagi planszy stolicy
 // (TAGS: nazwy, opisy, dania); resztę mówi gospodarz (CardHost): gdzie ją powiesić i w jakim stylu, co z wpisem
 // w historii przeglądarki i z mapą pod spodem. Zachowanie na planszy bez zmian (index.ts jest gospodarzem jak dotąd).
+import { regionFlag } from '../../../../region-flag';
 import './flat.css';
 import type { TagInfo } from '../../engine';
 import { dishes, dishesByRegion, type DishEntry } from '../../../../data';
@@ -349,7 +350,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     cardEl.innerHTML = `<div class="fm-card-sheet"><div class="fm-card-paper"><div class="fm-card-shadow" aria-hidden="true"><div></div></div><div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
       <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div></div>
         ${tabs.length ? `<div class="fm-card-facts" role="group" aria-label="Notes on the scene">${tabs.join('')}</div>` : ''}</div>
-      <div class="fm-card-text"><p class="fm-card-k">${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
+      <div class="fm-card-text"><p class="fm-card-k">${regionFlag(R.code)}${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}

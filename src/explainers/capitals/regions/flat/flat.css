@@ -377,22 +377,26 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm .ins-area { font: italic 600 2.6px var(--font-display, Georgia, serif); fill: #8a7356; letter-spacing: .3px; }
 
 /* ---------- diorama na mapie SVG (dio-paint.ts; docs/NAKLEJKI.md, zasady 7, 8, 10 i 11) ---------- */
-.cp-stagewrap.fm-dio-on { background: #2d6676; }
-/* spód ma już własne ziarno; światło złotej godziny od zachodu (zasada 4) */
+.cp-stagewrap.fm-dio-on { background: var(--sea); }
+/* spód ma już własne ziarno i światło (dio-paint.ts) */
 .fm-dio-on .fm-grain { opacity: 0.12; }
-.fm-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255, 214, 150, 0.22), rgba(255, 214, 150, 0)); }
-.fm-night .fm-light { display: none; }
 .fm-dio .area { fill: #3b2e22; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.5; }
 .fm-dio .lbl-bg { fill: #fbf3df; }
 .fm-title text { font: italic 600 9px var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #b4553a; }
 /* rama z motywem tkackim: należy do kadru, nie przesuwa się z mapą */
-.fm-frame { position: absolute; inset: 0; pointer-events: none; border: 18px solid #a8462f; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='66'%3E%3Cpath fill='%23a8462f' d='M0 0h66v66H0z'/%3E%3Cg fill='%23f3e3c3'%3E%3Cpath d='M9 4l5 5-5 5-5-5zM33 4l5 5-5 5-5-5zM57 4l5 5-5 5-5-5zM9 28l5 5-5 5-5-5zM57 28l5 5-5 5-5-5zM9 52l5 5-5 5-5-5zM33 52l5 5-5 5-5-5zM57 52l5 5-5 5-5-5zM20 8h3v2h-3zM43 8h3v2h-3zM20 56h3v2h-3zM43 56h3v2h-3zM8 20h2v3H8zM8 43h2v3H8zM56 20h2v3h-2zM56 43h2v3h-2z'/%3E%3Cpath d='M15 15h36v36H15zM16.2 16.2v33.6h33.6V16.2z' fill-rule='evenodd'/%3E%3C/g%3E%3Cpath fill='%23a8462f' d='M7.6 7.6h2.8v2.8h-2.8zM31.6 7.6h2.8v2.8h-2.8zM55.6 7.6h2.8v2.8h-2.8zM7.6 31.6h2.8v2.8h-2.8zM55.6 31.6h2.8v2.8h-2.8zM7.6 55.6h2.8v2.8h-2.8zM31.6 55.6h2.8v2.8h-2.8zM55.6 55.6h2.8v2.8h-2.8z'/%3E%3C/svg%3E") 18 round; }
+.fm-frame { --fw: 18px; position: absolute; inset: 0; pointer-events: none; border: 18px solid #a8462f; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='66'%3E%3Cpath fill='%23a8462f' d='M0 0h66v66H0z'/%3E%3Cg fill='%23f3e3c3'%3E%3Cpath d='M9 4l5 5-5 5-5-5zM33 4l5 5-5 5-5-5zM57 4l5 5-5 5-5-5zM9 28l5 5-5 5-5-5zM57 28l5 5-5 5-5-5zM9 52l5 5-5 5-5-5zM33 52l5 5-5 5-5-5zM57 52l5 5-5 5-5-5zM20 8h3v2h-3zM43 8h3v2h-3zM20 56h3v2h-3zM43 56h3v2h-3zM8 20h2v3H8zM8 43h2v3H8zM56 20h2v3h-2zM56 43h2v3h-2z'/%3E%3Cpath d='M15 15h36v36H15zM16.2 16.2v33.6h33.6V16.2z' fill-rule='evenodd'/%3E%3C/g%3E%3Cpath fill='%23a8462f' d='M7.6 7.6h2.8v2.8h-2.8zM31.6 7.6h2.8v2.8h-2.8zM55.6 7.6h2.8v2.8h-2.8zM7.6 31.6h2.8v2.8h-2.8zM55.6 31.6h2.8v2.8h-2.8zM7.6 55.6h2.8v2.8h-2.8zM31.6 55.6h2.8v2.8h-2.8zM55.6 55.6h2.8v2.8h-2.8z'/%3E%3C/svg%3E") 18 round; }
 .fm-frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 3px 14px rgba(15, 8, 2, 0.55); }
+/* Sycylia: majolika w kolorach Caltagirone (kobalt, żółcień, zieleń na kremowym szkliwie), w rogach większy kafel; rogi mieszczą się
+   przed minimapą i przyciskami (26 px) */
+.fm-frame-maiolica::before { content: ''; position: absolute; z-index: 1; inset: calc(-1 * var(--fw)); --c: 26px; background: var(--corner) 0 0, var(--corner) 100% 0, var(--corner) 0 100%, var(--corner) 100% 100%; background-size: var(--c) var(--c); background-repeat: no-repeat; }
+.fm-frame-maiolica { border-image-source: url('./frame-sicilia.svg'); --corner: url('./frame-sicilia-corner.svg'); }
+.fm-frame-lemon { border-image-source: url('./frame-sicilia-lemon.svg'); --corner: url('./frame-sicilia-lemon-corner.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-dio-on .cp-mini { left: 26px; top: 26px; }
 .fm-dio-on .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
-  .fm-frame { border-width: 12px; }
+  .fm-frame { border-width: 12px; --fw: 12px; }
+  .fm-frame-maiolica::before { --c: 18px; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
 

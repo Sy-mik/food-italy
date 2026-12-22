@@ -11,6 +11,7 @@ import { CAPITAL_NAMES, CAPITAL_OF, CAPITAL_OF_REGION } from './explainers/capit
 import { similarDishes, tasteHtml, wireTaste } from './taste';
 import { cuisineHtml, wireCuisine } from './cuisine';
 import { cutTitle } from './cut-title';
+import { regionFlag } from './region-flag';
 import { isVisited, markVisited } from './visited';
 import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
@@ -381,7 +382,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .sort((a, b) => a.code.localeCompare(b.code));
     // kolejność z docs/PLAN-UX.md, krok 3: powitanie, ten miesiąc, postęp i paszport, nitki, regiony
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a dish or a region on the map, and mark what you have tried as you go.</p>
+      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a region on the map or a dish below, and mark what you have tried as you go.</p>
       ${starterHtml()}
       ${nowHtml()}
       ${planEntryHtml()}
@@ -395,7 +396,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     const items = dishesByRegion(p.code).filter(vis);
     const capitalOfRegion = CAPITAL_OF_REGION[p.code];
     html = `<button class="back" data-reset>← All of Italy</button>
-      <h2 class="fm-cut" aria-label="${esc(regionName(p.code))}">${cutTitle(regionName(p.code))}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
+      <h2 class="fm-cut" aria-label="${esc(regionName(p.code))}">${cutTitle(regionName(p.code))}${regionFlag(p.code)}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
       ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
       <section data-region-dishes><h3>Dishes</h3>${list(items)}</section>
@@ -416,7 +417,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     // wszystkie objaśnienia w jednej siatce „Go deeper”; fakty i źródła na końcu
     html = `${ctx.backTo ? `<button class="back" data-back-to>← ${esc(ctx.backTo.label)}</button>` : ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
       <div class="dish-head${plate ? ' has-plate' : ''}${d.name.it.split(' ').some((w) => w.length > 13) ? ' long' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
-      <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
+      <p class="meta">${regionFlag(d.region)}<span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
       ${markRowHtml(d)}
       ${guideHtml(d)}
