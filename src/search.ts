@@ -12,7 +12,7 @@ import { visibleAreas, KIND_LABEL } from './areas';
 
 const MAX_RESULTS = 8;
 
-interface Entry { dish: DishEntry; names: string[]; aliases: { raw: string; n: string }[]; place: string; region: string; cat: string; desc: string }
+interface Entry { dish: DishEntry; names: string[]; aliases: { raw: string; n: string }[]; place: string; region: string; cat: string; made: string; desc: string }
 const index: Entry[] = dishes.map((d) => {
   const meta = regionsMeta.get(d.region);
   return {
@@ -22,6 +22,7 @@ const index: Entry[] = dishes.map((d) => {
     place: norm(d.place ?? ''),
     region: norm([regionName(d.region), meta?.name.it, meta?.name.pl].filter(Boolean).join(' ')),
     cat: norm(`${CATEGORIES[d.category]} ${(d.tags ?? []).join(' ')}`),
+    made: norm((d.guide?.ingredients ?? []).join(' ')),
     desc: norm(d.description.en ?? d.description.pl ?? ''),
   };
 });
@@ -47,6 +48,7 @@ function tokenScore(e: Entry, tok: string): number {
   if (words(e.place).some((w) => w.startsWith(tok))) return 30;
   if (words(e.region).some((w) => w.startsWith(tok))) return 25;
   if (words(e.cat).some((w) => w.startsWith(tok))) return 15;
+  if (tok.length > 2 && words(e.made).some((w) => w.startsWith(tok))) return 12;
   if (tok.length > 2 && words(e.desc).some((w) => w.startsWith(tok))) return 8;
   return 0;
 }

@@ -63,6 +63,7 @@ scripts/                     ← generowanie granic i walidacja danych
 | `featured` | `true` podbija danie w wyszukiwarce i na arkuszu ikon (od a6275db nie na mapie całych Włoch) |
 | `icon` | nazwa pliku z `src/icons` bez `.svg`. Domyślnie używana jest ikona kategorii |
 | `tags` | `DOP`, `IGP`, `STG`, `PAT`, `Slow Food` |
+| `guide` | opcjonalny przewodnik po angielsku: `ingredients` (małą literą), `history`, `order`, `good`; pole bez wiarygodnego źródła zostaje puste, źródła idą do `sources` |
 | `sources` | co najmniej jedno źródło |
 
 3. Uruchom `npm run check`. Skrypt sprawdza schemat, unikalność `id`, istnienie ikon oraz to, czy podane prowincje leżą w danym regionie.
