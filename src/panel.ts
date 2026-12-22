@@ -17,7 +17,8 @@ import { threadListHtml, threadsHtml } from './threads';
 import { pixelStageHtml, mountPixelStage } from './pixel';
 import { nowHtml } from './now-ui';
 import { SCENE_IDS, SCENE_SHOWCASE } from './pixel/ids';
-import { cityName, regionName } from './strings';
+import { cityName, regionName, regionSlug } from './strings';
+import { shareHtml, wireShare } from './share';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
@@ -111,6 +112,7 @@ function markRowHtml(d: DishEntry) {
   return `<div class="mark-row" role="group" aria-label="Your list" data-dish="${esc(d.id)}">
     <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
     <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
+    ${shareHtml(`dish/${d.id}/`, d.name.it)}
     <span class="mark-note"><a class="mark-region" data-route href="${passportHref(d.region)}" title="Open ${esc(regionName(d.region))} in your passport">${esc(regionName(d.region))}</a> · <span data-tally>${regionTally(d)}</span></span>
   </div>`;
 }
@@ -416,6 +418,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     html = `<button class="back" data-reset>← All of Italy</button>
       <h2 class="fm-cut" aria-label="${esc(regionName(p.code))}">${cutTitle(regionName(p.code))}${regionFlag(p.code)}</h2><p class="subtitle">${meta.name.it !== regionName(p.code) ? `${esc(meta.name.it)} · ` : ''}${items.length} dishes</p>
       ${progressHtml(dishesByRegion(p.code), 'dishes', p.code)}
+      <p class="share-row">${shareHtml(`region/${regionSlug(p.code)}/`, `Food of ${regionName(p.code)}`)}</p>
       ${ctx.placesSlot ? `<section class="place-sec" data-places hidden></section>` : ''}
       <section data-region-dishes><h3>Dishes</h3>${list(items)}</section>
       ${planEntryHtml(p.code)}
@@ -486,6 +489,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     toggleMark(id, b.dataset.mark as Mark);
   }));
   wireLinks(el, ctx.onRoute);
+  wireShare(el);
   el.querySelectorAll<HTMLButtonElement>('[data-explainer]').forEach((b) => {
     const id = b.dataset.explainer;
     if (isExplainerId(id)) b.onclick = () => ctx.onExplainer(id, b, b.dataset.dish);

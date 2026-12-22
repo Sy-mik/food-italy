@@ -11,6 +11,8 @@ Treść pochodzi tylko z `data/` i z opisów miejsc na planszach stolic (`src/ex
 
 Przycisk na stronie otwiera danie na mapie (`#dish/<id>`). Adresy w aplikacji się nie zmieniły.
 
+**„Share”** (B-262, `src/share.ts`) na karcie dania i regionu, a na telefonie też na karcie regionu w pasku pod planszą, wysyła adres tej strony, nie adres z `#`: część po `#` nie trafia na serwer, więc komunikator nie miałby podglądu. Ekran dotykowy otwiera systemowe udostępnianie, komputer kopiuje link. Nazwę w adresie regionu liczy `regionSlug` (`src/strings.ts`), wspólny dla przycisku i generatora. Test na buildzie: `scripts/check-share.mjs`.
+
 **Adres publiczny** (`canonical`, `sitemap.xml`) jest w stałej `SITE` w skrypcie i w `<link rel="canonical">` w `index.html`, `drinks/index.html` i `seasons/index.html`. Przy zmianie domeny popraw wszystkie cztery miejsca.
 
 **`robots.txt`** nie ma: wyszukiwarki czytają go tylko z korzenia domeny (`sy-mik.github.io/robots.txt`), a strona leży w podfolderze. Mapę witryny zgłasza się ręcznie w Google Search Console. Dodamy go razem z własną domeną.
