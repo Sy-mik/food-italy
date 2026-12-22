@@ -71,6 +71,10 @@
 .fm .d-granite2 { fill: #ac9f8c; } .fm .d-cork { fill: #b4532a; } .fm .d-rock { fill: #b65a3c; } .fm .d-rock2 { fill: #8e4029; }
 .fm .d-fish { fill: #b9c4c2; } .fm .d-roe { fill: #c8742a; } .fm .d-roe2 { fill: #e6a85a; } .fm .d-pasta { fill: #f3e6c2; }
 .fm .d-tin { fill: #a7a49b; } .fm .d-smoke { fill: #e6dfd2; }
+/* winiety Lombardii (lombardia-dio.ts): marmur i kobalt witraży Duomo, dynia, kwitnąca gryka */
+.fm .d-marble { fill: #f3e4da; } .fm .d-marble2 { fill: #cfbab1; } .fm .d-cobalt { fill: #2b5a8c; }
+.fm .d-pumpkin { fill: #d9772b; } .fm .d-pumpkin2 { fill: #b4571d; } .fm .d-pink { fill: #e6b0ad; }
+.fm .d-pink2 { fill: #c97f7c; } .fm .d-pig { fill: #ecb9a8; } .fm .d-pig2 { fill: #d39a8a; } .fm .d-cabbage { fill: #a9c07a; } .fm .d-mould { fill: #3b7f86; }
 /* purpura cokołu Rzymu (lazio-dio.ts), jak rama Lacjum */
 .fm .d-shirt2 { fill: #7a1f2b; }
 /* fiolet karczochów z Sant’Erasmo i zielona miedź dachów w Vicenzy i Wenecji (veneto-dio.ts) */
@@ -464,3 +468,22 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-fold-b { transform: rotateX(180deg); background: #ead9b8; }
 .fm-fold-f > .panel { box-sizing: border-box; padding: 14px 22px 28px; overflow: hidden; }
 .fm-fold-f > i { position: absolute; inset: 0; background: #f0e2c4; opacity: 0; } /* złożona część wygląda jak czysty papier, treść pokazuje się w ruchu */
+
+/* ---------- danie z regionu jako kartka na środku mapy (B-261; src/map/dish-card.ts), pod objaśnieniami (1000) i kartką miejsca (1100) ---------- */
+.dc { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 24px; background: rgba(29, 18, 8, 0.5); }
+.dc-card { position: relative; width: min(620px, 100%); height: min(860px, 100%); }
+.dc .fm-unfold { inset: 0; width: auto; }
+.dc .fm-unfold > .panel, .dc .fm-fold-f > .panel { padding: 26px 34px 32px; }
+.dc .back { display: none; } /* zamyka ✕, a do regionu prowadzi mapka */
+.dc a { color: #b8321f; }
+.dc .dish-head { padding-right: 84px; }
+.dc-x { position: absolute; top: 14px; right: 24px; z-index: 5; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: var(--radius); background: #fffaf0; color: var(--ink); font: 600 13px var(--font-ui); cursor: pointer; }
+.dc-x:hover { background: var(--paper); }
+.dc-where { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+.dc-where button { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.dc-where button:hover { background: #f3dfb6; }
+.dc-where b { display: block; font: italic 700 19px/1.15 var(--font-display); }
+.dc-where small { display: block; margin-bottom: 2px; font: 400 12.5px/1.3 var(--font-ui); color: var(--ink-muted); }
+.dc-where svg { flex: none; width: 104px; height: 84px; }
+.dc-map path { fill: #dcd59c; stroke: var(--ink); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.dc-map circle { fill: var(--accent); stroke: #fffaf0; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }

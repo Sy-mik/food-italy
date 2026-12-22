@@ -119,7 +119,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '01': () => Promise.all([import('./explainers/capitals/regions/flat/piemonte'), import('./map/clip/piemonte.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '03': () => Promise.all([import('./explainers/capitals/regions/flat/lombardia'), import('./map/clip/lombardia.json')])
-    .then(([m, c]) => ({ R: dioramas.has('03') ? { ...m.REGION, mask: c.default } : m.REGION, clip: c.default, dio: dioramas.has('03') })),
+    .then(([m, c]) => ({ R: dioramas.has('03') ? { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } } : m.REGION, clip: c.default, dio: dioramas.has('03') })),
   // paczka 4 B-096 (B-106): północny wschód
   '08': () => Promise.all([import('./explainers/capitals/regions/flat/emilia'), import('./map/clip/emilia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
@@ -432,10 +432,7 @@ function loadSeamless(code: string) {
         else board();
       },
       // komputer: danie w fokusie rozłożone na kartce swojego miejsca (B-257); telefon, mapa kraju i brak kartki: panel
-      openDish: (id, key) => {
-        const d = dishes.find((x) => x.id === id), place = key?.split('/')[1];
-        if (d && place && focusCode === code) openDishOnCard(d, place); else if (d) openDish(d);
-      },
+      openDish: (id) => { const d = dishes.find((x) => x.id === id); if (d) openDish(d); },
     });
     await s.ready;
     seamless.set(code, s);
@@ -557,12 +554,30 @@ async function openFocusPlace(id: string): Promise<boolean> {
     phone: isPhone,
   });
 }
-/** Danie rozłożone na kartce miejsca `place` regionu z fokusem (B-257: ikona na mapie, wiersz w panelu); telefon i brak kartki: panel. */
-function openDishOnCard(d: DishEntry, place: string) {
-  if (!DISH_CARD || isPhone()) return openDish(d);
-  const panel = () => { cardDish.want = ''; openDish(d); };
-  cardDish.want = `${CAPITAL_OF_REGION[focusCode!]}/${place}/${d.id}`;
-  void openFocusPlace(place).then((ok) => { if (!ok) panel(); }, panel);
+/** Danie z regionu w fokusie jako kartka na środku (B-261, src/map/dish-card.ts); inaczej stoi w panelu. */
+const dishOnCard = (p: PanelState) => p.kind === 'dish' && DISH_CARD && !!fcMod && !!focusCode && !isPhone() && !explainerOpen && !planOpen && viewPrefs.view !== 'list'
+  && dishes.find((x) => x.id === p.id)?.region === focusCode;
+/** skąd otwarto kartkę dania: przewinięcie panelu i wiersz (panel rysuje się od nowa) albo ikona na mapie */
+let cardFrom: { top: number; el: Element | null } | null = null;
+/** mapka regionu na kartce dania: obrys z mapy kraju i punkty miejsc */
+function miniMap(code: string, points: [number, number][]) {
+  const f = regions.find((r) => r.properties.reg_istat_code === code)!, [[x0, y0], [x1, y1]] = path.bounds(f), m = Math.max(x1 - x0, y1 - y0) * 0.09;
+  return `<svg class="dc-map" viewBox="${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}" aria-hidden="true"><path d="${path(f)}"/>${points.map((p) => { const [x, y] = projection(p)!; return `<circle cx="${x}" cy="${y}" r="${m * 0.75}"/>`; }).join('')}</svg>`;
+}
+function showDishOnCard(id: string, render: (el: HTMLElement) => void) {
+  const code = focusCode!, d = dishes.find((x) => x.id === id)!, m = fcMod!;
+  if (!m.dishBody()) cardFrom = { top: panelEl.scrollTop, el: document.activeElement };
+  m.showDishCard({
+    title: d.name.it, region: regionName(code), render, places: m.dishPlaces(code, id), map: (pts) => miniMap(code, pts),
+    // region: kartka znika, a mapa pokazuje cały region, także po przybliżeniu do jednego miejsca
+    openRegion: () => { pickRegion(code); zoomToFocus(code); },
+    openPlace: (place, b) => {
+      const board = () => showExplainer('capitals', b, `${CAPITAL_OF_REGION[code]}/${place}`);
+      void openFocusPlace(place).then((ok) => { if (!ok) board(); }, board);
+    },
+    close: () => pickRegion(code),
+    covered: () => explainerOpen || planOpen || fcOpen(),
+  });
 }
 /** wiersze listy miejsc regionu, raz wczytane (panel przerysowuje się np. po oznaczeniu dania) */
 const placeRowsOf = new Map<string, PlaceGroupRow[]>();
@@ -586,7 +601,7 @@ function fillPlaces(code: string) {
     rest.hidden = lis.length > 0 && lis.every((li) => li.hidden);
     sec.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => {
       const d = dishes.find((x) => x.id === b.dataset.id);
-      if (d) return openDishOnCard(d, b.dataset.place!);
+      if (d) return openDish(d);
       // nagłówek stolicy: jej plansza, jak ikona na mapie
       if (!b.dataset.place) return showExplainer('capitals', b, city);
       const key = `${city}/${b.dataset.place!}`;
@@ -1349,9 +1364,23 @@ function setPanel(p: PanelState) {
   layout();
   drawCapitals();
   rescale();
-  renderPanel(panelEl, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
+  // danie w kartce zostawia panel regionu pod spodem
+  const onCard = dishOnCard(p), from = onCard ? null : cardFrom;
+  if (!onCard) { fcMod?.dropDishCard(); cardFrom = null; }
+  const paint = (el: HTMLElement, p: PanelState) => renderPanel(el, p, { activeCats: state.activeCats, onDish: openDish, onRegion: pickRegion, placesSlot: p.kind === 'region' && p.code === focusCode, onReset: resetView, onArea: (id) => openArea(id), onSpot: openSpot, onExplainer: showExplainer, onRoute: (h) => route(h), onCompare: () => syncHash(),
     backToList: listPage() ? closeDishPage : undefined, backTo: insetOpen && cityBack && p.kind === 'dish' ? { label: cityBack.label, go: backToCity } : undefined });
-  if (p.kind === 'region' && p.code === focusCode) fillPlaces(p.code);
+  const under: PanelState = onCard ? { kind: 'region', code: focusCode! } : p;
+  if (!onCard || panelEl.dataset.kind !== 'region') {
+    paint(panelEl, under);
+    if (under.kind === 'region' && under.code === focusCode) fillPlaces(under.code);
+  }
+  if (onCard && p.kind === 'dish') showDishOnCard(p.id, (el) => paint(el, p));
+  if (from && p.kind === 'region') {
+    panelEl.scrollTop = from.top;
+    const { id, place } = (from.el as HTMLElement | null)?.dataset ?? {};
+    const el = from.el?.isConnected ? from.el : id && panelEl.querySelector(`[data-id="${id}"]${place ? `[data-place="${place}"]` : ''}`);
+    if (el) (el as HTMLElement).focus({ preventScroll: true });
+  }
   highlight();
   syncHash();
   renderListView();
@@ -1613,6 +1642,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }), ...(fromRegion && { fmRegion: fromRegion }) } : { fmXp: 1 };
   boardOwn = id === 'capitals' && own;
   if (focusCode && inFocus && focusUnder) dishUnder = { ...focusUnder, code: focusCode };
+  // plansza zajmuje panel, a jej zamknięcie narysuje w nim danie z kartki
+  if (inFocus && fcMod?.dishBody()) { fcMod.dropDishCard(); cardFrom = null; panelStale = true; }
   const morph = inFocus ? boardMorph(cityOf(dishId)) : undefined;
   if (inFocus) dropFocus();
   if (here) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
@@ -1626,6 +1657,8 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, morph, from: fromRegion && regionName(fromRegion), side: host ? panelEl : undefined, onClose: () => {
       const pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
+      // objaśnienie zamknięte nad kartką dania (B-261): jego wpis znika, a pod nim jest wpis dania
+      const popXp = userClosing && !pendingExplainer && !!history.state?.fmXp && !!fcMod?.dishBody();
       boardOwn = userClosing = false;
       if (focusHold) { focusHold = null; focusSync(); }
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
@@ -1642,7 +1675,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
       if (pop && history.state?.fmRegion) { regionPop = true; history.back(); }
-      else if (pop) {
+      else if (pop || popXp) {
         popBoard();
         // postęp zmieniony przy otwartej planszy; adres ustawia popBoard
         if (panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; } }
@@ -1936,7 +1969,7 @@ onVisitedChange(() => {
 onProgressChange(() => {
   drawCapitals();
   if (layers.layer === 'passport') layers.draw();
-  if (state.panel.kind === 'dish') { if (boardPanel) panelStale = true; refreshMarks(panelEl); renderListView(); }
+  if (state.panel.kind === 'dish') { if (boardPanel) panelStale = true; const body = fcMod?.dishBody(); refreshMarks(body ?? panelEl); if (body) refreshMarkDots(panelEl); renderListView(); }
   // stolica w miejscu mapy ma panel obok dla siebie: setPanel zamknąłby ją razem z dużą kartą miejsca, w której właśnie
   // oznaczono danie (mapa Sardynii, capitals/regions/flat; 12 grudnia 2026). Odświeżamy tylko znaczki przy daniach,
   // a panel sprzed otwarcia stolicy (odłożony na bok) przerysuje się po jej zamknięciu (panelStale, onClose)
