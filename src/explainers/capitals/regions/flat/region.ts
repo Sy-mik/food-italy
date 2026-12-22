@@ -50,7 +50,7 @@ export interface FlatRegion {
   borderClip?: string;
   /** początek tytułu z wyciętych liter (km mapy), gdy lewy górny róg kadru jest zajęty */
   titleAt?: [number, number];
-  /** własne ramy dioramy (klasy z flat.css), jedna losowana przy każdym wejściu na planszę; bez tego wspólny motyw tkacki */
+  /** własne ramy dioramy (klasy z flat.css), jedna losowana przy każdym wejściu na region (frame.ts); bez tego wspólny motyw tkacki */
   frames?: string[];
   /** maska dioramy (dio-paint.ts) dla regionu z sąsiadami na lądzie: jego ląd z morzem przybrzeżnym, src/map/clip/<region>.json */
   mask?: { rings: number[][] };

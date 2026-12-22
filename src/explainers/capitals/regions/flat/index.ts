@@ -21,6 +21,7 @@ import { unfilter } from './unfilter';
 import { createBase } from './base';
 import { liftMotion } from './motion';
 import { dioPainter } from './dio-paint';
+import { pickFrame } from './frame';
 import { still, watchMotion } from '../../../../motion-off';
 import { createCanvasMap, type MapLayer } from './canvas';
 import { isPhone } from '../../../../bottom-sheet';
@@ -180,7 +181,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${R.frames?.[Math.floor(Math.random() * R.frames.length)] ?? ''}"></div>` : ''}`;
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${pickFrame(R)}"></div>` : ''}`;
     stagewrap?.classList.toggle('fm-dio-on', dio);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG

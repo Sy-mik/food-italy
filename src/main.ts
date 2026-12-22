@@ -27,6 +27,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
+import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
 import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
@@ -79,11 +80,13 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Sardynia w stylu dioramy; gaśnie, gdy jej bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-let dioramaOn = DIORAMA;
+/** Regiony w stylu dioramy (Lacjum, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+const dioramas = new Set(DIORAMA ? ['12', '20'] : []);
+/** ich własne ramy (R.frames) po wczytaniu mapy */
+const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
   // Sardynia w stylu dioramy (D-114; ?dio=off: dawne naklejki), z winietami dioramy i ich wielkością jak na planszy
-  '20': () => (dioramaOn
+  '20': () => (dioramas.has('20')
     ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
       .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
     : import('./explainers/capitals/regions/flat/sardegna').then((m) => ({ R: m.SARDEGNA_MAP }))),
@@ -100,7 +103,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // paczka 2 B-096 (B-104): centrum
   '12': () => Promise.all([import('./explainers/capitals/regions/flat/lazio'), import('./map/clip/lazio.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+    .then(([m, c]) => ({ R: m.REGION, clip: c.default, dio: dioramas.has('12') })),
   '13': () => Promise.all([import('./explainers/capitals/regions/flat/abruzzo'), import('./map/clip/abruzzo.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '10': () => Promise.all([import('./explainers/capitals/regions/flat/umbria'), import('./map/clip/umbria.json')])
@@ -425,6 +428,7 @@ function loadSeamless(code: string) {
     });
     await s.ready;
     seamless.set(code, s);
+    if (dio) dioMaps.set(code, R);
     s.focus(code === focusCode);
     frameSync();
     if (code === focusCode) fillPlaces(code);
@@ -432,8 +436,8 @@ function loadSeamless(code: string) {
     watchMotion();
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
-    // (diorama Sardynii to też bitmapa: następna próba idzie bez niej)
-    if (code === '20' && dioramaOn) { dioramaOn = false; seamlessLoading.delete(code); }
+    // (diorama to też bitmapa: następna próba idzie bez niej)
+    if (dioramas.delete(code)) seamlessLoading.delete(code);
     else if (SEAMLESS_MODE === 'svg') seamlessLoading.delete(code);
     console.warn('seamless: paper base failed to load for region', code, e);
   });
@@ -652,9 +656,12 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
 }
-/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (Sardynia), gdy jego spód jest już wczytany. */
+/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (dioramas), gdy jego spód jest już wczytany. */
 function frameSync() {
-  document.getElementById('map-wrap')!.classList.toggle('dio-frame', (focusCode ?? focusHold) === '20' && dioramaOn && seamless.has('20'));
+  const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined;
+  document.getElementById('map-wrap')!.classList.toggle('dio-frame', !!R);
+  if (R) document.querySelector('.map-frame')!.className = `fm-frame map-frame ${pickFrame(R, true)}`;
+  else dropFrame();
 }
 /** Klasa mapy, podpisy naklejek i wyłączeni sąsiedzi po zmianie fokusu. */
 function focusSync() {

@@ -7,7 +7,4 @@ import CLIP from '../../../../map/clip/lazio.json';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = {
-  ...MAP, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [108, 0],
-  frames: ['mosaic', 'purple', 'terracotta'].map((f) => `fm-frame-wolf fm-frame-${f}`),
-};
+export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [108, 0] };

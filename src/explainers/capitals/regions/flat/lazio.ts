@@ -113,6 +113,7 @@ export const REGION: FlatRegion = {
   decor: peak('terminillo', 'Monte Terminillo 2217 m', 2.4, 1.2)
     + `<g color="#fbf4e4">${compass(-120, 114, 1.05)}</g>${scaleBar(40, 125, '#fbf4e4')}`,
   frame: [-145, -135, 145, 135],
+  frames: ['mosaic', 'purple', 'terracotta'].map((f) => `fm-frame-wolf fm-frame-${f}`),
   // granica lądowa z Toskanią, Umbrią, Marche, Abruzzo, Molise i Kampanią: bez wybrzeża i wysp Pontyjskich
   borderClip: poly([[11.48, 42.44], [11.2, 42.5], [11.2, 43.2], [14.3, 43.2], [14.3, 41.0], [13.75, 41.22], [13.5, 41.3], [13.1, 41.33], [12.95, 41.45], [12.6, 41.5],
     [12.42, 41.72], [12.25, 41.86], [12.05, 42.02], [11.82, 42.17], [11.62, 42.36]]),

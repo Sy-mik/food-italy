@@ -61,12 +61,12 @@ export function grain(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, k: 
 }
 
 /* ---------- rysunek ---------- */
-/** Dwie warstwy papieru i płycizna wzdłuż wybrzeża `coast` (NAKLEJKI.md, zasada 3); `k`: piksele na km. */
-export function paintSea(c: CanvasRenderingContext2D, k: number, coast: Path2D) {
+/** Dwie warstwy papieru i płycizna wzdłuż wybrzeża `coast` (NAKLEJKI.md, zasada 3); `k`: piksele na km; `wide`: false zostawia samą płyciznę. */
+export function paintSea(c: CanvasRenderingContext2D, k: number, coast: Path2D, wide = true) {
   const tex = textures();
   c.save(); c.lineJoin = 'round';
   // dwie warstwy papieru wzdłuż wybrzeża (do 26 i 12 km), z cieniem i postrzępionym brzegiem; fale widać tylko dalej
-  for (const [d, col] of [[26, '#3a7a8b'], [12, '#4f92a1']] as const) {
+  for (const [d, col] of wide ? [[26, '#3a7a8b'], [12, '#4f92a1']] as const : []) {
     c.save(); c.shadowColor = LIGHT.col; c.shadowBlur = LIGHT.blur * 0.8 * k; c.shadowOffsetX = LIGHT.dx * 0.6 * k; c.shadowOffsetY = LIGHT.dy * 0.6 * k;
     c.fillStyle = c.strokeStyle = col; c.lineWidth = 2 * d; c.stroke(coast); c.fill(coast); c.restore();
     c.save(); const fp = c.createPattern(tex.fibresW, 'repeat')!; fp.setTransform(new DOMMatrix().scale(1.2 / k)); c.strokeStyle = fp; c.globalAlpha = 0.35; c.lineWidth = 2 * d + 0.9; c.stroke(coast); c.restore();
@@ -127,7 +127,7 @@ export function dioPainter(R: FlatRegion): BasePainter {
     const sea = c.createPattern(textures().sea, 'repeat')!;
     sea.setTransform(new DOMMatrix().scale(SEA_TILE_KM / SEA_TILE_PX));
     c.fillStyle = sea; c.fillRect(...all);
-    const cut = cutouts.get(R.code), img = cut && k <= cut.k ? new Image() : null;
+    const cut = mask ? undefined : cutouts.get(R.code), img = cut && k <= cut.k ? new Image() : null;
     if (img) img.src = cut!.url;
     const ready = !!img && await img.decode().then(() => true, () => false);
     if (!live()) return false;
@@ -163,7 +163,8 @@ export function dioPainter(R: FlatRegion): BasePainter {
 export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
   const x = ctx2d(c), coast = new Path2D(R.geo.coast), sheets = [coast, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
-  paintSea(x, k, coast);
+  // region z sąsiadami: mapa kraju przycina go maską 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
+  paintSea(x, k, coast, !R.geo.region);
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
   // ton złotej godziny tylko na lądzie: morze ma pasować do nieprzyciemnionego morza mapy kraju obok
   x.save(); x.clip(coast); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
