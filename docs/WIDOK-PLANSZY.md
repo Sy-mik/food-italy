@@ -630,3 +630,13 @@ Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check
 ## Lupa Bolonii (22 grudnia 2026)
 
 Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.
+
+## Same herby na mapie startowej (22 grudnia 2026)
+
+Szymon: pikselowe herby były pozostałością po starej wersji, a dania flagowe „mało tam służą”. Porównanie na mapie (kropki, gładkie herby, gładkie herby bez dań) wygrał wariant z samymi herbami.
+
+- **Herby:** 20 gładkich tarcz zamiast 16 pikselowych i 4 kropek, te same na mapie, w nagłówku planszy, w panelu i na liście miejsc w mieście.
+- **Dania flagowe (B-230)** stoją na mapie kraju tylko z włączonym filtrem kategorii, bo inaczej filtr z daleka nic by nie zmieniał. Pasek „Start with a dish” i „wstecz” bez zmian.
+- **Telefon do ×1,8:** sam herb bez nazwy miasta (`bare` w `placeCapitals`), odsunięty od sąsiadów; od ×1,8 z nazwą.
+
+Sprawdza to `node scripts/check-country-icons.mjs <adres>` (widok startowy, filtr, powrót).

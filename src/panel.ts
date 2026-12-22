@@ -381,7 +381,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .sort((a, b) => a.code.localeCompare(b.code));
     // kolejność z docs/PLAN-UX.md, krok 3: powitanie, ten miesiąc, postęp i paszport, nitki, regiony
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a dish or a region on the map, and mark what you have tried as you go.</p>
+      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a region on the map or a dish below, and mark what you have tried as you go.</p>
       ${starterHtml()}
       ${nowHtml()}
       ${planEntryHtml()}
