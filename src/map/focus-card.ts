@@ -1,8 +1,8 @@
 // Duża karta miejsca nad mapą kraju w fokusie regionu (B-137, D-054): naklejka miejsca albo wiersz listy miejsc w panelu
 // fokusu otwiera samą kartę z planszy stolicy (regions/flat/card.ts: scena, fakty, dania, paszport, ← →), bez planszy;
 // fokus i kamera zostają pod spodem. Moduł i jego dane wczytuje main.ts leniwie (import()), dopiero w fokusie: mapa
-// z papieru regionu w wersji planszy (Sardynia, Kalabria, Kampania i Apulia mają własne sceny i znaczniki tylko w sardegna-board.ts
-// i calabria-board.ts; reszta to ta sama mapa co spód płynnego przybliżania) i tagi planszy stolicy (nazwy, opisy, dania)
+// z papieru regionu w wersji planszy (regiony z własnymi scenami i znacznikami mają je w pliku regions/flat/<region>-board.ts;
+// reszta to ta sama mapa co spód płynnego przybliżania) i tagi planszy stolicy (nazwy, opisy, dania)
 // z pliku samego miasta (cities/<miasto>.ts), bez kawałka wszystkich miast. Wpis w historii i adres karty prowadzi
 // main.ts (FocusCardOps), bo zna router i fokus.
 import type { TagInfo } from '../explainers/capitals/engine';
@@ -13,10 +13,10 @@ import { createFlatCard, type FlatCard } from '../explainers/capitals/regions/fl
 const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '20': () => Promise.all([import('../explainers/capitals/regions/flat/sardegna-board').then((m) => m.SARDEGNA_FLAT), import('../explainers/capitals/cities/cagliari').then((m) => m.CAGLIARI.tags)]),
   '18': () => Promise.all([import('../explainers/capitals/regions/flat/calabria-board').then((m) => m.CALABRIA), import('../explainers/capitals/cities/catanzaro').then((m) => m.CATANZARO.tags)]),
-  '17': () => Promise.all([import('../explainers/capitals/regions/flat/basilicata').then((m) => m.REGION), import('../explainers/capitals/cities/matera').then((m) => m.MATERA.tags)]),
+  '17': () => Promise.all([import('../explainers/capitals/regions/flat/basilicata-board').then((m) => m.REGION), import('../explainers/capitals/cities/matera').then((m) => m.MATERA.tags)]),
   '16': () => Promise.all([import('../explainers/capitals/regions/flat/puglia-board').then((m) => m.REGION), import('../explainers/capitals/cities/bari').then((m) => m.BARI.tags)]),
   '15': () => Promise.all([import('../explainers/capitals/regions/flat/campania-board').then((m) => m.REGION), import('../explainers/capitals/cities/napoli').then((m) => m.NAPOLI.tags)]),
-  '14': () => Promise.all([import('../explainers/capitals/regions/flat/molise').then((m) => m.REGION), import('../explainers/capitals/cities/campobasso').then((m) => m.CAMPOBASSO.tags)]),
+  '14': () => Promise.all([import('../explainers/capitals/regions/flat/molise-board').then((m) => m.REGION), import('../explainers/capitals/cities/campobasso').then((m) => m.CAMPOBASSO.tags)]),
   '12': () => Promise.all([import('../explainers/capitals/regions/flat/lazio').then((m) => m.REGION), import('../explainers/capitals/cities/roma').then((m) => m.ROMA.tags)]),
   '13': () => Promise.all([import('../explainers/capitals/regions/flat/abruzzo').then((m) => m.REGION), import('../explainers/capitals/cities/laquila').then((m) => m.LAQUILA.tags)]),
   '10': () => Promise.all([import('../explainers/capitals/regions/flat/umbria').then((m) => m.REGION), import('../explainers/capitals/cities/perugia').then((m) => m.PERUGIA.tags)]),

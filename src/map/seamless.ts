@@ -54,6 +54,8 @@ import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import { dishes } from '../data';
 import { regionName } from '../strings';
+import { SMALL_ICONS } from '../demo-flags';
+import { createPlaceIcons, iconsOf } from './place-icons';
 
 /** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
 export const FADE_K0 = 2.2, FADE_K1 = 4;
@@ -181,7 +183,9 @@ const underCss = (c: string) => {
 .seamless-swap-${c} ${u} { pointer-events: none; }
 .seamless-full-${c} ${u} { visibility: hidden; }
 .map-routes .map-route${u} { opacity: calc(0.75 * var(--seamless-fade-${c}, 1)); }
-.map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }`;
+.map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }${SMALL_ICONS ? `
+/* ?icons: nazwę stolicy niesie podpis jej ikony */
+.seamless-swap-${c} .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}`;
 };
 
 export function createSeamless(o: {
@@ -458,6 +462,12 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
   // niższe na wierzchu (jak wioski i klocki)
   places.sort((a, b) => a.at[1] - b.at[1]);
 
+  if (SMALL_ICONS) return {
+    ...createPlaceIcons({
+      before: o.stickersBefore, uid: `seamless-${R.code}`, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
+      project: ([x, y]) => projection(lonLat(x, y))!,
+    }), list,
+  };
   const g = document.createElementNS(NS, 'g');
   // .fm: kolory i ruch winiet z flat.css; ta klasa wyłącza też trafianie (pointer-events: none), więc trafia tylko .seamless-hit
   g.setAttribute('class', 'seamless-stickers fm');

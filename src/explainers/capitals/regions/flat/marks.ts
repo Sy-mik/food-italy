@@ -35,7 +35,7 @@ export function stampSvg(id: string, x: number, y: number, r: number, uid: strin
     <clipPath id="fm-cp-${uid}"><circle cx="${x}" cy="${y}" r="${ri}"/></clipPath><circle cx="${x}" cy="${y}" r="${ri}" fill="#fbf4e4"/>${pic}</g>`;
 }
 /** Pieczątka miejsca bez dania (osteria, okienko z winem, tratturo): pierścień i rysunek `glyph` (SVG 20 × 20). */
-function glyphSvg(glyph: string, x: number, y: number, r: number, filter = 'fm-stickC') {
+export function glyphSvg(glyph: string, x: number, y: number, r: number, filter = 'fm-stickC') {
   return `<g filter="url(#${filter})"><circle cx="${x}" cy="${y}" r="${r}" fill="#76604a"/><circle cx="${x}" cy="${y}" r="${r * 0.74}" fill="#fbf4e4"/>
     <svg class="vig" x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" viewBox="0 0 20 20">${glyph}</svg></g>`;
 }

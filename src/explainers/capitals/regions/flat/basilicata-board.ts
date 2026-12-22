@@ -1,0 +1,16 @@
+// Basilicata na planszy: mapa z basilicata.ts razem ze scenami i znacznikami dużej karty (B-233, 22 grudnia 2026). Osobny
+// plik jak puglia-board.ts: płynne przybliżanie mapy Włoch (main.ts, SEAMLESS_REGIONS) czyta tylko mapę, bez scen.
+import { REGION as MAP, LEDE, ALT } from './basilicata';
+import { scenePascoli, HS_PASCOLI } from './scenes/pascoli';
+import { scenePicerno, HS_PICERNO } from './scenes/picerno';
+import { sceneSarconi, HS_SARCONI } from './scenes/sarconi';
+import { sceneSenise, HS_SENISE } from './scenes/senise';
+import type { FlatRegion } from './region';
+
+export { LEDE, ALT };
+export const REGION: FlatRegion = {
+  ...MAP,
+  // własne sceny czterech miejsc; Matera, Moliterno, Rotonda i trzy pieczątki dań zostają przy winiecie
+  scenes: { pascoli: scenePascoli, picerno: scenePicerno, sarconi: sceneSarconi, senise: sceneSenise },
+  hotspots: { pascoli: HS_PASCOLI, picerno: HS_PICERNO, sarconi: HS_SARCONI, senise: HS_SENISE },
+};

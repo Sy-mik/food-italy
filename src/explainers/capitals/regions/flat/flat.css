@@ -395,3 +395,19 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
   .fm-frame { border-width: 12px; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
+
+/* ?icons (próba, src/map/place-icons.ts): małe ikony miejsc o stałym rozmiarze, w px ekranu; mapa kraju i plansza */
+.place-icons .pi-stem { stroke: #fbf4e4; stroke-width: 2px; }
+.place-icons .pi-pin { fill: #b8372a; stroke: #fbf4e4; stroke-width: 1.2px; }
+.place-icons .seamless-sticker { outline: none; }
+.place-icons .pi-art { transition: transform 0.15s; }
+.place-icons .seamless-sticker:is(:hover, :focus-visible, .on) .pi-art { transform: scale(1.35); }
+.place-icons .pi-box { fill: #fbf4e4; stroke: #2a1c12; stroke-opacity: 0.25; }
+.place-icons .on .pi-box { fill: #fff3d4; stroke: #b8321f; stroke-opacity: 1; }
+.place-icons .pi-label text { font: 600 13px var(--font-ui, 'Libre Franklin', system-ui, sans-serif); fill: #2a1c12; }
+.place-icons .pi-crowded { visibility: hidden; }
+.place-icons .pi-place:has(> .seamless-sticker:is(:hover, :focus-visible, .on)) .pi-label.pi-crowded { visibility: visible; }
+.place-icons .pi-pucks { display: none; }
+.place-icons.seamless-focused .pi-pucks { display: inline; }
+.place-icons .seamless-puck { outline: none; }
+.place-icons .seamless-puck.on circle:first-of-type { stroke: #b8321f; stroke-width: 2px; }
