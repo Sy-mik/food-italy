@@ -71,7 +71,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
     g += sticker(vigs[vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
     const ly = bottom + 5.6 * k;
     const { svg, left, w, cx, cy, bottom: lb } = label(ax, ly, name, sub, k, ds.length, dio);
-    const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr, `${id}-${i}`)).join('');
+    const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr)).join('');
     places += `<g class="fm-pl" data-tag="${tag}">${g}${svg}${stamps}</g>`;
     const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, lb], rl = [left, ly - 6 * k, left + w, lb];
     hits.push({ tag, rects: [rv, rl], box: [Math.min(rv[0], rl[0]), rv[1], Math.max(rv[2], rl[2]), rl[3]] });

@@ -115,11 +115,11 @@ h1 em { font-style: italic; color: var(--accent); }
 .mc-tb-from { font-size: 24px; color: var(--ink-muted); }
 
 /* ---------- dania na slajdach stolic i map z papieru (dev/dish-slide.ts, B-113) ---------- */
-/* pieczątka jak w karcie dania (src/stamp.ts): pierścień w kolorze kategorii, w środku ilustracja albo ikona */
+/* jak w karcie dania (src/stamp.ts): papierowa figurka albo pierścień w kolorze kategorii z ikoną */
+.dst-illo { flex: none; width: var(--s); height: var(--s); filter: drop-shadow(3px 4px 3px rgba(25, 18, 10, 0.4)); }
 .dst { display: grid; place-items: center; flex: none; width: var(--s); height: var(--s); border: 3px solid var(--ink); border-radius: 50%;
   background: var(--c); box-shadow: 3px 3px 0 var(--ink); }
 .dst > span { display: grid; place-items: center; width: 78%; height: 78%; border-radius: 50%; overflow: hidden; background: var(--paper-light); }
-.dst img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .dst svg { display: block; width: 84%; height: 84%; }
 .dish-b { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; border-top: 2px solid var(--ink); padding-top: 22px; }
 .dish-n { margin: 0 0 10px; font: 700 50px/1.05 var(--font-display); }

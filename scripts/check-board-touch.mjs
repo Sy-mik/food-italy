@@ -13,7 +13,7 @@ async function city(name, place) {
   await row.first().waitFor(); await p.waitForTimeout(2000);
   const seen = new Set(), n = await row.count();
   for (let i = 0; i < n; i++) for (const dy of i ? [0] : [0, -20, 20]) {
-    const b = await row.nth(i).locator('circle').first().boundingBox(), want = (await row.nth(i).getAttribute('aria-label')).split('. ')[0];
+    const b = await row.nth(i).locator('circle, image').first().boundingBox(), want = (await row.nth(i).getAttribute('aria-label')).split('. ')[0];
     await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2 + dy); await p.waitForTimeout(700);
     assert.match(await p.evaluate(() => location.hash), /^#dish\//, `${place}: ${want}, przesunięcie ${dy}`);
     const h = await p.evaluate(() => document.querySelector('#panel h2')?.textContent.replace(/\s+/g, ' ').trim());

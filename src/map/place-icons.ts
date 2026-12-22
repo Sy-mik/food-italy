@@ -103,7 +103,7 @@ export function createPlaceIcons(o: {
   // lupa miasta: plan i pieczątki w km mapy z papieru (`b`: pole trafienia), widać ją w fokusie i na planszy
   const { R: M, L } = o, ins = M.inset, ui = M.ui ?? 1, [cx, cy] = L.city.pt;
   const stamps = ins ? L.stamps.map((s) => {
-    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(M, s, L.city.pt, ui, { filter: lensF, uid: `${o.uid}-${s.id}` });
+    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(M, s, L.city.pt, ui, { filter: lensF });
     return { key: `${M.city}/${s.id}`, s, svg, b: [x0, Math.min(y0, s.at[1] - 5 * ui), x1, y1] as Box };
   }) : [];
   const lens = ins ? `<g class="pi-lens seamless-label"><g class="seamless-inset">${insetSvg(M, L.city.pt, ui, lensF, `${o.uid}-ins`)}</g>${stamps.map(({ key, s, svg, b }) =>
@@ -117,7 +117,7 @@ export function createPlaceIcons(o: {
     <g class="seamless-sticker" data-key="${esc(p.key)}" ${cats(p.pucks)} role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
       <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
       <g class="pi-label"><rect class="pi-shade" x="1" y="${-LH / 2 + 2}" height="${LH}" rx="2"/><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="2"/><text x="7" y="5">${esc(p.name)}</text><g class="pi-tape"/></g></g>
-    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
+    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
   const svg = (o.before as SVGElement).ownerSVGElement!;
