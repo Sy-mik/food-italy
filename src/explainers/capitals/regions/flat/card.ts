@@ -17,6 +17,7 @@ import { regionName } from '../../../../strings';
 import { cutTitle } from '../../../../cut-title';
 import { REGION_CAPITALS } from '../../../../region-capitals';
 import { sceneVignette } from './art';
+import { coverScene } from './cover-scenes';
 import type { FlatRegion } from './region';
 import { unfilter } from './unfilter';
 import { still } from '../../../../motion-off';
@@ -318,9 +319,9 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     dropCard();
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
-    const vig = s.vig ?? R.cityVig, own = R.scenes?.[t.id];
+    const vig = s.vig ?? R.cityVig, cover = coverScene(t.id), own = cover ? undefined : R.scenes?.[t.id];
     // własne sceny regionu (R.scenes); inaczej winieta z mapy w powiększeniu
-    const scene = own ? own(u) : sceneVignette(R.vig[vig], esc(name), u);
+    const scene = cover ?? (own ? own(u) : sceneVignette(R.vig[vig], esc(name), u));
     const kicker = s.near ? `Beside ${shortName(TAGS[T(s.near)] ?? t)} · no single place` : s.stamp ? `In ${REGION_CAPITALS[R.code].name}` : `${s.sub ? `${s.sub} · ` : ''}${R.name}`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
     // znaczniki na scenie: numer ciekawostki (1, 2, …) tylko dla tych, które mają punkt na rysunku
@@ -350,7 +351,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     // fokus na treść karty, nie na przycisk (po kliknięciu myszą obwódka na przycisku wyglądała jak zaznaczenie);
     // treść przewija się pod przyciskiem, który stoi w miejscu
     cardEl.innerHTML = `<div class="fm-card-sheet"><div class="fm-card-paper"><div class="fm-card-shadow" aria-hidden="true"><div></div></div><div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
-      <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div></div>
+      <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}${cover ? '' : `<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div>`}</div>
         ${tabs.length ? `<div class="fm-card-facts" role="group" aria-label="Notes on the scene">${tabs.join('')}</div>` : ''}</div>
       <div class="fm-card-text"><p class="fm-card-k">${regionFlag(R.code)}${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
