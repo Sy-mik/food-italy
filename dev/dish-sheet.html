@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dania w stylu dioramy: porównanie</title>
+    <style>
+      body { font: 14px 'Libre Franklin', system-ui, sans-serif; color: #2a1c12; background: #f6ead2; margin: 20px; }
+      h1 { font: italic 600 26px 'Bodoni Moda', Georgia, serif; margin: 0 0 4px; }
+      h2 { font: italic 600 20px 'Bodoni Moda', Georgia, serif; margin: 22px 0 2px; }
+      p { margin: 0 0 8px; color: #76604a; max-width: 80ch; }
+      .row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 4px; overflow-x: auto; }
+      .map { background: #aac27f; } .card { background: #fbf4e4; border: 1px solid #d8c89c; border-top: 0; }
+      .row svg { flex: none; overflow: visible; } .row i { flex: none; width: 18px; }
+    </style>
+  </head>
+  <body>
+    <h1>Dania w stylu dioramy</h1>
+    <p>Na zielonym: prawdziwa wielkość z mapy (20 px na komputerze, 24 px na telefonie), potem 40 px. Niżej: wielkość z karty (112 px).</p>
+    <div id="sheet" class="fm" style="position: static; pointer-events: auto"></div>
+    <script type="module" src="./dish-sheet.ts"></script>
+  </body>
+</html>

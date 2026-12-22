@@ -95,18 +95,18 @@ Przy 12 kolorach najbliższa para ma ΔE 11 (deuteranopia: rosato/grappa), a w p
 
 ## Ilustracje dań (styl A, „Flat print”, wybrany 2 grudnia 2026)
 
-Pilotaż: `prototypes/illustration-pilot.html`. Ilustracja to drugi poziom grafiki: karta dania, udostępnianie, odznaki. Na mapie zostają ręcznie rysowane pieczątki.
+Pilotaż: `prototypes/illustration-pilot.html`. Od 22 grudnia 2026 (B-259) ilustracje są wycięte z tła jak papierowe figurki i stoją wszędzie: na mapie, listach i w kartach. Docelowo dania mają być rysowane od nowa z warstw papieru (B-260). Danie ma być przede wszystkim łatwe do rozpoznania, a nie apetyczne.
 
 **Zasady:**
 - **Styl:** płaski druk jak plakat turystyczny z lat 50. Płaskie plamy koloru bez gradientów, ciemnobrązowy kontur atramentem (`#2a1c12`) o równej grubości, lekkie ziarno papieru i drobne przesunięcie druku.
 - **Paleta:** szafranowy żółty, pomidorowa czerwień, oliwkowa zieleń, terakota i krem, a gdy danie tego wymaga, brąz kakao lub słomkowy.
 - **Kompozycja:** widok 3/4 z góry, światło z lewej góry (prosty płaski cień), danie na środku z szerokim marginesem, jeden obiekt.
 - **Podstawa:** kremowy talerz z cienkim terakotowym rantem. Sery i wędliny leżą na okrągłej drewnianej desce.
-- **Tło:** jednolite, w kolorze papieru `#f6ead2`. Bez tekstu, stołu i rekwizytów (wyjątek: widelczyk lub nóż, gdy pomaga zrozumieć danie).
+- **Tło obrazu źródłowego:** jednolite, w kolorze papieru `#f6ead2`; skrypt je wycina. Bez tekstu, stołu i rekwizytów (wyjątek: widelczyk lub nóż, gdy pomaga zrozumieć danie).
 - **Plik:** generacja 1024×1024 (Figma AI, model gpt-image-2.5-flare), źródło zapisane jako WebP 768 px, jakość 82, zwykle 50–85 kB.
-- **Na stronie:** ilustracja jest w środku okrągłej pieczątki dania (`src/stamp.ts`), a pierścień ma kolor kategorii. W karcie dania pieczątka ma 112 px i stoi przy nazwie, na listach i w wyszukiwarce 34–40 px. Dania bez ilustracji pokazują w pieczątce ikonę. Na mapie zostają ikony.
+- **Na stronie:** figurka z białym brzegiem `#fffaf0` i miękkim cieniem, bez krążka (`src/stamp.ts`, na mapie `stampSvg` w `regions/flat/marks.ts`). W karcie dania ma 112 px i stoi przy nazwie, na listach i w wyszukiwarce 34–40 px, na mapie ok. 22 px. Kategorię mówi napis w karcie i filtr. Danie bez ilustracji pokazuje pieczątkę: pierścień w kolorze kategorii z ikoną.
 - **Nowa ilustracja:** zapisz obraz jako `art/illustrations/<id-dania>.webp` (id z `data/regions/*.json`) i uruchom `python scripts/trace-illustrations.py`. Skrypt zrobi z niego `src/illustrations/<id-dania>.svg` w stylu plakatu, a strona wykryje go sama.
-- **Na stronie jest SVG, nie WebP** (wybór użytkownika z 3 grudnia 2026, porównanie: `prototypes/illustration-svg.html`). Obraz zmniejszamy do 512 px, sprowadzamy do 16 kolorów i obrysowujemy (vtracer). Wychodzi płaski sitodruk, który pasuje do stylu A. Pliki mają 15–150 kB, a po gzipie są około 4 razy mniejsze. WebP w `art/` to źródło, nie trafia na stronę.
+- **Na stronie jest SVG, nie WebP** (wybór użytkownika z 3 grudnia 2026, porównanie: `prototypes/illustration-svg.html`). Obraz zmniejszamy do 512 px, sprowadzamy do 16 kolorów i obrysowujemy (vtracer), a na końcu wycinamy z tła. Wychodzi płaski sitodruk, który pasuje do stylu A. Pliki mają 15–150 kB, a po gzipie są około 4 razy mniejsze. WebP w `art/` to źródło, nie trafia na stronę.
 - **Kontrola w małym rozmiarze:** zanim dodasz partię, obejrzyj ją wyciętą w kółko 52 px. Danie musi być rozpoznawalne.
 
 **Stały prompt.** W miejsce `{opis}` wpisz, co widać na talerzu, konkretnie i ze składnikami. Nie zmieniaj reszty:

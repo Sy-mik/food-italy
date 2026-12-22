@@ -59,12 +59,12 @@ export function grain(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, k: 
 }
 
 /* ---------- rysunek ---------- */
-/** Dwie warstwy papieru i płycizna wzdłuż wybrzeża `coast` (NAKLEJKI.md, zasada 3); `k`: piksele na km. */
-export function paintSea(c: CanvasRenderingContext2D, k: number, coast: Path2D) {
+/** Dwie warstwy papieru i płycizna wzdłuż wybrzeża `coast` (NAKLEJKI.md, zasada 3); `k`: piksele na km; `wide`: false zostawia samą płyciznę. */
+export function paintSea(c: CanvasRenderingContext2D, k: number, coast: Path2D, wide = true) {
   const tex = textures();
   c.save(); c.lineJoin = 'round';
   // dwie warstwy papieru wzdłuż wybrzeża (do 26 i 12 km), z cieniem i postrzępionym brzegiem; fale widać tylko dalej
-  for (const [d, col] of [[26, '#3a7a8b'], [12, '#4f92a1']] as const) {
+  for (const [d, col] of wide ? [[26, '#3a7a8b'], [12, '#4f92a1']] as const : []) {
     c.save(); c.shadowColor = LIGHT.col; c.shadowBlur = LIGHT.blur * 0.8 * k; c.shadowOffsetX = LIGHT.dx * 0.6 * k; c.shadowOffsetY = LIGHT.dy * 0.6 * k;
     c.fillStyle = c.strokeStyle = col; c.lineWidth = 2 * d; c.stroke(coast); c.fill(coast); c.restore();
     c.save(); const fp = c.createPattern(tex.fibresW, 'repeat')!; fp.setTransform(new DOMMatrix().scale(1.2 / k)); c.strokeStyle = fp; c.globalAlpha = 0.35; c.lineWidth = 2 * d + 0.9; c.stroke(coast); c.restore();
@@ -91,11 +91,22 @@ export function paintSheet(c: CanvasRenderingContext2D, k: number, path: Path2D,
   c.save(); c.strokeStyle = 'rgba(255,252,240,.6)'; c.lineWidth = 0.2; c.lineJoin = 'round'; c.stroke(path); c.restore();
 }
 
-/** Ląd sąsiadów w kadrze (Kalabria na mapie Sycylii): blady arkusz, kolor jak `.nb` w flat.css. */
+/** Maska regionu z sąsiadami na lądzie (R.mask, stopnie) jako ścieżka w km mapy; przelicznik jak w generatorze (flat-map). */
+function maskPath({ mask, geo: { center: [lat, lon] } }: FlatRegion) {
+  if (!mask) return null;
+  const p = new Path2D(), kx = 111.32 * Math.cos((lat * Math.PI) / 180);
+  for (const r of mask.rings) {
+    for (let i = 0; i < r.length; i += 2) p[i ? 'lineTo' : 'moveTo']((r[i] - lon) * kx, (lat - r[i + 1]) * 110.99);
+    p.closePath();
+  }
+  return p;
+}
+/** Ląd sąsiadów w kadrze (Kalabria na mapie Sycylii, wszystko wokół Lacjum): blady arkusz, kolor jak `.nb` w flat.css. */
 const NEIGHBOUR = '#e3dccb';
 /** Wybrzeże regionu i ląd sąsiadów, po pierwszym punkcie każdego konturu: w granicy regionu z zapasem 4 km (wysepki, których ISTAT nie ma).
- *  shortcut: tylko regiony oddzielone od sąsiadów morzem; granica na lądzie (wspólny kontur) wymaga maski, gdy diorama tam dojdzie. */
+ *  Tylko regiony oddzielone od sąsiadów morzem; granica na lądzie to wspólny kontur, więc dzieli go maska (R.mask, maskPath). */
 function splitCoast(c: CanvasRenderingContext2D, R: FlatRegion) {
+  if (R.mask) return { own: new Path2D(R.geo.coast), nb: new Path2D() };
   const own = new Path2D(), nb = new Path2D(), reg = R.geo.region ? new Path2D(R.geo.region) : null;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineWidth = 8;
   for (const d of R.geo.coast.split(/(?=M)/)) {
@@ -125,10 +136,12 @@ export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live:
 export const cutouts = new Map<string, { url: string; box: number[]; k: number }>();
 
 /** Spód mapy SVG w stylu dioramy: całe morze, arkusze, zgięcia i ton złotej godziny w jednym obrazie. Oddaje wątek
- *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Regiony: patrz splitCoast. */
+ *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Sąsiedzi za morzem: splitCoast; sąsiedzi na
+ *  lądzie: blady arkusz, a na nim arkusze regionu w masce (R.mask). */
 export function dioPainter(R: FlatRegion): BasePainter {
   const [VX, VY, VW, VH] = R.geo.viewBox, coast = new Path2D(R.geo.coast), { own, nb } = splitCoast(ctx2d(canvas(1, 1)), R);
   const sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
+  const mask = maskPath(R);
   const tick = () => new Promise<void>((r) => setTimeout(r, 0));
   return async (cv, box, k, live) => {
     const c = ctx2d(cv), all = [box[0], box[1], box[2], box[3]] as const;
@@ -136,17 +149,22 @@ export function dioPainter(R: FlatRegion): BasePainter {
     const sea = c.createPattern(textures().sea, 'repeat')!;
     sea.setTransform(new DOMMatrix().scale(SEA_TILE_KM / SEA_TILE_PX));
     c.fillStyle = sea; c.fillRect(...all);
-    const cut = cutouts.get(R.code), img = cut && k <= cut.k ? new Image() : null;
+    const cut = mask ? undefined : cutouts.get(R.code), img = cut && k <= cut.k ? new Image() : null;
     if (img) img.src = cut!.url;
     const ready = !!img && await img.decode().then(() => true, () => false);
     if (!live()) return false;
     if (ready) c.drawImage(img!, cut!.box[0], cut!.box[1], cut!.box[2], cut!.box[3]);
     else {
       paintSea(c, k, coast);
+      if (mask) {
+        paintSheet(c, k, coast, 0, NEIGHBOUR);
+        // brzeg regionu na lądzie: grubość, cień i włókna na arkuszu sąsiadów
+        c.save(); c.clip(coast); paintSheet(c, k, mask, 0); c.restore();
+      }
       for (const [i, p] of sheets.entries()) {
         await tick();
         if (!live()) return false;
-        paintSheet(c, k, p, i);
+        c.save(); if (mask) c.clip(mask, 'evenodd'); paintSheet(c, k, p, i); c.restore();
       }
     }
     if (R.geo.region) paintSheet(c, k, nb, 0, NEIGHBOUR);
@@ -164,7 +182,8 @@ export function dioPainter(R: FlatRegion): BasePainter {
 export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
   const x = ctx2d(c), { own, nb } = splitCoast(x, R), sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
-  paintSea(x, k, own);
+  // region z maską: mapa kraju przycina go 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
+  paintSea(x, k, own, !R.mask);
   if (R.geo.region) { x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(nb); x.restore(); }
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
   landLight(x, own, R);

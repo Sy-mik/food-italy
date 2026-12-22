@@ -71,7 +71,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
     g += sticker(vigs[vig], `translate(${(ax - VIG_W / 2).toFixed(2)} ${top.toFixed(2)}) scale(${VS})`, 'fm-stickV');
     const ly = bottom + 5.6 * k;
     const { svg, left, w, cx, cy, bottom: lb } = label(ax, ly, name, sub, k, ds.length, dio);
-    const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr, `${id}-${i}`)).join('');
+    const stamps = ds.map((d, i) => stampSvg(d, cx(i), cy, sr)).join('');
     places += `<g class="fm-pl" data-tag="${tag}">${g}${svg}${stamps}</g>`;
     const rv = [ax - VIG_W / 2, top - 2, ax + VIG_W / 2, lb], rl = [left, ly - 6 * k, left + w, lb];
     hits.push({ tag, rects: [rv, rl], box: [Math.min(rv[0], rl[0]), rv[1], Math.max(rv[2], rl[2]), rl[3]] });
@@ -145,7 +145,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia i Sycylia, wyłącza je ?dio=off) */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia i Lacjum, wyłącza je ?dio=off) */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {

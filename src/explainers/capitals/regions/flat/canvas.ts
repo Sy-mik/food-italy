@@ -23,6 +23,7 @@
 // ?bench: test 5 s jak w próbie (przybliżenie do Cabras, przejazd do Gallury), wynik w prawym górnym rogu i w window.__bench.
 import { dishes, ICONS, iconFor } from '../../../../data';
 import { illustrationFor } from '../../../../illustrations';
+import { DISH_K } from './marks';
 import type { FlatRegion, FlatLayout } from './region';
 import { inlineClone } from './base';
 import { LIGHT, SEA_TILE_KM, SEA_TILE_PX, canvas, ctx2d, free, grain, paintSea, paintSheet, rng, textures } from './dio-paint';
@@ -496,9 +497,14 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
       stampPics.set(id, illo ? await loadImage(illo) : await raster(ICONS.get(iconFor(d)) ?? '', [0, 0, 64, 64], 4));
     } catch (e) { console.warn('regions/flat: stamp picture failed for', id, e); }
   }
-  /** pieczątka dania (jak stampSvg w index.ts): pierścień w kolorze kategorii, w środku ilustracja albo ikona */
+  /** danie (jak stampSvg w marks.ts): figurka, a bez ilustracji pieczątka z pierścieniem w kolorze kategorii i ikoną */
   function drawStamp(c: CanvasRenderingContext2D, id: string | undefined, glyph: HTMLCanvasElement | undefined, x: number, y: number, r: number) {
     const d = id ? dishes.find((q) => q.id === id) : undefined, ks = c.getTransform().a;
+    if (!glyph && id && illustrationFor(id)) {
+      const pic = stampPics.get(id), q = r * DISH_K;
+      if (pic) c.drawImage(pic, x - q, y - q, 2 * q, 2 * q);
+      return;
+    }
     c.save(); c.shadowColor = 'rgba(25,18,10,.4)'; c.shadowBlur = r * 0.35 * ks; c.shadowOffsetY = r * 0.12 * ks;
     c.fillStyle = '#fbf3df'; c.beginPath(); c.arc(x, y, r * 1.12, 0, 6.283); c.fill(); c.restore();
     c.fillStyle = d ? catColor(d.category) : '#76604a'; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
@@ -507,7 +513,7 @@ export function createCanvasMap(o: CanvasMapOpts): MapLayer {
     const pic = glyph ?? (id ? stampPics.get(id) : undefined);
     if (!pic) return;
     c.save(); c.beginPath(); c.arc(x, y, ri, 0, 6.283); c.clip();
-    const q = glyph ? ri * 0.8 : d && illustrationFor(d.id) ? ri : ri * 0.8;
+    const q = ri * 0.8;
     c.drawImage(pic, x - q, y - q, 2 * q, 2 * q);
     c.restore();
   }

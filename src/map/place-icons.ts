@@ -21,6 +21,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const PHONE = isPhone(), W = PHONE ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6;
 /** promień i rozstaw krążków, wysokość karteczki, wielkość pisma, zapas pola dotyku dookoła (karteczka 28 px + 2 × 8 = 44 px) */
 const [R, STEP, LH, FS, SLACK] = PHONE ? [12, 26, 28, 14, 8] : [10, 22, 24, 16, 0];
+/** stolica w fokusie i na planszy: obrazek większy od miejsc; na mapie całych Włoch zwykły, bo tam jest ciasno */
+const CAP = PHONE ? 1.4 : 1.6;
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { /** danie flagowe przy stolicy: tylko na mapie kraju bez fokusu, zamiast miejsc w stolicy */ star?: boolean; dish?: string; glyph?: string; key?: string; label: string }
@@ -101,7 +103,7 @@ export function createPlaceIcons(o: {
   // lupa miasta: plan i pieczątki w km mapy z papieru (`b`: pole trafienia), widać ją w fokusie i na planszy
   const { R: M, L } = o, ins = M.inset, ui = M.ui ?? 1, [cx, cy] = L.city.pt;
   const stamps = ins ? L.stamps.map((s) => {
-    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(M, s, L.city.pt, ui, { filter: lensF, uid: `${o.uid}-${s.id}` });
+    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(M, s, L.city.pt, ui, { filter: lensF });
     return { key: `${M.city}/${s.id}`, s, svg, b: [x0, Math.min(y0, s.at[1] - 5 * ui), x1, y1] as Box };
   }) : [];
   const lens = ins ? `<g class="pi-lens seamless-label"><g class="seamless-inset">${insetSvg(M, L.city.pt, ui, lensF, `${o.uid}-ins`)}</g>${stamps.map(({ key, s, svg, b }) =>
@@ -111,11 +113,11 @@ export function createPlaceIcons(o: {
   g.style.setProperty('--fm-k', String(ui));
   g.style.setProperty('--pi-fs', `${FS}px`);
   g.style.display = 'none';
-  g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}${stick(lensF, 0.9, 0.5)}</defs>${lens}` + o.icons.map(() => '<g class="pi-lead"><path class="pi-stem"/><circle class="pi-pin" r="3"/></g>').join('') + o.icons.map((p, i) => `<g class="pi-place">
+  g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}${stick(lensF, 0.9, 0.5)}</defs>${lens}` + o.icons.map(() => '<g class="pi-lead"><path class="pi-stem"/><circle class="pi-pin" r="3"/></g>').join('') + o.icons.map((p, i) => `<g class="pi-place${i ? '' : ' pi-capital'}">
     <g class="seamless-sticker" data-key="${esc(p.key)}" ${cats(p.pucks)} role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
       <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
       <g class="pi-label"><rect class="pi-shade" x="1" y="${-LH / 2 + 2}" height="${LH}" rx="2"/><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="2"/><text x="7" y="5">${esc(p.name)}</text><g class="pi-tape"/></g></g>
-    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
+    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
   const svg = (o.before as SVGElement).ownerSVGElement!;
@@ -134,7 +136,8 @@ export function createPlaceIcons(o: {
   let k = 0, laidK = 0, active = false, focused = false;
   /** krążki w tym widoku: przy stolicy dania flagowe (mapa kraju) albo miejsca w niej (fokus, plansza) */
   const shown = (it: (typeof items)[number]) => it.pucks.flatMap((el, j) => (!!o.open && !focused && it === items[0] ? !!it.p.pucks[j].star : !it.p.pucks[j].star) ? [{ el, q: it.p.pucks[j] }] : []);
-  const width = (it: (typeof items)[number]) => Math.max(W, it.lw + shown(it).length * STEP);
+  const scaleOf = (it: (typeof items)[number]) => (it === items[0] && (!o.open || focused) ? CAP : 1);
+  const width = (it: (typeof items)[number]) => Math.max(W * scaleOf(it), it.lw + shown(it).length * STEP);
 
   const wire = (el: Element, go: () => void) => {
     const run = (e: Event) => { e.stopPropagation(); if (active) go(); };
@@ -157,7 +160,7 @@ export function createPlaceIcons(o: {
     if (o.open && !focused) { countryLayout(k, force); return; }
     const pts = items.map((it) => [it.x * k, it.y * k]);
     // blok: ikona i karteczka pod nią; `at` to środek jego dolnej krawędzi
-    const bw = items.map(width);
+    const bw = items.map(width), bh = items.map((it) => H * scaleOf(it) + LH);
     const at = pts.map(([x, y]) => [x, y - LIFT]);
     const lx = cx + (ins?.off[0] ?? 0), ly = cy + (ins?.off[1] ?? 0), lr = (ins?.r ?? 0) + 1.6 * ui;
     const lensBox = ins && focused ? toPx([lx - lr, ly - lr - 5 * ui, lx + lr, ly + lr]) : null;
@@ -168,8 +171,9 @@ export function createPlaceIcons(o: {
       let moved = false;
       for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
         const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], w = (bw[i] + bw[j]) / 2;
-        if (w + GAP - Math.abs(dx) <= 0.1 || BH + GAP - Math.abs(dy) <= 0.1) continue;
-        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = BH + GAP - sy * dy;
+        // `at` to dolna krawędź, więc w pionie liczy się wysokość tego bloku, który leży niżej
+        if (w + GAP - Math.abs(dx) <= 0.1 || (dy < 0 ? bh[i] : bh[j]) + GAP - Math.abs(dy) <= 0.1) continue;
+        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = (sy < 0 ? bh[i] : bh[j]) + GAP - sy * dy;
         const a = ox <= oy ? 0 : 1, push = a ? (oy / 2) * sy : (ox / 2) * sx;
         at[i][a] -= push; at[j][a] += push;
         moved = true;
@@ -178,9 +182,9 @@ export function createPlaceIcons(o: {
         const hw = bw[i] / 2;
         if (lensBox) {
           // lupa stoi w miejscu: blok wychodzi z niej najkrótszą drogą
-          const [a, d] = [[0, lensBox[0] - GAP - (p[0] + hw)], [0, lensBox[2] + GAP - (p[0] - hw)], [1, lensBox[1] - GAP - p[1]], [1, lensBox[3] + GAP - (p[1] - BH)]]
+          const [a, d] = [[0, lensBox[0] - GAP - (p[0] + hw)], [0, lensBox[2] + GAP - (p[0] - hw)], [1, lensBox[1] - GAP - p[1]], [1, lensBox[3] + GAP - (p[1] - bh[i])]]
             .reduce((m, c) => (Math.abs(c[1]) < Math.abs(m[1]) ? c : m));
-          if (p[0] + hw > lensBox[0] && p[0] - hw < lensBox[2] && p[1] > lensBox[1] && p[1] - BH < lensBox[3]) { p[a] += d; moved = true; }
+          if (p[0] + hw > lensBox[0] && p[0] - hw < lensBox[2] && p[1] > lensBox[1] && p[1] - bh[i] < lensBox[3]) { p[a] += d; moved = true; }
         }
         if (pts[i][0] < v0 || pts[i][0] > v1) return;
         const x = Math.max(v0 + hw, Math.min(v1 - hw, p[0]));
@@ -202,7 +206,8 @@ export function createPlaceIcons(o: {
       const px = it.x * k, py = it.y * k, x = a[0] - px, y = a[1] - py, w = it.lw + row.length * STEP, left = x - w / 2, mid = y - LH / 2;
       // karteczka lekko przekrzywiona wokół swojego środka, krążki idą za nią
       const tilt = (it.p.name.length % 3) - 1.2, slope = Math.tan((tilt * Math.PI) / 180);
-      it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - LH).toFixed(1)})`);
+      const s = scaleOf(it);
+      it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - LH).toFixed(1)}) scale(${s})`);
       it.stem.setAttribute('d', `M0 0L${x.toFixed(1)} ${(y - 4).toFixed(1)}`);
       it.label.setAttribute('transform', `translate(${left.toFixed(1)} ${mid.toFixed(1)}) rotate(${tilt.toFixed(1)} ${(w / 2).toFixed(1)} 0)`);
       if (it.w !== w) {
@@ -216,7 +221,7 @@ export function createPlaceIcons(o: {
         // w górę pole sięga o zapas na własną ikonę, inaczej krążek tuż pod nią miałby na telefonie mniej niż 44 px
         zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2 - SLACK, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
       });
-      zones.push({ b: [px + x - W / 2, py + y - BH, px + x + W / 2, py + y - LH], hit: { key: it.p.key } }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
+      zones.push({ b: [px + x - (W * s) / 2, py + y - LH - H * s, px + x + (W * s) / 2, py + y - LH], hit: { key: it.p.key } }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
     });
   }
   // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego

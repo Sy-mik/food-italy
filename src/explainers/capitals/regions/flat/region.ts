@@ -48,6 +48,8 @@ export interface FlatRegion {
   borderBox?: number[];
   /** to samo co borderBox, ale wielokątem (ścieżka SVG w km mapy), gdy granica lądowa i wybrzeże nie dają się rozdzielić prostokątem */
   borderClip?: string;
+  /** maska dioramy (dio-paint.ts) dla regionu z sąsiadami na lądzie: jego ląd z morzem przybrzeżnym, src/map/clip/<region>.json */
+  mask?: { rings: number[][] };
   /** skala podpisów, pieczątek i kropek na większych mapach (domyślnie 1, jak Sardynia i Kalabria) */
   ui?: number;
   /** miejsca w stolicy jako pieczątki na karteczkach z podpisem (jak miejsca na mapie), nie jako pieczątki z drobnym podpisem pod spodem */
