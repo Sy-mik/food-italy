@@ -151,6 +151,22 @@
 .rp-across .rp-x { color: var(--ink-muted); }
 .rp-panel .rp-note { font-size: 15px; color: var(--ink-muted); border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 12px; }
 
+/* suwak temperatury sosu (próba, ?heat) */
+.rp-panel [data-heat] { margin-top: 4px; text-align: left; }
+.rp-heat { margin: 12px 0; padding: 12px 14px; border: var(--line); border-radius: var(--radius); background: var(--rp-tint); }
+.rp-heat label { font: 700 18px var(--font-display); }
+.rp-heat input { display: block; width: 100%; height: 32px; margin: 4px 0 0; accent-color: var(--accent); cursor: pointer; }
+.rp-heat .rp-heat-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); }
+.rp-heat p b { display: block; }
+.rp-heat small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+.rp-heat a { color: inherit; }
+
+/* „Where to eat it”: ta sama lista co w karcie dania (style .eat-* w src/style.css) */
+.rp-eat { max-width: 1400px; margin: 0 auto; padding: 0 24px 32px; }
+.rp-eat:empty { display: none; }
+.rp-eat h3 { font: italic 600 26px var(--font-display); margin: 0 0 10px; }
+.rp-eat .eat-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+
 /* tabela porównawcza */
 .rp-compare { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; }
 .rp-compare h2 { font: italic 600 26px var(--font-display); margin: 0 0 4px; }
@@ -171,11 +187,18 @@
 @media (max-width: 980px) {
   .rp-main { grid-template-columns: minmax(0, 1fr); }
   .rp-panel { position: static; max-height: none; }
+  /* opis wybranej części: karta od dołu, żeby stuknięta warstwa została widoczna nad nim */
+  .rp-panel.rp-open { position: fixed; inset: auto 0 0; z-index: 20; max-height: 46vh; overscroll-behavior: contain; animation: rp-sheet 0.25s ease-out;
+    border-width: 2px 0 0; border-radius: 12px 12px 0 0; box-shadow: 0 -4px 0 #2a1c1233; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
+  .rp-open .rp-crumb { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin: 0;
+    background: var(--paper-light); }
+  .rp-open .rp-crumb::after { content: '✕' / ''; font-size: 18px; color: var(--ink); }
 }
+@keyframes rp-sheet { from { transform: translateY(100%); } }
 @media (max-width: 700px) {
-  .rp-head, .rp-main, .rp-compare { padding-left: 16px; padding-right: 16px; }
+  .rp-head, .rp-main, .rp-eat, .rp-compare { padding-left: 16px; padding-right: 16px; }
   .rp-head h1 { font-size: 26px; }
-  .rp-family { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rp-family { grid-template-columns: 1fr 1fr; gap: 10px; margin-right: -80px; } /* odstęp .xp-bar na „Close” potrzebny jest tylko tytułowi */
   .rp-family .rp-node { grid-column: auto; grid-row: auto; }
   .rp-edge { display: none; }
   .rp-name, .rp-sub { display: none; }
@@ -187,5 +210,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rp-layer, .rp-tex, .rp-side, .rp-top, .rp-ghost { transition: none; }
-  .rp-layer.rp-changed .rp-outline, .rp-callout.rp-changed .rp-badge { animation: none; }
+  .rp-layer.rp-changed .rp-outline, .rp-callout.rp-changed .rp-badge, .rp-panel.rp-open { animation: none; }
 }

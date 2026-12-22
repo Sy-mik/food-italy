@@ -220,7 +220,7 @@ async function storyHtml(d: DishEntry, board?: string) {
 }
 
 /* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
-function whereToEatHtml(d: DishEntry) {
+export function whereToEatHtml(d: Pick<DishEntry, 'id' | 'region'>) {
   const hits = placesFor(d.id);
   if (!hits.length) return '';
   return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>${toursHtml(hits.map((h) => h.place), d.region)}

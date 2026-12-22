@@ -2,7 +2,9 @@
 // Przełącznik dań jest drzewem rodziny, a klik w warstwę albo jej podpis otwiera szczegóły w panelu.
 import './anatomy.css';
 import type { MountExplainer } from '../index';
-import { DISHES, DISH_BY_ID, ORDER, PART, PARTS, ROWS, SOURCES, pick, varies, type DishKey, type PartId } from './content';
+import { whereToEatHtml } from '../../panel';
+import { HEAT } from '../../demo-flags';
+import { DISHES, DISH_BY_ID, HEAT_BANDS, HEAT_SOURCES, ORDER, PART, PARTS, ROWS, SOURCES, pick, varies, type DishKey, type PartId } from './content';
 import { buildDiagram, VIEW } from './diagram';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -37,6 +39,7 @@ const LAYOUT = `
     </div>
     <aside class="rp-panel" aria-live="polite"></aside>
   </div>
+  <div class="rp-eat"></div>
   <section class="rp-compare">
     <h2>One family, four dishes</h2>
     <p>Click a row to find that part in the diagram, or a dot to jump to another dish.</p>
@@ -52,6 +55,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const scroller = $('.rp');
   const panel = $('.rp-panel');
+  const eat = $('.rp-eat');
   const tip = $('.rp-tip');
   const legend = $('.rp-legend');
   const table = $<HTMLTableElement>('.rp-compare table');
@@ -65,6 +69,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   let dish: DishKey = DISH_BY_ID[ctx.dishId ?? ''] ?? 'carbonara';
   let selected: PartId | null = null;
   let hot: PartId | null = null;
+  let heat = 50;
   let plated = !calm; // start: złożone danie, które po chwili się rozkłada
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
@@ -72,6 +77,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     timers.add(t);
   };
 
+  const hasHeat = () => HEAT && dish === 'carbonara' && selected === 'sauce';
   const present = (id: PartId, d: DishKey = dish) => PART[id].in.includes(d);
   function numbering(d: DishKey = dish) {
     const m = {} as Record<PartId, number>;
@@ -103,6 +109,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     $('.rp-plate-head h2').textContent = D.it;
     $('.rp-tab').textContent = `${D.tab} · ${D.formula}`;
     dg.showVariant(dish);
+    if (!hasHeat()) heat = 50;
+    dg.setHeat(heat);
     for (const p of PARTS) {
       const g = dg.layers[p.id];
       const c = dg.callouts[p.id];
@@ -130,6 +138,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     renderLegend(nums);
     renderPanel(nums);
     renderMatrix();
+    // lokale z data/places; gricia nie ma jeszcze żadnego, więc sekcji wtedy nie ma
+    const id = Object.keys(DISH_BY_ID).find((k) => DISH_BY_ID[k] === dish)!;
+    eat.innerHTML = whereToEatHtml({ id, region: '12' });
   }
 
   function setHot(id: PartId | null) {
@@ -145,6 +156,19 @@ export const mount: MountExplainer = (root, close, ctx) => {
     selected = id;
     if (id) plated = false;
     render();
+    if (id) revealLayer(id);
+  }
+
+  /** Wąski ekran: opis części jest kartą od dołu (anatomy.css), więc przewijamy tak, żeby warstwa była nad nią. */
+  function revealLayer(id: PartId) {
+    if (getComputedStyle(panel).position !== 'fixed') return;
+    panel.scrollTop = 0;
+    const top = innerHeight - panel.offsetHeight; // karta może się jeszcze wysuwać
+    const svg = dg.svg.getBoundingClientRect();
+    const [, vy, , vh] = dg.svg.getAttribute('viewBox')!.split(' ').map(Number);
+    // z viewBox, nie z położenia warstwy: warstwa może być jeszcze w ruchu
+    const y = svg.top + ((dg.pos(id, false)[1] - vy) / vh) * svg.height;
+    if (y < 90 || y > top - 60) scroller.scrollBy({ top: y - top / 2, behavior: calm ? 'auto' : 'smooth' });
   }
 
   function setDish(next: DishKey, keep: PartId | null = selected) {
@@ -169,19 +193,21 @@ export const mount: MountExplainer = (root, close, ctx) => {
       if (p.id === 'wine' && !has) continue;
       const li = document.createElement('li');
       li.innerHTML = `<button type="button" class="${has ? '' : 'rp-absent'} ${selected === p.id ? 'rp-sel' : ''}"><span class="rp-n">${has ? nums[p.id] : '×'}</span><span>${esc(pick(p.name, dish))}</span></button>`;
-      li.querySelector('button')!.onclick = () => { select(p.id); panel.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
+      li.querySelector('button')!.onclick = () => select(p.id);
       legend.appendChild(li);
     }
   }
 
   function renderPanel(nums: Record<PartId, number>) {
     const D = DISHES[dish];
+    panel.classList.toggle('rp-open', !!selected);
     if (!selected) {
       panel.innerHTML = `
         <p class="rp-eyebrow">${D.tab} · ${esc(D.formula)}</p>
         <h3>${esc(D.name)}</h3>
         <p class="rp-it">${esc(D.it)}</p>
         <p>${esc(D.lead)}</p>
+        ${HEAT && dish === 'carbonara' ? '<button type="button" class="rp-toggle" data-heat>Try the heat: cream or scrambled egg?</button>' : ''}
         <h4>Parts</h4>
         <ul class="rp-parts">${PARTS.filter((p) => present(p.id)).map((p) => `<li><button type="button" data-part="${p.id}"><span class="rp-n">${nums[p.id]}</span><span>${esc(pick(p.name, dish))}</span></button></li>`).join('')}</ul>
         <h4>Method</h4>
@@ -190,6 +216,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         <div class="rp-chips">${D.never.map((n) => `<span class="rp-chip rp-no">${esc(n)}</span>`).join('')}</div>
         <h4>Origin</h4>
         <p>${esc(D.origin)}</p>`;
+      panel.querySelector<HTMLButtonElement>('[data-heat]')?.addEventListener('click', () => select('sauce'));
       panel.querySelectorAll<HTMLButtonElement>('[data-part]').forEach((b) => {
         const id = b.dataset.part as PartId;
         b.onclick = () => select(id);
@@ -220,6 +247,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
         <h3>${esc(pick(p.name, dish))}</h3>
         <p class="rp-it">${esc(pick(p.it, dish))}</p>
         <p>${esc(pick(p.role, dish))}</p>
+        ${hasHeat() ? heatHtml() : ''}
         <dl class="rp-facts"><dt>Amount</dt><dd>${esc(pick(p.qty, dish))}</dd></dl>
         <h4>Why it matters</h4>
         <p>${esc(pick(p.why, dish))}</p>
@@ -227,8 +255,34 @@ export const mount: MountExplainer = (root, close, ctx) => {
         <h4>Across the family</h4>
         <ul class="rp-across">${across}</ul>`;
     }
+    if (hasHeat()) wireHeat();
     panel.querySelector<HTMLButtonElement>('.rp-crumb')!.onclick = () => select(null);
     panel.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => setDish(b.dataset.dish as DishKey)));
+  }
+
+  const band = () => HEAT_BANDS.find((b) => heat <= b.to)!;
+  const heatHtml = () => `<div class="rp-heat">
+      <label for="rp-heat">How hot is the sauce?</label>
+      <input id="rp-heat" type="range" min="0" max="100" value="${heat}">
+      <p class="rp-heat-ends" aria-hidden="true"><span>Cool</span><span>Hot</span></p>
+      <p><b></b> <span></span></p>
+      <small>Simplified. Measured in other sauces: ${HEAT_SOURCES.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.text)}</a>`).join('; ')}.</small>
+    </div>`;
+  function wireHeat() {
+    const input = panel.querySelector<HTMLInputElement>('.rp-heat input')!;
+    const name = panel.querySelector('.rp-heat b')!;
+    const text = panel.querySelector('.rp-heat p:not([aria-hidden]) span')!;
+    const show = () => {
+      heat = Number(input.value);
+      dg.setHeat(heat);
+      const b = band();
+      if (name.textContent === b.name) return; // panel jest aria-live: czytnik ma mówić tylko o zmianie strefy
+      name.textContent = b.name;
+      text.textContent = b.text;
+      input.setAttribute('aria-valuetext', b.name);
+    };
+    input.oninput = show;
+    show();
   }
 
   function renderMatrix() {
