@@ -99,7 +99,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
     return p ? `<text class="${cls}" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(up ? a.toUpperCase() : a)}</text>` : ''; }).join('');
   const area = txt(R.areas, 'area') + txt(R.outAreas, 'area out') + txt(R.seas, 'area seaname', true);
   const towns = Object.entries(R.towns).map(([key, n]) => { const p = marks[key]; if (!p) return ''; const [x, y] = p, left = R.townsLeft?.includes(key);
-    return `${dio ? pinHead(x, y, k, false) : `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/>`}<text class="town" x="${x + (left ? -1 : 1) * (dio ? 2 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text>`; }).join('');
+    return `<g class="fm-town">${dio ? pinHead(x, y, k, false) : `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/>`}<text class="town" x="${x + (left ? -1 : 1) * (dio ? 2 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text></g>`; }).join('');
   const bands = GEO.bands;
   // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
   // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki). Filtr cienia na grupie zewnętrznej (żeby maska go
@@ -195,10 +195,21 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const icons = SMALL_ICONS ? iconLayer() : null;
     const SETTLE = 180, BURST = 120;
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
+    // telefon: ikony zasłaniają większą część mapy, więc nazwa zakryta w co najmniej 20% znika cała, zamiast zostać skrawkiem
+    const names = icons && isPhone() ? [...wrap.querySelectorAll<SVGGraphicsElement>('.fm-map > text.area, .fm-map > .fm-town')] : [];
+    const hideCovered = () => {
+      for (const el of names) {
+        const t = el.querySelector('text') ?? (el as SVGTextElement), b = t.getBBox(), n = 10;
+        let hit = 0;
+        for (let i = 0; i < n; i++) if (icons!.pick([b.x + (b.width * (i + 0.5)) / n, b.y + b.height / 2], 0)) hit++;
+        el.style.visibility = hit >= n * 0.2 ? 'hidden' : '';
+      }
+    };
     const settleNow = () => {
       const w = cv.offsetWidth, h = cv.offsetHeight;
       if (w !== rw || h !== rh) base?.resized();
       settle = 0; rw = w; rh = h;
+      hideCovered();
       wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
     };
     const sync = () => {
@@ -215,6 +226,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const ro = new ResizeObserver(sync);
     ro.observe(cv); ro.observe(stage);
     sync();
+    if (names.length) void document.fonts.ready.then(hideCovered);
     paper.classList.toggle('fm-night', !!opts.night);
 
     /** punkt ekranu w jednostkach mapy */
@@ -263,7 +275,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
         cam.setAttribute('transform', `scale(${k}) translate(${-VX} ${-VY})`);
         pi.hit(k);
       },
-      pick: (p: number[]) => pi.pick(p[0] * k, p[1] * k),
+      pick: (p: number[], slack?: number) => pi.pick(p[0] * k, p[1] * k, slack),
       highlight: pi.highlight,
       destroy() { el.remove(); },
     };

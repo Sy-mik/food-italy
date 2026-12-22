@@ -367,7 +367,8 @@ svg.pg-vig { position: static; flex: none; width: 76px; height: 62px; filter: dr
 .pg .dish-list { padding-left: 38px; }
 .pg .dish-row { padding-block: 5px; }
 .pg .mark-dot { left: 30px; }
-/* miejsce bez dania: czerwony punkt jak na mapie, w kolumnie pieczątek */
+svg.place-glyph { position: static; flex: none; width: 40px; height: 40px; }
+/* miejsce bez dania i bez rysunku: czerwony punkt jak na mapie, w kolumnie pieczątek */
 .place-nostamp { flex: none; width: 40px; height: 40px; background: radial-gradient(circle, var(--accent) 5px, transparent 6px); }
 
 .dish-icon { flex: none; display: inline-grid; padding: 3px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }

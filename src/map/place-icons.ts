@@ -262,14 +262,14 @@ export function createPlaceIcons(o: {
       if (k) { place(); layout(); }
     },
     /** miejsce albo danie w punkcie (px od początku mapy przy bieżącym przybliżeniu) */
-    pick(x: number, y: number): PlaceHit | null {
+    pick(x: number, y: number, slack = SLACK): PlaceHit | null {
       // układ liczy się od nowa dopiero po zmianie przybliżenia o 3% (hit), więc pola są w px z chwili układu
       x *= laidK / k; y *= laidK / k;
       // najbliższe pole w zasięgu palca; trafione wprost ma odległość 0, a z równych wygrywa pierwsze (krążki przed ikonami)
       let best: PlaceHit | null = null, min = Infinity;
       for (const { b, hit } of zones) {
         const d = Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3], 0);
-        if (d <= SLACK && d < min) { min = d; best = hit; }
+        if (d <= slack && d < min) { min = d; best = hit; }
       }
       return best;
     },

@@ -16,7 +16,7 @@ import { DIORAMA, PIXEL } from '../../../demo-flags';
  *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty, `go` przechodzi
  *  do innego miejsca (strzałki w karcie) tak jak kliknięcie na mapie, a ono otwiera jego kartę.
  *  syncCard: wskazano miejsce (0 = cały region); karta innego miejsca się zamyka. */
-export interface RegionModel { city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean; card?: (tag: number, openDish: (id: string) => void, go?: (tag: number) => void) => void; syncCard?: (tag: number) => void }
+export interface RegionModel { /** rysunki miejsc bez dania (id miejsca → SVG 20 × 20) na listę miejsc */ glyphs?: Record<string, string | undefined>; city: City; make: ReturnType<typeof engine>; credit: string; map2d?: boolean; card?: (tag: number, openDish: (id: string) => void, go?: (tag: number) => void) => void; syncCard?: (tag: number) => void }
 const TERRAIN = 'Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>; SRTM data courtesy of the U.S. Geological Survey; ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; Europe terrain data produced using Copernicus data and information funded by the European Union, EU-DEM layers.';
 const cache = new Map<string, RegionModel>();
 const DEFS: Record<string, () => RegionModel> = {
@@ -65,7 +65,8 @@ export async function prepare(cityId: string) {
 function lazyFlat(cityId: string): RegionModel | undefined {
   const f = flatLoaded.get(cityId), base = (CITIES as Record<string, City>)[cityId];
   if (!f || !base) return undefined;
-  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && ['palermo', 'roma', 'milano', 'venezia', 'firenze'].includes(cityId)) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard };
+  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && ['palermo', 'roma', 'milano', 'venezia', 'firenze'].includes(cityId)) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard,
+    glyphs: Object.fromEntries(Object.entries(f.REGION.spots).map(([id, s]) => [id, s.glyph])) };
 }
 /** ?render=canvas: mapa z papieru Sardynii na Canvas (flat/canvas.ts, B-056, D-012); domyślnie zostaje SVG */
 const canvasMap = () => new URLSearchParams(location.search).get('render') === 'canvas';
