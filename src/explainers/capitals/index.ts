@@ -94,7 +94,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // w miejscu mapy jedyną drogą powrotu są okruszki w panelu obok i Esc (docs/PLAN-UX.md, krok 5)
     $<HTMLElement>('.cp-close').remove();
     sideBox.className = 'cp-side';
-    sideBox.innerHTML = `<button type="button" class="back" data-cp-back>← All of Italy</button><p class="cp-k"></p><div class="cp-side-name"><span class="cp-side-shield"></span><h2></h2></div><p class="cp-side-lede"></p>`;
+    sideBox.innerHTML = `<button type="button" class="back" data-cp-back>← ${ctx.from ?? 'All of Italy'}</button><p class="cp-k"></p><div class="cp-side-name"><span class="cp-side-shield"></span><h2></h2></div><p class="cp-side-lede"></p>`;
     // Jedna lista: miejsca z planszy, pod każdym jego dania; dania bez działki na końcu (placesHtml).
     // Najechanie na miejsce albo danie podświetla działkę, kliknięcie miejsca rozwija jego opis.
     dishList.className = 'cp-places';

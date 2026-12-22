@@ -462,19 +462,18 @@ let focusFly: object | null = null;
 /** mapa sprzed fokusu (panel, zaznaczenie, kadr): „wstecz” z fokusu do niej wraca */
 type MapUnder = { panel: PanelState; region: string | null; t: ZoomTransform };
 let focusUnder: MapUnder | null = null;
-/** Plansza otwarta z fokusu przejmuje jego wpis (B-131), a fokus się kończy: mapa sprzed fokusu czeka tu na „wstecz” i ✕
- *  (B-138). `boardBack`: zamknięcie z „wstecz”. `boardOwn`: wpis planszy ma pod sobą wpis aplikacji, więc ✕ może go zdjąć.
- *  `userClosing`: zamyka użytkownik (✕, Esc, „← All of Italy”), nie router. */
-let boardUnder: MapUnder | null = null, boardBack = false, boardOwn = false, userClosing = false;
+/** `boardOwn`: wpis planszy ma pod sobą wpis aplikacji, więc ✕ może go zdjąć. `userClosing`: zamyka użytkownik (✕, Esc,
+ *  „← Lazio”, „← All of Italy”), nie router. `regionPop`: wpis planszy właśnie znika, a pod nim jest region (fmRegion). */
+let boardOwn = false, userClosing = false, regionPop = false;
 /** wyjście bez „wstecz” zdejmuje wpis fokusu (history.back); `then` po popstate */
 let focusPop: { then?: () => void; from: string } | null = null;
 /** zdarzenie hashchange po tym zdjęciu nie idzie do routera (adres i panel ustawia już leaveFocus) */
 let focusSkip: { h: string; t: number } | null = null;
 /** Fokus ze scrolla (scrollFocus), jeszcze bez własnego wpisu w historii: „wstecz” go nie dotyczy, daje mu go ownFocus. */
 let focusAuto = false;
-/** Widok sprzed fokusu, z którego otwarto danie (fmFocusDish, B-229): gdy fokus skończy się na daniu (plansza, danie z innego
- *  regionu), „wstecz” na wpis fokusu dostaje go z powrotem i następny „wstecz” wraca na całą mapę. */
-let dishUnder: MapUnder | null = null;
+/** Widok sprzed fokusu, z którego otwarto danie (fmFocusDish, B-229) albo planszę (fmRegion): gdy fokus skończy się na daniu (plansza, danie z innego
+ *  regionu), „wstecz” na wpis fokusu dostaje go z powrotem (`code`: region wpisu) i następny „wstecz” wraca na całą mapę. */
+let dishUnder: (MapUnder & { code: string }) | null = null;
 /** region pod planszą, która z niego przeniknęła (boardMorph): mapa pod spodem wygląda jak w fokusie do jej zamknięcia */
 let focusHold: string | null = null;
 /** punkt ostatniego kroku przybliżania (kursor, palce); null: przesuwanie, oddalanie, przyciski */
@@ -622,13 +621,15 @@ function boardMorph(city: CapitalId | undefined): Promise<void> | undefined {
  *  bez wpisu (wejście z linku, powrót do wpisu fokusu, przeniesienie na sąsiada); `keep`: bez zmiany adresu (adres z miejscem,
  *  B-137). `frame`: kamera leci do regionu. `typed`: wpis dodała przeglądarka (wpisany adres, `<a href="#…">`, `location.hash`; B-186). */
 function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true, typed = false) {
+  // region z wyszukiwarki przy jego planszy: pod nią już jest wpis tego regionu, więc wracamy na niego
+  if (how === 'push' && !focusCode && history.state?.fmRegion && location.hash === focusHash(code)) { regionPop = true; history.back(); return; }
   // B-229: z dania z powrotem do jego regionu („← Lazio”, kliknięcie regionu): wpis dania znika, zamiast powtórzyć adres fokusu
   if (how === 'push' && code === focusCode && history.state?.fmFocusDish) { history.back(); return; }
   const hash = focusHash(code);
   if (how === 'push') ownFocus();
   if (!focusCode) {
-    focusUnder = (how === 'replace' && history.state?.fmFocus && dishUnder) || { panel: state.panel, region: state.selectedRegion, t: state.transform };
-    dishUnder = null;
+    focusUnder = (how === 'replace' && history.state?.fmFocus && dishUnder?.code === code && dishUnder) || { panel: state.panel, region: state.selectedRegion, t: state.transform };
+    if (dishUnder?.code === code) dishUnder = null; // widok innego regionu czeka na jego wpis
     // znacznik fmFocus: ten wpis zdejmuje wyjście z fokusu (leaveFocus); setHash go zachowuje
     if (how === 'push' && location.hash !== hash) { keepMapUnder(); history.pushState({ fmFocus: 1 }, '', hash); }
     else if (how !== 'keep') setHash(hash);
@@ -860,7 +861,14 @@ function leaveFocus(then?: () => void) {
   then?.();
 }
 window.addEventListener('popstate', () => {
-  if (!focusPop) return;
+  if (!focusPop) {
+    // region i plansza jego stolicy mają ten sam adres, więc przejście między ich wpisami nie wywołuje hashchange
+    const city = location.hash.split('/')[2], onBoard = !!history.state?.fmBoard;
+    const toRegion = regionPop || (explainerOpen && !!openCity && !onBoard), toBoard = !explainerOpen && !!focusCode && focusOfCity(city) === focusCode && onBoard;
+    regionPop = false;
+    if ((toRegion || toBoard) && !isPhone() && city && focusOfCity(city) && location.hash === `#explainer/capitals/${city}`) route(location.hash);
+    return;
+  }
   const pop = focusPop;
   focusPop = null;
   // wpis pod fokusem pokazuje teraz to, co widać (np. „#dish/…” sprzed fokusu po kliknięciu w morze: mapa bez dania);
@@ -870,24 +878,21 @@ window.addEventListener('popstate', () => {
   pop.then?.();
 });
 /** ✕ albo Esc na planszy ze swoim wpisem (B-138): wpis znika (history.back, jak przy wyjściu z fokusu), więc nie zostaje
- *  martwy krok „wstecz”, a „dalej” otwiera planszę znowu. Plansza otwarta z fokusu zostawia widok sprzed fokusu (panel,
- *  zaznaczenie, kadr), jak „wstecz”; danie z planszy w panelu zostaje (B-143). */
-function popBoard(under: MapUnder | null) {
-  if (under) exitFocusBack(under);
+ *  martwy krok „wstecz”, a „dalej” otwiera planszę znowu; danie z planszy w panelu zostaje (B-143). */
+function popBoard() {
   const pop = { from: location.hash };
   focusPop = pop;
   history.back();
   window.setTimeout(() => { if (focusPop === pop) { focusPop = null; syncHash(); } }, 800);
 }
 /** „Wstecz” z fokusu: panel, zaznaczenie i kadr sprzed fokusu (bez nich, np. po wejściu z linku, mapa bez zaznaczenia). */
-function exitFocusBack(u = focusUnder, withPanel = true) {
+function exitFocusBack() {
+  const u = focusUnder;
   dropFocus();
   if (u) {
     if (reduceMotion.matches) svg.call(zoom.transform, u.t);
     else svg.transition().duration(750).call(zoom.transform, u.t);
   }
-  // bez panelu (B-138: „wstecz” z planszy na adres, który otwiera router) wraca tylko kadr
-  if (!withPanel) return;
   state.selectedRegion = u?.region ?? null;
   const p = u?.panel ?? { kind: 'intro' };
   if (p.kind === 'intro') sheet.set('peek');
@@ -1342,7 +1347,7 @@ function openDish(d: DishEntry, vs?: string) {
   const h = `#dish/${encodeURIComponent(d.id)}`;
   if (focusCode === d.region && state.panel.kind === 'region' && !explainerOpen && location.hash.split('/vs/')[0] !== h) {
     // fokus ze scrolla (focusAuto) nie ma wpisu, ale bieżący wpis ma już jego adres, więc bez ownFocus (byłby pusty krok)
-    dishUnder = focusAuto ? null : focusUnder;
+    dishUnder = focusAuto || !focusUnder ? null : { ...focusUnder, code: d.region };
     history.pushState({ fmFocusDish: 1 }, '', h);
   } else if (state.panel.kind === 'intro' && !location.hash && !explainerOpen && !planOpen && viewPrefs.view !== 'list') {
     // B-230: danie z mapy startowej też, więc „wstecz” wraca do niej, zamiast wychodzić ze strony
@@ -1484,7 +1489,7 @@ function sameBoard(hash: string) {
 function backToCity() {
   if (!cityBack || !cityPanel) return;
   // B-186: wpis dania znika, więc „wstecz” z planszy nie prowadzi do dania, którego już nie widać
-  if (boardPanel) { closeBoardDish(); popBoard(null); return; }
+  if (boardPanel) { closeBoardDish(); popBoard(); return; }
   // danie z adresu planszy (#explainer/capitals/<danie>) nie ma własnego wpisu
   const back = cityBack;
   state.panel = cityPanel;
@@ -1531,25 +1536,26 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   openHash = hash;
   // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
   // ze strony. Przy wejściu z linku albo zmianie adresu (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
-  // Plansza stolicy otwarta z fokusu (przycisk „Food capitals” w panelu, naklejka miasta albo miejsca; B-131, D-053):
-  // fokus się kończy (sąsiedzi wracają, kamera zostaje), a plansza przejmuje bieżący wpis fokusu bez znacznika fmFocus.
-  // „Wstecz” z planszy wraca więc do widoku sprzed fokusu; bez history.back(), które trafiłoby w router fokusu
+  // Plansza stolicy otwarta z fokusu (przycisk „Food capitals” w panelu, naklejka miasta; B-131) dostaje własny wpis nad
+  // wpisem regionu (znacznik fmRegion): „wstecz”, ✕ i Esc wracają do regionu, następny „wstecz” do widoku sprzed niego
   // Wpis planszy stolicy ma znacznik fmBoard (B-137): pasek kart na telefonie wpisuje do niego bieżące miejsce
   // (…/<miasto>/<miejsce>), więc po przeładowaniu i „dalej” router wie, że to plansza, a nie link do karty w fokusie.
   // Wpis innego objaśnienia ma znacznik fmXp (B-142): przejście z objaśnienia do dania zostawia ten wpis (closeTo
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
-  // B-138: wpis planszy, pod którym jest wpis aplikacji (wpis fokusu, nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
+  // B-138: wpis planszy, pod którym jest wpis aplikacji (nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
   // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
   if (id === 'capitals') ownFocus();
   // plansza z dania otwartego w fokusie (B-229) dostaje własny wpis nad daniem: wpis fokusu jest już pod nim
-  const inFocus = id === 'capitals' && !!focusCode, fromFocus = inFocus && !history.state?.fmFocusDish, own = fromFocus ? !!history.state?.fmFocus : free || location.hash === hash ? !!history.state?.fmOwn : true;
-  const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }) } : { fmXp: 1 };
+  // „dalej” na wpis planszy: jest już bieżącym wpisem, więc nie dodajemy drugiego
+  const inFocus = id === 'capitals' && !!focusCode, fromFocus = inFocus && !history.state?.fmFocusDish && !history.state?.fmBoard;
+  const here = !fromFocus && (free || location.hash === hash), own = here ? !!history.state?.fmOwn : true;
+  const fromRegion = fromFocus ? focusCode! : here ? history.state?.fmRegion as string | undefined : undefined;
+  const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }), ...(fromRegion && { fmRegion: fromRegion }) } : { fmXp: 1 };
   boardOwn = id === 'capitals' && own;
-  boardUnder = fromFocus ? focusUnder : null;
+  if (focusCode && inFocus && focusUnder) dishUnder = { ...focusUnder, code: focusCode };
   const morph = inFocus ? boardMorph(cityOf(dishId)) : undefined;
   if (inFocus) dropFocus();
-  if (fromFocus) history.replaceState(mark, '', hash);
-  else if (free || location.hash === hash) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
+  if (here) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
   else {
     keepMapUnder();
     history.pushState(mark, '', hash);
@@ -1558,20 +1564,20 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   insetOpen = !!EXPLAINER_META[id].slide;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
-  const ctx: ExplainerContext = { dishId, host, morph, side: host ? panelEl : undefined, onClose: () => {
-      const under = boardUnder, back = boardBack, pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
-      boardUnder = null; boardBack = boardOwn = userClosing = false;
+  const ctx: ExplainerContext = { dishId, host, morph, from: fromRegion && regionName(fromRegion), side: host ? panelEl : undefined, onClose: () => {
+      const pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
+      boardOwn = userClosing = false;
       if (focusHold) { focusHold = null; focusSync(); }
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
       if (sheetEl.classList.contains('over-board')) liftSheet(false);
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
-      if (back && under) exitFocusBack(under, location.hash === ''); // „wstecz” z planszy otwartej z fokusu (B-138)
+      if (pop && history.state?.fmRegion) { regionPop = true; history.back(); }
       else if (pop) {
-        popBoard(under);
+        popBoard();
         // postęp zmieniony przy otwartej planszy; adres ustawia popBoard
-        if (!under && panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; } }
+        if (panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; } }
       }
       else if ((fromCity && state.panel.kind === 'dish') || panelStale) setPanel(state.panel); else syncHash();
       panelStale = false;
@@ -1815,7 +1821,6 @@ window.addEventListener('hashchange', (e) => {
   // (np. regionu po planszy z fokusu, B-131) w miejsce adresu, na który przeszła przeglądarka: ten adres wraca dla routera
   if (explainerOpen && !location.hash.startsWith('#explainer/')) {
     const h = location.hash, dishBeside = !!cityBack && state.panel.kind === 'dish';
-    boardBack = true;
     closeExplainer();
     // danie obok planszy zostaje w panelu, więc przy pustym adresie celu zostaje jego adres (onClose → setPanel, B-143);
     // niepusty cel (#region/…, #dish/… sprzed planszy) wraca jak dotąd, inaczej router otworzyłby danie zamiast niego
@@ -2036,6 +2041,8 @@ const bootCard = history.state?.fmCard as string | undefined;
 const bootFocusCard = history.state?.fmFocusCard as string | undefined;
 // i wpis planszy stolicy (fmBoard): adres z miejscem z paska kart dalej otwiera planszę
 const bootBoard = !!history.state?.fmBoard;
+// przeładowana plansza regionu otwiera się jako region, a jego wpis jest już pod spodem: bez tego „wstecz” stałoby w miejscu
+if (history.state?.fmRegion) history.back();
 setPanel({ kind: 'intro' });
 route(initialHash, true);
 loadRelief();
