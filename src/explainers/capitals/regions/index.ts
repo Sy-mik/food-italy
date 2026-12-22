@@ -40,7 +40,7 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   milano: () => import('./flat/lombardia-board'),
   torino: () => import('./flat/piemonte-board'),
   bologna: () => import('./flat/emilia-board'),
-  venezia: () => import('./flat/veneto'),
+  venezia: () => import('./flat/veneto-board'),
   roma: () => import('./flat/lazio-board'),
   genova: () => import('./flat/liguria-board'),
   laquila: () => import('./flat/abruzzo-board'),
