@@ -676,6 +676,8 @@ a.dish-row { color: inherit; text-decoration: none; }
    (regions/flat/flat.css), a dym i iskry, które bez ruchu stałyby w miejscu, znikają */
 .seamless-moving * { animation: none !important; }
 .seamless-moving :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump) { opacity: 0; }
+/* plansza zakrywa mapę: naklejki pod nią stoją (przeglądarka rysowała je dalej, choć ich nie widać) */
+:is(.map-wrap:has(> .xp-overlay), .xp-open) .seamless-stickers * { animation: none !important; }
 /* fokus regionu (B-131, D-052; main.ts, enterFocus): pozostałe regiony to płaskie, przyciemnione sylwetki w ciepłym brązie
    (ich spody z papieru i naklejki wyłącza src/map/seamless.ts), bez granic prowincji, a herby i nazwy ich stolic gasną.
    Przyciemnienie, nie rozmycie: filtr rozmycia jest w Safari za drogi. Warstwy paszportu i nitki zostają przy swoich kolorach.

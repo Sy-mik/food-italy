@@ -26,6 +26,7 @@ import { illustrationFor } from '../../../../illustrations';
 import type { FlatRegion, FlatLayout } from './region';
 import { inlineClone } from './base';
 import { LIGHT, SEA_TILE_KM, SEA_TILE_PX, canvas, ctx2d, free, grain, paintSea, paintSheet, rng, textures } from './dio-paint';
+import { still } from '../../../../motion-off';
 
 /** Warstwa mapy w createFlatBoard (index.ts): SVG albo Canvas. */
 export interface MapLayer {
@@ -47,9 +48,6 @@ export interface CanvasMapOpts {
 
 const NS = 'http://www.w3.org/2000/svg';
 const Q = new URLSearchParams(location.search);
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-/** bez ruchu: ograniczony ruch w systemie albo TYMCZASOWE ?noanim (jak w index.ts) */
-const still = () => reduceMotion.matches || Q.has('noanim');
 /** po ilu ms bez ruchu kamery rysuje się ostry wycinek */
 const SETTLE = 160;
 /** limity pikseli bitmap warstw (4 bajty na piksel): cała mapa na start i ostry wycinek; mniejsze na wąskim ekranie */
