@@ -10,7 +10,7 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, dishesByRegion, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
+import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState, type PlaceGroupRow } from './panel';
 import { createSheet, isPhone, type SheetState } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
@@ -434,11 +434,7 @@ function loadSeamless(code: string) {
       // komputer: danie w fokusie rozłożone na kartce swojego miejsca (B-257); telefon, mapa kraju i brak kartki: panel
       openDish: (id, key) => {
         const d = dishes.find((x) => x.id === id), place = key?.split('/')[1];
-        if (!d) return;
-        if (!DISH_CARD || !place || focusCode !== code || isPhone()) return openDish(d);
-        const panel = () => { cardDish.want = ''; openDish(d); };
-        cardDish.want = `${key}/${id}`;
-        void openFocusPlace(place).then((ok) => { if (!ok) panel(); }, panel);
+        if (d && place && focusCode === code) openDishOnCard(d, place); else if (d) openDish(d);
       },
     });
     await s.ready;
@@ -561,8 +557,15 @@ async function openFocusPlace(id: string): Promise<boolean> {
     phone: isPhone,
   });
 }
+/** Danie rozłożone na kartce miejsca `place` regionu z fokusem (B-257: ikona na mapie, wiersz w panelu); telefon i brak kartki: panel. */
+function openDishOnCard(d: DishEntry, place: string) {
+  if (!DISH_CARD || isPhone()) return openDish(d);
+  const panel = () => { cardDish.want = ''; openDish(d); };
+  cardDish.want = `${CAPITAL_OF_REGION[focusCode!]}/${place}/${d.id}`;
+  void openFocusPlace(place).then((ok) => { if (!ok) panel(); }, panel);
+}
 /** wiersze listy miejsc regionu, raz wczytane (panel przerysowuje się np. po oznaczeniu dania) */
-const placeRowsOf = new Map<string, Awaited<ReturnType<FocusCardMod['placeRows']>>>();
+const placeRowsOf = new Map<string, PlaceGroupRow[]>();
 /** Lista miejsc w panelu fokusu (sekcja data-places z panel.ts). Mapa z papieru: naklejki regionu z danymi kart, gdy obie
  *  rzeczy są wczytane; wiersz otwiera dużą kartę miejsca. Fokus wektorowy (B-153): miejsca z planszy stolicy
  *  (src/map/focus-places.ts, leniwie: poza kawałkiem startowym); wiersz otwiera planszę na tym miejscu, która zdejmuje fokus (D-053). Region bez planszy
@@ -571,9 +574,10 @@ function fillPlaces(code: string) {
   const sec = panelEl.querySelector<HTMLElement>('[data-places]'), city = CAPITAL_OF_REGION[code];
   const s = seamless.get(code), onPaper = paper(code);
   if (!sec || !sec.hidden || !city || (onPaper && !s)) return;
-  const show = (rows: Awaited<ReturnType<FocusCardMod['placeRows']>>) => {
+  const show = (rows: PlaceGroupRow[]) => {
     if (!sec.isConnected || focusCode !== code || !rows.length) return;
-    sec.innerHTML = placeRowsHtml(rows, onPaper ? 'Places on the map' : 'Places on the board');
+    const groups = onPaper && DISH_CARD;
+    sec.innerHTML = groups ? placeGroupsHtml(rows) : placeRowsHtml(rows, onPaper ? 'Places on the map' : 'Places on the board');
     sec.hidden = false;
     // „Dishes” tylko z daniami, których nie ma przy żadnym miejscu (B-225); ukryte, nie usunięte: wracają po wyjściu z fokusu
     const shown = new Set(rows.flatMap((r) => r.dishes)), rest = panelEl.querySelector<HTMLElement>('[data-region-dishes]')!;
@@ -581,6 +585,10 @@ function fillPlaces(code: string) {
     for (const li of lis) li.hidden = shown.has(li.querySelector<HTMLElement>('[data-id]')!.dataset.id!);
     rest.hidden = lis.length > 0 && lis.every((li) => li.hidden);
     sec.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => {
+      const d = dishes.find((x) => x.id === b.dataset.id);
+      if (d) return openDishOnCard(d, b.dataset.place!);
+      // nagłówek stolicy: jej plansza, jak ikona na mapie
+      if (!b.dataset.place) return showExplainer('capitals', b, city);
       const key = `${city}/${b.dataset.place!}`;
       if (!onPaper) return showExplainer('capitals', b, key);
       void openFocusPlace(b.dataset.place!).then((ok) => { if (!ok) showExplainer('capitals', b, key); }, () => showExplainer('capitals', b, key));
@@ -589,7 +597,7 @@ function fillPlaces(code: string) {
   const known = placeRowsOf.get(code);
   if (known) return show(known);
   // kawałek karty albo miasta się nie wczytał: listy nie ma, panel jak poza fokusem
-  const rows = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : import('./map/focus-places').then((m) => m.boardPlaces(city));
+  const rows: Promise<PlaceGroupRow[]> = onPaper ? loadFc().then((m) => m.placeRows(code, s!.places.map((p) => p.id))) : import('./map/focus-places').then((m) => m.boardPlaces(city));
   void rows.then((r) => { placeRowsOf.set(code, r); show(r); }, () => {});
 }
 

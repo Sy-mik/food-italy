@@ -83,8 +83,27 @@ async function icon(name, ctx, query) {
   }
   console.log(`ok ${name}`);
 }
+/** B-257: panel regionu: nagłówek miejsca otwiera kartkę, danie pod nim kartkę z rozłożonym daniem, stolica swoją planszę */
+async function panel(name, ctx, query) {
+  const p = await (await browser.newContext(ctx)).newPage(); p.setDefaultTimeout(20000);
+  await p.goto(`${B}/${query}#explainer/capitals/palermo`);
+  const hash = () => p.evaluate(() => location.hash), group = (t) => p.locator('.pg', { has: p.locator('h4', { hasText: t }) });
+  await group('Catania').waitFor(); await p.waitForTimeout(1500);
+  const vig = await p.locator('svg.pg-vig').evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(), h = x.closest('button').getBoundingClientRect(); return r.width > 50 && r.left >= h.left && r.bottom <= h.bottom + 1 && x.querySelector('.vig').getBBox().width > 20; }));
+  assert.ok(vig.length > 5 && vig.every(Boolean), `${name}: winiety w nagłówkach`);
+  assert.ok(await group('Palermo').locator('.dish-row').count() > 4, `${name}: dania stolicy pod nią`);
+  await group('Catania').locator('.pg-head').click(); await p.locator('.fm-card').waitFor();
+  assert.equal(await hash(), '#explainer/capitals/palermo/catania', name); assert.equal(await p.locator('.fm-unfold').count(), 0, name);
+  await p.goBack(); await p.locator('.fm-card').waitFor({ state: 'detached' });
+  await group('Catania').locator('.dish-row').click(); await p.locator('.fm-unfold').waitFor();
+  assert.equal(await hash(), '#explainer/capitals/palermo/catania/pasta-alla-norma', name);
+  await p.locator('.fm-unfold [data-mark=tried]').click(); await p.locator('.fm-card-x').click(); await p.locator('.fm-card').waitFor({ state: 'detached' });
+  await group('Catania').locator('.mark-tried').waitFor();
+  await group('Palermo').locator('.pg-head').click(); await p.locator('.xp-overlay .cp-stage canvas').first().waitFor();
+  console.log(`ok ${name}`);
+}
 // po dwa naraz: animacje 3D na obciążonym komputerze inaczej nie mieszczą się w limitach
-const cases = [['komputer', desk, ''], ['telefon', phone, ''], ['ograniczony-ruch', { ...desk, reducedMotion: 'reduce' }, ''], ['wylaczone', desk, '?dishcard=off'], ['ikona', desk, '', icon], ['ikona-wylaczone', desk, '?dishcard=off', icon]], res = [];
+const cases = [['komputer', desk, ''], ['telefon', phone, ''], ['ograniczony-ruch', { ...desk, reducedMotion: 'reduce' }, ''], ['wylaczone', desk, '?dishcard=off'], ['ikona', desk, '', icon], ['panel', desk, '', panel], ['ikona-wylaczone', desk, '?dishcard=off', icon]], res = [];
 while (cases.length) res.push(...await Promise.allSettled(cases.splice(0, 2).map(([n, c, q, f = check]) => f(n, c, q))));
 await browser.close();
 for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }
