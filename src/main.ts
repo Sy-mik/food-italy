@@ -1,7 +1,7 @@
 import './tokens.css';
 import './style.css';
 import { geoPath } from 'd3-geo';
-import { pointers, select } from 'd3-selection';
+import { pointers, select, type Selection } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
 import type { Feature } from 'geojson';
@@ -679,10 +679,18 @@ function drawFocusProv() {
    się leniwie przy pierwszym fokusie wektorowym. Dania: pieczątki dań regionu z włączonych kategorii, postawione jak
    pieczątki win na mapie napojów (placeDrinks: coords, środek prowincji, punkt regionu; kilka w jednym miejscu w siatce);
    pieczątka otwiera danie jak wiersz panelu. Nazwa miasta, która wchodzi na pieczątkę, herb, nazwę stolicy albo inną
-   nazwę, z prawej i z lewej kropki, się chowa (kropka zostaje). Tylko w warstwie Capitals, pod pinezką dania i herbami. */
+   nazwę, z prawej i z lewej kropki, się chowa (kropka zostaje). Tylko w warstwie Dishes (capitals), pod pinezką dania i herbami. */
 const gFocusMarks = viewport.insert('g', '.origin-pin').attr('class', 'focus-marks');
 const gFocusTowns = gFocusMarks.append('g'), gFocusDishes = gFocusMarks.append('g');
 const FM_R = 13, FM_ICON = 16;
+/** Rysunek pieczątki dania (bez ikony: href ustawia rysujący); także dania flagowe przy stolicach (drawCapitals). */
+function appendStamp<D>(m: Selection<SVGGElement, D, SVGGElement, unknown>) {
+  const inner = m.append('g').attr('class', 'marker-inner');
+  inner.append('circle').attr('class', 'stamp-shadow').attr('r', FM_R).attr('cx', 1.5).attr('cy', 2);
+  inner.append('circle').attr('class', 'ring').attr('r', FM_R);
+  inner.append('circle').attr('class', 'stamp-inner').attr('r', FM_R - 3.5);
+  inner.append('use').attr('x', -FM_ICON / 2).attr('y', -FM_ICON / 2).attr('width', FM_ICON).attr('height', FM_ICON);
+}
 let osmTowns: Record<string, [number, number]> | null = null, osmLoading = false;
 type FocusTown = { name: string; x: number; y: number };
 let focusTowns: FocusTown[] = [], focusSpots: Spot<DishEntry>[] = [];
@@ -730,11 +738,7 @@ function drawFocusMarks() {
     // pieczątka jak na mapie napojów (src/wine/main.ts, drawStamps), z polem dotyku na całą komórkę siatki
     const m = e.append('g').attr('class', 'marker').attr('tabindex', 0).attr('role', 'button');
     m.append('rect').attr('class', 'hit').attr('x', -STAMP_GAP / 2).attr('y', -STAMP_GAP / 2).attr('width', STAMP_GAP).attr('height', STAMP_GAP);
-    const inner = m.append('g').attr('class', 'marker-inner');
-    inner.append('circle').attr('class', 'stamp-shadow').attr('r', FM_R).attr('cx', 1.5).attr('cy', 2);
-    inner.append('circle').attr('class', 'ring').attr('r', FM_R);
-    inner.append('circle').attr('class', 'stamp-inner').attr('r', FM_R - 3.5);
-    inner.append('use').attr('x', -FM_ICON / 2).attr('y', -FM_ICON / 2).attr('width', FM_ICON).attr('height', FM_ICON);
+    appendStamp(m);
     return m;
   });
   mg.attr('style', (s) => catVars(s.d.category)).classed('selected', (s) => s.d.id === sel)
@@ -916,6 +920,10 @@ interface Capital {
   code: string; name: string; x: number; y: number; built: boolean;
   /** nazwa miasta z prawej albo z lewej znaku */
   side: 'r' | 'l';
+  /** danie flagowe regionu (pierwsze `featured` w danych, B-230) i przesunięcie jego pieczątki od znaku w px ekranu */
+  dish?: { d: DishEntry; dx: number; dy: number };
+  /** telefon, cały kraj: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
+  solo?: boolean;
 }
 let capitals: Capital[] = [];
 
@@ -947,9 +955,35 @@ function placeCapitals(k: number) {
     c.side = !hit(right, block) || hit(left, block) ? 'r' : 'l';
     taken.push(c.side === 'r' ? right : left);
   };
+  const flagship = (c: Capital) => {
+    // z filtrem kategorii, gdy żadne `featured` nie pasuje: pierwsze pasujące danie regionu
+    const ds = mapDesign() === 'voxel' ? [] : dishesByRegion(c.code).filter((x) => state.activeCats.has(x.category));
+    return ds.find((x) => x.featured) ?? ds[0];
+  };
+  const box = (c: Capital, [dx, dy]: number[]): Box => [c.x * k + dx - FM_R, c.y * k + dy - FM_R, c.x * k + dx + FM_R, c.y * k + dy + FM_R];
+  // herb i nazwa mieszczą się obok pieczątki dopiero po przybliżeniu
+  if (isPhone() && k < 1.8 && layers.layer === 'capitals') for (const c of order) {
+    const d = flagship(c);
+    if (!d) continue;
+    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i) => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p), taken)) ?? [0, 0];
+    c.dish = { d, dx: spot[0], dy: spot[1] };
+    c.solo = true;
+    dots.delete(c);
+    taken.push(box(c, spot));
+  }
   // miasta z planszą pierwsze, żeby nazwy sąsiadów ich nie wypychały
-  for (const c of order) if (c.built) placeName(c);
-  for (const c of order) if (!c.built) placeName(c);
+  for (const c of order) if (c.built && !c.solo) placeName(c);
+  for (const c of order) if (!c.built && !c.solo) placeName(c);
+  // pieczątka dania flagowego: najbliższe wolne miejsce wokół znaku, najpierw po stronie bez nazwy (B-230)
+  for (const c of order) {
+    const d = flagship(c);
+    if (!d || c.solo) continue;
+    const away = c.side === 'r' ? -1 : 1, block = [...dots.values(), ...taken];
+    const spot = [26, 34, 44].flatMap((r) => [[away * r, 0], [away * r * 0.7, -r * 0.7], [away * r * 0.7, r * 0.7], [0, -r], [0, r], [-away * r * 0.7, -r * 0.8], [-away * r * 0.7, r * 0.8]]).find((p) => !hit(box(c, p), block));
+    if (!spot) continue;
+    c.dish = { d, dx: spot[0], dy: spot[1] };
+    taken.push(box(c, spot));
+  }
   const obstacles = [...dots.values(), ...taken];
   // nazwy regionów: w środku regionu albo trochę niżej/wyżej
   gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
@@ -991,8 +1025,9 @@ function drawCapitals() {
   const btn = enter.append('g').attr('class', 'capital-btn').attr('tabindex', 0).attr('role', 'button');
   btn.append('g').attr('class', 'capital-mark');
   btn.append('text').attr('class', 'capital-name');
+  drawFlagships(enter.merge(sel));
   const all = enter.merge(sel);
-  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion);
+  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion).classed('solo', (c) => !!c.solo);
   // herb stolicy przybliża region (fokus, B-131, B-153) zamiast otwierać planszę; w fokusie jego regionu otwiera planszę
   const opensCity = (c: Capital) => c.built && (!canFocus(c.code) || c.code === focusCode);
   all.select('g.capital-btn')
@@ -1021,6 +1056,26 @@ function drawCapitals() {
     .on('mousemove', (e, c) => showTip(e, opensCity(c) ? `${c.name} · open the city` : canFocus(c.code) ? `${c.name} · zoom to ${regionName(c.code)}` : `${c.name} · capital of ${regionName(c.code)}`))
     .on('mouseenter.demo', (_, c) => mapPlots?.hover(c.code, true))
     .on('mouseleave', () => { hideTip(); mapPlots?.hover(null); });
+}
+
+/** Danie flagowe przy stolicy (B-230): otwiera kartę dania; gaśnie razem z herbem pod mapą z papieru regionu. */
+function drawFlagships(all: Selection<SVGGElement, Capital, SVGGElement, unknown>) {
+  const open = (e: Event, c: Capital) => { e.stopPropagation(); hideTip(); openDish(c.dish!.d); };
+  const m = all.selectAll<SVGGElement, Capital>('g.capital-dish').data((c) => (c.dish ? [c] : []), (c) => c.dish!.d.id).join((e) => {
+    const g = e.append('g').attr('class', 'capital-dish marker').attr('tabindex', 0).attr('role', 'button');
+    g.append('circle').attr('class', 'hit').attr('r', FM_R + 3);
+    appendStamp(g);
+    g.select('use').attr('href', (c) => `#ic-${iconFor(c.dish!.d)}`);
+    if (SEAMLESS) g.classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code)).attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
+    return g;
+  });
+  const label = (d: DishEntry) => (d.name.en ? `${d.name.it} · ${d.name.en}` : d.name.it);
+  m.attr('style', (c) => catVars(c.dish!.d.category)).attr('transform', (c) => `translate(${c.dish!.dx},${c.dish!.dy})`)
+    .attr('aria-label', (c) => `${c.dish!.d.name.it}, ${regionName(c.code)}. Open the dish`)
+    .on('mousemove', (e, c) => showTip(e, label(c.dish!.d)))
+    .on('mouseleave', hideTip)
+    .on('click', open)
+    .on('keydown', (e: KeyboardEvent, c) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e, c); } });
 }
 
 /** Herb (winieta) stolicy regionu z fokusem otwiera planszę miasta, która zdejmuje fokus (D-053, B-153); poza nim jak
@@ -1162,7 +1217,7 @@ function updateLevel() {
   // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach; po przybliżeniu podpis się nie
   // zmienia, bo prowincji się nie klika (B-147)
   levelBadge.textContent = layers.layer === 'this-month' ? 'This month · pick a pin for the seasons calendar'
-    : 'Regional capitals · click a city or a region';
+    : 'Tap a dish or a region';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }
@@ -1289,6 +1344,10 @@ function openDish(d: DishEntry, vs?: string) {
     // fokus ze scrolla (focusAuto) nie ma wpisu, ale bieżący wpis ma już jego adres, więc bez ownFocus (byłby pusty krok)
     dishUnder = focusAuto ? null : focusUnder;
     history.pushState({ fmFocusDish: 1 }, '', h);
+  } else if (state.panel.kind === 'intro' && !location.hash && !explainerOpen && !planOpen && viewPrefs.view !== 'list') {
+    // B-230: danie z mapy startowej też, więc „wstecz” wraca do niej, zamiast wychodzić ze strony
+    keepMapUnder();
+    history.pushState({ fmHomeDish: 1 }, '', h);
   }
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
   // kolejne danie nad planszą (podobne danie, danie z planszy) podmienia wpis pierwszego
@@ -1367,6 +1426,8 @@ function openSpot(id: string) {
 }
 
 function resetView() {
+  // „← All of Italy” z dania otwartego z mapy startowej: jak „wstecz”, bez martwego kroku w historii (B-230)
+  if (state.panel.kind === 'dish' && history.state?.fmHomeDish) { history.back(); return; }
   state.selectedRegion = null;
   sheet.set('peek');
   svg.transition().duration(750).call(zoom.transform, zoomIdentity);
@@ -1746,7 +1807,7 @@ window.addEventListener('hashchange', (e) => {
   if (!location.hash && (kind === 'dish' || kind === 'area' || kind === 'spot') && !cityBack) {
     const m = mapUnder ?? { panel: { kind: 'intro' }, region: null };
     state.selectedRegion = m.region;
-    if (m.panel.kind === 'intro') sheet.set('peek');
+    if (m.panel.kind === 'intro') { sheet.set('peek'); if (kind === 'dish') svg.transition().duration(reduceMotion.matches ? 0 : 750).call(zoom.transform, zoomIdentity); }
     setPanel(m.panel);
   }
   // „wstecz” z otwartego objaśnienia: adres wrócił do mapy, więc je zamykamy
@@ -1822,6 +1883,8 @@ const layerToggle = document.getElementById('layer-toggle')!;
 const threadChip = document.getElementById('layer-thread-chip') as HTMLButtonElement;
 function setLayer(l: Layer, writeHash = true, thread = '') {
   layers.set(l, thread);
+  // na telefonie warstwa zmienia, co stoi przy stolicach (sama pieczątka albo herb i nazwa)
+  if (isPhone() && regions.length) { layout(); drawCapitals(); rescale(); }
   // „This month”: na mapie tylko piny miesiąca. Miasta (stolice, kropki, w stylu 'voxel' wioski) znikają całkiem,
   // także z kolejności tabulatora; inne warstwy zostawiają je przygaszone (style.css)
   const pinsOnly = l === 'this-month';

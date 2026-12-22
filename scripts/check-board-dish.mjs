@@ -20,7 +20,14 @@ async function check(name, context, dish, list) {
   const at = await p.locator('.capital', { hasText: /Roma/i }).first().boundingBox();
   const x = at.x + at.width / 2, y = at.y + at.height / 2;
   if (list) { await p.locator('.tab[data-view=list]').tap(); await p.evaluate(() => { location.hash = '#explainer/capitals/roma'; }); }
-  else if (context.hasTouch) await p.touchscreen.tap(x, y); else { await p.mouse.click(x, y); await p.locator('#panel [data-explainer=capitals]').first().click({ timeout: 8000 }); }
+  else if (context.hasTouch) {
+    // na telefonie przy stolicy stoi pieczątka dania (B-230), więc stukamy w wolny ląd Lacjum
+    const land = await p.evaluate(() => {
+      const r = document.querySelector('.region[data-region="12"]'), b = r.getBoundingClientRect();
+      for (let y = b.top; y < b.bottom; y += 3) for (let x = b.left; x < b.right; x += 3) if (document.elementFromPoint(x, y) === r) return [x, y];
+    });
+    await p.touchscreen.tap(...land);
+  } else { await p.mouse.click(x, y); await p.locator('#panel [data-explainer=capitals]').first().click({ timeout: 8000 }); }
   await p.locator('.xp-overlay .cp-stage canvas').first().waitFor();
   await p.waitForTimeout(2500);
   const board = await view(p);
