@@ -54,9 +54,9 @@ export interface FlatRegion {
   stampCards?: boolean;
   /** PROTOTYP „lupa miasta”: miejsca stolicy na planie miasta w okrągłym wycinku (zamiast łańcuszka pieczątek).
    *  `off`: środek wycinka względem punktu miasta (km mapy); `r`: promień (km mapy); `center` [lon, lat] i `span` (km
-   *  prawdziwe od środka do krawędzi) ustalają skalę; `at`: prawdziwe punkty miejsc; `river`: bieg rzeki [lon, lat];
+   *  prawdziwe od środka do krawędzi) ustalają skalę; `at`: prawdziwe punkty miejsc; `river`: bieg rzeki, `sea`: obrys morza, `streets`: ulice [lon, lat];
    *  `labels`: nazwy dzielnic [tekst, lon, lat]. */
-  inset?: { off: number[]; r: number; center: number[]; span: number; at: Record<string, number[]>; river: number[][]; labels: [string, number, number][]; title: string };
+  inset?: { off: number[]; r: number; center: number[]; span: number; at: Record<string, number[]>; river?: number[][]; sea?: number[][]; streets?: number[][][]; labels: [string, number, number][]; title: string };
   /** szerokość winiety w km (domyślnie 26) */
   vigW?: number;
   /** własne sceny dużej karty według id tagu (pozostałe miejsca pokazują winietę w powiększeniu) */

@@ -49,7 +49,7 @@ export const REGIONS = {
     istat: 'Sicilia', keep: [11.8, 36.5, 16.0, 39.0], bands: [150, 400, 800, 1300, 2200], pad: [34, 22, 34, 26],
     marks: { messina: 'Messina', siracusa: [15.2866, 37.0755], agrigento: [13.5765, 37.3111], enna: [14.2795, 37.5676], caltanissetta: [14.0626, 37.4901], etna: [14.9934, 37.751] },
     areas: { Madonie: [13.85, 37.88], Nebrodi: [14.3, 38.0], Iblei: [14.85, 37.12], Peloritani: [15.2, 38.0],
-      Calabria: [15.85, 38.45], 'Mar Tirreno': [13.6, 38.72], 'Mar Ionio': [15.0, 36.2], 'Canale di Sicilia': [13.2, 36.9] },
+      Calabria: [15.85, 38.45], 'Mar Tirreno': [13.6, 38.72], 'Mar Ionio': [15.0, 36.2], 'Canale di Sicilia': [14.12, 36.62] },
   },
   lombardia: {
     istat: 'Lombardia', bands: [100, 300, 1000, 2000, 3000], pad: [40, 26, 40, 30],

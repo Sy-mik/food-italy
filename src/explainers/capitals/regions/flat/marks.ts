@@ -56,7 +56,9 @@ function insetPt(ins: NonNullable<FlatRegion['inset']>, [lon, lat]: number[]): [
 export function insetSvg(R: FlatRegion, cityPt: [number, number], k: number, filter = 'fm-stickC', clip = 'fm-ins-clip') {
   const ins = R.inset!, [ox, oy] = add(cityPt, ins.off), r = ins.r;
   const P = (ll: number[]) => { const [x, y] = insetPt(ins, ll); return [ox + x, oy + y]; };
-  const river = 'M' + ins.river.map((ll) => P(ll).map((v) => v.toFixed(2)).join(' ')).join('L');
+  const line = (pts: number[][]) => 'M' + pts.map((ll) => P(ll).map((v) => v.toFixed(2)).join(' ')).join('L');
+  const river = ins.river && line(ins.river);
+  const tw = ins.title.length * 2.3 * k; // karteczka z tytułem
   // linia od miasta do krawędzi wycinka
   const dx = cityPt[0] - ox, dy = cityPt[1] - oy, d = Math.hypot(dx, dy), ex = ox + (dx / d) * r, ey = oy + (dy / d) * r;
   const labels = ins.labels.map(([t, lon, lat]) => { const [x, y] = P([lon, lat]); return `<text class="ins-area" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${2.6 * k}px">${esc(t)}</text>`; }).join('');
@@ -66,12 +68,14 @@ export function insetSvg(R: FlatRegion, cityPt: [number, number], k: number, fil
     <clipPath id="${clip}"><circle cx="${ox}" cy="${oy}" r="${r}"/></clipPath>
     <g clip-path="url(#${clip})">
       ${[...Array(9)].map((_, i) => `<path d="M${ox - r} ${oy - r + i * r / 4}h${2 * r}M${ox - r + i * r / 4} ${oy - r}v${2 * r}" stroke="#d9c79f" stroke-width="${0.25 * k}" fill="none"/>`).join('')}
-      <path d="${river}" stroke="#4f8fa6" stroke-width="${3.2 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${river}" stroke="#86b9c9" stroke-width="${1.4 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${(ins.streets ?? []).map((st) => `<path d="${line(st)}" stroke="#fbf4e4" stroke-width="${1.6 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+      ${ins.sea ? `<path d="${line(ins.sea)}z" fill="#86b9c9" stroke="#4f8fa6" stroke-width="${0.9 * k}" stroke-linejoin="round"/>` : ''}
+      ${river ? `<path d="${river}" stroke="#4f8fa6" stroke-width="${3.2 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${river}" stroke="#86b9c9" stroke-width="${1.4 * k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
       ${labels}
     </g>
     <circle cx="${ox}" cy="${oy}" r="${r}" fill="none" stroke="#76604a" stroke-width="${0.7 * k}"/>
-    <g transform="rotate(-2 ${ox} ${oy - r})" filter="url(#${filter})"><rect class="lbl-bg" x="${ox - 15 * k}" y="${oy - r - 5.6 * k}" width="${30 * k}" height="${7.6 * k}" rx="${k}"/>
+    <g transform="rotate(-2 ${ox} ${oy - r})" filter="url(#${filter})"><rect class="lbl-bg" x="${ox - tw / 2}" y="${oy - r - 5.6 * k}" width="${tw}" height="${7.6 * k}" rx="${k}"/>
       <text class="lbl" x="${ox}" y="${oy - r - 0.2 * k}" text-anchor="middle">${esc(ins.title)}</text></g></g>`;
 }
 
