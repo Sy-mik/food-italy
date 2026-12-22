@@ -22,6 +22,8 @@ import { createBase } from './base';
 import { liftMotion } from './motion';
 import { dioPainter } from './dio-paint';
 import { createCanvasMap, type MapLayer } from './canvas';
+import { SMALL_ICONS } from '../../../../demo-flags';
+import { createPlaceIcons, iconsOf } from '../../../../map/place-icons';
 
 export { SARDEGNA_FLAT } from './sardegna-board';
 export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
@@ -49,7 +51,7 @@ const pinHead = (x: number, y: number, k: number, edge = true) => `<g filter="ur
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
-function buildMap(R: FlatRegion, L: FlatLayout, dio = false) {
+function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
   // diorama: winiety, taśma, szpilki i tytuł dioramy; układ miejsc i karteczki z pieczątkami bez zmian
   const vigs = dio ? { ...R.vig, ...R.dio?.vig } : R.vig;
   const { VX, VY, VW, VH, VIG_W, VS, VH2 } = metrics(R), GEO = R.geo;
@@ -72,11 +74,18 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false) {
   }
   // stolica: winieta miasta (bez tagu) i miejsca w niej jako pieczątki obok
   const { at: [cx, cy], pt: cityPt } = L.city;
+  // ?icons: miejsca rysuje createPlaceIcons (svgLayer); tu zostają tylko pola, do których plansza przybliża widok
+  if (icons) {
+    places = ''; hits.length = 0;
+    const box = ([x, y]: number[]) => [x - VIG_W / 2, y - VIG_W * 0.8, x + VIG_W / 2, y + 8 * k];
+    for (const s of L.spots) { const [ox, oy] = R.spots[s.id].off ?? [0, 0]; hits.push({ tag: s.tag, rects: [], box: box([s.at[0] - ox, s.at[1] - oy]) }); }
+    for (const s of L.stamps) hits.push({ tag: s.tag, rects: [], box: box(cityPt) });
+  }
   let city = sticker(vigs[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
   city += pinHead(cityPt[0], cityPt[1], k);
   city += label(cx, cy + VH2 + 5.6 * k, L.city.name, undefined, k, 0, dio).svg;
-  if (R.inset) places += insetSvg(R, cityPt, k);
-  for (const st of L.stamps) {
+  if (R.inset && !icons) places += insetSvg(R, cityPt, k);
+  for (const st of icons ? [] : L.stamps) {
     const { svg, rect } = trailStamp(R, st, cityPt, k, { dio }), [sx, sy] = st.at;
     places += `<g class="fm-pl fm-st" data-tag="${st.tag}">${svg}</g>`;
     hits.push({ tag: st.tag, rects: [rect], circle: [sx, sy, 6.5 * k], box: [sx - 22 * k, sy - 26 * k, sx + 22 * k, sy + 16 * k] });
@@ -114,7 +123,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false) {
   ${R.bands.map((th, i) => inReg(`<path class="p${i + 1}" d="${bands[th]}"/>`)).join('')}
   ${border}</g>${area}${towns}
   ${R.decor}${dio ? titleSvg(R) : ''}
-  <g class="fm-city">${city}</g>${places}</svg>`;
+  <g class="fm-city">${icons ? '' : city}</g>${places}</svg>`;
   return { svg, hits };
 }
 
@@ -150,7 +159,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   TAGS.forEach((t, i) => { if (t) known[t.id] = i; });
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
   const lay = layoutOf(R, TAGS, known);
-  const { svg, hits } = buildMap(R, lay, dio);
+  const { svg, hits } = buildMap(R, lay, dio, SMALL_ICONS && !canvas);
   const stage = cv.parentElement!, stagewrap = cv.closest<HTMLElement>('.cp-stagewrap'), cp = cv.closest<HTMLElement>('.cp');
   // mapa: na Canvas (canvas.ts) albo SVG nad pustym płótnem planszy (niżej, svgLayer)
   const layer: MapLayer = canvas && stagewrap ? createCanvasMap({ R, cv, stage, stagewrap, lay, metrics: metrics(R), night: !!opts.night }) : svgLayer();
@@ -183,6 +192,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // Pojedyncza zmiana (przycisk ZOOM IN / OUT skacze od razu do 2×, zmiana okna) rysuje się od razu: skalowanie
     // obrazu dałoby tylko rozmycie i SETTLE ms czekania. Obraz skaluje się dopiero, gdy zmiany idą seriami (kółko,
     // gładzik, dwa palce, płynne przybliżanie do miejsca), czyli następna przychodzi przed upływem BURST ms.
+    const icons = SMALL_ICONS ? iconLayer() : null;
     const SETTLE = 180, BURST = 120;
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
     const settleNow = () => {
@@ -193,6 +203,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     };
     const sync = () => {
       wrap.style.left = `${cv.offsetLeft}px`; wrap.style.top = `${cv.offsetTop}px`;
+      icons?.sync();
       const w = cv.offsetWidth, h = cv.offsetHeight, now = performance.now(), burst = now - last < BURST;
       last = now;
       if (!rw || !rh || !w || !h || (!burst && !settle)) { clearTimeout(settle); settleNow(); return; }
@@ -212,6 +223,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     function tagAt(x: number, y: number) {
       if (!cv.offsetWidth) return 0;
       const p = toMap(x, y);
+      if (icons) return known[icons.pick(p)?.key.split('/')[1] ?? ''] ?? 0;
       // najpierw pieczątki stolicy (małe, obok winiety miasta), potem winiety
       for (const h of hits) if (h.circle && Math.hypot(p[0] - h.circle[0], p[1] - h.circle[1]) <= h.circle[2]) return h.tag;
       for (const h of hits) if (h.rects.some((r) => inR(p, r))) return h.tag;
@@ -219,12 +231,38 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     }
     return {
       root: wrap, tagAt,
-      highlight(tag) { wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
+      dishAt: icons ? (x, y) => icons.pick(toMap(x, y))?.dish : undefined,
+      highlight(tag) { icons?.highlight(tag ? `${R.city}/${TAGS[tag]?.id}` : ''); wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
         ro.disconnect(); clearTimeout(settle); base?.destroy();
-        wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea', 'fm-dio-on');
+        icons?.destroy(); wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea', 'fm-dio-on');
       },
+    };
+  }
+  /** Małe ikony miejsc (?icons) nad mapą: osobne SVG, które przy przybliżaniu nie skaluje się z mapą, więc ikony mają stały rozmiar. */
+  function iconLayer() {
+    const el = document.createElement('div');
+    el.className = 'fm';
+    el.innerHTML = '<svg class="fm-map" overflow="visible" aria-hidden="true"><g><g></g></g></svg>';
+    stage.append(el);
+    const cam = el.querySelector<SVGGElement>('svg > g')!;
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at });
+    pi.g.style.display = '';
+    pi.reproject(); pi.focus(true);
+    let k = 0;
+    return {
+      sync() {
+        el.style.left = `${cv.offsetLeft}px`; el.style.top = `${cv.offsetTop}px`;
+        el.style.width = `${cv.offsetWidth}px`; el.style.height = `${cv.offsetHeight}px`;
+        k = cv.offsetWidth / VW;
+        if (!k) return;
+        cam.setAttribute('transform', `scale(${k}) translate(${-VX} ${-VY})`);
+        pi.hit(k);
+      },
+      pick: (p: number[]) => pi.pick(p[0] * k, p[1] * k),
+      highlight: pi.highlight,
+      destroy() { el.remove(); },
     };
   }
   const px = (b: number[]): [number, number, number, number] => [(b[0] - VX) * U, (b[1] - VY) * U, (b[2] - VX) * U, (b[3] - VY) * U];
@@ -343,7 +381,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     mainBounds: () => px(frame),
     setSigns() {},
     plotSprites: () => ({}),
-    signAt: () => null,
+    signAt(x, y) { const dish = layer.dishAt?.(x, y); return dish ? { tag: layer.tagAt(x, y), dish } : null; },
     tagBounds(tag) { const h = hits.find((x) => x.tag === tag); return h ? px(h.box) : null; },
     rot: () => 0,
     project: () => [0, 0],
