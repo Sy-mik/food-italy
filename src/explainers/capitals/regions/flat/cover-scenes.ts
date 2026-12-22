@@ -22,10 +22,13 @@ const ALT: Record<string, string> = {
   'tonnara-b': 'Poster-style drawing: the twin sea rocks of Scopello as two giant lobes of bottarga; two people on top have sliced the bigger one and lower a slice by rope to a black boat, with the red house, boat sheds, anchors and two towers of the old tuna fishery behind',
   'granita-b': 'Poster-style drawing: Etna as a giant warm brioche with steam rising from its open top; three people pull off the round top with a rope, next to a bowl of almond granita sunk in black lava, with the two pointed towers of Acireale and lemon trees at the foot',
   'eolie-a': 'Poster-style drawing: at night, the volcano of Stromboli across the water erupts as a giant white caper flower with a fountain of violet stamens; a picker with a basket of capers watches from a dry-stone terrace on Salina, and two people from a red boat',
+  'belice-a': 'Poster-style drawing: a ruined Greek temple of Selinunte by the sea whose columns are stacks of green olives; one column is broken off, and a whole olive and a halved one with its stone lie on the dark ground next to two people',
+  'belice-b': 'Poster-style drawing: a giant green olive falls from its branch towards a net held by four pickers, with olive trees behind on ochre ground under a red sky',
+  'belice-c': 'Poster-style drawing: the black bread of Castelvetrano as a hill, cut open at one end with a slice lying beside it; the sesame seeds on the crust turn into a flock of sheep near the top, watched by a shepherd',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
