@@ -1637,7 +1637,7 @@ function loadRelief() {
     svg.classed('relief', true);
     drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
     drawRelief();
-  });
+  }).catch((e) => console.warn('relief: failed to load', e)); // mapa działa dalej, z dawnym wyglądem lądu
 }
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */

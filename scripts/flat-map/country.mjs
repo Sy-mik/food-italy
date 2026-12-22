@@ -13,8 +13,8 @@
 // Wynik: src/map/data/country-relief.json: { coast, bands: { <próg m>: ... } }, każda warstwa to lista wielokątów, wielokąt to
 // lista pierścieni, pierścień to [x0, y0, dx1, dy1, …] w setnych stopnia (x: długość, y: szerokość), dalsze punkty jako różnice.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
 import { contours } from 'd3-contour';
+import { png } from './png.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname, CACHE = `${ROOT}.geo-cache`;
 const ABROAD = process.argv[2] === 'abroad';
@@ -22,28 +22,7 @@ const Z = 7, STEP = 0.01, BANDS = [150, 400, 800, 1300, 2000], TOL = ABROAD ? 3 
 const [LON0, LON1, LAT0, LAT1] = ABROAD ? [2.85, 22.5, 34.4, 48.9] : [6.5, 18.7, 35.4, 47.2];
 const W = Math.round((LON1 - LON0) / STEP), H = Math.round((LAT1 - LAT0) / STEP);
 
-/* ---------- kafle (dekoder jak w build.mjs) ---------- */
-function png(buf) {
-  let o = 8, w = 0, h = 0, ct = 0; const idat = [];
-  while (o < buf.length) {
-    const len = buf.readUInt32BE(o), type = buf.toString('latin1', o + 4, o + 8), d = buf.subarray(o + 8, o + 8 + len);
-    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; }
-    if (type === 'IDAT') idat.push(d);
-    o += 12 + len;
-  }
-  const bpp = ct === 6 ? 4 : 3, raw = inflateSync(Buffer.concat(idat)), st = w * bpp, px = Buffer.alloc(h * st);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (st + 1)];
-    for (let i = 0; i < st; i++) {
-      const v = raw[y * (st + 1) + 1 + i], a = i >= bpp ? px[y * st + i - bpp] : 0, b = y ? px[(y - 1) * st + i] : 0, c = y && i >= bpp ? px[(y - 1) * st + i - bpp] : 0;
-      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
-      px[y * st + i] = (v + (f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
-    }
-  }
-  const m = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) m[i] = px[i * bpp] * 256 + px[i * bpp + 1] + px[i * bpp + 2] / 256 - 32768;
-  return m;
-}
+/* ---------- kafle ---------- */
 const mx = (lon) => ((lon + 180) / 360) * 2 ** Z, my = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** Z;
 const tiles = new Map();
 for (let ty = Math.floor(my(LAT1)); ty <= Math.floor(my(LAT0)); ty++) for (let tx = Math.floor(mx(LON0)); tx <= Math.floor(mx(LON1)); tx++) {
@@ -156,7 +135,8 @@ if (ABROAD) {
   console.log('kB abroad', (json.length / 1024).toFixed(0));
   process.exit();
 }
-const out = { coast: level(0.5, 8, grid), bands: {} };
+// próg 4 (pól siatki po ok. 1 km²): z 8 wypadała Linosa (5,4 km²; B-213)
+const out = { coast: level(0.5, 4, grid), bands: {} };
 for (const th of BANDS) out.bands[th] = level(th, 25, smooth);
 const json = JSON.stringify(out);
 writeFileSync(`${ROOT}src/map/data/country-relief.json`, json);

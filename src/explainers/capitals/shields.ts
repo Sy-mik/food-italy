@@ -148,8 +148,8 @@ const GRIFO = [
   '.W....WW..',
 ];
 
-/** Stolice bez planszy 3×3 (BOARDLESS w members.ts) herbu nie mają: na mapie Włoch stoi przy nich kropka. */
-/** Kolor pola w pikselu (x, y) tarczy; x 1..10, y 1..12. */
+/** Herby stolic; `field`: kolor pola w pikselu (x, y) tarczy, x 1..10, y 1..12. Stolice bez planszy 3×3 (BOARDLESS
+ *  w members.ts) herbu nie mają: na mapie Włoch stoi przy nich kropka. */
 const SHIELDS: Partial<Record<CapitalId, { alt: string; field: (x: number, y: number) => string }>> = {
   // srebrne pole, czerwony krzyż (krzyż św. Ambrożego)
   milano: { alt: 'Coat of arms of Milano: a red cross on white', field: (x, y) => (x === 5 || x === 6 || y === 5 || y === 6 ? '#c0392b' : '#f4efe4') },

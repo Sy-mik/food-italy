@@ -452,7 +452,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     // miejsca (regCard) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
     // pasek kart: stuknięcie miejsca przewija pasek do jego karty (kamera rusza po zatrzymaniu); ukryte miejsce bez karty: przybliżenie i adres (pinHidden; linia `min` wraca wtedy do regionu: strip.sync)
-    // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` i `bare` się rozwija
+    // mapa z dużą kartą miejsca (regCard): stuknięcie miejsca otwiera też kartę; bez niej pasek `min` się rozwija
     if (strip) { const t = tagAtPoint(e.clientX, e.clientY); const has = !!t && strip.select(t); if (t && !has) pinHidden(t); if (t) openCard(t); if (has && !regCard()) strip.reveal(); return; }
     // z dużą kartą ponowne kliknięcie miejsca nie odpina go, tylko znów otwiera kartę
     const id = tagAtPoint(e.clientX, e.clientY), card = !!id && !!regCard(); pinned = id === pinned && !card ? 0 : id; hover = 0; show(); zoom(pinned);

@@ -1,6 +1,6 @@
 # Mapa smaków Włoch
 
-Interaktywna mapa kulinarna Włoch. Na widoku całego kraju każdy region pokazuje swoje najważniejsze dania jako ikony SVG. Po przybliżeniu (albo kliknięciu regionu) pojawiają się granice prowincji, a każde danie trafia w swoje miejsce: do prowincji albo konkretnej miejscowości.
+Interaktywna mapa kulinarna Włoch. Widok całego kraju pokazuje regiony i ich stolice. Po przybliżeniu (albo kliknięciu regionu) region staje się mapą z papieru, na której każde miejsce ma ikony swoich dań; panel obok wymienia miejsca i pozostałe dania regionu.
 
 Stack: Vite + TypeScript + D3 (`d3-geo`, `d3-zoom`). Bez backendu, a cała baza wiedzy to pliki JSON w repozytorium.
 

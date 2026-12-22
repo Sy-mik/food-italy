@@ -12,14 +12,16 @@
 // na samej górze wraca do widoku miasta. Dotknięcie okna otwiera miasto z bliska.
 import { dishes, ICONS, iconFor, catVars } from '../src/data';
 import { CITIES } from '../src/explainers/capitals/cities';
-import { CAPITAL_IDS, CAPITAL_NAMES, CAPITAL_OF_REGION, type CapitalId } from '../src/explainers/capitals/members';
+import { BOARDLESS, CAPITAL_IDS, CAPITAL_NAMES, CAPITAL_OF_REGION, type CapitalId } from '../src/explainers/capitals/members';
 import { PLOT_WHERE } from '../src/explainers/capitals/plot-geo';
 import { createWorld, buildList, renderPlotSprites, createBoard, WN, ZMIN, ZMAX, SLOT, SAT, MO, N, W, H, type TagInfo, type Board } from '../src/explainers/capitals/engine';
 import { shieldSvg } from '../src/explainers/capitals/shields';
 import { REGION_CAPITALS } from '../src/region-capitals';
+// tylko stolice z planszą 3×3 (Aosta, Trento, Triest i Ankona mają samą mapę z papieru)
+const BOARD_IDS = CAPITAL_IDS.filter((c) => !BOARDLESS.includes(c));
 
 const q = new URLSearchParams(location.search);
-const cityId: CapitalId = CAPITAL_IDS.includes(q.get('city') as CapitalId) ? (q.get('city') as CapitalId) : 'milano';
+const cityId: CapitalId = BOARD_IDS.includes(q.get('city') as CapitalId) ? (q.get('city') as CapitalId) : 'milano';
 const city = CITIES[cityId], NAME = CAPITAL_NAMES[cityId];
 const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

@@ -153,7 +153,7 @@ function inRings(x: number, y: number, rs: ArrayLike<number>[]): boolean {
  *  wierzchołki co ok. 1 km i morze 6,5 km w masce tego nie dopuszczają. */
 function outsideMask(r: number[], mask: Float64Array[]): boolean {
   for (let i = 0; i < r.length; i += 2) if (inRings(r[i], r[i + 1], mask)) return false;
-  return !inRings(mask[0][0], mask[0][1], [r]);
+  return !mask.some((m) => inRings(m[0], m[1], [r]));
 }
 
 /** Pierścień przycięty do prostokąta (Sutherland–Hodgman, prostokąt jest wypukły, więc wynik jest dokładny dla wypełnienia;
@@ -499,7 +499,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
 
   if (SMALL_ICONS) return {
     ...createPlaceIcons({
-      before: o.stickersBefore, uid: `seamless-${R.code}`, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
+      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
       project: ([x, y]) => projection(lonLat(x, y))!,
     }), list,
   };
