@@ -23,16 +23,16 @@ export function metrics(R: FlatRegion) {
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
 const byDish = (id: string) => dishes.find((d) => d.id === id);
 
-/** Pieczątka dania na mapie: pierścień w kolorze kategorii, w środku ilustracja talerza albo ikona. */
-export function stampSvg(id: string, x: number, y: number, r: number, uid: string, filter = 'fm-stickC') {
+/** figurka dania jest trochę większa od krążka z ikoną, bo talerz jest niższy niż szerszy */
+export const DISH_K = 1.12;
+/** Danie na mapie: papierowa figurka, a bez ilustracji pieczątka z pierścieniem w kolorze kategorii i ikoną. */
+export function stampSvg(id: string, x: number, y: number, r: number, filter = 'fm-stickC') {
   const d = byDish(id);
   if (!d) return '';
-  const ri = r * 0.74, illo = illustrationFor(id);
-  const pic = illo
-    ? `<image href="${illo}" x="${x - ri}" y="${y - ri}" width="${ri * 2}" height="${ri * 2}" clip-path="url(#fm-cp-${uid})" preserveAspectRatio="xMidYMid slice"/>`
-    : `<svg x="${x - ri * 0.8}" y="${y - ri * 0.8}" width="${ri * 1.6}" height="${ri * 1.6}" viewBox="0 0 64 64">${ICONS.get(iconFor(d)) ?? ''}</svg>`;
-  return `<g filter="url(#${filter})"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--cat-${d.category})"/>
-    <clipPath id="fm-cp-${uid}"><circle cx="${x}" cy="${y}" r="${ri}"/></clipPath><circle cx="${x}" cy="${y}" r="${ri}" fill="#fbf4e4"/>${pic}</g>`;
+  const ri = r * 0.74, q = r * DISH_K, illo = illustrationFor(id);
+  if (illo) return `<image href="${illo}" x="${x - q}" y="${y - q}" width="${q * 2}" height="${q * 2}"/>`;
+  return `<g filter="url(#${filter})"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--cat-${d.category})"/><circle cx="${x}" cy="${y}" r="${ri}" fill="#fbf4e4"/>
+    <svg x="${x - ri * 0.8}" y="${y - ri * 0.8}" width="${ri * 1.6}" height="${ri * 1.6}" viewBox="0 0 64 64">${ICONS.get(iconFor(d)) ?? ''}</svg></g>`;
 }
 /** Pieczątka miejsca bez dania (osteria, okienko z winem, tratturo): pierścień i rysunek `glyph` (SVG 20 × 20). */
 export function glyphSvg(glyph: string, x: number, y: number, r: number, filter = 'fm-stickC') {
@@ -80,9 +80,9 @@ export function insetSvg(R: FlatRegion, cityPt: [number, number], k: number, fil
 }
 
 /** Miejsce stolicy na mapie: pieczątka z podpisem i linią od miasta (w lupie bez linii); `rect`: prostokąt trafienia (km).
- *  `filter` i `uid`: identyfikatory w dokumencie, gdy na jednej mapie jest kilka regionów (src/map/seamless.ts). */
-export function trailStamp(R: FlatRegion, { id, at: [sx, sy], dish, glyph, short }: StampLayout, cityPt: [number, number], k: number, { dio = false, filter = 'fm-stickC', uid = id } = {}) {
-  const pic = glyph ? glyphSvg(glyph, sx, sy, 4.8 * k, filter) : dish ? stampSvg(dish, sx, sy, 4.8 * k, uid, filter) : '';
+ *  `filter`: identyfikator filtra w dokumencie, gdy na jednej mapie jest kilka regionów (src/map/seamless.ts). */
+export function trailStamp(R: FlatRegion, { at: [sx, sy], dish, glyph, short }: StampLayout, cityPt: [number, number], k: number, { dio = false, filter = 'fm-stickC' } = {}) {
+  const pic = glyph ? glyphSvg(glyph, sx, sy, 4.8 * k, filter) : dish ? stampSvg(dish, sx, sy, 4.8 * k, filter) : '';
   const lead = R.inset ? '' : `<path class="lead" d="M${cityPt[0].toFixed(1)} ${(cityPt[1] + 1).toFixed(1)}L${sx.toFixed(1)} ${(sy - 5 * k).toFixed(1)}"/>`;
   if (R.stampCards) {
     // karteczka z podpisem pod pieczątką (jak miejsca na mapie), pieczątka stoi na jej górnej krawędzi

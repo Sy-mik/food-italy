@@ -212,8 +212,8 @@ export function createSeamless(o: {
   stickersBefore: Element;
   /** otwarcie planszy: '<stolica>/<miejsce>' albo '<stolica>' (winieta miasta), np. 'cagliari/pastori' */
   open: (key: string, trigger: Element) => void;
-  /** krążek dania na karteczce naklejki */
-  openDish: (id: string) => void;
+  /** krążek dania na karteczce naklejki; `key`: jej miejsce, jak w `open` (małe ikony) */
+  openDish: (id: string, key?: string) => void;
 }): Seamless {
   const { projection, R } = o, dio = !!o.dio, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
   const rich = hq && R.code === HQ_RICH;
@@ -484,7 +484,7 @@ function namesSvg(R: FlatRegion) {
 
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string, key?: string) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
   const { VIG_W, VS, VH2 } = metrics(R), ui = R.ui ?? 1;
@@ -526,7 +526,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
     const lead = p.pt && Math.hypot(p.pt[0] - ax, p.pt[1] - ay) > LEAD_VIG * VIG_W
       ? `<path class="lead" d="M${p.pt[0].toFixed(1)} ${p.pt[1].toFixed(1)}L${ax.toFixed(1)} ${(ay + VH2).toFixed(1)}"/><circle class="seamless-pin" cx="${p.pt[0].toFixed(1)}" cy="${p.pt[1].toFixed(1)}" r="1.15"/>` : '';
     const lb = label(ax, ay + VH2 + 5.6 * ui, p.name, p.sub, ui, p.dishes.length, !!o.dio, lblFilter);
-    const stamps = p.dishes.map((d, j) => stampSvg(d, lb.cx(j), lb.cy, 4.3 * ui, `${R.code}-${i}-${j}`, lblFilter)).join('');
+    const stamps = p.dishes.map((d, j) => stampSvg(d, lb.cx(j), lb.cy, 4.3 * ui, lblFilter)).join('');
     const hits = p.dishes.map((d, j) => {
       pucks.push({ at: [lb.cx(j), lb.cy], n: p.dishes.length });
       return `<g class="seamless-puck" data-dish="${esc(d)}" role="button" tabindex="-1" aria-label="${esc(`${dishName(d)}. Open the dish`)}"><title>${esc(dishName(d))}</title><rect class="seamless-hit"/></g>`;
@@ -538,7 +538,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
   }).join('');
   // miejsca w samej stolicy (szlak pieczątek albo lupa miasta): jedna grupa z jedną macierzą, żeby punkty nie rozjechały się z planem
   const trail = L.stamps.length ? `<g class="seamless-trail seamless-label">${R.inset ? `<g class="seamless-inset">${insetSvg(R, L.city.pt, ui, lblFilter, `seamless-ins-${R.code}`)}</g>` : ''}${L.stamps.map((s) => {
-    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(R, s, L.city.pt, ui, { dio: !!o.dio, filter: lblFilter, uid: `${R.code}-${s.id}` });
+    const { svg, rect: [x0, y0, x1, y1] } = trailStamp(R, s, L.city.pt, ui, { dio: !!o.dio, filter: lblFilter });
     return `<g ${button(`${R.city}/${s.id}`, s.short)}><title>${esc(s.short)}</title>${svg}${rect([x0, Math.min(y0, s.at[1] - 5 * ui), x1, y1])}</g>`;
   }).join('')}</g>` : '';
   g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>${trail}${stickersHtml}`;

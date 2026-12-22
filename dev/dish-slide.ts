@@ -1,7 +1,7 @@
 // Dania na slajdach karuzel stolic (dev/city-carousel.ts) i map z papieru (dev/region-carousel.ts), B-113: pieczątka dania,
 // nazwa i opis z bazy (data/regions, pola `en`) oraz źródło. Nic nie dopisujemy: danie bez opisu po angielsku przerywa
-// eksport. Pieczątka jak w karcie dania (src/stamp.ts): pierścień w kolorze kategorii, w środku ilustracja talerza
-// (src/illustrations) albo ikona dania; tutaj z ikoną wpisaną wprost, bo strony w dev/ nie mają arkusza symboli ikon.
+// eksport. Danie jak w karcie (src/stamp.ts): papierowa figurka (src/illustrations) albo pierścień w kolorze
+// kategorii z ikoną; tutaj z ikoną wpisaną wprost, bo strony w dev/ nie mają arkusza symboli ikon.
 import { dishes, ICONS, iconFor, type DishEntry } from '../src/data';
 import { illustrationFor } from '../src/illustrations';
 import { esc } from './module-carousel';
@@ -19,8 +19,8 @@ export function dishOf(id: string): DishEn {
 /** Pieczątka dania o średnicy `size` px. */
 export function stampHtml(d: DishEntry, size = 120) {
   const illo = illustrationFor(d.id);
-  const inner = illo ? `<img src="${illo}" alt="">` : `<svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(iconFor(d)) ?? ''}</svg>`;
-  return `<span class="dst" style="--c:var(--cat-${d.category});--s:${size}px"><span>${inner}</span></span>`;
+  if (illo) return `<img class="dst-illo" style="--s:${size}px" src="${illo}" alt="">`;
+  return `<span class="dst" style="--c:var(--cat-${d.category});--s:${size}px"><span><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS.get(iconFor(d)) ?? ''}</svg></span></span>`;
 }
 
 /** Nazwa dania po włosku i, gdy jest w danych i jest inna, po angielsku. */
