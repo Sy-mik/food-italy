@@ -138,7 +138,7 @@ Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiaze
 - Cienie robi ziarno tej samej czerni zamiast półtonów, kolor jest minimalnie przesunięty względem konturu, a linie lekko drżą.
 - Tytuł: Bodoni Moda, kursywa 800, tylko nazwa miejsca albo regionu.
 - Plansza miejsca ma proporcje 320 × 200. Wzór i skrypt: `docs/druk/ksiazeczka-sycylia/plansze-bronte/`.
-- Na stronie: duże karty Bronte i Modiki pokazują na zmianę po dwa takie obrazy zamiast sceny z papieru (`src/illustrations/cover-places/`, `regions/flat/cover-scenes.ts`). Ciekawostki stoją wtedy pod obrazem, a na telefonie na końcu karty.
+- Na stronie: duże karty Bronte i Modiki pokazują na zmianę po dwa takie obrazy zamiast sceny z papieru (`src/illustrations/cover-places/`, `regions/flat/cover-scenes.ts`). Ciekawostki stoją wtedy pod obrazem, a na telefonie na końcu karty. Cukiernia Santa Caterina w Palermo ma jeden taki obraz: Fontana Pretoria jako cassata.
 
 ## Telefon
 

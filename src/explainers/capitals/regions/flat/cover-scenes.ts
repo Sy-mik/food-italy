@@ -1,5 +1,6 @@
 // Scena dużej karty miejsca jako obraz w stylu okładek książeczek (docs/STYL.md, „Styl okładek”).
-// Obrazy: src/illustrations/cover-places/<id-miejsca>-<wariant>.webp, 1600 × 1000, z docs/druk/ksiazeczka-sycylia/plansze-<id-miejsca>.
+// Obrazy: src/illustrations/cover-places/<id-miejsca>-<wariant>.webp, 1600 × 1000, z docs/druk/ksiazeczka-sycylia/plansze-<id-miejsca>
+// (cukiernia Santa Caterina, pasticceria: z plansze-palermo).
 // Czyta to card.ts, nie *-board.ts: pliki plansz wczytuje też Node (scripts/build-pages.ts), a on nie zna .webp ani adresu strony.
 import { SCENES_COVER } from '../../../../demo-flags';
 
@@ -15,9 +16,10 @@ const ALT: Record<string, string> = {
   'modica-c': 'Poster-style drawing: a bar of chocolate whose blocks rise into the town of Modica, with lit windows, long cream stairs with two people carrying sacks, and a chocolate church at the top',
   'modica-d': 'Poster-style drawing: a row of giant chocolate bars falling like dominoes, with sugar crystals for pips, a man who has pushed the first one, and the white town of Modica on its hill behind',
   'modica-e': 'Poster-style drawing: a giant curved grinding stone covered in chocolate, two people behind a big stone roller and a third on a ladder pouring sugar from a sack',
+  'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], pasticceria: ['b'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};

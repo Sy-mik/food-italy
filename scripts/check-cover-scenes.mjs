@@ -1,4 +1,4 @@
-// Karty Bronte i Modiki pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Adres serwera:
+// Karty Bronte i Modiki pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Cukiernia w Palermo ma jeden obraz. Adres serwera:
 //   node scripts/check-cover-scenes.mjs http://localhost:5173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -24,7 +24,7 @@ async function seen(place, query, ctx) {
   return out.join('');
 }
 const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned, modica] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk)]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/);
+const [free, pinned, modica, cassata] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk)]);
+assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb');
 await browser.close();
-console.log('ok', free, pinned, modica);
+console.log('ok', free, pinned, modica, cassata);
