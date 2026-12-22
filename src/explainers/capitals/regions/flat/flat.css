@@ -75,6 +75,8 @@
 .fm .d-shirt2 { fill: #7a1f2b; }
 /* fiolet karczochów z Sant’Erasmo i zielona miedź dachów w Vicenzy i Wenecji (veneto-dio.ts) */
 .fm .d-plum { fill: #84507a; } .fm .d-copper { fill: #7fae98; } .fm .d-copper2 { fill: #5c8a77; }
+/* zielony marmur z Prato, różowy marmur i pasek mięsa w lardo (toscana-dio.ts) */
+.fm .d-prato { fill: #3f6b58; } .fm .d-rosa { fill: #d9a091; } .fm .d-lardo { fill: #e3a596; }
 
 /* ---------- ruch (bez animacji budowania: mapa stoi gotowa, rusza się tylko życie na niej) ---------- */
 @keyframes fm-flick { 0% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.92, 1.1) skewX(-4deg); } 50% { transform: scale(1.05, 0.9) skewX(3deg); } 75% { transform: scale(0.96, 1.06) skewX(-2deg); } 100% { transform: scale(1, 1) skewX(0); } }
@@ -414,13 +416,17 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-marco::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 108px; height: 63px; transform: translateX(-50%); background: url('./frame-veneto-lion.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
 .fm-frame-lace { border-image-source: url('./frame-veneto-lace.svg'); }
 .fm-frame-murrine { border-image-source: url('./frame-veneto-murrine.svg'); }
+/* Toskania: na środku góry herb Florencji (czerwona lilia na bieli); florencki papier marmurkowy albo biało-zielony marmur katedry */
+.fm-frame-giglio::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-toscana-giglio.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+.fm-frame-marbled { border-image-source: url('./frame-toscana-marbled.svg'); }
+.fm-frame-marble { border-image-source: url('./frame-toscana-marble.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-dio-on .cp-mini { left: 26px; top: 26px; }
 .fm-dio-on .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
-  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before { top: -11px; }
+  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before { top: -11px; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
 

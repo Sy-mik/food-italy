@@ -46,6 +46,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Arkusze od najniższego: `#efe2bd`, `#d3d39a`, `#aac27f`, `#86a565`, `#66854f`.
    - Płycizna: `#7fb3b8`. Morze bez warstw głębokości: `#3f7f90`. Przy włączonych warstwach morza głębokie morze i obie warstwy mają kolory wpisane wprost w `drawSea` (zasada 3), więc `seaDeep` (`#2f6878`) i `table` (`#cbb994`) nie są nigdzie używane.
    - Winiety: woda `#5d9fae`, jasna woda `#cfe6e4`, trzcina `#d9b25e`, zielona trzcina `#7d9a4f`, ściana `#efe1c4`, ciemny `#4a3a2c`, łódź `#a9643b`, skóra `#e2b48f`, koszula `#c2452f`, ziemia `#b8b37a`, kamień `#bdb3a2`, drewno `#8a5a36`, mięso `#c98352`, wełna `#f4efe4`, dachówka `#b4553a`, liście `#5f8a45`.
+   - Dopisane przy Toskanii: zielony marmur z Prato `#3f6b58`, różowy marmur `#d9a091`, pasek mięsa w lardo `#e3a596`.
    - Dopisane przy winietach Sardynii (B-013): ściana w cieniu `#d9c6a0`, kamień w cieniu `#9b9080`, trzcina w cieniu `#b38c3e`, ciemne liście `#476d38`, ciemna trawa `#959a5c`, ogień `#d9502f`, `#f29b38` i `#ffe08a` (z próby), chleb `#ecc983` i przypieczony `#c9944a`, skórka sera `#c4a15e`, granit `#d6ccbc` i w cieniu `#ac9f8c`, korek `#b4532a`, porfir `#b65a3c` i w cieniu `#8e4029`, ryba `#b9c4c2`, bottarga `#c8742a` i jej odblask `#e6a85a`, ciasto `#f3e6c2`, blacha `#a7a49b`, dym `#e6dfd2`.
    - W kodzie to klasy `d-*` w `flat.css`.
    - Papier etykiet: `#fbf3df`. Tekst: `#3b2e22`, drugi wiersz `#7a6a58`.
@@ -105,7 +106,8 @@ Wzory: Lacjum (sąsiedzi na lądzie) i Sycylia (wyspa). Zasada Szymona z 22 grud
 4. **Granica na lądzie** wymaga maski (`mask`, `src/map/clip/<region>.json`). Wyspom i regionom za cieśniną wystarcza podział wybrzeża (`splitCoast`).
 5. **Region bez morza** (Lombardia): granica dookoła działa z tą samą maską, a duże jeziora potrzebują `lakes: true`, bo wąska woda tonie w cieniu arkuszy. Ramy Lombardii: ostrołuki z witrażami Duomo albo kłosy ryżu z dyniami, obie z biscione Viscontich.
 6. **Morze i duże jezioro naraz** (Wenecja Euganejska): `lakes` jako prostokąt [x, y, w, h] km wokół jeziora (Garda), bo `true` zamalowałoby też morze. Lagunę, która w granicy ISTAT jest lądem, w fokusie kryje woda z `dioCutout`. Ramy: koronka z Burano albo murrine z Murano, obie z lwem św. Marka.
-7. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
+7. **Nazwy krain i miast** nie mogą leżeć pod obrazkami miejsc na komputerze (na telefonie ikony mają tę samą wielkość na mniejszej mapie i część nazw zasłaniają, tak samo w Lombardii). Toskania przesuwa je przez `geo.areas` (Chianti, Garfagnana), opuszcza Grosseto, a winiety Livorno i Val di Chiana są niskie po stronie sąsiedniego miasta (Piza, Arezzo). Ramy: papier marmurkowy albo biało-zielony marmur katedry, obie z lilią Florencji.
+8. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
 
 ## Sprawdzenie
 
