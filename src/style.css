@@ -865,3 +865,12 @@ a.dish-row { color: inherit; text-decoration: none; }
 .list-more > summary::before { content: '+ '; }
 .list-more[open] > summary::before { content: '− '; }
 .list-more[open] > summary { margin-bottom: 6px; }
+
+/* Telefon trzymany poziomo: aplikacja jest tylko pionowa (decyzja właściciela, 22 grudnia 2026). Przeglądarka nie pozwala
+   zablokować obrotu, więc prosimy o obrócenie. Proporcje 3:2 pomijają telefon w pionie z otwartą klawiaturą, a wysokość tablety. */
+@media (orientation: landscape) and (min-aspect-ratio: 3/2) and (max-height: 500px) and (pointer: coarse) {
+  body::after {
+    content: 'Please turn your phone upright.'; position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; padding: 24px;
+    background: #fbf4e4; color: #2a1c12; font: 700 24px/1.3 var(--font-display, serif); text-align: center;
+  }
+}
