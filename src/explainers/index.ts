@@ -82,7 +82,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
   const host = ctx.host;
   const siblings = host ? [] : [...document.body.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.inert);
   siblings.forEach((c) => (c.inert = true));
-  if (host) { root.classList.add('xp-inset'); root.setAttribute('aria-modal', 'false'); host.appendChild(root); }
+  if (host) { root.classList.add('xp-inset'); root.setAttribute('aria-modal', 'false'); host.appendChild(root); host.classList.add('xp-host'); }
   else { document.body.appendChild(root); document.documentElement.classList.add('xp-open'); }
 
   let dispose: (() => void) | null = null;
@@ -104,6 +104,7 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
     window.removeEventListener('keydown', onKey, true);
     let finish = () => {
       root.remove();
+      host?.classList.remove('xp-host');
       siblings.forEach((c) => (c.inert = false));
       document.documentElement.classList.remove('xp-open');
       active = null;
