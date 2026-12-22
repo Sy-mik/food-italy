@@ -690,3 +690,13 @@ Danie kliknięte w dużej kartce miejsca nie zamyka jej i nie otwiera panelu, ty
 - **Danie na środku (B-261, komputer, region w fokusie):** ikona na mapie, wiersz w panelu i wyszukiwarka otwierają danie jako kartkę na środku (`src/map/dish-card.ts`), z mapką regionu (punkty miejsc) i winietami miejsc. To ten sam stan i adres co danie w panelu (`#dish/<id>`, wpis `fmFocusDish`): `setPanel` w `src/main.ts` wybiera tylko, gdzie je narysować (`dishOnCard`). Miejsce otwiera się nad daniem, „wstecz” wraca do dania. W panelu danie staje nadal na telefonie, po odświeżeniu strony i z linku, po zamknięciu planszy miasta oraz gdy jest z innego regionu. Danie kliknięte w kartce miejsca rozkłada się na niej, jak dotąd.
 - **Ruch:** ok. 0,7 s; przy ograniczonym ruchu i `?noanim` kartka pojawia się od razu.
 - **Test:** `node scripts/check-dish-card.mjs <adres serwera>`.
+
+### Książka stolicy (B-237, B-265)
+
+Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzielnice”, a z trzech prototypów wybrał książkę pop-up z daniami pod każdym miejscem. Kliknięcie samej stolicy (ikona albo podpis) w fokusie regionu, na planszy i na telefonie otwiera książkę (`src/map/city-book.ts`).
+
+- **Strony:** spis (miejsca w mieście, pod każdym jego dania), dalej jedna rozkładówka na miejsce. Kliknięte miejsce przewraca na swoją stronę, a kliknięte danie dodatkowo rozkłada się na niej. Na telefonie książka składa się w poziomie: scena u góry, tekst na dole.
+- **Historia:** każda strona i każde danie to wpis z tym samym adresem (znacznik `fmBook`). „Wstecz” cofa strony, a na końcu zamyka książkę; „✕ Back to the map” zdejmuje wszystkie jej wpisy naraz. Książka nie ma własnego adresu, więc po przeładowaniu wraca to, co było pod nią.
+- **Plansza regionu z fokusu:** kliknięcie stolicy już jej nie otwiera, robi to nagłówek stolicy w panelu.
+- **Ograniczenia:** bez małych ikon miejsc i na mapie z Canvas stolica na planszy nie ma pola trafienia. Na planszy książkę otwiera tylko mysz albo dotyk; w fokusie ikona stolicy ma też klawiaturę.
+- **Test:** `node scripts/check-city-book.mjs <adres serwera>`.

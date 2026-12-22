@@ -36,6 +36,8 @@ export interface MapLayer {
   tagAt(clientX: number, clientY: number): number;
   /** danie na krążku pod kursorem (małe ikony miejsc) */
   dishAt?(clientX: number, clientY: number): string | undefined;
+  /** sama stolica pod kursorem (małe ikony miejsc) */
+  cityAt?(clientX: number, clientY: number): boolean;
   highlight(tag: number): void;
   setNight(v: boolean): void;
   /** true: duża karta zasłania mapę, Canvas przestaje rysować */

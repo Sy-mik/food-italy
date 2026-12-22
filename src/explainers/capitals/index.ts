@@ -449,6 +449,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (!board || view.moved) return;
     const sign = board.signAt(e.clientX, e.clientY);
     if (sign) { if (full) { pinned = sign.tag; hover = 0; show(); } openDish(sign.dish); return; }
+    if (board.openCity?.(e.clientX, e.clientY)) return;
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
     // miejsca (regCard) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }

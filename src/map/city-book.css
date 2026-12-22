@@ -1,0 +1,65 @@
+/* Książka stolicy (city-book.ts, B-237). Papier, sceny i tekst jak w dużej karcie (regions/flat/flat.css); tu dwie połowy,
+   grzbiet i kartka, która się przewraca. */
+.fm-card.fm-card-over.cb { padding: 24px 24px 66px; }
+.fm-card .cb-half:focus-visible { outline: none; } /* fokus stawia tu kod, nie klawiatura */
+.cb-book { position: relative; width: min(1180px, 100%); height: min(660px, 100dvh - 100px); display: grid; grid-template-columns: 1fr 1fr; perspective: 2200px; }
+.cb-half { position: relative; overflow: auto; overscroll-behavior: contain; padding: 28px; background: #fbf4e4; outline: none; }
+.cb-l, .cb-back { padding: 22px; }
+.cb-l { box-shadow: -8px 12px 0 rgba(20, 12, 6, 0.35); }
+.cb-r { box-shadow: 8px 12px 0 rgba(20, 12, 6, 0.35); }
+.cb-l::after, .cb-back::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 34px; background: linear-gradient(90deg, transparent, rgba(42, 28, 18, 0.22)); pointer-events: none; }
+.cb .fm-card-text { padding: 0; }
+/* trzy dania mieszczą się pod sceną (w dużej karcie naklejka ma 112 px) */
+.cb .fm-card-dish .dish-icon { width: 80px !important; height: 80px !important; } .cb .fm-card-dish .mark-dot { left: 68px; top: 70px; }
+.cb .fm-card-dish .dish-text strong { font-size: 21px; } .cb .fm-card-dish .dish-row { min-height: 0; margin: 0; padding-block: 0; }
+.cb .fm-card-scene { height: auto; aspect-ratio: 1.6; margin-bottom: 18px; }
+/* w ruchu na kartce leży samo tło sceny, arkusze wstają po przewróceniu */
+:is(.cb-back, .cb-flat) [data-layer]:not([data-layer='0']) { visibility: hidden; }
+.cb .fm-card-scene svg.fm-sheet:first-child { animation: none; }
+:is(.cb-thumb, .cb-leaf, .cb-flat) * { animation: none !important; }
+.cb-leaf { position: absolute; z-index: 3; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.cb-leaf > .cb-half { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cb-leaf > .cb-back { transform: rotateY(180deg); }
+.cb-leaf > .cb-half:has(.cb-cover) { padding: 0; }
+.cb-shut > .cb-l { visibility: hidden; }
+.cb-cover { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #b4553a; color: #fbf4e4; border: 10px solid #9a4530; }
+.cb-cover > div { width: 70%; aspect-ratio: 1.6; border: 6px solid #fffaf0; } .cb-cover svg { display: block; width: 100%; height: 100%; }
+.cb-cover h2 { margin: 0; font: italic 700 52px/1.1 var(--font-display); } .cb-cover p { margin: 0; }
+
+/* spis: miejsce (obrazek i nazwa prowadzą na jego stronę), a pod nazwą lista jego dań */
+.cb-toc { display: grid; gap: 9px; }
+.cb-line { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: start; }
+.cb-line button { background: none; }
+.cb-thumb { width: 100%; padding: 0; overflow: hidden; aspect-ratio: 1.6; border: 4px solid #fffaf0; box-shadow: 2px 3px 0 rgba(25, 18, 10, 0.28); }
+.cb-thumb svg { display: block; width: 100%; height: 100%; }
+.cb-line h3 { margin: 0; }
+.cb .cb-name { min-height: 28px; padding: 0; border: 0; font: italic 700 20px/1.2 var(--font-display); text-align: left; }
+.cb-name:hover, .cb-name span { color: #b8321f; }
+.cb-line .dish-list { margin: 0; }
+.cb-line .dish-row { min-height: 34px; width: 100%; margin: 0; padding: 0 6px; } .cb-line .dish-row:hover { background: #fff3d4; }
+.cb-line .dish-text strong { font-size: 15px; } .cb-line .dish-text small { font-size: 12px; line-height: 1.2; } .cb-line .dish-row :is(em, .tag) { display: none; }
+.cb-up { min-height: 32px; margin-bottom: 6px; padding: 0; border: 0; background: none; } .cb .cb-up { color: #76604a; font-size: 14px; } .cb .cb-up:hover { color: #b8321f; }
+
+.cb-nav { position: absolute; z-index: 4; left: 0; right: 0; bottom: -50px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.cb-nav > [data-step] { display: flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; padding: 0 16px; border: 0; background: #fbf4e4; } .cb .cb-nav > [data-step] { font: italic 600 16px var(--font-display); }
+.cb-nav b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-nav > [data-step='-1'] { justify-self: start; } .cb-nav > [data-step='1'] { justify-self: end; }
+.cb-nav > .fm-card-x { position: static; min-height: 44px; }
+
+/* danie rozłożone na prawej stronie; na telefonie na całej książce */
+.cb .fm-unfold { inset: 10px 10px 10px calc(50% + 10px); width: auto; }
+
+@media (max-width: 800px) {
+  .fm-card.fm-card-over.cb { padding: 14px 10px 62px; }
+  .cb-book { grid-template: 38% 62% / 1fr; height: calc(100dvh - 86px); }
+  .cb-half { padding: 16px; } .cb-l, .cb-back { padding: 12px; }
+  .cb .fm-card-scene { height: 100%; aspect-ratio: auto; margin: 0; }
+  .cb .fm-card-text h2 { font-size: 30px; }
+  .cb-l::after, .cb-back::after { inset: auto 0 0; width: auto; height: 24px; background: linear-gradient(transparent, rgba(42, 28, 18, 0.22)); }
+  .cb-leaf { left: 0; top: 38%; width: 100%; height: 62%; transform-origin: 50% 0; }
+  .cb-leaf > .cb-back { inset: 0 0 auto; height: calc(100% * 38 / 62); transform: rotateX(180deg); }
+  .cb-cover h2 { font-size: 40px; }
+  .cb-line .dish-row, .cb .cb-name, .cb-up { min-height: 44px; }
+  .cb-nav > [data-step] { padding: 0 10px; } .cb .cb-nav > [data-step] { font-size: 14px; }
+  .cb .fm-unfold { inset: 8px; }
+}

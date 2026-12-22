@@ -131,5 +131,11 @@ export async function openPlace(code: string, id: string, o: FocusCardOps): Prom
 /** Zdjęcie karty z ekranu bez historii („wstecz”, wyjście z fokusu, inny wybór). */
 export function closePlace() { cur?.card.drop(); }
 
+/** Książka stolicy regionu `code` (city-book.ts, B-237); false, gdy nie ma z czego jej złożyć. */
+export async function openCapital(code: string) {
+  const [l, m] = await Promise.all([load(code), import('./city-book')]);
+  return !!l && m.openCityBook(l.R, l.TAGS);
+}
+
 /** Karta jest na ekranie. */
 export function isOpen() { return !!cur?.card.isOpen(); }

@@ -93,7 +93,7 @@ export function grainUrl() {
  *  części (a-*) zostają na swoich arkuszach. Zwraca ramę do przechylania albo null, gdy scena nie ma arkuszy (winieta). */
 const HS_Z = 30; // numerki faktów: przed najwyższym arkuszem (22)
 const SHEET_Z = [-40, -22, -8, 8, 22], SHEET_EXTRA = [1.05, 1.03, 1.02, 1.015, 1.01], PERSPECTIVE = 700;
-function popUp(scene: HTMLElement) {
+export function popUp(scene: HTMLElement) {
   const svg = scene.querySelector('svg');
   if (!svg?.querySelector('g[data-layer]')) return null;
   const pop = document.createElement('div'), tilt = document.createElement('div');
