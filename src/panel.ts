@@ -327,7 +327,8 @@ const starterHtml = () => `<section class="starters"><h3>Start with a dish</h3><
 export const BORDERS_CREDIT = `Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.`;
 
-const credits = () => `${supportHtml()}<p class="panel-credits">${BORDERS_CREDIT}
+const credits = () => `${supportHtml()}<p class="panel-credits"><a href="${import.meta.env.BASE_URL}dishes/">All dishes, region by region</a>.
+  ${BORDERS_CREDIT}
   Town names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL.
   Dish notes are our own summaries of the sources listed on each card.${affiliateOn() ? `
   Links marked “Affiliate link” go to GetYourGuide: if you book through one, we may earn a commission at no extra cost to you.
