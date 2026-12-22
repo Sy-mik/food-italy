@@ -324,7 +324,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   const card = createFlatCard(R, TAGS, {
     place: () => {
       const phone = !!cv.closest('.cp-strip');
-      return { parent: phone ? cp ?? document.body : document.body, phone };
+      return { parent: phone ? cp ?? document.body : document.body, phone, keep: phone };
     },
     shown(open) {
       cp?.classList.toggle('fm-card-open', open);

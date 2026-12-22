@@ -56,7 +56,18 @@ Po B-077 zostawał pusty wpis w historii, gdy karta zniknęła z ekranu, a jej w
 
 Teraz wpis karty zawsze pokazuje kartę. Po przeładowaniu albo „dalej” na taki wpis karta otwiera się znowu dla miejsca z adresu i przejmuje istniejący wpis, bez nowego (`cardFromHistory` w `capitals/index.ts`; znacznik `fmCard` przechowuje `main.ts` przy starcie). Gdy „dalej” zmienia adres (po zamknięciu karty przesunięto pasek na inne miejsce), znacznik `fmView` jak w B-077 mówi routerowi, żeby nie otwierał regionu od nowa. Wpis karty bez miejsca w adresie traci znacznik, bo karty nie da się odtworzyć. Link z miejscem bez znacznika dalej otwiera samą mapę na miejscu. Kolejność kroków wstecz jest ta sama co w B-077: najpierw zamyka się karta (mapa zostaje na bieżącym miejscu), potem wychodzi się z regionu.
 
-Danie z karty (albo z paska) na telefonie wychodzi z regionu na mapę Włoch z kartą dania w karcie na dole (`#dish/…`, przybliżenie na region i pinezka). Tak ma być: telefon nie ma panelu obok mapy regionu, więc danie otwiera się na mapie (`openDish` w `capitals/index.ts`). Na komputerze danie otwiera się w panelu obok, region zostaje, a po zamknięciu regionu mapa Włoch też pokazuje kartę dania (z „← Sardinia”). Na telefonie karta dania zajmuje dolną połowę ekranu (uchwyt jak zawsze), „← Sardinia” (40 px) przechodzi do karty regionu, a „wstecz” wraca do mapy regionu na tym samym miejscu.
+Danie z karty, z paska albo z ikony na mapie na telefonie wychodziło do 22 grudnia 2026 z regionu na mapę Włoch. Teraz otwiera się nad planszą, patrz niżej.
+
+### Danie nad planszą (22 grudnia 2026)
+
+Szymon zgłosił, że stuknięcie dania na planszy wyrzuca z widoku regionu. Danie otwarte na planszy ma teraz własny wpis w historii (`#dish/…`, znacznik `fmBoardDish`), a plansza zostaje (`openBoardDish` i `closeBoardDish` w `main.ts`):
+
+- **telefon:** karta dania wysuwa się z dołu nad planszą (`liftSheet`: ta sama dolna karta co na mapie Włoch, przeniesiona nad nakładkę). „Wstecz”, pociągnięcie w dół, stuknięcie planszy, Escape i „← Lazio” chowają ją, a plansza stoi w tym samym kadrze, z tym samym paskiem. Danie z dużej karty miejsca leży nad tą kartą, więc „wstecz” wraca najpierw do niej;
+- **komputer:** danie jest jak dotąd w panelu obok, ale „wstecz” i Escape wracają z niego do planszy, nie do całych Włoch;
+- **kolejne danie** (podobne danie, inne danie z planszy) podmienia ten sam wpis, więc jedno „wstecz” zawsze wraca do planszy; „dalej” otwiera danie znowu przy planszy;
+- **bez zmian:** objaśnienie otwarte z dania (np. „What's in it”) zamyka planszę, więc „wstecz” pokazuje danie na mapie Włoch, a następne „wstecz” planszę. Tak samo po przeładowaniu strony z otwartym daniem.
+
+Sprawdza to `node scripts/check-board-dish.mjs <adres>` (telefon, także w widoku listy, i komputer, także przy ograniczonym ruchu; tylko Chrome).
 
 „✕ Close” we wszystkich innych objaśnieniach (wspólna rama w `explainers/explainer.css`) ma na telefonie 44 px zamiast 36 px, także na ekranach dotykowych szerszych niż 520 px. Komputer z myszą zostaje przy 38 px.
 
@@ -73,9 +84,9 @@ Sprawdzone w Chrome i WebKit w emulacji telefonu 390 × 844 i na komputerze 1440
 
 Po B-089 (B-098):
 
-- **„Wstecz” z dania otwartego z planszy przy ograniczonym ruchu** (`prefers-reduced-motion`). Na telefonie danie z paska albo z dużej karty wychodzi z planszy na mapę Włoch (`go` w `capitals/index.ts`). Bez wyjazdu planszy w lewo zamknięcie kończyło się od razu, a jego `syncHash` (`onClose` w `main.ts`) wpisywał w wpis planszy adres panelu spod niej, więc pierwszy „wstecz” wychodził od razu na mapę. Teraz wpis planszy zostaje i „wstecz” wraca na planszę jak przy ruchu dozwolonym; plansza otwarta z fokusu (B-131) od B-158 też wraca na planszę (wcześniej do fokusu, bo to ten sam adres). Bez ograniczonego ruchu bez zmian.
+- **„Wstecz” z dania otwartego z planszy przy ograniczonym ruchu** (`prefers-reduced-motion`). Na telefonie danie z paska albo z dużej karty wychodziło wtedy z planszy na mapę Włoch (od 22 grudnia 2026 otwiera się nad planszą). Bez wyjazdu planszy w lewo zamknięcie kończyło się od razu, a jego `syncHash` (`onClose` w `main.ts`) wpisywał w wpis planszy adres panelu spod niej, więc pierwszy „wstecz” wychodził od razu na mapę. Teraz wpis planszy zostaje i „wstecz” wraca na planszę jak przy ruchu dozwolonym; plansza otwarta z fokusu (B-131) od B-158 też wraca na planszę (wcześniej do fokusu, bo to ten sam adres). Bez ograniczonego ruchu bez zmian.
 - **Ukryte miejsce w otwartym zbliżeniu** (`pinHidden`): sprawdza prostokąt zbliżenia (`insetBounds`) przed prostokątem winietki, jak kadr kamery. Dziś bez widocznej różnicy: na mapie 2D Sycylii każde miejsce ma prostokąt winietki, a winietki chowa tylko makieta 3D (`?island3d`, `old-plots.ts`), gdzie nie ma ukrytych miejsc.
-- **Bez zmian:** objaśnienia bez wjazdu z lewej (np. Family) przy przejściu do dania nadpisują swój wpis w każdym trybie ruchu, więc „wstecz” z dania wraca do dania sprzed objaśnienia, nie do objaśnienia (naprawione w B-142, niżej). Na komputerze przy ograniczonym ruchu „wstecz” z planszy z daniem w panelu obok zostawia pusty adres (z ruchem `#dish/…`).
+- **Bez zmian:** objaśnienia bez wjazdu z lewej (np. Family) przy przejściu do dania nadpisują swój wpis w każdym trybie ruchu, więc „wstecz” z dania wraca do dania sprzed objaśnienia, nie do objaśnienia (naprawione w B-142, niżej). Na komputerze przy ograniczonym ruchu „wstecz” z planszy z daniem w panelu obok zostawia pusty adres (z ruchem `#dish/…`); od 22 grudnia 2026 to „wstecz” wraca najpierw z dania do planszy.
 
 Po B-098 (B-142):
 
