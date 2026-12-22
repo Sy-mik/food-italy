@@ -336,7 +336,8 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       return `<button type="button" class="fm-card-${dir}" aria-label="${dir === 'next' ? 'Next' : 'Previous'} place: ${esc(shortName(o))}">${dir === 'next' ? lbl + arrow : arrow + lbl}</button>`;
     };
     const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n"><span class="fm-card-dots" aria-hidden="true">${ORDER.map((_, k) => `<i${k === at ? ' class="on"' : ''}></i>`).join('')}</span><span class="fm-sr">Place ${at + 1} of ${n}</span></span>${navBtn('next')}</nav>` : '';
-    // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami
+    // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami,
+    // a przy obrazie w stylu okładek (cover) skrawki pod obrazem, jako dodatek
     const more = t.more ?? [];
     const tabs = more.flatMap(([k], i) => (hsN[i] ? [`<button type="button" class="fm-tab" data-fact="${i}" aria-label="Fact ${hsN[i]}: ${esc(k)}" aria-expanded="false" aria-controls="fm-note-${u}"><span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>${esc(k)}</button>`] : []));
     const scraps = more.flatMap(([k, v], i) => (hsN[i] ? [] : [`<div class="fm-scrap"><b>${esc(k)}</b> ${esc(v)}</div>`]));
@@ -358,9 +359,9 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
         <p>${esc(t.text)}</p>
         <p class="share-row">${shareHtml(`place/${R.city}/${t.id}/`, name)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
-        ${scraps.join('')}
+        ${cover ? '' : scraps.join('')}
         ${ds[0] ? passHtml(ds[0].region) : ''}
-      </div></div></div></div>${nav}</div>`;
+      </div>${cover && scraps.length ? `<div class="fm-card-extra">${scraps.join('')}</div>` : ''}</div></div></div>${nav}</div>`;
     parent.append(cardEl);
     // wpis w historii dla karty, jeśli gospodarz go chce (plansza na telefonie: index.ts, B-077/B-080; fokus: main.ts)
     host.opened?.(tag, u);
@@ -427,7 +428,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     }, { passive: true });
     box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     const paper = cardEl.querySelector<HTMLElement>('.fm-card-paper')!;
-    const mid = () => inner.classList.toggle('fm-mid', inner.scrollHeight <= inner.clientHeight + 1);
+    const mid = () => inner.classList.toggle('fm-mid', !inner.querySelector('.fm-card-extra') && inner.scrollHeight <= inner.clientHeight + 1);
     const ro = new ResizeObserver(() => {
       paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight));
       // B-194: scena z faktami na środku wysokości tekstu tylko wtedy, gdy nic się nie przewija (inaczej scena zjechałaby pod krawędź okna)

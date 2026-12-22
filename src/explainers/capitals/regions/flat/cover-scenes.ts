@@ -7,9 +7,17 @@ const files = import.meta.glob<string>('../../../../illustrations/cover-places/*
 const ALT: Record<string, string> = {
   'bronte-b': 'Poster-style drawing: Etna as a giant pistachio splitting open, a picker on a ladder against the shell, pistachio trees and pickers on black lava',
   'bronte-c': 'Poster-style drawing: a branch heavy with pink and cream pistachios in front of snow-capped Etna, with pickers among the trees on black lava',
+  'catania-a': 'Poster-style drawing: the elephant of Catania as a giant aubergine on a lava-stone plinth, its green stalk for a trunk, with a fork of pasta alla Norma upright on its back and black houses with pale window frames behind',
+  'catania-b': 'Poster-style drawing: a swordfish cut into steaks on crushed ice under a red and cream market awning, with lemon halves beside it',
+  'catania-c': 'Poster-style drawing: the market of Catania from above, with fried aubergine slices as parasols over stalls of fish, tomatoes and aubergines on a tomato-red square',
+  'modica-a': 'A broken bar of Modica chocolate under polarised light: the cocoa stays dark and the unmelted sugar crystals glow as the houses of Modica on both sides of the valley, with a tall white church and its long stairs',
+  'modica-b': 'Poster-style drawing seen from inside a mouth: a bitten bar of chocolate full of sugar crystals comes in between two rows of teeth, with the houses and church of Modica outside under a yellow sky',
+  'modica-c': 'Poster-style drawing: a bar of chocolate whose blocks rise into the town of Modica, with lit windows, long cream stairs with two people carrying sacks, and a chocolate church at the top',
+  'modica-d': 'Poster-style drawing: a row of giant chocolate bars falling like dominoes, with sugar crystals for pips, a man who has pushed the first one, and the white town of Modica on its hill behind',
+  'modica-e': 'Poster-style drawing: a giant curved grinding stone covered in chocolate, two people behind a big stone roller and a third on a ladder pouring sugar from a sack',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
