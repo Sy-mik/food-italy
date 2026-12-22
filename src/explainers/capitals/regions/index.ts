@@ -47,10 +47,10 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   campobasso: () => import('./flat/molise-board'),
   perugia: () => import('./flat/umbria-board'),
   matera: () => import('./flat/basilicata-board'),
-  aosta: () => import('./flat/aosta'),
+  aosta: () => import('./flat/aosta-board'),
   trento: () => import('./flat/trentino'),
   trieste: () => import('./flat/friuli'),
-  ancona: () => import('./flat/marche'),
+  ancona: () => import('./flat/marche-board'),
   palermo: () => import('./flat/sicilia-board'),
 };
 const FLAT_CREDIT = 'Region borders: ISTAT via openpolis/geojson-italy (CC BY). Lakes: Natural Earth. Towns and peaks: © OpenStreetMap contributors (ODbL).';

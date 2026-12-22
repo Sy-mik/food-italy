@@ -26,10 +26,10 @@ const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '03': () => Promise.all([import('../explainers/capitals/regions/flat/lombardia').then((m) => m.REGION), import('../explainers/capitals/cities/milano').then((m) => m.MILANO.tags)]),
   '08': () => Promise.all([import('../explainers/capitals/regions/flat/emilia').then((m) => m.REGION), import('../explainers/capitals/cities/bologna').then((m) => m.BOLOGNA.tags)]),
   '05': () => Promise.all([import('../explainers/capitals/regions/flat/veneto').then((m) => m.REGION), import('../explainers/capitals/cities/venezia').then((m) => m.VENEZIA.tags)]),
-  '02': () => Promise.all([import('../explainers/capitals/regions/flat/aosta').then((m) => m.REGION), import('../explainers/capitals/cities/aosta').then((m) => m.AOSTA.tags)]),
+  '02': () => Promise.all([import('../explainers/capitals/regions/flat/aosta-board').then((m) => m.REGION), import('../explainers/capitals/cities/aosta').then((m) => m.AOSTA.tags)]),
   '04': () => Promise.all([import('../explainers/capitals/regions/flat/trentino').then((m) => m.REGION), import('../explainers/capitals/cities/trento').then((m) => m.TRENTO.tags)]),
   '06': () => Promise.all([import('../explainers/capitals/regions/flat/friuli').then((m) => m.REGION), import('../explainers/capitals/cities/trieste').then((m) => m.TRIESTE.tags)]),
-  '11': () => Promise.all([import('../explainers/capitals/regions/flat/marche').then((m) => m.REGION), import('../explainers/capitals/cities/ancona').then((m) => m.ANCONA.tags)]),
+  '11': () => Promise.all([import('../explainers/capitals/regions/flat/marche-board').then((m) => m.REGION), import('../explainers/capitals/cities/ancona').then((m) => m.ANCONA.tags)]),
   '19': () => Promise.all([import('../explainers/capitals/regions/flat/sicilia-board').then((m) => m.REGION), import('../explainers/capitals/cities/palermo').then((m) => m.PALERMO.tags)]),
 };
 
