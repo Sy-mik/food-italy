@@ -32,4 +32,4 @@ export function sceneSarconi(u: string): string {
 }
 
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagu sarconi. */
-export const HS_SARCONI: Record<string, [number, number]> = { Varieties: [150, 176], 'On the map': [234, 160] };
+export const HS_SARCONI: Record<string, [number, number]> = { Varieties: [150, 171], 'On the map': [234, 160] };

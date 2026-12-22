@@ -33,4 +33,4 @@ export function sceneSenise(u: string): string {
 }
 
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagu senise. */
-export const HS_SENISE: Record<string, [number, number]> = { Serte: [176, 122], Crusco: [112, 174], History: [76, 128] };
+export const HS_SENISE: Record<string, [number, number]> = { Serte: [264, 150], Crusco: [112, 171], History: [76, 128] };

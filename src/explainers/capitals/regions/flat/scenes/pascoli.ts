@@ -30,4 +30,4 @@ export function scenePascoli(u: string): string {
 }
 
 /** Znaczniki faktów (punkty pola 320 × 200): klucze jak w `more` tagu pascoli. */
-export const HS_PASCOLI: Record<string, [number, number]> = { 'The milk': [254, 179], Aged: [254, 148], 'The breed': [66, 160] };
+export const HS_PASCOLI: Record<string, [number, number]> = { 'The milk': [254, 171], Aged: [254, 148], 'The breed': [66, 160] };
