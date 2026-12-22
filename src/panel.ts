@@ -171,7 +171,8 @@ function nextHtml(d: DishEntry) {
 }
 
 /* ---------- „Go deeper”: wszystkie objaśnienia dania jako siatka małych kafli (docs/PLAN-UX.md, krok 4) ---------- */
-function deeperHtml(d: DishEntry) {
+/** `board`: podpis powrotu do planszy, przy której stoi karta; kafel tej samej planszy tylko by do niej wracał, jak „wstecz”. */
+function deeperHtml(d: DishEntry, board?: string) {
   const tiles: { id: ExplainerId; label: string }[] = [];
   const add = (id: ExplainerId | null | undefined, label = id ? EXPLAINER_META[id].label : '') => { if (id) tiles.push({ id, label }); };
   add(d.explainer);
@@ -181,7 +182,7 @@ function deeperHtml(d: DishEntry) {
   if (SEASON_OF[d.id]) add('seasons', SEASON_OF[d.id].startsWith('cheese:') ? "When it's made" : undefined);
   if (AGING_OF[d.id]) add('aging');
   if (BORDER_OF[d.id]) add('borders');
-  if (CAPITAL_OF[d.id]) add('capitals', `${EXPLAINER_META.capitals.label}: ${CAPITAL_NAMES[CAPITAL_OF[d.id]]}`);
+  if (CAPITAL_OF[d.id] && board !== CAPITAL_NAMES[CAPITAL_OF[d.id]] && board !== regionName(d.region)) add('capitals', `${EXPLAINER_META.capitals.label}: ${CAPITAL_NAMES[CAPITAL_OF[d.id]]}`);
   if (!tiles.length) return '';
   return `<section class="deeper"><h3>Go deeper</h3><div class="deeper-grid">${tiles.map(({ id, label }) => {
     const m = EXPLAINER_META[id];
@@ -407,14 +408,14 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     html = `${ctx.backTo ? `<button class="back" data-back-to>← ${esc(ctx.backTo.label)}</button>` : ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
       <div class="dish-head${plate ? ' has-plate' : ''}${d.name.it.split(' ').some((w) => w.length > 13) ? ' long' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
-      ${markRowHtml(d)}
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
+      ${markRowHtml(d)}
       <section class="story" data-story="${esc(d.id)}" hidden></section>
       ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
       ${d.category === 'formaggio' || d.category === 'salume' ? `<section class="nutrition" data-nutrition="${esc(d.id)}" hidden></section>` : ''}
       ${whereToEatHtml(d)}
-      ${deeperHtml(d)}
+      ${deeperHtml(d, ctx.backTo?.label)}
       <section class="drink-with" data-drink-with="${esc(d.id)}" hidden></section>
       ${nextHtml(d)}
       <dl class="facts"><dt>Region</dt><dd>${esc(regionName(d.region))}</dd><dt>From</dt><dd>${esc(where(d))}</dd></dl>

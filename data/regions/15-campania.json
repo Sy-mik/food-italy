@@ -333,7 +333,8 @@
     },
     {
       "id": "pasta-di-gragnano",
-      "scene": "pick",
+      "scene": "twirl",
+      "icon": "spaghetti",
       "name": {
         "it": "Pasta di Gragnano",
         "en": "Gragnano pasta",

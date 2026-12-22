@@ -645,6 +645,13 @@ a.dish-row { color: inherit; text-decoration: none; }
   .dish-row { min-height: 52px; }
   .region-list button { min-height: 40px; }
   .panel[data-kind='dish'] > .dish-head { margin-top: 4px; }
+  /* karta dania do połowy ekranu: mniejszy talerz, żeby opis był widać bez przewijania */
+  .dish-icon.plate { width: 76px !important; height: 76px !important; }
+  .panel[data-kind='dish'] > .meta { margin-block: 10px; }
+  /* linki w karcie: pole dotyku ok. 36 px */
+  .eat-links { margin: 0 0 -6px; row-gap: 0; }
+  .eat-links a, .sources a { display: inline-block; padding: 9px 0; }
+  .sources li { margin: 0; }
 }
 /* telefon: danie nad planszą stolicy (main.ts, liftSheet): karta na wierzchu nakładki (z-index 1000), bez dolnego paska */
 .sheet-scrim { position: fixed; inset: 0; z-index: 1010; background: #2a1c1226; }
