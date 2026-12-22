@@ -1,4 +1,4 @@
-// Karty Bronte, Modiki i Marsali pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Cukiernia w Palermo ma jeden obraz. Adres serwera:
+// Karty Bronte, Modiki i Marsali pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Castelvetrano (belice) ma trzy na zmianę. Cukiernia w Palermo ma jeden obraz. Adres serwera:
 //   node scripts/check-cover-scenes.mjs http://localhost:5173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -24,7 +24,7 @@ async function seen(place, query, ctx) {
   return out.join('');
 }
 const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned, modica, cassata, marsala] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk)]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/);
+const [free, pinned, modica, cassata, marsala, belice] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk), seen('belice', '', desk)]);
+assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/); assert.match(belice, /^(abca|bcab|cabc)$/);
 await browser.close();
-console.log('ok', free, pinned, modica, cassata, marsala);
+console.log('ok', free, pinned, modica, cassata, marsala, belice);

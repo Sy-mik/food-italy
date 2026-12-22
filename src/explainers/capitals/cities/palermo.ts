@@ -632,7 +632,10 @@ export const PALERMO: City = {
       ['The English merchant', 'In 1773 the English merchant John Woodhouse stopped at Marsala and liked the local wine. He added a little brandy so it would keep at sea, and sent the first casks to Britain.'],
       ['The label', 'Marsala became a DOC in 1969.']],
       src: [['Italia.it: Cantine Florio (in French)', 'https://www.italia.it/fr/sicile/caves-florio']] },
-    { id: 'belice', name: 'Belice valley · olives', text: 'An olive grove inland from the south-west coast. The Nocellara del Belice olive is big, green and firm. It is eaten at the table and also pressed for oil.' },
+    { id: 'belice', name: 'Belice valley · olives', text: 'An olive grove inland from the south-west coast. The Nocellara del Belice olive is big, green and firm. It is eaten at the table and also pressed for oil.', more: [
+      ['The black bread', 'Castelvetrano also bakes a dark round loaf with sesame seeds on the crust. The colour comes from tumminia, an old local durum wheat.'],
+      ['The temples', 'The ruins of the Greek city of Selinunte stand by the sea, within the municipality of Castelvetrano.']],
+      src: [['Gazzetta del Gusto: pane nero di Castelvetrano (in Italian)', 'https://gazzettadelgusto.it/cibo/pane-nero-di-castelvetrano/'], ['Wikipedia: Selinunte', 'https://en.wikipedia.org/wiki/Selinunte']] },
     { id: 'tonnara', name: 'Scopello · tonnara', text: 'An old tuna fishery on a cove with rock stacks in the water, north-west of Palermo. Long black boats and rows of anchors are still kept here. In Sicily tuna is preserved in oil, and its roe is salted and dried into bottarga.', more: [
       ['How old', 'The buildings go back to the 13th century and were enlarged in the 15th.'],
       ['The last catch', 'Tuna fishing here ended in 1984. Today the tonnara can be visited.']],
