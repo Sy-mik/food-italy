@@ -7,7 +7,8 @@
 //
 // Poszerzenie w morze mieści wybrzeże z siatki wysokości (do ok. 1,5 km od ISTAT) i płyciznę (3,5 km od wybrzeża), a
 // odstęp od sąsiadów usuwa ich wybrzeże i płyciznę z mapy z papieru (np. Basilicata nad zatokami, Sycylia za cieśniną).
-// Wyspa bez sąsiadów (Sardynia) maski nie potrzebuje.
+// Wyspa bez sąsiadów (Sardynia) maski nie potrzebuje. Mały pierścień przy 12,41°E 43,60°N w maskach Umbrii i Marche to
+// nie błąd: eksklawa Umbrii w Marche z granic ISTAT (B-218).
 //
 // Granica państwa (B-129): w repozytorium nie ma geometrii Francji, Szwajcarii, Austrii, Słowenii ani San Marino, więc od
 // pasa morza odejmuje się ląd obcych państw przy granicy: pas BORDER_KM wokół zgrubnej linii granicy (BORDER) i kilka

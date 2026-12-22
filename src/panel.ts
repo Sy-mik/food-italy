@@ -266,8 +266,10 @@ export function placeRowsHtml(rows: { id: string; name: string; about?: string; 
   if (!rows.length) return '';
   return `<h3>${esc(title)}</h3><ul class="dish-list place-list">${rows.map((r) => {
     const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
+    // opis miejsca, który tylko powtarza nazwę dania z linii niżej, odpada (B-232)
+    const about = r.about && !ds.some((d) => d.name.it.toLowerCase().includes(r.about!.toLowerCase())) ? r.about : '';
     return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
-        <strong>${esc(r.name)}</strong>${r.about ? `<small>${esc(r.about)}</small>` : ''}
+        <strong>${esc(r.name)}</strong>${about ? `<small>${esc(about)}</small>` : ''}
         ${ds.length ? `<em>${ds.map((d) => esc(d.name.it)).join(' · ')}</em>` : ''}</span></button></li>`;
   }).join('')}</ul>`;
 }
