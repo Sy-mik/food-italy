@@ -3,7 +3,8 @@
 // Normalizacja, punkty za nazwy i lista podpowiedzi: src/search-core.ts (wspólne z winami).
 import { CATEGORIES } from './categories';
 import { dishes, regionsMeta, iconFor, catVars, type DishEntry } from './data';
-import { regionName } from './strings';
+import { regionName, cityName } from './strings';
+import { REGION_CAPITALS } from './region-capitals';
 import { dishStamp } from './stamp';
 import { ALIASES } from './search-aliases';
 import { aliasScore, esc, highlight, initCombobox, nameScore, norm, words } from './search-core';
@@ -27,6 +28,7 @@ const index: Entry[] = dishes.map((d) => {
 const regionIndex = [...regionsMeta.values()].map((m) => ({
   code: m.region,
   text: norm([regionName(m.region), m.name.it, m.name.pl].filter(Boolean).join(' ')),
+  capital: [REGION_CAPITALS[m.region].name, cityName(REGION_CAPITALS[m.region].name)].map(norm),
   count: dishes.filter((d) => d.region === m.region).length,
 }));
 
@@ -49,7 +51,7 @@ function tokenScore(e: Entry, tok: string): number {
   return 0;
 }
 
-type Result = { kind: 'dish'; dish: DishEntry; score: number; alias?: string } | { kind: 'region'; code: string; count: number; score: number }
+type Result = { kind: 'dish'; dish: DishEntry; score: number; alias?: string } | { kind: 'region'; code: string; count: number; score: number; capital?: boolean }
   | { kind: 'area'; id: string; label: string; sub: string; score: number } | { kind: 'spot'; id: string; label: string; sub: string; score: number };
 
 export function search(query: string): Result[] {
@@ -68,6 +70,8 @@ export function search(query: string): Result[] {
   }
   const q = toks.join(' ');
   for (const r of regionIndex) {
+    // stolica przed regionem z podobną nazwą („roma” → Roma przed Emilia-Romagna); wybór otwiera jej region
+    if (nameScore(r.capital, q) >= 70) { out.push({ kind: 'region', code: r.code, count: r.count, score: 210, capital: true }); continue; }
     // region pasujący od początku słowa idzie przed dania (np. „tusc” → Tuscany przed „Tuscan almond biscuits”)
     if (words(r.text).some((w) => w.startsWith(q))) out.push({ kind: 'region', code: r.code, count: r.count, score: 200 });
     else if (q.length > 2 && r.text.includes(q)) out.push({ kind: 'region', code: r.code, count: r.count, score: 60 });
@@ -93,6 +97,9 @@ export function initSearch(root: HTMLElement, h: SearchHandlers) {
       : r.kind === 'area' || r.kind === 'spot' ? { cls: 'sr-region', html: `
             <span class="sr-pin" aria-hidden="true">⚑</span>
             <span class="sr-text"><strong>${highlight(r.label, q)}</strong><small>${esc(r.sub)}</small></span>` }
+      : r.capital ? { cls: 'sr-region', html: `
+            <span class="sr-pin" aria-hidden="true">◉</span>
+            <span class="sr-text"><strong>${highlight(cityName(REGION_CAPITALS[r.code].name), q)}</strong><small>City · ${esc(regionName(r.code))} · ${r.count} dishes</small></span>` }
       : { cls: 'sr-region', html: `
             <span class="sr-pin" aria-hidden="true">◉</span>
             <span class="sr-text"><strong>${highlight(regionName(r.code), q)}</strong><small>Region · ${r.count} dishes</small></span>` },
