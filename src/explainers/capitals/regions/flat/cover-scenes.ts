@@ -1,6 +1,6 @@
 // Scena dużej karty miejsca jako obraz w stylu okładek książeczek (docs/STYL.md, „Styl okładek”).
 // Obrazy: src/illustrations/cover-places/<id-miejsca>-<wariant>.webp, 1600 × 1000, z docs/druk/ksiazeczka-sycylia/plansze-<id-miejsca>
-// (cukiernia Santa Caterina, pasticceria: z plansze-palermo).
+// (cukiernia Santa Caterina, pasticceria: z plansze-palermo; Salina, eolie: z plansze-salina).
 // Czyta to card.ts, nie *-board.ts: pliki plansz wczytuje też Node (scripts/build-pages.ts), a on nie zna .webp ani adresu strony.
 import { SCENES_COVER } from '../../../../demo-flags';
 
@@ -18,13 +18,16 @@ const ALT: Record<string, string> = {
   'modica-e': 'Poster-style drawing: a giant curved grinding stone covered in chocolate, two people behind a big stone roller and a third on a ladder pouring sugar from a sack',
   'marsala-a': 'Poster-style drawing: a giant glass of amber wine by the sea, with a storm inside it: a breaking wave, a rain cloud and a sailing ship loaded with casks; a merchant in a tricorn looks up from among low vines, with a white wine farm behind',
   'marsala-b': 'Poster-style drawing: the sun setting into a dark sea as the head of a giant cask, wine running from its tap and spreading over the water as the reflection, a man in a rowing boat raising a cup, and a white wine farm with a palm on the headland',
+  'trapani-c': 'Poster-style drawing: a windmill of the Trapani salt pans as a giant wooden salt grinder with six canvas sails, salt pouring out of the stone arch below it, two workers at the heap, and flamingos in pink pans in front of salt heaps under roof tiles',
+  'tonnara-b': 'Poster-style drawing: the twin sea rocks of Scopello as two giant lobes of bottarga; two people on top have sliced the bigger one and lower a slice by rope to a black boat, with the red house, boat sheds, anchors and two towers of the old tuna fishery behind',
+  'eolie-a': 'Poster-style drawing: at night, the volcano of Stromboli across the water erupts as a giant white caper flower with a fountain of violet stamens; a picker with a basket of capers watches from a dry-stone terrace on Salina, and two people from a red boat',
   'belice-a': 'Poster-style drawing: a ruined Greek temple of Selinunte by the sea whose columns are stacks of green olives; one column is broken off, and a whole olive and a halved one with its stone lie on the dark ground next to two people',
   'belice-b': 'Poster-style drawing: a giant green olive falls from its branch towards a net held by four pickers, with olive trees behind on ochre ground under a red sky',
   'belice-c': 'Poster-style drawing: the black bread of Castelvetrano as a hill, cut open at one end with a slice lying beside it; the sesame seeds on the crust turn into a flock of sheep near the top, watched by a shepherd',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], pasticceria: ['b'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
