@@ -304,6 +304,8 @@ export function placeRowsHtml(rows: { id: string; name: string; about?: string; 
   }).join('')}</ul>`;
 }
 
+/** Winieta bez ruchu: rożen stoi w położeniu startowym. */
+export const stillVig = (vig: string) => vig.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"');
 export interface PlaceGroupRow { id: string; name: string; about?: string; dishes: string[]; map?: { in: boolean; name: string; vig: string } }
 /** Miejsca regionu w panelu fokusu na komputerze (B-257): winieta i nazwa z mapy jako nagłówek (kartka miejsca), pod nią dania
  *  (kartka z rozłożonym daniem). Stolica pierwsza: jej nagłówek otwiera planszę, a pod nim stoją dania wszystkich jej miejsc. */
@@ -313,7 +315,7 @@ export function placeGroupsHtml(rows: PlaceGroupRow[]) {
     return d ? `<li><button class="dish-row" data-place="${esc(r.id)}" data-id="${esc(id)}">${stamp(d, 34)}${markDot(d)}<span class="dish-text"><strong>${esc(d.name.it)}</strong>${sub ?? alt(d) ? `<small>${esc((sub ?? alt(d))!)}</small>` : ''}</span></button></li>` : '';
   };
   const group = (m: { name: string; vig: string }, id: string, items: string, about = '') => `<li class="pg"><h4><button class="pg-head" data-place="${esc(id)}">
-    <svg class="fm pg-vig" viewBox="-4 -4 108 88" aria-hidden="true"><g class="vig still">${m.vig.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"')}</g></svg><span><b>${esc(m.name)}</b>${about && `<small>${esc(about)}</small>`}</span></button></h4>${items && `<ul class="dish-list">${items}</ul>`}</li>`;
+    <svg class="fm pg-vig" viewBox="-4 -4 108 88" aria-hidden="true"><g class="vig still">${stillVig(m.vig)}</g></svg><span><b>${esc(m.name)}</b>${about && `<small>${esc(about)}</small>`}</span></button></h4>${items && `<ul class="dish-list">${items}</ul>`}</li>`;
   const inCity = rows.filter((r) => r.map?.in), rest = rows.filter((r) => r.map && !r.map.in);
   // miejsce w stolicy bez dania (np. okienko na wino): wiersz z samą nazwą
   const city = inCity.map((r) => r.dishes.map((id) => dish(r, id, r.name)).join('') || `<li><button class="dish-row" data-place="${esc(r.id)}"><span class="place-nostamp" aria-hidden="true"></span><span class="dish-text"><strong>${esc(r.name)}</strong></span></button></li>`).join('');

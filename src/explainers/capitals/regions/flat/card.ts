@@ -130,7 +130,7 @@ function popUp(scene: HTMLElement) {
 
 /** Składanie kartki z daniem (B-255): trzy części z kopią treści, każda na zawiasie u dołu poprzedniej, rozkładają się
  *  po kolei w dół (`open`) albo składają z powrotem. Na czas ruchu zastępują prawdziwą treść (pierwsze dziecko `el`). */
-async function fold(el: HTMLElement, open: boolean) {
+export async function fold(el: HTMLElement, open: boolean) {
   if (still()) return;
   const src = el.firstElementChild as HTMLElement, h = el.clientHeight / 3, rig = document.createElement('div');
   rig.className = 'fm-folds'; rig.setAttribute('aria-hidden', 'true'); rig.inert = true;

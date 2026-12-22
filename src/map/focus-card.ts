@@ -7,8 +7,10 @@
 // main.ts (FocusCardOps), bo zna router i fokus.
 import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
+import { stillVig } from '../panel';
 import { DIORAMA } from '../demo-flags';
 import { REGION_CAPITALS } from '../region-capitals';
+import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { createFlatCard, type FlatCard } from '../explainers/capitals/regions/flat/card';
 
 /** Mapa z papieru planszy i tagi stolicy dla regionów z fokusem (SEAMLESS_REGIONS w main.ts). */
@@ -92,6 +94,19 @@ export async function placeRows(code: string, ids: string[]) {
     const [name, ...rest] = t.name.split(' · ');
     const s = R.spots[id], map = s.stamp ? { in: true, name: REGION_CAPITALS[code].name, vig: vigs[R.cityVig] } : { in: false, name: s.name ?? name, vig: vigs[s.vig ?? R.cityVig] };
     return [{ id, name, about: rest.join(' · ') || undefined, dishes: t.dishes ?? [], map }];
+  });
+}
+
+export { dishBody, dropDishCard, showDishCard } from './dish-card';
+export interface DishPlaceRow { id: string; name: string; town?: string; vig: string; at?: [number, number] }
+/** Miejsca regionu, przy których stoi danie: nazwa, winieta i punkt; miejsce w stolicy ma jej winietę i punkt (`town`). */
+export async function dishPlaces(code: string, dish: string): Promise<DishPlaceRow[]> {
+  const l = await load(code);
+  if (!l) return [];
+  const where = PLOT_WHERE[l.R.city] ?? {}, rows = await placeRows(code, l.TAGS.flatMap((t) => (t && t.chip !== false && t.dishes?.includes(dish) ? [t.id] : [])));
+  return rows.map(({ id, name, map }) => {
+    const s = l.R.spots[id], at = map.in ? REGION_CAPITALS[code].coords : s.at ?? where[id] ?? where[s.near ?? ''];
+    return { id, name: map.in ? name : map.name, town: map.in ? map.name : undefined, vig: stillVig(map.vig), at: at as [number, number] | undefined };
   });
 }
 
