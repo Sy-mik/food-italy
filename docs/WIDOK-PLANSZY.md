@@ -572,6 +572,10 @@ Pizzeria, Caffè Gambrinus i zatoka stoją w lupie na morzu na południowy zach�
 
 Na planszy w telefonie krążek dania ma 24 px (było 20), a dotyk łapie też 8 px dookoła karteczki (28 px), więc pole ma 44 px wysokości; między sąsiadami wygrywa bliższy, a krążek przed dolnym brzegiem ikony nad nim (`pick` w `src/map/place-icons.ts`). W rzędzie krążki stoją co 26 px, więc na szerokość pole jest mniejsze. Od karteczek pod ikonami (ten sam dzień) widać na planszy wszystkie krążki; wcześniej w ciasnych regionach część chowała się do przybliżenia. Komputer bez zmian. Sprawdza to `node scripts/check-board-touch.mjs <adres>`.
 
+## Lupa Palermo nad miastem (22 grudnia 2026)
+
+Na prośbę właściciela lupa stoi na morzu nad Palermo, a nie na południowy zachód od wyspy (tak było w B-224). Miejsce dały dwie zmiany: pole mapy planszy (`viewBox` w `sicilia.flat.json`, `pad` w `scripts/flat-map/regions.mjs`) sięga 64 km wyżej, a fokus Sycylii na mapie kraju ma własny kadr (`FOCUS_FRAME` w `src/main.ts`): z lupą, bez pustego morza do Lampedusy. Pelagie są przez to poza kadrem fokusu; nie ma tam dań, a mapę można przesunąć.
+
 ## Wstecz z planszy do regionu (22 grudnia 2026)
 
 Decyzja właściciela, zamiast B-138 i historii z D-053. Na komputerze „wstecz”, Esc i przycisk w panelu planszy stolicy (teraz „← Lazio”, nie „← All of Italy”) wracają do regionu, z którego ją otwarto; następny „wstecz” wraca do całych Włoch w kadrze sprzed regionu. „Dalej” otwiera region, potem planszę. Telefon bez zmian: tam region od razu jest planszą.

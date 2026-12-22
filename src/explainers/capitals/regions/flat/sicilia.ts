@@ -168,9 +168,9 @@ export const REGION: FlatRegion = {
     pasticceria: { stamp: [114, -26], short: 'Pasticceria' },
   },
   cityVig: 'palermo', cityOff: [4, -46],
-  // lupa starego miasta na morzu na południowy zachód od wyspy: nad Palermo nie ma miejsca (Mondello, Liparyjskie, pasek przycisków)
+  // lupa starego miasta na morzu nad Palermo; miejsce na nią na mapie kraju robi FOCUS_FRAME w src/main.ts
   inset: {
-    off: [-40, 138], r: 52, center: [13.3620, 38.1163], span: 1.05, title: 'Palermo · centro',
+    off: [-6, -101], r: 48, center: [13.3620, 38.1163], span: 1.05, title: 'Palermo · centro',
     // punkty z OpenStreetMap, lekko rozsunięte. Kiosk z meusą i friggitoria nie mają w opisie adresu: stoją tam, gdzie to
     // danie sprzedają (Antica Focacceria San Francesco, targ Capo)
     at: {
@@ -190,6 +190,6 @@ export const REGION: FlatRegion = {
   towns: { messina: 'Messina', siracusa: 'Siracusa', agrigento: 'Agrigento', enna: 'Enna', caltanissetta: 'Caltanissetta' },
   outAreas: ['Calabria'], seas: ['Mar Tirreno', 'Mar Ionio', 'Canale di Sicilia'],
   decor: peak('etna', 'Etna', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(4, 98, 0.36)}</g>`,
-  frame: [-205, -150, 215, 182],
+    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
+  frame: [-205, -206, 215, 165],
 };
