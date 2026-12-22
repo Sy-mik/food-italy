@@ -6,6 +6,8 @@ export const REGION_EN: Record<string, string> = {
   '17': 'Basilicata', '18': 'Calabria', '19': 'Sicily', '20': 'Sardinia',
 };
 export const regionName = (code: string) => REGION_EN[code] ?? code;
+/** Adres strony regionu (region/<slug>/): strony robi scripts/build-pages.ts, linkuje do nich src/share.ts. */
+export const regionSlug = (code: string) => regionName(code).toLowerCase().replace(/[^a-z]+/g, '-');
 
 /** Angielskie nazwy miast tam, gdzie turysta zna miasto pod inną nazwą (B-090: podpisy lokali i link GetYourGuide).
  *  Klucz to nazwa gminy z danych (`comune`, po włosku); miasta bez angielskiej nazwy zostają po włosku. */

@@ -9,7 +9,7 @@ import type { TagInfo } from '../src/explainers/capitals/engine';
 import { dishPlaces } from '../src/dish-places';
 import { CATEGORIES } from '../src/categories';
 import { PROVINCE_NAMES } from '../src/province-names';
-import { cityName, regionName } from '../src/strings';
+import { cityName, regionName, regionSlug } from '../src/strings';
 
 /** Publiczny adres strony (canonical i sitemap). Po przejściu na własną domenę zmień tutaj i w <link rel="canonical"> stron HTML. */
 const SITE = 'https://sy-mik.github.io/food-italy/';
@@ -21,7 +21,6 @@ if (!ICON) throw new Error('build-pages: no icon link in index.html');
 const read = (dir: string): unknown[] => readdirSync(join(root, 'data', dir)).filter((f) => f.endsWith('.json')).sort()
   .map((f) => JSON.parse(readFileSync(join(root, 'data', dir, f), 'utf8')));
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const slug = (code: string) => regionName(code).toLowerCase().replace(/[^a-z]+/g, '-');
 const list = (xs: string[]) => (xs.length ? `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
 
 const regions = read('regions').map((r) => RegionFileSchema.parse(r));
@@ -78,7 +77,7 @@ ${body}
 }
 
 for (const r of regions) {
-  const code = r.region, name = regionName(code), up: [string, string] = [`region/${slug(code)}/`, name];
+  const code = r.region, name = regionName(code), up: [string, string] = [`region/${regionSlug(code)}/`, name];
   for (const d of r.dishes) {
     const img = plate(d.id), en = d.name.en && d.name.en !== d.name.it ? d.name.en : '';
     // teksty miejsc to podpisy rysunków planszy, więc stoją pod jej nazwą i z linkiem do niej
@@ -107,7 +106,7 @@ ${staples.length ? `<p class="lede">The cuisine of ${esc(name)} is built on: ${e
 }
 const total = regions.reduce((n, r) => n + r.dishes.length, 0);
 page('dishes/', `All ${total} regional dishes of Italy`, `${total} Italian dishes, region by region, each with where it comes from and what to drink with it.`, [['dishes/', 'All dishes']],
-  `<h1>Dishes of Italy, region by region</h1>${regions.map((r) => `<h2><a href="${BASE}region/${slug(r.region)}/">${esc(regionName(r.region))}</a></h2>${list(r.dishes.map(dishLink))}`).join('')}`);
+  `<h1>Dishes of Italy, region by region</h1>${regions.map((r) => `<h2><a href="${BASE}region/${regionSlug(r.region)}/">${esc(regionName(r.region))}</a></h2>${list(r.dishes.map(dishLink))}`).join('')}`);
 urls.push('drinks/', 'seasons/');
 
 const css = (f: string) => readFileSync(join(root, 'src', f), 'utf8');

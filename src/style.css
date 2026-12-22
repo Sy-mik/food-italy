@@ -407,6 +407,10 @@ svg.place-glyph { position: static; flex: none; width: 40px; height: 40px; }
 .mark-btn span { font-size: 16px; line-height: 1; }
 .mark-tried[aria-pressed='true'] { background: var(--tried); color: #fff; }
 .mark-want[aria-pressed='true'] { background: var(--want); color: var(--ink); }
+a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
+.share-btn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.share-btn span { font-size: inherit; line-height: inherit; }
+.share-row { margin: 10px 0 16px; }
 .mark-note { flex-basis: 100%; color: var(--ink-muted); font-size: 12.5px; }
 
 .dish-row { position: relative; }
