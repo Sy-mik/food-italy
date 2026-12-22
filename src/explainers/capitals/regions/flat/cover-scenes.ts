@@ -25,10 +25,12 @@ const ALT: Record<string, string> = {
   'belice-a': 'Poster-style drawing: a ruined Greek temple of Selinunte by the sea whose columns are stacks of green olives; one column is broken off, and a whole olive and a halved one with its stone lie on the dark ground next to two people',
   'belice-b': 'Poster-style drawing: a giant green olive falls from its branch towards a net held by four pickers, with olive trees behind on ochre ground under a red sky',
   'belice-c': 'Poster-style drawing: the black bread of Castelvetrano as a hill, cut open at one end with a slice lying beside it; the sesame seeds on the crust turn into a flock of sheep near the top, watched by a shepherd',
+  'ragusano-a': 'Poster-style drawing: the old stone bridge of Ragusa seen along its arches, with giant blocks of Ragusano cheese roped in pairs and hung over the parapet, darker the further away they are; people wave from the bridge, and two red-brown cows and a herdsman stand below',
+  'ragusano-b': 'Poster-style drawing: a dark Ragusano donkey seen from the front with two giant blocks of Ragusano cheese roped over its back, led by a man in a straw hat, with a hill town under a blue dome and a dry-stone wall behind',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], ragusano: ['a', 'b'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
