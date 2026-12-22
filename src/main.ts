@@ -632,6 +632,7 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   // B-229: z dania z powrotem do jego regionu („← Lazio”, kliknięcie regionu): wpis dania znika, zamiast powtórzyć adres fokusu
   if (how === 'push' && code === focusCode && history.state?.fmFocusDish) { history.back(); return; }
   const hash = focusHash(code);
+  if (how === 'push' && code !== focusCode) dropFrame(); // losuje tylko nowe wejście: plansza i „wstecz” z niej mają tę samą ramę
   if (how === 'push') ownFocus();
   if (!focusCode) {
     focusUnder = (how === 'replace' && history.state?.fmFocus && dishUnder?.code === code && dishUnder) || { panel: state.panel, region: state.selectedRegion, t: state.transform };
@@ -663,7 +664,6 @@ function frameSync() {
   const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined, frame = document.querySelector<HTMLElement>('.map-frame')!;
   document.getElementById('map-wrap')!.classList.toggle('dio-frame', !!R);
   if (R) frame.className = `fm-frame map-frame ${pickFrame(R, true)}`;
-  else dropFrame();
   // roślina regionu; bez rysowania od nowa przy każdej zmianie, żeby otwarta karteczka została otwarta
   if (frame.dataset.code !== (R?.code ?? '')) { frame.dataset.code = R?.code ?? ''; frame.innerHTML = regionPlant(R?.code); }
 }
