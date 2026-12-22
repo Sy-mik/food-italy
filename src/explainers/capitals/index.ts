@@ -18,7 +18,7 @@ import { CITIES } from './cities';
 import { CAPITAL_OF_REGION } from './members';
 import { regionName } from '../../strings';
 import { dishRowsHtml, placeRowsHtml } from '../../panel';
-import { hasShield, shieldSvg } from './shields';
+import { shieldSvg } from './shields';
 import { regionFlag } from '../../region-flag';
 import { demo } from '../../demo-flags';
 import { applyThumbs, createMinimap, thumbImg } from './demos';
@@ -290,7 +290,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     const rows = paper ? groups.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: t.id, name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [] }; }) : [];
     if (paper) groups.forEach(({ t }) => (t.dishes ?? []).forEach((d) => seen.add(d)));
     const html = paper ? '' : town.length
-      ? `<div class="cp-town"><p class="cp-town-h">${hasShield(id) ? shieldSvg(id, 26) : ''}<span>In ${esc(city.name)}</span><small>${town.length} places</small></p>${town.map(place).join('')}</div>
+      ? `<div class="cp-town"><p class="cp-town-h">${shieldSvg(id, 26)}<span>In ${esc(city.name)}</span><small>${town.length} places</small></p>${town.map(place).join('')}</div>
         ${out.length ? `<p class="cp-town-h cp-town-out"><span>Around ${esc(city.name)}</span><small>${out.length} places</small></p>` : ''}${out.map(place).join('')}`
       : groups.map(place).join('');
     const own = new Set(city.dishes);
@@ -557,9 +557,9 @@ export const mount: MountExplainer = (root, close, ctx) => {
     board?.destroy(); board = null;
     minimap?.destroy(); minimap = null;
     $<HTMLElement>('.cp-head h1').textContent = city.name;
-    $<HTMLElement>('.cp-shield').innerHTML = hasShield(id) ? shieldSvg(id, 34) : '';
+    $<HTMLElement>('.cp-shield').innerHTML = shieldSvg(id, 34);
     // w miejscu mapy nazwa i herb stoją tylko w panelu obok (karta na planszy jest ukryta)
-    if (side) sideBox.querySelector('.cp-side-shield')!.innerHTML = hasShield(id) ? shieldSvg(id, 30) : '';
+    if (side) sideBox.querySelector('.cp-side-shield')!.innerHTML = shieldSvg(id, 30);
     $<HTMLElement>('.cp-lede').textContent = city.lede;
     if (side) {
       const code = regionOf(id);

@@ -219,9 +219,8 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 }
 #map.detail .region-label, .region-label.label-hidden { opacity: 0; }
 
-/* stolice regionów: kropka i nazwa, stolica z planszą „Food capitals” jako pikselowy herb; pod nimi specjały (pieczątki dań) */
+/* stolice regionów: herb (capitals/shields.ts) i nazwa */
 .capital-btn { cursor: pointer; outline: none; }
-.capital-dot { fill: var(--ink); stroke: var(--paper-light); stroke-width: 1.6px; }
 .capital-name {
   font: 600 11px var(--font-ui); fill: var(--ink);
   paint-order: stroke; stroke: var(--paper-light); stroke-width: 3px; stroke-linejoin: round;
@@ -229,15 +228,14 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .capital.built .capital-name { font-weight: 700; font-size: 13px; fill: var(--accent); }
 .capital-shield { filter: drop-shadow(1.5px 1.5px 0 rgb(42 28 18 / 0.35)); }
 .capital-mark { transition: transform 0.15s; }
-/* danie flagowe przy stolicy (B-230): tylko w warstwie Dishes i na mapie kraju; po przybliżeniu
+/* danie flagowe przy stolicy (B-230): tylko z włączonym filtrem kategorii, w warstwie Dishes i na mapie kraju; po przybliżeniu
    pieczątka przy stolicy myliłaby się z miejscem dania (np. culurgiones są z Ogliastry, nie z Cagliari) */
 .capital-dish .hit { fill: transparent; }
 .capital-dish use { pointer-events: none; }
-.capital.solo .capital-btn { display: none; }
+.capital.solo .capital-btn, .capital.bare .capital-name { display: none; }
 #map:is(.detail, .region-focus, .layer-passport, .layer-thread, .layer-areas) .capital-dish { display: none; }
 .capital-btn:hover .capital-mark, .capital-btn:focus-visible .capital-mark { transform: scale(1.35); }
 .capital-btn:hover .capital-name, .capital-btn:focus-visible .capital-name, .capital.selected .capital-name { text-decoration: underline; }
-.capital-btn:focus-visible .capital-dot { stroke: #e0a21a; stroke-width: 3px; }
 .capital-btn:focus-visible .capital-shield { filter: drop-shadow(0 0 2px #e0a21a) drop-shadow(0 0 2px #e0a21a); }
 
 .marker { cursor: pointer; outline: none; }

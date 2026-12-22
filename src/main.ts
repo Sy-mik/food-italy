@@ -24,7 +24,7 @@ import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/id
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION, type CapitalId } from './explainers/capitals/members';
 import { SEASON_OF } from './explainers/seasons/members';
 import type { ExplainerContext } from './explainers';
-import { hasShield, shieldRects } from './explainers/capitals/shields';
+import { shieldArt } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
@@ -944,8 +944,10 @@ interface Capital {
   side: 'r' | 'l';
   /** danie flagowe regionu (pierwsze `featured` w danych, B-230) i przesunięcie jego pieczątki od znaku w px ekranu */
   dish?: { d: DishEntry; dx: number; dy: number };
-  /** telefon, cały kraj: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
+  /** telefon, cały kraj, włączony filtr: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
   solo?: boolean;
+  /** telefon, cały kraj: sam herb bez nazwy, odsunięty od sąsiadów o tyle px ekranu */
+  bare?: [number, number];
 }
 let capitals: Capital[] = [];
 
@@ -977,29 +979,30 @@ function placeCapitals(k: number) {
     c.side = !hit(right, block) || hit(left, block) ? 'r' : 'l';
     taken.push(c.side === 'r' ? right : left);
   };
+  // dania stoją na mapie kraju tylko z włączonym filtrem kategorii; bez niego same herby
+  const filtered = state.activeCats.size < Object.keys(CATEGORIES).length;
   const flagship = (c: Capital) => {
+    if (!filtered) return undefined;
     // z filtrem kategorii, gdy żadne `featured` nie pasuje: pierwsze pasujące danie regionu
     const ds = mapDesign() === 'voxel' ? [] : dishesByRegion(c.code).filter((x) => state.activeCats.has(x.category));
     return ds.find((x) => x.featured) ?? ds[0];
   };
-  const box = (c: Capital, [dx, dy]: number[]): Box => [c.x * k + dx - FM_R, c.y * k + dy - FM_R, c.x * k + dx + FM_R, c.y * k + dy + FM_R];
-  // herb i nazwa mieszczą się obok pieczątki dopiero po przybliżeniu
+  const box = (c: Capital, [dx, dy]: number[], r = FM_R): Box => [c.x * k + dx - r, c.y * k + dy - r, c.x * k + dx + r, c.y * k + dy + r];
+  // nazwy miast mieszczą się dopiero po przybliżeniu: z daleka sam herb albo (z filtrem) sama pieczątka dania
   if (isPhone() && k < 1.8 && layers.layer === 'capitals') for (const c of order) {
-    const d = flagship(c);
-    if (!d) continue;
-    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i) => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p), taken)) ?? [0, 0];
-    c.dish = { d, dx: spot[0], dy: spot[1] };
-    c.solo = true;
+    const d = flagship(c), r = d ? FM_R : CAP_BUILT_R;
+    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i): [number, number] => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p, r), taken)) ?? [0, 0];
+    if (d) { c.dish = { d, dx: spot[0], dy: spot[1] }; c.solo = true; } else c.bare = spot;
     dots.delete(c);
-    taken.push(box(c, spot));
+    taken.push(box(c, spot, r));
   }
   // miasta z planszą pierwsze, żeby nazwy sąsiadów ich nie wypychały
-  for (const c of order) if (c.built && !c.solo) placeName(c);
-  for (const c of order) if (!c.built && !c.solo) placeName(c);
+  for (const c of order) if (c.built && !c.solo && !c.bare) placeName(c);
+  for (const c of order) if (!c.built && !c.solo && !c.bare) placeName(c);
   // pieczątka dania flagowego: najbliższe wolne miejsce wokół znaku, najpierw po stronie bez nazwy (B-230)
   for (const c of order) {
     const d = flagship(c);
-    if (!d || c.solo) continue;
+    if (!d || c.solo || c.bare) continue;
     const away = c.side === 'r' ? -1 : 1, block = [...dots.values(), ...taken];
     const spot = [26, 34, 44].flatMap((r) => [[away * r, 0], [away * r * 0.7, -r * 0.7], [away * r * 0.7, r * 0.7], [0, -r], [0, r], [-away * r * 0.7, -r * 0.8], [-away * r * 0.7, r * 0.8]]).find((p) => !hit(box(c, p), block));
     if (!spot) continue;
@@ -1049,24 +1052,21 @@ function drawCapitals() {
   btn.append('text').attr('class', 'capital-name');
   drawFlagships(enter.merge(sel));
   const all = enter.merge(sel);
-  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion).classed('solo', (c) => !!c.solo);
+  all.classed('built', (c) => c.built).classed('selected', (c) => c.code === state.selectedRegion).classed('solo', (c) => !!c.solo).classed('bare', (c) => !!c.bare);
   // herb stolicy przybliża region (fokus, B-131, B-153) zamiast otwierać planszę; w fokusie jego regionu otwiera planszę
   const opensCity = (c: Capital) => c.built && (!canFocus(c.code) || c.code === focusCode);
   all.select('g.capital-btn')
+    .attr('transform', (c) => (c.bare ? `translate(${c.bare})` : null))
     .attr('aria-label', (c) => opensCity(c) ? `${c.name}: open the city` : canFocus(c.code) ? `${c.name}: zoom to ${regionName(c.code)}` : `${c.name}, capital of ${regionName(c.code)}: open the region`);
-  // znak (herb albo kropka) się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
+  // herb się nie zmienia, więc rysowany raz, przy wejściu; drawCapitals biegnie przy zoomie
   // pilot ?seamless (B-086): herb stolicy gaśnie pod mapą z papieru regionu (.seamless-under, src/map/seamless.ts); nazwa zostaje
   if (SEAMLESS) enter.select('g.capital-mark').classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code))
     .attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
   enter.select<SVGGElement>('g.capital-mark').each(function (c) {
-    const g = select(this);
-    // stolica bez planszy 3×3 (Aosta, Trento, Trieste, Ancona: BOARDLESS) otwiera mapę z papieru, ale herbu nie ma: kropka
-    if (c.built && hasShield(CAPITAL_OF_REGION[c.code])) {
-      // pikselowy herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
-      const city = CAPITAL_OF_REGION[c.code], sc = (CAP_BUILT_R * 1.8) / 12;
-      g.append('g').attr('class', 'capital-shield').attr('shape-rendering', 'crispEdges')
-        .attr('transform', `translate(${-6 * sc},${-7 * sc}) scale(${sc})`).html(shieldRects(city));
-    } else g.append('circle').attr('class', 'capital-dot').attr('r', CAP_R);
+    // herb miasta (capitals/shields.ts): tarcza 12×14 przeskalowana do ok. 18×21 px, środkiem w mieście
+    const sc = (CAP_BUILT_R * 1.8) / 12;
+    select(this).append('g').attr('class', 'capital-shield')
+      .attr('transform', `translate(${-6 * sc},${-7 * sc}) scale(${sc})`).html(shieldArt(CAPITAL_OF_REGION[c.code]));
   });
   all.select('text.capital-name').text((c) => c.name)
     .attr('x', (c) => (c.side === 'r' ? 1 : -1) * ((c.built ? CAP_BUILT_R : CAP_R) + 4))
@@ -1239,7 +1239,7 @@ function updateLevel() {
   // „This month” pokazuje tylko swoje piny, więc podpis mówi o nich, a nie o miastach; po przybliżeniu podpis się nie
   // zmienia, bo prowincji się nie klika (B-147)
   levelBadge.textContent = layers.layer === 'this-month' ? 'This month · pick a pin for the seasons calendar'
-    : 'Tap a dish or a region';
+    : 'Tap a region';
   if (detail && !provinces.length) provincesReady.then(() => { drawProvinces(); drawFocus(); rescale(); });
   rescale();
 }
