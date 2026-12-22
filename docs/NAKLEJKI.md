@@ -11,7 +11,7 @@ Pierwsza wersja z 12 grudnia 2026 opisywała naklejki (wzór: Pizzo i Tropea w `
 
 Liczby niżej pochodzą z tego kodu. Na mapie 1 jednostka = 1 km, jak w `regions/flat/`.
 
-**Stan kodu:** od 21 grudnia 2026 diorama jest domyślna na Sardynii (decyzja Szymona, D-114), na planszy i w płynnym przybliżaniu mapy kraju (tam rama tylko w fokusie regionu). Rysuje ją SVG, a teren i morze to obraz z `dio-paint.ts`; `?dio=off` przywraca dawny wygląd. Bez paralaksy, wstawania i kołysania figurek (są tylko na Canvas). Pozostałe mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
+**Stan kodu:** od 21 grudnia 2026 diorama jest domyślna na Sardynii (decyzja Szymona, D-114), na planszy i w płynnym przybliżaniu mapy kraju (tam rama tylko w fokusie regionu). Rysuje ją SVG, a teren i morze to obraz z `dio-paint.ts`; `?dio=off` przywraca dawny wygląd. Bez paralaksy, wstawania i kołysania figurek (są tylko na Canvas). 22 grudnia 2026 doszła Sycylia (B-246), na razie z dawnymi winietami; ląd sąsiada za morzem (Kalabria) to blady arkusz (`splitCoast` w `dio-paint.ts`), a granica na lądzie wymaga jeszcze maski. Region może mieć własne ramy (`frames`, losowane przy wejściu, `frame.ts`): Sycylia ma majolikę w kolorach Caltagirone, samą albo z cytrynami. W lewym dolnym rogu ramy rośnie klikalna roślina regionu (`src/region-plant.ts`, prototyp B-251: opuncja). Pozostałe mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
 
 - silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056): zrobione;
 - winiety Sardynii w nowym stylu (B-013): zrobione (`VIG_DIO` w `art-dio.ts`, `dio.vig` w `sardegna-board.ts`), na mapie SVG od 21 grudnia; `VIG` zostaje pod `?dio=off`; duża karta Sardynii pokazuje od B-067 własne sceny wszystkich miejsc, a nie winiety.
@@ -94,6 +94,16 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
     - rama rysuje się raz na rozmiar kadru.
 
     W każdej klatce zostaje tylko składanie bitmap, ruch, ton światła i rama. Rozmycia, cienie i filtry są dozwolone tylko w tym, co się wypala.
+
+## Kolejny region w dioramie
+
+Wzory: Lacjum (sąsiedzi na lądzie) i Sycylia (wyspa). Zasada Szymona z 22 grudnia 2026: każdy region ma własny charakter, a jego stolica jest najważniejszym obrazkiem na mapie.
+
+1. **Rama z regionu.** Motyw i kolory biorą się z historii albo rzemiosła regionu (Lacjum: wilczyca kapitolińska, Sycylia: majolika z Caltagirone), najlepiej w 2–3 wersjach losowanych przy wejściu (`frames`). Symbol musi być czytelny na telefonie i nie może chować się pod przyciskami.
+2. **Stolica dostojna.** Większy obrazek i purpurowa karteczka są już dla wszystkich regionów. Przy przerysowaniu stolica dostaje najbardziej rozpoznawalną budowlę i cokół z ozdobą w kolorach regionu, jak Rzym.
+3. **Pozostałe miejsca spokojniejsze.** Jeden znak miejsca i duży produkt z przodu, bez cokołu, żeby nie konkurowały ze stolicą.
+4. **Granica na lądzie** wymaga maski (`mask`, `src/map/clip/<region>.json`). Wyspom i regionom za cieśniną wystarcza podział wybrzeża (`splitCoast`).
+5. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
 
 ## Sprawdzenie
 

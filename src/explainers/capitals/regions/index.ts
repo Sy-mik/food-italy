@@ -65,7 +65,7 @@ export async function prepare(cityId: string) {
 function lazyFlat(cityId: string): RegionModel | undefined {
   const f = flatLoaded.get(cityId), base = (CITIES as Record<string, City>)[cityId];
   if (!f || !base) return undefined;
-  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && cityId === 'roma') }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard };
+  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && (cityId === 'palermo' || cityId === 'roma')) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard };
 }
 /** ?render=canvas: mapa z papieru Sardynii na Canvas (flat/canvas.ts, B-056, D-012); domyślnie zostaje SVG */
 const canvasMap = () => new URLSearchParams(location.search).get('render') === 'canvas';

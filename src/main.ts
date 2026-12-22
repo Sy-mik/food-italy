@@ -27,6 +27,7 @@ import type { ExplainerContext } from './explainers';
 import { hasShield, shieldRects } from './explainers/capitals/shields';
 import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './map-layers';
 import { areaById, spotById, visibleAreas } from './areas';
+import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
 import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
 import type { Seamless } from './map/seamless';
@@ -80,8 +81,8 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Regiony w stylu dioramy (Lacjum, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-const dioramas = new Set(DIORAMA ? ['12', '20'] : []);
+/** Regiony w stylu dioramy (Lacjum, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+const dioramas = new Set(DIORAMA ? ['12', '19', '20'] : []);
 /** ich własne ramy (R.frames) po wczytaniu mapy */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
@@ -103,7 +104,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // paczka 2 B-096 (B-104): centrum
   '12': () => Promise.all([import('./explainers/capitals/regions/flat/lazio'), import('./map/clip/lazio.json')])
-    .then(([m, c]) => (dioramas.has('12') ? { R: { ...m.REGION, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, clip: c.default, dio: true } : { R: m.REGION, clip: c.default })),
+    .then(([m, c]) => (dioramas.has('12') ? { R: { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, clip: c.default, dio: true } : { R: m.REGION, clip: c.default })),
   '13': () => Promise.all([import('./explainers/capitals/regions/flat/abruzzo'), import('./map/clip/abruzzo.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '10': () => Promise.all([import('./explainers/capitals/regions/flat/umbria'), import('./map/clip/umbria.json')])
@@ -134,7 +135,8 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // B-124: Sycylia (mapa z papieru zamiast pixel-artu, D-050)
   '19': () => Promise.all([import('./explainers/capitals/regions/flat/sicilia'), import('./map/clip/sicilia.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+    // diorama bez maski: warstwy morza sięgają 26 km od brzegu, a ląd Kalabrii wycina samo malowanie (dioCutout)
+    .then(([m, c]) => (dioramas.has('19') ? { R: m.REGION, dio: true } : { R: m.REGION, clip: c.default })),
 };
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
@@ -658,10 +660,12 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
 }
 /** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (dioramas), gdy jego spód jest już wczytany. */
 function frameSync() {
-  const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined;
+  const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined, frame = document.querySelector<HTMLElement>('.map-frame')!;
   document.getElementById('map-wrap')!.classList.toggle('dio-frame', !!R);
-  if (R) document.querySelector('.map-frame')!.className = `fm-frame map-frame ${pickFrame(R, true)}`;
+  if (R) frame.className = `fm-frame map-frame ${pickFrame(R, true)}`;
   else dropFrame();
+  // roślina regionu; bez rysowania od nowa przy każdej zmianie, żeby otwarta karteczka została otwarta
+  if (frame.dataset.code !== (R?.code ?? '')) { frame.dataset.code = R?.code ?? ''; frame.innerHTML = regionPlant(R?.code); }
 }
 /** Klasa mapy, podpisy naklejek i wyłączeni sąsiedzi po zmianie fokusu. */
 function focusSync() {
@@ -830,7 +834,7 @@ function rescaleFocusMarks() {
 }
 /** Kamera na region z fokusem: kadr jak zoomToFeature, ale co najmniej FOCUS_K; przy ograniczonym ruchu bez animacji. */
 /** Własny kadr regionu w fokusie [lon, lat]. Sycylia: z lupą nad Palermo, bez pustego morza do Lampedusy. */
-const FOCUS_FRAME: Record<string, [number, number][]> = { '19': [[11.95, 39.54], [15.66, 36.64]] };
+const FOCUS_FRAME: Record<string, [number, number][]> = { '19': [[11.95, 39.68], [15.66, 36.58]] };
 const focusFeature = (f: Geo<RegionProps>): Feature => {
   const c = FOCUS_FRAME[f.properties.reg_istat_code];
   return c ? { type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: c } } : f;

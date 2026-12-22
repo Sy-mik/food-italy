@@ -25,6 +25,7 @@ import { pickFrame } from './frame';
 import { still, watchMotion } from '../../../../motion-off';
 import { createCanvasMap, type MapLayer } from './canvas';
 import { isPhone } from '../../../../bottom-sheet';
+import { regionPlant } from '../../../../region-plant';
 import { SMALL_ICONS } from '../../../../demo-flags';
 import { createPlaceIcons, iconsOf } from '../../../../map/place-icons';
 
@@ -40,9 +41,9 @@ const U = 4;
 function titleSvg(R: FlatRegion) {
   const c = document.createElement('canvas').getContext('2d')!;
   c.font = 'italic 600 90px "Bodoni Moda", Georgia, serif';
-  const [x0, y] = R.titleAt ?? [R.frame[0] + 2, R.frame[1] + 12];
-  let x = x0;
-  return `<g class="fm-title">${[...R.name].map((ch, i) => {
+  const [x0, y0] = R.titleAt ?? [R.frame[0] + 2, R.frame[1] + 12], y = 0;
+  let x = 0;
+  return `<g class="fm-title" transform="translate(${x0} ${y0}) scale(${R.ui ?? 1})">${[...R.name].map((ch, i) => {
     const w = c.measureText(ch).width / 10, cx = x + w / 2, a = [-3, 2, -1.5, 3, -2.5, 1, 2.5, -2][i % 8];
     x += w + 1.6;
     return `<g transform="translate(${cx.toFixed(2)} ${y}) rotate(${a})"><g filter="url(#fm-paper)"><path fill="#fbf3df" d="M${(-w / 2 - 0.8).toFixed(2)}-6L${(w / 2 + 0.9).toFixed(2)}-5.6 ${(w / 2 + 0.6).toFixed(2)} 3.2 ${(-w / 2 - 0.6).toFixed(2)} 3z"/></g><text y="1.6" text-anchor="middle">${esc(ch)}</text></g>`;
@@ -144,7 +145,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, wyłącza je ?dio=off), tylko regiony z `R.dio` i bez sąsiadów */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia i Lacjum, wyłącza je ?dio=off) */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {
@@ -181,7 +182,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${pickFrame(R)}"></div>` : ''}`;
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${pickFrame(R)}">${regionPlant(R.code)}</div>` : ''}`;
     stagewrap?.classList.toggle('fm-dio-on', dio);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG

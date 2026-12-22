@@ -93,8 +93,6 @@ export function paintSheet(c: CanvasRenderingContext2D, k: number, path: Path2D,
   c.save(); c.strokeStyle = 'rgba(255,252,240,.6)'; c.lineWidth = 0.2; c.lineJoin = 'round'; c.stroke(path); c.restore();
 }
 
-/** ląd sąsiadów: blady arkusz pod regionem */
-const NEIGHBOUR = '#e3dccb';
 /** Maska regionu z sąsiadami na lądzie (R.mask, stopnie) jako ścieżka w km mapy; przelicznik jak w generatorze (flat-map). */
 function maskPath({ mask, geo: { center: [lat, lon] } }: FlatRegion) {
   if (!mask) return null;
@@ -105,6 +103,21 @@ function maskPath({ mask, geo: { center: [lat, lon] } }: FlatRegion) {
   }
   return p;
 }
+/** Ląd sąsiadów w kadrze (Kalabria na mapie Sycylii, wszystko wokół Lacjum): blady arkusz, kolor jak `.nb` w flat.css. */
+const NEIGHBOUR = '#e3dccb';
+/** Wybrzeże regionu i ląd sąsiadów, po pierwszym punkcie każdego konturu: w granicy regionu z zapasem 4 km (wysepki, których ISTAT nie ma).
+ *  Tylko regiony oddzielone od sąsiadów morzem; granica na lądzie to wspólny kontur, więc dzieli go maska (R.mask, maskPath). */
+function splitCoast(c: CanvasRenderingContext2D, R: FlatRegion) {
+  if (R.mask) return { own: new Path2D(R.geo.coast), nb: new Path2D() };
+  const own = new Path2D(), nb = new Path2D(), reg = R.geo.region ? new Path2D(R.geo.region) : null;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineWidth = 8;
+  for (const d of R.geo.coast.split(/(?=M)/)) {
+    const [x, y] = d.match(/-?\d*\.?\d+/g)!.map(Number);
+    (!reg || c.isPointInPath(reg, x, y) || c.isPointInStroke(reg, x, y) ? own : nb).addPath(new Path2D(d));
+  }
+  c.restore();
+  return { own, nb };
+}
 
 /** Rysuje na płótnie `c` prostokąt mapy `box` [x, y, w, h] km, `k` pikseli na km. `false`: przerwane, bo `live()` już nie jest prawdą. */
 export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live: () => boolean) => Promise<boolean>;
@@ -114,11 +127,11 @@ export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live:
 export const cutouts = new Map<string, { url: string; box: number[]; k: number }>();
 
 /** Spód mapy SVG w stylu dioramy: całe morze, arkusze, zgięcia i ton złotej godziny w jednym obrazie. Oddaje wątek
- *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Region z sąsiadami na lądzie: ich ląd to blady arkusz,
- *  a na nim arkusze regionu w masce (R.mask). */
+ *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Sąsiedzi za morzem: splitCoast; sąsiedzi na
+ *  lądzie: blady arkusz, a na nim arkusze regionu w masce (R.mask). */
 export function dioPainter(R: FlatRegion): BasePainter {
-  const [VX, VY, VW, VH] = R.geo.viewBox, coast = new Path2D(R.geo.coast);
-  const sheets = [coast, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
+  const [VX, VY, VW, VH] = R.geo.viewBox, coast = new Path2D(R.geo.coast), { own, nb } = splitCoast(ctx2d(canvas(1, 1)), R);
+  const sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   const mask = maskPath(R);
   const tick = () => new Promise<void>((r) => setTimeout(r, 0));
   return async (cv, box, k, live) => {
@@ -145,13 +158,14 @@ export function dioPainter(R: FlatRegion): BasePainter {
         c.save(); if (mask) c.clip(mask, 'evenodd'); paintSheet(c, k, p, i); c.restore();
       }
     }
+    if (R.geo.region) paintSheet(c, k, nb, 0, NEIGHBOUR);
     // zgięcia mapy przez środek (zasada 10): jasna i ciemna linia
     for (const [d, col] of [[0, 'rgba(255,250,235,.22)'], [0.35, 'rgba(20,10,0,.16)']] as const) {
       c.fillStyle = col; c.fillRect(VX + VW / 2 + d, box[1], 0.35, box[3]); c.fillRect(box[0], VY + VH / 2 + d, box[2], 0.35);
     }
     // ton złotej godziny (zasada 4) na spodzie; winiety i podpisy zostają w swoich kolorach
     // (ląd z gotowego spodu ma ten ton już z dioCutout, więc wtedy tylko morze)
-    if (ready) { const sea = new Path2D(R.geo.coast); sea.rect(...all); c.clip(sea, 'evenodd'); }
+    if (ready) { const sea = new Path2D(own); sea.rect(...all); c.clip(sea, 'evenodd'); }
     c.globalCompositeOperation = 'multiply'; c.globalAlpha = LIGHT.gradeA; c.fillStyle = LIGHT.grade; c.fillRect(...all);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     return true;
@@ -159,13 +173,14 @@ export function dioPainter(R: FlatRegion): BasePainter {
 }
 
 /** Spód regionu na przezroczystym tle do płynnego przybliżania mapy kraju (src/map/seamless.ts): warstwy morza przy
- *  brzegu i arkusze, bez głębokiego morza (to jest morze mapy kraju), zgięć i ramy. */
+ *  brzegu i arkusze, bez głębokiego morza (to jest morze mapy kraju), zgięć i ramy. Ląd sąsiadów wycięty: widać tam mapę kraju. */
 export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
-  const x = ctx2d(c), coast = new Path2D(R.geo.coast), sheets = [coast, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
+  const x = ctx2d(c), { own, nb } = splitCoast(x, R), sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
-  // region z sąsiadami: mapa kraju przycina go maską 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
-  paintSea(x, k, coast, !R.geo.region);
+  // region z maską: mapa kraju przycina go 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
+  paintSea(x, k, own, !R.mask);
+  if (R.geo.region) { x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(nb); x.restore(); }
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
   // ton złotej godziny tylko na lądzie: morze ma pasować do nieprzyciemnionego morza mapy kraju obok
-  x.save(); x.clip(coast); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
+  x.save(); x.clip(own); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
 }

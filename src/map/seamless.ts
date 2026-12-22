@@ -203,7 +203,7 @@ export function createSeamless(o: {
   /** tagi planszy stolicy (cities/<miasto>.ts): nazwy miejsc i ich dania */
   tags: TagInfo[];
   after: Element; projection: GeoProjection; mode: SeamlessMode;
-  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach */
+  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; regiony: splitCoast */
   dio?: boolean;
   region: () => SVGElement | null;
   /** elementy regionu na mapie kraju, które gasną razem z nim (cień lądu, granice prowincji) */
@@ -369,7 +369,7 @@ export function createSeamless(o: {
     if (dio) {
       await dioCutout(R, cv, [VX, VY, VW, VH], ppk);
       const url = await toUrl(cv);
-      if (!R.geo.region) cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
+      if (!R.mask) cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
       return url;
     }
     const c = cv.getContext('2d')!;
