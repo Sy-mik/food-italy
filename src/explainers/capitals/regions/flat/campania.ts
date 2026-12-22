@@ -98,11 +98,26 @@ export const REGION: FlatRegion = {
     sea: { stamp: [-12, 31], short: 'The gulf' },
   },
   cityVig: 'napoli', cityOff: [13, -30],
+  // lupa miasta na morzu na południowy zachód: wokół Neapolu nie ma miejsca (Pozzuoli, Wezuwiusz, Sorrento)
+  inset: {
+    off: [-41, 64], r: 30, center: [14.2520, 40.8405], span: 1.9, title: 'Napoli · centro',
+    // punkty z OpenStreetMap. Pizzeria nie ma w opisie adresu: stoi przy Via dei Tribunali, ulicy pizzerii
+    at: {
+      pizzeria: [14.2590, 40.8515], // Via dei Tribunali
+      gambrinus: [14.2485, 40.8367], // Via Chiaia 1, przy Piazza del Plebiscito
+      sea: [14.2605, 40.8309], // zatoka na wschód od Castel dell'Ovo
+    },
+    sea: [[14.2187, 40.8233], [14.2210, 40.8279], [14.2252, 40.8305], [14.2345, 40.8320], [14.2408, 40.8314], [14.2436, 40.8311], [14.2452, 40.8299], [14.2470, 40.8297], [14.2474, 40.8283], [14.2487, 40.8269], [14.2489, 40.8276], [14.2480, 40.8297],
+      [14.2500, 40.8297], [14.2514, 40.8320], [14.2524, 40.8336], [14.2545, 40.8349], [14.2553, 40.8372], [14.2572, 40.8384], [14.2601, 40.8377], [14.2590, 40.8405], [14.2640, 40.8440], [14.2800, 40.8480], [14.2900, 40.8480], [14.2900, 40.8150], [14.2187, 40.8150]],
+    // Via Toledo, Via dei Tribunali, Corso Umberto I
+    streets: [[[14.2484, 40.8376], [14.2487, 40.8415], [14.2490, 40.8439], [14.2494, 40.8472]], [[14.2535, 40.8497], [14.2585, 40.8514], [14.2634, 40.8530]], [[14.2560, 40.8441], [14.2610, 40.8471], [14.2679, 40.8516]]],
+    labels: [['CENTRO', 14.2445, 40.8500], ['QUARTIERI', 14.2425, 40.8425], ['CHIAIA', 14.2365, 40.8362]],
+  },
   areas: ['Cilento', 'Irpinia', 'Sannio'],
   towns: { benevento: 'Benevento', salerno: 'Salerno' },
   outAreas: ['Lazio', 'Molise', 'Puglia', 'Basilicata'], seas: ['Mar Tirreno'],
   decor: peak('cervati', 'Monte Cervati 1899 m', 2, 1)
-    + `<g color="#fbf4e4">${compass(-90, 70, 1.05)}</g>${scaleBar(-100, 110, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-70, 30, 0.32)}${mapBoat(-30, 80, 0.3)}</g>`,
+    + `<g color="#fbf4e4">${compass(-26, 74, 0.9)}</g>${scaleBar(-28, 112, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-110, 98, 0.32)}${mapBoat(8, 78, 0.3)}</g>`,
   frame: [-120, -120, 120, 120],
   // granica lądowa z Lazio, Molise, Apulią i Basilicatą: północ i wschód, bez wybrzeża
   borderClip: poly([[13.6, 41.35], [13.75, 41.15], [14.2, 41.1], [14.5, 41.0], [15.2, 40.75], [15.5, 40.4], [15.65, 40.05], [15.9, 39.95], [16.4, 40.6], [16.0, 41.6], [13.6, 41.7]]),

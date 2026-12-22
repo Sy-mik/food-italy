@@ -61,7 +61,7 @@ export const REGIONS = {
     istat: 'Campania', bands: [100, 400, 800, 1200, 1600], pad: [40, 24, 40, 26],
     marks: { caserta: 'Caserta', benevento: 'Benevento', avellino: 'Avellino', salerno: 'Salerno', cervati: 'Monte Cervati' },
     areas: { Cilento: [15.18, 40.32], Irpinia: [15.3, 41.05], Sannio: [14.72, 41.25], 'Costiera Amalfitana': [14.62, 40.6],
-      Lazio: [13.7, 41.45], Molise: [14.5, 41.58], Puglia: [15.5, 41.3], Basilicata: [15.8, 40.5], 'Golfo di Napoli': [14.15, 40.68], 'Mar Tirreno': [14.3, 40.1] },
+      Lazio: [13.7, 41.45], Molise: [14.5, 41.58], Puglia: [15.5, 41.3], Basilicata: [15.8, 40.5], 'Golfo di Napoli': [14.15, 40.68], 'Mar Tirreno': [14.69, 39.89] },
   },
   umbria: {
     istat: 'Umbria', bands: [300, 500, 800, 1200, 1700], pad: [36, 20, 40, 24],
