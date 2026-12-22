@@ -7,6 +7,8 @@
 // main.ts (FocusCardOps), bo zna router i fokus.
 import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
+import { DIORAMA } from '../demo-flags';
+import { REGION_CAPITALS } from '../region-capitals';
 import { createFlatCard, type FlatCard } from '../explainers/capitals/regions/flat/card';
 
 /** Mapa z papieru planszy i tagi stolicy dla regionów z fokusem (SEAMLESS_REGIONS w main.ts). */
@@ -78,15 +80,18 @@ function load(code: string): Promise<Loaded | null> {
 export function prefetch(code: string) { void load(code); }
 
 /** Miejsca z listy w panelu fokusu (`ids`: naklejki regionu, seamless.places) z nazwą karty, drugą częścią nazwy tagu
- *  („tomatoes on the volcano”) i daniami; miejsca bez karty pomija. */
+ *  („tomatoes on the volcano”) i daniami; miejsca bez karty pomija. `map`: nazwa i winieta z mapy, a dla miejsca w stolicy
+ *  (`in`) nazwa i winieta stolicy (placeGroupsHtml w panel.ts). */
 export async function placeRows(code: string, ids: string[]) {
   const l = await load(code);
   if (!l) return [];
+  const { R } = l, vigs = { ...R.vig, ...(DIORAMA ? R.dio?.vig : undefined) };
   return ids.flatMap((id) => {
     const t = l.TAGS.find((x) => x?.id === id);
     if (!t || !l.R.spots[id]) return [];
     const [name, ...rest] = t.name.split(' · ');
-    return [{ id, name, about: rest.join(' · ') || undefined, dishes: t.dishes ?? [] }];
+    const s = R.spots[id], map = s.stamp ? { in: true, name: REGION_CAPITALS[code].name, vig: vigs[R.cityVig] } : { in: false, name: s.name ?? name, vig: vigs[s.vig ?? R.cityVig] };
+    return [{ id, name, about: rest.join(' · ') || undefined, dishes: t.dishes ?? [], map }];
   });
 }
 

@@ -228,7 +228,8 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
      Karta z wpisem w historii (fokus, telefon) daje daniu własny wpis (fmDish) z adresem …/<miejsce>/<danie>, więc „wstecz”
      składa samo danie. Składanie przyciskiem i Esc cofa ten wpis; hashchange (onHash) dopiero wtedy je składa. */
   let sheet: HTMLElement | null = null, sheetRow: string | null = null, afterFold: (() => void) | undefined;
-  function openSheet(id: string) {
+  /** `move`: rozkładanie w ruchu; bez niego, gdy karta otwiera się od razu z daniem (link, ikona na mapie) */
+  function openSheet(id: string, move = true) {
     const card = cardEl, d = byDish(id);
     if (!card || !d) return;
     if (sheet) sheet.remove(); else sheetRow = id;
@@ -252,7 +253,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     if (history.state?.fmDish) history.replaceState(history.state, '', url);
     else if (host.hasEntry?.()) history.pushState({ ...history.state, fmDish: 1 }, '', url);
     body.focus({ preventScroll: true });
-    void fold(el, true);
+    if (move) void fold(el, true);
   }
   /** Złożenie przez użytkownika; `then`: potem coś jeszcze (zamknięcie karty, inne miejsce), już bez ruchu. */
   function closeSheet(then?: () => void) {
@@ -439,7 +440,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     (navFocus ? cardEl.querySelector<HTMLElement>(`.fm-card-${navFocus}`) ?? inner : inner).focus({ preventScroll: true });
     navFocus = '';
     const [c, pl, want] = urlDish.want.split('/');
-    if (DISH_CARD && want && c === R.city && pl === t.id) openSheet(want);
+    if (DISH_CARD && want && c === R.city && pl === t.id) openSheet(want, false);
     urlDish.want = '';
   }
   /** Znaczniki na scenie: przyciski z numerami ciekawostek nad rysunkiem (położenie jak przycięcie sceny: slice), dymek

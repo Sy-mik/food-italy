@@ -63,8 +63,47 @@ async function check(name, ctx, query) {
   assert.deepEqual(errs, [], name);
   console.log(`ok ${name}: ${want}`);
 }
+/** B-257: ikona dania na mapie regionu (komputer). Abbacchio jest też przy Testaccio, więc widać, czy kartka jest z klikniętego miejsca */
+async function icon(name, ctx, query) {
+  const p = await (await browser.newContext(ctx)).newPage(); p.setDefaultTimeout(20000);
+  await p.goto(`${B}/${query}#explainer/capitals/roma`);
+  const puck = p.locator('#map .pi-place', { hasText: 'Campagna Romana' }).locator('.seamless-puck[aria-label^="Abbacchio"]');
+  await puck.waitFor(); await p.waitForTimeout(2500);
+  const b = await puck.locator('circle').first().boundingBox();
+  await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  if (query) { await p.waitForFunction(() => location.hash.startsWith('#dish/abbacchio')); assert.equal(await p.locator('.fm-card').count(), 0, name); }
+  else {
+    const sheet = p.locator('.fm-unfold');
+    await sheet.waitFor();
+    assert.match(await p.evaluate(() => location.hash), /^#explainer\/capitals\/roma\/campagna\/abbacchio/, name);
+    assert.match(await sheet.locator('> .panel .dish-name').textContent(), /^Abbacchio/, name);
+    await p.goBack(); await sheet.waitFor({ state: 'detached' }); assert.equal(await p.locator('.fm-card').count(), 1, `${name}: „wstecz” do kartki`);
+    await p.goBack(); await p.locator('.fm-card').waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => location.hash), '#explainer/capitals/roma', `${name}: „wstecz” do mapy`);
+  }
+  console.log(`ok ${name}`);
+}
+/** B-257: panel regionu: nagłówek miejsca otwiera kartkę, danie pod nim kartkę z rozłożonym daniem, stolica swoją planszę */
+async function panel(name, ctx, query) {
+  const p = await (await browser.newContext(ctx)).newPage(); p.setDefaultTimeout(20000);
+  await p.goto(`${B}/${query}#explainer/capitals/palermo`);
+  const hash = () => p.evaluate(() => location.hash), group = (t) => p.locator('.pg', { has: p.locator('h4', { hasText: t }) });
+  await group('Catania').waitFor(); await p.waitForTimeout(1500);
+  const vig = await p.locator('svg.pg-vig').evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(), h = x.closest('button').getBoundingClientRect(); return r.width > 50 && r.left >= h.left && r.bottom <= h.bottom + 1 && x.querySelector('.vig').getBBox().width > 20; }));
+  assert.ok(vig.length > 5 && vig.every(Boolean), `${name}: winiety w nagłówkach`);
+  assert.ok(await group('Palermo').locator('.dish-row').count() > 4, `${name}: dania stolicy pod nią`);
+  await group('Catania').locator('.pg-head').click(); await p.locator('.fm-card').waitFor();
+  assert.equal(await hash(), '#explainer/capitals/palermo/catania', name); assert.equal(await p.locator('.fm-unfold').count(), 0, name);
+  await p.goBack(); await p.locator('.fm-card').waitFor({ state: 'detached' });
+  await group('Catania').locator('.dish-row').click(); await p.locator('.fm-unfold').waitFor();
+  assert.equal(await hash(), '#explainer/capitals/palermo/catania/pasta-alla-norma', name);
+  await p.locator('.fm-unfold [data-mark=tried]').click(); await p.locator('.fm-card-x').click(); await p.locator('.fm-card').waitFor({ state: 'detached' });
+  await group('Catania').locator('.mark-tried').waitFor();
+  await group('Palermo').locator('.pg-head').click(); await p.locator('.xp-overlay .cp-stage canvas').first().waitFor();
+  console.log(`ok ${name}`);
+}
 // po dwa naraz: animacje 3D na obciążonym komputerze inaczej nie mieszczą się w limitach
-const cases = [['komputer', desk, ''], ['telefon', phone, ''], ['ograniczony-ruch', { ...desk, reducedMotion: 'reduce' }, ''], ['wylaczone', desk, '?dishcard=off']], res = [];
-while (cases.length) res.push(...await Promise.allSettled(cases.splice(0, 2).map((a) => check(...a))));
+const cases = [['komputer', desk, ''], ['telefon', phone, ''], ['ograniczony-ruch', { ...desk, reducedMotion: 'reduce' }, ''], ['wylaczone', desk, '?dishcard=off'], ['ikona', desk, '', icon], ['panel', desk, '', panel], ['ikona-wylaczone', desk, '?dishcard=off', icon]], res = [];
+while (cases.length) res.push(...await Promise.allSettled(cases.splice(0, 2).map(([n, c, q, f = check]) => f(n, c, q))));
 await browser.close();
 for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }
