@@ -5,6 +5,9 @@ import './region-flag.css';
 const LEG = 'M15 10.4L13.9 5.2 9.9 8.6 8.3 7.6';
 const legs = (stroke: string, w: number) => [0, 120, 240].map((a) => `<path d="${LEG}" transform="rotate(${a} 15 10.4)" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 const FLAGS: Record<string, string> = {
+  // Lombardia: biała rosa camuna na zieleni #00a040, lekko obrócona. Źródło: legge regionale 1/2019
+  // (it.wikipedia.org/wiki/Simboli_della_Lombardia)
+  '03': `<path fill="#00a040" d="M0 0h30v20H0z"/><path fill="#fff" transform="translate(15 10) rotate(22.92) scale(.0333)" d="M-45.53-101.23a73.5 73.5 0 1 1 91.06 0 39.45 39.45 0 1 0 55.7 55.7 73.5 73.5 0 1 1 0 91.06 39.45 39.45 0 1 0-55.7 55.7 73.5 73.5 0 1 1-91.06 0 39.45 39.45 0 1 0-55.7-55.7 73.5 73.5 0 1 1 0-91.06 39.45 39.45 0 1 0 55.7-55.7Z"/>`,
   // Sycylia: pole dzielone po przekątnej, czerwień i żółć, triskelion z głową Gorgony i kłosami. Źródło: legge regionale 4 gennaio
   // 2000 n. 1 (it.wikipedia.org/wiki/Bandiera_della_Sicilia)
   '19': `<path fill="#fcdd09" d="M0 0h30v20H0z"/><path fill="#da2a1c" d="M0 0h30v20z"/>${legs('#2a1c12', 2.9)}${legs('#f7c9a4', 1.9)}

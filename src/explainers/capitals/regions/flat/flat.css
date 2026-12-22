@@ -71,6 +71,10 @@
 .fm .d-granite2 { fill: #ac9f8c; } .fm .d-cork { fill: #b4532a; } .fm .d-rock { fill: #b65a3c; } .fm .d-rock2 { fill: #8e4029; }
 .fm .d-fish { fill: #b9c4c2; } .fm .d-roe { fill: #c8742a; } .fm .d-roe2 { fill: #e6a85a; } .fm .d-pasta { fill: #f3e6c2; }
 .fm .d-tin { fill: #a7a49b; } .fm .d-smoke { fill: #e6dfd2; }
+/* winiety Lombardii (lombardia-dio.ts): marmur i kobalt witraży Duomo, dynia, kwitnąca gryka */
+.fm .d-marble { fill: #f3e4da; } .fm .d-marble2 { fill: #cfbab1; } .fm .d-cobalt { fill: #2b5a8c; }
+.fm .d-pumpkin { fill: #d9772b; } .fm .d-pumpkin2 { fill: #b4571d; } .fm .d-pink { fill: #e6b0ad; }
+.fm .d-pink2 { fill: #c97f7c; } .fm .d-pig { fill: #ecb9a8; } .fm .d-pig2 { fill: #d39a8a; } .fm .d-cabbage { fill: #a9c07a; } .fm .d-mould { fill: #3b7f86; }
 /* purpura cokołu Rzymu (lazio-dio.ts), jak rama Lacjum */
 .fm .d-shirt2 { fill: #7a1f2b; }
 
@@ -404,13 +408,17 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-maiolica::before { content: ''; position: absolute; z-index: 1; inset: calc(-1 * var(--fw)); --c: 26px; background: var(--corner) 0 0, var(--corner) 100% 0, var(--corner) 0 100%, var(--corner) 100% 100%; background-size: var(--c) var(--c); background-repeat: no-repeat; }
 .fm-frame-maiolica { border-image-source: url('./frame-sicilia.svg'); --corner: url('./frame-sicilia-corner.svg'); }
 .fm-frame-lemon { border-image-source: url('./frame-sicilia-lemon.svg'); --corner: url('./frame-sicilia-lemon-corner.svg'); }
+/* Lombardia: na środku góry tarcza z biscione (wąż Viscontich); marmurowe ostrołuki z witrażami Duomo albo kłosy ryżu z dyniami */
+.fm-frame-biscione::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-lombardia-shield.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+.fm-frame-duomo { border-image-source: url('./frame-lombardia-duomo.svg'); }
+.fm-frame-rice { border-image-source: url('./frame-lombardia-rice.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-dio-on .cp-mini { left: 26px; top: 26px; }
 .fm-dio-on .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
-  .fm-frame-wolf::before { top: -11px; }
+  .fm-frame-wolf::before, .fm-frame-biscione::before { top: -11px; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
 

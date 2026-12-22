@@ -145,7 +145,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia i Lacjum, wyłącza je ?dio=off) */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum i Lombardia, wyłącza je ?dio=off) */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {
@@ -250,8 +250,9 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     stage.append(el);
     const cam = el.querySelector<SVGGElement>('svg > g')!;
     let k = 0;
+    const edge = dio ? 16 : 0; // karteczki nie wchodzą pod ramę (12 px na telefonie, flat.css)
     const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at,
-      view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x, r.right + x]; } : undefined });
+      view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x + edge, r.right + x - edge]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);
     return {
