@@ -1,4 +1,4 @@
-// Karty Bronte i Modiki pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Cukiernia w Palermo ma jeden obraz. Adres serwera:
+// Karty Bronte, Modiki i Marsali pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Cukiernia w Palermo ma jeden obraz. Adres serwera:
 //   node scripts/check-cover-scenes.mjs http://localhost:5173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -11,20 +11,20 @@ async function seen(place, query, ctx) {
   const p = await (await browser.newContext(ctx)).newPage(), errs = [], out = [];
   p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(`${B}/${query}#explainer/capitals/palermo/${place}`);
-  const img = p.locator('.fm-card-scene image');
+  const img = p.locator(`.fm-card-scene image[href*="${place}-"]`);
   for (let i = 0; i < 4; i++) {
     const href = await img.getAttribute('href');
     assert.equal(await p.evaluate(async (u) => (await fetch(u)).status, href), 200, href);
     out.push(new RegExp(`${place}-(\\w)`).exec(href)[1]);
     await p.locator('.fm-card-next').click(); await img.waitFor({ state: 'detached' });
-    await p.locator('.fm-pop').waitFor(); // sąsiad ma swoją dotychczasową scenę
+    await p.locator('.fm-card-scene :is(.fm-pop, image)').first().waitFor(); // sąsiad: swój obraz albo dotychczasowa scena
     await p.locator('.fm-card-prev').click(); await img.waitFor();
   }
   assert.deepEqual(errs, []);
   return out.join('');
 }
 const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned, modica, cassata] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk)]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb');
+const [free, pinned, modica, cassata, marsala] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk)]);
+assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/);
 await browser.close();
-console.log('ok', free, pinned, modica, cassata);
+console.log('ok', free, pinned, modica, cassata, marsala);

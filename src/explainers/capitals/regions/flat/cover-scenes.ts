@@ -16,10 +16,12 @@ const ALT: Record<string, string> = {
   'modica-c': 'Poster-style drawing: a bar of chocolate whose blocks rise into the town of Modica, with lit windows, long cream stairs with two people carrying sacks, and a chocolate church at the top',
   'modica-d': 'Poster-style drawing: a row of giant chocolate bars falling like dominoes, with sugar crystals for pips, a man who has pushed the first one, and the white town of Modica on its hill behind',
   'modica-e': 'Poster-style drawing: a giant curved grinding stone covered in chocolate, two people behind a big stone roller and a third on a ladder pouring sugar from a sack',
+  'marsala-a': 'Poster-style drawing: a giant glass of amber wine by the sea, with a storm inside it: a breaking wave, a rain cloud and a sailing ship loaded with casks; a merchant in a tricorn looks up from among low vines, with a white wine farm behind',
+  'marsala-b': 'Poster-style drawing: the sun setting into a dark sea as the head of a giant cask, wine running from its tap and spreading over the water as the reflection, a man in a rowing boat raising a cup, and a white wine farm with a palm on the headland',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], pasticceria: ['b'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], pasticceria: ['b'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
