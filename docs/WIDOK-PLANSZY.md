@@ -560,6 +560,10 @@ Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: mul
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
+## Krążki dań na telefonie (22 grudnia 2026)
+
+Na planszy w telefonie krążek dania ma 24 px (było 20), a dotyk łapie też 10 px dookoła podpisu, więc pole ma 44 px wysokości; między sąsiadami wygrywa bliższy (`pick` w `src/map/place-icons.ts`). W rzędzie krążki stoją co 26 px, więc na szerokość pole jest mniejsze. Większe się nie mieszczą: przy całym regionie na ekranie z 184 krążków w 20 regionach widać 150 (przed zmianą 157, przy 32 px 138), reszta pokazuje się po przybliżeniu i jest w pasku na dole. Komputer bez zmian. Sprawdza to `node scripts/check-board-touch.mjs <adres>`.
+
 ## Wstecz z planszy do regionu (22 grudnia 2026)
 
 Decyzja właściciela, zamiast B-138 i historii z D-053. Na komputerze „wstecz”, Esc i przycisk w panelu planszy stolicy (teraz „← Lazio”, nie „← All of Italy”) wracają do regionu, z którego ją otwarto; następny „wstecz” wraca do całych Włoch w kadrze sprzed regionu. „Dalej” otwiera region, potem planszę. Telefon bez zmian: tam region od razu jest planszą.

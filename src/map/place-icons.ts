@@ -16,8 +16,11 @@ import { dishes } from '../data';
 const cats = (pucks: Puck[]) => `data-cats="${pucks.map((q) => dishes.find((d) => d.id === q.dish)?.category ?? '').join(' ')}"`;
 
 const NS = 'http://www.w3.org/2000/svg';
-/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość podpisu */
-const W = isPhone() ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 22;
+/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem */
+const PHONE = isPhone(), W = PHONE ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6;
+/** promień i rozstaw krążków, wysokość podpisu, zapas pola dotyku dookoła (podpis 24 px + 2 × 10 = 44 px). Większe krążki na
+ *  telefonie nie mieszczą się na mapie: przy 32 px w 20 regionach widać 138 krążków ze 184, przy 26 px 150 */
+const [R, STEP, LH, SLACK] = PHONE ? [12, 26, 24, 10] : [10, 22, 22, 0];
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { dish?: string; glyph?: string; key?: string; label: string }
@@ -212,7 +215,13 @@ export function createPlaceIcons(o: {
     pick(x: number, y: number): PlaceHit | null {
       // układ liczy się od nowa dopiero po zmianie przybliżenia o 3% (hit), więc pola są w px z chwili układu
       x *= laidK / k; y *= laidK / k;
-      return zones.find(({ b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])?.hit ?? null;
+      // najbliższe pole w zasięgu palca; trafione wprost ma odległość 0, a z równych wygrywa pierwsze (krążki przed ikonami)
+      let best: PlaceHit | null = null, min = Infinity;
+      for (const { b, hit } of zones) {
+        const d = Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3], 0);
+        if (d <= SLACK && d < min) { min = d; best = hit; }
+      }
+      return best;
     },
     /** podświetlenie miejsca wskazanego poza mapą (panel planszy) */
     highlight(key: string) {
