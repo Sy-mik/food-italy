@@ -1,8 +1,8 @@
 // Duża karta miejsca nad mapą kraju w fokusie regionu (B-137, D-054): naklejka miejsca albo wiersz listy miejsc w panelu
 // fokusu otwiera samą kartę z planszy stolicy (regions/flat/card.ts: scena, fakty, dania, paszport, ← →), bez planszy;
 // fokus i kamera zostają pod spodem. Moduł i jego dane wczytuje main.ts leniwie (import()), dopiero w fokusie: mapa
-// z papieru regionu w wersji planszy (Sardynia, Kalabria, Kampania i Apulia mają własne sceny i znaczniki tylko w sardegna-board.ts
-// i calabria-board.ts; reszta to ta sama mapa co spód płynnego przybliżania) i tagi planszy stolicy (nazwy, opisy, dania)
+// z papieru regionu w wersji planszy (regiony z własnymi scenami i znacznikami mają je w pliku regions/flat/<region>-board.ts;
+// reszta to ta sama mapa co spód płynnego przybliżania) i tagi planszy stolicy (nazwy, opisy, dania)
 // z pliku samego miasta (cities/<miasto>.ts), bez kawałka wszystkich miast. Wpis w historii i adres karty prowadzi
 // main.ts (FocusCardOps), bo zna router i fokus.
 import type { TagInfo } from '../explainers/capitals/engine';
