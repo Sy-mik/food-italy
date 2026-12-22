@@ -6,16 +6,18 @@ import { feature } from 'topojson-client';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { dishes, ICONS, iconFor, catVars } from '../src/data';
 import { CITIES } from '../src/explainers/capitals/cities';
-import { CAPITAL_IDS, CAPITAL_NAMES, CAPITAL_OF_REGION, type CapitalId } from '../src/explainers/capitals/members';
+import { BOARDLESS, CAPITAL_IDS, CAPITAL_NAMES, CAPITAL_OF_REGION, type CapitalId } from '../src/explainers/capitals/members';
 import { PLOT_WHERE } from '../src/explainers/capitals/plot-geo';
 import { createBoard, renderPlotSprites, type TagInfo } from '../src/explainers/capitals/engine';
 import { shieldSvg, shieldRects } from '../src/explainers/capitals/shields';
 import { REGION_CAPITALS } from '../src/region-capitals';
+// tylko stolice z planszą 3×3 (Aosta, Trento, Triest i Ankona mają samą mapę z papieru)
+const BOARD_IDS = CAPITAL_IDS.filter((c) => !BOARDLESS.includes(c));
 
 type Variant = 'a' | 'b' | 'c' | 'd';
 const VARIANTS: [Variant, string][] = [['a', 'A · Iso blocks'], ['b', 'B · Compass rose'], ['c', 'C · Postcard + cards'], ['d', 'D · Tiles on the map']];
 const q = new URLSearchParams(location.search);
-let city: CapitalId = CAPITAL_IDS.includes(q.get('city') as CapitalId) ? (q.get('city') as CapitalId) : 'venezia';
+let city: CapitalId = BOARD_IDS.includes(q.get('city') as CapitalId) ? (q.get('city') as CapitalId) : 'venezia';
 let variant: Variant = (['a', 'b', 'c', 'd'] as const).find((v) => v === q.get('v')) ?? 'a';
 let phone = q.get('frame') === 'phone';
 let selected: string | null = null;
@@ -299,7 +301,7 @@ function buttons(host: string, items: [string, string][], on: string, set: (k: s
 }
 function render() {
   history.replaceState(null, '', `?city=${city}&v=${variant}${phone ? '&frame=phone' : ''}`);
-  buttons('cities', CAPITAL_IDS.map((c) => [c, CAPITAL_NAMES[c]]), city, (k) => { city = k as CapitalId; selected = null; });
+  buttons('cities', BOARD_IDS.map((c) => [c, CAPITAL_NAMES[c]]), city, (k) => { city = k as CapitalId; selected = null; });
   buttons('variants', VARIANTS, variant, (k) => { variant = k as Variant; });
   buttons('frames', [['desk', 'Desktop'], ['phone', 'Phone 390 px']], phone ? 'phone' : 'desk', (k) => { phone = k === 'phone'; });
   const frame = $('frame'), view = $('view');
@@ -317,5 +319,5 @@ async function warm(id: CapitalId) { await Promise.all(Object.values(sprites(id)
 await warm(city);
 render();
 // pozostałe miasta w tle, żeby przełączanie było natychmiastowe
-for (const c of CAPITAL_IDS) await warm(c);
+for (const c of BOARD_IDS) await warm(c);
 window.addEventListener('resize', measure);
