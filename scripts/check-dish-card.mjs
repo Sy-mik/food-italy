@@ -70,7 +70,7 @@ async function icon(name, ctx, query) {
   const puck = p.locator('#map .pi-place', { hasText: 'Campagna Romana' }).locator('.seamless-puck[aria-label^="Abbacchio"]');
   await puck.waitFor(); await p.locator('.place-sec h3').waitFor(); await p.waitForTimeout(2500);
   const hash = () => p.evaluate(() => location.hash), card = p.locator('.dc'), region = '#explainer/capitals/roma', dish = '#dish/abbacchio';
-  const click = async () => { const b = await puck.locator('circle').first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const click = async () => { const b = await puck.locator('.seamless-hit').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
   await click(); await p.waitForFunction((h) => location.hash === h, dish);
   if (query) { assert.equal(await card.count(), 0, name); await p.locator('#panel h2.dish-name').waitFor(); }
   else {
