@@ -8,6 +8,8 @@
 // 10m (domena publiczna, .geo-cache/ne_10m_lakes*.geojson).
 //
 // Użycie: node scripts/flat-map/country.mjs   (kafle i granice z .geo-cache/; brakujące kafle pobiera z S3 elevation-tiles-prod)
+// Z argumentem `abroad`: sam ląd sąsiednich państw (Francja z Korsyką, Szwajcaria, Austria, Słowenia, Bałkany, Tunezja, San Marino)
+// z tych samych kafli, jako jedna warstwa pod regionami → src/map/data/abroad.json (lista wielokątów w tym samym zapisie).
 // Wynik: src/map/data/country-relief.json: { coast, bands: { <próg m>: ... } }, każda warstwa to lista wielokątów, wielokąt to
 // lista pierścieni, pierścień to [x0, y0, dx1, dy1, …] w setnych stopnia (x: długość, y: szerokość), dalsze punkty jako różnice.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,8 +17,9 @@ import { inflateSync } from 'node:zlib';
 import { contours } from 'd3-contour';
 
 const ROOT = new URL('../../', import.meta.url).pathname, CACHE = `${ROOT}.geo-cache`;
-const Z = 7, STEP = 0.01, BANDS = [150, 400, 800, 1300, 2000], TOL = 1.4 /* setnych stopnia */, BLUR = 2;
-const LON0 = 6.5, LON1 = 18.7, LAT0 = 35.4, LAT1 = 47.2;
+const ABROAD = process.argv[2] === 'abroad';
+const Z = 7, STEP = 0.01, BANDS = [150, 400, 800, 1300, 2000], TOL = ABROAD ? 3 : 1.4 /* setnych stopnia */, BLUR = 2;
+const [LON0, LON1, LAT0, LAT1] = ABROAD ? [2.85, 22.5, 34.4, 48.9] : [6.5, 18.7, 35.4, 47.2];
 const W = Math.round((LON1 - LON0) / STEP), H = Math.round((LAT1 - LAT0) / STEP);
 
 /* ---------- kafle (dekoder jak w build.mjs) ---------- */
@@ -45,6 +48,7 @@ const mx = (lon) => ((lon + 180) / 360) * 2 ** Z, my = (lat) => ((1 - Math.asinh
 const tiles = new Map();
 for (let ty = Math.floor(my(LAT1)); ty <= Math.floor(my(LAT0)); ty++) for (let tx = Math.floor(mx(LON0)); tx <= Math.floor(mx(LON1)); tx++) {
   const f = `${CACHE}/terrarium-${Z}-${tx}-${ty}.png`;
+  if (ABROAD && !existsSync(f)) continue; // obrzeże poza kadrem fokusu regionu
   if (!existsSync(f)) {
     const res = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${tx}/${ty}.png`);
     if (!res.ok) throw new Error(`DEM: HTTP ${res.status} ${Z}/${tx}/${ty}`);
@@ -132,6 +136,25 @@ function level(th, minArea, g) {
     if (rings.length && poly[0] && Math.abs(ringArea(toH(poly[0]))) >= minArea) polys.push(rings);
   }
   return polys;
+}
+if (ABROAD) {
+  // ląd z kafli poza granicą ISTAT; drobne kawałki to różnice brzegu Włoch między źródłami, nie obcy ląd (San Marino to ok. 70 oczek)
+  const out = new Float64Array(W * H).fill(-100), seen = new Uint8Array(W * H), MIN = 40, UNDER = 3;
+  const foreign = (s) => !land[s] && ele(LAT1 - (Math.floor(s / W) + 0.5) * STEP, LON0 + ((s % W) + 0.5) * STEP) > 0;
+  const near = (s) => [s % W ? s - 1 : -1, s % W < W - 1 ? s + 1 : -1, s - W, s + W].filter((n) => n >= 0 && n < W * H);
+  let edge = [];
+  for (let s = 0; s < W * H; s++) {
+    if (seen[s] || !foreign(s)) continue;
+    const part = [s]; seen[s] = 1;
+    for (let k = 0; k < part.length; k++) for (const n of near(part[k])) if (!seen[n] && foreign(n)) { seen[n] = 1; part.push(n); }
+    if (part.length >= MIN) for (const c of part) { out[c] = 1; edge.push(c); }
+  }
+  // zakładka pod regiony, żeby na granicy nie prześwitywało morze
+  for (let k = 0; k < UNDER; k++) edge = edge.flatMap(near).filter((n) => land[n] && out[n] < 0 && (out[n] = 1));
+  const json = JSON.stringify(level(0.5, 20, out));
+  writeFileSync(`${ROOT}src/map/data/abroad.json`, json);
+  console.log('kB abroad', (json.length / 1024).toFixed(0));
+  process.exit();
 }
 const out = { coast: level(0.5, 8, grid), bands: {} };
 for (const th of BANDS) out.bands[th] = level(th, 25, smooth);

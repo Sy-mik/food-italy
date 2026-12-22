@@ -560,6 +560,11 @@ Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: mul
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
+## Ląd za granicą w fokusie regionu (22 grudnia 2026)
+
+- **Co:** w fokusie regionu na komputerze Francja, Szwajcaria, Austria, Słowenia i dalsi sąsiedzi (także Korsyka, Malta i San Marino) są szarobrązowym lądem (`--map-abroad`), a nie morzem. Mapa całych Włoch i telefon bez zmian.
+- **Dane:** `node scripts/flat-map/country.mjs abroad` → `src/map/data/abroad.json` (23 kB, te same kafle wysokości co spód kraju, minus granice ISTAT). Rysuje je `src/map/relief.ts`, więc z `?relief=off` ich nie ma.
+
 ## Widok startowy z jedzeniem (B-230, 22 grudnia 2026)
 
 - **Danie flagowe przy każdej stolicy:** pieczątka jak w fokusie, stuknięcie otwiera kartę dania. Danie to pierwsze `featured` regionu w `data/regions/`, a przy filtrze kategorii w razie braku pierwsze pasujące danie regionu; nowego pola w danych nie ma. Kolejność `featured` w pliku decyduje więc o tym, co stoi na mapie (`placeCapitals` i `drawFlagships` w `main.ts`).

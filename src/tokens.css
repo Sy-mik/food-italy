@@ -25,6 +25,7 @@
   --map-dim: #e2d5b8;
   /* fokus regionu (B-131): sąsiedzi jako płaskie, przyciemnione sylwetki w ciepłym brązie (docs/WIDOK-PLANSZY.md) */
   --map-focus-dim: #a68d6b;
+  --map-abroad: #8f8370;
   --border-width: 0.9px;
 
   /* makroregiony: nieużywane w stylu vintage, potrzebne dla motywu 4X */
