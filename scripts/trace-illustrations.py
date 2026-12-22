@@ -7,6 +7,8 @@ import glob, os, re, subprocess, sys, tempfile
 import vtracer
 
 SRC, OUT, EDGE, PAD = 'art/illustrations', 'src/illustrations', '#fffaf0', 14
+# przy 16 kolorach te dania gubiły czerwień mięsa albo kawałek talerza
+COLORS = dict.fromkeys(['melanzana-rossa-di-rotonda', 'mortadella-di-campotosto', 'pitina'], 24)
 RECT = re.compile(r'M0,0C170\.7,0,341\.3,0,512,0c0,170\.7,0,341\.3,0,512c-170\.7,0-341\.3,0-512,0C0,341\.3,0,170\.7,0,0Z')
 NUM = re.compile(r'-?(?:\d+\.?\d*|\.\d+)')
 
@@ -64,7 +66,7 @@ if __name__ == '__main__':
         for n in ids:
             flat, traced, out = f'{tmp}/{n}.png', f'{tmp}/{n}.svg', f'{OUT}/{n}.svg'
             subprocess.run(['magick', f'{SRC}/{n}.webp', '-resize', '512x512', '-statistic', 'median', '3',
-                            '+dither', '-colors', '16', flat], check=True)
+                            '+dither', '-colors', str(COLORS.get(n, 16)), flat], check=True)
             vtracer.Config(filter_speckle=12, color_precision=5, layer_difference=40,
                            length_threshold=6.0, path_precision=1).convert_file(flat, traced)
             with open(traced) as f: svg = figure(f.read())
