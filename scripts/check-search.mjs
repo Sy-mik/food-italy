@@ -10,7 +10,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await p.goto(B);
-  for (const [q, first] of [['roma', /^Rome City · Lazio/], ['Florence', /^Florence City · Tuscany/], ['aquila', /^L'Aquila City · Abruzzo/], ['lazio', /^Lazio Region/], ['romagna', /^Emilia-Romagna Region/], ['carbonara', /^Spaghetti alla carbonara/]]) {
+  for (const [q, first] of [['roma', /^Rome City · Lazio/], ['Florence', /^Florence City · Tuscany/], ['aquila', /^L'Aquila City · Abruzzo/], ['lazio', /^Lazio Region/], ['guanciale', /^Spaghetti alla carbonara/], ['rennet', /^Pecorino romano/], ['romagna', /^Emilia-Romagna Region/], ['carbonara', /^Spaghetti alla carbonara/]]) {
     await p.fill('#search-input', q);
     assert.match((await p.locator('#search [role=option]').first().locator('.sr-text').innerText()).replace(/\s+/g, ' ').trim(), first, q);
   }

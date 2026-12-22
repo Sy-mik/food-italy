@@ -32,8 +32,21 @@
         "en": "Pasta with guanciale, egg yolks, Pecorino Romano and black pepper. No cream.",
         "pl": "Makaron z guanciale, żółtkami, pecorino romano i czarnym pieprzem — bez śmietany."
       },
+      "guide": {
+        "ingredients": [
+          "guanciale",
+          "egg yolks",
+          "pecorino romano",
+          "black pepper",
+          "spaghetti"
+        ],
+        "history": "Nobody knows for sure who made it first. No written record is older than the Second World War, and one popular theory ties it to the egg and bacon rations of American soldiers in Rome. A recipe came out in Chicago in 1952 and the first Italian one in 1954, with pancetta and Gruyère. Guanciale appeared in a 1960 cookbook.",
+        "order": "It is one of Rome's four classic pastas, with gricia, cacio e pepe and amatriciana. If you share a table, order different ones and compare: they are built from nearly the same few ingredients.",
+        "good": "The sauce is egg and pecorino that coats the pasta, finished with black pepper. The meat is guanciale, in salty bites. Cream, butter or bacon mean a different recipe."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pasta_alla_carbonara"
+        "https://it.wikipedia.org/wiki/Pasta_alla_carbonara",
+        "https://www.greatbritishchefs.com/features/origins-history-of-carbonara"
       ]
     },
     {
@@ -64,8 +77,20 @@
         "en": "Tonnarelli or spaghetti in a creamy sauce of Pecorino Romano and plenty of black pepper.",
         "pl": "Tonnarelli lub spaghetti z kremem z pecorino romano i dużą ilością czarnego pieprzu."
       },
+      "guide": {
+        "ingredients": [
+          "pecorino romano",
+          "black pepper",
+          "tonnarelli or spaghetti"
+        ],
+        "history": "The usual story starts with the shepherds of Lazio, who carried aged sheep's cheese, dried pasta and black pepper on the long walks with their flocks. All three kept without refrigeration, and pepper was thought to warm you.",
+        "order": "Today it usually comes with tonnarelli, a square-cut fresh egg pasta. Dried spaghetti is the older choice, and some trattorias still serve it that way.",
+        "good": "The sauce should be silky and creamy, with a punch of pepper. It is made only from cheese and starchy pasta water, with no butter or oil. A sticky, clumped plate was overcooked or not mixed enough."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pasta_cacio_e_pepe"
+        "https://it.wikipedia.org/wiki/Pasta_cacio_e_pepe",
+        "https://www.wantedinrome.com/whatson/rome-recipe-tonnarelli-cacio-e-pepe.html",
+        "https://turismoroma.it/en/node/34889"
       ]
     },
     {
@@ -100,8 +125,22 @@
         "en": "Pasta with a sauce of guanciale, tomato and pecorino, from the town of Amatrice.",
         "pl": "Makaron z sosem z guanciale, pomidorów i pecorino, pochodzący z miasteczka Amatrice."
       },
+      "guide": {
+        "ingredients": [
+          "guanciale",
+          "tomato",
+          "pecorino",
+          "white wine",
+          "chilli or black pepper",
+          "bucatini or spaghetti"
+        ],
+        "history": "Shepherds from the Amatrice area took cured pork jowl and flour to the summer pastures, where they spent four to five months a year, and cooked a plain pasta with them. The people of Amatrice added tomato in the early 19th century.",
+        "order": "Expect grated pecorino on top: the recipe registered with the EU recommends pecorino from Amatrice or Pecorino Romano from Lazio.",
+        "good": "The sauce is red and creamy, with strips of guanciale and a little heat from chilli or pepper. The registered recipe has no garlic, no onion and no pancetta."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Amatriciana"
+        "https://it.wikipedia.org/wiki/Amatriciana",
+        "https://assets.publishing.service.gov.uk/media/665ed38ed470e3279dd33536/CELEX_52019XC1120_02__EN_TXT_Amatriciana_tradizionale.pdf"
       ]
     },
     {
@@ -130,8 +169,21 @@
         "en": "Whole artichokes deep-fried until they open like a flower. A dish of Rome's Jewish quarter.",
         "pl": "Całe karczochy smażone w głębokim oleju aż się otworzą jak kwiat — specjalność rzymskiej kuchni żydowskiej."
       },
+      "guide": {
+        "ingredients": [
+          "romanesco artichokes",
+          "olive oil",
+          "lemon",
+          "salt"
+        ],
+        "history": "The dish comes from the Jewish ghetto of Rome, which existed from 1555 to 1870. Many people there sold fried food in the street, one of the few trades they were allowed. Frying in oil instead of butter also kept the dish kosher.",
+        "order": "It is listed among the starters. April and May are the best months, when the local artichokes are in season; many places in the Ghetto keep it on the menu all year.",
+        "good": "It looks like an open golden flower, with crisp outer leaves. For that it is fried twice, the second time in hotter oil. The best are made with cimaroli, also called mammole: round artichokes with little choke."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Carciofi_alla_giudia"
+        "https://it.wikipedia.org/wiki/Carciofi_alla_giudia",
+        "https://www.gamberorossointernational.com/news/heres-how-the-jewish-community-taught-romans-to-eat-artichokes-the-whole-story-of-carciofo-alla-giudia",
+        "https://www.gamberorossointernational.com/news/where-to-eat-the-best-carciofi-alla-giudia-in-rome/"
       ]
     },
     {
@@ -158,8 +210,22 @@
       "description": {
         "en": "Thin veal escalopes topped with prosciutto and sage, quickly pan-fried and finished with white wine. The name means \"jumps in the mouth\"."
       },
+      "guide": {
+        "ingredients": [
+          "veal",
+          "prosciutto",
+          "sage",
+          "white wine",
+          "butter"
+        ],
+        "history": "Pellegrino Artusi ate it in a Roman trattoria and printed the recipe in his famous cookbook of 1891. The dish may have started in Brescia, in the north, but the origin is disputed and Rome has made it its own.",
+        "order": "It is a meat course, so it follows the pasta. Mashed potatoes or green beans with butter go well with it.",
+        "good": "The slices are small and thin, about the size of a palm, and arrive very hot with their pan sauce. The ham should stay soft: too much heat makes it hard and takes away its aroma."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Saltimbocca"
+        "https://it.wikipedia.org/wiki/Saltimbocca",
+        "https://www.turismoroma.it/en/page/saltimbocca-alla-romana",
+        "https://www.wantedinrome.com/whatson/saltimbocca-alla-romana.html"
       ]
     },
     {
@@ -186,8 +252,23 @@
       "description": {
         "en": "Fried croquettes of rice cooked in tomato sauce with a mozzarella centre that stretches like a telephone cord (al telefono)."
       },
+      "guide": {
+        "ingredients": [
+          "rice",
+          "tomato and meat sauce",
+          "mozzarella",
+          "breadcrumbs"
+        ],
+        "history": "The name is said to come from the French “surprise”, as French soldiers in 19th-century Rome called the filling. The Trattoria della Lepre on Via Condotti had “soplis di riso” on its menu in 1874. The early filling was chicken giblets; meat sauce replaced them later.",
+        "order": "Eat one on the go from a pizza-by-the-slice counter, or order it as a starter before pizza. Take the classic one first; many places also make versions with cacio e pepe or amatriciana.",
+        "good": "Break it in two while it is hot: the mozzarella should pull into a string, like a telephone cord. The crust is crunchy and not too dark, which means it was not fried for too long."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Supplì"
+        "https://it.wikipedia.org/wiki/Supplì",
+        "https://italymagazine.com/dual-language/great-foods-italy-suppli",
+        "https://www.wantedinrome.com/yellowpage/suppli-king-of-street-food-in-rome.html",
+        "https://www.quartahospitalityinrome.com/en/Roma-at-the-table-the-Suppli-history-of-this-tasty-starter-symbol-of-Rome",
+        "https://www.gamberorossointernational.com/?p=481981"
       ]
     },
     {
@@ -222,8 +303,23 @@
       "description": {
         "en": "Boned whole pork roasted with rosemary, garlic and pepper until the skin crackles, sold in the fraschette of the Castelli Romani."
       },
+      "guide": {
+        "ingredients": [
+          "whole boned pork",
+          "rosemary",
+          "garlic",
+          "black pepper",
+          "salt"
+        ],
+        "history": "The families who roast it, the porchettari, have passed the craft down for generations. In 1950 they held the first Sagra della Porchetta in Ariccia, and the festival has continued since.",
+        "order": "Go to a fraschetta, one of Ariccia's taverns. The porchetta is sliced by hand and served on paper, with local cheese, olives and cured meats. The house match is Romanella, a slightly sweet and fizzy red.",
+        "good": "The crust is brown, crisp and salty, and the meat is pinkish and tastes of rosemary, garlic and black pepper. The belly side can be softer; that is normal."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Porchetta_di_Ariccia"
+        "https://it.wikipedia.org/wiki/Porchetta_di_Ariccia",
+        "https://www.arsial.it/wp-content/uploads/2025/06/PorchettaAricciaIGP.pdf",
+        "https://katieparla.com/porchetta-dariccia/",
+        "https://www.italia.it/en/lazio/rome/ariccia-castelli-romani"
       ]
     },
     {
@@ -251,8 +347,22 @@
       "description": {
         "en": "Chops of milk-fed Roman lamb grilled and eaten so hot they \"burn the fingers\"."
       },
+      "guide": {
+        "ingredients": [
+          "milk-fed lamb chops",
+          "olive oil",
+          "lemon",
+          "rosemary",
+          "garlic"
+        ],
+        "history": "Abbacchio is the Roman word for a lamb still on its mother's milk, or only just off it. It is used in Lazio alone: a 19th-century dictionary of Roman dialect notes that in Florence both kinds are simply called lamb.",
+        "order": "Eat the chops with your hands while they are very hot, with a slice of lemon. It is a dish of spring and feast days, and Romans expect lamb at Easter lunch.",
+        "good": "The chops come straight from the grill, after only a few minutes on it. “Abbacchio Romano IGP” on the menu means a lamb born and raised in Lazio."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Abbacchio"
+        "https://it.wikipedia.org/wiki/Abbacchio",
+        "https://www.turismoroma.it/en/page/abbacchio-scottadito",
+        "https://www.arsial.it/wp-content/uploads/2025/06/AbbacchioRomanoIGP.pdf"
       ]
     },
     {
@@ -280,8 +390,19 @@
       "description": {
         "en": "A soft sweet bun split open and filled with a generous amount of whipped cream, a Roman breakfast."
       },
+      "guide": {
+        "ingredients": [
+          "soft sweet bun",
+          "whipped cream"
+        ],
+        "history": "The name plays on “marito”, husband. In the 19th century young men gave a maritozzo to their bride-to-be on the first Friday of March, sometimes with a ring or another piece of gold hidden inside.",
+        "order": "Have it for breakfast with a coffee, at a pastry shop. Before Easter look for the quaresimale, the Lenten one: it has no cream.",
+        "good": "The bun is soft and split down the middle, and the whipped cream almost spills out."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Maritozzo"
+        "https://it.wikipedia.org/wiki/Maritozzo",
+        "https://www.turismoroma.it/en/page/il-maritozzo",
+        "https://www.scattidigusto.it/2022/03/01/maritozzo-panna-roma-migliori-7"
       ]
     },
     {
@@ -308,9 +429,21 @@
       "description": {
         "en": "A hard, salty sheep's milk cheese with roots in ancient Rome, the cheese of carbonara and cacio e pepe. Today made mostly in Sardinia, as well as Lazio and Tuscany."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk",
+          "salt",
+          "lamb rennet"
+        ],
+        "history": "Columella described how to make a cheese like this in the 1st century AD, and it kept well enough to travel with the Roman legions. Production spread to Sardinia at the end of the 1800s, when Italian emigrants in America wanted more than Rome could make.",
+        "order": "On 1 May Romans eat it in chunks with fresh broad beans, and a glass of Castelli Romani wine. For eating like this ask for the table version, aged at least five months; the grating one has at least eight.",
+        "good": "The paste is compact, white to pale straw. The table cheese is aromatic and slightly sharp; the older grating cheese is sharp and intense."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Pecorino_romano",
-        "https://www.pecorinoromano.com"
+        "https://www.pecorinoromano.com",
+        "https://www.arsial.it/wp-content/uploads/2025/06/PecorinoRomanoDOP.pdf",
+        "https://turismoroma.it/en/page/may-day-broad-beans-and-pecorino"
       ]
     }
   ]

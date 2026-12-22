@@ -86,6 +86,8 @@ for (const r of regions) {
 <p class="meta">${[CATEGORIES[d.category], from(d, code), ...(d.tags ?? [])].map(esc).join(' · ')}</p></div></div>
 <p class="lede">${esc(about(d))}</p>
 <p><a class="cta" href="${BASE}#dish/${d.id}">See it on the map of Italy</a></p>
+${d.guide ? `${d.guide.ingredients ? `<p><strong>Made with</strong> ${esc(d.guide.ingredients.join(', '))}</p>` : ''}
+${([['How to order it', d.guide.order], ['How to spot a good one', d.guide.good], ['History', d.guide.history]] as const).map(([h, t]) => (t ? `<h2>${h}</h2><p>${esc(t)}</p>` : '')).join('')}` : ''}
 ${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
 ${served.length ? `<h2>Where to eat it</h2>${list(served)}` : ''}
 ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}drinks/#drink/${w.id}">${esc(w.name.it)}</a>`))}` : ''}
