@@ -6,10 +6,13 @@ import { EXPLAINER_META, type ExplainerId } from './ids';
 /** Skąd otwarto objaśnienie. Jedno objaśnienie może obsługiwać kilka dań (np. pasty rzymskie). */
 /** `host`: objaśnienie zajmuje tylko ten element (np. obszar mapy) zamiast całej strony; reszta strony działa dalej. */
 /** `side`: przy `host` panel obok, w którym objaśnienie może na czas otwarcia pokazać swój tekst (stolice). */
-/** `showDish`: przy `side` karta dania w panelu obok, bez zamykania objaśnienia; `back.restore` wraca do jego tekstu. */
+/** `showDish`: karta dania bez zamykania objaśnienia (w panelu obok, a na telefonie w dolnej karcie nad planszą);
+ *  `back.restore` wraca do widoku sprzed dania. `home`: danie z adresu planszy, bez własnego wpisu w historii. */
 export interface ExplainerContext {
   dishId?: string; onClose?: () => void; host?: HTMLElement; side?: HTMLElement;
-  showDish?: (id: string, back: { label: string; restore: () => void }) => void;
+  showDish?: (id: string, back: { label: string; restore: () => void }, home?: boolean) => void;
+  /** Wypełnia samo objaśnienie: otwarcie dania jak kliknięciem na planszy („dalej” na wpis dania). */
+  openDish?: (id: string) => void;
   /** Wypełnia samo objaśnienie: panel obok otworzył danie, więc pokaż jego miejsce (stolice: podświetlona działka). */
   focus?: (dishId: string) => void;
   /** Zamknięcie przez użytkownika (✕, Esc, „← All of Italy”), nie przez router: plansza zdejmuje wtedy swój wpis historii (B-138). */

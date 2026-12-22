@@ -395,19 +395,25 @@ export const mount: MountExplainer = (root, close, ctx) => {
     sec.querySelector('b')!.textContent = t.name; sec.querySelector('.cp-pc-txt')!.textContent = t.text;
   }
 
-  /** W miejscu mapy karta dania otwiera się w panelu obok i plansza zostaje; „← Milano” w karcie wraca tutaj. */
-  function openDish(id: string) {
-    if (!side || !ctx.showDish) return go(`#dish/${encodeURIComponent(id)}`);
-    ctx.showDish(id, { label: CITIES[cityId].name, restore: () => { side.replaceChildren(sideBox); side.scrollTop = 0; } });
+  /** Karta dania otwiera się przy planszy, która zostaje: w panelu obok albo na telefonie w dolnej karcie nad nią;
+   *  „← Milano” („← Lombardy”) w karcie wraca tutaj. */
+  function openDish(id: string, home = false) {
+    if (!ctx.showDish) return go(`#dish/${encodeURIComponent(id)}`);
+    const code = regionOf(cityId);
+    ctx.showDish(id, side ? { label: CITIES[cityId].name, restore: () => { side.replaceChildren(sideBox); side.scrollTop = 0; } }
+      : { label: code ? regionName(code) : CITIES[cityId].name, restore: outline }, home);
     focus(id);
   }
   /** Podświetla działkę dania (albo nic, gdy danie nie ma działki na planszy). */
   function focus(id: string) {
+    // dolna karta nad planszą: tylko obrys na czas dania, po jego zamknięciu plansza i pasek są takie jak przed nim
+    if (!full) { board?.highlight(tagOfDish(id)); return; }
     focusDish = id;
     if (!board) return;
     pinned = tagOfDish(id); hover = 0; show();
   }
   ctx.focus = focus;
+  ctx.openDish = (id) => openDish(id);
   /** miejsce do obrysowania na planszy; gdy leży na nim przypięte zbliżenie, obrysu nie ma (winietka pod spodem jest zakryta) */
   const hlTag = () => { const t = hover || pinned; return t && insetBounds(t) ? 0 : t; };
   /** obrys wskazanego miejsca: na planszy albo, gdy miejsce leży w przypiętym zbliżeniu, w samym zbliżeniu */
@@ -441,7 +447,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   cv.onclick = (e) => {
     if (!board || view.moved) return;
     const sign = board.signAt(e.clientX, e.clientY);
-    if (sign) { pinned = sign.tag; hover = 0; show(); openDish(sign.dish); return; }
+    if (sign) { if (full) { pinned = sign.tag; hover = 0; show(); } openDish(sign.dish); return; }
     // telefon z kartami: stuknięcie miejsca przewija do jego karty (okno samo na nie najedzie); mapa z dużą kartą
     // miejsca (regCard) otwiera ją jak w pasku kart
     if (cards) { const t = board.tagAt(e.clientX, e.clientY); if (!t) return; if (board.tags[t]?.chip === false) revealSecret(t); view.scrollToCard(t); if (regCard()) openCard(t); return; }
@@ -676,7 +682,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   }
   open(cityId);
   // wejście z dania (specjał na mapie, link): od razu jego karta w panelu obok
-  if (full && home) openDish(home.id);
+  if (full && home) openDish(home.id, true);
 
   return () => {
     disposed = true; cancelAnimationFrame(raf); view.destroy(); window.removeEventListener('popstate', onPop);
