@@ -36,7 +36,7 @@ interface FlatMod { REGION: FlatRegion; LEDE: string; ALT: string }
 const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   bari: () => import('./flat/puglia-board'),
   napoli: () => import('./flat/campania-board'),
-  firenze: () => import('./flat/toscana'),
+  firenze: () => import('./flat/toscana-board'),
   milano: () => import('./flat/lombardia'),
   torino: () => import('./flat/piemonte'),
   bologna: () => import('./flat/emilia'),
@@ -45,7 +45,7 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   genova: () => import('./flat/liguria'),
   laquila: () => import('./flat/abruzzo-board'),
   campobasso: () => import('./flat/molise-board'),
-  perugia: () => import('./flat/umbria'),
+  perugia: () => import('./flat/umbria-board'),
   matera: () => import('./flat/basilicata-board'),
   aosta: () => import('./flat/aosta'),
   trento: () => import('./flat/trentino'),
