@@ -616,6 +616,16 @@ Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z
 
 Niesprawdzone: prawdziwy iPhone.
 
+## Mapa kraju: mniej ikon z daleka (22 grudnia 2026)
+
+Szymon (zrzut z telefonu): „Jest zbyt tłoczno na niej i nic nie widać”, zostawić „tylko ładną ikonkę głównego miasta i jedzenia”. Ikony rozsuwały się tylko w swoim regionie, więc karteczki sąsiednich regionów leżały na sobie (telefon, ×2,6, dziewięć regionów: 67 miejsc, 106 nałożeń). Teraz mapa bez fokusu ma wspólny układ (`countryLayout` w `src/map/place-icons.ts`):
+
+- zawsze widać stolicę regionu i dwa dania z regionu na jej karteczce (najpierw `featured`); w fokusie i na planszy wracają tam miejsca w stolicy;
+- inne miejsce, ze swoimi daniami, pojawia się dopiero wtedy, gdy niczego nie zasłania; od ×4 karteczka może stanąć też pod punktem albo obok;
+- ikony są w pełni kryjące już od ok. ×2,5 (`seamless.ts`), więc nie prześwitują przez nie herby.
+
+Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check-country-icons.mjs <adres>`.
+
 ## Lupa Bolonii (22 grudnia 2026)
 
 Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.

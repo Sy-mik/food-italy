@@ -406,7 +406,5 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .place-icons .pi-box { fill: #fbf3df; }
 .place-icons .on .pi-box { fill: #fff3d4; stroke: #b8321f; }
 .place-icons .pi-label text { font: italic 600 var(--pi-fs) var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #2a1c12; }
-.place-icons .pi-pucks { display: none; }
-.place-icons.seamless-focused .pi-pucks { display: inline; }
 .place-icons .seamless-puck { outline: none; }
 .place-icons .seamless-puck.on circle:first-of-type { stroke: #b8321f; stroke-width: 2px; }
