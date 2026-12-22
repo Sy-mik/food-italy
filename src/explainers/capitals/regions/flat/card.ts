@@ -16,13 +16,11 @@ import { REGION_CAPITALS } from '../../../../region-capitals';
 import { sceneVignette } from './art';
 import type { FlatRegion } from './region';
 import { unfilter } from './unfilter';
+import { still } from '../../../../motion-off';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const shortName = (t: TagInfo) => t.name.split(' · ')[0];
 const byDish = (id: string) => dishes.find((d) => d.id === id);
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const TEST_Q = new URLSearchParams(location.search);
-const still = () => reduceMotion.matches || TEST_Q.has('noanim');
 /** Rożen na scenie karty: obrót wokół osi to spłaszczanie w pionie, ze stroną skóry (spit-a) i mięsa (spit-b). */
 interface Spit { el: SVGGElement; cx: number; cy: number; a: number; per: number; ph: number; sa: HTMLElement | null; sb: HTMLElement | null }
 type Go = (tag: number) => void;

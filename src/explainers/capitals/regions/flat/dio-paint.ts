@@ -96,6 +96,10 @@ export function paintSheet(c: CanvasRenderingContext2D, k: number, path: Path2D,
 /** Rysuje na płótnie `c` prostokąt mapy `box` [x, y, w, h] km, `k` pikseli na km. `false`: przerwane, bo `live()` już nie jest prawdą. */
 export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live: () => boolean) => Promise<boolean>;
 
+/** Gotowe spody z płynnego przybliżania (src/map/seamless.ts, bake) według kodu regionu: plansza bierze z nich wyspę, zamiast
+ *  malować ją drugi raz. `box` w km, `k` pikseli na km. */
+export const cutouts = new Map<string, { url: string; box: number[]; k: number }>();
+
 /** Spód mapy SVG w stylu dioramy: całe morze, arkusze, zgięcia i ton złotej godziny w jednym obrazie. Oddaje wątek
  *  po każdej warstwie, żeby rysowanie nie zatrzymywało ruchu winiet. Tylko regiony bez sąsiadów na lądzie (bez geo.region). */
 export function dioPainter(R: FlatRegion): BasePainter {
@@ -108,17 +112,26 @@ export function dioPainter(R: FlatRegion): BasePainter {
     const sea = c.createPattern(textures().sea, 'repeat')!;
     sea.setTransform(new DOMMatrix().scale(SEA_TILE_KM / SEA_TILE_PX));
     c.fillStyle = sea; c.fillRect(...all);
-    paintSea(c, k, coast);
-    for (const [i, p] of sheets.entries()) {
-      await tick();
-      if (!live()) return false;
-      paintSheet(c, k, p, i);
+    const cut = cutouts.get(R.code), img = cut && k <= cut.k ? new Image() : null;
+    if (img) img.src = cut!.url;
+    const ready = !!img && await img.decode().then(() => true, () => false);
+    if (!live()) return false;
+    if (ready) c.drawImage(img!, cut!.box[0], cut!.box[1], cut!.box[2], cut!.box[3]);
+    else {
+      paintSea(c, k, coast);
+      for (const [i, p] of sheets.entries()) {
+        await tick();
+        if (!live()) return false;
+        paintSheet(c, k, p, i);
+      }
     }
     // zgięcia mapy przez środek (zasada 10): jasna i ciemna linia
     for (const [d, col] of [[0, 'rgba(255,250,235,.22)'], [0.35, 'rgba(20,10,0,.16)']] as const) {
       c.fillStyle = col; c.fillRect(VX + VW / 2 + d, box[1], 0.35, box[3]); c.fillRect(box[0], VY + VH / 2 + d, box[2], 0.35);
     }
     // ton złotej godziny (zasada 4) na spodzie; winiety i podpisy zostają w swoich kolorach
+    // (ląd z gotowego spodu ma ten ton już z dioCutout, więc wtedy tylko morze)
+    if (ready) { const sea = new Path2D(R.geo.coast); sea.rect(...all); c.clip(sea, 'evenodd'); }
     c.globalCompositeOperation = 'multiply'; c.globalAlpha = LIGHT.gradeA; c.fillStyle = LIGHT.grade; c.fillRect(...all);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     return true;

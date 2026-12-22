@@ -51,7 +51,7 @@ import { esc, insetSvg, label, layoutOf, metrics, stampSvg, trailStamp } from '.
 import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
-import { dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
+import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import { dishes } from '../data';
 import { regionName } from '../strings';
 import { SMALL_ICONS } from '../demo-flags';
@@ -70,7 +70,7 @@ const SHALLOW_TOL = 1, SHADOW_TOL = 0.8;
 /** bitmapa ('img'): pikseli na km, w granicach płótna Safari na iOS (bok 4096, 16,7 Mpx) */
 const IMG_PPK = 10;
 /** diorama: zapas wokół mapy na warstwy morza (26 km od brzegu i cień) i najwięcej pikseli bitmapy na km */
-const DIO_PAD = 32, DIO_PPK = 12;
+const DIO_PAD = 32, DIO_PPK = Math.min(12, 6 * (window.devicePixelRatio || 1));
 /** krycie spodu, od którego kliknięcia idą do naklejek, a nie do gasnących ikon (spód p, ikony 1 − p²: równo przy ok. 0,62) */
 const SWAP = 0.6;
 /** najmniejszy obszar trafienia naklejki na ekranie (px), gdy sama winieta jest mniejsza (telefon przy małym przybliżeniu) */
@@ -346,7 +346,12 @@ export function createSeamless(o: {
     const w = Math.round(VW * ppk), h = Math.round(VH * ppk);
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
-    if (dio) { await dioCutout(R, cv, [VX, VY, VW, VH], ppk); return toUrl(cv); }
+    if (dio) {
+      await dioCutout(R, cv, [VX, VY, VW, VH], ppk);
+      const url = await toUrl(cv);
+      cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
+      return url;
+    }
     const c = cv.getContext('2d')!;
     c.setTransform(IMG_PPK, 0, 0, IMG_PPK, -VX * IMG_PPK, -VY * IMG_PPK);
     c.shadowColor = 'rgba(29, 18, 8, 0.45)';

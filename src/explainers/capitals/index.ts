@@ -660,7 +660,8 @@ export const mount: MountExplainer = (root, close, ctx) => {
     if (demo('thumbs')) { applyThumbs(root, board); applyThumbs(sideBox, board); }
     if (demo('minimap')) minimap = createMinimap($<HTMLElement>('.cp-stagewrap'), cityId, regionOf(cityId), board, (i) => { if (strip?.select(i)) return; if (strip) return pinHidden(i); pinned = i; hover = 0; show(); zoom(i); revealInfo(); });
     const b = board;
-    void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
+    // mapy 2D szyldów nie rysują (setSigns jest puste), a same obrazki dań liczyły się ok. 350 ms na słabym komputerze
+    if (!reg?.map2d) void boardSigns(b).then((list) => { if (board === b && !disposed) b.setSigns(list); });
     view.start();
     renderInfo();
     // wejście z dania na telefonie: od razu karta jego miejsca pod oknem

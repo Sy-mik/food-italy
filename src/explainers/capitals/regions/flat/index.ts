@@ -21,6 +21,7 @@ import { unfilter } from './unfilter';
 import { createBase } from './base';
 import { liftMotion } from './motion';
 import { dioPainter } from './dio-paint';
+import { still, watchMotion } from '../../../../motion-off';
 import { createCanvasMap, type MapLayer } from './canvas';
 import { isPhone } from '../../../../bottom-sheet';
 import { SMALL_ICONS } from '../../../../demo-flags';
@@ -130,10 +131,6 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
 
 /** Rożen na mapie: obrót wokół osi to spłaszczanie w pionie, ze stroną skóry (spit-a) i mięsa (spit-b). */
 interface Spit { el: SVGGElement; cx: number; cy: number; a: number; per: number; ph: number; sa: HTMLElement | null; sb: HTMLElement | null }
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-// ?noanim: bez ruchu (flaga pomiarowa, zostaje; pozostałe flagi testu w Firefoksie usunięto w B-107, D-040)
-const TEST_Q = new URLSearchParams(location.search);
-const still = () => reduceMotion.matches || TEST_Q.has('noanim');
 
 /** bieżąca mapa (najwyżej jedna naraz): przez nią openFlatCard otwiera kartę */
 type Go = (tag: number) => void;
@@ -172,7 +169,6 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const wrap = document.createElement('div');
     wrap.className = 'fm';
     wrap.innerHTML = svg;
-    if (TEST_Q.has('noanim')) wrap.querySelectorAll<SVGElement>('*').forEach((e) => (e.style.animation = 'none'));
     stage.append(wrap);
     // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts)
     // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
@@ -180,6 +176,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     unfilter(wrap);
     // ruch winiet we własnych warstwach nad mapą (motion.ts): w WebKicie odświeżał całe SVG mapy w każdej klatce
     if (!still()) liftMotion(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap);
+    watchMotion();
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';

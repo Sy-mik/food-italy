@@ -16,6 +16,7 @@ import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
 import { closeExplainer, openExplainer } from './explainers';
+import { watchMotion } from './motion-off';
 import { initPassportToast, stampCount } from './passport/toast';
 import { onVisitedChange } from './visited';
 import { refreshThreadBoxes } from './threads';
@@ -411,6 +412,7 @@ function loadSeamless(code: string) {
     frameSync();
     if (code === focusCode) fillPlaces(code);
     s.zoom(state.k, regionInView(code, 20), !!focusCode && code !== focusCode);
+    watchMotion();
   }).catch((e) => {
     // błąd sieci: następny krok zoomu spróbuje jeszcze raz; bitmapa (?seamless=img) tylko raz na region
     // (diorama Sardynii to też bitmapa: następna próba idzie bez niej)
