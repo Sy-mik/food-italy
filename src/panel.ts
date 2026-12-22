@@ -318,6 +318,11 @@ function planEntryHtml(code?: string) {
     <span class="muted">${r ? 'Day by day, with places to eat' : `Day by day, with places to eat in ${placeRegions.length} regions`}</span></p>`;
 }
 
+/** „Start with a dish” w panelu startowym (B-230): kilka dań, które zna prawie każdy. */
+const STARTERS = ['pizza-napoletana', 'carbonara', 'tortellini', 'pesto-genovese', 'risotto-alla-milanese', 'arancine', 'tiramisu', 'cannolo'];
+const starterHtml = () => `<section class="starters"><h3>Start with a dish</h3><div class="starter-grid">${STARTERS.flatMap((id) => dishes.find((d) => d.id === id) ?? [])
+  .map((d) => `<a class="ql-item starter" href="#dish/${d.id}">${dishStamp(d, 52)}<span>${esc(d.name.it)}</span></a>`).join('')}</div></section>`;
+
 /** Uznanie autorstwa granic ISTAT (CC-BY); wspólne dla panelu i stopki planera. */
 export const BORDERS_CREDIT = `Borders © <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a>, CC-BY, via
   <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a>.`;
@@ -346,9 +351,10 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       .sort((a, b) => a.code.localeCompare(b.code));
     // kolejność z docs/PLAN-UX.md, krok 3: powitanie, ten miesiąc, postęp i paszport, nitki, regiony
     html = `<h2>Benvenuti</h2>
-      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a region or its capital on the map, and mark what you have tried as you go.</p>
-      ${planEntryHtml()}
+      <p class="lede">A map of what Italy eats: ${dishes.length} dishes across ${regionsMeta.size} regions. Pick a dish or a region on the map, and mark what you have tried as you go.</p>
+      ${starterHtml()}
       ${nowHtml()}
+      ${planEntryHtml()}
       ${progressHtml(dishes, 'dishes')}
       ${wanted(dishes).length ? `<details class="want-list"><summary>Want to try <b>${wanted(dishes).length}</b></summary>${list(wanted(dishes))}</details>` : ''}
       <section class="intro-threads"><h3>Threads to follow</h3><p class="muted">Short trails of dishes that belong together.</p>${threadListHtml()}</section>

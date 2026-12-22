@@ -566,6 +566,16 @@ Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 - **Spód kraju (B-213):** wybrzeże ma też 6 najmniejszych wysp (m.in. Linosę), a herby i nazwy stolic w paszporcie i nitce mają krycie 0,6 zamiast 0,35. Gdy spód się nie wczyta, mapa działa bez niego (B-207).
 - **Szwy na końcach granic (B-218, B-219):** Lacjum–Kampania, Abruzja–Molise, Lacjum–Toskania, Emilia–Wenecja i Emilia–Marche obejrzane przy ok. ×10 na komputerze, bez klina morza w lądzie. Do zrobienia: San Marino rysuje się przy fokusie Emilii-Romanii jak woda.
 
+## Widok startowy z jedzeniem (B-230, 22 grudnia 2026)
+
+- **Danie flagowe przy każdej stolicy:** pieczątka jak w fokusie, stuknięcie otwiera kartę dania. Danie to pierwsze `featured` regionu w `data/regions/`, a przy filtrze kategorii w razie braku pierwsze pasujące danie regionu; nowego pola w danych nie ma. Kolejność `featured` w pliku decyduje więc o tym, co stoi na mapie (`placeCapitals` i `drawFlagships` w `main.ts`).
+- **Komputer:** pieczątka stoi obok herbu, po stronie bez nazwy. **Telefon:** do ×1,8 sama pieczątka w miejscu stolicy, bez herbu i nazwy, bo obok siebie się nie mieszczą.
+- **Ukryta** od ×2,2, w fokusie i w pozostałych warstwach: po przybliżeniu pieczątka przy stolicy myliłaby się z miejscem dania.
+- **„Wstecz”** z dania otwartego z mapy startowej (pieczątka, pasek, wyszukiwarka) wraca do niej i do całego kraju. Wcześniej wychodził ze strony. Widok listy bez zmian.
+- **Warstwa „Capitals” nazywa się „Dishes”** (adres i kod dalej `capitals`), podpis mapy to „Tap a dish or a region”.
+- **Panel powitalny:** pasek „Start with a dish” (8 dań, `STARTERS` w `panel.ts`), potem „This month in Italy”, planer niżej.
+- **Bez zmian:** kadr Włoch na komputerze. Ogranicza go wysokość okna, a górę Alp już dziś zasłania pasek przycisków.
+
 ## Próba: przybliżanie w jakości planszy (`?hq`, 22 grudnia 2026)
 
 Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z `HQ` w `src/map/seamless.ts`.
