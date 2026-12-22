@@ -159,6 +159,18 @@ export const pick = (v: PerDish | undefined, dish: DishKey): string =>
 /** Czy część ma w każdym daniu inną postać (sos, makaron). */
 export const varies = (p: Part) => typeof p.name !== 'string' && !('_' in p.name);
 
+/** Suwak temperatury sosu w carbonarze (próba, ?heat): strefy na skali 0–100, celowo bez stopni, bo dla samej carbonary
+ *  nie mamy pomiaru. Liczby w dopisku są ze źródeł obok. */
+export const HEAT_BANDS: { to: number; name: string; text: string }[] = [
+  { to: 40, name: 'Too cool: thin and raw', text: 'The yolks have not thickened and the pecorino has not melted, so the sauce runs off the pasta.' },
+  { to: 60, name: 'Just right: a silky cream', text: 'The yolks thicken and the pecorino melts into the starchy water. Off the heat, the hot pasta is enough.' },
+  { to: 100, name: 'Too hot: scrambled', text: 'The yolks set into curds and the pecorino clumps. Take the pan off the heat before the eggs go in.' },
+];
+export const HEAT_SOURCES: { text: string; url: string }[] = [
+  { text: 'pecorino in plain water clumps at about 65 °C, later with starch', url: 'https://arxiv.org/abs/2501.00536' },
+  { text: 'yolks in a hollandaise curdle at about 70–77 °C', url: 'https://www.webexhibits.org/butter/sauces-egg.html' },
+];
+
 /** Wiersze tabeli porównawczej i część diagramu, do której prowadzą. */
 export interface Row { label: string; part: PartId; in?: readonly DishKey[]; text?: (d: DishKey) => string }
 export const ROWS: Row[] = [
