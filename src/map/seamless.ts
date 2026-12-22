@@ -451,12 +451,14 @@ export function createSeamless(o: {
       if (next === op) return;
       op = next;
       if (rich && full !== (op === 1)) { full = op === 1; labels(); }
-      g.style.opacity = stickers.g.style.opacity = String(op);
-      vp.style.setProperty(`--seamless-fade-${code}`, op ? String(1 - op * op) : '');
-      vp.classList.toggle(`seamless-swap-${code}`, op >= SWAP);
+      // małe ikony są w pełni widoczne już na początku pasma: półprzezroczyste karteczki nad herbami były nieczytelne
+      const icons = SMALL_ICONS ? Math.min(1, op * 5) : op;
+      g.style.opacity = String(op); stickers.g.style.opacity = String(icons);
+      vp.style.setProperty(`--seamless-fade-${code}`, op ? String(1 - icons * icons) : '');
+      vp.classList.toggle(`seamless-swap-${code}`, icons >= SWAP);
       vp.classList.toggle(`seamless-full-${code}`, op === 1);
       // naklejki tego regionu przejmują kliknięcia (.seamless-swap .seamless-hit w style.css)
-      stickers.g.classList.toggle('seamless-swap', op >= SWAP);
+      stickers.g.classList.toggle('seamless-swap', icons >= SWAP);
       stickers.sync();
       // region ISTAT pod spodem gaśnie w drugiej połowie pasma: przy pełnym kryciu nie ma podwójnego wybrzeża,
       // a kliknięcia dalej trafiają w region (krycie nie zmienia trafiania); tą samą krzywą jego granice prowincji
