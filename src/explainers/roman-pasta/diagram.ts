@@ -3,7 +3,7 @@
 import { ORDER, PARTS, type DishKey, type PartId } from './content';
 
 const NS = 'http://www.w3.org/2000/svg';
-export const VIEW = { desktop: '0 0 1000 800', mobile: '232 50 496 750' };
+export const VIEW = { desktop: '0 0 1000 800', mobile: '226 34 508 766' };
 const CX = 480;
 const RX = 178;
 const RY = 48;
