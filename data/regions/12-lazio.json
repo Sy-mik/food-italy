@@ -41,7 +41,7 @@
           "spaghetti"
         ],
         "history": "Nobody knows for sure who made it first. No written record is older than the Second World War, and one popular theory ties it to the egg and bacon rations of American soldiers in Rome. A recipe came out in Chicago in 1952 and the first Italian one in 1954, with pancetta and Gruyère. Guanciale appeared in a 1960 cookbook.",
-        "order": "It is one of Rome's four classic pastas, with gricia, cacio e pepe and amatriciana. If you share a table, order different ones and compare: they are built from nearly the same few ingredients.",
+        "order": "It is one of Rome's four classic pastas, with gricia, cacio e pepe and amatriciana. All four are built from nearly the same few ingredients, so they are easy to compare.",
         "good": "The sauce is egg and pecorino that coats the pasta, finished with black pepper. The meat is guanciale, in salty bites. Cream, butter or bacon mean a different recipe."
       },
       "sources": [
@@ -259,9 +259,9 @@
           "mozzarella",
           "breadcrumbs"
         ],
-        "history": "The name is said to come from the French “surprise”, as French soldiers in 19th-century Rome called the filling. The Trattoria della Lepre on Via Condotti had “soplis di riso” on its menu in 1874. The early filling was chicken giblets; meat sauce replaced them later.",
+        "history": "The name is said to come from the French “surprise”, as French soldiers in 19th-century Rome called the filling. The Trattoria della Lepre on Via Condotti served them in the 1870s, as “soplis di riso”. The early filling was chicken giblets, later replaced by meat sauce. By one account the mozzarella came only in the mid-20th century.",
         "order": "Eat one on the go from a pizza-by-the-slice counter, or order it as a starter before pizza. Take the classic one first; many places also make versions with cacio e pepe or amatriciana.",
-        "good": "Break it in two while it is hot: the mozzarella should pull into a string, like a telephone cord. The crust is crunchy and not too dark, which means it was not fried for too long."
+        "good": "Break it in two while it is hot: the mozzarella should pull into a long string. The crust is crunchy and not too dark, which means it was not fried for too long."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Supplì",
@@ -392,7 +392,7 @@
       },
       "guide": {
         "ingredients": [
-          "soft sweet bun",
+          "yeast dough",
           "whipped cream"
         ],
         "history": "The name plays on “marito”, husband. In the 19th century young men gave a maritozzo to their bride-to-be on the first Friday of March, sometimes with a ring or another piece of gold hidden inside.",
