@@ -65,7 +65,8 @@ Szymon zgłosił, że stuknięcie dania na planszy wyrzuca z widoku regionu. Dan
 - **telefon:** karta dania wysuwa się z dołu nad planszą (`liftSheet`: ta sama dolna karta co na mapie Włoch, przeniesiona nad nakładkę). „Wstecz”, pociągnięcie w dół, stuknięcie planszy, Escape i „← Lazio” chowają ją, a plansza stoi w tym samym kadrze, z tym samym paskiem. Danie z dużej karty miejsca leży nad tą kartą, więc „wstecz” wraca najpierw do niej;
 - **komputer:** danie jest jak dotąd w panelu obok, ale „wstecz” i Escape wracają z niego do planszy, nie do całych Włoch;
 - **kolejne danie** (podobne danie, inne danie z planszy) podmienia ten sam wpis, więc jedno „wstecz” zawsze wraca do planszy; „dalej” otwiera danie znowu przy planszy;
-- **bez zmian:** objaśnienie otwarte z dania (np. „What's in it”) zamyka planszę, więc „wstecz” pokazuje danie na mapie Włoch, a następne „wstecz” planszę. Tak samo po przeładowaniu strony z otwartym daniem.
+- **objaśnienie otwarte z dania** (np. „What's in it”) zamyka planszę, ale „wstecz”, ✕ i Escape wracają do niej z tym samym daniem (od 22 grudnia 2026, znacznik `fmFromBoard`; `node scripts/check-board-explainer.mjs <adres>`). Kalendarz sezonów jest na osobnej stronie, więc go to nie dotyczy;
+- **bez zmian:** po przeładowaniu strony z otwartym daniem „wstecz” pokazuje danie na mapie Włoch, a następne „wstecz” planszę.
 
 Sprawdza to `node scripts/check-board-dish.mjs <adres>` (telefon, także w widoku listy, i komputer, także przy ograniczonym ruchu; tylko Chrome).
 
