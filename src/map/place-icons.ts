@@ -1,11 +1,10 @@
 // Małe ikony miejsc (dawne naklejki: ?icons=off), te same na mapie kraju (src/map/seamless.ts, createStickers) i na
 // planszy stolicy (regions/flat/index.ts, svgLayer). Ikona ma stały rozmiar na ekranie i stoi nad prawdziwym punktem
-// miejsca; gdy ikony na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc z przybliżaniem wracają na swoje miejsca.
-// Podpis z krążkami dań (przy stolicy: miejsc w niej, zamiast szlaku) szuka wolnego miejsca obok; gdy krążki się nie
-// mieszczą, zostaje sama nazwa, a gdy i ona nie, widać ją po najechaniu. Układ zależy tylko od przybliżenia, więc przy
-// przejściu z mapy do planszy ikony stoją w miejscu. Region z lupą miasta (`inset`, Rzym) ma miejsca stolicy w lupie: ona leży
-// na mapie i rośnie razem z nią, a podpisy ją omijają.
-import { sticker } from '../explainers/capitals/regions/flat/art';
+// miejsca, a pod nią zawsze leży karteczka z nazwą i krążkami dań (przy stolicy: miejsc w niej, zamiast szlaku). Gdy ikony
+// z karteczkami na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc z przybliżaniem wracają na swoje miejsca. Układ
+// zależy tylko od przybliżenia, więc przy przejściu z mapy do planszy ikony stoją w miejscu. Region z lupą miasta (`inset`,
+// Rzym) ma miejsca stolicy w lupie: ona leży na mapie i rośnie razem z nią, a ikony z karteczkami ją omijają.
+import { sticker, tapeSvg } from '../explainers/capitals/regions/flat/art';
 import { esc, glyphSvg, insetSvg, stampSvg, trailStamp } from '../explainers/capitals/regions/flat/marks';
 import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
@@ -16,8 +15,8 @@ import { dishes } from '../data';
 const cats = (pucks: Puck[]) => `data-cats="${pucks.map((q) => dishes.find((d) => d.id === q.dish)?.category ?? '').join(' ')}"`;
 
 const NS = 'http://www.w3.org/2000/svg';
-/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość podpisu */
-const W = isPhone() ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 22;
+/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość karteczki, wielkość pisma */
+const W = isPhone() ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 24, FS = isPhone() ? 14 : 16;
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { dish?: string; glyph?: string; key?: string; label: string }
@@ -48,7 +47,7 @@ export function createPlaceIcons(o: {
   icons: PlaceIcon[];
   /** punkt miejsca (km mapy z papieru) → px mapy przy k = 1 */
   project: (at: [number, number]) => [number, number];
-  /** widoczny zakres x (px od początku mapy): podpisy ikon z kadru nie wychodzą za jego krawędź */
+  /** widoczny zakres x (px od początku mapy): ikony z kadru i ich karteczki nie wychodzą za jego krawędź */
   view?: () => [number, number];
   /** bez nich (plansza) ikony tylko się rysują, a kliknięcia rozpoznaje pick() */
   open?: (key: string, trigger: Element) => void; openDish?: (id: string) => void;
@@ -68,23 +67,25 @@ export function createPlaceIcons(o: {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless-stickers place-icons fm');
   g.style.setProperty('--fm-k', String(ui));
+  g.style.setProperty('--pi-fs', `${FS}px`);
   g.style.display = 'none';
-  g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}${stick(lensF, 0.9, 0.5)}</defs>${lens}` + o.icons.map((p, i) => `<g class="pi-place">
-    <path class="pi-stem"/><circle class="pi-pin" r="3"/>
+  g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}${stick(lensF, 0.9, 0.5)}</defs>${lens}` + o.icons.map(() => '<g class="pi-lead"><path class="pi-stem"/><circle class="pi-pin" r="3"/></g>').join('') + o.icons.map((p, i) => `<g class="pi-place">
     <g class="seamless-sticker" data-key="${esc(p.key)}" ${cats(p.pucks)} role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
       <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
-      <g class="pi-label"><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="3"/><text y="4.5">${esc(p.name)}</text></g></g>
+      <g class="pi-label"><rect class="pi-shade" x="1" y="${-LH / 2 + 2}" height="${LH}" rx="2"/><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="2"/><text x="7" y="5">${esc(p.name)}</text><g class="pi-tape"/></g></g>
     <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
   const svg = (o.before as SVGElement).ownerSVGElement!;
   const ctx = document.createElement('canvas').getContext('2d')!;
-  ctx.font = `600 13px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
+  ctx.font = `italic 600 ${FS}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'serif'}`;
+  // kreski i punkty leżą pod wszystkimi ikonami: kreska jednego miejsca nie przecina karteczki innego
+  const leads = [...g.querySelectorAll<SVGGElement>('g.pi-lead')];
   const items = [...g.querySelectorAll<SVGGElement>('g.pi-place')].map((el, i) => ({
-    el, p: o.icons[i], x: 0, y: 0, lw: ctx.measureText(o.icons[i].name).width + 14,
-    icon: el.querySelector<SVGGElement>('.pi-icon')!, stem: el.querySelector<SVGPathElement>('.pi-stem')!, label: el.querySelector<SVGGElement>('.pi-label')!,
-    box: el.querySelector<SVGRectElement>('.pi-box')!, text: el.querySelector<SVGTextElement>('.pi-label text')!,
-    pucks: [...el.querySelectorAll<SVGGElement>('.seamless-puck')], row: el.querySelector<SVGGElement>('.pi-pucks')!,
+    el, lead: leads[i], p: o.icons[i], x: 0, y: 0, w: 0, lw: ctx.measureText(o.icons[i].name).width + 14,
+    icon: el.querySelector<SVGGElement>('.pi-icon')!, stem: leads[i].querySelector<SVGPathElement>('.pi-stem')!, label: el.querySelector<SVGGElement>('.pi-label')!,
+    box: el.querySelector<SVGRectElement>('.pi-box')!, shade: el.querySelector('.pi-shade')!, tape: el.querySelector('.pi-tape')!,
+    pucks: [...el.querySelectorAll<SVGGElement>('.seamless-puck')],
   }));
   /** pola trafienia z ostatniego układu (px od początku mapy), krążki przed ikonami */
   let zones: { b: Box; hit: PlaceHit }[] = [];
@@ -106,75 +107,66 @@ export function createPlaceIcons(o: {
 
   /** prostokąt w km mapy z papieru → px od początku mapy */
   const toPx = ([x0, y0, x1, y1]: Box) => [o.project([x0, y0]), o.project([x1, y1])].flat().map((v) => v * k) as Box;
-  const around = (cx: number, cy: number, w: number, h: number): Box => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
   function layout() {
     laidK = k;
     const pts = items.map((it) => [it.x * k, it.y * k]);
-    // dół ikony: nad punktem, potem pary rozsuwane po osi, na której brakuje mniej, zawsze w stronę, po której leżą ich
-    // punkty (nie chwilowe położenie ikon), żeby przy przybliżaniu sąsiednie miejsca nie zamieniały się miejscami
+    // blok: ikona i karteczka pod nią; `at` to środek jego dolnej krawędzi. Miejsce na krążki jest liczone też bez fokusu,
+    // kiedy ich nie widać, żeby wejście w fokus nie przestawiało ikon
+    const bw = items.map((it) => Math.max(W, it.lw + it.pucks.length * STEP)), BH = H + LH;
     const at = pts.map(([x, y]) => [x, y - LIFT]);
+    const lx = cx + (ins?.off[0] ?? 0), ly = cy + (ins?.off[1] ?? 0), lr = (ins?.r ?? 0) + 1.6 * ui;
+    const lensBox = ins && focused ? toPx([lx - lr, ly - lr - 5 * ui, lx + lr, ly + lr]) : null;
+    const [v0, v1] = o.view?.() ?? [-Infinity, Infinity];
+    // pary rozsuwane po osi, na której brakuje mniej, zawsze w stronę, po której leżą ich punkty (nie chwilowe położenie
+    // bloków), żeby przy przybliżaniu sąsiednie miejsca nie zamieniały się miejscami
     for (let step = 0; step < 80; step++) {
       let moved = false;
       for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
-        const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1];
-        if (W + GAP - Math.abs(dx) <= 0.1 || H + GAP - Math.abs(dy) <= 0.1) continue;
-        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = W + GAP - sx * dx, oy = H + GAP - sy * dy;
+        const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], w = (bw[i] + bw[j]) / 2;
+        if (w + GAP - Math.abs(dx) <= 0.1 || BH + GAP - Math.abs(dy) <= 0.1) continue;
+        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = BH + GAP - sy * dy;
         const a = ox <= oy ? 0 : 1, push = a ? (oy / 2) * sy : (ox / 2) * sx;
         at[i][a] -= push; at[j][a] += push;
         moved = true;
       }
+      at.forEach((p, i) => {
+        const hw = bw[i] / 2;
+        if (lensBox) {
+          // lupa stoi w miejscu: blok wychodzi z niej najkrótszą drogą
+          const [a, d] = [[0, lensBox[0] - GAP - (p[0] + hw)], [0, lensBox[2] + GAP - (p[0] - hw)], [1, lensBox[1] - GAP - p[1]], [1, lensBox[3] + GAP - (p[1] - BH)]]
+            .reduce((m, c) => (Math.abs(c[1]) < Math.abs(m[1]) ? c : m));
+          if (p[0] + hw > lensBox[0] && p[0] - hw < lensBox[2] && p[1] > lensBox[1] && p[1] - BH < lensBox[3]) { p[a] += d; moved = true; }
+        }
+        if (pts[i][0] < v0 || pts[i][0] > v1) return;
+        const x = Math.max(v0 + hw, Math.min(v1 - hw, p[0]));
+        if (Math.abs(x - p[0]) > 0.1) { p[0] = x; moved = true; }
+      });
       if (!moved) break;
     }
-    const taken: Box[] = [...at.map(([x, y]) => around(x, y - H / 2, W, H)), ...pts.map(([x, y]) => around(x, y, 7, 7))];
-    zones = [];
-    if (ins && focused) {
-      const x = cx + ins.off[0], y = cy + ins.off[1], r = ins.r + 1.6 * ui;
-      taken.push(toPx([x - r, y - r - 5 * ui, x + r, y + r]));
-      for (const s of stamps) zones.push({ b: toPx(s.b), hit: { key: s.key } });
-    }
-    const [v0, v1] = o.view?.() ?? [-Infinity, Infinity];
-    /** środek pierwszego wolnego miejsca przy ikonie: pod punktem, z boków, nad ikoną, na skos */
-    const spot = (i: number, w: number, anywhere = false) => {
-      const [x, y] = at[i], [px, py] = pts[i], side = W / 2 + w / 2 + 3, free = anywhere || x < v0 || x > v1;
-      return [[px, Math.max(py, y) + 6 + LH / 2], [x + side, y - H / 2], [x - side, y - H / 2], [x + side, y - LH / 2], [x - side, y - LH / 2], [x, y - H - 3 - LH / 2],
-        // ciasno: nad i pod ikoną, przesunięte w bok aż do jej krawędzi
-        ...[y - H - 3 - LH / 2, y + 3 + LH / 2].flatMap((cy) => [0, 0.5, -0.5, 1, -1].map((s) => [x + s * (w / 2 + W / 2 - 4), cy]))]
-        .find(([cx, cy]) => { const b = around(cx, cy, w, LH); return (free || (b[0] >= v0 && b[2] <= v1)) && !taken.some((t) => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); });
-    };
-    // najpierw stolica z krążkami i nazwy miejsc, potem podpisy miejsc rosną o krążki tam, gdzie się mieszczą
-    const names = items.map((it, i) => {
-      const full = i || !focused ? it.lw : it.lw + it.pucks.length * STEP, w = spot(i, full) ? full : it.lw, c = spot(i, w) ?? spot(i, w, true), b = c && around(c[0], c[1], w, LH);
-      if (b) taken.push(b);
-      return b;
-    });
+    zones = lensBox ? stamps.map((s) => ({ b: toPx(s.b), hit: { key: s.key } })) : [];
     items.forEach((it, i) => {
-      const [px, py] = pts[i], x = at[i][0] - px, y = at[i][1] - py, n = focused ? it.pucks.length : 0, full = it.lw + n * STEP;
-      let b = names[i], fits = false;
-      if (n) {
-        if (b) taken.splice(taken.indexOf(b), 1);
-        const c = spot(i, full);
-        if (c) { b = around(c[0], c[1], full, LH); fits = true; }
-        if (b) taken.push(b);
-      }
-      const w = fits ? full : it.lw, [bx, by] = b ? [b[0] - px, b[1] + LH / 2 - py] : [x - w / 2, y + 6 + LH / 2];
-      it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      const [px, py] = pts[i], x = at[i][0] - px, y = at[i][1] - py, w = it.lw + (focused ? it.pucks.length * STEP : 0), left = x - w / 2, mid = y - LH / 2;
+      // karteczka lekko przekrzywiona wokół swojego środka, krążki idą za nią
+      const tilt = (it.p.name.length % 3) - 1.2, slope = Math.tan((tilt * Math.PI) / 180);
+      it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - LH).toFixed(1)})`);
       it.stem.setAttribute('d', `M0 0L${x.toFixed(1)} ${(y - 4).toFixed(1)}`);
-      it.label.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
-      it.box.setAttribute('width', w.toFixed(1));
-      it.text.setAttribute('x', '7');
-      it.label.classList.toggle('pi-crowded', !b);
-      it.row.classList.toggle('pi-crowded', !fits);
+      it.label.setAttribute('transform', `translate(${left.toFixed(1)} ${mid.toFixed(1)}) rotate(${tilt.toFixed(1)} ${(w / 2).toFixed(1)} 0)`);
+      if (it.w !== w) {
+        it.w = w;
+        for (const el of [it.box, it.shade]) el.setAttribute('width', w.toFixed(1));
+        it.tape.innerHTML = tapeSvg(0, -LH / 2, w, 2.4);
+      }
       it.pucks.forEach((el, j) => {
-        const cx = bx + it.lw + STEP * (j + 0.5) - 3;
-        el.setAttribute('transform', `translate(${cx.toFixed(1)} ${by.toFixed(1)})`);
-        const q = it.p.pucks[j];
-        if (fits) zones.unshift({ b: around(px + cx, py + by, STEP, LH), hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
+        const qx = left + it.lw + STEP * (j + 0.5) - 3, q = it.p.pucks[j];
+        el.setAttribute('transform', `translate(${qx.toFixed(1)} ${(mid + (qx - x) * slope).toFixed(1)})`);
+        if (focused) zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
       });
-      zones.push({ b: around(at[i][0], at[i][1] - H / 2, W, H), hit: { key: it.p.key } });
-      if (b) zones.push({ b, hit: { key: it.p.key } });
+      zones.push({ b: [px + x - W / 2, py + y - BH, px + x + W / 2, py + y - LH], hit: { key: it.p.key } }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
     });
   }
-  const place = () => { for (const it of items) it.el.setAttribute('transform', `translate(${it.x} ${it.y}) scale(${1 / k})`); };
+  // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego
+  void document.fonts.load(ctx.font).then(() => { for (const it of items) it.lw = ctx.measureText(it.p.name).width + 14; if (k) layout(); });
+  const place = () => { for (const it of items) for (const el of [it.lead, it.el]) el.setAttribute('transform', `translate(${it.x} ${it.y}) scale(${1 / k})`); };
 
   function sync() {
     const on = !!o.open && g.style.display !== 'none' && g.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
