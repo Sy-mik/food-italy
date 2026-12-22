@@ -29,6 +29,10 @@ export const mapDesign = (): MapDesign => DESIGN;
 // ?icons (próba): małe ikony miejsc na prawdziwych punktach i pieczątki dań na mapie regionu (src/map/place-icons.ts)
 export const SMALL_ICONS = q.has('icons');
 
+// ?hq (próba): przybliżanie mapy kraju w jakości planszy. Spody regionów jako obrazy z miękkimi cieniami, doostrzane po
+// zatrzymaniu (src/map/raster.ts), a w Kampanii także nazwy, dania i ozdoby planszy bez klikania regionu (src/map/seamless.ts)
+export const HQ = q.has('hq');
+
 // ?pixel (B-124, D-050): Sycylia w pixel-arcie (regions/sicilia-2d.ts) zamiast mapy z papieru (regions/flat/sicilia.ts); bez
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts) i bez jej fokusu wektorowego, jak przed B-124.
 export const PIXEL = q.has('pixel');

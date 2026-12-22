@@ -548,3 +548,15 @@ Niesprawdzone: prawdziwy iPhone i Safari z ekranem, Firefox na Windowsie i Linuk
 Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: multiply`) bez mnożenia, jako jasną zasłonę na mapę i naklejki; z `?nograin` (flaga usunięta w B-107, D-040) zasłony nie było, emulacja WebKit na Macu błędu nie pokazuje (D-055). Szum z `grainUrl()` w `regions/flat/index.ts` jest teraz ciemny i półprzezroczysty, a warstwa ma zwykłe mieszanie, z tym samym kryciem co dawniej (0,5 na mapie, 0,35 w dużej karcie). Krycie piksela 1 − 0,9·v/255 to dawne przyciemnienie kanału niebieskiego, brązowy kolor piksela zostawia czerwonemu i zielonemu słabsze przyciemnienie, jak przy mnożeniu. Wygląd prawie bez zmian: w emulacji WebKit (Cagliari, `?seamless=off`, iPhone 13 i 1440 × 900, ten sam szum przed i po) średnia różnica kanałów 1,7–1,9 z 255 na mapie i 0,6 w karcie, żaden piksel o więcej niż 16; niebieski bez zmian, na morzu czerwony jaśniejszy o ok. 5, na lądzie ciemniejszy o ok. 1. Nocna zasłona `.fm-veil` też jest bez `multiply` (B-140, D-080): kolor `#00071f` z kryciem 0,55 zamiast `#14204a` z 0,6 (te same liczby w `canvas.ts`); w emulacji WebKit (Cagliari i Catanzaro, NIGHT) średnia różnica kanałów od dawnej nocy 1,9–3,4 z 255, odchylenie średnie poniżej 0,7. W dużej karcie nocy nie ma; `?nograin` wyłącza teraz ziarno także w niej.
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
+
+## Próba: przybliżanie w jakości planszy (`?hq`, 22 grudnia 2026)
+
+Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z `HQ` w `src/map/seamless.ts`.
+
+- **Spód jako obraz (wszystkie regiony z sąsiadami):** wybrzeże i arkusze z miękkimi cieniami jak na planszy, z ziarnem, rysowane raz na region (do 4 Mpx). Punkty są te same co w ścieżkach SVG (rzut mapy kraju), więc granice się schodzą. Gdy obraz się nie uda, region rysuje się ścieżkami.
+- **Ostry wycinek:** po 220 ms bez ruchu, gdy obrazowi brakuje ponad 10% rozdzielczości ekranu (od ok. ×10), tylko dla regionów, w których prostokącie leży środek ekranu (do 8 Mpx).
+- **Kampania:** od ×4 nazwy, dania i ozdoby planszy (kompas, podziałka, łodzie, szczyt) bez fokusu, także na telefonie.
+- **Czas (WebKit na Macu):** obraz regionu 0,5–1 s, wycinek 0,2–0,7 s od startu do pokazania.
+- **Bez zmian:** winiety stoją w trakcie gestu, naklejki sąsiadów są żywym SVG, plansza po stuknięciu jest osobna.
+
+Niesprawdzone: prawdziwy iPhone.

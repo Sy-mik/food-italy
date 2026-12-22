@@ -54,8 +54,9 @@ import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import { dishes } from '../data';
 import { regionName } from '../strings';
-import { SMALL_ICONS } from '../demo-flags';
+import { HQ, SMALL_ICONS } from '../demo-flags';
 import { createPlaceIcons, iconsOf } from './place-icons';
+import { createRaster } from './raster';
 
 /** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
 export const FADE_K0 = 2.2, FADE_K1 = 4;
@@ -71,6 +72,10 @@ const SHALLOW_TOL = 1, SHADOW_TOL = 0.8;
 const IMG_PPK = 10;
 /** diorama: zapas wokół mapy na warstwy morza (26 km od brzegu i cień) i najwięcej pikseli bitmapy na km */
 const DIO_PAD = 32, DIO_PPK = Math.min(12, 6 * (window.devicePixelRatio || 1));
+/** ?hq: region, który przy pełnym kryciu spodu dostaje nazwy, dania i ozdoby planszy bez fokusu */
+const HQ_RICH = '15';
+/** ?hq: obraz spodu się nie udał, więc następne wczytanie regionu rysuje ścieżki SVG */
+let rasterOff = false;
 /** krycie spodu, od którego kliknięcia idą do naklejek, a nie do gasnących ikon (spód p, ikony 1 − p²: równo przy ok. 0,62) */
 const SWAP = 0.6;
 /** najmniejszy obszar trafienia naklejki na ekranie (px), gdy sama winieta jest mniejsza (telefon przy małym przybliżeniu) */
@@ -185,7 +190,9 @@ const underCss = (c: string) => {
 .map-routes .map-route${u} { opacity: calc(0.75 * var(--seamless-fade-${c}, 1)); }
 .map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }${SMALL_ICONS ? `
 /* ?icons: nazwę stolicy niesie podpis jej ikony */
-.seamless-swap-${c} .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}`;
+.seamless-swap-${c} .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}${HQ && c === HQ_RICH ? `
+/* ?hq: podpisy widać bez fokusu, więc nazwę stolicy niesie podpis jej winiety */
+.seamless-stickers.seamless-focused:not(.seamless-lbl-small) ~ .capitals .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}`;
 };
 
 export function createSeamless(o: {
@@ -208,7 +215,8 @@ export function createSeamless(o: {
   /** krążek dania na karteczce naklejki */
   openDish: (id: string) => void;
 }): Seamless {
-  const { projection, R } = o, dio = !!o.dio && !R.geo.region, mode = dio ? 'img' : o.mode;
+  const { projection, R } = o, dio = !!o.dio && !R.geo.region, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
+  const rich = hq && R.code === HQ_RICH;
   const GEO = R.geo, code = R.code, bandKeys = R.bands;
   // region z sąsiadami: wierzchołki daleko poza maską (ląd sąsiadów) odpadają od razu; zapas ok. 7 km na płyciznę i cień
   let box: number[] | undefined;
@@ -257,7 +265,7 @@ export function createSeamless(o: {
   const coast = ringsOf(GEO.coast);
   const stickers = createStickers(o, projection);
   // region z sąsiadami: cały spód (z nakładką koloru i bitmapą) w masce lądu regionu i jego morza (B-095)
-  let clipPath: SVGPathElement | null = null;
+  let clipPath: SVGPathElement | null = null, raster: ReturnType<typeof createRaster> | null = null;
   if (o.clip) {
     const cp = document.createElementNS(NS, 'clipPath');
     cp.id = `seamless-clip-${code}`;
@@ -266,7 +274,8 @@ export function createSeamless(o: {
     clipPath.setAttribute('clip-rule', 'evenodd');
     cp.append(clipPath);
     g.append(cp);
-    g.setAttribute('clip-path', `url(#${cp.id})`);
+    // ?hq: maska jest już w obrazie, została tylko dla nakładki koloru
+    if (!hq) g.setAttribute('clip-path', `url(#${cp.id})`);
   }
 
   let reproject = () => {};
@@ -290,7 +299,18 @@ export function createSeamless(o: {
   // zdarzenia pointer, żeby po dotyku podświetlenie nie zostawało (style.css, .seamless-tint.hover)
   r0?.addEventListener('pointerenter', () => tint.classList.add('hover'));
   r0?.addEventListener('pointerleave', () => tint.classList.remove('hover'));
-  if (mode === 'svg') {
+  if (mode === 'hq') {
+    tint.setAttribute('clip-path', `url(#seamless-clip-${code})`);
+    const c = clipRings.flatMap((r) => Array.from({ length: r.length / 2 }, (_, i) => projection([r[2 * i], r[2 * i + 1]])!));
+    const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]), x = Math.min(...xs), y = Math.min(...ys);
+    raster = createRaster(g, {
+      clip: d(clipRings), coast: d(coast), bands: bandKeys.map((key) => d(ringsOf(GEO.bands[key]))),
+      box: [x, y, Math.max(...xs) - x, Math.max(...ys) - y], km: scaleAt(),
+      colors: { shallow: COLOR.shallow, sheets: COLOR.sheets, shallowKm: SHALLOW_KM },
+    }, projection);
+    ready = raster.ready.catch((e) => { rasterOff = true; watch.disconnect(); g.remove(); stickers.g.remove(); css.remove(); throw e; });
+    reproject = raster.reproject;
+  } else if (mode === 'svg') {
     const bands = bandKeys.map((key) => ringsOf(GEO.bands[key]));
     // płycizna (kreska 7 km) i cienie z rzadszych wierzchołków: gruba kreska z zaokrąglonymi łączeniami była najdroższą
     // częścią warstwy (pomiar w docs/WIDOK-PLANSZY.md)
@@ -392,12 +412,14 @@ export function createSeamless(o: {
   }
 
   g.append(tint);
+  let focused = false, full = false;
+  const labels = () => stickers.focus(focused || (rich && full));
   const reprojectAll = () => { reproject(); tint.setAttribute('d', d(coast)); clipPath?.setAttribute('d', d(clipRings)); stickers.reproject(); };
   reprojectAll();
   return {
     reproject: reprojectAll,
     ready,
-    focus: stickers.focus,
+    focus(on) { focused = on; labels(); },
     places: stickers.list,
     boardView(w, h) {
       const [VX, VY, VW, VH] = GEO.viewBox, [a, b, cc, dd, e, f] = fit(), mx = VX + VW / 2, my = VY + VH / 2;
@@ -414,8 +436,10 @@ export function createSeamless(o: {
       const show = !!next && inView;
       if (show !== shown) { shown = show; g.style.display = stickers.g.style.display = show ? '' : 'none'; stickers.sync(); }
       if (shown) stickers.moving();
+      raster?.moved(shown && next === 1);
       if (next === op) return;
       op = next;
+      if (rich && full !== (op === 1)) { full = op === 1; labels(); }
       g.style.opacity = stickers.g.style.opacity = String(op);
       vp.style.setProperty(`--seamless-fade-${code}`, op ? String(1 - op * op) : '');
       vp.classList.toggle(`seamless-swap-${code}`, op >= SWAP);
@@ -499,18 +523,20 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
       <g class="seamless-label">${lb.svg}${stamps}${rect([lb.left, ay + VH2, lb.left + lb.w, lb.bottom])}</g><rect class="seamless-hit"/></g>
       ${hits && `<g class="seamless-label">${hits}</g>`}</g>`;
   }).join('');
+  // ?hq: nazwy krain i miast oraz ozdoby planszy (szczyt, łodzie, kompas, podziałka), widoczne razem z podpisami
+  const extras = HQ && R.code === HQ_RICH ? `<g class="seamless-extras seamless-label">${namesSvg(R)}${R.decor.replaceAll('url(#fm-stickC)', `url(#${lblFilter})`)}</g>` : '';
   // miejsca w samej stolicy (szlak pieczątek albo lupa miasta): jedna grupa z jedną macierzą, żeby punkty nie rozjechały się z planem
   const trail = L.stamps.length ? `<g class="seamless-trail seamless-label">${R.inset ? `<g class="seamless-inset">${insetSvg(R, L.city.pt, ui, lblFilter, `seamless-ins-${R.code}`)}</g>` : ''}${L.stamps.map((s) => {
     const { svg, rect: [x0, y0, x1, y1] } = trailStamp(R, s, L.city.pt, ui, { dio: !!o.dio, filter: lblFilter, uid: `${R.code}-${s.id}` });
     return `<g ${button(`${R.city}/${s.id}`, s.short)}><title>${esc(s.short)}</title>${svg}${rect([x0, Math.min(y0, s.at[1] - 5 * ui), x1, y1])}</g>`;
   }).join('')}</g>` : '';
-  g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>${trail}${stickersHtml}`;
+  g.innerHTML = `<defs>${STICK_FILTER(filter)}${LABEL_FILTER(lblFilter)}</defs>${extras}${trail}${stickersHtml}`;
   o.stickersBefore.before(g);
   // obwódka i cień naklejki jako zwykły rysunek (jak na planszy): filtr liczyłby się od nowa w każdej klatce zoomu
   unfilter(g);
   const items = [...g.querySelectorAll<SVGGElement>('g.seamless-place')].map((el, i) => ({ el, at: places[i].at, hit: el.querySelector<SVGRectElement>('.seamless-sticker > rect.seamless-hit')!, s: 1 }));
   const puckHits = [...g.querySelectorAll<SVGRectElement>('.seamless-puck > rect')];
-  const trailEl = g.querySelector<SVGGElement>('.seamless-trail'), buttons = [...g.querySelectorAll<SVGGElement>('.seamless-sticker, .seamless-puck')];
+  const trailEl = g.querySelector<SVGGElement>('.seamless-trail'), extrasEl = g.querySelector<SVGGElement>('.seamless-extras'), buttons = [...g.querySelectorAll<SVGGElement>('.seamless-sticker, .seamless-puck')];
   // klikalne i w kolejności tabulatora tylko po przejęciu kliknięć od ikon (.seamless-swap na grupie naklejek) i poza
   // warstwami, które przygaszają stolice (This month, paszport, nitka, Places; klasy layer-… na <svg>, map-layers.ts)
   const svg = (o.stickersBefore as SVGElement).ownerSVGElement!;
@@ -584,6 +610,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
       };
       for (const it of items) it.s = place(it.el, it.at);
       if (trailEl) place(trailEl, L.city.pt);
+      if (extrasEl) place(extrasEl, L.city.pt);
       if (hitK) { const k = hitK; hitK = 0; hit(k); }
     },
   };
