@@ -1,6 +1,7 @@
 // DEMA prezentacji działek na planszy stolicy (src/demo-flags.ts):
 // - thumbs: miniatury działek (wyrenderowane osobno przez silnik) przy nazwach miejsc w panelu, w legendzie i w karcie opisu;
 // - minimap: w rogu planszy zarys regionu z kropkami tam, gdzie naprawdę leżą miejsca działek; wskazana działka świeci.
+import { regionFlag } from '../../region-flag';
 import { geoConicConformal, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
@@ -57,7 +58,7 @@ export function createMinimap(host: HTMLElement, cityId: string, regionCode: str
   if (!where || Object.keys(where).length < 2 || !cap || !regionCode) return null;
   const box = document.createElement('div');
   box.className = 'cp-mini';
-  box.innerHTML = `<svg viewBox="0 0 100 100" role="group" aria-label="Where the places are in ${regionName(regionCode)}"></svg><p class="cp-mini-cap"></p>`;
+  box.innerHTML = `<svg viewBox="0 0 100 100" role="group" aria-label="Where the places are in ${regionName(regionCode)}"></svg><p class="cp-mini-cap"></p>${regionFlag(regionCode)}`;
   host.append(box);
   const svg = box.querySelector('svg')!, cap2 = box.querySelector('p')!;
   const dots: { tag: number; el: SVGGElement; short: string }[] = [];
