@@ -26,8 +26,7 @@ h1 em { font-style: italic; color: var(--accent); }
 .lead { margin: 0; font: italic 500 50px/1.3 var(--font-display); }
 
 .art {
-  display: block; width: 640px; height: 640px; align-self: center; border: 3px solid var(--ink);
-  border-radius: 50%; box-shadow: 10px 10px 0 var(--ink); object-fit: cover;
+  display: block; width: 640px; height: 640px; align-self: center; filter: drop-shadow(8px 11px 8px rgba(25, 18, 10, 0.4));
 }
 .art-small { width: 340px; height: 340px; }
 
