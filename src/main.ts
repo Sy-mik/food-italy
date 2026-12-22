@@ -1544,7 +1544,11 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // w explainers/close-to.ts), a „wstecz” na niego otwiera objaśnienie znowu na tym samym wpisie (route).
   // B-138: wpis planszy, pod którym jest wpis aplikacji (nowy wpis, wpis planszy z fmOwn), zdejmuje ✕ i Esc;
   // plansza z linku albo przeładowania, pierwszy wpis, zostaje (history.back wyszłoby ze strony)
-  if (id === 'capitals') ownFocus();
+  if (id === 'capitals' && focusAuto && focusCode) {
+    ownFocus();
+    // region ze scrolla: pod nim są całe Włochy (jego własny kadr od razu włączyłby go znowu, więc „wstecz” stałoby w miejscu)
+    if (!focusAuto) focusUnder = { panel: { kind: 'intro' }, region: null, t: zoomIdentity };
+  }
   // plansza z dania otwartego w fokusie (B-229) dostaje własny wpis nad daniem: wpis fokusu jest już pod nim
   // „dalej” na wpis planszy: jest już bieżącym wpisem, więc nie dodajemy drugiego
   const inFocus = id === 'capitals' && !!focusCode, fromFocus = inFocus && !history.state?.fmFocusDish && !history.state?.fmBoard;

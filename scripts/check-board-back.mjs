@@ -60,7 +60,7 @@ async function wheel() {
   for (let i = 0; i < 40 && !(await see(p)).focus; i++) { await p.mouse.wheel(0, -120); await p.waitForTimeout(120); }
   await is(p, 'kółko', region); await open(p);
   await p.goBack(); await is(p, 'kółko: wstecz', region);
-  await p.goBack(); await is(p, 'kółko: drugi wstecz', { board: false, focus: false, hash: '' });
+  await p.goBack(); await is(p, 'kółko: drugi wstecz', italy);
   assert.deepEqual(p.bad, []); console.log('ok kółko');
 }
 const res = await Promise.allSettled([walk('no-preference'), walk('reduce'), other(), reload()]);
