@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { RegionFileSchema, PlacesFileSchema, CuisineFileSchema, type Dish } from '../src/schema';
 import { CITIES } from '../src/explainers/capitals/cities';
 import type { TagInfo } from '../src/explainers/capitals/engine';
+import { dishPlaces } from '../src/dish-places';
 import { CATEGORIES } from '../src/categories';
 import { PROVINCE_NAMES } from '../src/province-names';
 import { cityName, regionName } from '../src/strings';
@@ -26,6 +27,8 @@ const eat = read('places').flatMap((p) => PlacesFileSchema.parse(p).places).filt
 type Drink = { id: string; name: { it: string }; pairs?: string[] };
 const drinks = [...read('wines').flatMap((f) => (f as { wines: Drink[] }).wines), ...read('spirits').flatMap((f) => (f as { spirits: Drink[] }).spirits)];
 const boards = Object.values(CITIES) as { id: string; name: string; tags: TagInfo[] }[];
+const names = new Map(regions.flatMap((r) => r.dishes.map((d) => [d.id, d.name.it])));
+const nameOf = (id: string) => names.get(id) ?? '';
 const assets = readdirSync(join(dist, 'assets'));
 /** ilustracja talerza, którą Vite już zapisał do assets/ z sumą w nazwie */
 const plate = (id: string) => assets.find((f) => f.startsWith(`${id}-`) && f.endsWith('.svg') && f.length === id.length + 13);
@@ -75,7 +78,7 @@ for (const r of regions) {
   for (const d of r.dishes) {
     const img = plate(d.id), en = d.name.en && d.name.en !== d.name.it ? d.name.en : '';
     // teksty miejsc to podpisy rysunków planszy, więc stoją pod jej nazwą i z linkiem do niej
-    const places = boards.map((c) => ({ ...c, tags: c.tags.filter((t) => t.chip !== false && t.dishes?.includes(d.id)) })).filter((c) => c.tags.length);
+    const places = boards.map((c) => ({ id: c.id, name: c.name, tags: dishPlaces(d.id, c.tags, nameOf) })).filter((c) => c.tags.length);
     const served = eat.flatMap((p) => p.dishes.filter((x) => x.dish === d.id).map((x) => `<strong>${esc(p.name)}</strong>, ${esc(cityName(p.comune))}${x.note ? `. ${esc(x.note)}` : ''}`));
     const pour = drinks.filter((w) => w.pairs?.includes(d.id)).slice(0, 6);
     page(`dish/${d.id}/`, `${d.name.it}${en ? ` (${en})` : ''}: a dish from ${name}`, `${d.name.it}, from ${from(d, code)}. ${about(d)}`, [up, [`dish/${d.id}/`, d.name.it]], `<article>
@@ -83,7 +86,7 @@ for (const r of regions) {
 <p class="meta">${[CATEGORIES[d.category], from(d, code), ...(d.tags ?? [])].map(esc).join(' · ')}</p></div></div>
 <p class="lede">${esc(about(d))}</p>
 <p><a class="cta" href="${BASE}#dish/${d.id}">See it on the map of Italy</a></p>
-${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>${t.more?.length ? `<dl>${t.more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
+${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
 ${served.length ? `<h2>Where to eat it</h2>${list(served)}` : ''}
 ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}drinks/#drink/${w.id}">${esc(w.name.it)}</a>`))}` : ''}
 <h2>More dishes from ${esc(name)}</h2>${list(r.dishes.filter((x) => x !== d).map(dishLink))}

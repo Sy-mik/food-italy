@@ -189,6 +189,24 @@ function deeperHtml(d: DishEntry) {
   }).join('')}</div></section>`;
 }
 
+/* ---------- „Place and story”: miejsce z planszy regionu i ciekawostki o daniu (src/dish-places.ts) ---------- */
+const FACTS_SHOWN = 3;
+/** Teksty miejsc są w pliku miasta (cities/), wczytywanym przy pierwszej karcie; danie bez miejsca nie dostaje sekcji. */
+async function storyHtml(d: DishEntry) {
+  const city = CAPITAL_OF_REGION[d.region];
+  if (!city) return '';
+  const [{ cityTags }, { dishPlaces }] = await Promise.all([import('./map/focus-places'), import('./dish-places')]);
+  const [top, ...rest] = dishPlaces(d.id, await cityTags(city), (id) => dishes.find((x) => x.id === id)?.name.it ?? '');
+  if (!top) return '';
+  const href = (id: string) => `#explainer/capitals/${city}/${encodeURIComponent(id)}`;
+  const facts = (xs: [string, string][]) => `<dl>${xs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  // jeden ukryty fakt zajmuje tyle co przycisk, więc zwijamy dopiero od dwóch
+  const n = top.facts.length > FACTS_SHOWN + 1 ? FACTS_SHOWN : top.facts.length, more = top.facts.slice(n);
+  return `<h3>Place and story</h3><h4>${esc(top.name)}</h4><p>${esc(top.text)}</p>${n ? facts(top.facts.slice(0, n)) : ''}
+    ${more.length ? `<details class="list-more"><summary>${more.length} more facts</summary>${facts(more)}</details>` : ''}
+    <p class="story-links"><a data-route href="${href(top.id)}">See this place on the map</a>${rest.map((t) => `<a data-route href="${href(t.id)}">${esc(t.name)}</a>`).join('')}</p>`;
+}
+
 /* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
 function whereToEatHtml(d: DishEntry) {
   const hits = placesFor(d.id);
@@ -386,10 +404,11 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
     // kolejność z docs/PLAN-UX.md, krok 4: nazwa, oznaczenia i opis na pierwszym ekranie; scena, smak i miejsca niżej;
     // wszystkie objaśnienia w jednej siatce „Go deeper”; fakty i źródła na końcu
     html = `${ctx.backTo ? `<button class="back" data-back-to>← ${esc(ctx.backTo.label)}</button>` : ctx.backToList ? `<button class="back" data-list-back>← Back to list</button>` : `<button class="back" data-region="${d.region}">← ${esc(regionName(d.region))}</button>`}
-      <div class="dish-head${plate ? ' has-plate' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
+      <div class="dish-head${plate ? ' has-plate' : ''}${d.name.it.split(' ').some((w) => w.length > 13) ? ' long' : ''}">${plate ? stamp(d, 112, 'plate') : stamp(d, 56)}<div><h2 class="dish-name">${esc(d.name.it)}</h2>${alt(d) ? `<p class="subtitle">${esc(alt(d)!)}</p>` : ''}</div></div>
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       ${markRowHtml(d)}
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
+      <section class="story" data-story="${esc(d.id)}" hidden></section>
       ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
       ${d.category === 'formaggio' || d.category === 'salume' ? `<section class="nutrition" data-nutrition="${esc(d.id)}" hidden></section>` : ''}
@@ -416,6 +435,9 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.onclick = ctx.onReset));
   el.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => ctx.onSpot?.(b.dataset.spot!)));
   el.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => (b.onclick = () => ctx.onArea?.(b.dataset.area!)));
+  const st = el.querySelector<HTMLElement>('[data-story]');
+  if (st) void storyHtml(dishes.find((x) => x.id === st.dataset.story)!).then((h) => { if (h && st.isConnected) { st.innerHTML = h; st.hidden = false; wireLinks(st, ctx.onRoute); } })
+    .catch((e) => console.warn('story failed to load', e));
   // „Drink with it” (docs/PLAN-WINA.md krok 7): indeks par z napojami wczytujemy dopiero tutaj, osobnym kawałkiem
   const dw = el.querySelector<HTMLElement>('[data-drink-with]');
   if (dw) void import('./wine/pairs-index').then(({ drinkWithHtml }) => { const h = drinkWithHtml(dw.dataset.drinkWith!); if (h && dw.isConnected) { dw.innerHTML = h; dw.hidden = false; } });

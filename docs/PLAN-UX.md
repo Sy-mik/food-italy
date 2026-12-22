@@ -154,6 +154,8 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 - „Go deeper”: jedna funkcja `deeperHtml`, kafle 2×N z glifem i krótką nazwą, opis w `title`.
 - Na telefonie zniknęło przestawianie kolejności przez CSS (`order`), bo nazwa jest już pierwsza w kodzie.
 
+**Pełniejsza karta (22 grudnia 2026).** Między opisem a sceną stoi „Place and story” (`storyHtml` w `src/panel.ts`): miejsce z planszy stolicy regionu, do 3 ciekawostek, reszta zwinięta, i link do karty miejsca na mapie. Teksty są w `cities/<miasto>.ts`, wczytywane przy karcie (`cityTags`). Które miejsca i fakty dotyczą dania, rozstrzyga `src/dish-places.ts`, wspólny ze stronami dań (`docs/STRONY.md`); przykłady pilnuje `npm run check`. 12 dań nie ma miejsca na planszy i karta jest u nich bez tej sekcji. Wykres smaku jest o ok. 1/3 niższy; przy porównaniu dwóch dań wraca do pełnej szerokości.
+
 ---
 
 ## Krok 5. Wspólna rama objaśnień

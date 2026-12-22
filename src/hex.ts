@@ -16,7 +16,7 @@ export function hexSvg(t: Record<string, number>, axes: readonly HexAxis[], vs?:
   const shape = (x: Record<string, number>, cls: string) => `<polygon class="${cls}" points="${poly(axes.map((a) => Math.max(x[a.key], 0.25)))}"/>`
     + axes.map((a, i) => { const [px, py] = pt(i, Math.max(x[a.key], 0.25)); return `<circle cx="${px}" cy="${py}" r="3.5" class="dot ${cls}-dot"/>`; }).join('');
 
-  let svg = `<svg class="taste-hex" viewBox="${-ex} 0 ${size + 2 * ex} ${size}" role="img" aria-label="${esc(label)}">`;
+  let svg = `<svg class="taste-hex" viewBox="${-ex} 24 ${size + 2 * ex} ${size - 48}" role="img" aria-label="${esc(label)}">`;
   for (let k = 5; k >= 1; k--) svg += `<polygon points="${poly(axes.map(() => k))}" class="${k === 5 ? 'grid outer' : 'grid'}"/>`;
   axes.forEach((_, i) => { const [x, y] = pt(i, 5); svg += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" class="grid"/>`; });
   svg += shape(t, 'val');

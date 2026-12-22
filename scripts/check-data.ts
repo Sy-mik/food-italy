@@ -24,6 +24,7 @@ import { BORDER_OF } from '../src/explainers/borders/members';
 import { LENSES } from '../src/explainers/borders/data';
 import { CAPITAL_IDS, CAPITAL_OF, CAPITAL_OF_REGION } from '../src/explainers/capitals/members';
 import { CITIES } from '../src/explainers/capitals/cities';
+import { dishPlaces } from '../src/dish-places';
 import { THREADS } from '../src/threads-data';
 import { PROVINCE_NAMES } from '../src/province-names';
 
@@ -40,6 +41,7 @@ for (const g of topo.objects.provinces.geometries)
   if (PROVINCE_NAMES[g.properties.prov_acr] !== g.properties.prov_name) errors.push(`src/province-names.ts: ${g.properties.prov_acr} powinno być "${g.properties.prov_name}"`);
 if (Object.keys(PROVINCE_NAMES).length !== provs.size) errors.push(`src/province-names.ts: ${Object.keys(PROVINCE_NAMES).length} prowincji, w TopoJSON ${provs.size}`);
 const ids = new Set<string>();
+const names = new Map<string, string>();
 const dishRegion = new Map<string, string>(); // id dania -> kod regionu
 const dishCategory = new Map<string, string>(); // id dania -> kategoria
 const dishTaste = new Map<string, Record<string, number>>(); // id dania -> profil smaku
@@ -73,6 +75,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     if (d.taste) tasteCount++;
     if (ids.has(d.id)) errors.push(`${file}: zduplikowane id "${d.id}"`);
     ids.add(d.id);
+    names.set(d.id, d.name.it);
     dishRegion.set(d.id, r.region);
     dishCategory.set(d.id, d.category);
     if (d.taste) dishTaste.set(d.id, d.taste as Record<string, number>);
@@ -475,6 +478,18 @@ if (process.argv.includes('--links')) {
     if (!res || !res.ok) errors.push(`Niedziałający link (${res?.status ?? 'błąd'}): ${u}`);
   }
 }
+
+// „Place and story” (src/dish-places.ts): fakt o innym daniu z tego samego miejsca nie trafia do karty
+const nameOf = (id: string) => names.get(id) ?? '';
+const story = (id: string, city: keyof typeof CITIES) => dishPlaces(id, CITIES[city].tags, nameOf);
+const keys = (id: string, city: keyof typeof CITIES) => story(id, city)[0]?.facts.map((f) => f[0]).join('|');
+for (const [got, want] of [
+  [keys('cjarsons', 'trieste'), 'Cjarsons'], // bez „A PGI since 2010” o szynce z Sauris
+  [keys('carbonara', 'roma'), ''], // bez faktu o amatricianie
+  [keys('risi-e-bisi', 'venezia'), 'Risi e bisi'],
+  [keys('palomba-alla-ghiotta', 'perugia'), 'The bridge'], // bez „They are served with truffle” o strangozzi
+  [keys('panettone', 'milano')?.split('|')[0], 'What it is'],
+]) if (got !== want) errors.push(`src/dish-places.ts: jest „${got}”, powinno być „${want}”`);
 
 if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));
