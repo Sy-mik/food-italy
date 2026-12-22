@@ -42,6 +42,10 @@ export const PIXEL = q.has('pixel');
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
 
+// Danie kliknięte w dużej kartce miejsca rozkłada się na niej jak złożona kartka papieru (B-255, openSheet
+// w explainers/capitals/regions/flat/card.ts); domyślne, ?dishcard=off zamyka kartkę i otwiera panel, jak dawniej (do porównania).
+export const DISH_CARD = q.get('dishcard') !== 'off';
+
 // ?fun (próba, B-250): żywe morze na mapie kraju — płynące fale, płycizna z pianą, statki i dym nad Etną (src/map/fun.ts).
 // ?fun=paper (B-252): do tego ląd i pasy morza namalowane jak dioramy regionów (scripts/build-country-paper.mjs).
 export const FUN = q.has('fun'), FUN_PAPER = q.get('fun') === 'paper';

@@ -412,3 +412,20 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .place-icons .pi-label text { font: italic 600 var(--pi-fs) var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #2a1c12; }
 .place-icons .seamless-puck { outline: none; }
 .place-icons .seamless-puck.on circle:first-of-type { stroke: #b8321f; stroke-width: 2px; }
+
+/* ---------- danie rozłożone na karcie jak złożona kartka (B-255; card.ts openSheet, fold) ---------- */
+.fm-unfold { position: absolute; z-index: 4; top: 62px; right: 14px; bottom: 14px; width: calc(40% - 14px); }
+.fm-unfold-full { left: 8px; right: 8px; bottom: 8px; width: auto; } /* nad kartką zostaje pasek z „Back to the map” */
+.fm-unfold > .panel { box-sizing: border-box; height: 100%; padding: 14px 22px 28px; background: #fffaf0; outline: none; overscroll-behavior: contain; box-shadow: 3px 5px 10px rgba(25, 18, 10, 0.35); }
+.fm-unfold .back { min-height: 40px; font-weight: 600; }
+/* ślady po zgięciach w jednej i dwóch trzecich kartki */
+.fm-unfold::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(transparent 82%, rgba(42, 28, 18, 0.07)) 0 0 / 100% 33.333%; mask: linear-gradient(#000 66.8%, transparent 0); }
+.fm-folding > .panel { visibility: hidden; }
+.fm-folding::after { display: none; }
+.fm-folds { position: absolute; inset: 0; perspective: 1300px; perspective-origin: 50% 20%; pointer-events: none; }
+.fm-fold { position: absolute; left: 0; width: 100%; transform-origin: 50% 0; transform-style: preserve-3d; }
+.fm-fold-f, .fm-fold-b { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; background: #fffaf0; box-shadow: 3px 5px 10px rgba(25, 18, 10, 0.25); }
+.fm-fold-b { transform: rotateX(180deg); background: #ead9b8; }
+.fm-fold-f > .panel { box-sizing: border-box; padding: 14px 22px 28px; overflow: hidden; }
+.fm-fold-f > i { position: absolute; inset: 0; background: #f0e2c4; opacity: 0; } /* złożona część wygląda jak czysty papier, treść pokazuje się w ruchu */
