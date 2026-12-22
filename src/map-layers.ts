@@ -19,7 +19,7 @@ import type { AreaEntry } from './areas';
 
 export type Layer = 'capitals' | 'this-month' | 'passport' | 'thread' | 'areas';
 export const LAYERS: { id: Layer; label: string }[] = [
-  { id: 'capitals', label: 'Capitals' },
+  { id: 'capitals', label: 'Dishes' },
   { id: 'this-month', label: 'This month' },
   { id: 'passport', label: 'Your passport' },
   { id: 'thread', label: 'Thread' },
