@@ -33,7 +33,7 @@ export interface MapLayer {
   /** rysunek mapy w DOM (SVG; tam szuka rożnów pętla spin w index.ts) albo null (Canvas) */
   root: Element | null;
   tagAt(clientX: number, clientY: number): number;
-  /** danie na krążku pod kursorem (małe ikony, ?icons) */
+  /** danie na krążku pod kursorem (małe ikony miejsc) */
   dishAt?(clientX: number, clientY: number): string | undefined;
   highlight(tag: number): void;
   setNight(v: boolean): void;
