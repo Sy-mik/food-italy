@@ -127,8 +127,9 @@ function popUp(scene: HTMLElement) {
 
 /** Gospodarz karty: plansza stolicy (regions/flat/index.ts) albo fokus regionu na mapie kraju (src/map/focus-card.ts). */
 export interface CardHost {
-  /** rodzic karty i styl telefonu (karta na całą nakładkę albo ekran, z gestami palca); `cls`: dodatkowa klasa */
-  place(): { parent: HTMLElement; phone: boolean; cls?: string };
+  /** rodzic karty i styl telefonu (karta na całą nakładkę albo ekran, z gestami palca); `cls`: dodatkowa klasa; `keep`:
+   *  danie otwiera się nad kartą, więc karta zostaje pod nim */
+  place(): { parent: HTMLElement; phone: boolean; cls?: string; keep?: boolean };
   /** karta na ekranie albo zdjęta (plansza: mapa pod kartą stoi) */
   shown?(open: boolean): void;
   /** karta wstawiona: gospodarz może dodać albo przejąć wpis w historii */
@@ -194,7 +195,8 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     if (cardGo) cardGo(tag); else openCard(tag, cardDish);
   }
   const onKey = (e: KeyboardEvent) => {
-    if (!cardEl) return;
+    // nieaktywna: nad kartą leży danie
+    if (!cardEl || cardEl.closest('[inert]')) return;
     // Escape: najpierw dymek znacznika na scenie, potem karta
     if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (!hsTipClose?.()) closeCard(); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -456,7 +458,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
   }
   const offProgress = onProgressChange(refreshMarks);
   function wireDishes(root: HTMLElement) {
-    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; closeCard(() => cardDish(id)); }));
+    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; if (host.place().keep) cardDish(id); else closeCard(() => cardDish(id)); }));
   }
   return {
     open: openCard,

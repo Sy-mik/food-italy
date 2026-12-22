@@ -12,6 +12,8 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
   let state: SheetState = 'peek';
   /** Zablokowana karta nie reaguje na gesty, a jej wysokość ustala CSS (strona dania na cały ekran w widoku listy). */
   let locked = false;
+  /** Karta nad planszą stolicy (danie, main.ts liftSheet): zwinięcie zamyka danie, zamiast zostawić sam tytuł. */
+  let onDismiss: (() => void) | null = null;
 
   const heights = (): Record<SheetState, number> => {
     // dolny pasek (krok 7) zabiera dół ekranu; karta stoi nad nim
@@ -26,6 +28,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
   }
 
   function set(s: SheetState) {
+    if (s === 'peek' && onDismiss) { onDismiss(); return; }
     state = s;
     sheet.dataset.state = s;
     handle.setAttribute('aria-expanded', String(s !== 'peek'));
@@ -76,7 +79,7 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
     if (!handle.hasPointerCapture(e.pointerId)) return;
     handle.releasePointerCapture(e.pointerId);
     if (moved) end();
-    else set(state === 'peek' ? 'half' : state === 'half' ? 'full' : 'peek');
+    else set(state === 'half' ? 'full' : state === 'peek' || onDismiss ? 'half' : 'peek');
   });
 
   // treść: przejmujemy gest tylko wtedy, gdy przewijanie i tak nie miałoby sensu
@@ -110,6 +113,8 @@ export function createSheet(sheet: HTMLElement, handle: HTMLElement, scroller: H
     raise(s: SheetState) { if (ORDER.indexOf(state) < ORDER.indexOf(s)) set(s); },
     /** Ile pikseli od dołu mapy zasłania karta w danej pozycji (0 na desktopie). */
     inset(s: SheetState = state) { return isPhone() ? heights()[s] : 0; },
+    /** Co robi zwinięcie karty; null: zwija się do tytułu, jak zwykle. */
+    dismiss(fn: (() => void) | null) { onDismiss = fn; },
     lock(v: boolean) { if (locked !== v) { locked = v; set(state); } },
   };
 }

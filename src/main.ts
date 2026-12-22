@@ -11,7 +11,7 @@ import { dishes, dishesByRegion, regionsMeta, ICONS, iconFor, catVars, type Dish
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
 import { placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState } from './panel';
-import { createSheet, isPhone } from './bottom-sheet';
+import { createSheet, isPhone, type SheetState } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
 import { markOf, onProgressChange } from './progress';
@@ -41,7 +41,24 @@ const wrap = document.getElementById('map-wrap')!;
 const tooltip = document.getElementById('tooltip')!;
 const levelBadge = document.getElementById('level-badge')!;
 const panelEl = document.getElementById('panel')!;
-const sheet = createSheet(document.getElementById('sheet')!, document.getElementById('sheet-handle')!, panelEl, document.querySelector('.topbar')!);
+const sheetEl = document.getElementById('sheet')!, sheetHome = sheetEl.parentElement!;
+const sheet = createSheet(sheetEl, document.getElementById('sheet-handle')!, panelEl, document.querySelector('.topbar')!);
+/** Telefon: dolna karta z daniem nad planszą na całym ekranie. Reszta strony jest wtedy nieaktywna (explainers/index.ts),
+ *  więc karta przechodzi na wierzch <body>, a stuknięcie planszy, zwinięcie karty i „wstecz” wracają do planszy. */
+const scrim = document.createElement('div');
+scrim.className = 'sheet-scrim';
+scrim.onclick = () => backToCity();
+function liftSheet(on: boolean) {
+  const board = document.querySelector<HTMLElement>('.xp-overlay');
+  if (board) board.inert = on;
+  if (on) document.body.append(scrim, sheetEl); else { scrim.remove(); sheetHome.append(sheetEl); }
+  sheetEl.classList.toggle('over-board', on);
+  sheet.dismiss(on ? backToCity : null);
+  if (!on) return;
+  sheet.set('half');
+  sheetEl.tabIndex = -1;
+  sheetEl.focus({ preventScroll: true });
+}
 // telefon: na start mapa i połowa panelu startowego (z „This month in Italy”), docs/PLAN-UX.md, krok 3
 if (isPhone()) sheet.set('half');
 
@@ -1274,22 +1291,51 @@ function openDish(d: DishEntry, vs?: string) {
     history.pushState({ fmFocusDish: 1 }, '', h);
   }
   setPanel({ kind: 'dish', id: d.id, vs: vs && vs !== d.id && dishes.some((x) => x.id === vs) ? vs : null });
+  // kolejne danie nad planszą (podobne danie, danie z planszy) podmienia wpis pierwszego
+  if (boardPanel && location.hash.split('/vs/')[0] !== h) history.replaceState(history.state, '', h);
 }
 
-/** Panel i tekst planszy w panelu obok, gdy danie z wyszukiwarki otworzyło się obok planszy stolicy na komputerze (B-167):
- *  „wstecz” je przywraca (jak backToCity dla dania z planszy). */
-let boardPanel: { panel: PanelState; side: ChildNode[] } | null = null;
-/** Danie z wyszukiwarki: przy otwartej planszy na komputerze (panel obok) dostaje wpis w historii (B-167), a kolejne
- *  danie z wyszukiwarki podmienia ten wpis, więc „wstecz” zawsze wraca do planszy. */
-function openDishBeside(d: DishEntry) {
-  const beside = explainerOpen && insetOpen && !cityBack;
-  const first = beside && !boardPanel;
-  if (first) boardPanel = { panel: state.panel, side: [...panelEl.childNodes] };
+/** Widok sprzed dania otwartego przy planszy stolicy (z planszy albo z wyszukiwarki, B-167). Danie ma własny wpis w historii
+ *  (fmBoardDish), więc „wstecz” wraca do planszy w tym samym kadrze; kolejne danie podmienia ten wpis (openDish). */
+let boardPanel: { panel: PanelState; region: string | null; side: ChildNode[]; top: number; sheet: SheetState; from: Element | null } | null = null;
+function openBoardDish(d: DishEntry) {
+  if (!boardPanel) {
+    boardPanel = { panel: state.panel, region: state.selectedRegion, side: [...panelEl.childNodes], top: panelEl.scrollTop, sheet: sheet.state, from: document.activeElement };
+    const h = `#dish/${encodeURIComponent(d.id)}`;
+    // „dalej” na wpis dania: ten wpis już jest
+    if (location.hash !== h) history.pushState({ fmBoardDish: 1 }, '', h);
+    if (!insetCtx?.host) liftSheet(true);
+  }
   openDish(d);
-  if (!beside) return;
-  const h = `#dish/${encodeURIComponent(d.id)}`;
-  if (first) history.pushState(null, '', h); else history.replaceState(null, '', h);
 }
+/** Danie znika, a plansza i panel są takie jak przed nim. Historii nie rusza. */
+function closeBoardDish() {
+  const b = boardPanel;
+  if (!b) return;
+  boardPanel = null;
+  cityBack?.restore();
+  cityBack = cityPanel = null;
+  state.panel = b.panel; state.selectedRegion = b.region;
+  panelEl.replaceChildren(...b.side);
+  refreshMarkDots(panelEl);
+  if (sheetEl.classList.contains('over-board')) { liftSheet(false); syncPage(); sheet.set(b.sheet); }
+  panelEl.scrollTop = b.top;
+  highlight();
+  if (b.from instanceof HTMLElement) b.from.focus({ preventScroll: true });
+}
+/** Danie z wyszukiwarki: przy otwartej planszy na komputerze staje w panelu obok niej (B-167). */
+function openDishBeside(d: DishEntry) {
+  if (explainerOpen && insetOpen && !cityBack) openBoardDish(d); else openDish(d);
+}
+// Esc przy daniu nad planszą cofa tylko danie, jak „wstecz”. Nasłuch przed objaśnieniem, które Escape'em zamyka całą planszę;
+// otwarta nad planszą duża karta miejsca zamyka się pierwsza
+window.addEventListener('keydown', (e) => {
+  const card = document.querySelector('[data-own-escape]');
+  if (e.key !== 'Escape' || !boardPanel || (card && !card.closest('[inert]'))) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (!e.repeat) history.back();
+}, true);
 
 /** Przybliżenie do miejsc okolicy (wszystkich albo podanych): kadr obejmuje je wszystkie, aż do największego zoomu. */
 function zoomToSpots(coords: [number, number][]) {
@@ -1352,7 +1398,7 @@ let planOpen = false;
 let planner: typeof import('./planner') | null = null;
 /** postęp zmienił się, gdy stolica w miejscu mapy zajmowała panel obok: po jej zamknięciu panel trzeba przerysować */
 let panelStale = false;
-/** Objaśnienie zajmuje obszar mapy (stolice na szerokim ekranie), a panel obok dalej działa. */
+/** Plansza stolicy: karta dania działa przy niej (panel obok, a na telefonie dolna karta nad planszą). */
 let insetOpen = false;
 /** Otwarte miasto i kontekst objaśnienia w miejscu mapy (przez ctx.focus panel podświetla działkę dania). */
 let openCity: CapitalId | undefined;
@@ -1376,14 +1422,14 @@ function sameBoard(hash: string) {
 }
 function backToCity() {
   if (!cityBack || !cityPanel) return;
+  // B-186: wpis dania znika, więc „wstecz” z planszy nie prowadzi do dania, którego już nie widać
+  if (boardPanel) { closeBoardDish(); popBoard(null); return; }
+  // danie z adresu planszy (#explainer/capitals/<danie>) nie ma własnego wpisu
   const back = cityBack;
   state.panel = cityPanel;
   cityBack = cityPanel = null;
-  const dishEntry = !!boardPanel; // wpis #dish/<id> nad planszą (danie z wyszukiwarki obok, B-167)
-  boardPanel = null; // plansza wraca z własnym tekstem w panelu obok, więc stary panel sprzed dania z wyszukiwarki go nie nadpisze (B-173)
   highlight();
   back.restore();
-  if (dishEntry) popBoard(null); // B-186: wpis dania znika, więc „wstecz” z planszy nie prowadzi do dania, którego już nie widać
 }
 // znacznik wpisu fokusu regionu (fmFocus, B-131) zostaje, gdy adres w nim się zmienia (danie z panelu, przeniesienie fokusu)
 // tak samo znacznik dania z fokusu (fmFocusDish, B-229), póki wpis pokazuje danie (np. podobne danie)
@@ -1448,7 +1494,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     history.pushState(mark, '', hash);
   }
   const host = EXPLAINER_META[id].slide && !isPhone() ? wrap : undefined;
-  insetOpen = !!host;
+  insetOpen = !!EXPLAINER_META[id].slide;
   openCity = id === 'capitals' ? cityOf(dishId) : undefined;
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, morph, side: host ? panelEl : undefined, onClose: () => {
@@ -1456,11 +1502,16 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       boardUnder = null; boardBack = boardOwn = userClosing = false;
       if (focusHold) { focusHold = null; focusSync(); }
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
+      if (sheetEl.classList.contains('over-board')) liftSheet(false);
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
       if (back && under) exitFocusBack(under, location.hash === ''); // „wstecz” z planszy otwartej z fokusu (B-138)
-      else if (pop) popBoard(under);
+      else if (pop) {
+        popBoard(under);
+        // postęp zmieniony przy otwartej planszy; adres ustawia popBoard
+        if (!under && panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; } }
+      }
       else if ((fromCity && state.panel.kind === 'dish') || panelStale) setPanel(state.panel); else syncHash();
       panelStale = false;
       const next = pendingExplainer;
@@ -1468,19 +1519,17 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
       next?.();
       loadRelief();
     },
-    showDish: (dishId, back) => {
+    showDish: (dishId, back, home) => {
       const d = dishes.find((x) => x.id === dishId);
       if (!d) return;
       if (!cityBack) cityPanel = state.panel;
       cityBack = back;
-      openDish(d);
-      // plansza z daniem z wyszukiwarki obok (wpis #dish/<id> nad planszą, boardPanel): wpis pokazuje teraz danie z planszy (B-175)
-      if (boardPanel) history.replaceState(null, '', `#dish/${encodeURIComponent(d.id)}`);
+      if (home) openDish(d); else openBoardDish(d);
     },
     onUserClose: () => { userClosing = true; },
     onCity: (c) => { openCity = c as CapitalId; },
   };
-  if (host) insetCtx = ctx;
+  if (insetOpen) insetCtx = ctx;
   void openExplainer(id, trigger, ctx);
 }
 
@@ -1646,16 +1695,16 @@ window.addEventListener('hashchange', (e) => {
   // plansza, planer albo inny fokus by w nim przepadły; odczyt przed replaceState niżej (każdy to też nawigacja)
   const typed = navTyped && !explainerOpen && !planOpen && !focusCode;
   navTyped = false;
-  // „wstecz” z dania z wyszukiwarki obok planszy (B-167): plansza zostaje, panel obok wraca do tego sprzed dania
+  // „wstecz” z dania przy planszy (B-167): plansza zostaje, panel wraca do tego sprzed dania
   // plansza sama podmienia swój adres (miejsce), więc oprócz openHash (np. #explainer/capitals bez miasta) pasuje adres
   // tego samego miasta (jak openCity, cityOf; B-173); adres innego miasta (wpisany, „dalej”) idzie do routera
   if (boardPanel && explainerOpen && insetOpen && sameBoard(location.hash)) {
-    state.panel = boardPanel.panel;
-    panelEl.replaceChildren(...boardPanel.side);
-    panelEl.scrollTop = 0;
-    boardPanel = null;
-    cityBack = cityPanel = null; // danie z planszy (jeśli było) zostało w panelu pod spodem
-    highlight();
+    closeBoardDish();
+    return;
+  }
+  // „dalej” na wpis takiego dania: otwiera się znowu przy planszy
+  if (explainerOpen && insetOpen && !boardPanel && history.state?.fmBoardDish && location.hash.startsWith('#dish/') && insetCtx?.openDish) {
+    insetCtx.openDish(decodeURIComponent(location.hash.split('/')[1]));
     return;
   }
   // „wstecz” z dużej karty miejsca na telefonie (capitals/regions/flat, B-077): karta się zamknęła, mapa regionu zostaje,
@@ -1725,7 +1774,7 @@ onVisitedChange(() => {
 onProgressChange(() => {
   drawCapitals();
   if (layers.layer === 'passport') layers.draw();
-  if (state.panel.kind === 'dish') { refreshMarks(panelEl); renderListView(); }
+  if (state.panel.kind === 'dish') { if (boardPanel) panelStale = true; refreshMarks(panelEl); renderListView(); }
   // stolica w miejscu mapy ma panel obok dla siebie: setPanel zamknąłby ją razem z dużą kartą miejsca, w której właśnie
   // oznaczono danie (mapa Sardynii, capitals/regions/flat; 12 grudnia 2026). Odświeżamy tylko znaczki przy daniach,
   // a panel sprzed otwarcia stolicy (odłożony na bok) przerysuje się po jej zamknięciu (panelStale, onClose)
@@ -1804,8 +1853,8 @@ document.addEventListener('click', (e) => {
   if (b) setView(b.dataset.view as View);
 });
 
-/** Telefon w widoku listy: otwarte danie to osobna strona na cały ekran zamiast karty od dołu. */
-function listPage() { return viewPrefs.view === 'list' && isPhone(); }
+/** Telefon w widoku listy: otwarte danie to osobna strona na cały ekran zamiast karty od dołu (nad planszą dalej karta). */
+function listPage() { return viewPrefs.view === 'list' && isPhone() && !boardPanel; }
 function syncPage() {
   const page = listPage() && state.panel.kind === 'dish';
   document.body.classList.toggle('view-list', viewPrefs.view === 'list');
