@@ -15,7 +15,8 @@ import { dishes, ICONS, iconFor, catVars } from '../../data';
 import type { Board, TagInfo } from './engine';
 import { PLOT_WHERE } from './plot-geo';
 import { REGION_CAPITALS } from '../../region-capitals';
-import { regionName } from '../../strings';
+import { regionName, regionSlug } from '../../strings';
+import { shareHtml, wireShare } from '../../share';
 import { cuisineHtml, wireCuisine } from '../../cuisine';
 import { CITIES } from './cities';
 import { placeRowsHtml } from '../../panel';
@@ -100,7 +101,7 @@ export function createPhoneStrip(o: StripOpts) {
     const n = places.length, region = a.code ? regionName(a.code) : a.capital;
     const head = `<section class="cps-card cps-region" data-tag="0">
       <button type="button" class="cps-h" aria-expanded="false"><span class="cps-n">${esc(region.toUpperCase())}</span><b>${n} places to eat your way around</b><span class="cps-dir">Swipe →  ·  pull up to read more</span></button>
-      <div class="cps-body">${a.card ? placeRowsHtml(places.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: String(t.id), name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [] }; })) : ''}${cuisineHtml(a.code, { city: true })}${a.card ? '' : `<p class="cps-lede">${esc(a.lede)}</p>`}<p class="cp-src cp-credit">${a.credit}</p></div></section>`;
+      <div class="cps-body">${a.code ? `<p class="share-row">${shareHtml(`region/${regionSlug(a.code)}/`, `Food of ${region}`)}</p>` : ''}${a.card ? placeRowsHtml(places.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: String(t.id), name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [] }; })) : ''}${cuisineHtml(a.code, { city: true })}${a.card ? '' : `<p class="cps-lede">${esc(a.lede)}</p>`}<p class="cp-src cp-credit">${a.credit}</p></div></section>`;
     const cards = places.map(({ t, tag }, i) => {
       const ds = (t.dishes ?? []).map(byId).filter((d) => !!d);
       return `<section class="cps-card" data-tag="${tag}">
@@ -128,6 +129,7 @@ export function createPhoneStrip(o: StripOpts) {
     fillMin(0);
     row.querySelectorAll<HTMLButtonElement>('[data-dish]').forEach((b) => (b.onclick = () => o.openDish(b.dataset.dish!)));
     wireCuisine(row, o.openDish);
+    wireShare(row);
     // mapa z papieru (B-178): wiersz miejsca w karcie regionu jak stuknięcie jego karteczki na mapie
     row.querySelectorAll<HTMLButtonElement>('[data-place]').forEach((b) => (b.onclick = () => { const tag = board.T[b.dataset.place!]; if (tag && select(tag)) { b.focus({ preventScroll: true }); a.card?.(tag); } }));
     // fokus na przycisk przed otwarciem: Safari (iPhone) nie daje go po stuknięciu, a zamknięta karta oddaje fokus temu,
