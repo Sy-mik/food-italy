@@ -753,7 +753,7 @@ svg.pg-vig { position: static; flex: none; width: 76px; height: 62px; filter: dr
 .map-frame { display: none; }
 .map-wrap.dio-frame .map-frame { display: block; }
 /* tarcza z wilczycą na dole: u góry zasłania ją pasek przycisków */
-@media (min-width: 701px) { .map-frame.fm-frame-wolf::before { top: auto; bottom: -16px; } }
+@media (min-width: 701px) { .map-frame:is(.fm-frame-wolf, .fm-frame-biscione)::before { top: auto; bottom: -16px; } }
 .map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 14px; }
 @media (max-width: 700px) { .map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 8px; } }
 /* diorama: czerwony obrys granicy ISTAT biegnie obok wybrzeża dioramy i zasłania jej brzeg, a region w fokusie i tak jest jedyny
