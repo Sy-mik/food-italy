@@ -40,7 +40,7 @@ function curve(a: FamilyNode, b: FamilyNode, t = 0.5) {
 const subOf = (n: FamilyNode) => n.sub ?? (n.kind === 'dish' ? regionName(byDish.get(n.id)?.region ?? '') : '');
 
 const LAYOUT = `
-<div class="fm">
+<div class="fam">
   <header class="fm-head xp-bar">
     <div><p class="fm-kicker xp-kicker"></p><h1 class="xp-h1">Who begat whom</h1></div>
     <button type="button" class="fm-close xp-x" data-close aria-label="Close">✕<span> Close</span></button>
