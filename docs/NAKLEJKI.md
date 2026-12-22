@@ -30,14 +30,14 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Na wierzchu leży cienka jasna linia (`rgba(255,252,240,.6)`, 0,2 km).
    - Tym samym brzegiem kończą się warstwy morza.
 3. **Morze z warstw głębokości.**
-   - Pod spodem jest głębokie morze `#2d6676` z włóknami (nakładka 22%) i nadrukowanymi falami: podwójne łuki w kolorze `rgba(225,240,236,.55)`, kafel co 9 km, krycie 55%.
+   - Pod spodem jest głębokie morze `#2f6f86` (to samo co `--sea` mapy kraju, B-254) z włóknami (nakładka 22%) i falami w tym samym wzorze co na mapie kraju: ciągłe białe łuki, krycie 16%, co 12 km, rzędy co 6 km.
    - Na nim leżą dwie warstwy papieru wycięte wzdłuż wybrzeża: do 26 km od brzegu `#3a7a8b` i do 12 km `#4f92a1`. Każda ma miękki cień i postrzępiony brzeg. Fale widać więc tylko na najgłębszym morzu.
    - Przy samym brzegu jest płycizna: trzy pasy `#7fb3b8` sięgające 7, 4,5 i 2,5 km od brzegu (kreski grubości 14, 9 i 5 km na linii wybrzeża), z kryciem 18%, 30% i 45%.
 4. **Światło.** Kierunek, długość i kolor cienia są wspólne dla arkuszy, warstw morza i łodzi. Domyślne jest światło złotej godziny, ze słońcem od zachodu. Cień winiet jest stały, niezależny od światła (zasada 6), tak jak w próbie: B-013 go tak zostawiło, bo na mapie jest na razie tylko złota godzina, a jej cień też pada w prawo i w dół. Do powrotu, gdy dojdzie przełącznik światła.
 
-   | Światło | Cień (przesunięcie x, y; rozmycie) | Kolor cienia | Ton całego kadru |
+   | Światło | Cień (przesunięcie x, y; rozmycie) | Kolor cienia | Ton lądu (złota godzina) albo całego kadru |
    | --- | --- | --- | --- |
-   | złota godzina (domyślne) | 2,3; 1,0; 3,0 | `rgba(80,36,8,.42)` | mnożenie `#ffcf8f` 24%; od lewej rozjaśnienie `rgba(255,214,150,.22)`, które gaśnie ku prawej; jaśniejsza krawędź arkuszy od strony słońca (`rgba(255,226,170,.55)`) |
+   | złota godzina (domyślne) | 2,3; 1,0; 3,0 | `rgba(80,36,8,.42)` | mnożenie `#ffcf8f` 24%; od lewej rozjaśnienie `rgba(255,214,150,.22)`, które gaśnie ku prawej; oba tylko na lądzie, morze zostaje czyste (B-254); jaśniejsza krawędź arkuszy od strony słońca (`rgba(255,226,170,.55)`) |
    | dzień | 0,5; 1,3; 2,6 | `rgba(30,22,12,.38)` | brak |
    | wieczór | 0,7; 1,0; 3,6 | `rgba(8,10,34,.5)` | mnożenie `#56619f` 52%; ciepłe plamy światła w miastach i przy miejscach, najmocniejsza przy ognisku |
 
