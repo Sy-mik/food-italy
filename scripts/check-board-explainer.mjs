@@ -32,9 +32,10 @@ async function run(name, opts) {
   assert.ok((await see(p)).hash.startsWith(CITY), 'adres planszy');
   // danie wybrane w objaśnieniu otwiera się na mapie, a „wstecz” idzie przez objaśnienie do planszy z daniem
   await dish(); await open();
-  await p.locator('.xp-overlay [data-dish="carbonara"]').first().dispatchEvent('click'); await is(p, 'inne danie', { board: false, xp: false, hash: '#dish/carbonara' });
+  await p.locator('.fm-node[data-id="carbonara"]').click(); await p.locator('.xp-overlay [data-dish="carbonara"]').click(); await is(p, 'inne danie', { board: false, xp: false, hash: '#dish/carbonara' });
   await p.goBack(); await is(p, 'wstecz do objaśnienia', family);
   await p.goBack(); await is(p, 'i do planszy z daniem', withDish);
+  await p.goBack(); await is(p, 'na koniec plansza', { board: true, dish: '' });
   assert.deepEqual(bad, []); console.log(`ok ${name}`);
 }
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, desk = { viewport: { width: 1440, height: 900 } };

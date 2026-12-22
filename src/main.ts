@@ -1517,6 +1517,8 @@ function syncHash() {
 
 /** Danie do otwarcia przy planszy, do której wracamy z objaśnienia. */
 let boardDish: string | null = null;
+/** Panel mapy spod planszy, z której danie otworzyło objaśnienie: wraca pod nią razem z planszą. */
+let boardUnder: { panel: PanelState; region: string | null; sheet: SheetState } | null = null;
 const markFromBoard = () => history.replaceState({ ...history.state, fmFromBoard: 1 }, '');
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
@@ -1527,7 +1529,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     if (id === 'capitals' && cityOf(dishId) === openCity) { backToCity(); if (dishId) insetCtx?.focus?.(dishId); return; }
     // danie z wpisem nad planszą: po objaśnieniu wraca plansza z tym daniem (fmFromBoard: w hashchange i onClose)
     const back = !!boardPanel && id !== 'capitals';
-    if (back) history.replaceState({ fmBoardDish: 1, fmFromBoard: 1 }, '');
+    if (back) { boardUnder = boardPanel; history.replaceState({ fmBoardDish: 1, fmFromBoard: 1 }, ''); }
     pendingExplainer = () => { showExplainer(id, trigger, dishId, free); if (back) markFromBoard(); };
     return closeExplainer();
   }
@@ -1544,6 +1546,11 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   }
   explainerOpen = true;
   openHash = hash;
+  if (id === 'capitals' && boardDish) {
+    state.selectedRegion = boardUnder?.region ?? null;
+    sheet.set(boardUnder?.sheet ?? 'peek');
+    setPanel(boardUnder?.panel ?? { kind: 'intro' });
+  }
   // Objaśnienie dostaje własny wpis w historii, więc „wstecz” (gest na telefonie) zamyka je, zamiast wychodzić
   // ze strony. Przy wejściu z linku albo zmianie adresu (free) wpisu nie dodajemy: ten adres już jest bieżącym wpisem.
   // Plansza stolicy otwarta z fokusu (przycisk „Food capitals” w panelu, naklejka miasta; B-131) dostaje własny wpis nad
