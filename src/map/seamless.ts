@@ -184,7 +184,7 @@ const underCss = (c: string) => {
 .seamless-full-${c} ${u} { visibility: hidden; }
 .map-routes .map-route${u} { opacity: calc(0.75 * var(--seamless-fade-${c}, 1)); }
 .map-routes.villages .map-route${u} { opacity: calc(0.6 * var(--seamless-fade-${c}, 1)); }${SMALL_ICONS ? `
-/* ?icons: nazwę stolicy niesie podpis jej ikony */
+/* małe ikony: nazwę stolicy niesie podpis jej ikony */
 .seamless-swap-${c} .capital:has(.capital-mark[data-seamless="${c}"]) .capital-name { visibility: hidden; }` : ''}`;
 };
 

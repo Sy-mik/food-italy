@@ -1877,8 +1877,12 @@ function renderFilters() {
       applyCats(state.activeCats);
     });
 }
+// małe ikony miejsc (src/map/place-icons.ts) na mapie i na planszy: miejsca i dania spoza filtra gasną, a układ zostaje
+const catStyle = document.head.appendChild(document.createElement('style'));
 function applyCats(cats: Set<Category>) {
   state.activeCats = cats;
+  catStyle.textContent = cats.size === Object.keys(CATEGORIES).length ? ''
+    : `.place-icons [data-cats]:not(${[...cats].map((c) => `[data-cats~="${c}"]`).join()}, :hover, :focus-visible, .on) { opacity: 0.25; }`;
   renderFilters();
   layout();
   drawCapitals();

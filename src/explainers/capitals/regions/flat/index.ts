@@ -22,6 +22,7 @@ import { createBase } from './base';
 import { liftMotion } from './motion';
 import { dioPainter } from './dio-paint';
 import { createCanvasMap, type MapLayer } from './canvas';
+import { isPhone } from '../../../../bottom-sheet';
 import { SMALL_ICONS } from '../../../../demo-flags';
 import { createPlaceIcons, iconsOf } from '../../../../map/place-icons';
 
@@ -74,7 +75,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
   }
   // stolica: winieta miasta (bez tagu) i miejsca w niej jako pieczątki obok
   const { at: [cx, cy], pt: cityPt } = L.city;
-  // ?icons: miejsca rysuje createPlaceIcons (svgLayer); tu zostają tylko pola, do których plansza przybliża widok
+  // małe ikony: miejsca rysuje createPlaceIcons (svgLayer); tu zostają tylko pola, do których plansza przybliża widok
   if (icons) {
     places = ''; hits.length = 0;
     const box = ([x, y]: number[]) => [x - VIG_W / 2, y - VIG_W * 0.8, x + VIG_W / 2, y + 8 * k];
@@ -240,21 +241,23 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
       },
     };
   }
-  /** Małe ikony miejsc (?icons) nad mapą: osobne SVG, które przy przybliżaniu nie skaluje się z mapą, więc ikony mają stały rozmiar. */
+  /** Małe ikony miejsc nad mapą: osobne SVG, które przy przybliżaniu nie skaluje się z mapą, więc ikony mają stały rozmiar. */
   function iconLayer() {
     const el = document.createElement('div');
     el.className = 'fm';
+    // stały rozmiar i własna warstwa: ruch ikon przy przybliżaniu nie odświeża mapy pod nimi
+    el.style.cssText = 'width:1px;height:1px;will-change:transform';
     el.innerHTML = '<svg class="fm-map" overflow="visible" aria-hidden="true"><g><g></g></g></svg>';
     stage.append(el);
     const cam = el.querySelector<SVGGElement>('svg > g')!;
-    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at });
+    let k = 0;
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at,
+      view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x, r.right + x]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);
-    let k = 0;
     return {
       sync() {
         el.style.left = `${cv.offsetLeft}px`; el.style.top = `${cv.offsetTop}px`;
-        el.style.width = `${cv.offsetWidth}px`; el.style.height = `${cv.offsetHeight}px`;
         k = cv.offsetWidth / VW;
         if (!k) return;
         cam.setAttribute('transform', `scale(${k}) translate(${-VX} ${-VY})`);

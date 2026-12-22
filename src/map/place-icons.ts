@@ -1,4 +1,4 @@
-// Próba ?icons: małe ikony miejsc zamiast dużych naklejek, te same na mapie kraju (src/map/seamless.ts, createStickers) i na
+// Małe ikony miejsc (dawne naklejki: ?icons=off), te same na mapie kraju (src/map/seamless.ts, createStickers) i na
 // planszy stolicy (regions/flat/index.ts, svgLayer). Ikona ma stały rozmiar na ekranie i stoi nad prawdziwym punktem
 // miejsca; gdy ikony na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc z przybliżaniem wracają na swoje miejsca.
 // Podpis z krążkami dań (przy stolicy: miejsc w niej, zamiast szlaku i lupy) szuka wolnego miejsca obok; gdy krążki się nie
@@ -8,11 +8,15 @@ import { sticker } from '../explainers/capitals/regions/flat/art';
 import { esc, glyphSvg, stampSvg } from '../explainers/capitals/regions/flat/marks';
 import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
+import { isPhone } from '../bottom-sheet';
 import { dishes } from '../data';
 
+/** kategorie dań dla filtra: styl z main.ts (applyCats) przygasza elementy, których `data-cats` nie zawiera wybranej kategorii */
+const cats = (pucks: Puck[]) => `data-cats="${pucks.map((q) => dishes.find((d) => d.id === q.dish)?.category ?? '').join(' ')}"`;
+
 const NS = 'http://www.w3.org/2000/svg';
-/** px ekranu: ikona, odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość podpisu */
-const W = 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 22;
+/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość podpisu */
+const W = isPhone() ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 22;
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { dish?: string; glyph?: string; key?: string; label: string }
@@ -42,6 +46,8 @@ export function createPlaceIcons(o: {
   icons: PlaceIcon[];
   /** punkt miejsca (km mapy z papieru) → px mapy przy k = 1 */
   project: (at: [number, number]) => [number, number];
+  /** widoczny zakres x (px od początku mapy): podpisy ikon z kadru nie wychodzą za jego krawędź */
+  view?: () => [number, number];
   /** bez nich (plansza) ikony tylko się rysują, a kliknięcia rozpoznaje pick() */
   open?: (key: string, trigger: Element) => void; openDish?: (id: string) => void;
 }) {
@@ -54,10 +60,10 @@ export function createPlaceIcons(o: {
   g.style.display = 'none';
   g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}</defs>` + o.icons.map((p, i) => `<g class="pi-place">
     <path class="pi-stem"/><circle class="pi-pin" r="3"/>
-    <g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
+    <g class="seamless-sticker" data-key="${esc(p.key)}" ${cats(p.pucks)} role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
       <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
       <g class="pi-label"><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="3"/><text y="4.5">${esc(p.name)}</text></g></g>
-    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
+    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
   const svg = (o.before as SVGElement).ownerSVGElement!;
@@ -88,14 +94,16 @@ export function createPlaceIcons(o: {
   function layout() {
     laidK = k;
     const pts = items.map((it) => [it.x * k, it.y * k]);
-    // dół ikony: nad punktem, potem pary rozsuwane po osi, na której brakuje mniej
+    // dół ikony: nad punktem, potem pary rozsuwane po osi, na której brakuje mniej, zawsze w stronę, po której leżą ich
+    // punkty (nie chwilowe położenie ikon), żeby przy przybliżaniu sąsiednie miejsca nie zamieniały się miejscami
     const at = pts.map(([x, y]) => [x, y - LIFT]);
     for (let step = 0; step < 80; step++) {
       let moved = false;
       for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
-        const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], ox = W + GAP - Math.abs(dx), oy = H + GAP - Math.abs(dy);
-        if (ox <= 0.1 || oy <= 0.1) continue;
-        const a = ox <= oy ? 0 : 1, push = ((a ? oy : ox) / 2) * ((a ? dy : dx) < 0 ? -1 : 1);
+        const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1];
+        if (W + GAP - Math.abs(dx) <= 0.1 || H + GAP - Math.abs(dy) <= 0.1) continue;
+        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = W + GAP - sx * dx, oy = H + GAP - sy * dy;
+        const a = ox <= oy ? 0 : 1, push = a ? (oy / 2) * sy : (ox / 2) * sx;
         at[i][a] -= push; at[j][a] += push;
         moved = true;
       }
@@ -103,15 +111,18 @@ export function createPlaceIcons(o: {
     }
     const taken: Box[] = [...at.map(([x, y]) => around(x, y - H / 2, W, H)), ...pts.map(([x, y]) => around(x, y, 7, 7))];
     zones = [];
-    /** środek pierwszego wolnego miejsca przy ikonie: pod punktem, z boków, nad ikoną */
-    const spot = (i: number, w: number) => {
-      const [x, y] = at[i], [px, py] = pts[i], side = W / 2 + w / 2 + 3;
-      return [[px, Math.max(py, y) + 6 + LH / 2], [x + side, y - H / 2], [x - side, y - H / 2], [x + side, y - LH / 2], [x - side, y - LH / 2], [x, y - H - 3 - LH / 2]]
-        .find(([cx, cy]) => { const b = around(cx, cy, w, LH); return !taken.some((t) => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); });
+    const [v0, v1] = o.view?.() ?? [-Infinity, Infinity];
+    /** środek pierwszego wolnego miejsca przy ikonie: pod punktem, z boków, nad ikoną, na skos */
+    const spot = (i: number, w: number, anywhere = false) => {
+      const [x, y] = at[i], [px, py] = pts[i], side = W / 2 + w / 2 + 3, free = anywhere || x < v0 || x > v1;
+      return [[px, Math.max(py, y) + 6 + LH / 2], [x + side, y - H / 2], [x - side, y - H / 2], [x + side, y - LH / 2], [x - side, y - LH / 2], [x, y - H - 3 - LH / 2],
+        // ciasno: nad i pod ikoną, przesunięte w bok aż do jej krawędzi
+        ...[y - H - 3 - LH / 2, y + 3 + LH / 2].flatMap((cy) => [0, 0.5, -0.5, 1, -1].map((s) => [x + s * (w / 2 + W / 2 - 4), cy]))]
+        .find(([cx, cy]) => { const b = around(cx, cy, w, LH); return (free || (b[0] >= v0 && b[2] <= v1)) && !taken.some((t) => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); });
     };
     // najpierw stolica z krążkami i nazwy miejsc, potem podpisy miejsc rosną o krążki tam, gdzie się mieszczą
     const names = items.map((it, i) => {
-      const full = i || !focused ? it.lw : it.lw + it.pucks.length * STEP, w = spot(i, full) ? full : it.lw, c = spot(i, w), b = c && around(c[0], c[1], w, LH);
+      const full = i || !focused ? it.lw : it.lw + it.pucks.length * STEP, w = spot(i, full) ? full : it.lw, c = spot(i, w) ?? spot(i, w, true), b = c && around(c[0], c[1], w, LH);
       if (b) taken.push(b);
       return b;
     });
