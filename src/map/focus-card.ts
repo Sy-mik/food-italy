@@ -13,7 +13,7 @@ import { createFlatCard, type FlatCard } from '../explainers/capitals/regions/fl
 const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '20': () => Promise.all([import('../explainers/capitals/regions/flat/sardegna-board').then((m) => m.SARDEGNA_FLAT), import('../explainers/capitals/cities/cagliari').then((m) => m.CAGLIARI.tags)]),
   '18': () => Promise.all([import('../explainers/capitals/regions/flat/calabria-board').then((m) => m.CALABRIA), import('../explainers/capitals/cities/catanzaro').then((m) => m.CATANZARO.tags)]),
-  '17': () => Promise.all([import('../explainers/capitals/regions/flat/basilicata').then((m) => m.REGION), import('../explainers/capitals/cities/matera').then((m) => m.MATERA.tags)]),
+  '17': () => Promise.all([import('../explainers/capitals/regions/flat/basilicata-board').then((m) => m.REGION), import('../explainers/capitals/cities/matera').then((m) => m.MATERA.tags)]),
   '16': () => Promise.all([import('../explainers/capitals/regions/flat/puglia-board').then((m) => m.REGION), import('../explainers/capitals/cities/bari').then((m) => m.BARI.tags)]),
   '15': () => Promise.all([import('../explainers/capitals/regions/flat/campania-board').then((m) => m.REGION), import('../explainers/capitals/cities/napoli').then((m) => m.NAPOLI.tags)]),
   '14': () => Promise.all([import('../explainers/capitals/regions/flat/molise').then((m) => m.REGION), import('../explainers/capitals/cities/campobasso').then((m) => m.CAMPOBASSO.tags)]),
