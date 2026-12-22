@@ -377,11 +377,9 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm .ins-area { font: italic 600 2.6px var(--font-display, Georgia, serif); fill: #8a7356; letter-spacing: .3px; }
 
 /* ---------- diorama na mapie SVG (dio-paint.ts; docs/NAKLEJKI.md, zasady 7, 8, 10 i 11) ---------- */
-.cp-stagewrap.fm-dio-on { background: #2d6676; }
-/* spód ma już własne ziarno; światło złotej godziny od zachodu (zasada 4) */
+.cp-stagewrap.fm-dio-on { background: var(--sea); }
+/* spód ma już własne ziarno i światło (dio-paint.ts) */
 .fm-dio-on .fm-grain { opacity: 0.12; }
-.fm-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255, 214, 150, 0.22), rgba(255, 214, 150, 0)); }
-.fm-night .fm-light { display: none; }
 .fm-dio .area { fill: #3b2e22; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.5; }
 .fm-dio .lbl-bg { fill: #fbf3df; }
 .fm-title text { font: italic 600 9px var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #b4553a; }
