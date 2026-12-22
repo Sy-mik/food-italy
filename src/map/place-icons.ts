@@ -2,7 +2,8 @@
 // planszy stolicy (regions/flat/index.ts, svgLayer). Ikona ma stały rozmiar na ekranie i stoi nad prawdziwym punktem
 // miejsca, a pod nią zawsze leży karteczka z nazwą i krążkami dań (przy stolicy: miejsc w niej, zamiast szlaku). Gdy ikony
 // z karteczkami na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc z przybliżaniem wracają na swoje miejsca. Układ
-// zależy tylko od przybliżenia, więc przy przejściu z mapy do planszy ikony stoją w miejscu. Region z lupą miasta (`inset`,
+// zależy od przybliżenia i poprzedniego układu (wspólnego dla mapy i planszy), więc przy przejściu z mapy do planszy
+// ikony stoją w miejscu, a przy przybliżaniu nie przeskakują na drugą stronę punktu. Region z lupą miasta (`inset`,
 // Rzym) ma miejsca stolicy w lupie: ona leży na mapie i rośnie razem z nią, a ikony z karteczkami ją omijają.
 // Mapa kraju bez fokusu regionu pokazuje mniej (countryLayout): zawsze stolicę z daniami flagowymi regionu, a inne miejsca
 // dopiero wtedy, gdy przy tym przybliżeniu mieszczą się na swoim punkcie i nie zasłaniają niczego, także w sąsiednim regionie.
@@ -11,6 +12,7 @@ import { esc, glyphSvg, insetSvg, stampSvg, trailStamp } from '../explainers/cap
 import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { isPhone } from '../bottom-sheet';
+import { still as calm } from '../motion-off';
 import { dishes } from '../data';
 
 /** kategorie dań dla filtra: styl z main.ts (applyCats) przygasza elementy, których `data-cats` nie zawiera wybranej kategorii */
@@ -23,6 +25,8 @@ const PHONE = isPhone(), W = PHONE ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6;
 const [R, STEP, LH, FS, SLACK] = PHONE ? [12, 26, 28, 14, 8] : [10, 22, 24, 16, 0];
 /** stolica w fokusie i na planszy: obrazek większy od miejsc; na mapie całych Włoch zwykły, bo tam jest ciasno */
 const CAP = PHONE ? 1.4 : 1.6;
+/** przejście ikony na nowe miejsce: stała czasowa (ms, 95% drogi po trzech) i droga (px), od której w ogóle jest płynne */
+const GLIDE = 60, GLIDE_MIN = 4;
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { /** danie flagowe przy stolicy: tylko na mapie kraju bez fokusu, zamiast miejsc w stolicy */ star?: boolean; dish?: string; glyph?: string; key?: string; label: string }
@@ -44,9 +48,22 @@ export function iconsOf(M: FlatRegion, L: FlatLayout, vigs: Record<string, strin
   ];
 }
 
+/** Oś rozsuwania pary (0: poziomo, 1: pionowo): ta, na której brakuje mniej, a raz wybrana zostaje, dopóki druga nie jest
+ *  dwa razy lepsza. Bez pamięci mała zmiana przybliżenia odwracała wybór i przestawiała całą okolicę. */
+function axisOf(mem: Map<number, 0 | 1>, key: number, ox: number, oy: number) {
+  const was = mem.get(key), bias = was === undefined ? 1 : was ? 0.5 : 2, a = ox <= oy * bias ? 0 : 1;
+  mem.set(key, a);
+  return a;
+}
+/** ostatni układ regionu (osie par i przesunięcia ikon od punktów), wspólny dla fokusu na mapie kraju i planszy */
+const regionLaid = new Map<string, { axes: Map<number, 0 | 1>; off?: number[][] }>(), capAxes = new Map<number, 0 | 1>();
+/** tak szybko przesunięcia z poprzedniego układu maleją ze zmianą przybliżenia (3% zmiany zostawia 90%) */
+const FORGET = 3.5;
+
 type Block = { x: number; y: number; w: number };
 /** regiony na mapie kraju: bloki (punkt w px mapy przy k = 1, szerokość na ekranie), stolica pierwsza, i odbiór układu */
-const country = new Map<string, { blocks: () => Block[]; apply: (at: ([number, number] | null)[], k: number) => void }>();
+/* `sides`: strona punktu, po której miejsce ostatnio stało */
+const country = new Map<string, { sides: (number | undefined)[]; blocks: () => Block[]; apply: (at: ([number, number] | null)[], k: number) => void }>();
 const BH = H + LH;
 let countryK = 0;
 /** Wspólny układ mapy kraju: stolice rozsuwają się między sobą, pozostałe miejsca stoją przy swoim punkcie albo ich nie ma. */
@@ -58,11 +75,11 @@ function countryLayout(k: number, force = false) {
   const gap = (a: { x: number; y: number; w: number }, b: { x: number; y: number; w: number }) => [(a.w + b.w) / 2 + GAP - Math.abs(a.x - b.x), BH + GAP - Math.abs(a.y - b.y)];
   for (let step = 0, moved = true; moved && step < 80; step++) {
     moved = false;
-    caps.forEach((a, i) => caps.slice(i + 1).forEach((b) => {
+    caps.forEach((a, i) => caps.slice(i + 1).forEach((b, n) => {
       const [ox, oy] = gap(a, b);
       if (ox <= 0.1 || oy <= 0.1) return;
       moved = true;
-      if (ox <= oy) { const s = b.px < a.px ? -1 : 1; a.x -= (s * ox) / 2; b.x += (s * ox) / 2; } else { const s = b.py < a.py ? -1 : 1; a.y -= (s * oy) / 2; b.y += (s * oy) / 2; }
+      if (!axisOf(capAxes, i * 100 + i + 1 + n, ox, oy)) { const s = b.px < a.px ? -1 : 1; a.x -= (s * ox) / 2; b.x += (s * ox) / 2; } else { const s = b.py < a.py ? -1 : 1; a.y -= (s * oy) / 2; b.y += (s * oy) / 2; }
     }));
   }
   const taken: Block[] = [...caps];
@@ -70,7 +87,10 @@ function countryLayout(k: number, force = false) {
     if (!j) return [caps[i].x, caps[i].y];
     // nad punktem, a z bliska (od pełnego krycia spodu) także pod nim albo obok
     const side = b.w / 2 + LIFT, tries = k < 4 ? [[0, -LIFT]] : [[0, -LIFT], [0, BH + LIFT], [side, BH / 2], [-side, BH / 2]];
-    const q = tries.map(([dx, dy]) => ({ x: b.x * k + dx, y: b.y * k + dy, w: b.w })).find((c) => !taken.some((t) => gap(c, t).every((v) => v > 0)));
+    // najpierw strona, po której miejsce już stoi: zwolnienie lepszej nie jest powodem do przeskoku
+    const spots = tries.map(([dx, dy], side) => ({ x: b.x * k + dx, y: b.y * k + dy, w: b.w, side })), old = spots[c.sides[j] ?? 0];
+    const q = [...(old ? [old] : []), ...spots].find((c) => !taken.some((t) => gap(c, t).every((v) => v > 0)));
+    c.sides[j] = q?.side;
     if (!q) return null;
     taken.push(q);
     return [q.x, q.y];
@@ -162,7 +182,9 @@ export function createPlaceIcons(o: {
   // kreski i punkty leżą pod wszystkimi ikonami: kreska jednego miejsca nie przecina karteczki innego
   const leads = [...g.querySelectorAll<SVGGElement>('g.pi-lead')];
   const items = [...g.querySelectorAll<SVGGElement>('g.pi-place')].map((el, i) => ({
-    el, lead: leads[i], p: o.icons[i], x: 0, y: 0, w: 0, lw: ctx.measureText(o.icons[i].name).width + 14,
+    el, lead: leads[i], p: o.icons[i], x: 0, y: 0, w: 0,
+    // ikona względem swojego punktu (px): gdzie stoi, dokąd idzie i czy ją widać
+    ox: 0, oy: 0, tx: 0, ty: 0, on: false, lw: ctx.measureText(o.icons[i].name).width + 14,
     icon: el.querySelector<SVGGElement>('.pi-icon')!, stem: leads[i].querySelector<SVGPathElement>('.pi-stem')!, label: el.querySelector<SVGGElement>('.pi-label')!,
     box: el.querySelector<SVGRectElement>('.pi-box')!, shade: el.querySelector('.pi-shade')!, tape: el.querySelector('.pi-tape')!,
     pucks: [...el.querySelectorAll<SVGGElement>('.seamless-puck')],
@@ -170,6 +192,8 @@ export function createPlaceIcons(o: {
   /** pola trafienia z ostatniego układu (px od początku mapy), krążki przed ikonami */
   let zones: { b: Box; hit: PlaceHit; art?: boolean }[] = [];
   let k = 0, laidK = 0, active = false, focused = false;
+  let last = regionLaid.get(o.R.code)!;
+  if (!last) regionLaid.set(o.R.code, (last = { axes: new Map() }));
   /** krążki w tym widoku: przy stolicy dania flagowe (mapa kraju) albo miejsca w niej (fokus, plansza) */
   const shown = (it: (typeof items)[number]) => it.pucks.flatMap((el, j) => (!!o.open && !focused && it === items[0] ? !!it.p.pucks[j].star : !it.p.pucks[j].star) ? [{ el, q: it.p.pucks[j] }] : []);
   const scaleOf = (it: (typeof items)[number]) => (it === items[0] && (!o.open || focused) ? CAP : 1);
@@ -199,12 +223,14 @@ export function createPlaceIcons(o: {
     return zones.some(({ b, art }) => inside(b) && !(art && py < b[1] + (b[3] - b[1]) * 0.35 && Math.abs(px - (b[0] + b[2]) / 2) > (b[2] - b[0]) / 4)) || (!!lensAt && inside(lensAt));
   });
   function layout(force = true) {
+    const keep = laidK ? Math.exp(-FORGET * Math.abs(Math.log(k / laidK))) : 1;
     laidK = k;
     if (o.open && !focused) { countryLayout(k, force); return; }
     const pts = items.map((it) => [it.x * k, it.y * k]);
     // blok: ikona i karteczka pod nią; `at` to środek jego dolnej krawędzi
     const bw = items.map(width), bh = items.map((it) => H * scaleOf(it) + LH);
-    const at = pts.map(([x, y]) => [x, y - LIFT]);
+    // start z poprzedniego układu, nie od zera: inaczej mała zmiana przybliżenia potrafiła dać zupełnie inny układ
+    const at = pts.map(([x, y], i) => { const [dx, dy] = last.off?.[i] ?? [0, 0]; return [x + dx * keep, y - LIFT + dy * keep]; });
     const lx = cx + (ins?.off[0] ?? 0), ly = cy + (ins?.off[1] ?? 0), lr = (ins?.r ?? 0) + 1.6 * ui;
     const lensBox = ins && focused ? toPx([lx - lr, ly - lr - 5 * ui, lx + lr, ly + lr]) : null;
     const [v0, v1] = o.view?.() ?? [-Infinity, Infinity];
@@ -217,7 +243,7 @@ export function createPlaceIcons(o: {
         // `at` to dolna krawędź, więc w pionie liczy się wysokość tego bloku, który leży niżej
         if (w + GAP - Math.abs(dx) <= 0.1 || (dy < 0 ? bh[i] : bh[j]) + GAP - Math.abs(dy) <= 0.1) continue;
         const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = (sy < 0 ? bh[i] : bh[j]) + GAP - sy * dy;
-        const a = ox <= oy ? 0 : 1, push = a ? (oy / 2) * sy : (ox / 2) * sx;
+        const a = axisOf(last.axes, i * 100 + j, ox, oy), push = a ? (oy / 2) * sy : (ox / 2) * sx;
         at[i][a] -= push; at[j][a] += push;
         moved = true;
       }
@@ -229,12 +255,13 @@ export function createPlaceIcons(o: {
             .reduce((m, c) => (Math.abs(c[1]) < Math.abs(m[1]) ? c : m));
           if (p[0] + hw > lensBox[0] && p[0] - hw < lensBox[2] && p[1] > lensBox[1] && p[1] - bh[i] < lensBox[3]) { p[a] += d; moved = true; }
         }
-        if (pts[i][0] < v0 || pts[i][0] > v1) return;
-        const x = Math.max(v0 + hw, Math.min(v1 - hw, p[0]));
+        // punkt za krawędzią luzuje dosunięcie stopniowo; wyłączone od razu przestawiałoby ikonę i sąsiadów o pół karteczki
+        const x = Math.max(v0 + hw - 2 * Math.max(0, v0 - pts[i][0]), Math.min(v1 - hw + 2 * Math.max(0, pts[i][0] - v1), p[0]));
         if (Math.abs(x - p[0]) > 0.1) { p[0] = x; moved = true; }
       });
       if (!moved) break;
     }
+    last.off = at.map(([x, y], i) => [x - pts[i][0], y + LIFT - pts[i][1]]);
     zones = lensBox ? stamps.map((s) => ({ b: toPx(s.b), hit: { key: s.key } })) : [];
     lensAt = lensBox;
     draw(at);
@@ -245,29 +272,53 @@ export function createPlaceIcons(o: {
     items.forEach((it, i) => {
       const a = at[i];
       for (const el of [it.el, it.lead]) el.style.display = a ? '' : 'none';
-      if (!a) return;
+      if (!a) { it.on = false; return; }
       const row = shown(it);
       it.pucks.forEach((el) => (el.style.display = row.some((r) => r.el === el) ? '' : 'none'));
       const px = it.x * k, py = it.y * k, x = a[0] - px, y = a[1] - py, w = it.lw + row.length * STEP, left = x - w / 2, mid = y - LH / 2;
-      // karteczka lekko przekrzywiona wokół swojego środka, krążki idą za nią
-      const tilt = (it.p.name.length % 3) - 1.2, slope = Math.tan((tilt * Math.PI) / 180);
-      const s = scaleOf(it);
-      it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - LH).toFixed(1)}) scale(${s})`);
-      it.stem.setAttribute('d', `M0 0L${x.toFixed(1)} ${(y - 4).toFixed(1)}`);
-      it.label.setAttribute('transform', `translate(${left.toFixed(1)} ${mid.toFixed(1)}) rotate(${tilt.toFixed(1)} ${(w / 2).toFixed(1)} 0)`);
       if (it.w !== w) {
         it.w = w;
         for (const el of [it.box, it.shade]) el.setAttribute('width', w.toFixed(1));
         it.tape.innerHTML = tapeSvg(0, -LH / 2, w, 2.4);
       }
-      row.forEach(({ el, q }, j) => {
+      const s = scaleOf(it);
+      row.forEach(({ q }, j) => {
         const qx = left + it.lw + STEP * (j + 0.5) - 3;
-        el.setAttribute('transform', `translate(${qx.toFixed(1)} ${(mid + (qx - x) * slope).toFixed(1)})`);
         // w górę pole sięga o zapas na własną ikonę, inaczej krążek tuż pod nią miałby na telefonie mniej niż 44 px
         zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2 - SLACK, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
       });
       zones.push({ b: [px + x - (W * s) / 2, py + y - LH - H * s, px + x + (W * s) / 2, py + y - LH], hit: { key: it.p.key }, art: true }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
+      // pola trafienia są już w nowym miejscu, a rysunek dochodzi do niego płynnie; miejsce dopiero pokazane staje od razu
+      const jump = !it.on || calm() || g.style.display === 'none' || Math.hypot(x - it.ox, y - it.oy) < GLIDE_MIN;
+      it.on = true; it.tx = x; it.ty = y;
+      if (jump) put(it, x, y);
+      else { put(it, it.ox, it.oy); if (!glideRaf) { glideT = performance.now(); glideRaf = requestAnimationFrame(glide); } }
     });
+  }
+  /** ikona, kreska, karteczka i krążki w odległości x, y (px) od punktu miejsca */
+  function put(it: (typeof items)[number], x: number, y: number) {
+    it.ox = x; it.oy = y;
+    // karteczka lekko przekrzywiona wokół swojego środka, krążki idą za nią
+    const left = x - it.w / 2, mid = y - LH / 2, tilt = (it.p.name.length % 3) - 1.2, slope = Math.tan((tilt * Math.PI) / 180);
+    it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - LH).toFixed(1)}) scale(${scaleOf(it)})`);
+    it.stem.setAttribute('d', `M0 0L${x.toFixed(1)} ${(y - 4).toFixed(1)}`);
+    it.label.setAttribute('transform', `translate(${left.toFixed(1)} ${mid.toFixed(1)}) rotate(${tilt.toFixed(1)} ${(it.w / 2).toFixed(1)} 0)`);
+    shown(it).forEach(({ el }, j) => {
+      const qx = left + it.lw + STEP * (j + 0.5) - 3;
+      el.setAttribute('transform', `translate(${qx.toFixed(1)} ${(mid + (qx - x) * slope).toFixed(1)})`);
+    });
+  }
+  let glideRaf = 0, glideT = 0;
+  function glide(now: number) {
+    const f = 1 - Math.exp(-Math.max(0, now - glideT) / GLIDE);
+    glideT = now; glideRaf = 0;
+    for (const it of items) {
+      const dx = it.tx - it.ox, dy = it.ty - it.oy;
+      if (!it.on || (!dx && !dy)) continue;
+      if (Math.hypot(dx, dy) < 0.5) { put(it, it.tx, it.ty); continue; }
+      put(it, it.ox + dx * f, it.oy + dy * f);
+      glideRaf ||= requestAnimationFrame(glide);
+    }
   }
   // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego
   void document.fonts.load(ctx.font).then(() => { for (const it of items) it.lw = ctx.measureText(it.p.name).width + 14; if (k) layout(); });
@@ -282,7 +333,7 @@ export function createPlaceIcons(o: {
   }
   if (o.open) new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
   let movingT = 0;
-  if (o.open) country.set(o.uid, { blocks: () => items.map((it) => ({ x: it.x, y: it.y, w: width(it) })), apply: (at, nk) => { if (focused) return; k = laidK = nk; place(); zones = []; draw(at); } });
+  if (o.open) country.set(o.uid, { sides: [], blocks: () => items.map((it) => ({ x: it.x, y: it.y, w: width(it) })), apply: (at, nk) => { if (focused) return; k = laidK = nk; place(); zones = []; draw(at); } });
   return {
     g, sync,
     hit(nk: number) {
@@ -296,7 +347,7 @@ export function createPlaceIcons(o: {
       clearTimeout(movingT);
       movingT = window.setTimeout(() => { g.classList.remove('seamless-moving'); if (laidK !== k) layout(); else names(); }, 200);
     },
-    focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; if (k) layout(); } },
+    focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; if (k) { last.off = undefined; layout(); } } },
     reproject() {
       for (const it of items) [it.x, it.y] = o.project(it.p.at);
       if (lensEl) {
