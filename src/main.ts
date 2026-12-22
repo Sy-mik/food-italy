@@ -103,7 +103,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // paczka 2 B-096 (B-104): centrum
   '12': () => Promise.all([import('./explainers/capitals/regions/flat/lazio'), import('./map/clip/lazio.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default, dio: dioramas.has('12') })),
+    .then(([m, c]) => (dioramas.has('12') ? { R: { ...m.REGION, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, clip: c.default, dio: true } : { R: m.REGION, clip: c.default })),
   '13': () => Promise.all([import('./explainers/capitals/regions/flat/abruzzo'), import('./map/clip/abruzzo.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '10': () => Promise.all([import('./explainers/capitals/regions/flat/umbria'), import('./map/clip/umbria.json')])
