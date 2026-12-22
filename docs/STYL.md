@@ -135,7 +135,10 @@ Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiaze
 - Automatyczne przerabianie starych ilustracji na ten styl nie działa: talerze zostają, a kolory się psują.
 
 **Winiety miejsc na mapie (Sycylia, od 22 grudnia 2026):**
-- Pole 100 × 80, podstawa na dolnej krawędzi, kontur 3. Jedzenie i miejsce to jeden przedmiot (słoń z Katanii jest bakłażanem). Biały brzeg dodaje mapa.
+- Wyglądają jak wycięte z plansz miejsc: jedzenie w skali krajobrazu (Etna jest pistacją), bez oczu i buziek, pod spodem zwykle czarna ziemia albo ciemna woda, czasem mały człowiek dla skali.
+- Pole 100 × 80, podstawa na dolnej krawędzi, kontur 2–2,6, drobne kreski 1–1,5. Linia lekko drży. Biały brzeg dodaje mapa.
+- Cień robi rzadkie ziarno: jedna ścieżka kropek w kolorze atramentu, bo mapa usuwa gradienty i filtry.
+- Przed dodaniem sprawdzamy rysunek w 40 i 54 px. Dwa podobne kształty nad łukiem układają się w buzię.
 - Rysunek nie wychodzi dużo ponad pole: wyższy zasłania podpis sąsiada, a panel ucina mu czubek.
 - Plik: `src/explainers/capitals/regions/flat/sicilia-vig.ts`, na stałe, bez flagi.
 
