@@ -111,6 +111,9 @@
   :is(.fm, .fm-card) * { animation: none !important; }
   :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump) { opacity: 0; }
 }
+/* to samo bez ustawienia w systemie: ?noanim i słaby komputer (src/motion-off.ts) */
+.calm :is(.fm, .fm-card) * { animation: none !important; }
+.calm :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-drip) { opacity: 0; }
 
 /* ---------- duża karta miejsca: kartka z papieru (B-176, docs/KARTA-PAPIER.md, część 1 bez pop-upu sceny) ----------
    Komputer: okno w body nad całą stroną (panel obok pokazuje ten sam opis, więc zostaje pod przygaszeniem),
