@@ -17,6 +17,8 @@ export interface ExplainerContext {
   focus?: (dishId: string) => void;
   /** Zamknięcie przez użytkownika (✕, Esc, „← All of Italy”), nie przez router: plansza zdejmuje wtedy swój wpis historii (B-138). */
   onUserClose?: () => void;
+  /** Region, z którego otwarto planszę stolicy: do niego wraca „← Lazio” (bez niego „← All of Italy”). */
+  from?: string;
   /** Plansza przenika nad mapą zamiast wjeżdżać z lewej: obietnica końca lotu kamery do jej kadru (main.ts). Budowa czeka
    *  na nią, a plansza pokazuje się po `onReady`. */
   morph?: Promise<void>;

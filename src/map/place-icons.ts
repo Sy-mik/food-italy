@@ -15,8 +15,10 @@ import { dishes } from '../data';
 const cats = (pucks: Puck[]) => `data-cats="${pucks.map((q) => dishes.find((d) => d.id === q.dish)?.category ?? '').join(' ')}"`;
 
 const NS = 'http://www.w3.org/2000/svg';
-/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość karteczki, wielkość pisma */
-const W = isPhone() ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 24, FS = isPhone() ? 14 : 16;
+/** px ekranu: ikona (na telefonie mniejsza, region ma tam ok. 230 px), odstęp między ikonami, wysokość ikony nad punktem */
+const PHONE = isPhone(), W = PHONE ? 40 : 54, H = W * 0.8, GAP = 4, LIFT = 6;
+/** promień i rozstaw krążków, wysokość karteczki, wielkość pisma, zapas pola dotyku dookoła (karteczka 28 px + 2 × 8 = 44 px) */
+const [R, STEP, LH, FS, SLACK] = PHONE ? [12, 26, 28, 14, 8] : [10, 22, 24, 16, 0];
 type Box = [number, number, number, number];
 /** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
 interface Puck { dish?: string; glyph?: string; key?: string; label: string }
@@ -159,7 +161,8 @@ export function createPlaceIcons(o: {
       it.pucks.forEach((el, j) => {
         const qx = left + it.lw + STEP * (j + 0.5) - 3, q = it.p.pucks[j];
         el.setAttribute('transform', `translate(${qx.toFixed(1)} ${(mid + (qx - x) * slope).toFixed(1)})`);
-        if (focused) zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
+        // w górę pole sięga o zapas na własną ikonę, inaczej krążek tuż pod nią miałby na telefonie mniej niż 44 px
+        if (focused) zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2 - SLACK, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
       });
       zones.push({ b: [px + x - W / 2, py + y - BH, px + x + W / 2, py + y - LH], hit: { key: it.p.key } }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
     });
@@ -204,7 +207,13 @@ export function createPlaceIcons(o: {
     pick(x: number, y: number): PlaceHit | null {
       // układ liczy się od nowa dopiero po zmianie przybliżenia o 3% (hit), więc pola są w px z chwili układu
       x *= laidK / k; y *= laidK / k;
-      return zones.find(({ b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])?.hit ?? null;
+      // najbliższe pole w zasięgu palca; trafione wprost ma odległość 0, a z równych wygrywa pierwsze (krążki przed ikonami)
+      let best: PlaceHit | null = null, min = Infinity;
+      for (const { b, hit } of zones) {
+        const d = Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3], 0);
+        if (d <= SLACK && d < min) { min = d; best = hit; }
+      }
+      return best;
     },
     /** podświetlenie miejsca wskazanego poza mapą (panel planszy) */
     highlight(key: string) {

@@ -32,7 +32,7 @@ async function check(name, context, dish, list) {
   await p.waitForTimeout(2500);
   const board = await view(p);
   assert.ok(board.frame, `${name}: plansza otwarta`);
-  const open = async () => { await dish(p); await p.waitForTimeout(900); const v = await view(p); assert.match(v.hash, /^#dish\//, `${name}: danie ma swój adres`); assert.ok(v.seen, `${name}: kartę dania widać`); assert.equal(v.frame, board.frame, `${name}: plansza stoi pod daniem`); };
+  const open = async () => { await dish(p); await p.waitForTimeout(900); let v = await view(p); for (let i = 0; i < 20 && !v.seen; i++) { await p.waitForTimeout(200); v = await view(p); } /* przy kilku stronach naraz karta wysuwa się dłużej */ assert.match(v.hash, /^#dish\//, `${name}: danie ma swój adres`); assert.ok(v.seen, `${name}: kartę dania widać`); assert.equal(v.frame, board.frame, `${name}: plansza stoi pod daniem`); };
   const same = async (how) => { await p.waitForTimeout(900); assert.deepEqual(await view(p), board, `${name}: ${how} wraca do planszy`); };
   await open(); await p.goBack(); await same('„wstecz”');
   await open(); await p.keyboard.press('Escape'); await same('Escape');

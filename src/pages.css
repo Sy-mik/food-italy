@@ -1,0 +1,21 @@
+/* Statyczne strony dań i regionów (scripts/build-pages.ts); kolory i fonty z tokens.css, doklejonego przed tym plikiem. */
+body { margin: 0; background: var(--paper-light); color: var(--ink); font: 17px/1.55 var(--font-ui); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; padding: 14px 20px; background: var(--paper); border-bottom: 2px solid var(--ink); }
+header nav { display: flex; gap: 16px; }
+.brand { font: italic 700 26px var(--font-display); text-decoration: none; color: var(--ink); }
+main { max-width: 720px; margin: 0 auto; padding: 20px 20px 60px; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+h1 { font-size: 38px; margin: 0; }
+h2 { font-size: 25px; margin: 36px 0 10px; }
+h3 { font-size: 19px; margin: 22px 0 4px; }
+.crumbs { margin-bottom: 20px; font-size: 15px; }
+.head { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.head > div { flex: 1 1 260px; }
+.sub { margin: 4px 0 0; font: italic 600 20px var(--font-display); }
+.meta { margin: 8px 0 0; color: var(--ink-muted); font-size: 15px; }
+.lede { font-size: 20px; }
+.cta { display: inline-block; padding: 11px 18px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 2px solid var(--ink); border-radius: 4px; }
+dt { font-weight: 600; margin-top: 12px; }
+dd { margin: 2px 0 0; }
+li { margin: 5px 0; overflow-wrap: anywhere; }

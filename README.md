@@ -22,6 +22,7 @@ src/planner/                 ← planer wyjazdu #plan (docs/PLAN-PLANER.md), ła
 src/icons/*.svg              ← ikony dań (viewBox 0 0 64 64)
 src/icon-palette.ts          ← paleta i limity ikon (npm run check:icons)
 src/tokens.css               ← tokeny stylu (docs/STYL.md)
+scripts/build-pages.ts       ← strony dań i regionów dla Google (docs/STRONY.md), po vite build
 dev/icons.html               ← arkusz kontaktowy ikon (tylko w trybie dev)
 src/schema.ts                ← schemat danych (zod)
 src/categories.ts            ← kategorie dań
