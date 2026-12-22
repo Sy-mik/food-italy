@@ -270,7 +270,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
   /** stolice, których miejsca w samym mieście stoją w panelu pod jednym nagłówkiem z herbem (bez miniatur każdego z nich:
    *  na mapie 2D Sycylii miasto to jeden znak, a wycinki kafla miasta jako miniatury wyglądały słabo) */
   const GROUP_TOWN = new Set(['palermo']);
-  function placesHtml(id: CapitalId, code: string | undefined, paper = false) {
+  function placesHtml(id: CapitalId, code: string | undefined, paper = false, glyphs: Record<string, string | undefined> = {}) {
     const city = CITIES[id], seen = new Set<string>();
     const groups = city.tags.map((t, i) => ({ t, i: i + 1 })).filter(({ t }) => t.chip !== false);
     const grouped = GROUP_TOWN.has(id), inTown = (t: { id: string }) => grouped && !whereOf(id, t.id);
@@ -287,7 +287,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     };
     const town = groups.filter(({ t }) => inTown(t)), out = groups.filter(({ t }) => !inTown(t));
     // mapa z papieru (B-178): lista miejsc jak „Places on the map” w fokusie regionu (placeRowsHtml), nad profilem kuchni
-    const rows = paper ? groups.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: t.id, name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [] }; }) : [];
+    const rows = paper ? groups.map(({ t }) => { const [name, ...more] = t.name.split(' · '); return { id: t.id, name, about: more.join(' · ') || undefined, dishes: t.dishes ?? [], glyph: glyphs[t.id] }; }) : [];
     if (paper) groups.forEach(({ t }) => (t.dishes ?? []).forEach((d) => seen.add(d)));
     const html = paper ? '' : town.length
       ? `<div class="cp-town"><p class="cp-town-h">${shieldSvg(id, 26)}<span>In ${esc(city.name)}</span><small>${town.length} places</small></p>${town.map(place).join('')}</div>
@@ -624,7 +624,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
       // mapa z papieru (B-178): na górze panelu lista miejsc, niżej kuchnia; opis mapy zostaje tylko jako ALT płótna
       if (side && reg.card) {
         sideBox.querySelector<HTMLElement>('.cp-side-lede')!.hidden = true;
-        dishList.innerHTML = placesHtml(cityId, regionOf(cityId), true); opened = -1;
+        dishList.innerHTML = placesHtml(cityId, regionOf(cityId), true, reg.glyphs); opened = -1;
       }
       cv.setAttribute('aria-label', reg.city.alt);
       // podpis źródeł wysokości (wymóg licencji): w panelu obok, gdy plansza stoi w miejscu mapy, inaczej pod planszą

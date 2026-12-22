@@ -289,16 +289,21 @@ function list(items: DishEntry[]) {
   return dishRowsHtml(items);
 }
 
+/** Miejsce bez dania na liście: rysunek z mapy z papieru (`glyph` w region.spots) na pierścieniu, a bez niego czerwony punkt. */
+const noDish = (glyph?: string) => glyph
+  ? `<svg class="fm place-glyph" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.5" fill="#76604a"/><circle r="7" fill="#fbf4e4"/><svg class="vig" x="-5.7" y="-5.7" width="11.4" height="11.4" viewBox="0 0 20 20">${glyph}</svg></svg>`
+  : '<span class="place-nostamp" aria-hidden="true"></span>';
+
 /** Miejsca regionu z mapy z papieru w panelu fokusu (B-137): te same naklejki co na mapie, w wierszach jak dania
  *  (pieczątka pierwszego dania miejsca, nazwa z karty, druga część nazwy, dania); kliknięcie otwiera dużą kartę miejsca.
  *  W fokusie wektorowym (B-153) miejsca z planszy stolicy pod innym tytułem; kliknięcie otwiera planszę na tym miejscu. */
-export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[] }[], title = 'Places on the map') {
+export function placeRowsHtml(rows: { id: string; name: string; about?: string; dishes: string[]; glyph?: string }[], title = 'Places on the map') {
   if (!rows.length) return '';
   return `<h3>${esc(title)}</h3><ul class="dish-list place-list">${rows.map((r) => {
     const ds = r.dishes.map((id) => dishes.find((d) => d.id === id)).filter((d): d is DishEntry => !!d);
     // opis miejsca, który tylko powtarza nazwę dania z linii niżej, odpada (B-232)
     const about = r.about && !ds.some((d) => d.name.it.toLowerCase().includes(r.about!.toLowerCase())) ? r.about : '';
-    return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : '<span class="place-nostamp" aria-hidden="true"></span>'}<span class="dish-text">
+    return `<li><button class="dish-row" data-place="${esc(r.id)}">${ds[0] ? stamp(ds[0]) : noDish(r.glyph)}<span class="dish-text">
         <strong>${esc(r.name)}</strong>${about ? `<small>${esc(about)}</small>` : ''}
         ${ds.length ? `<em>${ds.map((d) => esc(d.name.it)).join(' · ')}</em>` : ''}</span></button></li>`;
   }).join('')}</ul>`;
@@ -306,7 +311,7 @@ export function placeRowsHtml(rows: { id: string; name: string; about?: string; 
 
 /** Winieta bez ruchu: rożen stoi w położeniu startowym. */
 export const stillVig = (vig: string) => vig.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"');
-export interface PlaceGroupRow { id: string; name: string; about?: string; dishes: string[]; map?: { in: boolean; name: string; vig: string } }
+export interface PlaceGroupRow { id: string; name: string; about?: string; dishes: string[]; glyph?: string; map?: { in: boolean; name: string; vig: string } }
 /** Miejsca regionu w panelu fokusu na komputerze (B-257): winieta i nazwa z mapy jako nagłówek (kartka miejsca), pod nią dania
  *  (kartka z rozłożonym daniem). Stolica pierwsza: jej nagłówek otwiera planszę, a pod nim stoją dania wszystkich jej miejsc. */
 export function placeGroupsHtml(rows: PlaceGroupRow[]) {
@@ -318,7 +323,7 @@ export function placeGroupsHtml(rows: PlaceGroupRow[]) {
     <svg class="fm pg-vig" viewBox="-4 -4 108 88" aria-hidden="true"><g class="vig still">${stillVig(m.vig)}</g></svg><span><b>${esc(m.name)}</b>${about && `<small>${esc(about)}</small>`}</span></button></h4>${items && `<ul class="dish-list">${items}</ul>`}</li>`;
   const inCity = rows.filter((r) => r.map?.in), rest = rows.filter((r) => r.map && !r.map.in);
   // miejsce w stolicy bez dania (np. okienko na wino): wiersz z samą nazwą
-  const city = inCity.map((r) => r.dishes.map((id) => dish(r, id, r.name)).join('') || `<li><button class="dish-row" data-place="${esc(r.id)}"><span class="place-nostamp" aria-hidden="true"></span><span class="dish-text"><strong>${esc(r.name)}</strong></span></button></li>`).join('');
+  const city = inCity.map((r) => r.dishes.map((id) => dish(r, id, r.name)).join('') || `<li><button class="dish-row" data-place="${esc(r.id)}">${noDish(r.glyph)}<span class="dish-text"><strong>${esc(r.name)}</strong></span></button></li>`).join('');
   return `<h3>Places and their dishes</h3><ul class="place-groups">${inCity[0] ? group(inCity[0].map!, '', city) : ''}${rest.map((r) => group(r.map!, r.id, r.dishes.map((id) => dish(r, id)).join(''), r.dishes.length ? '' : r.about)).join('')}</ul>`;
 }
 

@@ -156,7 +156,8 @@
 .fm-card-phone .fm-card-sheet::before, .fm-card-phone .fm-card-sheet::after { width: 60px; height: 22px; top: 36px; } /* B-196: krótsze i niżej, żeby nie zachodziły na „Close”; B-198: jeszcze niżej, bo obrócona lewa taśma sięgała mini-mapy hosta w rogu (kończy się ok. 75 px od góry ekranu) */
 .fm-card-phone .fm-card-sheet::before { left: -6px; } .fm-card-phone .fm-card-sheet::after { right: -6px; }
 .fm-card-in { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; container-type: inline-size;
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; padding: 10px 6px 28px;
+  /* nadmiar wysokości długiego tekstu bierze drugi rząd (1fr), żeby fakty stały tuż pod sceną */
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); grid-template-rows: auto 1fr; align-items: start; padding: 10px 6px 28px;
   /* dół kolumny tekstu zanika w papierze zamiast być ucięty przy krawędzi (B-188); 28 px dołu to zapas, żeby ostatnia linia po przewinięciu nie była w zaniku */
   -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .fm-card-left { display: contents; }

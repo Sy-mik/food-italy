@@ -93,7 +93,7 @@ export async function placeRows(code: string, ids: string[]) {
     if (!t || !l.R.spots[id]) return [];
     const [name, ...rest] = t.name.split(' · ');
     const s = R.spots[id], map = s.stamp ? { in: true, name: REGION_CAPITALS[code].name, vig: vigs[R.cityVig] } : { in: false, name: s.name ?? name, vig: vigs[s.vig ?? R.cityVig] };
-    return [{ id, name, about: rest.join(' · ') || undefined, dishes: t.dishes ?? [], map }];
+    return [{ id, name, about: rest.join(' · ') || undefined, dishes: t.dishes ?? [], glyph: s.glyph, map }];
   });
 }
 

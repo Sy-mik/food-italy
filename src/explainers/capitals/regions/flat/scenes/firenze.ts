@@ -58,9 +58,10 @@ function forno(u: string): string {
 }
 
 export const SCENES = { lampredotto, trattoria, buchetta, forno };
+// pierwsza notatka otwiera się sama (po skosie od numerka, card.ts), więc numerek 1 stoi tak, żeby nie zakryła ludzi
 export const PINS: Record<string, Record<string, [number, number]>> = {
-  lampredotto: { 'The cut': [92, 170], 'The roll': [160, 148], Where: [180, 92] },
+  lampredotto: { 'The cut': [172, 170], 'The roll': [122, 156], Where: [180, 92] },
   trattoria: { 'Also here': [60, 172] },
-  buchetta: { Since: [213, 70], 'How many': [130, 60], Today: [252, 168] },
-  forno: { 'The bread': [160, 172], 'In the pot': [60, 172], 'Why no salt': [232, 178] },
+  buchetta: { Since: [184, 106], 'How many': [284, 104], Today: [252, 168] },
+  forno: { 'The bread': [168, 155], 'In the pot': [60, 172], 'Why no salt': [232, 178] },
 };
