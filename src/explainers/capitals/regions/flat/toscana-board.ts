@@ -4,7 +4,8 @@
 import { REGION as MAP, LEDE, ALT } from './toscana';
 import { SCENES, PINS } from './scenes/toscana';
 import * as city from './scenes/firenze';
+import CLIP from '../../../../map/clip/toscana.json';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS } };
+export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS }, mask: CLIP, titleAt: [48, -116] };

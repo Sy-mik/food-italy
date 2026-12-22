@@ -13,6 +13,7 @@
 import GEO from '../data/toscana.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, cauldron, cheeseShelf, cow, cypress, dome, house, lonlat, mountain, rider, ripples, sea, sheep, table, tower, wheat } from './kit';
+import { VIG_DIO } from './toscana-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Tuscany as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines, the Apuan Alps and Monte Amiata, with Elba and the smaller islands off the coast and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are. Florence’s own places are four stamps beside the city. Pick a place to open its big card.';
@@ -86,9 +87,10 @@ const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y
 
 export const REGION: FlatRegion = {
   city: 'firenze', code: '09', name: 'Toscana',
-  geo: GEO,
+  // nazwy odsunięte od obrazków miejsc: Chianti na północ od Sieny, Garfagnana na wschód od Colonnaty, morze pod Pianosą
+  geo: { ...GEO, areas: { ...GEO.areas, Chianti: [13, -33], Garfagnana: [-36, -78], 'Mar Tirreno': [-46, 98] } },
   bands: ['100', '300', '600', '1000', '1500'],
-  vig: VIG,
+  vig: VIG, dio: { vig: VIG_DIO },
   vigW: 30, ui: 1.25,
   spots: {
     chianina: { vig: 'chianina', off: [26, -6], name: 'Val di Chiana' },
@@ -104,12 +106,12 @@ export const REGION: FlatRegion = {
   },
   cityVig: 'firenze', cityOff: [-10, -32],
   areas: ['Chianti', 'Garfagnana', 'Valdarno'],
-  towns: { pisa: 'Pisa', lucca: 'Lucca', arezzo: 'Arezzo', grosseto: 'Grosseto' },
-  townsLeft: ['pisa'],
+  towns: { pisa: 'Pisa', lucca: 'Lucca', arezzo: 'Arezzo' }, // bez Grosseto: jego punkt zasłania obrazek Maremmy
   outAreas: ['Liguria', 'Emilia-Romagna', 'Umbria', 'Lazio', 'Marche'], seas: ['Mar Tirreno'],
   decor: peak('amiata', 'Monte Amiata 1738 m', 2.4, 1.2)
-    + `<g color="#fbf4e4">${compass(-92, 120, 1.1)}</g>${scaleBar(-143, 130, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-115, -10, 0.4)}${mapBoat(-60, 120, 0.36)}</g>`,
+    + `<g color="#fbf4e4">${compass(-92, 120, 1.1)}</g>${scaleBar(-52, 134, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-115, -10, 0.4)}${mapBoat(-30, 118, 0.36)}</g>`,
   frame: [-150, -140, 140, 145],
+  frames: ['marbled', 'marble'].map((f) => `fm-frame-giglio fm-frame-${f}`),
   // granica lądowa z Ligurią, Emilią-Romanią, Marche, Umbrią i Lazio: od ujścia Magry na północy po ujście Chiarone na południu
   borderClip: poly([[9.95, 44.03], [9.7, 44.35], [10.3, 44.6], [11.5, 44.6], [12.5, 44.0], [12.6, 43.3], [12.3, 42.7], [11.9, 42.35], [11.5, 42.3],
     [11.55, 42.48], [11.72, 42.62], [11.8, 42.85], [11.85, 43.2], [11.95, 43.5], [11.7, 43.85], [11.0, 43.95], [10.4, 44.05], [10.07, 44.06]]),};

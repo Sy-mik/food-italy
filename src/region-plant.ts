@@ -54,11 +54,26 @@ const tardivo = () => {
     ${all(['rp-e', 'rp-e'])}<path d="${GROUND}" fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round"/><path d="${GROUND}" fill="#7a5a3a"/>${all(['rp-l', 'rp-w'])}<path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#5f4329"/></svg>`;
 };
 
+/** cavolo nero: kępa długich, ciemnych, pomarszczonych liści z jasnym nerwem, zewnętrzne przewieszone */
+const kale = () => {
+  const UP = 'M-2.500 0C-9-14-13-40-10-64-8-78-3-86 2-88 9-84 13-68 11-48 9-28 6-12 2.500 0z', BENT = 'M-2.500 0C-10-16-12-38-4-56 4-72 20-80 34-72 42-66 42-54 36-46 32-54 24-56 17-50 9-42 8-20 2.500 0z';
+  const V_UP = 'M0-2C-2-30-1-56 1-80', V_BENT = 'M0-2C-3-24 0-44 10-56 18-64 28-66 35-56', GROUND = 'M6 190c4-14 18-20 34-18 26-8 58-8 84 0 16-2 30 4 34 18z';
+  // [obrót, skala, przewieszony, w lewo]
+  const leaves: [number, number, boolean, boolean][] = [[-7, 1.620, false, false], [9, 1.580, false, false], [-18, 1.440, false, false], [20, 1.420, false, false], [-24, 1.180, true, true], [24, 1.180, true, false], [1, 1.280, false, false], [-42, 0.960, true, true], [42, 0.960, true, false], [-15, 1, false, false], [17, 0.960, false, false]];
+  const at = ([a, s, , l]: (typeof leaves)[number]) => `translate(82 168) rotate(${a}) scale(${l ? -s : s} ${s})`;
+  const bumps = (bent: boolean) => (bent ? [[-6, -26], [-4, -44], [6, -58], [18, -68], [30, -66], [3, -30]] : [[-6, -26], [-7, -44], [-5, -62], [6, -30], [7, -48], [6, -66]]).map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.600" ry="4"/>`).join('');
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round">${leaves.map((l) => `<path d="${l[2] ? BENT : UP}" transform="${at(l)}"/>`).join('')}<path d="${GROUND}"/></g>
+    <path d="M74 186l3-26h10l3 26z" fill="#a9b98a"/>${leaves.map((l, i) => `<g transform="${at(l)}"><path d="${l[2] ? BENT : UP}" fill="${['#2f4f43', '#38594b', '#456a59'][i % 3]}"/><g fill="#5f8571" opacity=".75">${bumps(l[2])}</g><path d="${l[2] ? V_BENT : V_UP}" fill="none" stroke="#c3d1ac" stroke-width="2.200" stroke-linecap="round"/></g>`).join('')}
+    <path d="${GROUND}" fill="#8a6a45"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#6f5436"/></svg>`;
+};
+
 const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
   '05': { art: tardivo, id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', season: 'November to March, best in December and January',
     text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.' },
+  '09': { art: kale, id: 'cavolo-nero', name: 'Tuscan kale', it: 'Cavolo nero', season: 'November to February, best in January and February',
+    text: 'Tuscan cooks say it is only good after the first frost. It is the backbone of ribollita.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
 };
