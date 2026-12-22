@@ -560,11 +560,16 @@ Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: mul
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
+## Ląd za granicą w fokusie regionu (22 grudnia 2026)
+
+- **Co:** w fokusie regionu na komputerze Francja, Szwajcaria, Austria, Słowenia i dalsi sąsiedzi (także Korsyka, Malta i San Marino) są szarobrązowym lądem (`--map-abroad`), a nie morzem. Mapa całych Włoch i telefon bez zmian.
+- **Dane:** `node scripts/flat-map/country.mjs abroad` → `src/map/data/abroad.json` (23 kB, te same kafle wysokości co spód kraju, minus granice ISTAT). Rysuje je `src/map/relief.ts`, więc z `?relief=off` ich nie ma.
+
 ## Drobne poprawki (22 grudnia 2026)
 
 - **Lista „Places on the map” (B-232):** opis miejsca, który tylko powtarza nazwę dania z linii niżej („fregola con arselle” nad „Fregola con arselle”), nie pokazuje się; `placeRowsHtml` w `src/panel.ts`, więc w każdym regionie, na planszy i na telefonie.
 - **Spód kraju (B-213):** wybrzeże ma też 6 najmniejszych wysp (m.in. Linosę), a herby i nazwy stolic w paszporcie i nitce mają krycie 0,6 zamiast 0,35. Gdy spód się nie wczyta, mapa działa bez niego (B-207).
-- **Szwy na końcach granic (B-218, B-219):** Lacjum–Kampania, Abruzja–Molise, Lacjum–Toskania, Emilia–Wenecja i Emilia–Marche obejrzane przy ok. ×10 na komputerze, bez klina morza w lądzie. Do zrobienia: San Marino rysuje się przy fokusie Emilii-Romanii jak woda.
+- **Szwy na końcach granic (B-218, B-219):** Lacjum–Kampania, Abruzja–Molise, Lacjum–Toskania, Emilia–Wenecja i Emilia–Marche obejrzane przy ok. ×10 na komputerze, bez klina morza w lądzie.
 
 ## Widok startowy z jedzeniem (B-230, 22 grudnia 2026)
 
