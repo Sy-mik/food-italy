@@ -1,6 +1,6 @@
 // Scena dużej karty miejsca jako obraz w stylu okładek książeczek (docs/STYL.md, „Styl okładek”).
 // Obrazy: src/illustrations/cover-places/<id-miejsca>-<wariant>.webp, 1600 × 1000, z docs/druk/ksiazeczka-sycylia/plansze-<id-miejsca>
-// (cukiernia Santa Caterina, pasticceria: z plansze-palermo).
+// (cukiernia Santa Caterina, pasticceria: z plansze-palermo; Salina, eolie: z plansze-salina).
 // Czyta to card.ts, nie *-board.ts: pliki plansz wczytuje też Node (scripts/build-pages.ts), a on nie zna .webp ani adresu strony.
 import { SCENES_COVER } from '../../../../demo-flags';
 
@@ -20,10 +20,11 @@ const ALT: Record<string, string> = {
   'marsala-b': 'Poster-style drawing: the sun setting into a dark sea as the head of a giant cask, wine running from its tap and spreading over the water as the reflection, a man in a rowing boat raising a cup, and a white wine farm with a palm on the headland',
   'trapani-c': 'Poster-style drawing: a windmill of the Trapani salt pans as a giant wooden salt grinder with six canvas sails, salt pouring out of the stone arch below it, two workers at the heap, and flamingos in pink pans in front of salt heaps under roof tiles',
   'tonnara-b': 'Poster-style drawing: the twin sea rocks of Scopello as two giant lobes of bottarga; two people on top have sliced the bigger one and lower a slice by rope to a black boat, with the red house, boat sheds, anchors and two towers of the old tuna fishery behind',
+  'eolie-a': 'Poster-style drawing: at night, the volcano of Stromboli across the water erupts as a giant white caper flower with a fountain of violet stamens; a picker with a basket of capers watches from a dry-stone terrace on Salina, and two people from a red boat',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};
