@@ -190,6 +190,15 @@ function deeperHtml(d: DishEntry, board?: string) {
   }).join('')}</div></section>`;
 }
 
+/* ---------- przewodnik po daniu z danych (`guide` w data/regions, B-244): składniki, historia, jak zamówić, dobra wersja ---------- */
+function guideHtml(d: DishEntry) {
+  const g = d.guide;
+  if (!g) return '';
+  const part = (title: string, text?: string) => (text ? `<h3>${title}</h3><p>${esc(text)}</p>` : '');
+  return `<section class="guide">${g.ingredients ? `<p class="made-with"><b>Made with</b> ${g.ingredients.map(esc).join(', ')}</p>` : ''}
+    ${part('How to order it', g.order)}${part('How to spot a good one', g.good)}${part('History', g.history)}</section>`;
+}
+
 /* ---------- „Place and story”: miejsce z planszy regionu i ciekawostki o daniu (src/dish-places.ts) ---------- */
 const FACTS_SHOWN = 3;
 /** Teksty miejsc są w pliku miasta (cities/), wczytywanym przy pierwszej karcie; danie bez miejsca nie dostaje sekcji.
@@ -410,6 +419,7 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       <p class="meta"><span class="cat" style="${catVars(d.category)}">${esc(CATEGORIES[d.category])}</span>${tags(d)}</p>
       <p class="desc">${esc(d.description.en ?? d.description.pl ?? '')}</p>
       ${markRowHtml(d)}
+      ${guideHtml(d)}
       <section class="story" data-story="${esc(d.id)}" hidden></section>
       ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
