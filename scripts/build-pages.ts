@@ -1,12 +1,14 @@
-// Strony dla wyszukiwarek (B-081): po `vite build` dopisuje do dist/ statyczną stronę każdego dania (dish/<id>/) i regionu
-// (region/<nazwa>/), spis (dishes/) i sitemap.xml. Aplikacja dalej używa adresów z „#”; strony prowadzą do niej linkiem
+// Strony dla wyszukiwarek (B-081): po `vite build` dopisuje do dist/ statyczną stronę każdego dania (dish/<id>/), regionu
+// (region/<nazwa>/) i miejsca z plansz stolic (place/<miasto>/<miejsce>/, B-264), spis (dishes/) i sitemap.xml. Aplikacja dalej używa adresów z „#”; strony prowadzą do niej linkiem
 // „See it on the map”. Treść tylko z danych repozytorium: data/ i miejsca z plansz stolic (cities/). Opis: docs/STRONY.md.
+import { registerHooks } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RegionFileSchema, PlacesFileSchema, CuisineFileSchema, type Dish } from '../src/schema';
 import { CITIES } from '../src/explainers/capitals/cities';
 import type { TagInfo } from '../src/explainers/capitals/engine';
-import { dishPlaces } from '../src/dish-places';
+import type { FlatRegion } from '../src/explainers/capitals/regions/flat/region';
+import { dishPlaces, noDrawing } from '../src/dish-places';
 import { CATEGORIES } from '../src/categories';
 import { PROVINCE_NAMES } from '../src/province-names';
 import { cityName, regionName, regionSlug } from '../src/strings';
@@ -30,6 +32,27 @@ const eat = read('places').flatMap((p) => PlacesFileSchema.parse(p).places).filt
 type Drink = { id: string; name: { it: string }; pairs?: string[] };
 const drinks = [...read('wines').flatMap((f) => (f as { wines: Drink[] }).wines), ...read('spirits').flatMap((f) => (f as { spirits: Drink[] }).spirits)];
 const boards = Object.values(CITIES) as { id: string; name: string; tags: TagInfo[] }[];
+/** Mapy z papieru ze scenami miejsc (regions/flat/*-board.ts), po id stolicy. Importują też style, których Node nie wczyta. */
+const FLAT = 'src/explainers/capitals/regions/flat';
+registerHooks({ load: (url, ctx, next) => (url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, ctx)) });
+const maps = new Map<string, FlatRegion>();
+for (const f of readdirSync(join(root, FLAT)).filter((x) => x.endsWith('-board.ts'))) {
+  const r = Object.values(await import(join(root, FLAT, f)) as Record<string, FlatRegion>).find((x) => x?.spots)!;
+  maps.set(r.city, r);
+}
+/** kolory części scen są w klasach arkusza karty; samodzielny plik SVG dostaje je w <style> */
+const SCENE_CSS = [...readFileSync(join(root, FLAT, 'flat.css'), 'utf8').matchAll(/\.(c-[\w-]+) \{ fill: (#\w+); \}/g)].map(([, c, fill]) => `.${c}{fill:${fill}}`).join('')
+  + '.l,.lw{fill:none;stroke:#2a1c12;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}.lw{stroke:#fbf4e4}';
+/** Miejsca ze stroną (B-264). Bez ukrytych (chip: false), które znajduje się dopiero na planszy. */
+const places = boards.flatMap((c) => {
+  const map = maps.get(c.id)!, region = regionName(map.code);
+  return c.tags.filter((t) => t.chip !== false).map((t) => {
+    const [name, ...more] = t.name.split(' · '), about = more.join(' · '), s = map.spots[t.id];
+    const where = [s?.stamp ? cityName(c.name) : s?.sub, region].filter(Boolean).join(', ');
+    return { t, name, about, where, code: map.code, path: `place/${c.id}/${t.id}/`, app: `#explainer/capitals/${c.id}/${t.id}`, scene: map.scenes?.[t.id]?.('s'), full: `${name}${about ? `: ${about}` : ''}` };
+  });
+});
+const placeLink = (p: (typeof places)[number]) => `<a href="${BASE}${p.path}">${esc(p.full)}</a>`;
 const names = new Map(regions.flatMap((r) => r.dishes.map((d) => [d.id, d.name.it])));
 const nameOf = (id: string) => names.get(id) ?? '';
 const assets = readdirSync(join(dist, 'assets'));
@@ -101,7 +124,7 @@ for (const r of regions) {
 <p><a class="cta" href="${BASE}#dish/${d.id}">See it on the map of Italy</a></p>
 ${d.guide ? `${d.guide.ingredients ? `<p><strong>Made with</strong> ${esc(d.guide.ingredients.join(', '))}</p>` : ''}
 ${([['How to order it', d.guide.order], ['How to spot a good one', d.guide.good], ['History', d.guide.history]] as const).map(([h, t]) => (t ? `<h2>${h}</h2><p>${esc(t)}</p>` : '')).join('')}` : ''}
-${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
+${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3><a href="${BASE}place/${c.id}/${t.id}/">${esc(t.name)}</a></h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
 ${served.length ? `<h2>Where to eat it</h2>${list(served)}` : ''}
 ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}drinks/#drink/${w.id}">${esc(w.name.it)}</a>`))}` : ''}
 <h2>More dishes from ${esc(name)}</h2>${list(r.dishes.filter((x) => x !== d).map(dishLink))}
@@ -112,8 +135,27 @@ ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}d
   page(up[0], `Food of ${name}: ${r.dishes.length} dishes to try`, `What to eat in ${name}, Italy: ${r.dishes.slice(0, 5).map((d) => d.name.it).join(', ')} and more, with where each dish comes from.`, [up], `<h1>Food of ${esc(name)}</h1>
 ${staples.length ? `<p class="lede">The cuisine of ${esc(name)} is built on: ${esc(staples.map((s) => s[0].toLowerCase() + s.slice(1)).join('; '))}.</p>` : ''}
 <p><a class="cta" href="${BASE}#region/${code}">Open ${esc(name)} on the map</a></p>
-<h2>Dishes</h2><dl>${r.dishes.map((d) => `<dt>${dishLink(d)}</dt><dd>${esc(about(d))}</dd>`).join('')}</dl>`,
+<h2>Dishes</h2><dl>${r.dishes.map((d) => `<dt>${dishLink(d)}</dt><dd>${esc(about(d))}</dd>`).join('')}</dl>
+<h2>Places on the food map</h2>${list(places.filter((p) => p.code === code).map(placeLink))}`,
     { kicker: 'What to eat in', title: name, sub: `${r.dishes.length} dishes to try`, pictures: r.dishes.flatMap(drawing).slice(0, 3) });
+}
+for (const p of places) {
+  const { t } = p, region = regionName(p.code), up: [string, string] = [`region/${regionSlug(p.code)}/`, region];
+  const dishes = regions.flatMap((r) => r.dishes).filter((d) => t.dishes?.includes(d.id));
+  mkdirSync(join(dist, p.path), { recursive: true });
+  const scene = p.scene && join(dist, p.path, 'scene.svg');
+  if (scene) writeFileSync(scene, p.scene!.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('>', `><style>${SCENE_CSS}</style>`));
+  page(p.path, `${p.full} (${p.where})`, `${p.name}, ${p.where}. ${t.text}`, [up, [p.path, p.name]], `<article>
+${scene ? `<img class="scene" src="${BASE}${p.path}scene.svg" alt="" width="320" height="200">` : ''}
+<h1>${esc(p.name)}</h1>${p.about ? `<p class="sub">${esc(p.about)}</p>` : ''}
+<p class="meta">${esc(p.where)}</p>
+<p class="lede">${esc(t.text)}</p>
+<p><a class="cta" href="${BASE}${p.app}">See it on the food map</a></p>
+${dishes.length ? `<h2>Dishes from here</h2><dl>${dishes.map((d) => `<dt>${dishLink(d)}</dt><dd>${esc(about(d))}</dd>`).join('')}</dl>` : ''}
+${t.more?.length ? `<h2>Good to know</h2>${t.more.map(([k, v]) => `<h3>${esc(k)}</h3><p>${esc(noDrawing(v))}</p>`).join('')}` : ''}
+<h2>More places in ${esc(region)}</h2>${list(places.filter((x) => x.code === p.code && x !== p).map(placeLink))}
+${t.src?.length ? `<h2>Sources</h2>${list(t.src.map(([l, href]) => `<a href="${esc(href)}" rel="noopener">${esc(l)}</a>`))}` : ''}
+</article>`, { kicker: p.where, title: p.name, sub: p.about, scene, pictures: dishes.flatMap(drawing).slice(0, 1) });
 }
 const total = regions.reduce((n, r) => n + r.dishes.length, 0);
 page('dishes/', `All ${total} regional dishes of Italy`, `${total} Italian dishes, region by region, each with where it comes from and what to drink with it.`, [['dishes/', 'All dishes']],

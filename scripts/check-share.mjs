@@ -1,4 +1,4 @@
-// B-262: „Share” na karcie dania i regionu. Komputer kopiuje adres strony (dish/…, region/…), telefon otwiera systemowe
+// B-262, B-264: „Share” na karcie dania, regionu i miejsca. Komputer kopiuje adres strony (dish/…, region/…, place/…), telefon otwiera systemowe
 // udostępnianie. Strony są tylko w buildzie: npm run build && npx vite preview, potem (katalog na zrzuty opcjonalnie):
 //   node scripts/check-share.mjs http://localhost:4173
 import assert from 'node:assert/strict';
@@ -19,9 +19,9 @@ async function open(ctx, hash, init) {
 }
 const desk = { viewport: { width: 1440, height: 900 } }, phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const stub = () => { window.shared = []; navigator.share = async (d) => { window.shared.push(d); }; };
-const DISH = '#dish/carbonara', FOLDED = '#explainer/capitals/roma/campagna/pecorino-romano';
+const PLACE = '#explainer/capitals/roma/campagna', DISH = '#dish/carbonara', FOLDED = '#explainer/capitals/roma/campagna/pecorino-romano';
 /** [adres w aplikacji, adres strony]; regiony o nazwach z kilku słów */
-const CASES = [[DISH, 'dish/carbonara/'], [FOLDED, 'dish/pecorino-romano/', '.fm-unfold '],
+const CASES = [[DISH, 'dish/carbonara/'], [FOLDED, 'dish/pecorino-romano/', '.fm-unfold '], [PLACE, 'place/roma/campagna/', '.fm-card-text > .share-row '],
   ['#region/02', 'region/aosta-valley/'], ['#region/04', 'region/trentino-alto-adige/'], ['#region/06', 'region/friuli-venezia-giulia/'], ['#region/08', 'region/emilia-romagna/']];
 
 try {
@@ -45,7 +45,7 @@ try {
       }
     })(),
     // region na telefonie otwiera planszę, więc jego „Share” jest w rozwiniętym pasku na dole
-    ...[CASES[0], CASES[1], ['#region/06', 'region/friuli-venezia-giulia/', '.cps-region ']].map(async ([hash, path, root = '#panel ']) => {
+    ...[CASES[0], CASES[1], CASES[2], ['#region/06', 'region/friuli-venezia-giulia/', '.cps-region ']].map(async ([hash, path, root = '#panel ']) => {
       const p = await open(phone, hash, stub), b = p.locator(`${root}[data-share]`);
       if (root.startsWith('.cps')) await p.locator('.cps-line-up').tap();
       await b.waitFor(); await p.waitForTimeout(1500);
