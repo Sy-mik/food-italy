@@ -77,6 +77,40 @@ function countryLayout(k: number, force = false) {
   }), k));
 }
 
+/** Nazwy krain i miast w km mapy z papieru, które schodzą spod ikon (B-245). Nazwa stoi w swoim miejscu, a gdy
+ *  zachodzi na nią ikona, karteczka albo lupa, bierze pierwsze wolne miejsce obok: miasto po drugiej stronie kropki, nad nią
+ *  albo pod nią, kraina i morze trochę wyżej, niżej albo w bok. Bez wolnego miejsca zostaje, a zakryta w co najmniej 20% znika,
+ *  miasto razem z kropką. Gdy zakryta jest sama kropka, nazwa się nie przesuwa. `hit`: czy w punkcie (km) leży ikona. */
+export function settleNames(root: Element, hit: (x: number, y: number) => boolean) {
+  const all = [...root.querySelectorAll<SVGTextElement>('text.area, text.town')].filter((t) => t.getClientRects().length), placed: Box[] = [];
+  // podpisy szczytów stoją; omija je tylko nazwa przesunięta, bo własne miejsca nazw są dobrane ręcznie
+  const peaks = [...root.querySelectorAll<SVGTextElement>('text.peak')].map((t) => t.getBBox());
+  // odczyty przed zapisami, żeby przeglądarka liczyła układ raz: pole nazwy w jej własnym miejscu
+  const home = all.map((t) => {
+    if (!t.dataset.home) t.dataset.home = `${t.getAttribute('x')} ${t.getAttribute('y')} ${t.getAttribute('text-anchor')}`;
+    const [x, y, anchor] = t.dataset.home.split(' '), b = t.getBBox(), left = anchor === 'middle' ? +x - b.width / 2 : anchor === 'end' ? +x - b.width : +x;
+    return { t, x: left, y: +y, w: b.width, h: b.height, up: +t.getAttribute('y')! - b.y, dot: t.dataset.dot?.split(' ').map(Number) };
+  });
+  // miasta przed krainami: ich nazwa musi zostać przy kropce, więc wybierają pierwsze
+  home.sort((a, b) => +!a.dot - +!b.dot).forEach(({ t, x, y, w, h, up, dot }) => {
+    const free = (dx: number, dy: number, max: number) => {
+      const X = x + dx, Y = y + dy - up;
+      let n = 0;
+      for (let i = 0; i < 20; i++) if (hit(X + (w * (i + 0.5)) / 20, Y + h * (i % 2 ? 0.35 : 0.65))) n++;
+      if ((dx || dy) && peaks.some((p) => X < p.x + p.width && X + w > p.x && Y < p.y + p.height && Y + h > p.y)) return false;
+      return n < max && !placed.some((p) => X < p[2] && X + w > p[0] && Y < p[3] && Y + h > p[1]);
+    };
+    const side = dot ? 2 * (dot[0] - (x + w / 2)) : 0, mid = dot ? dot[0] - (x + w / 2) : 0;
+    const near = !dot ? [1, -1, 1.8, -1.8].flatMap((v) => [0, 0.35, -0.35].map((u) => [w * u, h * v])).concat([[w * 0.4, 0], [-w * 0.4, 0]])
+      : hit(dot[0], dot[1]) ? [] : [[side, 0], [mid, -h * 0.85], [mid, h * 0.85]];
+    const at = [[0, 0], ...near].find(([dx, dy]) => free(dx, dy, 1)) ?? (free(0, 0, 4) ? [0, 0] : null);
+    (t.closest<SVGElement>('.fm-town') ?? t).style.visibility = at ? '' : 'hidden';
+    if (!at) return;
+    t.setAttribute('transform', `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+    placed.push([x + at[0], y + at[1] - up, x + at[0] + w, y + at[1] - up + h]);
+  });
+}
+
 export function createPlaceIcons(o: {
   /** grupa ikon staje przed tym elementem, w układzie kamery (skala k) */
   before: Element;
@@ -88,6 +122,8 @@ export function createPlaceIcons(o: {
   project: (at: [number, number]) => [number, number];
   /** widoczny zakres x (px od początku mapy): ikony z kadru i ich karteczki nie wychodzą za jego krawędź */
   view?: () => [number, number];
+  /** po każdym układzie ikon w fokusie i na planszy, a na mapie kraju też po każdym ruchu, bo nazwy pokazują się później niż ikony (settleNames) */
+  laid?: (hit: (x: number, y: number) => boolean) => void;
   /** bez nich (plansza) ikony tylko się rysują, a kliknięcia rozpoznaje pick() */
   open?: (key: string, trigger: Element) => void; openDish?: (id: string) => void;
 }) {
@@ -132,7 +168,7 @@ export function createPlaceIcons(o: {
     pucks: [...el.querySelectorAll<SVGGElement>('.seamless-puck')],
   }));
   /** pola trafienia z ostatniego układu (px od początku mapy), krążki przed ikonami */
-  let zones: { b: Box; hit: PlaceHit }[] = [];
+  let zones: { b: Box; hit: PlaceHit; art?: boolean }[] = [];
   let k = 0, laidK = 0, active = false, focused = false;
   /** krążki w tym widoku: przy stolicy dania flagowe (mapa kraju) albo miejsca w niej (fokus, plansza) */
   const shown = (it: (typeof items)[number]) => it.pucks.flatMap((el, j) => (!!o.open && !focused && it === items[0] ? !!it.p.pucks[j].star : !it.p.pucks[j].star) ? [{ el, q: it.p.pucks[j] }] : []);
@@ -155,6 +191,13 @@ export function createPlaceIcons(o: {
 
   /** prostokąt w km mapy z papieru → px od początku mapy */
   const toPx = ([x0, y0, x1, y1]: Box) => [o.project([x0, y0]), o.project([x1, y1])].flat().map((v) => v * k) as Box;
+  let lensAt: Box | null = null;
+  // pola są w px z chwili układu (laidK), jak w pick()
+  const names = () => o.laid?.((x, y) => {
+    const [px, py] = o.project([x, y]).map((v) => v * laidK), inside = (b: Box) => px > b[0] && px < b[2] && py > b[1] && py < b[3];
+    // rysunek ikony zwęża się ku górze: jej górne rogi są puste i niczego nie zasłaniają
+    return zones.some(({ b, art }) => inside(b) && !(art && py < b[1] + (b[3] - b[1]) * 0.35 && Math.abs(px - (b[0] + b[2]) / 2) > (b[2] - b[0]) / 4)) || (!!lensAt && inside(lensAt));
+  });
   function layout(force = true) {
     laidK = k;
     if (o.open && !focused) { countryLayout(k, force); return; }
@@ -193,7 +236,9 @@ export function createPlaceIcons(o: {
       if (!moved) break;
     }
     zones = lensBox ? stamps.map((s) => ({ b: toPx(s.b), hit: { key: s.key } })) : [];
+    lensAt = lensBox;
     draw(at);
+    names();
   }
   /** ikony, karteczki i pola trafienia w podanych miejscach (null: miejsca teraz nie widać) */
   function draw(at: (number[] | null)[]) {
@@ -221,7 +266,7 @@ export function createPlaceIcons(o: {
         // w górę pole sięga o zapas na własną ikonę, inaczej krążek tuż pod nią miałby na telefonie mniej niż 44 px
         zones.unshift({ b: [px + qx - STEP / 2, py + mid - LH / 2 - SLACK, px + qx + STEP / 2, py + mid + LH / 2], hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
       });
-      zones.push({ b: [px + x - (W * s) / 2, py + y - LH - H * s, px + x + (W * s) / 2, py + y - LH], hit: { key: it.p.key } }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
+      zones.push({ b: [px + x - (W * s) / 2, py + y - LH - H * s, px + x + (W * s) / 2, py + y - LH], hit: { key: it.p.key }, art: true }, { b: [px + left, py + y - LH, px + left + w, py + y], hit: { key: it.p.key } });
     });
   }
   // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego
@@ -249,7 +294,7 @@ export function createPlaceIcons(o: {
     moving() {
       g.classList.add('seamless-moving');
       clearTimeout(movingT);
-      movingT = window.setTimeout(() => { g.classList.remove('seamless-moving'); if (laidK !== k) layout(); }, 200);
+      movingT = window.setTimeout(() => { g.classList.remove('seamless-moving'); if (laidK !== k) layout(); else names(); }, 200);
     },
     focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; if (k) layout(); } },
     reproject() {
@@ -262,14 +307,14 @@ export function createPlaceIcons(o: {
       if (k) { place(); layout(); }
     },
     /** miejsce albo danie w punkcie (px od początku mapy przy bieżącym przybliżeniu) */
-    pick(x: number, y: number, slack = SLACK): PlaceHit | null {
+    pick(x: number, y: number): PlaceHit | null {
       // układ liczy się od nowa dopiero po zmianie przybliżenia o 3% (hit), więc pola są w px z chwili układu
       x *= laidK / k; y *= laidK / k;
       // najbliższe pole w zasięgu palca; trafione wprost ma odległość 0, a z równych wygrywa pierwsze (krążki przed ikonami)
       let best: PlaceHit | null = null, min = Infinity;
       for (const { b, hit } of zones) {
         const d = Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3], 0);
-        if (d <= slack && d < min) { min = d; best = hit; }
+        if (d <= SLACK && d < min) { min = d; best = hit; }
       }
       return best;
     },
