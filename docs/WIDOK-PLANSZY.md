@@ -560,6 +560,10 @@ Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: mul
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
+## Lupa Palermo (B-224, 22 grudnia 2026)
+
+Pięć miejsc w Palermo (Ballarò, meusa, friggitoria, La Cala, cukiernia) stoi na planie starego miasta w lupie, jak w Rzymie; wcześniej na telefonie nie mieściły się przy podpisie miasta. Lupa (`inset` w `regions/flat/sicilia.ts`) leży na morzu na południowy zachód od wyspy, bo nad Palermo nie ma miejsca. Plan ma morze (`sea`) i ulice (`streets`), punkty z OpenStreetMap. Kiosk z meusą i friggitoria nie mają w opisie adresu, więc stoją tam, gdzie to danie się sprzedaje. Neapol i Bolonia: do zrobienia.
+
 ## Krążki dań na telefonie (22 grudnia 2026)
 
 Na planszy w telefonie krążek dania ma 24 px (było 20), a dotyk łapie też 10 px dookoła podpisu, więc pole ma 44 px wysokości; między sąsiadami wygrywa bliższy (`pick` w `src/map/place-icons.ts`). W rzędzie krążki stoją co 26 px, więc na szerokość pole jest mniejsze. Większe się nie mieszczą: przy całym regionie na ekranie z 184 krążków w 20 regionach widać 150 (przed zmianą 157, przy 32 px 138), reszta pokazuje się po przybliżeniu i jest w pasku na dole. Komputer bez zmian. Sprawdza to `node scripts/check-board-touch.mjs <adres>`.

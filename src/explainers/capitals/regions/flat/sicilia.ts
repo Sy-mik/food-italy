@@ -168,10 +168,28 @@ export const REGION: FlatRegion = {
     pasticceria: { stamp: [114, -26], short: 'Pasticceria' },
   },
   cityVig: 'palermo', cityOff: [4, -46],
+  // lupa starego miasta na morzu na południowy zachód od wyspy: nad Palermo nie ma miejsca (Mondello, Liparyjskie, pasek przycisków)
+  inset: {
+    off: [-40, 138], r: 52, center: [13.3620, 38.1163], span: 1.05, title: 'Palermo · centro',
+    // punkty z OpenStreetMap, lekko rozsunięte. Kiosk z meusą i friggitoria nie mają w opisie adresu: stoją tam, gdzie to
+    // danie sprzedają (Antica Focacceria San Francesco, targ Capo)
+    at: {
+      ballaro: [13.3598, 38.1109], // Piazza Ballarò
+      meusa: [13.3678, 38.1158], // przy San Francesco
+      friggitoria: [13.3545, 38.1190], // Mercato del Capo
+      cala: [13.3662, 38.1192], // nabrzeże La Cala
+      pasticceria: [13.3626, 38.1147], // Piazza Bellini
+    },
+    sea: [[13.3694, 38.1300], [13.3693, 38.1233], [13.3689, 38.1223], [13.3680, 38.1213], [13.3671, 38.1203], [13.3669, 38.1198], [13.3674, 38.1191], [13.3683, 38.1191], [13.3693, 38.1201],
+      [13.3713, 38.1206], [13.3741, 38.1190], [13.3761, 38.1172], [13.3775, 38.1158], [13.3900, 38.1158], [13.3900, 38.1300]],
+    // Cassaro (Porta Nuova – Porta Felice) i Via Maqueda, przecięte na Quattro Canti
+    streets: [[[13.3527, 38.1121], [13.3614, 38.1157], [13.3713, 38.1196]], [[13.3575, 38.1199], [13.3614, 38.1157], [13.3660, 38.1106]]],
+    labels: [['IL CAPO', 13.3560, 38.1152], ['VUCCIRIA', 13.3622, 38.1206], ['ALBERGHERIA', 13.3560, 38.1130], ['KALSA', 13.3692, 38.1118]],
+  },
   areas: ['Madonie', 'Nebrodi', 'Iblei', 'Peloritani'],
   towns: { messina: 'Messina', siracusa: 'Siracusa', agrigento: 'Agrigento', enna: 'Enna', caltanissetta: 'Caltanissetta' },
   outAreas: ['Calabria'], seas: ['Mar Tirreno', 'Mar Ionio', 'Canale di Sicilia'],
   decor: peak('etna', 'Etna', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(-140, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(-30, 130, 0.36)}</g>`,
+    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(4, 98, 0.36)}</g>`,
   frame: [-205, -150, 215, 182],
 };
