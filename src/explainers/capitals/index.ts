@@ -19,6 +19,7 @@ import { CAPITAL_OF_REGION } from './members';
 import { regionName } from '../../strings';
 import { dishRowsHtml, placeRowsHtml } from '../../panel';
 import { hasShield, shieldSvg } from './shields';
+import { regionFlag } from '../../region-flag';
 import { demo } from '../../demo-flags';
 import { applyThumbs, createMinimap, thumbImg } from './demos';
 import { PLOT_WHERE } from './plot-geo';
@@ -562,7 +563,7 @@ export const mount: MountExplainer = (root, close, ctx) => {
     $<HTMLElement>('.cp-lede').textContent = city.lede;
     if (side) {
       const code = regionOf(id);
-      sideBox.querySelector('.cp-k')!.textContent = `Food capital${code ? ` · ${regionName(code)}` : ''}`;
+      sideBox.querySelector('.cp-k')!.innerHTML = `${regionFlag(code)}Food capital${code ? ` · ${esc(regionName(code))}` : ''}`;
       sideBox.querySelector('h2')!.textContent = city.name;
       // profil kuchni regionu nad miejscami (docs/PLAN-PROFIL.md, D1: miasto pokazuje profil swojego regionu)
       dishList.innerHTML = cuisineHtml(code, { city: true }) + placesHtml(id, code); opened = -1;

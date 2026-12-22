@@ -57,6 +57,10 @@ export interface FlatRegion {
    *  prawdziwe od środka do krawędzi) ustalają skalę; `at`: prawdziwe punkty miejsc; `river`: bieg rzeki, `sea`: obrys morza, `streets`: ulice [lon, lat];
    *  `labels`: nazwy dzielnic [tekst, lon, lat]. */
   inset?: { off: number[]; r: number; center: number[]; span: number; at: Record<string, number[]>; river?: number[][]; sea?: number[][]; streets?: number[][][]; labels: [string, number, number][]; title: string };
+  /** początek tytułu z wyciętych liter (km mapy), gdy lewy górny róg kadru jest zajęty */
+  titleAt?: [number, number];
+  /** własne ramy dioramy (klasy z flat.css), jedna losowana przy każdym wejściu na region (frame.ts); bez tego wspólny motyw tkacki */
+  frames?: string[];
   /** szerokość winiety w km (domyślnie 26) */
   vigW?: number;
   /** własne sceny dużej karty według id tagu (pozostałe miejsca pokazują winietę w powiększeniu) */
