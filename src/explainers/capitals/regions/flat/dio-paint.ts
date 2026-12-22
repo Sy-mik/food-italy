@@ -6,8 +6,9 @@ import type { FlatRegion } from './region';
 export const LIGHT = { dx: 2.3, dy: 1.0, blur: 3.0, col: 'rgba(80,36,8,.42)', grade: '#ffcf8f', gradeA: 0.24 };
 /** arkusze od najniższego (NAKLEJKI.md, zasada 5) */
 const LAND = ['#efe2bd', '#d3d39a', '#aac27f', '#86a565', '#66854f'];
-const SEA_DEEP = '#2d6676', SHALLOW = '#7fb3b8';
-/** kafel głębokiego morza: 36 km, fale co 9 km */
+/** głębokie morze: to samo co --sea w tokens.css, żeby plansza miała morze mapy kraju */
+const SEA_DEEP = '#2f6f86', SHALLOW = '#7fb3b8';
+/** kafel głębokiego morza: 36 km */
 export const SEA_TILE_KM = 36, SEA_TILE_PX = 1024;
 
 export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
@@ -41,17 +42,14 @@ export function textures(): Tex {
     wx.strokeStyle = `rgba(255,251,238,${0.5 + r3() * 0.5})`; wx.lineWidth = 0.8 + r3() * 1.6; wx.beginPath();
     const a = r3() * 6.28, l = 3 + r3() * 9, X = r3() * 256, Y = r3() * 256; wx.moveTo(X, Y); wx.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); wx.stroke();
   }
-  // głębokie morze: kolor, włókna (nakładka 22%) i nadrukowane fale co 9 km (55%), jeden kafel 36 km
-  const waves = canvas(96, 96), vx = ctx2d(waves);
-  vx.strokeStyle = 'rgba(225,240,236,.55)'; vx.lineWidth = 2.2; vx.lineCap = 'round';
-  for (const [a, b] of [[14, 24], [62, 48], [30, 78]]) { vx.beginPath(); vx.arc(a, b, 7, Math.PI * 1.1, Math.PI * 1.9); vx.arc(a + 13, b, 7, Math.PI * 1.1, Math.PI * 1.9); vx.stroke(); }
+  // głębokie morze: kolor, włókna (nakładka 22%) i fale jak na mapie kraju (#waves w main.ts), jeden kafel 36 km
   const sea = canvas(SEA_TILE_PX, SEA_TILE_PX), sx = ctx2d(sea);
   sx.fillStyle = SEA_DEEP; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
   sx.globalAlpha = 0.22; sx.globalCompositeOperation = 'overlay'; sx.fillStyle = sx.createPattern(fibres, 'repeat')!; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
-  sx.globalCompositeOperation = 'source-over'; sx.globalAlpha = 0.55;
-  const wp = sx.createPattern(waves, 'repeat')!; wp.setTransform(new DOMMatrix().scale(SEA_TILE_PX / (96 * (SEA_TILE_KM / 9))));
-  sx.fillStyle = wp; sx.fillRect(0, 0, SEA_TILE_PX, SEA_TILE_PX);
-  free(waves);
+  sx.globalCompositeOperation = 'source-over'; sx.globalAlpha = 1;
+  // łuk 26 × 12 z mapy kraju: 3 na szerokość i 6 rzędów na kafel, na planszy podobnej wielkości co na mapie kraju
+  sx.scale(SEA_TILE_PX / 78, SEA_TILE_PX / 72); sx.strokeStyle = 'rgba(255,255,255,.16)'; sx.lineWidth = 1.2;
+  for (let y = 0; y < 72; y += 12) for (let x = 0; x < 78; x += 26) sx.stroke(new Path2D(`M${x} ${y + 8}q6.5-6 13 0t13 0`));
   return (TEX = { noise, fibres, fibresW, sea });
 }
 /** ziarno w pikselach bitmapy, niezależnie od skali kontekstu (k = piksele na km) */
@@ -108,6 +106,17 @@ function splitCoast(c: CanvasRenderingContext2D, R: FlatRegion) {
   return { own, nb };
 }
 
+/** Złota godzina (zasada 4) na samym lądzie `land`: ton i światło od zachodu gasnące ku wschodowi. Morze zostaje czyste: żółte
+ *  światło na błękicie dawało szarą zieleń, inną niż morze mapy kraju. */
+function landLight(c: CanvasRenderingContext2D, land: Path2D, R: FlatRegion) {
+  const [x, y, w, h] = R.geo.viewBox, g = c.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, 'rgba(255,214,150,.22)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+  c.save(); c.clip(land);
+  c.globalCompositeOperation = 'multiply'; c.globalAlpha = LIGHT.gradeA; c.fillStyle = LIGHT.grade; c.fillRect(x - w, y - h, 3 * w, 3 * h);
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(x - w, y - h, 3 * w, 3 * h);
+  c.restore();
+}
+
 /** Rysuje na płótnie `c` prostokąt mapy `box` [x, y, w, h] km, `k` pikseli na km. `false`: przerwane, bo `live()` już nie jest prawdą. */
 export type BasePainter = (c: HTMLCanvasElement, box: number[], k: number, live: () => boolean) => Promise<boolean>;
 
@@ -145,11 +154,7 @@ export function dioPainter(R: FlatRegion): BasePainter {
     for (const [d, col] of [[0, 'rgba(255,250,235,.22)'], [0.35, 'rgba(20,10,0,.16)']] as const) {
       c.fillStyle = col; c.fillRect(VX + VW / 2 + d, box[1], 0.35, box[3]); c.fillRect(box[0], VY + VH / 2 + d, box[2], 0.35);
     }
-    // ton złotej godziny (zasada 4) na spodzie; winiety i podpisy zostają w swoich kolorach
-    // (ląd z gotowego spodu ma ten ton już z dioCutout, więc wtedy tylko morze)
-    if (ready) { const sea = new Path2D(own); sea.rect(...all); c.clip(sea, 'evenodd'); }
-    c.globalCompositeOperation = 'multiply'; c.globalAlpha = LIGHT.gradeA; c.fillStyle = LIGHT.grade; c.fillRect(...all);
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    landLight(c, ready ? nb : coast, R); // ląd regionu z gotowego spodu ma to światło już z dioCutout
     return true;
   };
 }
@@ -162,6 +167,5 @@ export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number
   paintSea(x, k, own);
   if (R.geo.region) { x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(nb); x.restore(); }
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }
-  // ton złotej godziny tylko na lądzie: morze ma pasować do nieprzyciemnionego morza mapy kraju obok
-  x.save(); x.clip(own); x.globalCompositeOperation = 'multiply'; x.globalAlpha = LIGHT.gradeA; x.fillStyle = LIGHT.grade; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
+  landLight(x, own, R);
 }
