@@ -55,7 +55,7 @@ import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-pain
 import { dishes } from '../data';
 import { regionName } from '../strings';
 import { HQ, SMALL_ICONS } from '../demo-flags';
-import { createPlaceIcons, iconsOf } from './place-icons';
+import { createPlaceIcons, iconsOf, settleNames } from './place-icons';
 import { createRaster } from './raster';
 
 /** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
@@ -263,7 +263,7 @@ export function createSeamless(o: {
     return s;
   };
   const coast = ringsOf(GEO.coast);
-  const stickers = createStickers(o, projection);
+  const stickers = createStickers({ ...o, laid: (hit) => settleNames(g, hit) }, projection);
   // region z sąsiadami: cały spód (z nakładką koloru i bitmapą) w masce lądu regionu i jego morza (B-095)
   let clipPath: SVGPathElement | null = null, raster: ReturnType<typeof createRaster> | null = null;
   if (o.clip) {
@@ -424,7 +424,7 @@ export function createSeamless(o: {
     extras.style.display = 'none';
   }
   let focused = false, full = false;
-  const labels = () => { const on = focused || (rich && full); stickers.focus(on); if (extras) extras.style.display = on ? '' : 'none'; };
+  const labels = () => { const on = focused || (rich && full); if (extras) extras.style.display = on ? '' : 'none'; stickers.focus(on); };
   const reprojectAll = () => { reproject(); extras?.setAttribute('transform', `matrix(${fit().map((v) => v.toFixed(5)).join(' ')})`); tint.setAttribute('d', d(coast)); clipPath?.setAttribute('d', d(clipRings)); stickers.reproject(); };
   reprojectAll();
   return {
@@ -477,14 +477,14 @@ function namesSvg(R: FlatRegion) {
   return R.areas.map((a) => (areas[a] ? `<text class="area" x="${areas[a][0]}" y="${areas[a][1]}" text-anchor="middle">${a}</text>` : '')).join('')
     + Object.entries(R.towns).map(([id, n]) => {
       const p = marks[id], left = R.townsLeft?.includes(id);
-      return p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${p[0] - 0.35 * k}" cy="${p[1] - 0.4 * k}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/>
-        <text class="town" x="${p[0] + (left ? -2 : 2) * k}" y="${p[1] + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${n}</text>` : '';
+      return p ? `<g class="fm-town"><circle cx="${p[0]}" cy="${p[1]}" r="${1.15 * k}" fill="#b8372a"/><circle cx="${p[0] - 0.35 * k}" cy="${p[1] - 0.4 * k}" r="${0.38 * k}" fill="#ffe6dc" opacity=".8"/>
+        <text class="town" data-dot="${p[0]} ${p[1]}" x="${p[0] + (left ? -2 : 2) * k}" y="${p[1] + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${n}</text></g>` : '';
     }).join('');
 }
 
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void; laid: (hit: (x: number, y: number) => boolean) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
   const { VIG_W, VS, VH2 } = metrics(R), ui = R.ui ?? 1;
@@ -501,7 +501,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
 
   if (SMALL_ICONS) return {
     ...createPlaceIcons({
-      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
+      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish, laid: o.laid,
       project: ([x, y]) => projection(lonLat(x, y))!,
     }), list,
   };

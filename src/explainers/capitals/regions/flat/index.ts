@@ -27,7 +27,7 @@ import { createCanvasMap, type MapLayer } from './canvas';
 import { isPhone } from '../../../../bottom-sheet';
 import { regionPlant } from '../../../../region-plant';
 import { SMALL_ICONS } from '../../../../demo-flags';
-import { createPlaceIcons, iconsOf } from '../../../../map/place-icons';
+import { createPlaceIcons, iconsOf, settleNames } from '../../../../map/place-icons';
 
 export { SARDEGNA_FLAT } from './sardegna-board';
 export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
@@ -99,7 +99,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
     return p ? `<text class="${cls}" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(up ? a.toUpperCase() : a)}</text>` : ''; }).join('');
   const area = txt(R.areas, 'area') + txt(R.outAreas, 'area out') + txt(R.seas, 'area seaname', true);
   const towns = Object.entries(R.towns).map(([key, n]) => { const p = marks[key]; if (!p) return ''; const [x, y] = p, left = R.townsLeft?.includes(key);
-    return `<g class="fm-town">${dio ? pinHead(x, y, k, false) : `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/>`}<text class="town" x="${x + (left ? -1 : 1) * (dio ? 2 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text></g>`; }).join('');
+    return `<g class="fm-town">${dio ? pinHead(x, y, k, false) : `<circle cx="${x}" cy="${y}" r="${0.75 * k}" fill="#2a1c12"/>`}<text class="town" data-dot="${x} ${y}" x="${x + (left ? -1 : 1) * (dio ? 2 : 1.6) * k}" y="${y + 1.1 * k}" text-anchor="${left ? 'end' : 'start'}">${esc(n)}</text></g>`; }).join('');
   const bands = GEO.bands;
   // sąsiedzi na mapie (geo.region): ląd to blady arkusz, kolorowe arkusze regionu leżą w masce z jego granicy, poszerzonej
   // o 2 km w morze (wybrzeże ISTAT leży miejscami w głębi lądu z siatki). Filtr cienia na grupie zewnętrznej (żeby maska go
@@ -192,24 +192,13 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // Pojedyncza zmiana (przycisk ZOOM IN / OUT skacze od razu do 2×, zmiana okna) rysuje się od razu: skalowanie
     // obrazu dałoby tylko rozmycie i SETTLE ms czekania. Obraz skaluje się dopiero, gdy zmiany idą seriami (kółko,
     // gładzik, dwa palce, płynne przybliżanie do miejsca), czyli następna przychodzi przed upływem BURST ms.
-    const icons = SMALL_ICONS ? iconLayer() : null;
+    const icons = SMALL_ICONS ? iconLayer(wrap) : null;
     const SETTLE = 180, BURST = 120;
     let rw = 0, rh = 0, settle = 0, last = -Infinity;
-    // telefon: ikony zasłaniają większą część mapy, więc nazwa zakryta w co najmniej 20% znika cała, zamiast zostać skrawkiem
-    const names = icons && isPhone() ? [...wrap.querySelectorAll<SVGGraphicsElement>('.fm-map > text.area, .fm-map > .fm-town')] : [];
-    const hideCovered = () => {
-      for (const el of names) {
-        const t = el.querySelector('text') ?? (el as SVGTextElement), b = t.getBBox(), n = 10;
-        let hit = 0;
-        for (let i = 0; i < n; i++) if (icons!.pick([b.x + (b.width * (i + 0.5)) / n, b.y + b.height / 2], 0)) hit++;
-        el.style.visibility = hit >= n * 0.2 ? 'hidden' : '';
-      }
-    };
     const settleNow = () => {
       const w = cv.offsetWidth, h = cv.offsetHeight;
       if (w !== rw || h !== rh) base?.resized();
       settle = 0; rw = w; rh = h;
-      hideCovered();
       wrap.style.width = `${rw}px`; wrap.style.height = `${rh}px`; wrap.style.transform = ''; wrap.style.willChange = '';
     };
     const sync = () => {
@@ -226,7 +215,6 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const ro = new ResizeObserver(sync);
     ro.observe(cv); ro.observe(stage);
     sync();
-    if (names.length) void document.fonts.ready.then(hideCovered);
     paper.classList.toggle('fm-night', !!opts.night);
 
     /** punkt ekranu w jednostkach mapy */
@@ -253,7 +241,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     };
   }
   /** Małe ikony miejsc nad mapą: osobne SVG, które przy przybliżaniu nie skaluje się z mapą, więc ikony mają stały rozmiar. */
-  function iconLayer() {
+  function iconLayer(wrap: HTMLElement) {
     const el = document.createElement('div');
     el.className = 'fm';
     // stały rozmiar i własna warstwa: ruch ikon przy przybliżaniu nie odświeża mapy pod nimi
@@ -263,7 +251,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const cam = el.querySelector<SVGGElement>('svg > g')!;
     let k = 0;
     const edge = dio ? 16 : 0; // karteczki nie wchodzą pod ramę (12 px na telefonie, flat.css)
-    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at,
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at, laid: (hit) => settleNames(wrap, hit),
       view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x + edge, r.right + x - edge]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);
@@ -275,7 +263,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
         cam.setAttribute('transform', `scale(${k}) translate(${-VX} ${-VY})`);
         pi.hit(k);
       },
-      pick: (p: number[], slack?: number) => pi.pick(p[0] * k, p[1] * k, slack),
+      pick: (p: number[]) => pi.pick(p[0] * k, p[1] * k),
       highlight: pi.highlight,
       destroy() { el.remove(); },
     };
