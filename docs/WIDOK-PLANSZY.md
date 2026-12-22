@@ -65,7 +65,8 @@ Szymon zgłosił, że stuknięcie dania na planszy wyrzuca z widoku regionu. Dan
 - **telefon:** karta dania wysuwa się z dołu nad planszą (`liftSheet`: ta sama dolna karta co na mapie Włoch, przeniesiona nad nakładkę). „Wstecz”, pociągnięcie w dół, stuknięcie planszy, Escape i „← Lazio” chowają ją, a plansza stoi w tym samym kadrze, z tym samym paskiem. Danie z dużej karty miejsca leży nad tą kartą, więc „wstecz” wraca najpierw do niej;
 - **komputer:** danie jest jak dotąd w panelu obok, ale „wstecz” i Escape wracają z niego do planszy, nie do całych Włoch;
 - **kolejne danie** (podobne danie, inne danie z planszy) podmienia ten sam wpis, więc jedno „wstecz” zawsze wraca do planszy; „dalej” otwiera danie znowu przy planszy;
-- **bez zmian:** objaśnienie otwarte z dania (np. „What's in it”) zamyka planszę, więc „wstecz” pokazuje danie na mapie Włoch, a następne „wstecz” planszę. Tak samo po przeładowaniu strony z otwartym daniem.
+- **objaśnienie otwarte z dania** (np. „What's in it”) zamyka planszę, ale „wstecz”, ✕ i Escape wracają do niej z tym samym daniem (od 22 grudnia 2026, znacznik `fmFromBoard`; `node scripts/check-board-explainer.mjs <adres>`). Kalendarz sezonów jest na osobnej stronie, więc go to nie dotyczy;
+- **bez zmian:** po przeładowaniu strony z otwartym daniem „wstecz” pokazuje danie na mapie Włoch, a następne „wstecz” planszę.
 
 Sprawdza to `node scripts/check-board-dish.mjs <adres>` (telefon, także w widoku listy, i komputer, także przy ograniczonym ruchu; tylko Chrome).
 
@@ -572,6 +573,10 @@ Pizzeria, Caffè Gambrinus i zatoka stoją w lupie na morzu na południowy zach�
 
 Na planszy w telefonie krążek dania ma 24 px (było 20), a dotyk łapie też 8 px dookoła karteczki (28 px), więc pole ma 44 px wysokości; między sąsiadami wygrywa bliższy, a krążek przed dolnym brzegiem ikony nad nim (`pick` w `src/map/place-icons.ts`). W rzędzie krążki stoją co 26 px, więc na szerokość pole jest mniejsze. Od karteczek pod ikonami (ten sam dzień) widać na planszy wszystkie krążki; wcześniej w ciasnych regionach część chowała się do przybliżenia. Komputer bez zmian. Sprawdza to `node scripts/check-board-touch.mjs <adres>`.
 
+## Lupa Palermo nad miastem (22 grudnia 2026)
+
+Na prośbę właściciela lupa stoi na morzu nad Palermo, a nie na południowy zachód od wyspy (tak było w B-224). Miejsce dały dwie zmiany: pole mapy planszy (`viewBox` w `sicilia.flat.json`, `pad` w `scripts/flat-map/regions.mjs`) sięga 64 km wyżej, a fokus Sycylii na mapie kraju ma własny kadr (`FOCUS_FRAME` w `src/main.ts`): z lupą, bez pustego morza do Lampedusy. Pelagie są przez to poza kadrem fokusu; nie ma tam dań, a mapę można przesunąć.
+
 ## Wstecz z planszy do regionu (22 grudnia 2026)
 
 Decyzja właściciela, zamiast B-138 i historii z D-053. Na komputerze „wstecz”, Esc i przycisk w panelu planszy stolicy (teraz „← Lazio”, nie „← All of Italy”) wracają do regionu, z którego ją otwarto; następny „wstecz” wraca do całych Włoch w kadrze sprzed regionu. „Dalej” otwiera region, potem planszę. Telefon bez zmian: tam region od razu jest planszą.
@@ -611,6 +616,16 @@ Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z
 - **Bez zmian:** winiety stoją w trakcie gestu, naklejki sąsiadów są żywym SVG, plansza po stuknięciu jest osobna.
 
 Niesprawdzone: prawdziwy iPhone.
+
+## Mapa kraju: mniej ikon z daleka (22 grudnia 2026)
+
+Szymon (zrzut z telefonu): „Jest zbyt tłoczno na niej i nic nie widać”, zostawić „tylko ładną ikonkę głównego miasta i jedzenia”. Ikony rozsuwały się tylko w swoim regionie, więc karteczki sąsiednich regionów leżały na sobie (telefon, ×2,6, dziewięć regionów: 67 miejsc, 106 nałożeń). Teraz mapa bez fokusu ma wspólny układ (`countryLayout` w `src/map/place-icons.ts`):
+
+- zawsze widać stolicę regionu i dwa dania z regionu na jej karteczce (najpierw `featured`); w fokusie i na planszy wracają tam miejsca w stolicy;
+- inne miejsce, ze swoimi daniami, pojawia się dopiero wtedy, gdy niczego nie zasłania; od ×4 karteczka może stanąć też pod punktem albo obok;
+- ikony są w pełni kryjące już od ok. ×2,5 (`seamless.ts`), więc nie prześwitują przez nie herby.
+
+Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check-country-icons.mjs <adres>`.
 
 ## Lupa Bolonii (22 grudnia 2026)
 
