@@ -51,7 +51,7 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
   trento: () => import('./flat/trentino'),
   trieste: () => import('./flat/friuli'),
   ancona: () => import('./flat/marche'),
-  palermo: () => import('./flat/sicilia'),
+  palermo: () => import('./flat/sicilia-board'),
 };
 const FLAT_CREDIT = 'Region borders: ISTAT via openpolis/geojson-italy (CC BY). Lakes: Natural Earth. Towns and peaks: © OpenStreetMap contributors (ODbL).';
 const flatLoaded = new Map<string, FlatMod | null>();

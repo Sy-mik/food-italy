@@ -30,7 +30,7 @@ const CARD_DATA: Record<string, () => Promise<[FlatRegion, TagInfo[]]>> = {
   '04': () => Promise.all([import('../explainers/capitals/regions/flat/trentino').then((m) => m.REGION), import('../explainers/capitals/cities/trento').then((m) => m.TRENTO.tags)]),
   '06': () => Promise.all([import('../explainers/capitals/regions/flat/friuli').then((m) => m.REGION), import('../explainers/capitals/cities/trieste').then((m) => m.TRIESTE.tags)]),
   '11': () => Promise.all([import('../explainers/capitals/regions/flat/marche').then((m) => m.REGION), import('../explainers/capitals/cities/ancona').then((m) => m.ANCONA.tags)]),
-  '19': () => Promise.all([import('../explainers/capitals/regions/flat/sicilia').then((m) => m.REGION), import('../explainers/capitals/cities/palermo').then((m) => m.PALERMO.tags)]),
+  '19': () => Promise.all([import('../explainers/capitals/regions/flat/sicilia-board').then((m) => m.REGION), import('../explainers/capitals/cities/palermo').then((m) => m.PALERMO.tags)]),
 };
 
 /** Co karta mówi gospodarzowi w main.ts: wpis w historii i jego adres, danie z karty. */
