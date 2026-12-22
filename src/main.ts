@@ -1122,9 +1122,9 @@ function render() {
   const pad = Math.min(width, height) * 0.05;
   interior.clear();
   // na telefonie dół mapy zasłania karta panelu (na start do połowy), więc Włochy mieszczą się nad nią
-  // na telefonie na górze mapy stoją przełącznik Map/List i zoom, więc Włochy zaczynają się pod nimi
+  // na górze mapy stoi pasek przycisków (Map/List, warstwy, filtry), więc Włochy zaczynają się pod nim
   const phone = matchMedia('(max-width: 800px)').matches;
-  const top = phone ? 58 : pad;
+  const top = Math.max(pad, 72);
   // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
   const padX = phone ? Math.max(pad, 44) : pad;
   // w fokusie (karta zwinięta do tytułu) Włochy liczone nad połową karty, jak na starcie: inaczej wejście z linku albo
@@ -1276,13 +1276,16 @@ function highlight() {
 /** Wybrany region: obrys w kolorze akcentu i przygaszone pozostałe. Otwarte danie: znacznik w miejscu `coords` albo
  *  zaznaczone prowincje (`provinces`); danie „Across the region” ma tylko wyróżniony region. Linie do wiosek
  *  tylko dla otwartego dania (src/map-plots.ts, styl 'voxel'). */
+const OUTLINE_MIN = 0.003; // część powierzchni regionu
 function drawFocus() {
   // fokus regionu (B-131) trwa, póki ten region jest wybrany: inny wybór (wyszukiwarka, danie, okolica, cała mapa) go zdejmuje
   if (focusCode && state.selectedRegion !== focusCode) leaveFocus();
   const sel = regions.find((r) => r.properties.reg_istat_code === state.selectedRegion);
   // w warstwie nitki przygaszenie robi sama nitka (regiony jej dań zostają w kolorze); obrys regionu zostaje
   svg.classed('focus', !!sel && layers.layer !== 'thread');
-  gSelected.attr('d', sel ? path(sel) : null);
+  // wysepki (do ok. 30 km²) bez obrysu: grubsza od nich linia robiła z nich czerwone plamy (Ponza, Ustica)
+  const g = sel?.geometry;
+  gSelected.attr('d', g?.type === 'MultiPolygon' ? path({ ...g, coordinates: g.coordinates.filter((c) => path.area({ type: 'Polygon', coordinates: c }) > OUTLINE_MIN * path.area(g)) }) : sel ? path(sel) : null);
   const d = state.panel.kind === 'dish' ? dishes.find((x) => x.id === (state.panel as { id: string }).id) : undefined;
   gProvinces.selectAll<SVGPathElement, Geo<ProvProps>>('path').classed('origin', (p) => !!d && !d.coords && !!d.provinces?.includes(p.properties.prov_acr));
   const pins = gOrigin.selectAll<SVGGElement, [number, number]>('g').data(d?.coords ? [projection(d.coords)!] : []);
@@ -1678,6 +1681,11 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     const d = dishes.find((x) => x.id === id);
     // #dish/<id>/vs/<drugie danie>: porównanie profili smaku
     if (d) openDish(d, extra === 'vs' ? vs : undefined);
+    else {
+      syncHash();
+      panelEl.querySelector('.panel-note')?.remove();
+      panelEl.insertAdjacentHTML('afterbegin', '<p class="hint panel-note" role="status">This link leads to a dish we do not have. Search for it, or pick one below.</p>');
+    }
   } else if (kind === 'area' || kind === 'spot') {
     // warstwa Places (docs/PLAN-MIEJSCA.md): link z posta otwiera kartę także dla okolicy w stanie draft
     if (viewPrefs.view === 'list') setView('map', false);
