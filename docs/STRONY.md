@@ -2,7 +2,7 @@
 
 Aplikacja ma adresy z `#` (`#dish/carbonara`), których wyszukiwarka nie traktuje jako osobnych stron. Dlatego `npm run build` po `vite build` uruchamia `scripts/build-pages.ts` (osobno: `npm run pages`, wymaga gotowego `dist/`), który dopisuje do `dist/`:
 
-- `dish/<id>/` – strona każdego dania: opis, ilustracja, podpisy z planszy miasta (z linkiem do niej), gdzie zjeść, co wypić, inne dania regionu, źródła,
+- `dish/<id>/` – strona każdego dania: opis, ilustracja, przewodnik (`guide`, jeśli danie go ma), podpisy z planszy miasta (z linkiem do niej), gdzie zjeść, co wypić, inne dania regionu, źródła,
 - `region/<nazwa>/` – strona każdego regionu z listą dań,
 - `dishes/` – spis wszystkich dań (link w stopce panelu, po nim robot trafia do reszty),
 - `sitemap.xml` i `pages.css` (`src/tokens.css` + `src/pages.css`).

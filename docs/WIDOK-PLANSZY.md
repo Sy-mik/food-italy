@@ -562,7 +562,11 @@ Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
 ## Lupa Palermo (B-224, 22 grudnia 2026)
 
-Pięć miejsc w Palermo (Ballarò, meusa, friggitoria, La Cala, cukiernia) stoi na planie starego miasta w lupie, jak w Rzymie; wcześniej na telefonie nie mieściły się przy podpisie miasta. Lupa (`inset` w `regions/flat/sicilia.ts`) leży na morzu na południowy zachód od wyspy, bo nad Palermo nie ma miejsca. Plan ma morze (`sea`) i ulice (`streets`), punkty z OpenStreetMap. Kiosk z meusą i friggitoria nie mają w opisie adresu, więc stoją tam, gdzie to danie się sprzedaje. Neapol i Bolonia: do zrobienia.
+Pięć miejsc w Palermo (Ballarò, meusa, friggitoria, La Cala, cukiernia) stoi na planie starego miasta w lupie, jak w Rzymie; wcześniej na telefonie nie mieściły się przy podpisie miasta. Lupa (`inset` w `regions/flat/sicilia.ts`) leży na morzu na południowy zachód od wyspy, bo nad Palermo nie ma miejsca. Plan ma morze (`sea`) i ulice (`streets`), punkty z OpenStreetMap. Kiosk z meusą i friggitoria nie mają w opisie adresu, więc stoją tam, gdzie to danie się sprzedaje.
+
+## Lupa Neapolu (22 grudnia 2026)
+
+Pizzeria, Caffè Gambrinus i zatoka stoją w lupie na morzu na południowy zachód od Neapolu (`inset` w `regions/flat/campania.ts`). Brzeg, ulice i punkty z OpenStreetMap; pizzeria nie ma w opisie adresu, więc stoi przy Via dei Tribunali. Promień 30 km i odsunięcie są dobrane tak, żeby lupa mieściła się też w fokusie regionu na mapie kraju (okno 1440 × 900). Róża wiatrów, podziałka, łódki i nazwa morza ustąpiły jej miejsca.
 
 ## Krążki dań na telefonie (22 grudnia 2026)
 
@@ -617,3 +621,7 @@ Szymon (zrzut z telefonu): „Jest zbyt tłoczno na niej i nic nie widać”, zo
 - ikony są w pełni kryjące już od ok. ×2,5 (`seamless.ts`), więc nie prześwitują przez nie herby.
 
 Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check-country-icons.mjs <adres>`.
+
+## Lupa Bolonii (22 grudnia 2026)
+
+Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.

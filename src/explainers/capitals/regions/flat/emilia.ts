@@ -106,6 +106,23 @@ export const REGION: FlatRegion = {
     trattoria: { stamp: [80, -14], short: 'Trattoria' },
   },
   cityVig: 'bologna', cityOff: [10, 30],
+  // lupa centrum na pustej Toskanii pod Apeninami, na lewo od herbu Florencji na mapie kraju
+  inset: {
+    off: [-50, 88], r: 36, center: [11.3403, 44.4946], span: 0.8, title: 'Bologna · centro',
+    // punkty z OpenStreetMap; wędliny i osteria stoją naprawdę 60 m od siebie, więc są rozsunięte. Sfoglina i trattoria nie
+    // mają w opisie adresu: stoją przy targu Mercato delle Erbe i przy Via del Pratello, ulicy lokali
+    at: {
+      salumeria: [11.3464, 44.4926], // Quadrilatero
+      osteria: [11.3432, 44.4958], // Osteria del Sole, Vicolo Ranocchi
+      sfoglina: [11.3383, 44.4974], // Mercato delle Erbe
+      trattoria: [11.3345, 44.4948], // Via del Pratello
+    },
+    // Via San Felice – Ugo Bassi – Rizzoli – Strada Maggiore, Via dell'Indipendenza, D'Azeglio, Zamboni, Santo Stefano
+    streets: [[[11.3278, 44.4990], [11.3322, 44.4975], [11.3370, 44.4958], [11.3426, 44.4949], [11.3465, 44.4942], [11.3505, 44.4931], [11.3565, 44.4905]],
+      [[11.3426, 44.4949], [11.3434, 44.4976], [11.3451, 44.5034]], [[11.3426, 44.4949], [11.3423, 44.4936], [11.3411, 44.4900], [11.3396, 44.4867]],
+      [[11.3467, 44.4943], [11.3507, 44.4963], [11.3560, 44.4982]], [[11.3467, 44.4938], [11.3505, 44.4898], [11.3561, 44.4848]]],
+    labels: [['PRATELLO', 11.3352, 44.4915], ['SARAGOZZA', 11.3365, 44.4892]],
+  },
   areas: ['Appennino', 'Romagna', 'Delta del Po'],
   towns: { piacenza: 'Piacenza', parma: 'Parma', reggio: 'Reggio Emilia', ravenna: 'Ravenna', forli: 'Forlì', cesena: 'Cesena' },
   townsLeft: ['piacenza'],

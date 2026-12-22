@@ -12,7 +12,7 @@ export const REGIONS = {
     istat: 'Emilia-Romagna', bands: [60, 200, 600, 1000, 1500], pad: [30, 40, 40, 30],
     marks: { piacenza: 'Piacenza', parma: 'Parma', reggio: 'Reggio Emilia', modena: 'Modena', ravenna: 'Ravenna', forli: 'Forlì', cesena: 'Cesena', cimone: 'Monte Cimone' },
     areas: { 'Pianura Padana': [11.3, 44.95], Appennino: [10.2, 44.3], Romagna: [11.85, 44.05], 'Delta del Po': [12.28, 44.88],
-      Lombardia: [9.4, 45.15], Veneto: [11.25, 45.2], Toscana: [11.35, 43.85], Liguria: [9.35, 44.4], Marche: [12.9, 43.55], 'Mare Adriatico': [12.8, 44.36] },
+      Lombardia: [9.4, 45.15], Veneto: [11.25, 45.2], Toscana: [11.58, 43.72], Liguria: [9.35, 44.4], Marche: [12.9, 43.55], 'Mare Adriatico': [12.8, 44.36] },
   },
   molise: {
     istat: 'Molise', bands: [300, 600, 900, 1200, 1600], pad: [40, 30, 50, 30],
@@ -61,7 +61,7 @@ export const REGIONS = {
     istat: 'Campania', bands: [100, 400, 800, 1200, 1600], pad: [40, 24, 40, 26],
     marks: { caserta: 'Caserta', benevento: 'Benevento', avellino: 'Avellino', salerno: 'Salerno', cervati: 'Monte Cervati' },
     areas: { Cilento: [15.18, 40.32], Irpinia: [15.3, 41.05], Sannio: [14.72, 41.25], 'Costiera Amalfitana': [14.62, 40.6],
-      Lazio: [13.7, 41.45], Molise: [14.5, 41.58], Puglia: [15.5, 41.3], Basilicata: [15.8, 40.5], 'Golfo di Napoli': [14.15, 40.68], 'Mar Tirreno': [14.3, 40.1] },
+      Lazio: [13.7, 41.45], Molise: [14.5, 41.58], Puglia: [15.5, 41.3], Basilicata: [15.8, 40.5], 'Golfo di Napoli': [14.15, 40.68], 'Mar Tirreno': [14.69, 39.89] },
   },
   umbria: {
     istat: 'Umbria', bands: [300, 500, 800, 1200, 1700], pad: [36, 20, 40, 24],

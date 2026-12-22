@@ -44,6 +44,17 @@ export const DishSchema = z.object({
   description: z
     .object({ en: z.string().min(10).optional(), pl: z.string().min(10).optional() })
     .refine((o) => o.en || o.pl, 'opis wymaga co najmniej jednego języka'),
+  /** Przewodnik po daniu, po angielsku (B-244). Każde pole opcjonalne: bez wiarygodnego źródła zostaje puste. Źródła idą do `sources`. */
+  guide: z.object({
+    /** Główne składniki małą literą, najważniejsze pierwsze; szuka po nich wyszukiwarka. */
+    ingredients: z.array(z.string().min(2)).min(1).max(8).optional(),
+    /** 2–3 zdania historii; legendy i spory nazwane wprost. */
+    history: z.string().min(40).max(420).optional(),
+    /** Jak zamówić i z czym jeść. */
+    order: z.string().min(40).max(320).optional(),
+    /** Po czym poznać dobrą wersję. */
+    good: z.string().min(40).max(320).optional(),
+  }).strict().optional(),
   sources: z.array(z.string().url()).min(1),
 });
 export type Dish = z.infer<typeof DishSchema>;
