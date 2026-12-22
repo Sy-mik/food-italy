@@ -68,6 +68,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
      - najmniejszy szczegół co najmniej 2 jednostki;
      - najwyżej 1–2 ruchome rzeczy;
      - żadnych napisów w rysunku.
+   - **Stolica regionu wyróżniona** (decyzja Szymona, 22 grudnia 2026): w fokusie i na planszy obrazek 1,6 raza większy (telefon 1,4; `CAP` w `place-icons.ts`), karteczka purpurowa `#7a1f2b` ze złotą krawędzią i bez taśmy. Na mapie całych Włoch zwykły rozmiar, bo jest tam ciasno. Rzym stoi na cokole ze złotym laurem (`lazio-dio.ts`).
 7. **Etykiety na skrawku papieru z taśmą.**
    - Nazwa miejsca stoi pod figurką na skrawku `#fbf3df` o lekko krzywych bokach, z miękkim cieniem (`rgba(25,18,10,.35)`).
    - Nazwa jest pisana szeryfową kursywą (pogrubioną), drugi wiersz mniejszym bezszeryfowym krojem.

@@ -71,6 +71,8 @@
 .fm .d-granite2 { fill: #ac9f8c; } .fm .d-cork { fill: #b4532a; } .fm .d-rock { fill: #b65a3c; } .fm .d-rock2 { fill: #8e4029; }
 .fm .d-fish { fill: #b9c4c2; } .fm .d-roe { fill: #c8742a; } .fm .d-roe2 { fill: #e6a85a; } .fm .d-pasta { fill: #f3e6c2; }
 .fm .d-tin { fill: #a7a49b; } .fm .d-smoke { fill: #e6dfd2; }
+/* purpura cokołu Rzymu (lazio-dio.ts), jak rama Lacjum */
+.fm .d-shirt2 { fill: #7a1f2b; }
 
 /* ---------- ruch (bez animacji budowania: mapa stoi gotowa, rusza się tylko życie na niej) ---------- */
 @keyframes fm-flick { 0% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.92, 1.1) skewX(-4deg); } 50% { transform: scale(1.05, 0.9) skewX(3deg); } 75% { transform: scale(0.96, 1.06) skewX(-2deg); } 100% { transform: scale(1, 1) skewX(0); } }
@@ -418,5 +420,10 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .place-icons .pi-box { fill: #fbf3df; }
 .place-icons .on .pi-box { fill: #fff3d4; stroke: #b8321f; }
 .place-icons .pi-label text { font: italic 600 var(--pi-fs) var(--font-display, 'Bodoni Moda', Georgia, serif); fill: #2a1c12; }
+/* stolica regionu: purpurowa karteczka ze złotą krawędzią, bez taśmy (większy obrazek: CAP w place-icons.ts) */
+.place-icons .pi-capital .pi-box { fill: #7a1f2b; stroke: #e0ad4a; stroke-width: 1.6px; }
+.place-icons .pi-capital .on .pi-box { fill: #94293a; stroke: #ffe08a; }
+.place-icons .pi-capital .pi-label text { fill: #fbeed0; }
+.place-icons .pi-capital .pi-tape { display: none; }
 .place-icons .seamless-puck { outline: none; }
 .place-icons .seamless-puck.on circle:first-of-type { stroke: #b8321f; stroke-width: 2px; }
