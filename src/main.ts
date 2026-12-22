@@ -29,7 +29,8 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
-import { DIORAMA, demo, mapDesign, PIXEL } from './demo-flags';
+import { DIORAMA, demo, FUN, FUN_PAPER, mapDesign, PIXEL } from './demo-flags';
+import type { Fun } from './map/fun';
 import type { Seamless } from './map/seamless';
 import type { FlatRegion } from './explainers/capitals/regions/flat/region';
 import { placeDrinks, STAMP_GAP, type Spot } from './wine/place';
@@ -174,6 +175,8 @@ const gRegions = viewport.append('g').attr('class', 'regions');
 // dane spodu (~170 kB) to osobny chunk, ładowany dopiero, gdy widać mapę kraju (loadRelief niżej: start bez planera i objaśnienia,
 // zamknięcie planera albo objaśnienia); pierwszy render() je wyprzedza, więc po załadowaniu jedno przerysowanie
 let drawRelief: (() => void) | null = null;
+/** próba ?fun: żywe morze pod mapą kraju (src/map/fun.ts), wczytywane razem ze spodem kraju */
+let fun: Fun | null = null;
 let reliefAsked = new URLSearchParams(location.search).get('relief') === 'off';
 const gProvinces = viewport.append('g').attr('class', 'provinces');
 const gProvBorders = viewport.append('path').attr('class', 'prov-borders');
@@ -241,6 +244,7 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
     state.k = e.transform.k;
     if (prevDetail !== state.k >= PROVINCE_K) updateLevel();
     rescale();
+    fun?.camera(state.transform, state.k >= PROVINCE_K);
     if (SEAMLESS) seamlessZoom(e.sourceEvent);
     // fokus regionu (B-131): oddalenie poniżej progu przenikania wychodzi z fokusu; programowy ruch kamery fokusu
     // (wejście z widoku kraju, zmiana okna) przechodzi przez małe k, więc wtedy nie. Tylko krok, który faktycznie oddala:
@@ -254,8 +258,8 @@ const zoom = d3zoom<SVGSVGElement, unknown>()
   // po obsłudze kliknięcia (mouseup kończy gest przed click) i po zmianach panelu z tego samego kroku
   .on('end.scrollfocus', () => { const aim = scrollAim; scrollAim = null; window.setTimeout(() => scrollFocus(aim)); })
   // w trakcie gestu i lotu kamery bez obrysów regionów nad spodem kraju (style.css, .zooming): to one, nie spód, zjadały klatki zoomu (B-209)
-  .on('start.zooming', () => svg.classed('zooming', true))
-  .on('end.zooming', () => svg.classed('zooming', false));
+  .on('start.zooming', () => { svg.classed('zooming', true); fun?.rest(true); })
+  .on('end.zooming', () => { svg.classed('zooming', false); fun?.rest(false); });
 svg.call(zoom).on('dblclick.zoom', null);
 
 // ---------- pilot płynnego przybliżania (B-079, domyślny od B-094): spód mapy z papieru regionu w kamerze mapy ----------
@@ -1149,6 +1153,7 @@ function render() {
   projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
   drawRelief?.();
+  fun?.draw(width, height);
   regionBounds.clear(); regionRings.clear();
   for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
@@ -1691,6 +1696,13 @@ function loadRelief() {
     drawRelief = m.createRelief(viewport.node()!, gRegions.node(), projection);
     drawRelief();
   }).catch((e) => console.warn('relief: failed to load', e)); // mapa działa dalej, z dawnym wyglądem lądu
+  if (FUN) void import('./map/fun').then((m) => {
+    fun = m.createFun(svg.node()!, projection, FUN_PAPER);
+    fun.draw(width, height);
+    fun.camera(state.transform, state.k >= PROVINCE_K);
+    wrap.classList.add('fun-on');
+    watchMotion();
+  }).catch((e) => console.warn('fun: failed to load', e)); // zostaje zwykłe morze
 }
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */

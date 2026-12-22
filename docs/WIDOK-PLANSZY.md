@@ -608,6 +608,29 @@ Plansza ma własny wpis w historii nad wpisem regionu (`fmBoard` i `fmRegion`), 
 - **Panel powitalny:** pasek „Start with a dish” (8 dań, `STARTERS` w `panel.ts`), potem „This month in Italy”, planer niżej.
 - **Bez zmian:** kadr Włoch na komputerze. Ogranicza go wysokość okna, a górę Alp już dziś zasłania pasek przycisków.
 
+## Próba: żywa mapa kraju (`?fun`, B-250, 22 grudnia 2026)
+
+Za flagą `?fun`, domyślny widok bez zmian. Kod: `src/map/fun.ts` i `src/map/fun.css`, wczytywane razem ze spodem kraju (z `?relief=off` próby nie ma).
+
+- **Co się rusza:** fale płyną, piana przy brzegu jaśnieje i gaśnie, 7 statków (3 promy między prawdziwymi portami, 2 kutry, 2 żaglówki; trasy schematyczne, `SHIPS`), dym nad Etną. Brzeg ma pas płycizny; nie ma go wzdłuż granicy lądowej.
+- **Warstwy:** `.fun-under` pod `#map`, więc ląd, nazwy i dania zasłaniają statki; `.fun-over` nad mapą tylko z dymem. Wszystko poza SVG mapy i tylko `transform` i `opacity`: ruch wewnątrz `<svg>` przeglądarka liczy w głównym wątku.
+- **Kiedy stoi:** gest i lot kamery, lista, objaśnienie, `?noanim`, ograniczony ruch, za słaby komputer (`motion-off.ts`). Od ×2,2 i w fokusie statki, płycizna i dym znikają, a fale stoją.
+- **Pomiar (Chrome na Macu, w spoczynku):** główny wątek ok. 1–2 ms na sekundę, 60 klatek/s.
+- **Test:** `node scripts/check-fun.mjs <adres serwera deweloperskiego>`, także czy trasy omijają ląd.
+
+Niesprawdzone: prawdziwy iPhone, Safari i Firefox.
+
+## Próba: mapa kraju w stylu dioramy (`?fun=paper`, B-252, 22 grudnia 2026)
+
+To samo żywe morze co w `?fun`, ale ląd i morze przy brzegu są z papieru jak na dioramach regionów (D-114). Domyślny widok i samo `?fun` bez zmian.
+
+- **Obrazy, nie malowanie na żywo:** `node scripts/build-country-paper.mjs` maluje kodem `regions/flat/dio-paint.ts` (bez zmian w nim) ląd i pasy morza z `country-relief.json`. Wynik: `src/map/data/country-paper-land.webp` (ok. 300 kB), `country-paper-sea.webp` (ok. 200 kB) i `country-paper.json`. Skrypt trzeba puścić po zmianie danych albo malowania.
+- **Lżej niż na regionie:** jednostka malowania to 2,2 km zamiast 1 km (inaczej cienie miałyby poniżej piksela), bez progu 800 m i bez drobnych arkuszy, brzegi gór wygładzone. Bez ramy, winiet i karteczek.
+- **Do ×4** (`PAPER_K` w `fun.ts`): dalej wraca zwykły spód kraju, bo zaczyna się fokus regionu, a obraz robi się miękki. Regiony bez dioramy są w fokusie nadal płaskie, więc tam styl się zmienia.
+- **Bez obrazów** (błąd sieci) zostaje wygląd `?fun`.
+
+Niesprawdzone: prawdziwy iPhone, Safari i Firefox.
+
 ## Próba: przybliżanie w jakości planszy (`?hq`, 22 grudnia 2026)
 
 Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z `HQ` w `src/map/seamless.ts`.
