@@ -525,8 +525,8 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     const ro2 = new ResizeObserver(place);
     ro2.observe(scene);
     place();
-    // pierwszy fakt jest otwarty od razu przy wejściu na kartę
-    if (btns.length) show(btns[0].i);
+    // pierwszy fakt jest otwarty od razu przy wejściu na kartę; nie na telefonie, bo tam zasłania pół rysunku
+    if (btns.length && !card.classList.contains('fm-card-phone')) show(btns[0].i);
     hsTipClose = hide;
     hsStop = () => ro2.disconnect();
   }
