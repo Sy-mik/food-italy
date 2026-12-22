@@ -394,10 +394,9 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       const g = box(), x = g.ox + it.p[0] * g.k, y = g.oy + it.p[1] * g.k, w = Math.min(250, g.W - 16);
       tip.style.width = `${w}px`;
       const h = tip.offsetHeight;
-      // notatka obok numerka (na lewo, gdy numerek jest w prawej części sceny); na wąskiej scenie nad albo pod nim
-      const narrow = g.W < w + 80;
-      const left = narrow ? x - w / 2 : x / g.W > 0.55 ? x - w - 26 : x + 26;
-      const top = narrow ? (y > g.H / 2 ? y - h - 24 : y + 24) : y - 24;
+      // notatka po skosie od numerka (na lewo, gdy numerek jest w prawej połowie; nad nim, gdy jest w dolnej), z odstępem
+      // na narysowany przedmiot, żeby nie zasłaniała tego, co opisuje (B-210)
+      const left = x > g.W / 2 ? x - w - 56 : x + 56, top = y > g.H / 2 ? y - h - 44 : y + 44;
       tip.style.left = `${Math.max(8, Math.min(g.W - w - 8, left))}px`;
       tip.style.top = `${Math.max(14, Math.min(g.H - h - 8, top))}px`;
     }
