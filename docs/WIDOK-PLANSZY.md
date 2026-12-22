@@ -654,6 +654,17 @@ Szymon (zrzut z telefonu): „Jest zbyt tłoczno na niej i nic nie widać”, zo
 
 Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check-country-icons.mjs <adres>`.
 
+## Ikony nie skaczą przy przybliżaniu (22 grudnia 2026)
+
+Szymon (telefon): „Przybliżając na telefonie, część winiet skacze w różne miejsca”. Układ liczył się od zera co 3% przybliżenia i od razu wchodził na ekran. Teraz (`src/map/place-icons.ts`):
+
+- **Mapa kraju, strona zostaje:** miejsce stoi po tej samej stronie punktu, dopóki się tam mieści, także gdy zwolni się miejsce nad punktem.
+- **Plansza i fokus, układ rośnie z poprzedniego:** ikony startują z przesunięć z poprzedniego układu, które z każdą zmianą przybliżenia maleją (`FORGET`), a pary trzymają oś rozsuwania, dopóki druga nie jest dwa razy lepsza (`axisOf`). Ostatni układ jest wspólny dla mapy i planszy (`regionLaid`), więc przy przejściu między nimi ikony stoją w miejscu.
+- **Dosunięcie do kadru (plansza na telefonie):** gdy punkt miejsca wychodzi za krawędź, karteczka wysuwa się za nim stopniowo. Wcześniej dosunięcie włączało się i wyłączało od razu, więc ikona na krawędzi przepychała sąsiadów. Odłożenie go na koniec gestu nie pomogło: każda przerwa w ruchu palców dawała skok tam i z powrotem.
+- **Reszta zmian jest płynna** (ok. 0,2 s, `glide`); przy ograniczonym ruchu i na słabym komputerze od razu.
+
+Skutek uboczny: ikona może stać obok punktu, choć nad nim jest już wolne miejsce. Sprawdza to `node scripts/check-icon-jumps.mjs <adres>`. Niesprawdzone: prawdziwy iPhone.
+
 ## Lupa Bolonii (22 grudnia 2026)
 
 Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.

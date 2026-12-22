@@ -34,9 +34,8 @@ export const SMALL_ICONS = q.get('icons') !== 'off';
 // takiego rysunku zostaje przy zwykłej ilustracji.
 export const DISHES_COVER = q.get('dishes') === 'cover';
 
-// ?scenes=a, b, c… (próba): obraz w stylu okładek zamiast sceny na dużej karcie miejsca (regions/flat/cover-scenes.ts); na razie
-// tylko Bronte, Catania i Modica (Modica: od a do e), reszta miejsc zostaje przy swoich scenach.
-// Bez flagi Bronte pokazuje na przemian b i c, a Modica c i d.
+// ?scenes=a, b, c…: jeden stały obraz w stylu okładek na dużej karcie miejsca (regions/flat/cover-scenes.ts), do porównania
+// (Bronte b i c, Modica od a do e, Catania od a do c). Bez tego Bronte pokazuje na zmianę b i c, Modica c i d, a Catania zwykłą scenę.
 export const SCENES_COVER = q.get('scenes');
 
 // ?hq (próba): przybliżanie mapy kraju w jakości planszy. Spody regionów jako obrazy z miękkimi cieniami, doostrzane po
