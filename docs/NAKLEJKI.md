@@ -85,6 +85,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
     - Na pasie co 22 px powtarza się motyw `#f3e3c3`: romb z czerwonym kwadratem w środku i krótkimi kreskami po bokach.
     - Od środka pas zamyka cienka jasna linia.
     - Motyw jest ogólnym wzorem geometrycznym w duchu tkaniny, a nie kopią konkretnej tkaniny ani wzoru z regionu.
+    - Region może mieć własne ramy (`frames` w `*-board.ts`, klasy w `flat.css`). Lacjum ma trzy: mozaikę, purpurę ze złotem i terakotę, każdą z wilczycą kapitolińską; jedna losuje się przy wejściu na planszę (decyzja Szymona, 22 grudnia 2026).
     - Rama należy do kadru, nie do mapy, więc nie przesuwa się ani nie skaluje.
 12. **Wydajność przez wypalanie warstw do bitmap** (B-056). Diorama jest płynna tylko wtedy, gdy kosztowne rzeczy rysują się raz:
     - morze, arkusze i podpisy to osobne bitmapy; na start rysuje się cała mapa w niższej rozdzielczości, a po zatrzymaniu (160 ms bez ruchu) ostry wycinek tego, co widać;

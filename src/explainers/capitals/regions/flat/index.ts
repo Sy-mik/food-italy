@@ -39,8 +39,8 @@ const U = 4;
 function titleSvg(R: FlatRegion) {
   const c = document.createElement('canvas').getContext('2d')!;
   c.font = 'italic 600 90px "Bodoni Moda", Georgia, serif';
-  let x = R.frame[0] + 2;
-  const y = R.frame[1] + 12;
+  const [x0, y] = R.titleAt ?? [R.frame[0] + 2, R.frame[1] + 12];
+  let x = x0;
   return `<g class="fm-title">${[...R.name].map((ch, i) => {
     const w = c.measureText(ch).width / 10, cx = x + w / 2, a = [-3, 2, -1.5, 3, -2.5, 1, 2.5, -2][i % 8];
     x += w + 1.6;
@@ -180,7 +180,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? '<div class="fm-light"></div><div class="fm-frame"></div>' : ''}`;
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${R.frames?.[Math.floor(Math.random() * R.frames.length)] ?? ''}"></div>` : ''}`;
     stagewrap?.classList.toggle('fm-dio-on', dio);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
