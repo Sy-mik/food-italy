@@ -42,5 +42,9 @@ export const PIXEL = q.has('pixel');
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
 
+// ?fun (próba, B-250): żywe morze na mapie kraju — płynące fale, płycizna z pianą, statki i dym nad Etną (src/map/fun.ts).
+// ?fun=paper (B-252): do tego ląd i pasy morza namalowane jak dioramy regionów (scripts/build-country-paper.mjs).
+export const FUN = q.has('fun'), FUN_PAPER = q.get('fun') === 'paper';
+
 // ?heat (próba): suwak temperatury sosu w carbonarze (explainers/roman-pasta): surowy, kremowy albo ścięty.
 export const HEAT = q.has('heat');

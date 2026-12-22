@@ -182,7 +182,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-light"></div><div class="fm-frame ${pickFrame(R)}">${regionPlant(R.code)}</div>` : ''}`;
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-frame ${pickFrame(R)}">${regionPlant(R.code)}</div>` : ''}`;
     stagewrap?.classList.toggle('fm-dio-on', dio);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
