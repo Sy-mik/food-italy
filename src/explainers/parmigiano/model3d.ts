@@ -502,8 +502,11 @@ export function buildModel({ host, overlay, tip, onSelect, onUserMove }: Options
     v.copy(pos).project(camera);
     const off = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
     elm.style.display = off ? 'none' : '';
-    if (!off) elm.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)${extra}`;
+    const x = ((v.x + 1) / 2) * w, y = ((1 - v.y) / 2) * h;
+    if (!off) elm.style.transform = `translate(${x}px, ${y}px)${extra}`;
+    return off ? null : [x, y];
   };
+  const areaW: number[] = [];
   let raf = 0;
   const loop = (now: number) => {
     timer.update(now);
@@ -520,7 +523,16 @@ export function buildModel({ host, overlay, tip, onSelect, onUserMove }: Options
     renderer.render(scene, camera);
     const w = host.clientWidth, h = host.clientHeight;
     stations.forEach((s, i) => place(badgeEls[i], s.anchor, w, h, i === current ? ' scale(1.2)' : ''));
-    areaLabels.forEach((a, i) => place(areaEls[i], a.pos, w, h, ' translate(-50%, -50%)'));
+    // podpis nachodzący na wcześniejszy znika do obrotu albo przybliżenia (na telefonie leżały na sobie)
+    const kept: { x: number; y: number; w: number }[] = [];
+    areaLabels.forEach((a, i) => {
+      const at = place(areaEls[i], a.pos, w, h, ' translate(-50%, -50%)');
+      if (!at) return;
+      const l = { x: at[0], y: at[1], w: (areaW[i] ||= areaEls[i].offsetWidth) };
+      const hit = kept.some((k) => Math.abs(k.x - l.x) < (k.w + l.w) / 2 && Math.abs(k.y - l.y) < 24);
+      areaEls[i].style.visibility = hit ? 'hidden' : '';
+      if (!hit) kept.push(l);
+    });
     raf = requestAnimationFrame(loop);
   };
   if (reduceMotion) animators.forEach((a) => a(1));
