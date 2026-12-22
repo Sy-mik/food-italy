@@ -47,7 +47,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Płycizna: `#7fb3b8`. Morze bez warstw głębokości: `#3f7f90`. Przy włączonych warstwach morza głębokie morze i obie warstwy mają kolory wpisane wprost w `drawSea` (zasada 3), więc `seaDeep` (`#2f6878`) i `table` (`#cbb994`) nie są nigdzie używane.
    - Winiety: woda `#5d9fae`, jasna woda `#cfe6e4`, trzcina `#d9b25e`, zielona trzcina `#7d9a4f`, ściana `#efe1c4`, ciemny `#4a3a2c`, łódź `#a9643b`, skóra `#e2b48f`, koszula `#c2452f`, ziemia `#b8b37a`, kamień `#bdb3a2`, drewno `#8a5a36`, mięso `#c98352`, wełna `#f4efe4`, dachówka `#b4553a`, liście `#5f8a45`.
    - Dopisane przy winietach Sardynii (B-013): ściana w cieniu `#d9c6a0`, kamień w cieniu `#9b9080`, trzcina w cieniu `#b38c3e`, ciemne liście `#476d38`, ciemna trawa `#959a5c`, ogień `#d9502f`, `#f29b38` i `#ffe08a` (z próby), chleb `#ecc983` i przypieczony `#c9944a`, skórka sera `#c4a15e`, granit `#d6ccbc` i w cieniu `#ac9f8c`, korek `#b4532a`, porfir `#b65a3c` i w cieniu `#8e4029`, ryba `#b9c4c2`, bottarga `#c8742a` i jej odblask `#e6a85a`, ciasto `#f3e6c2`, blacha `#a7a49b`, dym `#e6dfd2`.
-   - Dopisane przy winietach Lombardii (B-258): marmur `#f3e4da` i w cieniu `#cfbab1`, kobalt witraży `#2b5a8c`, dynia `#d9772b` i w cieniu `#b4571d`, kwitnąca gryka `#e6b0ad`.
+   - Dopisane przy winietach Lombardii (B-258): marmur `#f3e4da` i w cieniu `#cfbab1`, kobalt witraży `#2b5a8c`, dynia `#d9772b` i w cieniu `#b4571d`, kwitnąca gryka `#e6b0ad`, ryj `#c97f7c`, świnia `#ecb9a8` i w cieniu `#d39a8a`, jasna kapusta `#a9c07a`, żyłki gorgonzoli `#3b7f86`.
    - W kodzie to klasy `d-*` w `flat.css`.
    - Papier etykiet: `#fbf3df`. Tekst: `#3b2e22`, drugi wiersz `#7a6a58`.
 
