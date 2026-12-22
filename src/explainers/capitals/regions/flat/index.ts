@@ -81,7 +81,7 @@ function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
     places = ''; hits.length = 0;
     const box = ([x, y]: number[]) => [x - VIG_W / 2, y - VIG_W * 0.8, x + VIG_W / 2, y + 8 * k];
     for (const s of L.spots) { const [ox, oy] = R.spots[s.id].off ?? [0, 0]; hits.push({ tag: s.tag, rects: [], box: box([s.at[0] - ox, s.at[1] - oy]) }); }
-    for (const s of L.stamps) hits.push({ tag: s.tag, rects: [], box: box(cityPt) });
+    for (const s of L.stamps) hits.push({ tag: s.tag, rects: [], box: box(R.inset ? s.at : cityPt) });
   }
   let city = sticker(vigs[L.city.vig], `translate(${(cx - VIG_W / 2).toFixed(2)} ${(cy - VH2).toFixed(2)}) scale(${VS})`, 'fm-stickV');
   city += pinHead(cityPt[0], cityPt[1], k);
@@ -248,7 +248,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     stage.append(el);
     const cam = el.querySelector<SVGGElement>('svg > g')!;
     let k = 0;
-    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at,
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at,
       view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x, r.right + x]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);

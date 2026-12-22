@@ -1,5 +1,5 @@
 // Danie otwarte na planszy regionu nie wyrzuca z planszy: „wstecz” (na telefonie też ruch karty w dół) wraca do niej w tym
-// samym kadrze. Adres serwera z gotową stroną (npm run build && npm run preview):
+// samym kadrze. Pieczątka w lupie Rzymu (mapa kraju i plansza) otwiera kartę miejsca. Adres serwera z gotową stroną (npm run build && npm run preview):
 //   node scripts/check-board-dish.mjs http://localhost:4173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -37,9 +37,27 @@ async function check(name, context, dish, list) {
   }
   console.log(`ok ${name}`);
 }
+async function lens() {
+  const p = await (await browser.newContext(desk)).newPage();
+  await p.goto(`${B}/#explainer/capitals/roma`);
+  for (const root of ['#map', '.xp-overlay']) {
+    if (root !== '#map') await p.locator('#panel [data-explainer=capitals]').first().click();
+    const stamp = p.locator(`${root} .pi-lens [data-key="roma/ghetto"] .seamless-hit`);
+    await stamp.waitFor();
+    await p.waitForTimeout(2500);
+    const b = await stamp.boundingBox();
+    await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await p.locator('.fm-card', { hasText: 'Portico d’Ottavia' }).waitFor({ timeout: 5000 });
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(1200);
+  }
+  console.log('ok lupa Rzymu');
+}
 const chip = (p) => p.locator('.cps [data-dish=carbonara]').filter({ visible: true }).first().tap();
 const icon = async (p) => { const b = await p.locator('.xp-overlay [aria-label$="Open the dish"]').filter({ visible: true }).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, desk = { viewport: { width: 1440, height: 900 } };
 const res = await Promise.allSettled([check('telefon', phone, chip), check('telefon, widok listy', phone, chip, true), check('komputer', desk, icon), check('telefon, ograniczony ruch', { ...phone, reducedMotion: 'reduce' }, chip), check('komputer, ograniczony ruch', { ...desk, reducedMotion: 'reduce' }, icon)]);
+// osobno, żeby szósta strona naraz nie spowalniała testów powyżej
+res.push(...await Promise.allSettled([lens()]));
 await browser.close();
 for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }
