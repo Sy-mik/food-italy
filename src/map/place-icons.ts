@@ -89,7 +89,7 @@ export function createPlaceIcons(o: {
   /** widoczny zakres x (px od początku mapy): ikony z kadru i ich karteczki nie wychodzą za jego krawędź */
   view?: () => [number, number];
   /** bez nich (plansza) ikony tylko się rysują, a kliknięcia rozpoznaje pick() */
-  open?: (key: string, trigger: Element) => void; openDish?: (id: string, key: string) => void;
+  open?: (key: string, trigger: Element) => void; openDish?: (id: string) => void;
 }) {
   if (o.open) {
     const [city, ...rest] = o.icons, ds = dishes.filter((d) => d.region === o.R.code);
@@ -147,7 +147,7 @@ export function createPlaceIcons(o: {
   for (const it of items) {
     const main = it.el.querySelector<SVGGElement>('.seamless-sticker')!;
     wire(main, () => o.open?.(it.p.key, main));
-    it.pucks.forEach((el, j) => wire(el, () => { const q = it.p.pucks[j]; if (q.key) o.open?.(q.key, el); else o.openDish?.(q.dish!, it.p.key); }));
+    it.pucks.forEach((el, j) => wire(el, () => { const q = it.p.pucks[j]; if (q.key) o.open?.(q.key, el); else o.openDish?.(q.dish!); }));
   }
 
   const lensEl = g.querySelector<SVGGElement>('.pi-lens'), stampEls = [...g.querySelectorAll<SVGGElement>('.pi-lens > .seamless-sticker')];
