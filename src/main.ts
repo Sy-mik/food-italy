@@ -722,7 +722,7 @@ function drawFocusMarks() {
       return p && name !== REGION_CAPITALS[code!]?.name && regionHas(f, p) ? [{ name, x: p[0], y: p[1] }] : [];
     }) : [];
     // w siatkę łączą się pieczątki bliżej niż dwie komórki siatki na ekranie w kadrze fokusu (zoomToFocus)
-    const kf = f ? frameK(f, 9, FOCUS_K) : 1;
+    const kf = f ? frameK(focusFeature(f), 9, FOCUS_K) : 1;
     focusSpots = f ? placeDrinks(dishesByRegion(code!).filter((d) => state.activeCats.has(d.category)), dishPlaceCtx, (2 * STAMP_GAP) / kf) : [];
     if (code) { clearCapital(focusSpots, code, kf); spreadSpots(focusSpots, code, kf); }
   }
@@ -822,10 +822,16 @@ function rescaleFocusMarks() {
   });
 }
 /** Kamera na region z fokusem: kadr jak zoomToFeature, ale co najmniej FOCUS_K; przy ograniczonym ruchu bez animacji. */
+/** Własny kadr regionu w fokusie [lon, lat]. Sycylia: z lupą nad Palermo, bez pustego morza do Lampedusy. */
+const FOCUS_FRAME: Record<string, [number, number][]> = { '19': [[11.95, 39.54], [15.66, 36.64]] };
+const focusFeature = (f: Geo<RegionProps>): Feature => {
+  const c = FOCUS_FRAME[f.properties.reg_istat_code];
+  return c ? { type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: c } } : f;
+};
 function zoomToFocus(code: string) {
   const fly = {};
   focusFly = fly;
-  const tr = zoomToFeature(regions.find((r) => r.properties.reg_istat_code === code)!, 9, FOCUS_K, reduceMotion.matches);
+  const tr = zoomToFeature(focusFeature(regions.find((r) => r.properties.reg_istat_code === code)!), 9, FOCUS_K, reduceMotion.matches);
   if (tr) tr.on('end.focus interrupt.focus cancel.focus', () => { if (focusFly === fly) focusFly = null; });
   else if (focusFly === fly) focusFly = null;
 }
