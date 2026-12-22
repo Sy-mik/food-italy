@@ -607,3 +607,7 @@ Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z
 - **Bez zmian:** winiety stoją w trakcie gestu, naklejki sąsiadów są żywym SVG, plansza po stuknięciu jest osobna.
 
 Niesprawdzone: prawdziwy iPhone.
+
+## Lupa Bolonii (22 grudnia 2026)
+
+Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.
