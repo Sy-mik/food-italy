@@ -24,7 +24,7 @@ const ALT: Record<string, string> = {
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};

@@ -31,7 +31,7 @@ export const mapDesign = (): MapDesign => DESIGN;
 export const SMALL_ICONS = q.get('icons') !== 'off';
 
 // ?scenes=a, b, c…: jeden stały obraz w stylu okładek na dużej karcie miejsca (regions/flat/cover-scenes.ts), do porównania
-// (Bronte b i c, Modica od a do e, Marsala a i b, Catania od a do c). Bez tego Bronte pokazuje na zmianę b i c, Modica c i d, Marsala a i b, a Catania zwykłą scenę.
+// (Bronte b i c, Modica od a do e, Marsala a i b, Catania od a do c). Bez tego Bronte pokazuje na zmianę b i c, Modica c i d, Marsala a i b, a Catania zawsze c.
 // Cukiernia Santa Caterina w Palermo i Scopello (id tonnara) mają po jednym obrazie (b), Trapani też (c), Salina (id eolie) też (a), zawsze ten sam.
 export const SCENES_COVER = q.get('scenes');
 
