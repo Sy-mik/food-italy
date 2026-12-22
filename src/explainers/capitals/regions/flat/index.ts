@@ -145,7 +145,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum i Lombardia, wyłącza je ?dio=off) */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum, Lombardia i Wenecja Euganejska, wyłącza je ?dio=off) */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {

@@ -3,7 +3,8 @@
 // Własne sceny mają wszystkie miejsca z winietą na mapie; Wenecja z trzema pieczątkami zostaje przy winiecie miasta.
 import { REGION as MAP, LEDE, ALT } from './veneto';
 import { SCENES, PINS } from './scenes/veneto';
+import CLIP from '../../../../map/clip/veneto.json';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS };
+export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [-108, -108] };

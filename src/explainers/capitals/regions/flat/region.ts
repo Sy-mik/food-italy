@@ -50,8 +50,9 @@ export interface FlatRegion {
   borderClip?: string;
   /** maska dioramy (dio-paint.ts) dla regionu z sąsiadami na lądzie: jego ląd z morzem przybrzeżnym, src/map/clip/<region>.json */
   mask?: { rings: number[][] };
-  /** duże jeziora zamiast morza: dioramie wraca jasna woda w wąskich jeziorach, które inaczej toną w cieniu arkuszy (dio-paint.ts) */
-  lakes?: boolean;
+  /** duże jeziora zamiast morza: dioramie wraca jasna woda w wąskich jeziorach, które inaczej toną w cieniu arkuszy (dio-paint.ts);
+   *  [x, y, w, h] km: tylko jeziora w tym prostokącie, gdy region ma też morze (Garda w Wenecji Euganejskiej) */
+  lakes?: true | number[];
   /** skala podpisów, pieczątek i kropek na większych mapach (domyślnie 1, jak Sardynia i Kalabria) */
   ui?: number;
   /** miejsca w stolicy jako pieczątki na karteczkach z podpisem (jak miejsca na mapie), nie jako pieczątki z drobnym podpisem pod spodem */
