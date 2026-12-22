@@ -42,9 +42,23 @@ const pumpkins = () => {
     <path d="${GROUND}" fill="#8a6a45"/><path d="M60 190c6-8 40-9 98 0z" fill="#6f5436"/>${squash(62, 142, 47, 36, ['#4f6b52', '#6f8a68', '#8ea583'])}${squash(122, 160, 31, 23, ['#b4571d', '#d9772b', '#ea9440'])}</svg>`;
 };
 
+/** głowa radicchio tardivo: długie, zawinięte u góry liście z białą żyłką, korzeń na dole; podstawa w (x, y).
+ *  Także w winiecie Treviso (veneto-dio.ts); stoi tu, żeby główna paczka nie ciągnęła wszystkich winiet regionu */
+export const radicchio = (x: number, y: number, s: number, c = ['d-shirt2', 'd-wool']) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="${c[1]}" d="M-2.600-4h5.200L1 5h-2z"/>
+  ${[[-34, 0.86], [34, 0.86], [-18, 1], [18, 1], [0, 1.08]].map(([a, k]) => `<g transform="rotate(${a}) scale(${k})"><path class="${c[0]}" d="M-1.600 0C-6-9-7-20-4-28c1-4 5-6 8-3-2 0-3 2-2 4C5-19 4-8 1.600 0z"/><path class="${c[1]}" d="M-1.200 0C-3-9-3.600-18-1.800-26-1-18 0-8 1.200 0z"/></g>`).join('')}</g>`;
+/** radicchio tardivo wyrwane z korzeniem, trzy głowy na ziemi */
+const tardivo = () => {
+  const heads = [[45, 158, 2.4], [119, 158, 2.4], [82, 166, 3.6]], GROUND = 'M6 190c4-14 18-20 34-18 26-8 58-8 84 0 16-2 30 4 34 18z';
+  const all = (c: string[]) => heads.map(([x, y, s]) => radicchio(x, y, s, c)).join('');
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><style>.rp-e{fill:#fffaf0;stroke:#fffaf0;stroke-width:2.200;stroke-linejoin:round}.rp-l{fill:#8c2440}.rp-w{fill:#fbf3ea}</style>
+    ${all(['rp-e', 'rp-e'])}<path d="${GROUND}" fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round"/><path d="${GROUND}" fill="#7a5a3a"/>${all(['rp-l', 'rp-w'])}<path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#5f4329"/></svg>`;
+};
+
 const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
+  '05': { art: tardivo, id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', season: 'November to March, best in December and January',
+    text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
 };

@@ -133,7 +133,8 @@ function paintLakes(c: CanvasRenderingContext2D, R: FlatRegion) {
   if (!R.lakes) return;
   const [x, y, w, h] = R.geo.viewBox, coast = new Path2D(R.geo.coast), water = new Path2D();
   water.rect(x, y, w, h); water.addPath(coast);
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.clip(water, 'evenodd');
+  const [bx, by, bw, bh] = R.lakes === true ? R.geo.viewBox : R.lakes;
+  c.save(); c.beginPath(); c.rect(bx, by, bw, bh); c.clip(); c.clip(water, 'evenodd');
   c.fillStyle = '#4b9ab5'; c.fillRect(x, y, w, h);
   c.lineJoin = 'round'; c.strokeStyle = 'rgba(190,228,230,.5)'; c.lineWidth = 1.3; c.stroke(coast);
   c.translate(0.45, 0.2); c.strokeStyle = 'rgba(30,45,50,.45)'; c.lineWidth = 0.9; c.stroke(coast);
@@ -196,6 +197,8 @@ export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number
   const x = ctx2d(c), { own, nb } = splitCoast(x, R), sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
   // region z maską: mapa kraju przycina go 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
+  // woda w granicy regionu (laguna, która w ISTAT jest lądem): kryjące tło, inaczej prześwituje ląd mapy kraju
+  if (R.mask && R.geo.region) { x.fillStyle = '#4f92a1'; x.fill(new Path2D(R.geo.region)); }
   paintSea(x, k, own, !R.mask);
   if (R.geo.region) { x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(nb); x.restore(); }
   for (const [i, p] of sheets.entries()) { await new Promise<void>((r) => setTimeout(r, 0)); paintSheet(x, k, p, i); }

@@ -14,6 +14,7 @@
 import GEO from '../data/veneto.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, cauldron, cheeseShelf, cow, dome, flatHouse, house, mountain, ripples, sea, table, tower } from './kit';
+import { VIG_DIO } from './veneto-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of the Veneto as a paper map, north at the top: the land cut from stacked sheets of paper, pale on the plain and darker up the Prealps and the Dolomites to the Marmolada, with Venice in its lagoon, Lake Garda on the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the city’s own places are three stamps in the sea east of the lagoon. Pick a place to open its big card.';
@@ -90,8 +91,9 @@ const { poly } = (() => { const [c0, c1] = GEO.center; const kx = 111.32 * Math.
 export const REGION: FlatRegion = {
   city: 'venezia', code: '05', name: 'Veneto',
   geo: GEO,
+  lakes: [-112, -20, 40, 62],
   bands: ['60', '300', '1000', '1800', '2600'],
-  vig: VIG,
+  vig: VIG, dio: { vig: VIG_DIO },
   vigW: 30, ui: 1.2,
   spots: {
     radicchio: { vig: 'radicchio', off: [16, -22], name: 'Treviso' },
@@ -105,12 +107,13 @@ export const REGION: FlatRegion = {
     trattoria: { stamp: [66, 18], short: 'Trattoria' },
   },
   cityVig: 'venezia', cityOff: [-2, 40],
-  areas: ['Dolomiti', 'Polesine', 'Valpolicella'],
+  areas: ['Dolomiti', 'Polesine'], // bez Valpolicelli: jej punkt zasłania karteczka Werony
   towns: { padova: 'Padova', rovigo: 'Rovigo', belluno: 'Belluno' },
   outAreas: ['Trentino-Alto Adige', 'Friuli-Venezia Giulia', 'Lombardia', 'Emilia-Romagna', 'Austria'], seas: ['Mare Adriatico'],
   decor: peak('marmolada', 'Marmolada 3343 m', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-118, -30, 1.1)}</g>${scaleBar(-125, 120, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(120, 110, 0.34)}</g>`,
+    + `<g color="#3b2a1c">${compass(-106, -30, 1.1)}</g>${scaleBar(-100, 120, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(120, 110, 0.34)}</g>`,
   frame: [-135, -128, 140, 130],
+  frames: ['lace', 'murrine'].map((f) => `fm-frame-marco fm-frame-${f}`),
   // granica lądowa z Trydentem, Friulem, Lombardią i Emilią: bez wybrzeża, laguny i delty Padu
   borderClip: poly([[10.4, 44.6], [10.4, 46.9], [13.25, 46.9], [13.12, 45.7], [12.85, 45.62], [12.55, 45.55], [12.33, 45.52], [12.2, 45.45], [12.13, 45.3],
     [12.2, 45.15], [12.25, 45.0], [12.3, 44.85], [12.3, 44.6]]),

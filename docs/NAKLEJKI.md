@@ -105,7 +105,8 @@ Wzory: Lacjum (sąsiedzi na lądzie) i Sycylia (wyspa). Zasada Szymona z 22 grud
 3. **Pozostałe miejsca spokojniejsze.** Jeden znak miejsca i duży produkt z przodu, bez cokołu, żeby nie konkurowały ze stolicą.
 4. **Granica na lądzie** wymaga maski (`mask`, `src/map/clip/<region>.json`). Wyspom i regionom za cieśniną wystarcza podział wybrzeża (`splitCoast`).
 5. **Region bez morza** (Lombardia): granica dookoła działa z tą samą maską, a duże jeziora potrzebują `lakes: true`, bo wąska woda tonie w cieniu arkuszy. Ramy Lombardii: ostrołuki z witrażami Duomo albo kłosy ryżu z dyniami, obie z biscione Viscontich.
-6. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
+6. **Morze i duże jezioro naraz** (Wenecja Euganejska): `lakes` jako prostokąt [x, y, w, h] km wokół jeziora (Garda), bo `true` zamalowałoby też morze. Lagunę, która w granicy ISTAT jest lądem, w fokusie kryje woda z `dioCutout`. Ramy: koronka z Burano albo murrine z Murano, obie z lwem św. Marka.
+7. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
 
 ## Sprawdzenie
 

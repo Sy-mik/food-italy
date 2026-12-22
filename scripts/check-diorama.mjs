@@ -1,4 +1,4 @@
-// Diorama Lombardii, Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
+// Diorama Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
 // spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -30,6 +30,6 @@ async function region(city, code, land, hole, motion = 'reduce') {
   assert.equal(await p.locator('.map-frame').getAttribute('class'), frame, `${city}: rama po powrocie z planszy`);
   console.log(`ok ${city}, ruch ${motion}`);
 }
-const res = await Promise.allSettled([region('palermo', '19', [14, 10], [165, -40]), region('palermo', '19', [14, 10], [165, -40], 'no-preference'), region('roma', '12', [40, -10]), region('roma', '12', [40, -10], undefined, 'no-preference'), region('cagliari', '20', [0, 0]), region('milano', '03', [0, 30]), region('milano', '03', [0, 30], undefined, 'no-preference')]);
+const res = await Promise.allSettled([region('palermo', '19', [14, 10], [165, -40]), region('palermo', '19', [14, 10], [165, -40], 'no-preference'), region('roma', '12', [40, -10]), region('roma', '12', [40, -10], undefined, 'no-preference'), region('cagliari', '20', [0, 0]), region('milano', '03', [0, 30]), region('milano', '03', [0, 30], undefined, 'no-preference'), region('venezia', '05', [-5, 60]), region('venezia', '05', [29, 55], undefined, 'no-preference')]);
 await browser.close();
 for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }
