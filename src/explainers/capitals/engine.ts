@@ -103,6 +103,8 @@ export interface Board {
   /** true: bez podpisów działek, etykiety wskazanego miejsca i kompasu (przybliżenie na jedno miejsce) */
   setQuiet(v: boolean): void;
   tagAt(clientX: number, clientY: number): number;
+  /** Mapa z papieru: punkt trafia w samą stolicę (ikona albo podpis), która otwiera swoją książkę (map/city-book.ts); true, gdy otwarta. */
+  openCity?(clientX: number, clientY: number): boolean;
   /** Prostokąt samego miasta z działkami na płótnie [x0, y0, x1, y1] (bez nieba), dla bieżącego obrotu. */
   bounds(): [number, number, number, number];
   /** Prostokąt samego kafla głównego na płótnie [x0, y0, x1, y1] dla bieżącego obrotu (bez działek dookoła). */

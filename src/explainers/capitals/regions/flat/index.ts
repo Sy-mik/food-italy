@@ -28,6 +28,7 @@ import { isPhone } from '../../../../bottom-sheet';
 import { regionPlant } from '../../../../region-plant';
 import { SMALL_ICONS } from '../../../../demo-flags';
 import { createPlaceIcons, iconsOf } from '../../../../map/place-icons';
+import { openCityBook } from '../../../../map/city-book';
 
 export { SARDEGNA_FLAT } from './sardegna-board';
 export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
@@ -244,6 +245,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     return {
       root: wrap, tagAt,
       dishAt: icons ? (x, y) => icons.pick(toMap(x, y))?.dish : undefined,
+      cityAt: icons ? (x, y) => icons.pick(toMap(x, y))?.key === R.city : undefined,
       highlight(tag) { icons?.highlight(tag ? `${R.city}/${TAGS[tag]?.id}` : ''); wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
@@ -282,7 +284,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   }
   const px = (b: number[]): [number, number, number, number] => [(b[0] - VX) * U, (b[1] - VY) * U, (b[2] - VX) * U, (b[3] - VY) * U];
   // kursor ręki nad miejscem (board.signAt nic nie zwraca, więc capitals/index.ts zostawia kursor domyślny)
-  const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !card.isOpen()) cv.style.cursor = layer.tagAt(e.clientX, e.clientY) ? 'pointer' : ''; };
+  const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !card.isOpen()) cv.style.cursor = layer.tagAt(e.clientX, e.clientY) || layer.cityAt?.(e.clientX, e.clientY) ? 'pointer' : ''; };
   cv.addEventListener('pointermove', onMove);
 
   /* ---------- ruch: rożen (pętla) i przerwa w animacjach, gdy otwarta jest duża karta ---------- */
@@ -336,17 +338,19 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   const onHash = () => { const then = afterPop; afterPop = null; then?.(); };
   window.addEventListener('popstate', onPop);
   window.addEventListener('hashchange', onHash);
+  /** duża karta albo książka stolicy nad mapą: mapa pod nią stoi */
+  const shown = (open: boolean) => {
+    cp?.classList.toggle('fm-card-open', open);
+    layer.pause?.(open);
+    cardOpen = open;
+    if (open) { cancelAnimationFrame(raf); raf = 0; } else { collect(); if (!raf) spin(performance.now()); }
+  };
   const card = createFlatCard(R, TAGS, {
     place: () => {
       const phone = !!cv.closest('.cp-strip');
       return { parent: phone ? cp ?? document.body : document.body, phone, keep: phone };
     },
-    shown(open) {
-      cp?.classList.toggle('fm-card-open', open);
-      layer.pause?.(open);
-      cardOpen = open;
-      if (open) { cancelAnimationFrame(raf); raf = 0; } else { collect(); if (!raf) spin(performance.now()); }
-    },
+    shown,
     // telefon: wpis w historii dla karty (jeden na kartę; przejście do innej karty zostaje przy tym samym wpisie). Gdy
     // bieżący wpis już jest wpisem karty (strzałki, przeładowanie albo „dalej” z otwartą kartą: capitals/index.ts,
     // cardFromHistory), karta go przejmuje, bez nowego wpisu (B-080)
@@ -392,6 +396,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     },
     setQuiet() {},
     tagAt: (x, y) => layer.tagAt(x, y),
+    openCity: (x, y) => !!layer.cityAt?.(x, y) && openCityBook(R, TAGS, shown),
     bounds: () => px(frame),
     mainBounds: () => px(frame),
     setSigns() {},

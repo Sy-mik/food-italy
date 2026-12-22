@@ -429,6 +429,8 @@ function loadSeamless(code: string) {
         const board = () => showExplainer('capitals', trigger as HTMLElement, key);
         // bez karty (albo kawałek karty się nie wczytał, np. sieć): plansza na tym miejscu, jak przed B-137
         if (place && focusCode === code) void openFocusPlace(place).then((ok) => { if (!ok) board(); }, board);
+        // sama stolica w fokusie: jej książka z miejscami i daniami (B-237)
+        else if (focusCode === code) void loadFc().then((m) => (focusCode === code ? m.openCapital(code) : true)).then((ok) => { if (!ok) board(); }, board);
         else board();
       },
       // komputer: danie w fokusie rozłożone na kartce swojego miejsca (B-257); telefon, mapa kraju i brak kartki: panel
@@ -2174,6 +2176,8 @@ const bootDish = history.state?.fmDish as 1 | undefined;
 const bootBoard = !!history.state?.fmBoard;
 // przeładowana plansza regionu otwiera się jako region, a jego wpis jest już pod spodem: bez tego „wstecz” stałoby w miejscu
 if (history.state?.fmRegion) history.back();
+// przeładowanie z otwartą książką stolicy (src/map/city-book.ts): wracamy do wpisu pod nią
+if (history.state?.fmBook) history.go(-history.state.fmBook.depth);
 setPanel({ kind: 'intro' });
 route(initialHash, true);
 loadRelief();
