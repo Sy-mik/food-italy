@@ -118,7 +118,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '01': () => Promise.all([import('./explainers/capitals/regions/flat/piemonte'), import('./map/clip/piemonte.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '03': () => Promise.all([import('./explainers/capitals/regions/flat/lombardia'), import('./map/clip/lombardia.json')])
-    .then(([m, c]) => ({ R: dioramas.has('03') ? { ...m.REGION, mask: c.default } : m.REGION, clip: c.default, dio: dioramas.has('03') })),
+    .then(([m, c]) => ({ R: dioramas.has('03') ? { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } } : m.REGION, clip: c.default, dio: dioramas.has('03') })),
   // paczka 4 B-096 (B-106): północny wschód
   '08': () => Promise.all([import('./explainers/capitals/regions/flat/emilia'), import('./map/clip/emilia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
