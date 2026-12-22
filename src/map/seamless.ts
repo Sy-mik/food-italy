@@ -499,7 +499,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
 
   if (SMALL_ICONS) return {
     ...createPlaceIcons({
-      before: o.stickersBefore, uid: `seamless-${R.code}`, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
+      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish,
       project: ([x, y]) => projection(lonLat(x, y))!,
     }), list,
   };
