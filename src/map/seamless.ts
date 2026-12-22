@@ -203,7 +203,7 @@ export function createSeamless(o: {
   /** tagi planszy stolicy (cities/<miasto>.ts): nazwy miejsc i ich dania */
   tags: TagInfo[];
   after: Element; projection: GeoProjection; mode: SeamlessMode;
-  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; tylko region bez sąsiadów */
+  /** spód w stylu dioramy (dio-paint.ts, zawsze bitmapa), nazwy krain i miast, taśma na podpisach; regiony: splitCoast */
   dio?: boolean;
   region: () => SVGElement | null;
   /** elementy regionu na mapie kraju, które gasną razem z nim (cień lądu, granice prowincji) */
@@ -215,7 +215,7 @@ export function createSeamless(o: {
   /** krążek dania na karteczce naklejki */
   openDish: (id: string) => void;
 }): Seamless {
-  const { projection, R } = o, dio = !!o.dio && !R.geo.region, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
+  const { projection, R } = o, dio = !!o.dio, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
   const rich = hq && R.code === HQ_RICH;
   const GEO = R.geo, code = R.code, bandKeys = R.bands;
   // region z sąsiadami: wierzchołki daleko poza maską (ląd sąsiadów) odpadają od razu; zapas ok. 7 km na płyciznę i cień

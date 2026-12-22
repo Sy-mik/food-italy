@@ -576,6 +576,10 @@ Na planszy w telefonie krążek dania ma 24 px (było 20), a dotyk łapie też 8
 
 Na prośbę właściciela lupa stoi na morzu nad Palermo, a nie na południowy zachód od wyspy (tak było w B-224). Miejsce dały dwie zmiany: pole mapy planszy (`viewBox` w `sicilia.flat.json`, `pad` w `scripts/flat-map/regions.mjs`) sięga 64 km wyżej, a fokus Sycylii na mapie kraju ma własny kadr (`FOCUS_FRAME` w `src/main.ts`): z lupą, bez pustego morza do Lampedusy. Pelagie są przez to poza kadrem fokusu; nie ma tam dań, a mapę można przesunąć.
 
+## Flaga regionu (22 grudnia 2026)
+
+Przy nazwie regionu stoi jego flaga (`src/region-flag.ts`, B-247): panel regionu i dania, panel planszy stolicy, duża karta miejsca, a na telefonie także minimapa, bo sama plansza nie ma tam nagłówka. Na razie tylko Sycylia; region bez wpisu w `FLAGS` nie pokazuje nic. Rysunek jest uproszczony, układ i barwy według ustawy regionalnej z 4 stycznia 2000.
+
 ## Wstecz z planszy do regionu (22 grudnia 2026)
 
 Decyzja właściciela, zamiast B-138 i historii z D-053. Na komputerze „wstecz”, Esc i przycisk w panelu planszy stolicy (teraz „← Lazio”, nie „← All of Italy”) wracają do regionu, z którego ją otwarto; następny „wstecz” wraca do całych Włoch w kadrze sprzed regionu. „Dalej” otwiera region, potem planszę. Telefon bez zmian: tam region od razu jest planszą.

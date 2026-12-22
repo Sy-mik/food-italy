@@ -1,0 +1,27 @@
+// Diorama Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
+// spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const B = process.argv[2];
+if (!B) { console.error('podaj adres serwera, np. http://localhost:4173'); process.exit(1); }
+const browser = await chromium.launch({ channel: 'chrome' });
+async function region(city, code, land, hole) {
+  const p = await (await browser.newContext({ viewport: { width: 1360, height: 860 }, reducedMotion: 'reduce' })).newPage();
+  await p.goto(`${B}/#explainer/capitals/${city}`);
+  await p.locator('#map-wrap.dio-frame').waitFor();
+  // krycie obrazu spodu w punktach mapy (km od środka, zapas bitmapy 32 km)
+  const alpha = (at) => p.evaluate(async ([code, [x, y]]) => {
+    const im = document.querySelector(`.seamless-dio[data-seamless="${code}"] image`), n = (a) => +im.getAttribute(a), i = new Image();
+    i.src = im.getAttribute('href'); await i.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'), k = i.width / n('width');
+    g.drawImage(i, -(x - n('x')) * k, -(y - n('y')) * k);
+    return g.getImageData(0, 0, 1, 1).data[3];
+  }, [code, at]);
+  assert.equal(await alpha(land), 255, `${city}: ląd regionu na spodzie`);
+  if (hole) assert.equal(await alpha(hole), 0, `${city}: ląd sąsiada wycięty`);
+  console.log(`ok ${city}`);
+}
+const res = await Promise.allSettled([region('palermo', '19', [14, 10], [165, -40]), region('cagliari', '20', [0, 0])]);
+await browser.close();
+for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }

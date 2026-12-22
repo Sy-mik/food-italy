@@ -38,6 +38,6 @@ export const HQ = q.has('hq');
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts); jej fokus jest wtedy wektorowy.
 export const PIXEL = q.has('pixel');
 
-// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii na planszy i w płynnym przybliżaniu;
+// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii i Sycylii na planszy i w płynnym przybliżaniu;
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
