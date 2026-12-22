@@ -134,6 +134,11 @@ Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiaze
 - Nowe danie dopisujemy do skryptu (`scripts/cover-dishes-sicilia.mjs`). Skrypt zapisuje `src/illustrations/cover/<id-dania>.svg`, a strona sama go wykrywa.
 - Automatyczne przerabianie starych ilustracji na ten styl nie działa: talerze zostają, a kolory się psują.
 
+**Winiety miejsc na mapie (Sycylia, od 22 grudnia 2026):**
+- Pole 100 × 80, podstawa na dolnej krawędzi, kontur 3. Jedzenie i miejsce to jeden przedmiot (słoń z Katanii jest bakłażanem). Biały brzeg dodaje mapa.
+- Rysunek nie wychodzi dużo ponad pole: wyższy zasłania podpis sąsiada, a panel ucina mu czubek.
+- Plik: `src/explainers/capitals/regions/flat/sicilia-vig.ts`, na stałe, bez flagi.
+
 **Druk i duże obrazy (od około 100 px):**
 - Cienie robi ziarno tej samej czerni zamiast półtonów, kolor jest minimalnie przesunięty względem konturu, a linie lekko drżą.
 - Tytuł: Bodoni Moda, kursywa 800, tylko nazwa miejsca albo regionu.
