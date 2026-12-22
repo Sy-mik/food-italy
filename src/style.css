@@ -229,6 +229,12 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 .capital.built .capital-name { font-weight: 700; font-size: 13px; fill: var(--accent); }
 .capital-shield { filter: drop-shadow(1.5px 1.5px 0 rgb(42 28 18 / 0.35)); }
 .capital-mark { transition: transform 0.15s; }
+/* danie flagowe przy stolicy (B-230): tylko w warstwie Dishes i na mapie kraju; po przybliżeniu
+   pieczątka przy stolicy myliłaby się z miejscem dania (np. culurgiones są z Ogliastry, nie z Cagliari) */
+.capital-dish .hit { fill: transparent; }
+.capital-dish use { pointer-events: none; }
+.capital.solo .capital-btn { display: none; }
+#map:is(.detail, .region-focus, .layer-passport, .layer-thread, .layer-areas) .capital-dish { display: none; }
 .capital-btn:hover .capital-mark, .capital-btn:focus-visible .capital-mark { transform: scale(1.35); }
 .capital-btn:hover .capital-name, .capital-btn:focus-visible .capital-name, .capital.selected .capital-name { text-decoration: underline; }
 .capital-btn:focus-visible .capital-dot { stroke: #e0a21a; stroke-width: 3px; }
@@ -485,6 +491,8 @@ a.dish-row { color: inherit; text-decoration: none; }
 .how-btn strong { display: block; font: 700 17px var(--font-display); }
 .how-btn small { display: block; color: var(--ink-muted); font-size: 12.5px; }
 /* „Go deeper”: wszystkie objaśnienia dania jako siatka małych kafli 2×N (opis w title) */
+.starter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.starter-grid .starter { display: grid; width: auto; margin: 0; font-weight: 600; justify-content: center; justify-items: center; align-content: start; gap: 5px; padding: 4px 0; text-align: center; font-size: 12px; line-height: 1.2; }
 .deeper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .deeper-tile {
   display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left; cursor: pointer;

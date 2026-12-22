@@ -560,6 +560,16 @@ Safari na iPhonie kładło ziarno `.fm-grain` (jasny szum z `mix-blend-mode: mul
 
 Niesprawdzone: prawdziwy iPhone (sprawdza właściciel przed merge'em).
 
+## Widok startowy z jedzeniem (B-230, 22 grudnia 2026)
+
+- **Danie flagowe przy każdej stolicy:** pieczątka jak w fokusie, stuknięcie otwiera kartę dania. Danie to pierwsze `featured` regionu w `data/regions/`, a przy filtrze kategorii w razie braku pierwsze pasujące danie regionu; nowego pola w danych nie ma. Kolejność `featured` w pliku decyduje więc o tym, co stoi na mapie (`placeCapitals` i `drawFlagships` w `main.ts`).
+- **Komputer:** pieczątka stoi obok herbu, po stronie bez nazwy. **Telefon:** do ×1,8 sama pieczątka w miejscu stolicy, bez herbu i nazwy, bo obok siebie się nie mieszczą.
+- **Ukryta** od ×2,2, w fokusie i w pozostałych warstwach: po przybliżeniu pieczątka przy stolicy myliłaby się z miejscem dania.
+- **„Wstecz”** z dania otwartego z mapy startowej (pieczątka, pasek, wyszukiwarka) wraca do niej i do całego kraju. Wcześniej wychodził ze strony. Widok listy bez zmian.
+- **Warstwa „Capitals” nazywa się „Dishes”** (adres i kod dalej `capitals`), podpis mapy to „Tap a dish or a region”.
+- **Panel powitalny:** pasek „Start with a dish” (8 dań, `STARTERS` w `panel.ts`), potem „This month in Italy”, planer niżej.
+- **Bez zmian:** kadr Włoch na komputerze. Ogranicza go wysokość okna, a górę Alp już dziś zasłania pasek przycisków.
+
 ## Próba: przybliżanie w jakości planszy (`?hq`, 22 grudnia 2026)
 
 Za flagą `?hq`, domyślny widok bez zmian. Kod: `src/map/raster.ts` i miejsca z `HQ` w `src/map/seamless.ts`.
