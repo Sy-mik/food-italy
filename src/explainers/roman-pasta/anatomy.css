@@ -151,6 +151,16 @@
 .rp-across .rp-x { color: var(--ink-muted); }
 .rp-panel .rp-note { font-size: 15px; color: var(--ink-muted); border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 12px; }
 
+/* suwak temperatury sosu (próba, ?heat) */
+.rp-panel [data-heat] { margin-top: 4px; text-align: left; }
+.rp-heat { margin: 12px 0; padding: 12px 14px; border: var(--line); border-radius: var(--radius); background: var(--rp-tint); }
+.rp-heat label { font: 700 18px var(--font-display); }
+.rp-heat input { display: block; width: 100%; height: 32px; margin: 4px 0 0; accent-color: var(--accent); cursor: pointer; }
+.rp-heat .rp-heat-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); }
+.rp-heat p b { display: block; }
+.rp-heat small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+.rp-heat a { color: inherit; }
+
 /* „Where to eat it”: ta sama lista co w karcie dania (style .eat-* w src/style.css) */
 .rp-eat { max-width: 1400px; margin: 0 auto; padding: 0 24px 32px; }
 .rp-eat:empty { display: none; }

@@ -41,3 +41,6 @@ export const PIXEL = q.has('pixel');
 // Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii i Sycylii na planszy i w płynnym przybliżaniu;
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
+
+// ?heat (próba): suwak temperatury sosu w carbonarze (explainers/roman-pasta): surowy, kremowy albo ścięty.
+export const HEAT = q.has('heat');

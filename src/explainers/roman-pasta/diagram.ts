@@ -39,6 +39,8 @@ export interface Diagram {
   callouts: Record<PartId, Callout>;
   /** Pokazuje wariant warstwy właściwy dla dania (np. kształt makaronu). */
   showVariant(dish: DishKey): void;
+  /** Sos carbonary na skali 0–100: surowy, kremowy (50, zwykły rysunek), ścięty. */
+  setHeat(t: number): void;
   /** Pozycja i skala warstwy: rozłożona albo złożona na talerzu. */
   pos(id: PartId, plated: boolean): [x: number, y: number, scale: number];
 }
@@ -140,6 +142,8 @@ export function buildDiagram(): Diagram {
   }
 
   // --- sos: cztery warianty
+  let runny!: SVGGElement;
+  let curds!: SVGGElement;
   {
     const g = makeLayer('sauce');
     const tops: Record<DishKey, [string, string]> = {
@@ -162,6 +166,20 @@ export function buildDiagram(): Diagram {
       }
       if (d === 'carbonara') {
         for (let i = 0; i < 30; i++) { const [x, y] = spot(); el('circle', { cx: x, cy: y, r: 1.5 + r() * 3, fill: '#f8d977', opacity: 0.9 }, c); }
+        // za chłodno: rzadkie, smugi żółtka i nierozpuszczony ser
+        runny = el('g', { class: 'rp-h-runny', opacity: 0 }, c);
+        el('ellipse', { rx: RX, ry: RY, fill: '#f6e3a0' }, runny);
+        for (let i = 0; i < 9; i++) { const [x, y] = spot(); el('ellipse', { cx: x, cy: y, rx: 16 + r() * 22, ry: 3 + r() * 5, fill: '#f0a91f', opacity: 0.75 }, runny); }
+        for (let i = 0; i < 45; i++) { const [x, y] = spot(); el('path', { d: `M${x},${y} q3,-3 ${5 + r() * 5},0`, fill: 'none', stroke: '#fffaf0', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, runny); }
+        // za gorąco: grudki jajka w wodnistym sosie i nitki sera
+        curds = el('g', { class: 'rp-h-curds', opacity: 0 }, c);
+        el('ellipse', { rx: RX, ry: RY, fill: '#d9b765' }, curds);
+        for (let i = 0; i < 60; i++) {
+          const [x, y] = spot();
+          const s = 7 + r() * 9;
+          el('path', { d: `M${x - s},${y} q${s * 0.1},${-s * 0.8} ${s * 0.8},${-s * 0.55} q${s * 0.7},${-s * 0.35} ${s},${s * 0.3} q${s * 0.4},${s * 0.6} ${-s * 0.5},${s * 0.65} q${-s},${s * 0.4} ${-s * 1.3},${-s * 0.4} Z`, fill: i % 3 ? '#f7d662' : '#fbe9a6', stroke: '#a9781b', 'stroke-width': 1.3 }, curds);
+        }
+        for (let i = 0; i < 14; i++) { const [x, y] = spot(); el('path', { d: `M${x},${y} q${10 + r() * 8},${-6 - r() * 5} ${22 + r() * 12},${2 - r() * 4}`, fill: 'none', stroke: '#fff8e2', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, curds); }
       }
       if (d === 'cacio') {
         for (let i = 0; i < 40; i++) { const [x, y] = spot(); el('circle', { cx: x, cy: y, r: 0.8 + r() * 1.2, fill: COL.ink, opacity: 0.55 }, c); }
@@ -292,6 +310,11 @@ export function buildDiagram(): Diagram {
         const want = set[dish] ? dish : '_';
         for (const [k, node] of Object.entries(set)) node.style.display = k === want ? '' : 'none';
       }
+    },
+    setHeat(t) {
+      const ramp = (v: number) => String(Math.min(1, Math.max(0, v)));
+      runny.setAttribute('opacity', ramp((45 - t) / 20));
+      curds.setAttribute('opacity', ramp((t - 55) / 20));
     },
     pos(id, plated) {
       if (id === 'wine') return plated ? [CX + 40, PLATED_Y.wine, 0.6] : [CX + RX + 10, 222, 1];

@@ -33,5 +33,17 @@ try {
   assert.equal(await p.locator('.rp-eat li').count(), 6, 'lokale z carbonarą');
   await p.locator('.rp-node[data-dish=gricia]').tap();
   assert.equal(await p.locator('.rp-eat li').count(), 0, 'gricia bez lokali');
+  assert.equal(await p.locator('.rp-heat').count(), 0, 'suwak tylko z ?heat');
+
+  const d = await open({ viewport: { width: 1440, height: 900 } }, '/?heat#explainer/roman-pasta/carbonara');
+  await d.locator('[data-heat]').click();
+  const look = () => d.evaluate(() => ['runny', 'curds'].map((k) => Number(document.querySelector(`.rp-h-${k}`).getAttribute('opacity'))));
+  assert.deepEqual(await look(), [0, 0], 'środek: krem');
+  await d.locator('.rp-heat input').press('Home');
+  assert.deepEqual(await look(), [1, 0], 'za chłodno');
+  await d.locator('.rp-heat input').press('End');
+  assert.deepEqual(await look(), [0, 1], 'za gorąco');
+  await d.locator('.rp-crumb').click();
+  assert.deepEqual(await look(), [0, 0], 'po wyjściu znów krem');
   console.log('ok pasty rzymskie');
 } finally { await browser.close(); }
