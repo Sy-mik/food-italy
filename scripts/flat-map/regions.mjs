@@ -12,7 +12,7 @@ export const REGIONS = {
     istat: 'Emilia-Romagna', bands: [60, 200, 600, 1000, 1500], pad: [30, 40, 40, 30],
     marks: { piacenza: 'Piacenza', parma: 'Parma', reggio: 'Reggio Emilia', modena: 'Modena', ravenna: 'Ravenna', forli: 'Forlì', cesena: 'Cesena', cimone: 'Monte Cimone' },
     areas: { 'Pianura Padana': [11.3, 44.95], Appennino: [10.2, 44.3], Romagna: [11.85, 44.05], 'Delta del Po': [12.28, 44.88],
-      Lombardia: [9.4, 45.15], Veneto: [11.25, 45.2], Toscana: [11.35, 43.85], Liguria: [9.35, 44.4], Marche: [12.9, 43.55], 'Mare Adriatico': [12.8, 44.36] },
+      Lombardia: [9.4, 45.15], Veneto: [11.25, 45.2], Toscana: [11.58, 43.72], Liguria: [9.35, 44.4], Marche: [12.9, 43.55], 'Mare Adriatico': [12.8, 44.36] },
   },
   molise: {
     istat: 'Molise', bands: [300, 600, 900, 1200, 1600], pad: [40, 30, 50, 30],
