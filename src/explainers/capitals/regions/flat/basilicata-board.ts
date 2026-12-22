@@ -5,12 +5,13 @@ import { scenePascoli, HS_PASCOLI } from './scenes/pascoli';
 import { scenePicerno, HS_PICERNO } from './scenes/picerno';
 import { sceneSarconi, HS_SARCONI } from './scenes/sarconi';
 import { sceneSenise, HS_SENISE } from './scenes/senise';
+import { sceneMoliterno, sceneRotonda, HS_MOLITERNO, HS_ROTONDA } from './scenes/basilicata-2';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
 export const REGION: FlatRegion = {
   ...MAP,
-  // własne sceny czterech miejsc; Matera, Moliterno, Rotonda i trzy pieczątki dań zostają przy winiecie
-  scenes: { pascoli: scenePascoli, picerno: scenePicerno, sarconi: sceneSarconi, senise: sceneSenise },
-  hotspots: { pascoli: HS_PASCOLI, picerno: HS_PICERNO, sarconi: HS_SARCONI, senise: HS_SENISE },
+  // własne sceny wszystkich miejsc z winietą na mapie; Matera i trzy pieczątki dań zostają przy winiecie miasta
+  scenes: { pascoli: scenePascoli, picerno: scenePicerno, sarconi: sceneSarconi, senise: sceneSenise, moliterno: sceneMoliterno, rotonda: sceneRotonda },
+  hotspots: { pascoli: HS_PASCOLI, picerno: HS_PICERNO, sarconi: HS_SARCONI, senise: HS_SENISE, moliterno: HS_MOLITERNO, rotonda: HS_ROTONDA },
 };
