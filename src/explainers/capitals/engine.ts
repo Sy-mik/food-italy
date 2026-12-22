@@ -112,7 +112,7 @@ export interface Board {
   /** Obrazki działek w podstawowym obrocie, według id (z już zbudowanego miasta, liczone raz). */
   plotSprites(): Record<string, HTMLCanvasElement>;
   /** Szyld pod punktem ekranu (dla kliknięcia i kursora). */
-  signAt(clientX: number, clientY: number): Sign | null;
+  signAt(clientX: number, clientY: number): Pick<Sign, 'tag' | 'dish'> | null;
   /** Prostokąt miejsca (tagu) na płótnie [x0, y0, x1, y1] w bieżącym obrocie, null gdy go nie widać. */
   tagBounds(tag: number): [number, number, number, number] | null;
   /** bieżący obrót 0–3 (docelowy, także w trakcie płynnego obrotu) */

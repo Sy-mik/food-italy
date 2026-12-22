@@ -1,55 +1,89 @@
-// Próba ?icons: małe ikony miejsc zamiast dużych naklejek (src/map/seamless.ts, createStickers). Ikona ma stały rozmiar na
-// ekranie i stoi nad prawdziwym punktem miejsca; gdy ikony na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc
-// z przybliżaniem wracają na swoje miejsca. Podpisy i pieczątki dań (tylko w fokusie regionu) pokazują się tam, gdzie jest
-// wolne miejsce; podpis bez miejsca widać po najechaniu.
+// Próba ?icons: małe ikony miejsc zamiast dużych naklejek, te same na mapie kraju (src/map/seamless.ts, createStickers) i na
+// planszy stolicy (regions/flat/index.ts, svgLayer). Ikona ma stały rozmiar na ekranie i stoi nad prawdziwym punktem
+// miejsca; gdy ikony na siebie wchodzą, rozsuwają się o tyle, ile trzeba, więc z przybliżaniem wracają na swoje miejsca.
+// Podpis z krążkami dań (przy stolicy: miejsc w niej, zamiast szlaku i lupy) szuka wolnego miejsca obok; gdy krążki się nie
+// mieszczą, zostaje sama nazwa, a gdy i ona nie, widać ją po najechaniu. Układ zależy tylko od przybliżenia, więc przy
+// przejściu z mapy do planszy ikony stoją w miejscu.
 import { sticker } from '../explainers/capitals/regions/flat/art';
+import { esc, glyphSvg, stampSvg } from '../explainers/capitals/regions/flat/marks';
+import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
-import { catVars, dishes, iconFor } from '../data';
+import { dishes } from '../data';
 
 const NS = 'http://www.w3.org/2000/svg';
-/** px ekranu: ikona, odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw pieczątek dań */
-const W = 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 23, MAX_DISHES = 3;
+/** px ekranu: ikona, odstęp między ikonami, wysokość ikony nad punktem, promień i rozstaw krążków, wysokość podpisu */
+const W = 54, H = W * 0.8, GAP = 4, LIFT = 6, R = 10, STEP = 22, LH = 22;
 type Box = [number, number, number, number];
-export interface PlaceIcon { key: string; id: string; art: string; label: string; name: string; at: [number, number] }
+/** krążek na podpisie: danie miejsca albo miejsce w stolicy (`key`) z daniem lub rysunkiem */
+interface Puck { dish?: string; glyph?: string; key?: string; label: string }
+export interface PlaceIcon { key: string; art: string; label: string; name: string; at: [number, number]; pucks: Puck[] }
+export interface PlaceHit { key: string; dish?: string }
+
+/** Ikony regionu z układu mapy z papieru: miejsca na swoich punktach (bez przesunięcia `off`) i stolica z miejscami w niej. */
+export function iconsOf(M: FlatRegion, L: FlatLayout, vigs: Record<string, string> = M.vig): PlaceIcon[] {
+  const it = (id: string) => dishes.find((d) => d.id === id)?.name.it ?? id;
+  return [
+    // stolica pierwsza: jej podpis wybiera miejsce przed innymi
+    { key: M.city, art: vigs[L.city.vig], name: L.city.name, label: L.city.name, at: L.city.pt,
+      pucks: L.stamps.map((s) => ({ key: `${M.city}/${s.id}`, dish: s.dish, glyph: s.glyph, label: `${s.short}: open the place` })) },
+    ...L.spots.map((s): PlaceIcon => {
+      const [ox, oy] = M.spots[s.id].off ?? [0, 0];
+      return { key: `${M.city}/${s.id}`, art: vigs[s.vig], name: s.name, label: s.pt ? s.name : `${s.name}, ${s.sub}`, at: [s.at[0] - ox, s.at[1] - oy],
+        pucks: s.dishes.map((d) => ({ dish: d, label: `${it(d)}. Open the dish` })) };
+    }),
+  ];
+}
 
 export function createPlaceIcons(o: {
-  before: Element; filter: string; defs: string; icons: PlaceIcon[];
+  /** grupa ikon staje przed tym elementem, w układzie kamery (skala k) */
+  before: Element;
+  /** przedrostek identyfikatorów (mapa i plansza są w dokumencie naraz) */
+  uid: string;
+  icons: PlaceIcon[];
   /** punkt miejsca (km mapy z papieru) → px mapy przy k = 1 */
   project: (at: [number, number]) => [number, number];
-  open: (key: string, trigger: Element) => void; openDish: (id: string) => void;
+  /** bez nich (plansza) ikony tylko się rysują, a kliknięcia rozpoznaje pick() */
+  open?: (key: string, trigger: Element) => void; openDish?: (id: string) => void;
 }) {
-  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const vig = `${o.uid}-piV`, dot = `${o.uid}-piC`;
+  const stick = (id: string, r: number, dy: number) => `<filter id="${id}"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feFlood flood-color="#fbf4e4"/><feDropShadow dx="${dy / 2}" dy="${dy}" flood-color="#1d1208" flood-opacity=".5"/></filter>`;
+  // rożen kręci na planszy pętla w regions/flat/index.ts; mała ikona stoi w położeniu startowym
+  const still = (art: string) => art.replace(/data-spit="(\S+) (\S+) (\S+)[^"]*"/g, 'transform="translate($1 $2) rotate($3)"');
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'seamless-stickers place-icons fm');
   g.style.display = 'none';
-  g.innerHTML = `<defs>${o.defs}</defs>` + o.icons.map((p) => `<g class="seamless-sticker" data-key="${esc(p.key)}">
-    <path class="pi-stem"/><circle class="seamless-pin" r="3"/>
-    <g class="pi-icon" role="button" tabindex="-1" aria-label="${esc(p.label)}"><g class="pi-art">${sticker(p.art, `translate(${-W / 2} ${-H}) scale(${W / 100})`, o.filter)}</g>
-      <rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
-    <g class="seamless-label" aria-hidden="true"><rect rx="3"/><text text-anchor="middle" y="4">${esc(p.name)}</text></g>
-    <g class="pi-dishes seamless-label"></g></g>`).join('');
+  g.innerHTML = `<defs>${stick(vig, 3.6, 2)}${stick(dot, 0.6, 0.8)}</defs>` + o.icons.map((p, i) => `<g class="pi-place">
+    <path class="pi-stem"/><circle class="pi-pin" r="3"/>
+    <g class="seamless-sticker" data-key="${esc(p.key)}" role="button" tabindex="-1" aria-label="${esc(`${p.label}: open the place`)}">
+      <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
+      <g class="pi-label"><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="3"/><text y="4.5">${esc(p.name)}</text></g></g>
+    <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, `${o.uid}-${i}-${j}`, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
   const svg = (o.before as SVGElement).ownerSVGElement!;
-  const q = <T extends Element>(el: Element, s: string) => el.querySelector<T>(s)!;
-  const items = [...g.querySelectorAll<SVGGElement>('g.seamless-sticker')].map((el, i) => ({
-    el, p: o.icons[i], x: 0, y: 0, lw: 0, n: 0, icon: q<SVGGElement>(el, '.pi-icon'), stem: q<SVGPathElement>(el, '.pi-stem'),
-    label: q<SVGGElement>(el, '.seamless-label'), dishes: q<SVGGElement>(el, '.pi-dishes'),
-  }));
-  let k = 0, laidK = 0, active = false;
-
   const ctx = document.createElement('canvas').getContext('2d')!;
   ctx.font = `600 13px ${getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'}`;
+  const items = [...g.querySelectorAll<SVGGElement>('g.pi-place')].map((el, i) => ({
+    el, p: o.icons[i], x: 0, y: 0, lw: ctx.measureText(o.icons[i].name).width + 14,
+    icon: el.querySelector<SVGGElement>('.pi-icon')!, stem: el.querySelector<SVGPathElement>('.pi-stem')!, label: el.querySelector<SVGGElement>('.pi-label')!,
+    box: el.querySelector<SVGRectElement>('.pi-box')!, text: el.querySelector<SVGTextElement>('.pi-label text')!,
+    pucks: [...el.querySelectorAll<SVGGElement>('.seamless-puck')], row: el.querySelector<SVGGElement>('.pi-pucks')!,
+  }));
+  /** pola trafienia z ostatniego układu (px od początku mapy), krążki przed ikonami */
+  let zones: { b: Box; hit: PlaceHit }[] = [];
+  let k = 0, laidK = 0, active = false, focused = false;
+
   for (const it of items) {
-    it.lw = ctx.measureText(it.p.name).width + 14;
-    const r = q<SVGRectElement>(it.label, 'rect');
-    for (const [a, v] of Object.entries({ x: -it.lw / 2, y: -10, width: it.lw, height: 20 })) r.setAttribute(a, v.toFixed(1));
-    const go = () => { if (active) o.open(it.p.key, it.icon); };
-    it.icon.addEventListener('click', (e) => { e.stopPropagation(); go(); });
-    it.icon.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    const main = it.el.querySelector<SVGGElement>('.seamless-sticker')!;
+    const wire = (el: Element, go: () => void) => {
+      const run = (e: Event) => { e.stopPropagation(); if (active) go(); };
+      el.addEventListener('click', run);
+      el.addEventListener('keydown', (e) => { const key = (e as KeyboardEvent).key; if (key === 'Enter' || key === ' ') { e.preventDefault(); run(e); } });
+    };
+    wire(main, () => o.open?.(it.p.key, main));
+    it.pucks.forEach((el, j) => wire(el, () => { const q = it.p.pucks[j]; if (q.key) o.open?.(q.key, el); else o.openDish?.(q.dish!); }));
   }
 
-  const hits = (b: Box, taken: Box[]) => taken.some((t) => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const around = (cx: number, cy: number, w: number, h: number): Box => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
   function layout() {
     laidK = k;
@@ -68,38 +102,56 @@ export function createPlaceIcons(o: {
       if (!moved) break;
     }
     const taken: Box[] = [...at.map(([x, y]) => around(x, y - H / 2, W, H)), ...pts.map(([x, y]) => around(x, y, 7, 7))];
-    /** pierwsze wolne miejsce przy ikonie: pod punktem, z boków, nad ikoną; null: brak */
-    const spot = (i: number, w: number, h: number) => {
+    zones = [];
+    /** środek pierwszego wolnego miejsca przy ikonie: pod punktem, z boków, nad ikoną */
+    const spot = (i: number, w: number) => {
       const [x, y] = at[i], [px, py] = pts[i], side = W / 2 + w / 2 + 3;
-      const c = [[px, Math.max(py, y) + 6 + h / 2], [x + side, y - H / 2], [x - side, y - H / 2], [x + side, y - h / 2], [x - side, y - h / 2], [x, y - H - 3 - h / 2]]
-        .find(([cx, cy]) => !hits(around(cx, cy, w, h), taken));
-      if (c) taken.push(around(c[0], c[1], w, h));
-      return c;
+      return [[px, Math.max(py, y) + 6 + LH / 2], [x + side, y - H / 2], [x - side, y - H / 2], [x + side, y - LH / 2], [x - side, y - LH / 2], [x, y - H - 3 - LH / 2]]
+        .find(([cx, cy]) => { const b = around(cx, cy, w, LH); return !taken.some((t) => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); });
     };
-    const put = (el: SVGGElement, i: number, c: number[] | undefined, def: number[]) => {
-      const [x, y] = c ?? def;
-      el.setAttribute('transform', `translate(${(x - pts[i][0]).toFixed(1)} ${(y - pts[i][1]).toFixed(1)})`);
-      el.classList.toggle('pi-crowded', !c);
-    };
+    // najpierw stolica z krążkami i nazwy miejsc, potem podpisy miejsc rosną o krążki tam, gdzie się mieszczą
+    const names = items.map((it, i) => {
+      const full = i || !focused ? it.lw : it.lw + it.pucks.length * STEP, w = spot(i, full) ? full : it.lw, c = spot(i, w), b = c && around(c[0], c[1], w, LH);
+      if (b) taken.push(b);
+      return b;
+    });
     items.forEach((it, i) => {
-      const x = at[i][0] - pts[i][0], y = at[i][1] - pts[i][1];
+      const [px, py] = pts[i], x = at[i][0] - px, y = at[i][1] - py, n = focused ? it.pucks.length : 0, full = it.lw + n * STEP;
+      let b = names[i], fits = false;
+      if (n) {
+        if (b) taken.splice(taken.indexOf(b), 1);
+        const c = spot(i, full);
+        if (c) { b = around(c[0], c[1], full, LH); fits = true; }
+        if (b) taken.push(b);
+      }
+      const w = fits ? full : it.lw, [bx, by] = b ? [b[0] - px, b[1] + LH / 2 - py] : [x - w / 2, y + 6 + LH / 2];
       it.icon.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       it.stem.setAttribute('d', `M0 0L${x.toFixed(1)} ${(y - 4).toFixed(1)}`);
-      put(it.label, i, spot(i, it.lw, 20), [at[i][0], at[i][1] + 14]);
+      it.label.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+      it.box.setAttribute('width', w.toFixed(1));
+      it.text.setAttribute('x', '7');
+      it.label.classList.toggle('pi-crowded', !b);
+      it.row.classList.toggle('pi-crowded', !fits);
+      it.pucks.forEach((el, j) => {
+        const cx = bx + it.lw + STEP * (j + 0.5) - 3;
+        el.setAttribute('transform', `translate(${cx.toFixed(1)} ${by.toFixed(1)})`);
+        const q = it.p.pucks[j];
+        if (fits) zones.unshift({ b: around(px + cx, py + by, STEP, LH), hit: q.key ? { key: q.key } : { key: it.p.key, dish: q.dish } });
+      });
+      zones.push({ b: around(at[i][0], at[i][1] - H / 2, W, H), hit: { key: it.p.key } });
+      if (b) zones.push({ b, hit: { key: it.p.key } });
     });
-    // pieczątki po wszystkich podpisach: nazwa miejsca jest ważniejsza
-    items.forEach((it, i) => { if (it.n) put(it.dishes, i, spot(i, it.n * STEP, STEP), pts[i]); });
   }
   const place = () => { for (const it of items) it.el.setAttribute('transform', `translate(${it.x} ${it.y}) scale(${1 / k})`); };
 
   function sync() {
-    const on = g.style.display !== 'none' && g.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
+    const on = !!o.open && g.style.display !== 'none' && g.classList.contains('seamless-swap') && !svg.matches('.layer-this-month, .layer-passport, .layer-thread, .layer-areas');
     if (on === active) return;
     active = on;
     if (!on && g.contains(document.activeElement)) (document.activeElement as SVGElement).blur();
     g.querySelectorAll('[role="button"]').forEach((el) => el.setAttribute('tabindex', on ? '0' : '-1'));
   }
-  new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
+  if (o.open) new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
   let movingT = 0;
   return {
     g, sync,
@@ -114,25 +166,19 @@ export function createPlaceIcons(o: {
       clearTimeout(movingT);
       movingT = window.setTimeout(() => { g.classList.remove('seamless-moving'); if (laidK !== k) layout(); }, 200);
     },
-    focus(on: boolean) { g.classList.toggle('seamless-focused', on); },
+    focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; if (k) layout(); } },
     reproject() {
       for (const it of items) [it.x, it.y] = o.project(it.p.at);
       if (k) { place(); layout(); }
     },
-    /** dania miejsc (tagi stolicy, wczytywane w fokusie): id miejsca → id dań */
-    setDishes(of: Map<string, string[]>) {
+    /** miejsce albo danie w punkcie (px od początku mapy przy bieżącym przybliżeniu) */
+    pick: (x: number, y: number): PlaceHit | null => zones.find(({ b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])?.hit ?? null,
+    /** podświetlenie miejsca wskazanego poza mapą (panel planszy) */
+    highlight(key: string) {
       for (const it of items) {
-        const list = (of.get(it.p.id) ?? []).flatMap((id) => dishes.find((d) => d.id === id) ?? []).slice(0, MAX_DISHES);
-        it.n = list.length;
-        it.dishes.innerHTML = list.map((d, i) => `<g class="marker" role="button" tabindex="${active ? 0 : -1}" data-dish="${esc(d.id)}" style="${catVars(d.category)}" aria-label="${esc(d.name.it)}. Open the dish" transform="translate(${((i - (list.length - 1) / 2) * STEP).toFixed(1)} 0)"><title>${esc(d.name.it)}</title>
-          <g class="marker-inner"><circle class="ring" r="${R}"/><circle class="stamp-inner" r="${R - 2.5}"/><use href="#ic-${iconFor(d)}" x="-6.5" y="-6.5" width="13" height="13"/></g></g>`).join('');
-        it.dishes.querySelectorAll<SVGGElement>('.marker').forEach((m) => {
-          const go = (e: Event) => { e.stopPropagation(); if (active) o.openDish(m.dataset.dish!); };
-          m.addEventListener('click', go);
-          m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
-        });
+        it.el.querySelector('.seamless-sticker')!.classList.toggle('on', it.p.key === key);
+        it.pucks.forEach((el, j) => el.classList.toggle('on', !!key && it.p.pucks[j].key === key));
       }
-      if (k) layout();
     },
   };
 }

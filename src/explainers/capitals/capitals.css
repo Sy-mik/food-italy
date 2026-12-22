@@ -29,6 +29,8 @@
 .cp-stage canvas { width: 100%; max-width: 912px; height: auto; margin: 0 auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; cursor: crosshair; }
 .cp-building { position: absolute; inset: 0; display: grid; place-content: center; color: #fff8e6; font: 400 9px/1.6 var(--cp-pixel); pointer-events: none; }
 .cp-building[hidden] { display: none; }
+/* komunikat o błędzie: czytelny na jasnym i ciemnym tle, bez migania (B-221) */
+.cp-building.cp-failed { inset: 40% 24px auto; max-width: 320px; margin: 0 auto; padding: 14px 16px; background: var(--cp-paper); color: var(--cp-ink); border: 2px solid var(--cp-ink); border-radius: 4px; font: inherit; font-size: 15px; line-height: 1.4; text-align: center; animation: none; }
 .cp-controls { position: absolute; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; line-height: 1; }
 .cp-px { font: 600 11px/1 var(--font-ui, 'Libre Franklin', system-ui, sans-serif) !important; letter-spacing: 0.04em; color: #fff8e6 !important; background: #2a1c12cc; border: 2px solid #fff8e6; padding: 7px 8px; border-radius: 0; }
 .cp-px:hover, .cp-px[aria-pressed="true"] { background: var(--cp-accent); }

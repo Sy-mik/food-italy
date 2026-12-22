@@ -29,6 +29,9 @@ const TAGS: Record<CapitalId, () => Promise<TagInfo[]>> = {
   ancona: () => import('../explainers/capitals/cities/ancona').then((m) => m.ANCONA.tags),
 };
 
+/** Tagi planszy stolicy z pliku samego miasta (też dla naklejek płynnego przybliżania, main.ts loadSeamless). */
+export const cityTags = (city: CapitalId) => TAGS[city]();
+
 /** Wiersze listy miejsc (jak placeRows w focus-card.ts): id tagu (adres planszy <miasto>/<id>), nazwa bez drugiej części
  *  („Siena · panforte” → „Siena”, „panforte”) i dania; ukryte miejsca (chip: false) pomija. */
 export async function boardPlaces(city: CapitalId) {
