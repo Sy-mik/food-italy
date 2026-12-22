@@ -6,7 +6,9 @@
 import './flat.css';
 import type { TagInfo } from '../../engine';
 import { dishes, dishesByRegion, type DishEntry } from '../../../../data';
-import { dishRowsHtml } from '../../../../panel';
+import { dishRowsHtml, refreshMarks as refreshPanelMarks, renderPanel } from '../../../../panel';
+import { cardDish as urlDish } from '../../../../card-dish';
+import { DISH_CARD } from '../../../../demo-flags';
 import { markOf, onProgressChange, toggleMark, type Mark } from '../../../../progress';
 import { canon, triedIn } from '../../../../passport/rules';
 import { passportHref } from '../../../../passport/toast';
@@ -125,6 +127,32 @@ function popUp(scene: HTMLElement) {
   return tilt;
 }
 
+/** Składanie kartki z daniem (B-255): trzy części z kopią treści, każda na zawiasie u dołu poprzedniej, rozkładają się
+ *  po kolei w dół (`open`) albo składają z powrotem. Na czas ruchu zastępują prawdziwą treść (pierwsze dziecko `el`). */
+async function fold(el: HTMLElement, open: boolean) {
+  if (still()) return;
+  const src = el.firstElementChild as HTMLElement, h = el.clientHeight / 3, rig = document.createElement('div');
+  rig.className = 'fm-folds'; rig.setAttribute('aria-hidden', 'true'); rig.inert = true;
+  const anims: [HTMLElement, Keyframe[], number][] = [], copies: HTMLElement[] = [];
+  let host: HTMLElement = rig;
+  [88, 178, -176].forEach((deg, i) => {
+    const part = document.createElement('div'), copy = src.cloneNode(true) as HTMLElement;
+    part.className = 'fm-fold'; part.style.cssText = `height:${h}px;top:${i ? h : 0}px`;
+    part.innerHTML = '<div class="fm-fold-f"></div><div class="fm-fold-b"></div>';
+    copy.style.cssText = `position:absolute;left:0;top:${-i * h}px;width:100%;height:${h * 3}px`;
+    const shade = document.createElement('i');
+    part.firstElementChild!.append(copy, shade);
+    host.append(part); host = part; copies.push(copy);
+    anims.push([part, [{ transform: `rotateX(${deg}deg)` }, { transform: 'none' }], i], [shade, [{ opacity: 1 }, { opacity: 0 }], i]);
+  });
+  el.append(rig);
+  copies.forEach((c) => (c.scrollTop = src.scrollTop));
+  el.classList.add('fm-folding');
+  const D = 300, STEP = 190;
+  await Promise.all(anims.map(([n, k, i]) => n.animate(k, { duration: D, delay: STEP * (open ? i : 2 - i), fill: 'both', direction: open ? 'normal' : 'reverse', easing: 'cubic-bezier(0.3, 1.25, 0.5, 1)' }).finished)).catch(() => {});
+  rig.remove(); el.classList.remove('fm-folding');
+}
+
 /** Gospodarz karty: plansza stolicy (regions/flat/index.ts) albo fokus regionu na mapie kraju (src/map/focus-card.ts). */
 export interface CardHost {
   /** rodzic karty i styl telefonu (karta na całą nakładkę albo ekran, z gestami palca); `cls`: dodatkowa klasa; `keep`:
@@ -190,21 +218,71 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
   function page(dir: 'prev' | 'next', button = false) {
     const i = ORDER.indexOf(cardTag);
     if (!cardEl || i < 0 || ORDER.length < 2) return;
+    if (sheet) return closeSheet(() => page(dir, button));
     const tag = ORDER[(i + (dir === 'next' ? 1 : ORDER.length - 1)) % ORDER.length];
     navFocus = button ? dir : '';
     if (cardGo) cardGo(tag); else openCard(tag, cardDish);
+  }
+  /* ---------- danie rozłożone na karcie (B-255) ----------
+     Karta z wpisem w historii (fokus, telefon) daje daniu własny wpis (fmDish) z adresem …/<miejsce>/<danie>, więc „wstecz”
+     składa samo danie. Składanie przyciskiem i Esc cofa ten wpis; hashchange (onHash) dopiero wtedy je składa. */
+  let sheet: HTMLElement | null = null, sheetRow: string | null = null, afterFold: (() => void) | undefined;
+  function openSheet(id: string) {
+    const card = cardEl, d = byDish(id);
+    if (!card || !d) return;
+    if (sheet) sheet.remove(); else sheetRow = id;
+    // szeroka karta: kartka leży na kolumnie z tekstem, a scena zostaje obok; telefon i wąskie okno: na całej karcie
+    const full = card.classList.contains('fm-card-phone') || matchMedia('(max-width: 860px)').matches;
+    const el = document.createElement('div'), go = (h: string) => closeCard(() => { location.hash = h; });
+    el.className = `fm-unfold${full ? ' fm-unfold-full' : ''}`;
+    el.innerHTML = `<div class="panel" role="group" tabindex="-1" aria-label="${esc(d.name.it)}"></div>`;
+    const body = el.firstElementChild as HTMLElement;
+    // ta sama treść co w panelu; danie z niej rozkłada się tutaj, a reszta (region, objaśnienie, miejsce) zamyka kartę
+    renderPanel(body, { kind: 'dish', id }, {
+      activeCats: new Set(), onDish: (x) => openSheet(x.id), onReset: () => closeCard(), onRegion: () => closeCard(), onRoute: go,
+      onExplainer: (x, _, dish) => go(`#explainer/${x}${dish ? `/${encodeURIComponent(dish)}` : ''}`),
+      backTo: { label: regionName(R.code), go: () => closeSheet() },
+    });
+    body.querySelector('[data-back-to]')!.textContent = '↑ Fold it up';
+    card.querySelector('.fm-card-paper')!.append(el);
+    card.querySelector<HTMLElement>(full ? '.fm-card-in' : '.fm-card-text')!.inert = true;
+    sheet = el;
+    const url = `#explainer/capitals/${R.city}/${encodeURIComponent(TAGS[cardTag]!.id)}/${encodeURIComponent(id)}`;
+    if (history.state?.fmDish) history.replaceState(history.state, '', url);
+    else if (host.hasEntry?.()) history.pushState({ ...history.state, fmDish: 1 }, '', url);
+    body.focus({ preventScroll: true });
+    void fold(el, true);
+  }
+  /** Złożenie przez użytkownika; `then`: potem coś jeszcze (zamknięcie karty, inne miejsce), już bez ruchu. */
+  function closeSheet(then?: () => void) {
+    if (!history.state?.fmDish) return foldAway(then);
+    afterFold = then;
+    history.back();
+  }
+  const onHash = () => {
+    if (!cardEl) return;
+    if (sheet && !history.state?.fmDish) { const then = afterFold; afterFold = undefined; foldAway(then); }
+    else if (!sheet && history.state?.fmDish) openSheet(decodeURIComponent(location.hash.split('/')[4] ?? ''));
+  };
+  function foldAway(then?: () => void) {
+    const el = sheet, card = cardEl;
+    if (!el || !card) return;
+    sheet = null;
+    card.querySelectorAll<HTMLElement>('.fm-card-in, .fm-card-text').forEach((x) => (x.inert = false));
+    card.querySelector<HTMLElement>(`.fm-card-dish[data-dish="${sheetRow}"] .dish-row`)?.focus({ preventScroll: true });
+    if (then) { el.remove(); then(); } else void fold(el, false).then(() => el.remove());
   }
   const onKey = (e: KeyboardEvent) => {
     // nieaktywna: nad kartą leży danie
     if (!cardEl || cardEl.closest('[inert]')) return;
     // Escape: najpierw dymek znacznika na scenie, potem karta
-    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (!hsTipClose?.()) closeCard(); return; }
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (sheet) closeSheet(); else if (!hsTipClose?.()) closeCard(); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       e.stopImmediatePropagation(); e.preventDefault(); page(e.key === 'ArrowLeft' ? 'prev' : 'next'); return;
     }
     // Tab nie wychodzi z karty (okno modalne): z ostatniego elementu wraca do pierwszego i odwrotnie
     if (e.key !== 'Tab') return;
-    const f = [...cardEl.querySelectorAll<HTMLElement>('button, a[href]')].filter((el) => el.offsetParent);
+    const f = [...cardEl.querySelectorAll<HTMLElement>('button, a[href]')].filter((el) => el.offsetParent && !el.closest('[inert]'));
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1], at = document.activeElement;
     if (e.shiftKey && (at === first || !cardEl.contains(at))) { e.preventDefault(); last.focus(); }
@@ -214,6 +292,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
    *  host.userClose); `then` po zdjęciu wpisu. */
   function closeCard(then?: () => void) {
     if (!cardEl) return;
+    if (sheet) return closeSheet(() => closeCard(then));
     dropCard();
     if (host.userClose?.(then)) return;
     then?.();
@@ -223,9 +302,10 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     if (!cardEl) return;
     hsStop?.(); hsStop = hsTipClose = null;
     jagStop?.(); jagStop = null;
-    cardEl.remove(); cardEl = null;
+    cardEl.remove(); cardEl = sheet = null;
     host.shown?.(false);
     window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('hashchange', onHash);
     collect(); cancelAnimationFrame(raf); raf = 0;
     if (cardFrom instanceof HTMLElement && cardFrom.isConnected) cardFrom.focus({ preventScroll: true });
   }
@@ -315,7 +395,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     let sw: number[] | null = null, top = false, pull = 0;
     const unpull = () => { pull = 0; box.classList.remove('fm-card-drag'); box.style.transform = ''; };
     box.addEventListener('touchstart', (e) => {
-      sw = e.touches.length === 1 && !(e.target as Element).closest('.fm-card-nav') ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null;
+      sw = e.touches.length === 1 && !(e.target as Element).closest('.fm-card-nav, .fm-unfold') ? [e.touches[0].clientX, e.touches[0].clientY, performance.now()] : null;
       top = phone && !!sw && inner.scrollTop <= 0;
       if (pull) unpull();
     }, { passive: true });
@@ -352,10 +432,14 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     document.fonts.addEventListener('loadingdone', mid);
     jagStop = () => { ro.disconnect(); document.fonts.removeEventListener('loadingdone', mid); };
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('hashchange', onHash);
     collect();
     if (!raf) spin(performance.now());
     (navFocus ? cardEl.querySelector<HTMLElement>(`.fm-card-${navFocus}`) ?? inner : inner).focus({ preventScroll: true });
     navFocus = '';
+    const [c, pl, want] = urlDish.want.split('/');
+    if (DISH_CARD && want && c === R.city && pl === t.id) openSheet(want);
+    urlDish.want = '';
   }
   /** Znaczniki na scenie: przyciski z numerami ciekawostek nad rysunkiem (położenie jak przycięcie sceny: slice), dymek
    *  z ciekawostką po kliknięciu, a najechanie na znacznik albo na ciekawostkę na liście podświetla parę. */
@@ -455,10 +539,11 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       if (list) { list.outerHTML = dishRowsHtml([d]); wireDishes(g); }
     });
     cardEl.querySelectorAll<HTMLElement>('.fm-pp').forEach((b) => passFill(b, true));
+    if (sheet) refreshPanelMarks(sheet);
   }
   const offProgress = onProgressChange(refreshMarks);
   function wireDishes(root: HTMLElement) {
-    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; if (host.place().keep) cardDish(id); else closeCard(() => cardDish(id)); }));
+    root.querySelectorAll<HTMLButtonElement>('.dish-row').forEach((b) => (b.onclick = () => { const id = b.dataset.id!; if (DISH_CARD) openSheet(id); else if (host.place().keep) cardDish(id); else closeCard(() => cardDish(id)); }));
   }
   return {
     open: openCard,

@@ -630,3 +630,13 @@ Fokus regionu i plansza mają układ jak dotąd. Sprawdza to `node scripts/check
 ## Lupa Bolonii (22 grudnia 2026)
 
 Salumeria, Osteria del Sole, sfoglina i trattoria stoją w lupie na pustej Toskanii pod Apeninami (`inset` w `regions/flat/emilia.ts`). Ulice i punkty z OpenStreetMap. Salumeria i osteria są rozsunięte, bo naprawdę dzieli je ok. 60 m. Sfoglina i trattoria nie mają w opisie adresu, więc stoją przy Mercato delle Erbe i przy Via del Pratello. Podpis „Toscana” przesunął się na prawo od lupy.
+
+## Danie rozkłada się na kartce miejsca (B-255, 22 grudnia 2026)
+
+Danie kliknięte w dużej kartce miejsca nie zamyka jej i nie otwiera panelu, tylko rozkłada się na niej w dół jak kartka złożona na trzy (`openSheet` i `fold` w `regions/flat/card.ts`). `?dishcard=off` przywraca panel.
+
+- **Treść:** ta sama co w panelu (`renderPanel`), przewijana w kartce. Podobne danie rozkłada się w tym samym miejscu; region, objaśnienie i inne linki zamykają kartkę miejsca.
+- **Układ:** na komputerze na kolumnie z tekstem, scena zostaje obok. Na telefonie i w wąskim oknie na całej kartce, pod „Back to the map”.
+- **Adres i „wstecz”:** `#explainer/capitals/<miasto>/<miejsce>/<danie>`, własny wpis w historii (`fmDish`). „Wstecz”, „Fold it up” i Esc składają samo danie, następne „wstecz” zamyka kartkę. Link i przeładowanie otwierają kartkę z daniem. Na planszy na komputerze kartka nie ma wpisu w historii, więc danie też nie.
+- **Ruch:** ok. 0,7 s; przy ograniczonym ruchu i `?noanim` kartka pojawia się od razu.
+- **Test:** `node scripts/check-dish-card.mjs <adres serwera>`.

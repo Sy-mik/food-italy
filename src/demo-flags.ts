@@ -41,3 +41,7 @@ export const PIXEL = q.has('pixel');
 // Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii na planszy i w płynnym przybliżaniu;
 // ?dio=off przywraca dawne naklejki (do porównania).
 export const DIORAMA = q.get('dio') !== 'off';
+
+// Danie kliknięte w dużej kartce miejsca rozkłada się na niej jak złożona kartka papieru (B-255, openSheet
+// w explainers/capitals/regions/flat/card.ts); domyślne, ?dishcard=off zamyka kartkę i otwiera panel, jak dawniej (do porównania).
+export const DISH_CARD = q.get('dishcard') !== 'off';
