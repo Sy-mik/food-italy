@@ -57,3 +57,7 @@ export const FUN = q.has('fun'), FUN_PAPER = q.get('fun') === 'paper';
 
 // ?heat (próba): suwak temperatury sosu w carbonarze (explainers/roman-pasta): surowy, kremowy albo ścięty.
 export const HEAT = q.has('heat');
+
+// ?home=b, ?home=c (próba, telefon): większa mapa startowa (panel zwinięty do tytułu) z daniami zamiast herbów.
+// b: znane dania ze „Start with a dish”, w pozostałych regionach herby; c: danie flagowe każdego regionu, bez herbów.
+export const HOME = ['b', 'c'].find((v) => v === q.get('home'));

@@ -161,6 +161,8 @@ const total = regions.reduce((n, r) => n + r.dishes.length, 0);
 page('dishes/', `All ${total} regional dishes of Italy`, `${total} Italian dishes, region by region, each with where it comes from and what to drink with it.`, [['dishes/', 'All dishes']],
   `<h1>Dishes of Italy, region by region</h1>${regions.map((r) => `<h2><a href="${BASE}region/${regionSlug(r.region)}/">${esc(regionName(r.region))}</a></h2>${list(r.dishes.map(dishLink))}`).join('')}`);
 urls.push('drinks/', 'seasons/');
+// podgląd linku strony głównej; znaczniki og: są w index.html
+pictures.push({ file: join(dist, 'og.png'), kicker: `${total} dishes, ${regions.length} regions`, title: 'What Italy eats', sub: 'Regional dishes on the map', pictures: ['pizza-napoletana', 'tiramisu', 'carbonara'].map((id) => join(root, 'src/illustrations', `${id}.svg`)) });
 await ogImages(pictures);
 
 const css = (f: string) => readFileSync(join(root, 'src', f), 'utf8');

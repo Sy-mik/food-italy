@@ -5,12 +5,12 @@ import { pointers, select, type Selection } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import 'd3-transition';
 import type { Feature } from 'geojson';
-import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from './map/geo';
+import { createInterior, createProjection, loadProvinces, loadRegions, mainland, type Geo, type ProvProps, type RegionProps } from './map/geo';
 import { CATEGORIES, type Category } from './categories';
 import { dishes, dishesByRegion, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, wireLinks, type PanelState, type PlaceGroupRow } from './panel';
+import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, STARTERS, wireLinks, type PanelState, type PlaceGroupRow } from './panel';
 import { createSheet, isPhone, type SheetState } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
@@ -29,7 +29,8 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
-import { DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, mapDesign, PIXEL } from './demo-flags';
+import { DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
+import { illustrationFor } from './illustrations';
 import { cardDish } from './card-dish';
 import type { Fun } from './map/fun';
 import type { Seamless } from './map/seamless';
@@ -64,7 +65,8 @@ function liftSheet(on: boolean) {
   sheetEl.focus({ preventScroll: true });
 }
 // telefon: na start mapa i połowa panelu startowego (z „This month in Italy”), docs/PLAN-UX.md, krok 3
-if (isPhone()) sheet.set('half');
+// ?home: sam tytuł panelu, żeby mapa była większa
+if (isPhone()) sheet.set(HOME ? 'peek' : 'half');
 
 const state = {
   k: 1,
@@ -969,11 +971,21 @@ function clearSelection() {
 // stolicy stoją jej wioski (działki planszy, src/map-plots.ts). Wszystko ma stały rozmiar na ekranie; które nazwy się
 // mieszczą, liczy się dla bieżącego zoomu.
 const CAP_R = 4, CAP_BUILT_R = 10;
+/** połowa rysunku dania na mapie startowej (?home) */
+const FIG_R = HOME === 'c' ? 18 : 22;
 
 function regionAnchor(code: string): [number, number] {
   const meta = regionsMeta.get(code);
   if (meta?.anchor) return projection(meta.anchor)!;
   return interior('r' + code, regions.find((r) => r.properties.reg_istat_code === code)!);
+}
+
+/** góra i dół regionu w jednostkach mapy; render() (nowy rzut) czyści */
+const spanY = new Map<string, [number, number]>();
+function regionSpanY(d: Geo<RegionProps>) {
+  const code = d.properties.reg_istat_code;
+  if (!spanY.has(code)) { const [[, y0], [, y1]] = path.bounds(mainland(d)); spanY.set(code, [y0, y1]); }
+  return spanY.get(code)!;
 }
 
 interface Capital {
@@ -984,6 +996,8 @@ interface Capital {
   dish?: { d: DishEntry; dx: number; dy: number };
   /** telefon, cały kraj, włączony filtr: sama pieczątka w miejscu stolicy, bez herbu i nazwy (nie mieszczą się obok siebie) */
   solo?: boolean;
+  /** telefon, cały kraj, ?home: w miejscu herbu rysunek dania zamiast pieczątki */
+  fig?: boolean;
   /** telefon, cały kraj: sam herb bez nazwy, odsunięty od sąsiadów o tyle px ekranu */
   bare?: [number, number];
 }
@@ -1027,9 +1041,15 @@ function placeCapitals(k: number) {
   };
   const box = (c: Capital, [dx, dy]: number[], r = FM_R): Box => [c.x * k + dx - r, c.y * k + dy - r, c.x * k + dx + r, c.y * k + dy + r];
   // nazwy miast mieszczą się dopiero po przybliżeniu: z daleka sam herb albo (z filtrem) sama pieczątka dania
-  if (isPhone() && k < 1.8 && layers.layer === 'capitals') for (const c of order) {
-    const d = flagship(c), r = d ? FM_R : CAP_BUILT_R;
-    const spot = [0, 6, 12, 18, 24].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i): [number, number] => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p, r), taken)) ?? [0, 0];
+  const famous = (c: Capital) => {
+    if (!HOME || filtered) return undefined;
+    const ds = dishesByRegion(c.code);
+    return HOME === 'c' ? ds.find((x) => x.featured) : STARTERS.map((id) => ds.find((x) => x.id === id)).find(Boolean);
+  };
+  if (isPhone() && k < 1.8 && layers.layer === 'capitals') for (const c of order.sort((a, b) => +!!famous(b) - +!!famous(a))) {
+    const f = famous(c), d = f ?? flagship(c), r = f ? FIG_R : d ? FM_R : CAP_BUILT_R;
+    c.fig = !!f;
+    const spot = [0, 6, 12, 18, 24, ...(HOME ? [30, 36] : [])].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i): [number, number] => [r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)])).find((p) => !hit(box(c, p, r), taken)) ?? [0, 0];
     if (d) { c.dish = { d, dx: spot[0], dy: spot[1] }; c.solo = true; } else c.bare = spot;
     dots.delete(c);
     taken.push(box(c, spot, r));
@@ -1052,7 +1072,9 @@ function placeCapitals(k: number) {
   gLabels.selectAll<SVGTextElement, Geo<RegionProps>>('text').each(function (d) {
     const [ax, ay] = regionAnchor(d.properties.reg_istat_code).map((v) => v * k);
     const hw = labelWidth(this) / 2 + 2;
-    const spot = [0, 16, -16, 30, -30].map((dy) => [ax, ay + dy] as const).find(([cx, cy]) => !hit([cx - hw, cy - 7, cx + hw, cy + 7], obstacles));
+    // środek nazwy zostaje na wysokości regionu albo tuż pod nim na morzu: na małej mapie 30 px to pół kraju (Apulia stała przy Marche)
+    const [y0, y1] = regionSpanY(d).map((v) => v * k);
+    const spot = [0, 16, -16, 30, -30].map((dy) => [ax, ay + dy] as const).find(([cx, cy]) => cy >= y0 && (cy <= y1 || (cy <= y1 + 14 && !regions.some((r) => regionHas(r, [cx / k, cy / k])))) && !hit([cx - hw, cy - 7, cx + hw, cy + 7], obstacles));
     if (spot) obstacles.push([spot[0] - hw, spot[1] - 7, spot[0] + hw, spot[1] + 7]);
     select(this).attr('data-dx', 0).attr('data-dy', spot ? spot[1] - ay + 4 : 0).classed('label-hidden', !spot);
   });
@@ -1121,11 +1143,14 @@ function drawCapitals() {
 /** Danie flagowe przy stolicy (B-230): otwiera kartę dania; gaśnie razem z herbem pod mapą z papieru regionu. */
 function drawFlagships(all: Selection<SVGGElement, Capital, SVGGElement, unknown>) {
   const open = (e: Event, c: Capital) => { e.stopPropagation(); hideTip(); openDish(c.dish!.d); };
-  const m = all.selectAll<SVGGElement, Capital>('g.capital-dish').data((c) => (c.dish ? [c] : []), (c) => c.dish!.d.id).join((e) => {
+  const m = all.selectAll<SVGGElement, Capital>('g.capital-dish').data((c) => (c.dish ? [c] : []), (c) => c.dish!.d.id + (c.fig ? '-fig' : '')).join((e) => {
     const g = e.append('g').attr('class', 'capital-dish marker').attr('tabindex', 0).attr('role', 'button');
     g.append('circle').attr('class', 'hit').attr('r', FM_R + 3);
-    appendStamp(g);
-    g.select('use').attr('href', (c) => `#ic-${iconFor(c.dish!.d)}`);
+    const figs = g.filter((c) => !!c.fig), stamps = g.filter((c) => !c.fig);
+    figs.append('image').attr('class', 'capital-fig').attr('href', (c) => illustrationFor(c.dish!.d.id) ?? null)
+      .attr('x', -FIG_R).attr('y', -FIG_R).attr('width', FIG_R * 2).attr('height', FIG_R * 2);
+    appendStamp(stamps);
+    stamps.select('use').attr('href', (c) => `#ic-${iconFor(c.dish!.d)}`);
     if (SEAMLESS) g.classed('seamless-under', (c) => SEAMLESS_CODES.includes(c.code)).attr('data-seamless', (c) => (SEAMLESS_CODES.includes(c.code) ? c.code : null));
     return g;
   });
@@ -1181,14 +1206,14 @@ function render() {
   const phone = matchMedia('(max-width: 800px)').matches;
   const top = Math.max(pad, 72);
   // na telefonie Włochy wypełniają szerokość, a nazwy stolic na brzegach (Torino) wystają poza ląd: szerszy margines z boków
-  const padX = phone ? Math.max(pad, 44) : pad;
+  const padX = phone ? Math.max(pad, HOME ? 24 : 44) : pad;
   // w fokusie (karta zwinięta do tytułu) Włochy liczone nad połową karty, jak na starcie: inaczej wejście z linku albo
   // zmiana okna w fokusie daje inną skalę mapy, a z nią inne przybliżenie fokusu niż po kliknięciu regionu (B-151)
-  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
+  projection.fitExtent([[padX, top], [width - padX, height - pad - sheet.inset(HOME ? 'peek' : sheet.state === 'full' || focusCode ? 'half' : sheet.state)]], { type: 'FeatureCollection', features: regions });
   mapPlots?.reproject();
   drawRelief?.();
   fun?.draw(width, height);
-  regionBounds.clear(); regionRings.clear();
+  regionBounds.clear(); regionRings.clear(); spanY.clear();
   for (const s of seamless.values()) s.reproject();
   zoom.extent([[0, 0], [width, height]]).translateExtent([[-width * 0.5, -height * 0.5], [width * 1.5, height * 1.5]]);
 
@@ -2146,6 +2171,8 @@ new ResizeObserver(() => {
   resizeTimer = window.setTimeout(() => {
     // wydruk planera (#plan, src/planner/planner.css) ukrywa mapę: przy zerowym rozmiarze nie przeliczamy (NaN w kadrze)
     if (!wrap.clientWidth || !wrap.clientHeight) return;
+    // obserwator odzywa się też zaraz po podpięciu: ten sam rozmiar, więc mapa jest już narysowana
+    if (wrap.clientWidth === width && wrap.clientHeight === height) return;
     // fokus regionu (B-131): kadr wraca niżej (frameRegion), a chwilowe k = 1 nie wychodzi z fokusu
     const hold = focusCode ? (focusFly = {}) : null;
     svg.call(zoom.transform, zoomIdentity);

@@ -374,7 +374,7 @@ function planEntryHtml(code?: string) {
 }
 
 /** „Start with a dish” w panelu startowym (B-230): kilka dań, które zna prawie każdy. */
-const STARTERS = ['pizza-napoletana', 'carbonara', 'tortellini', 'pesto-genovese', 'risotto-alla-milanese', 'arancine', 'tiramisu', 'cannolo'];
+export const STARTERS = ['pizza-napoletana', 'carbonara', 'tortellini', 'pesto-genovese', 'risotto-alla-milanese', 'arancine', 'tiramisu', 'cannolo'];
 const starterHtml = () => `<section class="starters"><h3>Start with a dish</h3><div class="starter-grid">${STARTERS.flatMap((id) => dishes.find((d) => d.id === id) ?? [])
   .map((d) => `<a class="ql-item starter" href="#dish/${d.id}">${dishStamp(d, 52)}<span>${esc(d.name.it)}</span></a>`).join('')}</div></section>`;
 
