@@ -8,4 +8,4 @@ import CLIP from '../../../../map/clip/lombardia.json';
 import type { FlatRegion } from './region';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS }, mask: CLIP, titleAt: [74, -112] };
+export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS }, mask: CLIP, titleAt: [62, -112] };

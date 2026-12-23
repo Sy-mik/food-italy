@@ -878,7 +878,12 @@ export const MILANO: City = {
   sparkle: [62, 31, 82],
   // Tylko miejsca związane z jedzeniem. Zabytki (Duomo, Galleria…) są scenografią: bez tagów, bez opisów.
   tags: [
-    { id: 'xmas', name: 'Christmas market', text: 'December huts and the big tree in front of the cathedral. This is panettone season.', dishes: ['panettone'] },
+    { id: 'trattoria-milanese', name: 'Trattoria · risotto and ossobuco', text: 'A trattoria in the city, where the three classics meet on one menu: yellow risotto alla milanese, ossobuco, and the cotoletta fried in butter.', dishes: ['risotto-alla-milanese', 'ossobuco', 'cotoletta-alla-milanese'], more: [
+      ['On one plate', 'Ossobuco often comes on top of the yellow risotto, so the two make a one-course meal.'],
+      ['Why yellow', 'The risotto takes its colour from saffron, and beef marrow goes into the pot too. Legend ties it to the glassmakers of the Duomo, who are said to have had saffron stirred into the rice at a wedding in 1574.'],
+      ['The city’s recipe', 'Since 14 December 2007 risotto alla milanese has had a municipal De.Co. label, for versions that follow a set recipe.']],
+      src: [['Wikipedia: Risotto alla milanese (in Italian)', 'https://it.wikipedia.org/wiki/Risotto_alla_milanese'], ['Wikipedia: Risotto', 'https://en.wikipedia.org/wiki/Risotto'], ['Veneranda Fabbrica del Duomo: the legend of risotto alla milanese', 'https://artsandculture.google.com/story/the-legend-of-risotto-alla-milanese-veneranda-fabbrica-del-duomo-di-milano/vAUxhRe9GVJFKA?hl=en']] },
+    { id: 'xmas', name: 'Christmas market', text: 'December huts and the big tree in front of the cathedral. This is panettone season.' },
     { id: 'risaia', name: 'Risaia · rice paddies', text: 'South-west of Milan the plain turns into a chessboard of flooded fields. This is where risotto starts.', dishes: ['risotto-alla-milanese'], more: [
       ['Where', "Lomellina and the Pavese, in the province of Pavia. Pavia, Vercelli and Novara together hold about 90% of Italy's rice fields, and Italy is the largest rice grower in the EU."],
       ['The year', 'April–May: fields are flooded and sown (left paddy). Summer: plants stand in water (front). September–October: drained and harvested (right).'],

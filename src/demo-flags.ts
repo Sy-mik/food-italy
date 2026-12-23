@@ -32,7 +32,7 @@ export const SMALL_ICONS = q.get('icons') !== 'off';
 
 // ?scenes=a, b, c…: jeden stały obraz w stylu okładek na dużej karcie miejsca (regions/flat/cover-scenes.ts), do porównania
 // (Bronte b i c, Modica od a do e, Marsala a i b, Castelvetrano (id belice) od a do c, Catania od a do c). Bez tego Bronte pokazuje na zmianę b i c, Modica c i d, Marsala a i b, Castelvetrano a, b i c, a Catania zawsze c.
-// Cukiernia Santa Caterina w Palermo, Scopello (id tonnara) i Acireale (id granita) mają po jednym obrazie (b), Trapani też (c), Salina (id eolie) też (a), zawsze ten sam.
+// Cukiernia Santa Caterina w Palermo, Scopello (id tonnara) i Acireale (id granita) mają po jednym obrazie (b), Trapani też (c), Salina (id eolie) też (a), a trattoria w Mediolanie (id trattoria-milanese) b, zawsze ten sam.
 export const SCENES_COVER = q.get('scenes');
 
 // ?hq (próba): przybliżanie mapy kraju w jakości planszy. Spody regionów jako obrazy z miękkimi cieniami, doostrzane po
