@@ -27,10 +27,11 @@ const ALT: Record<string, string> = {
   'belice-c': 'Poster-style drawing: the black bread of Castelvetrano as a hill, cut open at one end with a slice lying beside it; the sesame seeds on the crust turn into a flock of sheep near the top, watched by a shepherd',
   'ragusano-a': 'Poster-style drawing: the old stone bridge of Ragusa seen along its arches, with giant blocks of Ragusano cheese roped in pairs and hung over the parapet, darker the further away they are; people wave from the bridge, and two red-brown cows and a herdsman stand below',
   'ragusano-b': 'Poster-style drawing: a dark Ragusano donkey seen from the front with two giant blocks of Ragusano cheese roped over its back, led by a man in a straw hat, with a hill town under a blue dome and a dry-stone wall behind',
+  'trattoria-milanese-b': 'Poster-style drawing: a green Milan tram drives out of the marrow hole of a giant ossobuco topped with gremolata, on rails laid across a field of yellow risotto, with people waiting at the stop and the Duomo behind',
   'pasticceria-b': 'Poster-style drawing: the round Pretoria fountain of Palermo as a giant cassata with green marzipan panels, candied fruit on the icing, white statues and cherries around the water, and nuns carrying a cherry and a tray of small cakes',
 };
 /** Warianty na zmianę: każde otwarcie karty pokazuje następny. */
-const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], ragusano: ['a', 'b'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'] };
+const ROTATE: Record<string, string[]> = { bronte: ['b', 'c'], modica: ['c', 'd'], marsala: ['a', 'b'], belice: ['a', 'b', 'c'], ragusano: ['a', 'b'], catania: ['c'], pasticceria: ['b'], tonnara: ['b'], trapani: ['c'], eolie: ['a'], granita: ['b'], 'trattoria-milanese': ['b'] };
 // osobny licznik na miejsce: przy wspólnym dwa miejsca otwierane na przemian pokazywałyby ciągle ten sam wariant;
 // losowy początek, żeby po przeładowaniu strony nie wracał zawsze pierwszy
 const turn: Record<string, number> = {};

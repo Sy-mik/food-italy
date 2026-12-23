@@ -5,7 +5,7 @@
 //
 // Z danych: arkusze wysokości i jeziora (Natural Earth + płaskie tafle z DEM) z regions/data/lombardia.flat.json
 // (scripts/flat-map/build.mjs), miasta i Monte Adamello (3539 m, tag ele) z OpenStreetMap. Region nie ma morza,
-// więc przerywana granica biegnie dookoła. Umowne: kolory, rysunki, przesunięcia naklejek i dwie pieczątki miasta.
+// więc przerywana granica biegnie dookoła. Umowne: kolory, rysunki, przesunięcia naklejek i trzy pieczątki miasta.
 // Rysunki idą za opisami tagów: trzy pola ryżowe (zalane i obsiane, rośliny w wodzie, osuszone po żniwach) z kanałem;
 // tarasy winnic na murkach, pasy gryki (biało-różowy i rdzawy) i bresaola w Valtellinie; zagony marcite z kanałem
 // na grzbiecie, fontanile, krowy i opactwo Chiaravalle; kapusta w szronie, świnia i garnek cassoeula w Brianzy;
@@ -19,7 +19,7 @@ import { VIG_DIO } from './lombardia-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Lombardy as a paper map, north at the top: the land cut from stacked sheets of paper, flat and pale on the Po plain and darker up through the Prealps to the Alps on the Swiss border, with the great lakes cut out in blue and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the gorgonzola cellar stands just across the Ticino, in Piedmont. Pick a place to open its big card.';
-export const ALT = 'Paper-cut map of Lombardy with north at the top: the Alps along the Swiss border in the north, Lakes Maggiore, Como, Iseo and Garda in blue, and the Po plain in the south; Piedmont, Switzerland, Trentino, Veneto and Emilia-Romagna are pale. Paper stickers mark the food places: Milan with its white cathedral, and two stamps beside it, a Christmas tree and a panettone; three rice paddies, flooded, green and harvested, in the Lomellina; terraced vineyards, buckwheat strips and hanging bresaola in the Valtellina; water meadows with cows and the tower of Chiaravalle in the Bassa; frosted savoy cabbages, a pig and a pot of cassoeula in the Brianza; a gorgonzola cellar with a long needle at Novara; piled pumpkins, poplars and a farm courtyard near Mantua; and the walled upper town of Bergamo above a plate of casoncelli.';
+export const ALT = 'Paper-cut map of Lombardy with north at the top: the Alps along the Swiss border in the north, Lakes Maggiore, Como, Iseo and Garda in blue, and the Po plain in the south; Piedmont, Switzerland, Trentino, Veneto and Emilia-Romagna are pale. Paper stickers mark the food places: Milan with its white cathedral, and three stamps beside it, a plate of yellow risotto, a Christmas tree and a panettone; three rice paddies, flooded, green and harvested, in the Lomellina; terraced vineyards, buckwheat strips and hanging bresaola in the Valtellina; water meadows with cows and the tower of Chiaravalle in the Bassa; frosted savoy cabbages, a pig and a pot of cassoeula in the Brianza; a gorgonzola cellar with a long needle at Novara; piled pumpkins, poplars and a farm courtyard near Mantua; and the walled upper town of Bergamo above a plate of casoncelli.';
 
 /** stamp jarmarku: choinka z gwiazdą i budka (pieczątka zamiast dania, bo panettone ma już własną) */
 const XMAS = '<path class="c-green2 o" d="M10 3l5 7h-2.4l3.4 5H4l3.4-5H5z"/><path class="c-wood o" d="M9 15h2v3H9z"/><path class="c-yellow o" d="M10 1.4l.8 1.6-1.6 0z"/><circle class="c-red o" cx="8" cy="10" r=".9"/><circle class="c-red o" cx="12.4" cy="12.6" r=".9"/>';
@@ -102,7 +102,8 @@ const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y
 export const REGION: FlatRegion = {
   city: 'milano', code: '03', name: 'Lombardia',
   // dwie krainy przesunięte z punktów generatora: karteczka Mantui i granica regionu zasłaniały ich nazwy
-  geo: { ...GEO, areas: { ...GEO.areas, 'Valcamonica': [14, -34], 'Pianura Padana': [2, 47] } },
+  // nazwy jezior stoją na lądzie regionu, bo w fokusie na mapie kraju granica przycina wszystko poza nim
+  geo: { ...GEO, areas: { ...GEO.areas, 'Valcamonica': [14, -34], 'Pianura Padana': [2, 47], 'Piemonte': [-118, -50], 'Lago Maggiore': [-88, -8], 'Lago di Como': [-25, -41], 'Lago d’Iseo': [28, -17], 'Lago di Garda': [29, 4] } },
   lakes: true,
   bands: ['100', '300', '1000', '2000', '3000'],
   vig: VIG, dio: { vig: VIG_DIO },
@@ -115,17 +116,19 @@ export const REGION: FlatRegion = {
     novara: { vig: 'novara', off: [-30, -12] },
     mantova: { vig: 'mantova', off: [6, -36] },
     bergamo: { vig: 'bergamo', off: [30, 18] },
+    'trattoria-milanese': { stamp: [-22, 14], short: 'Trattoria' },
     xmas: { stamp: [-22, -2], short: 'Christmas market', glyph: XMAS },
     panettone: { stamp: [-6, -18], short: 'Panettone' },
   },
   cityVig: 'milano', cityOff: [20, 24],
-  areas: ['Valcamonica', 'Pianura Padana'],
-  towns: { como: 'Como', varese: 'Varese', lecco: 'Lecco', cremona: 'Cremona' },
-  townsLeft: ['varese'],
+  areas: ['Valcamonica', 'Pianura Padana', 'Lago Maggiore', 'Lago di Como', 'Lago d’Iseo', 'Lago di Garda'],
+  towns: { como: 'Como', varese: 'Varese', brescia: 'Brescia', pavia: 'Pavia', cremona: 'Cremona' }, // bez Lecco: jego punkt zasłania obrazek Brianzy
+  townsLeft: ['varese', 'como'],
   outAreas: ['Switzerland', 'Piemonte', 'Emilia-Romagna', 'Veneto', 'Trentino-Alto Adige'], seas: [],
   decor: peak('adamello', 'Adamello 3539 m', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(128, 100, 1.1)}</g>${scaleBar(-95, 125, '#3b2a1c')}`,
-  frame: [-150, -130, 150, 135],
+    + `<g color="#3b2a1c">${compass(114, 106, 1.1)}</g>${scaleBar(-95, 125, '#3b2a1c')}`,
+  // wąski kadr: na telefonie skalę wyznacza szerokość, a region ma 228 km
+  frame: [-120, -130, 120, 135],
   frames: ['duomo', 'rice'].map((f) => `fm-frame-biscione fm-frame-${f}`),
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
