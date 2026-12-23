@@ -7,8 +7,8 @@ const B = process.argv[2];
 if (!B) { console.error('podaj adres serwera, np. http://localhost:5173'); process.exit(1); }
 const browser = await chromium.launch({ channel: 'chrome' });
 /** wariant (litera) przy czterech otwarciach karty: pierwsze z adresu, następne po przejściu dalej i z powrotem */
-async function seen(place, query, ctx, city = 'palermo') {
-  const p = await (await browser.newContext(ctx)).newPage(), errs = [], out = [];
+async function seen(place, query, city) {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errs = [], out = [];
   p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(`${B}/${query}#explainer/capitals/${city}/${place}`);
   const img = p.locator(`.fm-card-scene image[href*="${place}-"]`);
@@ -21,10 +21,28 @@ async function seen(place, query, ctx, city = 'palermo') {
     await p.locator('.fm-card-prev').click(); await img.waitFor();
   }
   assert.deepEqual(errs, []);
+  await p.close();
   return out.join('');
 }
-const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, ragusa, milano] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk), seen('tonnara', '', desk), seen('trapani', '', desk), seen('eolie', '', desk), seen('catania', '', desk), seen('granita', '', desk), seen('belice', '', desk), seen('ragusano', '', desk), seen('trattoria-milanese', '', desk, 'milano')]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/); assert.equal(scopello, 'bbbb'); assert.equal(trapani, 'cccc'); assert.equal(salina, 'aaaa'); assert.equal(catania, 'cccc'); assert.equal(acireale, 'bbbb'); assert.match(belice, /^(abca|bcab|cabc)$/); assert.match(ragusa, /^(abab|baba)$/); assert.equal(milano, 'bbbb');
+// [id miejsca, litery obrazów z czterech otwarć, parametry adresu, stolica]
+const cards = [
+  ['bronte', /^(bcbc|cbcb)$/],
+  ['bronte', /^bbbb$/, '?scenes=b'],
+  ['modica', /^(cdcd|dcdc)$/],
+  ['pasticceria', /^bbbb$/],
+  ['marsala', /^(abab|baba)$/],
+  ['tonnara', /^bbbb$/],
+  ['trapani', /^cccc$/],
+  ['eolie', /^aaaa$/],
+  ['catania', /^cccc$/],
+  ['granita', /^bbbb$/],
+  ['belice', /^(abca|bcab|cabc)$/],
+  ['ragusano', /^(abab|baba)$/],
+  ['trattoria-milanese', /^bbbb$/, '', 'milano'],
+];
+// po cztery naraz: wszystkie jednocześnie na obciążonym komputerze nie mieszczą się w limicie 20 s
+while (cards.length) await Promise.all(cards.splice(0, 4).map(async ([place, want, query = '', city = 'palermo']) => {
+  try { const got = await seen(place, query, city); assert.match(got, want); console.log('ok', place + query, got); }
+  catch (e) { console.error(`BŁĄD ${place}${query}: ${e.message}`); process.exitCode = 1; }
+}));
 await browser.close();
-console.log('ok', free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, ragusa, milano);
