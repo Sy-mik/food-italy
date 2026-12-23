@@ -2189,6 +2189,7 @@ new ResizeObserver(() => {
 }).observe(wrap);
 
 render();
+svg.call(zoom.transform, zoomIdentity); // stan początkowy kamery (atrybut transform, warstwy zależne od przybliżenia)
 renderFilters();
 mapPlots?.prewarm();
 const initialHash = location.hash;

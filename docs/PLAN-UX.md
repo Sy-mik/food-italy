@@ -156,7 +156,7 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 
 **Pełniejsza karta (22 grudnia 2026).** Między opisem a sceną stoi „Place and story” (`storyHtml` w `src/panel.ts`): miejsce z planszy stolicy regionu, do 3 ciekawostek, reszta zwinięta, i link do karty miejsca na mapie. Teksty są w `cities/<miasto>.ts`, wczytywane przy karcie (`cityTags`). Które miejsca i fakty dotyczą dania, rozstrzyga `src/dish-places.ts`, wspólny ze stronami dań (`docs/STRONY.md`); przykłady pilnuje `npm run check`. 12 dań nie ma miejsca na planszy i karta jest u nich bez tej sekcji. Wykres smaku jest o ok. 1/3 niższy; przy porównaniu dwóch dań wraca do pełnej szerokości.
 
-**Przewodnik po daniu (22 grudnia 2026).** Przed „Place and story” stoją składniki, „How to order it”, „How to spot a good one” i „History” (`guideHtml` w `src/panel.ts`), te same teksty są na stronie dania. Pochodzą z pola `guide` w `data/regions/*.json`. Każde zdanie ma pokrycie w `sources`, a pole bez wiarygodnego źródła zostaje puste. Na razie ma je 10 dań Lacjum, jako wzór do oceny. Wyszukiwarka szuka też po `guide.ingredients` („rennet” znajduje pecorino romano).
+**Przewodnik po daniu (22 grudnia 2026).** Przed „Place and story” stoją składniki, „How to order it”, „How to spot a good one” i „History” (`guideHtml` w `src/panel.ts`), te same teksty są na stronie dania. Pochodzą z pola `guide` w `data/regions/*.json`. Każde zdanie ma pokrycie w `sources`, a pole bez wiarygodnego źródła zostaje puste. Mają je dania Lacjum i Sycylii (po 10), kolejne regiony w B-244. Wyszukiwarka szuka też po `guide.ingredients` („rennet” znajduje pecorino romano).
 
 ---
 
