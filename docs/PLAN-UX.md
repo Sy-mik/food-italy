@@ -117,7 +117,7 @@
 - Telefon: sheet startuje w pozycji `half`, nie `peek`.
 - Panel startowy w kolejności: krótkie powitanie (2 zdania) → „This month in Italy” → postęp i paszport (jeden blok) → „Threads to follow” → regiony. Usunąć powtórzenia: nitki są tylko tutaj (sakiewka zniknęła w kroku 0).
 
-**Gotowe, gdy:** w nagłówku desktopu są dokładnie 4 elementy; świeży profil otwiera się na mapie; na telefonie widać mapę i połowę panelu z „This month”.
+**Gotowe, gdy:** w nagłówku desktopu są dokładnie 4 elementy; świeży profil otwiera się na mapie; na telefonie widać mapę i połowę panelu z „This month” (od 23 grudnia 2026 większa mapa z daniami i sam tytuł panelu; `?home=off` pokazuje dawny układ).
 
 **Stan (5 grudnia 2026): zrobione, z jednym otwartym pytaniem (telefon).**
 - Nagłówek desktopu: logo · wyszukiwarka · **Explore ▾** · **✦ Passport 0/20**. W Explore jest najpierw zwijane „This month in Italy” (`nowHtml('explore')`), potem lista plansz z opisami, a na dole zwijane „Dishes by 8-bit scene”. Menu „Diagrams”, „8-bit” i skrót miesiąca zniknęły z nagłówka. Kliknięcie linku zamyka całe menu, także grupy zagnieżdżone (`wireLinks`).

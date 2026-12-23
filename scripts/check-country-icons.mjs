@@ -67,7 +67,7 @@ await Promise.all(Object.entries(views).map(async ([view, { ctx }]) => {
   if (out) await p.screenshot({ path: `${out}/${view}-filter.png` });
   await p.evaluate(() => document.getElementById('filters-reset').click()); await p.waitForTimeout(300);
   const back = await look();
-  const ok = start.crests === 20 && !start.dishes && !start.over && start.names === (view === 'phone' ? 0 : 20) && filtered.dishes > 0 && filtered.crests === (view === 'phone' ? 20 - filtered.dishes : 20) && JSON.stringify(back) === JSON.stringify(start);
+  const ok = start.crests === (view === 'phone' ? 13 : 20) && start.dishes === (view === 'phone' ? 7 : 0) && !start.over && start.names === (view === 'phone' ? 0 : 20) && filtered.dishes > 0 && filtered.crests === (view === 'phone' ? 20 - filtered.dishes : 20) && JSON.stringify(back) === JSON.stringify(start);
   if (!ok) bad++;
   console.log(`${view}-start`, ok ? 'ok' : 'FAIL', JSON.stringify({ start, filtered, back }));
 }));
