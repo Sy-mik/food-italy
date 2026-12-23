@@ -8,6 +8,7 @@
 // Mapa kraju bez fokusu regionu pokazuje mniej (countryLayout): zawsze stolicę z daniami flagowymi regionu, a inne miejsca
 // dopiero wtedy, gdy przy tym przybliżeniu mieszczą się na swoim punkcie i nie zasłaniają niczego, także w sąsiednim regionie.
 import { sticker, tapeSvg } from '../explainers/capitals/regions/flat/art';
+import { inlineClone } from '../explainers/capitals/regions/flat/base';
 import { esc, glyphSvg, insetSvg, stampSvg, trailStamp } from '../explainers/capitals/regions/flat/marks';
 import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
@@ -131,6 +132,58 @@ export function settleNames(root: Element, hit: (x: number, y: number) => boolea
   });
 }
 
+/** Rysunki jako bitmapy: ikony mają stały rozmiar na ekranie, a jako SVG (tysiące ścieżek, dania po ok. 80 kB) rysowały się od nowa
+ *  w każdej klatce przybliżania (Sycylia, Chrome: ok. 20 klatek na sekundę, bez nich 60). Wspólne dla mapy kraju i planszy. */
+const baked = new Map<string, Promise<string>>();
+/** obrazek `src` jako PNG w × h pikseli */
+async function bake(src: string, w: number, h: number) {
+  const img = new Image(), c = document.createElement('canvas');
+  img.src = src;
+  await img.decode();
+  c.width = Math.ceil(w); c.height = Math.ceil(h);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise<Blob | null>((res) => c.toBlob(res));
+  c.width = c.height = 0;
+  if (!blob) throw new Error('toBlob');
+  return URL.createObjectURL(blob);
+}
+/** gotowa bitmapa spod klucza albo nowa; nieudana nie zostaje w pamięci */
+function bakeOnce(key: string, make: () => Promise<string>) {
+  let p = baked.get(key);
+  if (!p) baked.set(key, (p = make().catch((e) => { baked.delete(key); throw e; })));
+  return p;
+}
+/** największe powiększenie ikony pod kursorem (.pi-art w flat.css) */
+const HOVER = 1.35, DPR = Math.min(3, window.devicePixelRatio || 1);
+/** Zamienia rysunki ikon i dań w `g` na bitmapy, po kolei; ruchome winiety zostają w SVG, a bitmapą jest ich nieruchomy spód.
+ *  Gdy bitmapa się nie uda, zostaje SVG. */
+async function bakeIcons(g: Element, icons: PlaceIcon[]) {
+  // obwódka i cień wychodzą poza pole winiety, stąd zapas
+  const m = W * 0.25, x = -W / 2 - m, y = -H - m, w = W + 2 * m, h = H + 2 * m;
+  for (const [i, art] of [...g.querySelectorAll('.pi-art')].entries()) {
+    // plansza zamknięta w trakcie: poza dokumentem nie ma stylów, a bitmapa bez kolorów zostałaby w `baked`
+    if (!g.isConnected) return;
+    const s = DPR * HOVER * (i ? 1 : CAP), live = [...art.querySelectorAll(':scope > .vig:not(.still)')];
+    const flat = live.some((v) => v.querySelector('[class*="a-"]')) ? [...art.children].filter((e) => !live.includes(e)) : [...art.children];
+    try {
+      const href = await bakeOnce(`${s} ${icons[i].art}`, async () => {
+        const xml = flat.map((e) => new XMLSerializer().serializeToString(inlineClone(e))).join('');
+        const url = URL.createObjectURL(new Blob([`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w * s}" height="${h * s}">${xml}</svg>`], { type: 'image/svg+xml' }));
+        try { return await bake(url, w * s, h * s); } finally { URL.revokeObjectURL(url); }
+      });
+      const el = document.createElementNS(NS, 'image');
+      for (const [k, v] of Object.entries({ href, x, y, width: w, height: h })) el.setAttribute(k, String(v));
+      flat.forEach((e) => e.remove());
+      art.prepend(el);
+    } catch (e) { console.warn('place icon stays as SVG', icons[i].key, e); }
+  }
+  // dania: krążek na karteczce ma stały rozmiar, a w lupie miasta rośnie z mapą
+  for (const el of g.querySelectorAll('.seamless-puck image, .pi-lens image')) {
+    const src = el.getAttribute('href')!, px = el.closest('.pi-lens') ? 256 : Math.ceil(+el.getAttribute('width')! * DPR);
+    try { el.setAttribute('href', await bakeOnce(`${px} ${src}`, () => bake(src, px, px))); } catch (e) { console.warn('dish stays as SVG', src, e); }
+  }
+}
+
 export function createPlaceIcons(o: {
   /** grupa ikon staje przed tym elementem, w układzie kamery (skala k) */
   before: Element;
@@ -176,6 +229,7 @@ export function createPlaceIcons(o: {
     <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
   o.before.before(g);
   unfilter(g);
+  void bakeIcons(g, o.icons);
   const svg = (o.before as SVGElement).ownerSVGElement!;
   const ctx = document.createElement('canvas').getContext('2d')!;
   ctx.font = `italic 600 ${FS}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'serif'}`;

@@ -731,6 +731,8 @@ a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
    (regions/flat/flat.css), a dym i iskry, które bez ruchu stałyby w miejscu, znikają */
 .seamless-moving * { animation: none !important; }
 .seamless-moving :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump) { opacity: 0; }
+/* pod ruchomą winietą małej ikony leży ta sama, nieruchoma, jako bitmapa (place-icons.ts, bakeIcons) */
+.seamless-moving .pi-art > image ~ .vig { display: none; }
 /* plansza zakrywa mapę: naklejki pod nią stoją (przeglądarka rysowała je dalej, choć ich nie widać); na planszy ta sama klasa małych ikon
    ma się ruszać. Klasa zamiast :has(): z nim przybliżanie planszy przeliczało style ok. 20 razy dłużej */
 :is(.xp-host, .xp-open) #map .seamless-stickers * { animation: none !important; }
