@@ -52,6 +52,7 @@ import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
+import type { CutoutMsg } from '../explainers/capitals/regions/flat/dio.worker';
 import { dishes } from '../data';
 import { regionName } from '../strings';
 import { HQ, SMALL_ICONS } from '../demo-flags';
@@ -113,6 +114,22 @@ export interface Seamless {
   /** miejsca z naklejkami i w stolicy (bez jej winiety), w kolejności planszy: lista miejsc w panelu fokusu (B-137);
    *  `key` jak w open() naklejki (`<miasto>/<miejsce>`), `name` i `sub` jak podpis naklejki */
   places: { id: string; key: string; name: string; sub?: string }[];
+}
+
+/** Spód dioramy (PNG) z dio.worker.ts; null, gdy worker nie działa: wtedy maluje główny wątek. */
+async function cutoutInWorker(msg: CutoutMsg) {
+  let w: Worker | undefined;
+  try {
+    return await new Promise<Blob>((res, rej) => {
+      w = new Worker(new URL('../explainers/capitals/regions/flat/dio.worker.ts', import.meta.url), { type: 'module' });
+      w.onmessage = ({ data }: MessageEvent<Blob | string>) => (typeof data === 'string' ? rej(data) : res(data));
+      w.onerror = (e) => { e.preventDefault(); rej(e.message || 'failed to load'); };
+      w.postMessage(msg);
+    });
+  } catch (e) {
+    console.warn('seamless: diorama painted on the main thread', e);
+    return null;
+  } finally { w?.terminate(); }
 }
 
 /** Pierścienie ścieżki z generatora (tylko M, l, z) jako [długość, szerokość] na przemian. `tol` km: pomija wierzchołki
@@ -365,13 +382,14 @@ export function createSeamless(o: {
     const ppk = dio ? Math.min(DIO_PPK, 4096 / Math.max(VW, VH), Math.sqrt(12e6 / (VW * VH))) : IMG_PPK;
     const w = Math.round(VW * ppk), h = Math.round(VH * ppk);
     const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
     if (dio) {
-      await dioCutout(R, cv, [VX, VY, VW, VH], ppk);
-      const url = await toUrl(cv);
-      if (!R.mask) cutouts.set(code, { url, box: [VX, VY, VW, VH], k: ppk });
+      const box = [VX, VY, VW, VH], png = await cutoutInWorker({ R: { geo: R.geo, bands: R.bands, mask: R.mask, lakes: R.lakes }, w, h, box, k: ppk });
+      if (!png) { cv.width = w; cv.height = h; await dioCutout(R, cv, box, ppk); }
+      const url = png ? URL.createObjectURL(png) : await toUrl(cv);
+      if (!R.mask) cutouts.set(code, { url, box, k: ppk });
       return url;
     }
+    cv.width = w; cv.height = h;
     const c = cv.getContext('2d')!;
     c.setTransform(IMG_PPK, 0, 0, IMG_PPK, -VX * IMG_PPK, -VY * IMG_PPK);
     c.shadowColor = 'rgba(29, 18, 8, 0.45)';
