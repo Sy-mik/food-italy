@@ -649,7 +649,10 @@ export const PALERMO: City = {
       ['Where it came from', 'Sicily’s tourism site calls the recipe Aztec in origin, brought to Modica by the Spaniards.'],
       ['The label', 'Cioccolato di Modica has been a PGI since 2018 (Commission Implementing Regulation (EU) 2018/1529).']],
       src: [['Visit Sicily: Modica chocolate', 'https://www.visitsicily.info/en/cioccolato-di-modica/'], ['Regulation (EU) 2018/1529', 'https://www.legislation.gov.uk/eur/2018/1529']] },
-    { id: 'ragusano', name: 'Ragusa · Ragusano cheese', text: 'Cows graze between dry-stone walls on the plateau around Ragusa. Their milk makes Ragusano, a stretched-curd cheese shaped into big blocks and hung in pairs over a beam to age.' },
+    { id: 'ragusano', name: 'Ragusa · Ragusano cheese', text: 'Cows graze between dry-stone walls on the plateau around Ragusa. Their milk makes Ragusano, a stretched-curd cheese shaped into big blocks and hung in pairs over a beam to age.', more: [
+      ['The old bridge', 'The Ponte Vecchio crosses the Santa Domenica valley in the middle of Ragusa. It was built between 1837 and 1843, and today it is open only to people on foot.'],
+      ['The donkey', 'The Ragusano donkey is a local breed with a dark bay coat and a pale muzzle. It was recognised in 1953.']],
+      src: [['Wikipedia: Ponte Vecchio (in Italian)', 'https://it.wikipedia.org/wiki/Ponte_Vecchio_(Ragusa)'], ['Wikipedia: Ragusano donkey', 'https://en.wikipedia.org/wiki/Ragusano_donkey']] },
   ],
   build,
 };

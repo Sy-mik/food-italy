@@ -1,4 +1,4 @@
-// Karty Bronte, Modiki i Marsali pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Castelvetrano (belice) ma trzy na zmianę. Cukiernia w Palermo, Scopello, Trapani, Salina, Katania, Acireale i trattoria w Mediolanie mają po jednym obrazie. Adres serwera:
+// Karty Bronte, Modiki, Marsali i Ragusy (ragusano) pokazują na zmianę po dwa obrazy w stylu okładek, a ?scenes=b trzyma jeden. Castelvetrano (belice) ma trzy na zmianę. Cukiernia w Palermo, Scopello, Trapani, Salina, Katania, Acireale i trattoria w Mediolanie mają po jednym obrazie. Adres serwera:
 //   node scripts/check-cover-scenes.mjs http://localhost:5173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -24,7 +24,7 @@ async function seen(place, query, ctx, city = 'palermo') {
   return out.join('');
 }
 const desk = { viewport: { width: 1440, height: 900 } };
-const [free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, milano] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk), seen('tonnara', '', desk), seen('trapani', '', desk), seen('eolie', '', desk), seen('catania', '', desk), seen('granita', '', desk), seen('belice', '', desk), seen('trattoria-milanese', '', desk, 'milano')]);
-assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/); assert.equal(scopello, 'bbbb'); assert.equal(trapani, 'cccc'); assert.equal(salina, 'aaaa'); assert.equal(catania, 'cccc'); assert.equal(acireale, 'bbbb'); assert.match(belice, /^(abca|bcab|cabc)$/); assert.equal(milano, 'bbbb');
+const [free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, ragusa, milano] = await Promise.all([seen('bronte', '', desk), seen('bronte', '?scenes=b', desk), seen('modica', '', desk), seen('pasticceria', '', desk), seen('marsala', '', desk), seen('tonnara', '', desk), seen('trapani', '', desk), seen('eolie', '', desk), seen('catania', '', desk), seen('granita', '', desk), seen('belice', '', desk), seen('ragusano', '', desk), seen('trattoria-milanese', '', desk, 'milano')]);
+assert.match(free, /^(bcbc|cbcb)$/); assert.equal(pinned, 'bbbb'); assert.match(modica, /^(cdcd|dcdc)$/); assert.equal(cassata, 'bbbb'); assert.match(marsala, /^(abab|baba)$/); assert.equal(scopello, 'bbbb'); assert.equal(trapani, 'cccc'); assert.equal(salina, 'aaaa'); assert.equal(catania, 'cccc'); assert.equal(acireale, 'bbbb'); assert.match(belice, /^(abca|bcab|cabc)$/); assert.match(ragusa, /^(abab|baba)$/); assert.equal(milano, 'bbbb');
 await browser.close();
-console.log('ok', free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, milano);
+console.log('ok', free, pinned, modica, cassata, marsala, scopello, trapani, salina, catania, acireale, belice, ragusa, milano);
