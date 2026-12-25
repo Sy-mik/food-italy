@@ -13,6 +13,7 @@
 import GEO from '../data/piemonte.flat.json';
 import { compass, scaleBar } from './art';
 import { cauldron, cheeseShelf, cow, house, mountain, person, tree, vines } from './kit';
+import { VIG_DIO } from './piemonte-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Piedmont as a paper map, north at the top: the land cut from stacked sheets of paper, darkest on the Alps that ring it on three sides, from Monviso to the Ossola, and pale on the plain and the hills of the Langhe and the Monferrato, with the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and Turin’s own places are four stamps west of the city. Pick a place to open its big card.';
@@ -64,14 +65,16 @@ const VIG: Record<string, string> = {
 };
 
 const M = GEO.marks as Record<string, number[]>;
-const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y] = M[k];
-  return `<path d="M${x - 1.6} ${y + 1}l1.6-2.8 1.6 2.8z" fill="#2a1c12"/><text class="peak" x="${x + dx}" y="${y + dy}">${label}</text>`; };
+const peak = (k: string, label: string, dx: number, dy: number, anchor = 'start') => { const [x, y] = M[k];
+  return `<path d="M${x - 1.6} ${y + 1}l1.6-2.8 1.6 2.8z" fill="#2a1c12"/><text class="peak" text-anchor="${anchor}" x="${x + dx}" y="${y + dy}">${label}</text>`; };
 
 export const REGION: FlatRegion = {
   city: 'torino', code: '01', name: 'Piemonte',
-  geo: GEO,
+  // nazwa jeziora stoi na lądzie regionu, bo w fokusie na mapie kraju granica przycina wszystko poza nim; sąsiedzi bliżej granicy, w węższym kadrze
+  geo: { ...GEO, areas: { ...GEO.areas, 'Lago Maggiore': [32, -46], 'France': [-95, 55], 'Lombardia': [88, -6], 'Switzerland': [-24, -119], 'Valle d’Aosta': [-52, -64] } },
+  lakes: [-400, -400, 800, 392], // same jeziora na północy: na południu kadru jest Morze Liguryjskie
   bands: ['200', '500', '1000', '2000', '3000'],
-  vig: VIG,
+  vig: VIG, dio: { vig: VIG_DIO },
   vigW: 36, ui: 1.3,
   spots: {
     langhe: { vig: 'langhe', off: [36, 4] },
@@ -84,12 +87,15 @@ export const REGION: FlatRegion = {
     grissini: { stamp: [-46, 5], short: 'Grissini' },
   },
   cityVig: 'torino', cityOff: [6, -32],
-  areas: ['Roero', 'Valsesia', 'Ossola'],
+  areas: ['Roero', 'Valsesia', 'Ossola', 'Lago Maggiore'],
   towns: { cuneo: 'Cuneo', novara: 'Novara', biella: 'Biella', verbania: 'Verbania' },
+  townsLeft: ['verbania'],
   outAreas: ['France', 'Valle d’Aosta', 'Switzerland', 'Lombardia'], seas: [],
-  decor: peak('monviso', 'Monviso 3841 m', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-126, 128, 1.05)}</g>${scaleBar(60, -140, '#3b2a1c')}`,
-  frame: [-140, -155, 140, 158],
+  decor: peak('monviso', 'Monviso 3841 m', -2.4, 1.2, 'end')
+    + `<g color="#3b2a1c">${compass(92, 28, 1.05)}</g>${scaleBar(60, -140, '#3b2a1c')}`,
+  // wąski kadr jak w Lombardii: na telefonie skalę wyznacza szerokość, a region ma ok. 200 km
+  frame: [-108, -138, 108, 138],
+  frames: ['fm-frame-croce fm-frame-bandera', 'fm-frame-toro fm-frame-nocciola'],
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };
