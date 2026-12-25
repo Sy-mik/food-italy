@@ -70,8 +70,8 @@ const peak = (k: string, label: string, dx: number, dy: number, anchor = 'start'
 
 export const REGION: FlatRegion = {
   city: 'torino', code: '01', name: 'Piemonte',
-  // nazwa jeziora stoi na lądzie regionu, bo w fokusie na mapie kraju granica przycina wszystko poza nim; sąsiedzi bliżej granicy, w węższym kadrze
-  geo: { ...GEO, areas: { ...GEO.areas, 'Lago Maggiore': [32, -46], 'France': [-95, 55], 'Lombardia': [88, -6], 'Switzerland': [-24, -119], 'Valle d’Aosta': [-52, -64] } },
+  // nazwa jeziora przy wodzie, na wschód od niej (w fokusie na mapie kraju nie widać jej, bo granica regionu ją przycina); sąsiedzi bliżej granicy, w węższym kadrze
+  geo: { ...GEO, areas: { ...GEO.areas, 'Lago Maggiore': [85, -48], 'France': [-95, 55], 'Lombardia': [88, -6], 'Switzerland': [-24, -119], 'Valle d’Aosta': [-52, -64] } },
   lakes: [-400, -400, 800, 392], // same jeziora na północy: na południu kadru jest Morze Liguryjskie
   bands: ['200', '500', '1000', '2000', '3000'],
   vig: VIG, dio: { vig: VIG_DIO },
