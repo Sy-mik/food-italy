@@ -29,8 +29,24 @@
         "en": "Thin slices of poached veal served cold under a creamy sauce of tuna, capers and anchovies.",
         "pl": "Cienkie plastry gotowanej cielęciny podane na zimno z kremowym sosem z tuńczyka, kaparów i anchois."
       },
+      "guide": {
+        "ingredients": [
+          "veal",
+          "tuna in oil",
+          "anchovies",
+          "capers",
+          "eggs or mayonnaise",
+          "white wine",
+          "lemon"
+        ],
+        "history": "The first recipes, from the 1700s, had no tuna in them: the veal was only cooked to look and taste like tuna. Tuna joined the sauce in the second half of the 1800s, and Pellegrino Artusi printed it that way in 1891. Mayonnaise came with the 20th century.",
+        "order": "It is served cold, as a starter or a light main course. Other regions claim it too, but in Piedmont you will also see it under its local name, “vitel tonné”. It contains fish and egg.",
+        "good": "The veal is a lean, round cut, sliced thin and covered with the sauce. The sauce is creamy and tastes of tuna, anchovy and capers."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Vitello_tonnato"
+        "https://it.wikipedia.org/wiki/Vitello_tonnato",
+        "https://en.wikipedia.org/wiki/Vitello_tonnato",
+        "https://turismotorino.org/en/visit/things-to-do-and-things-to-see/food-and-wine/vitello-tonnato"
       ]
     },
     {
@@ -61,8 +77,20 @@
         "en": "A hot dip of garlic, anchovies and olive oil kept warm over a flame, with raw and cooked vegetables for dipping. An autumn ritual.",
         "pl": "Gorący sos z czosnku, anchois i oliwy, podawany w naczyniu z podgrzewaczem; macza się w nim surowe i gotowane warzywa. Typowy dla jesieni."
       },
+      "guide": {
+        "ingredients": [
+          "garlic",
+          "salted anchovies",
+          "olive oil",
+          "raw and cooked vegetables such as cardoons, peppers and Jerusalem artichokes"
+        ],
+        "history": "Piedmont has no sea, but merchants brought anchovies, oil and salt over the hills from Liguria and Provence. The dish belongs to the grape harvest. One legend says it was cooked to reward the pickers, who ate it together from one pot.",
+        "order": "It is a meal to share in autumn and winter, not a quick starter. Each person gets a small clay pot with a flame under it, the “fojòt”, and dips vegetables. Drink a full red such as Barbera. The garlic stays with you for a while.",
+        "good": "Garlic and anchovy melt slowly in the oil until they become a sauce, and it must stay hot. Some cooks add butter to make the garlic milder."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bagna_càuda"
+        "https://it.wikipedia.org/wiki/Bagna_càuda",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/"
       ]
     },
     {
@@ -94,8 +122,23 @@
         "en": "Tiny meat-filled pasta parcels sealed with a characteristic pinch (plin), typical of the Langhe and Monferrato.",
         "pl": "Małe pierożki z nadzieniem mięsnym, zamykane charakterystycznym „uszczypnięciem” (plin). Kojarzone z Langhe i Monferrato."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "veal",
+          "pork",
+          "greens",
+          "Parmigiano Reggiano"
+        ],
+        "history": "They began as a way to use up yesterday's roast. “Plin” means pinch in Piedmontese: the pasta is closed between thumb and two fingers. Children are said to have carried them to school in a napkin.",
+        "order": "Three classic ways: with the juices of a roast, with butter and sage, or “al tovagliolo”, drained and served plain in a napkin. Try the last one if you want to taste the filling. A Dolcetto or Barbera goes with them.",
+        "good": "They are very small, slightly uneven, and the pasta is so thin that the filling shows through. The pinch can only be made by hand, so it is a good sign of home-made pasta."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Agnolotti_piemontesi"
+        "https://it.wikipedia.org/wiki/Agnolotti_piemontesi",
+        "https://www.visitlmr.it/en/prodotti/agnolotti-del-plin",
+        "https://turismotorino.org/en/visit/things-to-do-and-things-to-see/food-and-wine/agnolotti-del-plin",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/"
       ]
     },
     {
@@ -127,8 +170,16 @@
         "en": "The white truffle (Tuber magnatum) of the hills around Alba, sold at the famous autumn fair and shaved raw over tajarin or eggs.",
         "pl": "Biała trufla (Tuber magnatum) z okolic Alby, sprzedawana jesienią na słynnym targu; podawana na surowo, startą na tajarin lub jajka."
       },
+      "guide": {
+        "history": "It grows wild underground beside the roots of oaks, poplars, limes and willows, and is found by a hunter, the “trifolau”, with a trained dog. Since 2021 truffle hunting in Italy has been on the UNESCO heritage list. Alba holds the oldest white truffle fair.",
+        "order": "Come between 21 September and 31 December, the only time it may be gathered; it is best from mid-October. It is shaved raw over plain, hot food such as tajarin with butter. It is expensive, so ask the price before they start shaving.",
+        "good": "Smell it first: the scent should be strong and rich, with notes of garlic, honey, hay and wet earth. It should be whole and firm but slightly springy, neither rock hard nor soft. Some soil is normal, a thick coat of mud is not. It keeps only a few days."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tuber_magnatum"
+        "https://it.wikipedia.org/wiki/Tuber_magnatum",
+        "https://langhe.net/en/823/the-white-truffle-of-alba/",
+        "https://www.visitlmr.it/en/prodotti/alba-white-truffle",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/"
       ]
     },
     {
@@ -157,8 +208,23 @@
       "description": {
         "en": "Very thin egg noodles made with a high number of yolks, served with butter and sage, meat sauce or shaved white truffle."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "egg yolks",
+          "water or whole eggs",
+          "salt"
+        ],
+        "history": "They are recorded on Piedmont tables from the 15th century. In farmhouses they were food for feast days. The name comes from “tajé”, to cut.",
+        "order": "Have them with butter and sage, with a meat ragù or the juices of a roast, or in autumn with white truffle. An old sauce of the Langhe uses chicken livers.",
+        "good": "They are deep yellow from the yolks: recipes call for 30 or even 40 to a kilo of flour. The sheet is very thin and cut with a knife, so no two strands are quite the same. They need only a very short time in the water."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tagliolini"
+        "https://it.wikipedia.org/wiki/Tagliolini",
+        "https://www.visitlmr.it/en/prodotti/tajarin",
+        "https://turismotorino.org/en/visit/things-to-do-and-things-to-see/food-and-wine/tajarin",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/",
+        "https://langhe.net/en/tajarin/"
       ]
     },
     {
@@ -186,8 +252,23 @@
       "description": {
         "en": "Beef marinated and then slowly braised in Barolo wine with vegetables and spices, usually served with polenta or mashed potatoes."
       },
+      "guide": {
+        "ingredients": [
+          "beef",
+          "Barolo wine",
+          "carrot, onion and celery",
+          "garlic",
+          "bay leaf and rosemary",
+          "cloves and pepper"
+        ],
+        "history": "The name comes from “brace”, hot coals: the pot used to stand on them for hours. It brings together two prides of the region, Piedmontese cattle and Barolo wine.",
+        "order": "It is a main course for cold days and Sunday lunch. It comes with polenta or mashed potatoes and, if you like, a glass of the same Barolo.",
+        "good": "The meat has cooked for hours and almost falls apart. The sauce is dark and thick, made from the wine and vegetables of the pot. If another red wine is used, it should be called “brasato al vino rosso”."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Brasato_al_barolo"
+        "https://it.wikipedia.org/wiki/Brasato_al_barolo",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/",
+        "https://langhe.net/en/?p=1011"
       ]
     },
     {
@@ -212,8 +293,24 @@
       "description": {
         "en": "A feast of several cuts of beef, veal, tongue and cotechino boiled together and served with green sauce (bagnet verd) and other condiments."
       },
+      "guide": {
+        "ingredients": [
+          "several cuts of beef",
+          "calf's head",
+          "tongue",
+          "oxtail",
+          "capon or hen",
+          "cotechino sausage",
+          "green and red sauces"
+        ],
+        "history": "King Vittorio Emanuele II is said to have slipped away to Moncalvo to eat it with friends. Its great day is the fat ox fair in Carrù, on the second Thursday before Christmas.",
+        "order": "It is a winter main course for hungry people. Good restaurants bring the meats on a trolley and slice them at your table, so you can point at what you want. Try the green sauce, “bagnet verd”, or just salt.",
+        "good": "The meats arrive very hot and are cut in front of you. The head and the sausage are boiled in their own pots, so each meat keeps its own taste. The full version has seven kinds of meat."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bollito_misto"
+        "https://it.wikipedia.org/wiki/Bollito_misto",
+        "https://piemonteitalia.eu/en/node/39544",
+        "https://archive.jamesbeard.org/blog/eat-word-bollito-misto"
       ]
     },
     {
@@ -248,8 +345,21 @@
       "description": {
         "en": "A crumbly, semi-hard blue-veined cheese from three mountain villages of the Valle Grana, one of Italy's oldest named cheeses."
       },
+      "guide": {
+        "ingredients": [
+          "raw cow's milk",
+          "a little sheep's or goat's milk",
+          "calf rennet",
+          "salt"
+        ],
+        "history": "It is named in a ruling of 1277: the village of Castelmagno had to pay the marquis of Saluzzo a yearly rent in cheese. It is still made in only three villages.",
+        "order": "Eat it on its own with honey or “cognà”, a grape preserve, or have it melted over gnocchi or in a risotto. A full red wine suits it. If you see “d'alpeggio”, it was made from the milk of high summer pastures.",
+        "good": "It crumbles easily and has no holes. Young cheese is ivory white and mild. With age it turns yellow, may get blue-green veins, and tastes strong and sharp. Little or no blue is not a fault."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Castelmagno_(formaggio)"
+        "https://it.wikipedia.org/wiki/Castelmagno_(formaggio)",
+        "https://www.qualigeo.eu/prodotto-qualigeo/castelmagno-dop/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/"
       ]
     },
     {
@@ -276,8 +386,21 @@
       "description": {
         "en": "An upturned-boat-shaped chocolate made from cocoa and Piedmont hazelnuts, created in Turin in the 19th century."
       },
+      "guide": {
+        "ingredients": [
+          "Piedmont hazelnuts",
+          "cocoa",
+          "cocoa butter",
+          "sugar"
+        ],
+        "history": "It was handed out at the Turin carnival of 1865 by Gianduja, the city's carnival mask, and took his name. The story that hazelnuts were first added because Napoleon's blockade made cocoa scarce is often told, but not everyone accepts it.",
+        "order": "Buy a few loose ones in one of Turin's old chocolate shops. They come wrapped one by one in gold or silver foil and have the shape of an upturned boat.",
+        "good": "It is soft and creamy because of all the hazelnuts. The better ones are cut by hand or laid straight on a plate without a mould. Moulded ones have to be harder to come out of the mould."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Gianduiotto"
+        "https://it.wikipedia.org/wiki/Gianduiotto",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/",
+        "https://turismotorino.org/en/visit/things-to-do-and-things-to-see/food-and-wine/chocolate"
       ]
     },
     {
@@ -305,8 +428,22 @@
       "description": {
         "en": "Long, crisp breadsticks, traditionally stretched by hand (stirati) or rolled (rubatà), said to have been invented in Turin in the 17th century."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "water",
+          "yeast",
+          "salt",
+          "sometimes olive oil or lard"
+        ],
+        "history": "Tradition says the court baker Antonio Brunero made them in 1679 for the sickly young Vittorio Amedeo II, who could not digest soft bread. Napoleon liked them so much that he is said to have set up a courier from Turin to Paris to bring them.",
+        "order": "They are usually already on the restaurant table in a glass. In a bakery ask for one of the two traditional kinds: “rubatà”, rolled by hand and knobbly, or “stirati”, stretched by hand and more brittle.",
+        "good": "A good one snaps and is all crust, with no soft crumb. Hand-rolled rubatà are uneven and can be 40 to 80 cm long. Fat in the dough makes them softer, but they keep for less time."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Grissino"
+        "https://it.wikipedia.org/wiki/Grissino",
+        "https://italysegreta.com/20-foods-you-must-eat-in-piedmont/",
+        "https://turismotorino.org/en/visit/things-to-do-and-things-to-see/food-and-wine/typical-products"
       ]
     }
   ]
