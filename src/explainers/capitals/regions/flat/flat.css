@@ -81,6 +81,9 @@
 .fm .d-plum { fill: #84507a; } .fm .d-copper { fill: #7fae98; } .fm .d-copper2 { fill: #5c8a77; }
 /* zielony marmur z Prato, różowy marmur i pasek mięsa w lardo (toscana-dio.ts) */
 .fm .d-prato { fill: #3f6b58; } .fm .d-rosa { fill: #d9a091; } .fm .d-lardo { fill: #e3a596; }
+/* popiół Etny i Stromboli, czarna lawa, bakłażan i cytryna (sicilia-dio.ts) */
+.fm .d-ash { fill: #8a807b; } .fm .d-ash2 { fill: #6a615e; } .fm .d-lava { fill: #4c484b; } .fm .d-lava2 { fill: #373437; }
+.fm .d-aub { fill: #4b2a57; } .fm .d-lemon { fill: #f0c93a; }
 
 /* ---------- ruch (bez animacji budowania: mapa stoi gotowa, rusza się tylko życie na niej) ---------- */
 @keyframes fm-flick { 0% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.92, 1.1) skewX(-4deg); } 50% { transform: scale(1.05, 0.9) skewX(3deg); } 75% { transform: scale(0.96, 1.06) skewX(-2deg); } 100% { transform: scale(1, 1) skewX(0); } }

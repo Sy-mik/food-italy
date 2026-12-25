@@ -11,7 +11,7 @@ Pierwsza wersja z 12 grudnia 2026 opisywała naklejki (wzór: Pizzo i Tropea w `
 
 Liczby niżej pochodzą z tego kodu. Na mapie 1 jednostka = 1 km, jak w `regions/flat/`.
 
-**Stan kodu:** od 21 grudnia 2026 diorama jest domyślna na Sardynii (decyzja Szymona, D-114), na planszy i w płynnym przybliżaniu mapy kraju (tam rama tylko w fokusie regionu). Rysuje ją SVG, a teren i morze to obraz z `dio-paint.ts`; `?dio=off` przywraca dawny wygląd. Bez paralaksy, wstawania i kołysania figurek (są tylko na Canvas). 22 grudnia 2026 doszła Sycylia (B-246), na razie z dawnymi winietami; ląd sąsiada za morzem (Kalabria) to blady arkusz (`splitCoast` w `dio-paint.ts`), a granica na lądzie wymaga jeszcze maski. Region może mieć własne ramy (`frames`, losowane przy wejściu, `frame.ts`): Sycylia ma majolikę w kolorach Caltagirone, samą albo z cytrynami. W lewym dolnym rogu ramy rośnie klikalna roślina regionu (`src/region-plant.ts`, prototyp B-251: opuncja). Pozostałe mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
+**Stan kodu:** od 21 grudnia 2026 diorama jest domyślna na Sardynii (decyzja Szymona, D-114), na planszy i w płynnym przybliżaniu mapy kraju (tam rama tylko w fokusie regionu). Rysuje ją SVG, a teren i morze to obraz z `dio-paint.ts`; `?dio=off` przywraca dawny wygląd. Bez paralaksy, wstawania i kołysania figurek (są tylko na Canvas). 22 grudnia 2026 doszła Sycylia (B-246), a 25 grudnia jej winiety w tym stylu (`sicilia-dio.ts`); ląd sąsiada za morzem (Kalabria) to blady arkusz (`splitCoast` w `dio-paint.ts`), a granica na lądzie wymaga jeszcze maski. Region może mieć własne ramy (`frames`, losowane przy wejściu, `frame.ts`): Sycylia ma majolikę w kolorach Caltagirone, samą albo z cytrynami. W lewym dolnym rogu ramy rośnie klikalna roślina regionu (`src/region-plant.ts`, prototyp B-251: opuncja). Pozostałe mapy w repo wciąż wyglądają według naklejek z 12 grudnia (SVG, `unfilter.ts`, `base.ts`). Przejście opisuje `PLAN-MAPY-PAPIER.md`, kroki 3–5:
 
 - silnik na Canvas, najpierw Sardynia za `?render=canvas` (B-056): zrobione;
 - winiety Sardynii w nowym stylu (B-013): zrobione (`VIG_DIO` w `art-dio.ts`, `dio.vig` w `sardegna-board.ts`), na mapie SVG od 21 grudnia; `VIG` zostaje pod `?dio=off`; duża karta Sardynii pokazuje od B-067 własne sceny wszystkich miejsc, a nie winiety.
@@ -49,6 +49,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
    - Dopisane przy Toskanii: zielony marmur z Prato `#3f6b58`, różowy marmur `#d9a091`, pasek mięsa w lardo `#e3a596`.
    - Dopisane przy winietach Sardynii (B-013): ściana w cieniu `#d9c6a0`, kamień w cieniu `#9b9080`, trzcina w cieniu `#b38c3e`, ciemne liście `#476d38`, ciemna trawa `#959a5c`, ogień `#d9502f`, `#f29b38` i `#ffe08a` (z próby), chleb `#ecc983` i przypieczony `#c9944a`, skórka sera `#c4a15e`, granit `#d6ccbc` i w cieniu `#ac9f8c`, korek `#b4532a`, porfir `#b65a3c` i w cieniu `#8e4029`, ryba `#b9c4c2`, bottarga `#c8742a` i jej odblask `#e6a85a`, ciasto `#f3e6c2`, blacha `#a7a49b`, dym `#e6dfd2`.
    - Dopisane przy winietach Lombardii (B-258): marmur `#f3e4da` i w cieniu `#cfbab1`, kobalt witraży `#2b5a8c`, dynia `#d9772b` i w cieniu `#b4571d`, kwitnąca gryka `#e6b0ad`, ryj `#c97f7c`, świnia `#ecb9a8` i w cieniu `#d39a8a`, jasna kapusta `#a9c07a`, żyłki gorgonzoli `#3b7f86`.
+   - Dopisane przy winietach Sycylii: popiół wulkanu `#8a807b` i w cieniu `#6a615e`, czarna lawa `#4c484b` i w cieniu `#373437`, bakłażan `#4b2a57`, cytryna `#f0c93a`.
    - W kodzie to klasy `d-*` w `flat.css`.
    - Papier etykiet: `#fbf3df`. Tekst: `#3b2e22`, drugi wiersz `#7a6a58`.
 
@@ -108,7 +109,8 @@ Wzory: Lacjum (sąsiedzi na lądzie) i Sycylia (wyspa). Zasada Szymona z 22 grud
 5. **Region bez morza** (Lombardia): granica dookoła działa z tą samą maską, a duże jeziora potrzebują `lakes: true`, bo wąska woda tonie w cieniu arkuszy. Ramy Lombardii: ostrołuki z witrażami Duomo albo kłosy ryżu z dyniami, obie z biscione Viscontich.
 6. **Morze i duże jezioro naraz** (Wenecja Euganejska): `lakes` jako prostokąt [x, y, w, h] km wokół jeziora (Garda), bo `true` zamalowałoby też morze. Lagunę, która w granicy ISTAT jest lądem, w fokusie kryje woda z `dioCutout`. Ramy: koronka z Burano albo murrine z Murano, obie z lwem św. Marka.
 7. **Nazwy krain i miast** nie mogą leżeć pod obrazkami miejsc: zakryta sama przeskakuje na wolne miejsce obok albo znika (`settleNames` w `src/map/place-icons.ts`). Ważna nazwa, która znika, wymaga ręcznego przesunięcia. Toskania przesuwa je przez `geo.areas` (Chianti, Garfagnana), opuszcza Grosseto, a winiety Livorno i Val di Chiana są niskie po stronie sąsiedniego miasta (Piza, Arezzo). Ramy: papier marmurkowy albo biało-zielony marmur katedry, obie z lilią Florencji.
-8. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
+8. **Winieta mieści się w swoim polu od góry.** Na Sycylii obrazki stoją blisko siebie: karteczka Acireale zakrywa górę obrazka Katanii, a za wysoka kopuła Modiki zasłaniała nazwę Iblei. Dlatego Etna w Katanii jest niska i dymi w lewo, a pełny stożek ma tylko ona; Bronte ma sam stok lawy, Acireale kiosk.
+9. **Tytuł** tam, gdzie nie zasłania go minimapa i nie ucina telefon (`titleAt`).
 
 ## Sprawdzenie
 
