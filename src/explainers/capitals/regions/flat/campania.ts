@@ -13,6 +13,7 @@
 import GEO from '../data/campania.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, buffalo, flatHouse, fruitTree, house, lonlat, ripples, sea, smoke, table } from './kit';
+import { VIG_DIO } from './campania-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Campania as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines of the Sannio, the Irpinia and the Cilento, with Vesuvius rising beside the Gulf of Naples and the neighbours left as one pale sheet. Five of the places lie within 30 km of Naples, so their pictures stand around the gulf with a line to the real spot, and the city’s own places are three stamps in the water. Pick a place to open its big card.';
@@ -76,6 +77,8 @@ const VIG: Record<string, string> = {
     <path class="c-white o" d="M4 80v-6h20v6z"/><path class="c-fish o" d="M8 74c1-2 4-2 5 0-1 1-4 1-5 0zM15 74c1-2 4-2 5 0-1 1-4 1-5 0z"/>`,
 };
 
+/** próg jak isPhone() w bottom-sheet.ts; tamtego nie można tu wczytać, bo ten plik czyta też Node (scripts/build-pages.ts) */
+const PHONE = typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches;
 const { poly } = lonlat(GEO.center);
 const M = GEO.marks as Record<string, number[]>;
 const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y] = M[k];
@@ -85,7 +88,7 @@ export const REGION: FlatRegion = {
   city: 'napoli', code: '15', name: 'Campania',
   geo: GEO,
   bands: ['100', '400', '800', '1200', '1600'],
-  vig: VIG,
+  vig: VIG, dio: { vig: VIG_DIO },
   vigW: 24, ui: 1.05,
   spots: {
     vesuvio: { vig: 'vesuvio', off: [30, -18] },
@@ -98,9 +101,10 @@ export const REGION: FlatRegion = {
     sea: { stamp: [-12, 31], short: 'The gulf' },
   },
   cityVig: 'napoli', cityOff: [13, -30],
-  // lupa miasta na morzu na południowy zachód: wokół Neapolu nie ma miejsca (Pozzuoli, Wezuwiusz, Sorrento)
+  // lupa miasta na morzu, bo wokół Neapolu nie ma miejsca (Pozzuoli, Wezuwiusz, Sorrento). Komputer: zatoka Salerno, bo w lewym
+  // dolnym rogu ramy stoi roślina (region-plant.ts). Telefon: na zachodzie, bo tu lupa w zatoce wypycha karteczki poza region
   inset: {
-    off: [-41, 64], r: 30, center: [14.2520, 40.8405], span: 1.9, title: 'Napoli · centro',
+    ...(PHONE ? { off: [-41, 64], r: 30 } : { off: [19, 65], r: 25 }), center: [14.2520, 40.8405], span: 1.9, title: 'Napoli · centro',
     // punkty z OpenStreetMap. Pizzeria nie ma w opisie adresu: stoi przy Via dei Tribunali, ulicy pizzerii
     at: {
       pizzeria: [14.2590, 40.8515], // Via dei Tribunali
@@ -117,8 +121,9 @@ export const REGION: FlatRegion = {
   towns: { benevento: 'Benevento', salerno: 'Salerno' },
   outAreas: ['Lazio', 'Molise', 'Puglia', 'Basilicata'], seas: ['Mar Tirreno'],
   decor: peak('cervati', 'Monte Cervati 1899 m', 2, 1)
-    + `<g color="#fbf4e4">${compass(-26, 74, 0.9)}</g>${scaleBar(-28, 112, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-110, 98, 0.32)}${mapBoat(8, 78, 0.3)}</g>`,
+    + `<g color="#fbf4e4">${compass(-52, 90, 0.9)}</g>${scaleBar(-30, 101, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-100, 52, 0.32)}${mapBoat(30, 92, 0.3)}</g>`,
   frame: [-120, -120, 120, 120],
+  frames: ['fm-frame-ciuccio fm-frame-vietri', 'fm-frame-amalfi fm-frame-seta'],
   // granica lądowa z Lazio, Molise, Apulią i Basilicatą: północ i wschód, bez wybrzeża
   borderClip: poly([[13.6, 41.35], [13.75, 41.15], [14.2, 41.1], [14.5, 41.0], [15.2, 40.75], [15.5, 40.4], [15.65, 40.05], [15.9, 39.95], [16.4, 40.6], [16.0, 41.6], [13.6, 41.7]]),
 };

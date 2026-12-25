@@ -67,6 +67,18 @@ const kale = () => {
     <path d="${GROUND}" fill="#8a6a45"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#6f5436"/></svg>`;
 };
 
+/** San Marzano przy palikach: podłużne pomidory w gronach, po prawej jedno jeszcze zielone */
+const tomatoes = () => {
+  const LEAF = 'M0 0c-6-3-9-8-8-14-5-1-8-5-8-10 5-1 8 0 11 3 0-6 2-10 6-14 4 4 5 9 4 14 4-2 7-2 11 0-1 5-4 8-9 9 1 5-1 9-7 12z', FRUIT = 'M0-16C6-17 8.500-11 8-3 7.600 5 8 12 4.500 17 2.500 19.500-2.500 19.500-4.500 17-8 12-7.600 5-8-3-8.500-11-6-17 0-16z';
+  const VINE = 'M80 178C70 150 92 128 80 100 72 76 90 54 82 22M80 122C62 118 50 108 46 92M81 98C100 94 112 84 116 68M80 104C94 98 108 96 118 104M78 126C64 118 52 116 42 118M80 62C66 58 58 48 58 36', GROUND = 'M6 190c4-14 18-20 34-18 26-8 58-8 84 0 16-2 30 4 34 18z', STAKES = 'M58 180l5-168M106 180l-5-168M54 60h56M52 122h60';
+  const leaves = [[46, 96, -34, 1.150], [118, 72, 30, 1.150], [58, 40, -28, 1], [84, 46, 6, 1.150], [104, 40, 40, 0.900], [30, 124, -60, 0.950], [122, 108, 58, 0.900], [80, 78, 4, 0.950], [56, 154, -50, 1], [112, 152, 48, 1]].map(([x, y, a, s]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+  const fruits = [[36, 130, 8], [52, 134, -6], [44, 152, 2], [100, 112, 8], [116, 118, -8], [108, 136, 2], [66, 84, 6], [80, 90, -6], [128, 140, -14], [80, 128, 3]].map(([x, y, a]) => `translate(${x} ${y}) rotate(${a})`);
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${leaves.map((t) => `<path d="${LEAF}" transform="${t}"/>`).join('')}${fruits.map((t) => `<path d="${FRUIT}" transform="${t}"/>`).join('')}<path d="${VINE}${STAKES}" fill="none" stroke-width="11"/><path d="${GROUND}"/></g>
+    <path d="${STAKES}" stroke="#a9763f" stroke-width="4" stroke-linecap="round"/><path d="${VINE}" fill="none" stroke="${G2}" stroke-width="3.600" stroke-linecap="round"/>${leaves.map((t, i) => `<g transform="${t}"><path d="${LEAF}" fill="${[G, G3, G2][i % 3]}"/><path d="M0-1C-1-10 0-20 1-30" fill="none" stroke="${CREAM}" stroke-width="1.200" stroke-linecap="round" opacity=".6"/></g>`).join('')}
+    ${fruits.map((t, i) => { const [c, c2] = i === 8 ? [G3, G] : [['#d9502f', '#c2452f'][i % 2], '#a53322']; return `<g transform="${t}"><path d="${FRUIT}" fill="${c}"/><path d="M3-16C7-15 8.400-10 8-3 7.600 5 8 12 4.500 17 3.500 18.300 2 18.900.5 18.900 5 10 5-4 3-16z" fill="${c2}"/><ellipse cx="-4" cy="-5" rx="1.400" ry="5" fill="#fff" opacity=".4"/><path d="M-8-15l6-1 2-6 2 6 6 1-6 2.600L0-9l-2-3.400z" fill="${G2}"/></g>`; }).join('')}
+    <path d="${GROUND}" fill="#6b5a50"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#4c4240"/></svg>`;
+};
+
 const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
@@ -74,6 +86,8 @@ const PLANTS: Record<string, { art: () => string; id: string; name: string; it: 
     text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.' },
   '09': { art: kale, id: 'cavolo-nero', name: 'Tuscan kale', it: 'Cavolo nero', season: 'November to February, best in January and February',
     text: 'Tuscan cooks say it is only good after the first frost. It is the backbone of ribollita.' },
+  '15': { art: tomatoes, id: 'tomato', name: 'San Marzano tomatoes', it: 'Pomodoro San Marzano DOP', season: 'July to September, best in August',
+    text: 'Long, thick-fleshed plum tomatoes. Families still bottle a year of passata in August.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
 };

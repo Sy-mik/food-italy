@@ -428,13 +428,18 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-giglio::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-toscana-giglio.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
 .fm-frame-marbled { border-image-source: url('./frame-toscana-marbled.svg'); }
 .fm-frame-marble { border-image-source: url('./frame-toscana-marble.svg'); }
+/* Kampania: ceramika z Vietri sul Mare z osiołkiem (jego znak od warsztatu Dölkera) albo jedwab z San Leucio z herbem regionu (czerwony pas na bieli) */
+.fm-frame-ciuccio::before, .fm-frame-amalfi::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-campania-ciuccio.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+.fm-frame-amalfi::before { background-image: url('./frame-campania-shield.svg'); }
+.fm-frame-vietri { border-image-source: url('./frame-campania-vietri.svg'); }
+.fm-frame-seta { border-image-source: url('./frame-campania-seta.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-dio-on .cp-mini { left: 26px; top: 26px; }
 .fm-dio-on .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
-  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before { top: -11px; }
+  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before { top: -11px; }
   .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
 }
 
