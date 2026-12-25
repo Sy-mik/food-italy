@@ -37,6 +37,10 @@ export function createRelief(parent: SVGGElement, before: Element | null, projec
     g.append(p);
     return p;
   });
+  // białe szczyty Alp, najwyższy arkusz: osobna grupa z tego samego powodu co rzeki niżej
+  const snowcaps = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  snowcaps.setAttribute('class', 'peaks');
+  g.after(snowcaps);
   // rzeki w osobnej grupie nad spodem: ?fun=paper chowa .relief-base i wstawia obraz lądu zaraz za nią
   const water = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   water.setAttribute('class', 'rivers');
@@ -48,6 +52,7 @@ export function createRelief(parent: SVGGElement, before: Element | null, projec
     return p;
   });
   return () => {
+    snowcaps.setAttribute('d', toPath(data.peaks, projection));
     layers.forEach((l, i) => paths[i].setAttribute('d', toPath(l, projection)));
     rivers.forEach((l, i) => streams[i].setAttribute('d', toPath([l], projection, '')));
   };

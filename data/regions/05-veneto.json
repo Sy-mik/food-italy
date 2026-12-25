@@ -339,11 +339,12 @@
       "guide": {
         "history": "Radicchio reached the Treviso area in the 16th century as food for the poor. The first radicchio show was held in December 1900 by the agronomist Giuseppe Benzi. It has had the IGP mark since 1996.",
         "order": "It is a winter vegetable. Try it raw in a salad, or cooked in a first or second course. There is even beer and gin flavoured with it.",
-        "good": "The late one, tardivo, has long, narrow, crisp leaves that curl in at the tip, wine red with a white rib. It is only pleasantly bitter. It is picked after two frosts, then kept in spring water in the dark. The early one, precoce, has wider leaves and is more bitter."
+        "good": "The late one, tardivo, has long, narrow, crisp leaves curling in at the tip, wine red with a white rib. It is pleasantly bitter, picked from October, by tradition after two frosts, then kept in spring water in the dark. The early one, precoce, has wider leaves: the rules call it slightly bitter, others more bitter."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso",
-        "https://www.qualigeo.eu/prodotto-qualigeo/radicchio-rosso-di-treviso-igp/"
+        "https://www.qualigeo.eu/prodotto-qualigeo/radicchio-rosso-di-treviso-igp/",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F4%252F3%252FD.9de3177ec14e5e17ba57/P/BLOB%3AID%3D3343/E/pdf?mode=download"
       ]
     },
     {
@@ -371,7 +372,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Cow's milk cheese from the Asiago plateau, sold fresh and mild (pressato) or aged and sharp (d'allevo)."
+        "en": "Cow's milk cheese first made on the Asiago plateau and now also on the plain below it, sold fresh and mild (pressato) or aged and sharp (d'allevo)."
       },
       "guide": {
         "ingredients": [
@@ -380,13 +381,14 @@
           "salt"
         ],
         "history": "Cheese has been made on the Asiago plateau for about a thousand years, at first from sheep's milk. Cows took over from around 1500. When the First World War front ran across the plateau, people left and took the craft down to the plains. The fresh type came only in the 1940s.",
-        "order": "Choose by age: fresh, sold after 20 days or more, or aged, from 4 months to more than 15. Drink a light white or rosé with the fresh one and a fuller red with the old one.",
+        "order": "Choose by age: fresh, sold after 20 days or more, or aged, from 3 months to more than 15. Drink a light white or rosé with the fresh one and a fuller red with the old one.",
         "good": "The fresh one is soft, buttery, white or pale straw, with uneven holes and a taste of milk and cream. With age it turns hard, grainy and deep yellow, and the taste gets strong and a little sharp."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Asiago_(formaggio)",
         "https://www.asiagocheese.it",
-        "https://www.asiagocheese.it/en/"
+        "https://www.asiagocheese.it/en/",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/7%252F3%252F2%252FD.86bf75bb5173e37b5ed1/P/BLOB%3AID%3D3340/E/pdf?mode=download"
       ]
     },
     {

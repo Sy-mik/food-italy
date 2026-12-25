@@ -197,6 +197,8 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 /* w trakcie zoomu i przesuwania (klasa od main.ts) bez tego obrysu: wierzchołki wybrzeża obrysowane w każdej klatce zjadały
    najgorsze klatki zoomu (B-209); granice regionów rysuje dalej .reg-borders, a obrys wraca po geście */
 #map.relief.zooming .region { stroke: none; }
+/* białe szczyty Alp (src/map/relief.ts): ciepła biel papieru, bez kliknięć */
+.peaks { fill: #f8f3e6; pointer-events: none; }
 /* główne rzeki (src/map/relief.ts): kolor morza, stała grubość na ekranie jak granice, bez kliknięć */
 .rivers { fill: none; stroke: var(--sea); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .rivers path { vector-effect: non-scaling-stroke; }
