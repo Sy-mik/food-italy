@@ -446,6 +446,12 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .place-icons .seamless-sticker { outline: none; }
 .place-icons .pi-art { transition: transform 0.15s; }
 .place-icons .seamless-sticker:is(:hover, :focus-visible, .on) .pi-art { transform: scale(1.35); }
+/* ?pop: winiety leżą w czasie dolotu, potem wstają od podstawy, a dania wyskakują na karteczki */
+.place-icons.pi-flat .pi-art, .place-icons.pi-flat .seamless-puck > * { transform: scaleY(0); transition: none; }
+.place-icons.pi-rise .pi-art { animation: pi-rise 0.62s var(--pi-wait, 0ms) cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }
+.place-icons.pi-rise .seamless-puck > * { animation: pi-hop 0.3s calc(var(--pi-wait, 0ms) + 380ms) ease-out backwards; }
+@keyframes pi-rise { 0% { transform: scaleY(0) skewX(-28deg); } 45% { transform: scaleY(1.16) skewX(7deg); } 70% { transform: scaleY(0.93) skewX(-3deg); } 100% { transform: none; } }
+@keyframes pi-hop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: none; } }
 .place-icons .pi-shade { fill: #1d1208; fill-opacity: 0.38; }
 .place-icons .pi-box { fill: #fbf3df; }
 .place-icons .on .pi-box { fill: #fff3d4; stroke: #b8321f; }
