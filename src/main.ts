@@ -84,8 +84,8 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Regiony w stylu dioramy (Lombardia, Wenecja Euganejska, Toskania, Lacjum, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-const dioramas = new Set(DIORAMA ? ['03', '05', '09', '12', '19', '20'] : []);
+/** Regiony w stylu dioramy (Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+const dioramas = new Set(DIORAMA ? ['03', '05', '09', '12', '15', '19', '20'] : []);
 /** ich własne ramy (R.frames) po wczytaniu mapy */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
@@ -102,7 +102,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '16': () => Promise.all([import('./explainers/capitals/regions/flat/puglia'), import('./map/clip/puglia.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '15': () => Promise.all([import('./explainers/capitals/regions/flat/campania'), import('./map/clip/campania.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+    .then(([m, c]) => (dioramas.has('15') ? { R: { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, clip: c.default, dio: true } : { R: m.REGION, clip: c.default })),
   '14': () => Promise.all([import('./explainers/capitals/regions/flat/molise'), import('./map/clip/molise.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   // paczka 2 B-096 (B-104): centrum
