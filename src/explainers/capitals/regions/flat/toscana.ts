@@ -13,7 +13,6 @@
 import GEO from '../data/toscana.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, cauldron, cheeseShelf, cow, cypress, dome, house, lonlat, mountain, rider, ripples, sea, sheep, table, tower, wheat } from './kit';
-import { VIG_DIO } from './toscana-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Tuscany as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines, the Apuan Alps and Monte Amiata, with Elba and the smaller islands off the coast and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are. Florence’s own places are four stamps beside the city. Pick a place to open its big card.';
@@ -90,7 +89,7 @@ export const REGION: FlatRegion = {
   // nazwy odsunięte od obrazków miejsc: Chianti na północ od Sieny, Garfagnana na wschód od Colonnaty, morze pod Pianosą
   geo: { ...GEO, areas: { ...GEO.areas, Chianti: [13, -33], Garfagnana: [-36, -78], 'Mar Tirreno': [-46, 98] } },
   bands: ['100', '300', '600', '1000', '1500'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 30, ui: 1.25,
   spots: {
     chianina: { vig: 'chianina', off: [26, -6], name: 'Val di Chiana' },

@@ -18,7 +18,6 @@ import GEO from '../data/sicilia.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, cow, crate, dome, dryWall, house, mountain, olive, palm, ripples, sea, smoke, table, tower, tree, vines, awning } from './kit';
 import type { FlatRegion } from './region';
-import { VIG_DIO } from './sicilia-dio';
 
 export const LEDE = 'All of Sicily as a paper map, north at the top: the island is cut from stacked sheets of paper, pale on the coast and darker up the Peloritani, the Nebrodi and the Madonie to Etna, with the Aeolian Islands in the north-east and the tip of Calabria left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the five places inside Palermo are stamps in the sea east of the city. Pick a place to open its big card.';
 export const ALT = 'Paper-cut map of Sicily with north at the top: the Madonie, the Nebrodi and the Peloritani are dark green in the north, Etna rises on the east coast and the Iblei plateau fills the south-east; the Aeolian Islands lie off the north-east coast and the tip of Calabria is pale beyond the Strait of Messina. Paper stickers mark the food places: Palermo with a cathedral with four towers and three red domes, and five dish stamps in the sea; black lava houses, aubergine crates and a fish stall under smoking Etna at Catania; a granita kiosk with brioche on the Etna coast; salt pans with a windmill and heaps of salt under roof tiles at Trapani; pistachio trees on black lava at Bronte; a walled baglio with casks and vines at Marsala; an olive grove in the Belice valley; the tuna fishery of Scopello on a cove with rock stacks; caper terraces on Salina with Stromboli smoking behind; the beach stalls of Mondello under Monte Pellegrino; the baroque town of Modica with a bar of chocolate; and cows between dry-stone walls with Ragusano cheese hanging in pairs on the Ragusa plateau.';
@@ -146,9 +145,10 @@ const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y
 
 export const REGION: FlatRegion = {
   city: 'palermo', code: '19', name: 'Sicilia',
-  geo: GEO,
+  // nazwa cieśniny niżej: na telefonie zasłaniała ją karteczka Castelvetrano
+  geo: { ...GEO, areas: { ...GEO.areas, 'Canale di Sicilia': [-52, 118] } },
   bands: ['150', '400', '800', '1300', '2200'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 34, ui: 1.4,
   spots: {
     catania: { vig: 'catania', off: [66, 26], name: 'Catania' },
@@ -191,7 +191,7 @@ export const REGION: FlatRegion = {
   towns: { messina: 'Messina', siracusa: 'Siracusa', agrigento: 'Agrigento', enna: 'Enna', caltanissetta: 'Caltanissetta' },
   outAreas: ['Calabria'], seas: ['Mar Tirreno', 'Mar Ionio', 'Canale di Sicilia'],
   decor: peak('etna', 'Etna', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
+    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 138, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
   titleAt: [22, -150], // nad Liparami: na telefonie róg kadru jest ucięty
   frames: ['fm-frame-maiolica', 'fm-frame-maiolica fm-frame-lemon'],
   frame: [-205, -216, 215, 165],

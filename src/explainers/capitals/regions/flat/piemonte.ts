@@ -13,7 +13,6 @@
 import GEO from '../data/piemonte.flat.json';
 import { compass, scaleBar } from './art';
 import { cauldron, cheeseShelf, cow, house, mountain, person, tree, vines } from './kit';
-import { VIG_DIO } from './piemonte-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Piedmont as a paper map, north at the top: the land cut from stacked sheets of paper, darkest on the Alps that ring it on three sides, from Monviso to the Ossola, and pale on the plain and the hills of the Langhe and the Monferrato, with the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and Turin’s own places are four stamps west of the city. Pick a place to open its big card.';
@@ -74,7 +73,7 @@ export const REGION: FlatRegion = {
   geo: { ...GEO, areas: { ...GEO.areas, 'Lago Maggiore': [85, -48], 'France': [-95, 55], 'Lombardia': [88, -6], 'Switzerland': [-24, -119], 'Valle d’Aosta': [-52, -64] } },
   lakes: [-400, -400, 800, 392], // same jeziora na północy: na południu kadru jest Morze Liguryjskie
   bands: ['200', '500', '1000', '2000', '3000'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 36, ui: 1.3,
   spots: {
     langhe: { vig: 'langhe', off: [36, 4] },
