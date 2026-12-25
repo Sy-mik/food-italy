@@ -139,7 +139,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   // B-124: Sycylia (mapa z papieru zamiast pixel-artu, D-050)
   '19': () => Promise.all([import('./explainers/capitals/regions/flat/sicilia'), import('./map/clip/sicilia.json')])
     // diorama bez maski: warstwy morza sięgają 26 km od brzegu, a ląd Kalabrii wycina samo malowanie (dioCutout)
-    .then(([m, c]) => (dioramas.has('19') ? { R: m.REGION, dio: true } : { R: m.REGION, clip: c.default })),
+    .then(([m, c]) => (dioramas.has('19') ? { R: { ...m.REGION, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, dio: true } : { R: m.REGION, clip: c.default })),
 };
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
