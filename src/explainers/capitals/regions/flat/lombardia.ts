@@ -15,7 +15,6 @@
 import GEO from '../data/lombardia.flat.json';
 import { compass, scaleBar } from './art';
 import { beam, cauldron, cheeseShelf, cow, fruitTree, house, mountain, person, pig, poplar, ripples, tower, vines } from './kit';
-import { VIG_DIO } from './lombardia-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Lombardy as a paper map, north at the top: the land cut from stacked sheets of paper, flat and pale on the Po plain and darker up through the Prealps to the Alps on the Swiss border, with the great lakes cut out in blue and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the gorgonzola cellar stands just across the Ticino, in Piedmont. Pick a place to open its big card.';
@@ -106,7 +105,7 @@ export const REGION: FlatRegion = {
   geo: { ...GEO, areas: { ...GEO.areas, 'Valcamonica': [14, -34], 'Pianura Padana': [2, 47], 'Piemonte': [-118, -50], 'Lago Maggiore': [-88, -8], 'Lago di Como': [-25, -41], 'Lago d’Iseo': [28, -17], 'Lago di Garda': [29, 4] } },
   lakes: true,
   bands: ['100', '300', '1000', '2000', '3000'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 28, ui: 1.15,
   spots: {
     risaia: { vig: 'risaia', off: [-28, 24] },

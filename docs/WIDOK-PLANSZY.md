@@ -716,3 +716,7 @@ Za flagą `?pop`, domyślny widok bez zmian. Kod: `lay` i `rise` w `src/map/plac
 - **Test:** `node scripts/check-pop.mjs <adres>`.
 
 Niesprawdzone: prawdziwy iPhone, Safari, Firefox i słaby komputer (kod pomija tam ruch przez `still` z `motion-off.ts`).
+
+## Płaska mapa domyślnie, diorama za flagą (25 grudnia 2026)
+
+Wszystkie regiony mają płaską mapę z papieru, na planszy, w fokusie na mapie kraju i na kartach miejsc. Diorama siedmiu regionów (rama, roślina, cienie i winiety `*-dio.ts`) działa tylko z `?dio=on`. Bez flagi jej kod się nie wczytuje: winiety dokłada `flat/dio-vigs.ts`, a `dio-paint.ts` wczytuje się razem z dioramą, `?hq` albo `?render=canvas`.

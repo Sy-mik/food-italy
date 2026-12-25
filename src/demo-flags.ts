@@ -38,9 +38,9 @@ export const HQ = q.has('hq');
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts); jej fokus jest wtedy wektorowy.
 export const PIXEL = q.has('pixel');
 
-// Diorama z papieru (docs/NAKLEJKI.md, D-114): domyślny wygląd mapy Sardynii i Sycylii na planszy i w płynnym przybliżaniu;
-// ?dio=off przywraca dawne naklejki (do porównania).
-export const DIORAMA = q.get('dio') !== 'off';
+// ?dio=on (do porównania): diorama z papieru (docs/NAKLEJKI.md, D-114) w Lombardii, Wenecji Euganejskiej, Toskanii, Lacjum, Kampanii,
+// na Sycylii i Sardynii. Od 25 grudnia 2026 domyślna jest wszędzie płaska mapa z papieru, a kod dioramy wczytuje się tylko z flagą.
+export const DIORAMA = q.get('dio') === 'on';
 
 // Danie kliknięte w dużej kartce miejsca rozkłada się na niej jak złożona kartka papieru (B-255, openSheet
 // w explainers/capitals/regions/flat/card.ts); domyślne, ?dishcard=off zamyka kartkę i otwiera panel, jak dawniej (do porównania).

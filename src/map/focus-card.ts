@@ -61,9 +61,9 @@ let cur: Loaded | null = null;
 function load(code: string): Promise<Loaded | null> {
   let p = loaded.get(code);
   if (!p) {
-    p = (CARD_DATA[code]?.() ?? Promise.resolve(null)).then((d) => {
+    p = (CARD_DATA[code]?.() ?? Promise.resolve(null)).then(async (d) => {
       if (!d) return null;
-      const [R, tags] = d, TAGS: (TagInfo | null)[] = [null, ...tags];
+      const R = DIORAMA ? await (await import('../explainers/capitals/regions/flat/dio-vigs')).withDio(d[0]) : d[0], tags = d[1], TAGS: (TagInfo | null)[] = [null, ...tags];
       const card = createFlatCard(R, TAGS, {
         // nad całą stroną (także nad panelem i kartą od dołu na telefonie): fm-card-over w flat.css
         place: () => ({ parent: document.body, phone: !!ops?.phone(), cls: 'fm-card-over' }),
@@ -87,7 +87,7 @@ export function prefetch(code: string) { void load(code); }
 export async function placeRows(code: string, ids: string[]) {
   const l = await load(code);
   if (!l) return [];
-  const { R } = l, vigs = { ...R.vig, ...(DIORAMA ? R.dio?.vig : undefined) };
+  const { R } = l, vigs = { ...R.vig, ...R.dio?.vig };
   return ids.flatMap((id) => {
     const t = l.TAGS.find((x) => x?.id === id);
     if (!t || !l.R.spots[id]) return [];

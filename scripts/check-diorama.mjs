@@ -1,4 +1,4 @@
-// Diorama Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
+// Diorama (tylko z ?dio=on) Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
 // spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 async function region(city, code, land, hole, motion = 'reduce') {
   const p = await (await browser.newContext({ viewport: { width: 1360, height: 860 }, reducedMotion: motion })).newPage();
   await p.addInitScript(() => { Math.random = () => 0; });
-  await p.goto(`${B}/#explainer/capitals/${city}`);
+  await p.goto(`${B}/?dio=on#explainer/capitals/${city}`);
   await p.locator('#map-wrap.dio-frame').waitFor();
   // krycie obrazu spodu w punktach mapy (km od środka, zapas bitmapy 32 km)
   const alpha = (at) => p.evaluate(async ([code, [x, y]]) => {

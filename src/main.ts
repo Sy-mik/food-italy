@@ -84,12 +84,12 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Regiony w stylu dioramy (Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+/** Z ?dio=on regiony w stylu dioramy (Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
 const dioramas = new Set(DIORAMA ? ['03', '05', '09', '12', '15', '19', '20'] : []);
 /** ich własne ramy (R.frames) po wczytaniu mapy */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
-  // Sardynia w stylu dioramy (D-114; ?dio=off: dawne naklejki), z winietami dioramy i ich wielkością jak na planszy
+  // Sardynia z ?dio=on w stylu dioramy (D-114), z winietami dioramy i ich wielkością jak na planszy
   '20': () => (dioramas.has('20')
     ? Promise.all([import('./explainers/capitals/regions/flat/sardegna'), import('./explainers/capitals/regions/flat/art-dio')])
       .then(([m, d]) => ({ R: { ...m.SARDEGNA_MAP, vig: { ...m.SARDEGNA_MAP.vig, ...d.VIG_DIO }, vigW: 29 }, dio: true }))
@@ -142,6 +142,13 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => (dioramas.has('19') ? { R: { ...m.REGION, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, dio: true } : { R: m.REGION, clip: c.default })),
 };
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
+/** mapa regionu; z ?dio=on z winietami dioramy, które bez flagi się nie wczytują (dio-vigs.ts) */
+async function paperMap(code: string) {
+  const m = await SEAMLESS_REGIONS[code]();
+  if (!m.dio) return m;
+  const { withDio } = await import('./explainers/capitals/regions/flat/dio-vigs');
+  return { ...m, R: { ...m.R, vig: { ...m.R.vig, ...(await withDio(m.R)).dio?.vig } } };
+}
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
 /** granice prowincji jednego regionu (fokus wektorowy, B-153), liczone przy pierwszym fokusie regionu */
@@ -413,11 +420,12 @@ let prefetchTimer = 0;
 function prefetchSeamless(code: string) {
   clearTimeout(prefetchTimer);
   if (seamless.has(code) || seamlessLoading.has(code) || !SEAMLESS_CODES.includes(code)) return;
-  prefetchTimer = window.setTimeout(() => void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).catch(() => {}), 120);
+  prefetchTimer = window.setTimeout(() => void Promise.all([import('./map/seamless'), paperMap(code), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).catch(() => {}), 120);
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), SEAMLESS_REGIONS[code](), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip, dio }, tags]) => {
+  void Promise.all([import('./map/seamless'), paperMap(code), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip, dio }, tags]) => {
+    await m.loadExtras();
     const s = m.createSeamless({
       R, clip, dio, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
