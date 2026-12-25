@@ -232,6 +232,7 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
    pieczątka przy stolicy myliłaby się z miejscem dania (np. culurgiones są z Ogliastry, nie z Cagliari) */
 .capital-dish .hit { fill: transparent; }
 .capital-dish use { pointer-events: none; }
+.capital-fig { pointer-events: none; filter: drop-shadow(1px 2px 1px rgb(42 28 18 / 0.45)); }
 .capital.solo .capital-btn, .capital.bare .capital-name { display: none; }
 #map:is(.detail, .region-focus, .layer-passport, .layer-thread, .layer-areas) .capital-dish { display: none; }
 .capital-btn:hover .capital-mark, .capital-btn:focus-visible .capital-mark { transform: scale(1.35); }

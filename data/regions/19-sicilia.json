@@ -29,8 +29,23 @@
         "en": "Fried balls or cones of rice with a filling of ragù, peas or cheese. In Palermo it is a round \"arancina\", in Catania a conical \"arancino\".",
         "pl": "Smażone kule lub stożki z ryżu z nadzieniem (ragù, groszek, ser). W Palermo „arancina” — okrągła, w Katanii „arancino” — stożkowy."
       },
+      "guide": {
+        "ingredients": [
+          "rice",
+          "saffron",
+          "meat ragù",
+          "peas",
+          "caciocavallo or mozzarella",
+          "breadcrumbs"
+        ],
+        "history": "Arab, Norman and hunting-party origin stories are all told, but none is documented. A Palermo dictionary of the 1850s describes a sweet rice dish shaped like an orange, and the savoury version seems to have settled in later that century. On 13 December, Saint Lucy's day, Palermo gives up bread and pasta and eats arancine instead.",
+        "order": "Say arancina in Palermo and arancino in Catania. The two classics are ragù (al ragù, or accarne in Palermo) and butter (al burro, or abburro), which has ham, mozzarella and often béchamel. In Palermo the round one is usually meat and the slightly oval one butter.",
+        "good": "It is freshly fried, with a thin crisp crust, a hot centre and rice grains you can still tell apart. A big pile under a heat lamp usually means a soggy crust."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Arancino"
+        "https://it.wikipedia.org/wiki/Arancino",
+        "https://en.wikipedia.org/wiki/Arancini",
+        "https://doeatbetterexperience.com/blog/arancini-palermo-guide/"
       ]
     },
     {
@@ -60,8 +75,24 @@
         "en": "A crisp fried pastry tube filled with sweetened sheep's milk ricotta, with candied fruit or pistachios.",
         "pl": "Chrupiąca smażona rurka z ciasta wypełniona słodką ricottą owczą, z kandyzowanymi owocami lub pistacjami."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk ricotta",
+          "sugar",
+          "wheat flour",
+          "Marsala",
+          "lard",
+          "candied fruit",
+          "chocolate chips"
+        ],
+        "history": "It began as a Carnival sweet. Tradition credits the harems or the convents of Caltanissetta, but that is legend. A Palermo dictionary of 1751 already describes a thin pastry tube, filled with blancmange. The name comes from the river canes the dough was once rolled around for frying.",
+        "order": "Ask for one filled on the spot. Toppings change with the place: candied orange peel in Palermo, chopped pistachios in Catania. Around Ragusa the ricotta is often from cow's milk and tastes milder.",
+        "good": "The shell is blistered and shatters when you bite it, and the ricotta goes in only when you order, because its moisture softens the pastry. Sheep's ricotta is slightly grainy and not too sweet. Walk past a tray of ready-filled ones."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cannolo_siciliano"
+        "https://it.wikipedia.org/wiki/Cannolo_siciliano",
+        "https://en.wikipedia.org/wiki/Cannoli",
+        "https://doeatbetterexperience.com/blog/best-cannoli-palermo-guide/"
       ]
     },
     {
@@ -89,8 +120,22 @@
         "en": "Pasta with tomato sauce, fried aubergine and grated salted ricotta (ricotta salata).",
         "pl": "Makaron z sosem pomidorowym, smażonym bakłażanem i tartą soloną ricottą (ricotta salata)."
       },
+      "guide": {
+        "ingredients": [
+          "aubergine",
+          "tomato",
+          "ricotta salata",
+          "basil",
+          "short pasta"
+        ],
+        "history": "The dish belongs to Catania, home town of Vincenzo Bellini, who wrote the opera Norma. The usual story is that the playwright Nino Martoglio tasted it and cried “It's a Norma!”, meaning a masterpiece. There is no direct record of that, and the name turns up in writing only decades after his death.",
+        "order": "Expect short pasta such as maccheroni, penne or rigatoni. In Catania, families put extra fried aubergine and the rest of the ricotta salata on the table, so everyone can add more. You will also see pizza alla Norma, with the same topping.",
+        "good": "The aubergine is fried, not stewed into the sauce, and the cheese is ricotta salata: firm, white, salty and grated on top. The classic version stops at tomato and basil, with no capers, wine or pecorino."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pasta_alla_Norma"
+        "https://it.wikipedia.org/wiki/Pasta_alla_Norma",
+        "https://en.wikipedia.org/wiki/Pasta_alla_Norma",
+        "https://www.the-pasta-project.com/rigatoni-pasta-alla-norma/"
       ]
     },
     {
@@ -117,8 +162,22 @@
         "heat": 1
       },
       "description": {
-        "en": "Couscous served with a fragrant fish broth, a trace of Arab influence in western Sicily.",
-        "pl": "Kuskus podawany z aromatycznym bulionem rybnym — ślad wpływów arabskich na zachodzie wyspy."
+        "en": "Couscous served with a fragrant fish broth, a dish western Sicily shares with nearby Tunisia.",
+        "pl": "Kuskus podawany z aromatycznym bulionem rybnym — danie, które zachodnia Sycylia dzieli z pobliską Tunezją."
+      },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "mixed fish such as scorpion fish and grouper",
+          "tomato paste",
+          "Nubia red garlic",
+          "almonds",
+          "parsley",
+          "cinnamon or cloves"
+        ],
+        "history": "It is often called a leftover of Arab rule, but the link is more recent. People from the Trapani area emigrated to Tunisia in the late 19th century, and couscous came back with them. At home they made it with local fish, almonds and garlic.",
+        "order": "The couscous arrives already moistened with fish broth, and you add more to taste. On Pantelleria it comes with fried vegetables as well, and around Erice there is a version with vegetables and no fish.",
+        "good": "The semolina is worked by hand into small grains, steamed over water and left to rest under a cover with the broth, so the grains stay separate and taste of fish. The broth, called ghiotta, mixes several kinds of fish."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cuscus_di_pesce"
@@ -149,6 +208,19 @@
         "en": "A cake of sponge, sweetened ricotta and marzipan, richly decorated with candied fruit.",
         "pl": "Tort z biszkoptu, słodkiej ricotty i marcepanu, bogato dekorowany kandyzowanymi owocami."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk ricotta",
+          "sugar",
+          "sponge cake",
+          "almond paste",
+          "candied fruit",
+          "chocolate chips"
+        ],
+        "history": "A popular but unproven story traces it to Arab rule. The name is on record in the 14th century, and nuns made the cake for Easter: a church synod of 1575 called it indispensable at the feast. The candied squash decoration dates from 1873 and the Palermo pastry cook Salvatore Gulì.",
+        "order": "It is very sweet, so a cassatina, the single-portion size, may be enough. Palermo also has cassata al forno, an older baked version: a shortcrust shell with ricotta and chocolate, without almond paste or candied fruit.",
+        "good": "Looks tell you little: some are plain, with icing and a strip of orange peel, others are covered in fruit. The base should be sweetened ricotta, traditionally from sheep's milk, with sponge and almond paste. Messina's version is less sweet, and Syracuse leaves out the icing."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Cassata_siciliana"
       ]
@@ -178,8 +250,22 @@
       "description": {
         "en": "A soft sesame bun filled with slices of veal spleen and lung fried in lard, plain or with ricotta and caciocavallo."
       },
+      "guide": {
+        "ingredients": [
+          "veal spleen",
+          "veal lung",
+          "lard",
+          "sesame bun",
+          "lemon",
+          "caciocavallo or ricotta"
+        ],
+        "history": "The story goes back to medieval Palermo. Jewish butchers could not take money for slaughtering, so they kept the offal and sold it with bread and cheese. After the Jews were expelled from Sicily in 1492, the city's cheese sellers carried on the trade.",
+        "order": "You will be asked “schettu o maritatu?”, single or married. Schettu is plain, with salt, pepper and lemon. Maritatu adds caciocavallo or ricotta. Look for the stalls at the Vucciria and Ballarò markets.",
+        "good": "The slices are boiled first, then fried in lard while you wait. The seller drains them, squeezes out the extra fat and hands you the bun hot. More spleen and less lung is the better sandwich, since spleen is the prized part."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pani_câ_mèusa"
+        "https://it.wikipedia.org/wiki/Pani_câ_mèusa",
+        "https://www.sbs.com.au/food/article/this-offal-sandwich-can-be-single-or-married/cxq594bj2"
       ]
     },
     {
@@ -207,8 +293,24 @@
       "description": {
         "en": "Bucatini with fresh sardines, wild fennel, raisins, pine nuts and saffron, topped with toasted breadcrumbs."
       },
+      "guide": {
+        "ingredients": [
+          "fresh sardines",
+          "wild fennel",
+          "salted anchovies",
+          "onion",
+          "raisins",
+          "pine nuts",
+          "saffron",
+          "bucatini"
+        ],
+        "history": "It was a seasonal dish: from March to September there are fresh sardines at the market and wild fennel in the fields. The folklorist Giuseppe Pitrè published a recipe without tomato in 1886, and the food writer Pino Correnti calls it the only authentic one.",
+        "order": "Palermo makes it “in bianco”, without tomato. A version with tomato sauce is called “alla milanisa”, and around Agrigento they add tomato paste. In Messina they usually leave out the saffron.",
+        "good": "The sardines are fresh, not from a tin, and the pasta is cooked in the water the fennel was boiled in. It rests for a few minutes before serving and gets toasted breadcrumbs on top."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pasta_con_le_sarde"
+        "https://it.wikipedia.org/wiki/Pasta_con_le_sarde",
+        "https://en.wikipedia.org/wiki/Pasta_con_le_sarde"
       ]
     },
     {
@@ -236,6 +338,21 @@
       "description": {
         "en": "Sardines rolled around a filling of breadcrumbs, raisins, pine nuts and herbs, baked with bay leaves."
       },
+      "guide": {
+        "ingredients": [
+          "sardines",
+          "breadcrumbs",
+          "raisins",
+          "pine nuts",
+          "garlic",
+          "parsley",
+          "orange juice",
+          "bay leaves"
+        ],
+        "history": "The name comes from the beccafico, a small songbird that Sicilian nobles hunted and ate stuffed. People who could not afford it did the same with sardines, the story says, using breadcrumbs and pine nuts for the filling and leaving the tail on to look like the bird's.",
+        "order": "It is a main course that also turns up as a starter, and Palermo's market fry shops sell it. In Palermo the sardines are rolled, baked and served cold. In Catania two are pressed together with caciocavallo in the filling, then breaded and fried.",
+        "good": "In the Palermo version each roll is a single sardine with its tail showing, baked between bay leaves with oil and orange juice. The filling is sweet and savoury at once, from raisins, pine nuts, garlic and parsley."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Sarde_a_beccafico"
       ]
@@ -259,6 +376,21 @@
       },
       "description": {
         "en": "A sweet-and-sour stew of fried aubergine, celery, onion, olives and capers in a tomato sauce with vinegar and sugar."
+      },
+      "guide": {
+        "ingredients": [
+          "aubergine",
+          "celery",
+          "onion",
+          "green olives",
+          "capers",
+          "tomato sauce",
+          "vinegar",
+          "sugar"
+        ],
+        "history": "Nobody is sure where the name comes from. One theory points to capone, the Sicilian name for mahi-mahi, a fish that the rich ate in sweet-and-sour sauce; others replaced the costly fish with aubergine. In the 18th century caponata was a whole meal, eaten with bread.",
+        "order": "Today it is a starter or a side dish. Recipes change from town to town: Trapani adds peppers and toasted almonds, Catania pine nuts and raisins, and around Bivona they put in peaches and pears.",
+        "good": "In the Palermo version the aubergine is fried in large pieces, 4 to 5 cm across, and you can still see the celery and whole crushed olives. The sweet-and-sour taste is clear, not just a hint."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Caponata"
@@ -290,8 +422,20 @@
       "description": {
         "en": "A smooth semi-frozen ice of almond, lemon, coffee or mulberry, eaten for breakfast with a soft brioche col tuppo."
       },
+      "guide": {
+        "ingredients": [
+          "water",
+          "sugar",
+          "lemon, almond, coffee, pistachio or mulberry"
+        ],
+        "history": "It is usually traced to the sherbet of Arab Sicily. Snow from Etna and other mountains was kept in stone-built stores, then grated and covered with syrup. From the 16th century snow mixed with sea salt was used to freeze the mixture instead, in a wooden tub turned by hand.",
+        "order": "Have it for breakfast with a brioche: pull off the round top, the tuppo, and dip it. In Messina ask for “mezza con panna”, coffee granita with whipped cream. Lemon, jasmine and black mulberry are among the oldest flavours.",
+        "good": "It is one fine, even mixture, not crushed ice with syrup poured over. Tasteless ice crystals mean it was not stirred enough while freezing. In Messina it is soft and creamy, around Catania often firmer."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Granita"
+        "https://it.wikipedia.org/wiki/Granita",
+        "https://en.wikipedia.org/wiki/Granita",
+        "https://www.finedininglovers.com/explore/articles/everything-you-need-know-about-italian-granita"
       ]
     }
   ]

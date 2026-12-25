@@ -117,7 +117,7 @@
 - Telefon: sheet startuje w pozycji `half`, nie `peek`.
 - Panel startowy w kolejności: krótkie powitanie (2 zdania) → „This month in Italy” → postęp i paszport (jeden blok) → „Threads to follow” → regiony. Usunąć powtórzenia: nitki są tylko tutaj (sakiewka zniknęła w kroku 0).
 
-**Gotowe, gdy:** w nagłówku desktopu są dokładnie 4 elementy; świeży profil otwiera się na mapie; na telefonie widać mapę i połowę panelu z „This month”.
+**Gotowe, gdy:** w nagłówku desktopu są dokładnie 4 elementy; świeży profil otwiera się na mapie; na telefonie widać mapę i połowę panelu z „This month” (od 23 grudnia 2026 większa mapa z daniami i sam tytuł panelu; `?home=off` pokazuje dawny układ).
 
 **Stan (5 grudnia 2026): zrobione, z jednym otwartym pytaniem (telefon).**
 - Nagłówek desktopu: logo · wyszukiwarka · **Explore ▾** · **✦ Passport 0/20**. W Explore jest najpierw zwijane „This month in Italy” (`nowHtml('explore')`), potem lista plansz z opisami, a na dole zwijane „Dishes by 8-bit scene”. Menu „Diagrams”, „8-bit” i skrót miesiąca zniknęły z nagłówka. Kliknięcie linku zamyka całe menu, także grupy zagnieżdżone (`wireLinks`).
@@ -156,7 +156,7 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 
 **Pełniejsza karta (22 grudnia 2026).** Między opisem a sceną stoi „Place and story” (`storyHtml` w `src/panel.ts`): miejsce z planszy stolicy regionu, do 3 ciekawostek, reszta zwinięta, i link do karty miejsca na mapie. Teksty są w `cities/<miasto>.ts`, wczytywane przy karcie (`cityTags`). Które miejsca i fakty dotyczą dania, rozstrzyga `src/dish-places.ts`, wspólny ze stronami dań (`docs/STRONY.md`); przykłady pilnuje `npm run check`. 12 dań nie ma miejsca na planszy i karta jest u nich bez tej sekcji. Wykres smaku jest o ok. 1/3 niższy; przy porównaniu dwóch dań wraca do pełnej szerokości.
 
-**Przewodnik po daniu (22 grudnia 2026).** Przed „Place and story” stoją składniki, „How to order it”, „How to spot a good one” i „History” (`guideHtml` w `src/panel.ts`), te same teksty są na stronie dania. Pochodzą z pola `guide` w `data/regions/*.json`. Każde zdanie ma pokrycie w `sources`, a pole bez wiarygodnego źródła zostaje puste. Na razie ma je 10 dań Lacjum, jako wzór do oceny. Wyszukiwarka szuka też po `guide.ingredients` („rennet” znajduje pecorino romano).
+**Przewodnik po daniu (22 grudnia 2026).** Przed „Place and story” stoją składniki, „How to order it”, „How to spot a good one” i „History” (`guideHtml` w `src/panel.ts`), te same teksty są na stronie dania. Pochodzą z pola `guide` w `data/regions/*.json`. Każde zdanie ma pokrycie w `sources`, a pole bez wiarygodnego źródła zostaje puste. Mają je dania Lacjum i Sycylii (po 10), kolejne regiony w B-244. Wyszukiwarka szuka też po `guide.ingredients` („rennet” znajduje pecorino romano).
 
 ---
 
