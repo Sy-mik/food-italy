@@ -75,8 +75,8 @@
         "heat": 0
       },
       "description": {
-        "en": "Suckling pig roasted slowly on a spit beside a fire of myrtle wood.",
-        "pl": "Prosię pieczone powoli na rożnie przy ogniu z drewna z mirtem."
+        "en": "Suckling pig roasted slowly on a spit over a wood fire and often scented with myrtle.",
+        "pl": "Prosię pieczone powoli na rożnie nad ogniem z drewna, często z dodatkiem mirtu."
       },
       "guide": {
         "ingredients": [
@@ -91,7 +91,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Porceddu",
         "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/",
-        "https://sardegnaturismo.it/en/sardinian-cuisine-identity-and-flavour"
+        "https://sardegnaturismo.it/en/sardinian-cuisine-identity-and-flavour",
+        "https://guide.michelin.com/it/it/notizia/features/il-porceddu"
       ]
     },
     {
@@ -201,7 +202,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Small ridged semolina pasta flavoured with saffron, served with a sausage and tomato sauce and pecorino."
+        "en": "Small ridged semolina pasta in a sausage and tomato sauce with saffron, topped with pecorino. The saffron once went into the dough."
       },
       "guide": {
         "ingredients": [
@@ -258,7 +259,6 @@
         "good": "The grains are uneven, 2 to 6 mm across, because they are rolled by hand in a clay bowl. They taste a little nutty from the oven, and they soak up the juice of the clams."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fregola",
         "https://it.wikipedia.org/wiki/Fregula",
         "https://en.wikipedia.org/wiki/Fregula",
         "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/"

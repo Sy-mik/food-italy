@@ -621,10 +621,10 @@ export const CAMPOBASSO: City = {
       src: [['Wikipedia (it): Tratturo', WIKI + 'Tratturo'], ['Wikipedia (it): Transumanza', WIKI + 'Transumanza'], ['Wikipedia (it): Tratturo Lucera-Castel di Sangro', WIKI + 'Tratturo_Lucera-Castel_di_Sangro']] },
     { id: 'agnone', name: 'Agnone · caciocavallo', text: 'Agnone, at 830 metres in Upper Molise, among woods and meadows: a dairy where caciocavallo is made from cow’s milk in a tinned copper cauldron. The curd is spun in water at about 80 °C and shaped into pears.', dishes: ['caciocavallo-agnone'], more: [
       ['In pairs', 'After brining, the cheeses dry for about 20 days in a cool, airy place, and are then hung in pairs.'],
-      ['Ageing', 'From three months to two years in a ventilated room at a constant temperature: sweet when young, sharp when well aged. The rind is hazel-coloured.'],
+      ['Ageing', 'At least two or three months, and up to two years, in a ventilated room at a constant temperature: sweet when young, sharp when well aged. The rind is hazel-coloured.'],
       ['Old', 'It is attested since the time of Magna Graecia and is linked to transhumance.'],
       ['The label', 'A traditional food product (PAT), on the Slow Food Ark of Taste.']],
-      src: [['Wikipedia (it): Caciocavallo di Agnone', WIKI + 'Caciocavallo_di_Agnone'], ['Wikipedia (it): Agnone', WIKI + 'Agnone']] },
+      src: [['Wikipedia (it): Caciocavallo di Agnone', WIKI + 'Caciocavallo_di_Agnone'], ['ONAF', 'https://www.onaf.it/uploads/public/7225_caciocavallo-di-agnone.pdf'], ['Wikipedia (it): Agnone', WIKI + 'Agnone']] },
     { id: 'capracotta', name: 'Capracotta · pezzata', text: 'Capracotta, at 1,421 metres: on the meadow of Prato Gentile, the pezzata, a feast of boiled sheep held every first Sunday of August since 1961.', dishes: ['pezzata'], more: [
       ['The shepherds', 'The tradition goes back to the transhumant shepherds who walked the tratturo.'],
       ['The flocks', 'In the transhumance season, the herds set off from the church of the Madonna di Loreto.'],
