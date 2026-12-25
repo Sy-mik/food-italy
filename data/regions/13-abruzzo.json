@@ -32,8 +32,21 @@
         "en": "Small skewers of mutton grilled over a narrow brazier (fornacella).",
         "pl": "Małe szaszłyki z baraniny grillowane na wąskim grillu (fornacella)."
       },
+      "guide": {
+        "ingredients": [
+          "mutton",
+          "mutton fat",
+          "salt"
+        ],
+        "history": "Shepherds under the Gran Sasso made them so as not to waste an old sheep. The story names two shepherds from Voltigno, but sources give different dates: 1830 or the 1930s. Teramo and Pescara both claim the dish.",
+        "order": "They are small, only 20 to 30 grams each, so order a bunch per person. You eat them with your hands, hot, straight from the stick. Toasted bread with olive oil and a glass of red Montepulciano d'Abruzzo go with them. There is also a kind made with liver.",
+        "good": "The meat should be sheep, not chicken or pork, with bits of fat between the lean pieces. They are cooked over embers on a grill shaped like a long gutter. Uneven pieces are a sign that they were cut by hand."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Arrosticini"
+        "https://it.wikipedia.org/wiki/Arrosticini",
+        "https://www.italia.it/en/abruzzo/things-to-do/arrosticini",
+        "https://www.italia.it/en/abruzzo/things-to-do/abruzzo-food-products-and-dishes-the-guide",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/"
       ]
     },
     {
@@ -59,8 +72,23 @@
         "en": "Square-cut egg pasta cut on a \"guitar\" of steel strings, often served with a ragù of tiny meatballs.",
         "pl": "Kwadratowy w przekroju makaron jajeczny krojony na „gitarze” ze stalowych strun, często z ragù z małymi pulpecikami."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "eggs",
+          "salt",
+          "tomato sauce",
+          "small mixed-meat meatballs"
+        ],
+        "history": "The name comes from the tool: a wooden frame with steel wires, like a guitar. The cook presses the dough through the wires with a rolling pin. Then a finger is run along the strings to make the pasta fall.",
+        "order": "In Teramo have it with “pallottine”, tiny meatballs in tomato sauce. Elsewhere it often comes with a ragù of beef, pork and lamb. Around Vasto and Ortona there is a rare version with crab.",
+        "good": "Each strand is square, about two millimetres on each side, not round. The surface is slightly rough, so the sauce sticks to it."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Spaghetti_alla_chitarra"
+        "https://it.wikipedia.org/wiki/Spaghetti_alla_chitarra",
+        "https://turismo.abruzzo.it/en/abruzzo-cuisine-traditional-dishes/",
+        "https://www.italia.it/en/abruzzo/things-to-do/abruzzo-food-products-and-dishes-the-guide",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/"
       ]
     },
     {
@@ -92,8 +120,19 @@
         "en": "Almonds in a hard sugar shell, often arranged into flowers. A speciality of Sulmona.",
         "pl": "Migdały w twardej cukrowej skorupce, często układane w kwiaty — specjalność Sulmony."
       },
+      "guide": {
+        "ingredients": [
+          "almonds",
+          "sugar"
+        ],
+        "history": "In the 1400s the nuns of Santa Chiara in Sulmona shaped them into flowers and rosaries. By the late 1700s the town had twelve factories. One of them, Pelino, opened in 1783 and still works; it has a small museum.",
+        "order": "Colours have a meaning: white is for weddings, pink and light blue for births and christenings, red for a degree. Buy a few loose ones to eat, or a bunch made up as flowers to take home. Some have chocolate or fruit instead of a plain almond.",
+        "good": "The shell is thin, smooth and crisp, made of sugar only, without starch or flour. Inside there should be a good whole almond. The best known are Pizzuta almonds from Avola in Sicily."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Confetto_di_Sulmona"
+        "https://it.wikipedia.org/wiki/Confetto_di_Sulmona",
+        "https://www.italytravelandlife.com/?p=30641",
+        "https://lifeinabruzzo.com/bittersweet-love-at-sulmonas-pelino-confetti-museum"
       ]
     },
     {
@@ -121,8 +160,23 @@
       "description": {
         "en": "Thin crêpes sprinkled with pecorino, rolled up and served in hot chicken broth, a speciality of Teramo."
       },
+      "guide": {
+        "ingredients": [
+          "eggs",
+          "flour",
+          "water",
+          "pecorino or parmesan",
+          "chicken broth"
+        ],
+        "history": "“’Mbusse” means wet. A legend says that in the early 1800s a cook called Enrico Castorani was making crêpes for French officers and dropped them into the broth. Some people in Teramo say it was the French who learned from them.",
+        "order": "It is a first course, and a light one. The broth is made with meat, so it is not for vegetarians. Ask for more cheese on top.",
+        "good": "The crêpes are very thin and made with water, without milk or butter. They are rolled with cheese inside, and the broth is poured over them very hot, just before serving."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Scrippelle"
+        "https://it.wikipedia.org/wiki/Scrippelle",
+        "https://discoverteramo.it/en/Themes/Scrippelle-mbusse/205-80-1.html",
+        "https://www.dissapore.com/ricette/scrippelle-mbusse/",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/"
       ]
     },
     {
@@ -150,8 +204,20 @@
       "description": {
         "en": "A baked timbale of layered crêpes (scrippelle) with tiny meatballs, cheese and tomato sauce."
       },
+      "guide": {
+        "ingredients": [
+          "thin crêpes of egg and flour",
+          "small mixed-meat meatballs",
+          "tomato sauce",
+          "mozzarella or a similar cheese"
+        ],
+        "order": "It is filling enough to be a whole meal. If you want something lighter with the same crêpes, take “scrippelle ’mbusse”, served in broth.",
+        "good": "The layers are thin crêpes, not sheets of pasta: that is what makes it different from lasagne. Between them there should be tiny meatballs and cheese."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Timballo_alla_teramana"
+        "https://it.wikipedia.org/wiki/Timballo_alla_teramana",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/",
+        "https://www.italia.it/en/abruzzo/things-to-do/abruzzo-food-products-and-dishes-the-guide"
       ]
     },
     {
@@ -176,8 +242,24 @@
       "description": {
         "en": "Fried balls of cheese, egg and stale breadcrumbs simmered in tomato sauce, a dish made from leftovers so that nothing went to waste."
       },
+      "guide": {
+        "ingredients": [
+          "pecorino",
+          "stale bread",
+          "eggs",
+          "parsley",
+          "tomato sauce",
+          "garlic",
+          "basil"
+        ],
+        "history": "Farm workers ate this after a day in the fields, with bread and wine. It used what was left in the kitchen, and there was no meat in it. It probably comes from the Chieti area, and it is also made in Molise.",
+        "order": "They come as a starter, often in a clay dish, or as a light main course. They look like meatballs but contain no meat. Keep some bread for the sauce.",
+        "good": "First they are fried, then they simmer in tomato sauce for about ten minutes. So they should be soft and full of sauce, with a clear taste of pecorino."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pallotte_cacio_e_ova"
+        "https://it.wikipedia.org/wiki/Pallotte_cacio_e_ova",
+        "https://www.italia.it/en/abruzzo/things-to-do/abruzzo-food-products-and-dishes-the-guide",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/"
       ]
     },
     {
@@ -212,8 +294,16 @@
       "description": {
         "en": "Saffron grown on the Navelli plateau since the 13th century, prized for its strong colour and aroma."
       },
+      "guide": {
+        "history": "The story says that a monk from Navelli brought it from Spain in the 1200s, though no written record of him has been found. The flowers are still picked by hand at dawn, mostly in late October, before they open. A kilo takes 100,000 to 200,000 of them.",
+        "order": "In Abruzzo it goes mostly into fish dishes, such as mussels with saffron or “scapece”, fish in vinegar, from Vasto. If you are in the area in the second half of October, you can see the fields in bloom.",
+        "good": "Look for the DOP mark, because real saffron is costly. The threads are dark red, dried the same day over oak or almond wood. The smell is very strong and the taste is firm."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Zafferano_dell'Aquila"
+        "https://it.wikipedia.org/wiki/Zafferano_dell'Aquila",
+        "https://www.qualigeo.eu/prodotto-qualigeo/zafferano-dellaquila-dop/",
+        "https://www.greatitalianchefs.com/features/abruzzo-saffron-laquila-navelli",
+        "https://www.italia.it/en/abruzzo/things-to-do/saffron"
       ]
     },
     {
@@ -248,8 +338,25 @@
       "description": {
         "en": "A small, oval cured pork salami with a stick of lard running through the centre, nicknamed \"mule’s balls\"."
       },
+      "guide": {
+        "ingredients": [
+          "lean pork (shoulder and ham)",
+          "pork belly",
+          "a stick of lard",
+          "salt",
+          "pepper",
+          "white wine",
+          "cloves and cinnamon"
+        ],
+        "history": "It is thought to be more than 500 years old. Village families made it together in winter and hung it in oak and beech smoke until Easter. Women used to sew the casings by hand, going from house to house.",
+        "order": "It is a salami, not the soft pink mortadella of Bologna. It is always sold in pairs tied with string. Very few producers are left, so buy it when you see it.",
+        "good": "It is a small oval of about 330 grams. The cut slice is pink and finely ground, with a white stick of lard in the middle. It should have aged for at least two to three months."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Mortadella_di_Campotosto"
+        "https://it.wikipedia.org/wiki/Mortadella_di_Campotosto",
+        "https://www.storienogastronomiche.it/?p=13286",
+        "https://www.gransassolagaich.it/en/scheda-gich/the-shaped-sausage/",
+        "https://en.wikipedia.org/wiki/Mortadella_di_Campotosto"
       ]
     },
     {
@@ -276,8 +383,22 @@
       "description": {
         "en": "A dome-shaped almond cake covered in dark chocolate, created in Pescara in 1920 and praised by the poet D'Annunzio."
       },
+      "guide": {
+        "ingredients": [
+          "semolina or corn flour",
+          "almonds",
+          "eggs",
+          "sugar",
+          "orange or lemon zest",
+          "dark chocolate"
+        ],
+        "history": "Luigi D'Amico, a pastry cook in Pescara, made it in 1920. He copied the farmers' round corn bread, “pan rozzo”: eggs gave the yellow colour, and chocolate stood for the burnt crust. The poet D'Annunzio tasted it first and wrote a song about it.",
+        "order": "Have a slice at Christmas or any other time of year. The company D'Amico founded still makes it, and the packed version keeps for months, so it is a good gift.",
+        "good": "It is a half dome, like a loaf, under a coat of dark chocolate. Inside it is yellow and tastes of almond, with a little orange or lemon."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Parrozzo"
+        "https://it.wikipedia.org/wiki/Parrozzo",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/"
       ]
     },
     {
@@ -305,8 +426,22 @@
       "description": {
         "en": "A coarse, chunky pork salami seasoned with sweet and hot peppers and fennel, from the hills around Vasto."
       },
+      "guide": {
+        "ingredients": [
+          "lean pork (about 80 percent)",
+          "pork fat",
+          "dried sweet or hot pepper",
+          "fennel seeds or flowers",
+          "salt"
+        ],
+        "history": "The name comes from “ventre”, belly, because it used to be packed in a pig's stomach. It is made in about thirty hill towns on the border of Abruzzo and Molise. It is one of the most expensive Italian salamis.",
+        "order": "Eat it in chunks, as a starter or in a roll, with a glass of Cerasuolo, the local rosé. It is also cooked in a ragù for pasta. In Teramo the same name means a soft, fatty spread, so check which one you get.",
+        "good": "You should see big pieces of meat, cut with a knife, not minced. The colour is bright red from the pepper. It is aged for at least 90 to 100 days and is not smoked."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ventricina"
+        "https://it.wikipedia.org/wiki/Ventricina",
+        "https://www.dissapore.com/cucina/piatti-tipici-abruzzesi-15-specialita-da-assaggiare-dellabruzzo-forte-e-gentile/",
+        "https://www.italia.it/en/abruzzo/things-to-do/abruzzo-food-products-and-dishes-the-guide"
       ]
     }
   ]
