@@ -84,8 +84,8 @@ let provincesMesh: any = null;
 // z listą regionów (B-095); kolejny region: docs/WIDOK-PLANSZY.md, „Kalabria i wzorzec dla kolejnych regionów”.
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
-/** Z ?dio=on regiony w stylu dioramy (Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-const dioramas = new Set(DIORAMA ? ['03', '05', '09', '12', '15', '19', '20'] : []);
+/** Z ?dio=on regiony w stylu dioramy (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
+const dioramas = new Set(DIORAMA ? ['01', '03', '05', '09', '12', '15', '19', '20'] : []);
 /** ich własne ramy (R.frames) po wczytaniu mapy */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
@@ -118,7 +118,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
   '07': () => Promise.all([import('./explainers/capitals/regions/flat/liguria'), import('./map/clip/liguria.json')])
     .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
   '01': () => Promise.all([import('./explainers/capitals/regions/flat/piemonte'), import('./map/clip/piemonte.json')])
-    .then(([m, c]) => ({ R: m.REGION, clip: c.default })),
+    .then(([m, c]) => (dioramas.has('01') ? { R: { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, clip: c.default, dio: true } : { R: m.REGION, clip: c.default })),
   '03': () => Promise.all([import('./explainers/capitals/regions/flat/lombardia'), import('./map/clip/lombardia.json')])
     .then(([m, c]) => ({ R: dioramas.has('03') ? { ...m.REGION, mask: c.default, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } } : m.REGION, clip: c.default, dio: dioramas.has('03') })),
   // paczka 4 B-096 (B-106): północny wschód

@@ -38,7 +38,7 @@ export const HQ = q.has('hq');
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts); jej fokus jest wtedy wektorowy.
 export const PIXEL = q.has('pixel');
 
-// ?dio=on (do porównania): diorama z papieru (docs/NAKLEJKI.md, D-114) w Lombardii, Wenecji Euganejskiej, Toskanii, Lacjum, Kampanii,
+// ?dio=on (do porównania): diorama z papieru (docs/NAKLEJKI.md, D-114) w Piemoncie, Lombardii, Wenecji Euganejskiej, Toskanii, Lacjum, Kampanii,
 // na Sycylii i Sardynii. Od 25 grudnia 2026 domyślna jest wszędzie płaska mapa z papieru, a kod dioramy wczytuje się tylko z flagą.
 export const DIORAMA = q.get('dio') === 'on';
 
