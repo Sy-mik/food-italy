@@ -12,9 +12,11 @@ import { sceneTropea, HS_TROPEA } from './scenes/tropea';
 import { sceneSpilinga, HS_SPILINGA } from './scenes/spilinga';
 import { sceneReggio, HS_REGGIO } from './scenes/reggio';
 import type { FlatRegion } from './region';
+import { catanzaro } from './scenes/stolice-7';
 
 export const CALABRIA: FlatRegion = {
   ...CALABRIA_MAP,
+  cityScene: catanzaro,
   // własne sceny dużej karty (B-036, 14 grudnia 2026): miejsca Catanzaro, które bez sceny pokazywały winietę samego miasta;
   // sześć miejsc regionu od B-235 (22 grudnia 2026)
   scenes: { osteria: sceneOsteria, salumeria: sceneSalumeria, forno: sceneForno, sila: sceneSila, rossano: sceneRossano, pizzo: scenePizzo, tropea: sceneTropea, spilinga: sceneSpilinga, reggio: sceneReggio },
