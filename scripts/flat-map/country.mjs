@@ -10,7 +10,7 @@
 // Użycie: node scripts/flat-map/country.mjs   (kafle i granice z .geo-cache/; brakujące kafle pobiera z S3 elevation-tiles-prod)
 // Z argumentem `abroad`: sam ląd sąsiednich państw (Francja z Korsyką, Szwajcaria, Austria, Słowenia, Bałkany, Tunezja, San Marino)
 // z tych samych kafli, jako jedna warstwa pod regionami → src/map/data/abroad.json (lista wielokątów w tym samym zapisie).
-// Wynik: src/map/data/country-relief.json: { coast, bands: { <próg m>: ... } }, każda warstwa to lista wielokątów, wielokąt to
+// Wynik: src/map/data/country-relief.json: { coast, bands: { <próg m>: ... }, peaks }, każda warstwa to lista wielokątów, wielokąt to
 // lista pierścieni, pierścień to [x0, y0, dx1, dy1, …] w setnych stopnia (x: długość, y: szerokość), dalsze punkty jako różnice.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { contours } from 'd3-contour';
@@ -137,7 +137,10 @@ if (ABROAD) {
 }
 // próg 4 (pól siatki po ok. 1 km²): z 8 wypadała Linosa (5,4 km²; B-213)
 const out = { coast: level(0.5, 4, grid), bands: {} };
+// białe szczyty tylko w Alpach: Apeniny i Etna leżą na południe od PEAKS_LAT
+const PEAKS = 2500, PEAKS_LAT = 44;
+out.peaks = level(PEAKS, 12, smooth.map((v, s) => (LAT1 - (Math.floor(s / W) + 0.5) * STEP > PEAKS_LAT ? v : -100)));
 for (const th of BANDS) out.bands[th] = level(th, 25, smooth);
 const json = JSON.stringify(out);
 writeFileSync(`${ROOT}src/map/data/country-relief.json`, json);
-console.log('kB total', (json.length / 1024).toFixed(0), 'coast', (JSON.stringify(out.coast).length / 1024).toFixed(0), Object.entries(out.bands).map(([k, v]) => `${k}:${(JSON.stringify(v).length / 1024).toFixed(0)}`).join(' '));
+console.log('kB total', (json.length / 1024).toFixed(0), 'coast', (JSON.stringify(out.coast).length / 1024).toFixed(0), 'peaks', out.peaks.length, (JSON.stringify(out.peaks).length / 1024).toFixed(1), Object.entries(out.bands).map(([k, v]) => `${k}:${(JSON.stringify(v).length / 1024).toFixed(0)}`).join(' '));
