@@ -5,6 +5,7 @@ import { REGION as MAP, LEDE, ALT } from './liguria';
 import { SCENES, PINS } from './scenes/liguria';
 import * as city from './scenes/genova';
 import type { FlatRegion } from './region';
+import { genova } from './scenes/stolice-4';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS } };
+export const REGION: FlatRegion = { ...MAP, cityScene: genova, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS } };
