@@ -31,7 +31,7 @@ const ponteVecchio = () => {
     <path fill="#e8c58c" d="M94-20v-19h48v19z"/><path fill="#7d5a3e" d="${[98, 112, 126].map((x) => arch(x, -20, 11, 16)).join('')}"/><path fill="#f2b46a" d="${[99.500, 113.500, 127.500].map((x) => arch(x, -20, 8, 13.500)).join('')}"/><path fill="#ecd0a0" d="M0-40h234v-9H0z"/><path fill="#b4553a" d="M-2-49h238l-3-4H1z"/><path fill="#6e5038" d="${RANGE(23).map((i) => `M${6 + i * 10} -46.500h3v3.500h-3z`).join('')}"/>`;
 };
 /** wioślarz w łódce wyścigowej, środek w (x, y) */
-const skiff = (O: string, x: number, y: number, c: string) => `<path d="M${x - 14} ${y - 8}l-9 9M${x + 10} ${y - 8}l12 9" stroke="#e8d3a4" stroke-width="1.300"/><g ${O}><path fill="${c}" d="M${x - 34} ${y - 2}c20 4 48 4 70 0-10 5-60 5-70 0z"/></g>${man(O, x, y + 5, 0.500, { top: '#fbf4e4', legs: '#3a5a7a', hat: 'cap', arms: [[-10, -20, -14, -18], [10, -20, 14, -18]] })}`;
+const skiff = (O: string, x: number, y: number, c: string) => `<path d="M${x - 7} ${y - 9}l-18 11M${x + 7} ${y - 9}l18 11" stroke="#e8d3a4" stroke-width="1.300"/>${man(O, x, y + 1, 0.500, { top: '#fbf4e4', legs: '#3a5a7a', hat: 'cap', arms: [[-10, -20, -14, -18], [10, -20, 14, -18]] })}<g ${O}><path fill="${c}" d="M${x - 34} ${y - 3}c20 3 48 3 70 0-10 7-60 7-70 0z"/></g>`;
 
 export function firenze(u: string): string {
   const { L, O, S } = fx(u);
@@ -57,7 +57,7 @@ const colonna = (x: number, y: number, top: string) => `<g transform="translate(
 /** pal cumowniczy w pasy */
 const palina = (x: number, y: number, h: number, c: string) => `<path fill="#fbf4ea" d="M${x} ${y}v-${h}h4v${h}z"/><path fill="${c}" d="${RANGE(Math.floor(h / 9)).map((i) => `M${x} ${y - i * 9}l4-3v-4.500l-4 3z`).join('')}M${x - 0.600} ${y - h}h5.200v-3h-5.200z"/>`;
 /** gondola z żelaznym dziobem po lewej: środek na wodzie w (0, 0), długość ok. 150 */
-const gondola = `<path fill="#2b2430" d="M-78-22c4 14 24 22 60 23 40 1 74-4 88-22 1 14-14 27-50 29-46 3-88-2-98-30z"/><path fill="#4a3f52" d="M-76-15c10 11 34 16 62 16 36 0 66-6 82-19-12 16-42 24-82 24-34 0-56-8-62-21z"/><path fill="#d9dfe4" d="M-79-20l-1.500-13c-.5-5 6-8 10-3l-5.500 3 2.500 15zM-80-31h-5.500v1.800h5.500zM-79.800-28h-5.500v1.800h5.500zM-79.500-25h-5.500v1.800h5.500zM-79.200-22h-5v1.800h5z"/><path fill="#8c2436" d="M-16-2v-10c0-3 4-4 6-3l3 11z"/><path fill="#b8364a" d="M-10-4c8-3 24-3 30-1v5h-30z"/><path fill="#e8b83a" d="M-17-13h3v2h-3z"/>`;
+const gondola = `<path fill="#2b2430" d="M-78-22c4 14 24 22 60 23 40 1 74-4 88-22 1 14-14 27-50 29-46 3-88-2-98-30z"/><path fill="#4a3f52" d="M-76-15c10 11 34 16 62 16 36 0 66-6 82-19-12 16-42 24-82 24-34 0-56-8-62-21z"/><path fill="#d9dfe4" d="M-79.500-20l3.500 5 2.500-3-2.500-4zM-79-20l-1.500-13c-.5-5 6-8 10-3l-5.500 3 2.500 15zM-80-31h-5.500v1.800h5.500zM-79.800-28h-5.500v1.800h5.500zM-79.500-25h-5.500v1.800h5.500zM-79.200-22h-5v1.800h5z"/><path fill="#8c2436" d="M-16-2v-10c0-3 4-4 6-3l3 11z"/><path fill="#b8364a" d="M-10-4c8-3 24-3 30-1v5h-30z"/><path fill="#e8b83a" d="M-17-13h3v2h-3z"/>`;
 
 export function venezia(u: string): string {
   const { L, O, S } = fx(u);
