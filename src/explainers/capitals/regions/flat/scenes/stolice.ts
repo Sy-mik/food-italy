@@ -1,0 +1,87 @@
+// Sceny całych miast na stronę spisu w książce stolicy (src/map/city-book.ts, B-271): na razie Rzym i Mediolan, jako wzór
+// dla pozostałych stolic. Ten sam układ co w scenach miejsc (shell.ts): pięć arkuszy od nieba do pasa z przodu, bez napisów.
+// Budowle są prawdziwe, ale zestawione umownie, tak żeby zmieściły się w jednym kadrze; to nie jest widok z konkretnego
+// miejsca. Rzym: Koloseum, kopuła św. Piotra i most z aniołami (wzór: Ponte Sant'Angelo) nad Tybrem stoją naprawdę dalej od
+// siebie. Mediolan: katedra i łuk Galerii stoją przy jednym placu (Galeria z lewej, jak naprawdę), a tramwaj jeździ
+// ulicami obok, nie przez plac. Umowne są też: kamienice, taras i balkon z przodu, ludzie, łódka, Alpy tak blisko i liczba sterczyn.
+import { fx, shell } from './shell';
+import { birds, clouds, DAY, herb, man, peaks, ridge, sky, street, tiles, waves, WARM } from './figures';
+import { arch, at, ogive, pine } from './citta';
+
+const RANGE = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/* ---------- Rzym ---------- */
+/** Koloseum z wyrwą po prawej: walec o promieniu 75 od (0, 0) do (150, 0), rzędy łuków zwężają się ku brzegom. */
+const colosseo = () => {
+  const p = (t: number, y: number, k: number, r = 75) => { const a = (t * Math.PI) / 180; return `${(75 + r * Math.sin(a)).toFixed(1)} ${(y + k * Math.cos(a)).toFixed(1)}`; };
+  // pas ściany między kątami `a` i `b`: od linii (y0, k0) do (y1, k1)
+  const band = (a: number, b: number, y0: number, k0: number, y1: number, k1: number, r = 75) => { const n = RANGE(13).map((i) => a + ((b - a) * i) / 12); return `M${n.map((t) => p(t, y0, k0, r)).join('L')}L${n.reverse().map((t) => p(t, y1, k1, r)).join('L')}z`; };
+  const holes = (a: number, b: number, y: number, k: number, h: number, r = 75) => RANGE(Math.round((b - a) / 11.5)).map((i) => { const t = a + 5.75 + i * 11.5, w = Math.max(1.6, 9.4 * Math.cos((t * Math.PI) / 180)), [x, yy] = p(t, y, k, r).split(' ').map(Number); return `M${(x - w / 2).toFixed(1)} ${yy}v${-h}a${(w / 2).toFixed(1)} ${Math.min(4.6, w / 2 + 1.5).toFixed(1)} 0 0 1 ${w.toFixed(1)} 0v${h}z`; }).join('');
+  return `<path fill="#cf9f68" d="${band(-90, 90, 0, 8, -40, -1, 74)}"/><path fill="#b98650" d="${band(48, 90, 0, 8, -40, -1, 74)}"/><path fill="#6e4228" d="${holes(20, 89, -3, 7, 10, 74)}${holes(20, 89, -22, 3, 9, 74)}"/><path fill="#ecc994" d="${band(20, 90, -18, 4, -20.500, 3.500, 74)}${band(20, 90, -38, -1, -41, -1, 74)}"/>
+    <path fill="#e6bd84" d="${band(-90, 14, 0, 9, -76, -9)}M${p(14, 0, 9)}L${p(14, -76, -9)}L${p(18, -70, -8)}L${p(19, -60, -6)}L${p(26, -56, -5)}L${p(27, -44, -2)}L${p(35, -38, 0)}L${p(36, 0, 9)}z"/><path fill="#d0a066" d="M${p(14, -76, -9)}L${p(18, -70, -8)}L${p(19, -60, -6)}L${p(26, -56, -5)}L${p(27, -44, -2)}L${p(35, -38, 0)}L${p(36, 0, 9)}L${p(30, 0, 9)}L${p(28, -36, 0)}L${p(21, -44, -2)}L${p(20, -54, -4)}L${p(12, -58, -6)}z"/>
+    <path fill="#7a4a2c" d="${holes(-89, 26, -3, 8, 11)}${holes(-89, 26, -22, 4, 10)}${holes(-89, 14, -41, 0, 10)}"/><path fill="#f6dfb2" d="${band(-90, 32, -18, 5, -20.500, 4.500)}${band(-90, 27, -37, 1, -39.500, 0.500)}${band(-90, 19, -56, -4, -58.500, -4.500)}${band(-90, 14, -74, -9, -77, -9)}"/>
+    <path fill="#7a4a2c" d="${RANGE(9).map((i) => { const [x, y] = p(-78 + i * 11, -64, -6).split(' ').map(Number); return `M${x - 1.200} ${y}h2.400v-4h-2.400z`; }).join('')}"/>`;
+};
+/** bazylika św. Piotra od frontu: środek podstawy w (0, 0), kopuła do ok. 96 wysokości */
+const sanPietro = `<path fill="#e4d3b2" d="M-34 0v-34h68V0z"/>${[-34, 34].map((x) => `<path fill="#d8c5a0" d="M${x - 8} -24v-9h16v9z"/><path fill="#8fa9b5" d="M${x - 9} -33c0-14 18-14 18 0z"/><path fill="#d8c5a0" d="M${x - 1.600} -43h3.200v-5h-3.200z"/>`).join('')}
+  <path fill="#eaddc0" d="M-24-32v-16h48v16z"/><path fill="#cbb58c" d="M12-48h12v16H12z"/><path fill="#8a7a66" d="${RANGE(6).map((i) => `M${-20.500 + i * 7.400} -35v-9h3.600v9z`).join('')}"/><path fill="#fbf2dc" d="M-26-50.500h52v3.500h-52zM-26-33h52v2.500h-52z"/>
+  <path fill="#86a3b1" d="M-23-50C-23-70-12-80-4-83h8c8 3 19 13 19 33z"/><path fill="#6d8b9b" d="M4-83c8 3 19 13 19 33H10C11-66 8-77 4-83z"/><path d="M-15-50C-15-66-8-77-2-83M-6-50C-6-66-4-77-.8-83M6-50C6-66 4-77 .8-83M15-50C15-66 8-77 2-83" stroke="#d6e2e4" stroke-width="1.300" fill="none"/>
+  <path fill="#eaddc0" d="M-5-82h10v-8H-5z"/><path fill="#8a7a66" d="M-3-83h1.600v-6H-3zM1.400-83H3v-6H1.400z"/><path fill="#86a3b1" d="M-5.500-90L0-97l5.500 7z"/><circle fill="#e8c04a" cy="-98" r="1.700"/><path fill="#e8c04a" d="M-.6-106h1.200v7H-.6zM-2.400-104h4.800v1.200h-4.800z"/>
+  <path fill="#f0e4c8" d="M-58 0v-24H58V0z"/><path fill="#fbf2dc" d="M-60-26.500H60v3H-60zM-17-26l17-9 17 9z"/><path fill="#d8c5a0" d="${RANGE(8).map((i) => `M${-51 + i * 13.700} -23v23h2v-23z`).join('')}"/><path fill="#7a6a58" d="${[-46, -32.500, 28.500, 42].map((x) => `M${x} 0v-14h6V0zM${x} -17v-4h6v4z`).join('')}${arch(-5, 0, 10, 17)}M-18 0v-14h6V0zM12 0v-14h6V0z"/><path fill="#f7ecd2" d="${RANGE(9).map((i) => `M${-54 + i * 13.300} -26.500v-4l1-1.400 1 1.400v4z`).join('')}"/>`;
+/** anioł na postumencie mostu, stopy w (x, y) */
+const angel = (x: number, y: number, f = 1) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><path fill="#c9b78f" d="M-4.500 0v-7h9v7z"/><path fill="#fbf0d2" d="M-5.500-8.500h11v2h-11z"/><path fill="#cbbb9c" d="M-1-20c-3-6-7-9-10-9 0 8 3 14 9 16zM1-20c3-6 7-9 10-9 0 8-3 14-9 16z"/><path fill="#fbf4e4" d="M-3.600-8.500l2-13h3.200l2 13z"/><path fill="#e2d5b8" d="M.6-8.500l.4-13h.6l2 13z"/><circle fill="#fbf4e4" cy="-24" r="2.300"/><path fill="#fbf4e4" d="M1-20l6.500 3-.7 1.500L1-17.500z"/></g>`;
+
+export function roma(u: string): string {
+  const { L, O, S } = fx(u);
+  const ARCHES = [[4, 30], [50, 36], [108, 40], [172, 36], [228, 30], [276, 30]];
+  return shell(u, 'Paper-cut scene of Rome: the Colosseum with its broken outer wall and the dome of Saint Peter’s above the rooftops, umbrella pines, a stone bridge with angels over the green Tiber with a rowing boat, and in front a terrace with potted plants and a cat', [
+    sky(u, S, WARM, 176, 40) + clouds([36, 24, 0.900], [236, 22, 0.700], [296, 40, 0.500]) + birds([150, 62, 0.800], [164, 56, 0.600], [142, 54, 0.500]),
+    `${ridge(L, '#b3bf92', [112, 104, 100, 104, 108, 104, 100, 106, 110])}${[[8, 104], [150, 104], [166, 106]].map(([x, y]) => pine(x, y + 6, 0.500)).join('')}<g ${O}>${street(-6, 134, [[24, 30, '#dca06e'], [22, 24, '#ecc99a']])}${street(146, 134, [[22, 26, '#e3b184'], [26, 32, '#d98a5a'], [24, 24, '#ecc99a'], [28, 30, '#dca06e'], [26, 24, '#e3b184'], [26, 28, '#d98a5a']])}</g><g ${O}>${at(92, 134, 1.120, sanPietro)}</g>`,
+    `<path ${L} fill="#93a56c" d="M0 134c50-6 110-4 160-4s110-4 160 0v66H0z"/><g ${O}>${at(166, 132, 0.960, colosseo())}</g><g ${O}>${street(-10, 146, [[26, 24, '#e8b070'], [22, 30, '#d98a5a'], [26, 20, '#ecc79a'], [24, 26, '#c97a55'], [28, 18, '#e8b070'], [26, 22, '#d98a5a']])}</g>${pine(160, 143, 1.050)}${pine(308, 145, 1.250)}${pine(284, 146, 0.800)}`,
+    `<path ${L} fill="#d9c7a4" d="M0 141h320v14H0z"/><path fill="#c2ae88" d="M0 147h320v1.200H0zM0 152h320v3H0z"/><path fill="#6f9a86" d="M0 155h320v45H0z"/><path fill="#5c8674" d="M0 182h320v18H0z"/>
+      <g ${O}><path fill-rule="evenodd" fill="#ecd9b0" d="M-4 146h328v26H-4z${ARCHES.map(([x, w]) => arch(x, 172, w, w * 0.540)).join('')}"/></g><path fill="#c9ae7c" d="${ARCHES.map(([x, w]) => `M${x} 172v${(w * -0.06).toFixed(1)}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${(w * 0.06).toFixed(1)}h-4a${w / 2 - 4} ${w / 2 - 3} 0 0 0-${w - 8} 0z`).join('')}"/><path fill="#fbf0d2" d="M-4 144h328v4H-4z"/><path fill="#d9c294" d="M-4 148h328v1.600H-4z${RANGE(40).map((i) => `M${i * 8.200} 138h1.400v6h-1.400z`).join('')}M-4 137h328v1.600H-4z"/>
+      ${[42, 97, 160, 218, 267].map((x, i) => angel(x, 144, i % 2 ? -1 : 1)).join('')}${man(O, 70, 146, 0.480, { top: '#c7432f', hat: 'hair' })}${man(O, 122, 146, 0.480, { top: '#4f7a8c', legs: '#5a4a6a', skirt: true, hat: 'bun' })}${man(O, 131, 146, 0.480, { top: '#e0a23a', hat: 'cap' })}${man(O, 244, 146, 0.480, { top: '#5f7a34', hat: 'straw' })}
+      <path fill="#87ae9a" d="${ARCHES.map(([x, w]) => `M${x + 3} 176h${w - 6}v1.300h-${w - 6}zM${x + 8} 180h${w - 16}v1.300h-${w - 16}z`).join('')}"/>${waves(188, [150, 196, 238, 172, 218, 262])}
+      ${man(O, 196, 188, 0.620, { top: '#fbf0d2', hat: 'straw', arms: [[-9, -20, -15, -12]] })}<g ${O}><path fill="#8a4a2c" d="M166 182c12 4 38 4 52-1-3 7-7 10-12 10h-28c-6 0-10-3-12-9z"/><path fill="#c98a4a" d="M166 182c12 4 38 4 52-1l-.8 2.400c-14 4.600-39 4.600-50.400.8z"/></g><path d="M187 176l-14 17" stroke="#6e4a2a" stroke-width="1.400"/>`,
+    `<g ${O}><path fill="#e8c79a" d="M-6 206v-18h140v18z"/><path fill="#fbf0d2" d="M-8 185h146v5H-8z"/></g>${[12, 32, 94, 114].map((x, i) => `<g ${O}><path fill="#b5643f" d="M${x - 6} 185l-1-9h14l-1 9z"/>${herb(x, 177, 1.150, i % 2 ? '#4f7a34' : '#5f8a34', '#8fb050')}</g>${i % 2 ? `<circle cx="${x - 4}" cy="169" r="2" fill="#d8432f"/><circle cx="${x + 4}" cy="171" r="2" fill="#d8432f"/><circle cx="${x}" cy="166" r="2" fill="#ea6a4c"/>` : ''}`).join('')}
+      <g ${O} transform="translate(-105 0)"><path fill="#2f2622" d="M160 185c-1-8 1-13 5-15l-1-5 3 2h4l3-2-1 5c4 2 6 8 5 15z"/><path fill="#2f2622" d="M176 183c8 2 12-1 11-7l2-.6c2 8-4 12-13 10z"/></g>
+      <g ${O}>${tiles(262, 208, 90, 26)}<path fill="#d98a5a" d="M288 188v-14h12v14z"/><path fill="#b0573a" d="M285 175h18v-3h-18z"/></g>`,
+  ]);
+}
+
+/* ---------- Mediolan ---------- */
+/** katedra od frontu: środek podstawy w (0, 0), szerokość 184, z iglicą Madonniny ok. 138 wysokości */
+const duomo = () => {
+  const spire = (x: number, y: number, h: number, w = 4) => `<path fill="#fbf4ea" d="M${x - w / 2} ${y}v${(-h * 0.450).toFixed(1)}l${w / 2} ${(-h * 0.550).toFixed(1)}l${w / 2} ${(h * 0.550).toFixed(1)}v${(h * 0.450).toFixed(1)}z"/><path fill="#dccabf" d="M${x + w * 0.120} ${y}v${(-h * 0.950).toFixed(1)}l${(w * 0.380).toFixed(2)} ${(h * 0.500).toFixed(1)}v${(h * 0.450).toFixed(1)}z"/>`;
+  // sterczyny na filarach: x, wysokość dachu w tym miejscu
+  const PIERS = [[-90, -52], [-60, -68], [-29, -86], [29, -86], [60, -68], [90, -52]];
+  const roof = 'M-92 -50L-60 -66L-29 -84L0 -101L29 -84L60 -66L92 -50';
+  return `${[[-78, 26], [-68, 34], [-50, 32], [-42, 42], [-20, 34], [-11, 26], [11, 26], [20, 34], [42, 42], [50, 32], [68, 34], [78, 26]].map(([x, h]) => spire(x, -52, h + (Math.abs(x) < 30 ? 32 : Math.abs(x) < 60 ? 14 : 0), 3)).join('')}
+    <path fill="#eaddd0" d="M-13-88l3-20h20l3 20z"/><path fill="#d3c0b4" d="M4-108h6l3 20H6z"/>${spire(-10, -96, 24, 3)}${spire(10, -96, 24, 3)}<path fill="#fbf4ea" d="M-4-106l2.400-24h3.200L4-106z"/><path fill="#dccabf" d="M.6-130h1L4-106H1.400z"/><path fill="#e8b83a" d="M-1.900-130c.2-3 .8-5 1.900-5s1.700 2 1.900 5z"/><circle fill="#e8b83a" cy="-136" r="1.500"/>
+    <path fill="#f6ebdf" d="${roof}V0H-92z"/><path fill="#ead8cb" d="M29-84l31 18 32 16V0H29z"/><path fill="#fffaf0" d="${roof}v4L60 -62L29 -80L0 -96.500L-29 -80L-60 -62L-92 -46z"/>
+    <path fill="#fffaf0" d="${RANGE(15).map((i) => { const x = -88 + i * 6, y = x < -60 ? -52 - (x + 88) * 0.500 : x < -29 ? -66 - (x + 60) * 0.580 : -84 - (x + 29) * 0.586; return [1, -1].map((f) => `M${(x * f - 1.700).toFixed(1)} ${(y + 1).toFixed(1)}l1.700-5.500 1.700 5.500z`).join(''); }).join('')}"/>
+    <path fill="#54708f" d="${ogive(-9, -44, 18, 30)}${[-51, 38].map((x) => ogive(x, -36, 13, 22)).join('')}${[-81, 69].map((x) => ogive(x, -28, 12, 16)).join('')}"/><path fill="#e8c04a" d="M-1.200-70a3.600 3.600 0 112.400 0zM-9-55h18v1.400H-9z"/><path fill="#c7432f" d="${ogive(-6.500, -45, 5, 9)}${ogive(1.500, -45, 5, 9)}"/><path fill="#f6ebdf" d="M-.8-74h1.600v30h-1.600zM-45.300-58h1.300v22h-1.300zM43.900-58h1.300v22h-1.300zM-75.600-44h1.200v16h-1.200zM74.400-44h1.200v16h-1.200z"/>
+    <path fill="#fffaf0" d="M-13-25L0-40l13 15zM-55-20l10.500-12L-34-20zM34-20l10.500-12L55-20zM-84-16l9-10 9 10zM66-16l9-10 9 10z"/><path fill="#d3c0b4" d="M-92-1.500H92V0H-92z"/><path fill="#5a4438" d="${arch(-9, 0, 18, 25)}${arch(-52, 0, 14, 20)}${arch(38, 0, 14, 20)}${arch(-81, 0, 12, 16)}${arch(69, 0, 12, 16)}"/><path fill="#8a5a36" d="${arch(-7, 0, 14, 21)}"/><path fill="#5a4438" d="M-.5-20h1V0h-1z"/>
+    ${PIERS.map(([x, y]) => `<path fill="#fffaf0" d="M${x - 3.600} 0V${y}h7.200V0z"/><path fill="#d8c5b9" d="M${x + 1} 0V${y}h2.600V0z"/><path fill="#cdb9ac" d="${RANGE(3).map((i) => ogive(x - 1.800, y * (0.300 + i * 0.250) + 4, 2.600, 6)).join('')}"/>${spire(x, y, 30, 5.600)}<path fill="#e8c04a" d="M${x - 0.6} ${y - 33}h1.200v4h-1.200z"/>`).join('')}`;
+};
+/** łuk wejścia do Galerii ze szklanym sklepieniem w głębi: lewy dolny róg (0, 0), szerokość 74 */
+const galleria = `<path fill="#e6c48e" d="M0 0v-92h74V0z"/><path fill="#cfa76c" d="M64 0v-92h10V0z"/><path fill="#fbeecb" d="M-2-94h78v5H-2zM0-70h74v2.500H0zM8-94l0-9h58v9z"/><path fill="#d9b57c" d="M12-96v-5h50v5z"/>
+  <path fill="#fbeecb" d="${arch(14, 0, 46, 68)}"/><path fill="#6a5446" d="${arch(18, 0, 38, 63)}"/><path fill="#bcd9e2" d="M20-42a17 17 0 0134 0l-9 5a8 8 0 00-16 0z"/><path d="M37-60v15M25-55l7 11M49-55l-7 11M20.500-46l9 6M53.500-46l-9 6M23-49a15 15 0 0128 0M27-42a10 10 0 0120 0" stroke="#5a7a86" stroke-width="1.100" fill="none"/><path fill="#d9a96a" d="M18 0v-38h5l6 5V0zM56 0v-38h-5l-6 5V0z"/><path fill="#f8dc9a" d="M29 0v-33a8 8 0 0116 0V0z"/><path fill="#8a5a3a" d="M20-9h3v9h-3zM25-8h2.500v8H25zM51-9h3v9h-3zM46.500-8H49v8h-2.500zM20-26h3v8h-3zM51-26h3v8h-3z"/>
+  <path fill="#fbeecb" d="M3 0v-66h4V0zM9 0v-66h2.500V0zM62.500 0v-66H65V0zM67 0v-66h4V0z"/><path fill="#6a5446" d="${[12, 25, 38, 51].map((x) => arch(x + 2, -74, 7, 11)).join('')}"/>`;
+/** dawny żółty tramwaj, przód w prawo: lewy dolny róg (0, 0), długość 118 */
+const tram = `<path fill="#3a2f2a" d="M12-5h94v5H12z"/><circle fill="#2a211d" cx="28" cy="-3" r="5"/><circle fill="#2a211d" cx="42" cy="-3" r="5"/><circle fill="#2a211d" cx="78" cy="-3" r="5"/><circle fill="#2a211d" cx="92" cy="-3" r="5"/><path fill="#eab32c" d="M2-6v-30c0-4 2-6 5-6h103c4 0 6 3 6 7l2 29z"/><path fill="#c98f1c" d="M106-42h4c4 0 6 3 6 7l2 29h-10z"/><path fill="#fbf0d2" d="M2-22h115l.3 3H2z"/><path fill="#fbf0d2" d="M4-42c1-4 4-6 8-6h92c5 0 9 2 11 6z"/><path fill="#8f6a4a" d="M20-48h78v-3H20z"/>
+  <path fill="#5b7686" d="${[18, 30, 42, 54, 66, 78].map((x) => `M${x} -38h9.500v14H${x}z`).join('')}M108-38h5c1.500 0 2 1 2.200 3l.8 11h-8z"/><path fill="#a9c6cf" d="${[18, 30, 42, 54, 66, 78].map((x) => `M${x} -38h5l-5 8z`).join('')}"/><path fill="#6e4a2a" d="M5-39h9v33H5zM92-39h10v33H92z"/><path fill="#a9c6cf" d="M6.500-37h6v16h-6zM93.500-37h7v16h-7z"/><circle fill="#fff3c0" cx="115" cy="-13" r="2.600"/><path d="M50-51l10-12 10 12M54-63h14" stroke="#3a2f2a" stroke-width="1.400" fill="none"/>`;
+const pigeon = (x: number, y: number, f = 1) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><path fill="#7c8794" d="M-5-2c2-3 6-3 8-2l1-3c1-1.500 3-1 3 .5l1 .6-1 .6c0 3-2 5-5 5h-3z"/><path fill="#5a6470" d="M-7-1l6-2-1 2.600z"/></g>`;
+
+export function milano(u: string): string {
+  const { L, O, S } = fx(u);
+  return shell(u, 'Paper-cut scene of Milan: the white marble cathedral with its forest of spires and the golden statue on top, the tall arch of the Galleria with its glass vault, townhouses, an old yellow tram crossing the square, and the snowy Alps far behind, seen from a balcony with geraniums', [
+    sky(u, S, DAY, 262, 34) + clouds([40, 26, 0.900], [96, 44, 0.500], [292, 58, 0.600]) + birds([230, 46, 0.800], [244, 52, 0.600]),
+    `${peaks(L, '#9fb2c4', [[-10, 116], [18, 84], [36, 98], [62, 72], [88, 100], [120, 88], [160, 104], [206, 86], [232, 98], [262, 70], [290, 94], [312, 80], [332, 100]], [[62, 72, 11, 13], [262, 70, 11, 13], [18, 84, 8, 9], [312, 80, 8, 9]])}<g ${O}>${street(-6, 140, [[30, 44, '#e3b888'], [28, 36, '#d99a78'], [30, 42, '#ecc79a'], [200, 6, '#d8c5a4'], [30, 40, '#e0b078']])}</g>`,
+    `<g ${O}>${street(254, 150, [[34, 74, '#e9b95a'], [36, 64, '#d99a78']])}</g><g ${O}>${at(-8, 150, 0.920, galleria)}</g><g ${O}>${at(156, 150, 1.020, duomo())}</g>`,
+    `<path ${L} fill="#dccfbe" d="M0 148h320v52H0z"/><path fill="#c4b4a2" d="M0 156h320v1H0zM0 166h320v1.200H0z${RANGE(9).map((i) => `M${12 + i * 37} 148l${(i - 4) * -4 - 1} 30h1.200l${(i - 4) * 4} -30z`).join('')}"/><path fill="#8a7d72" d="M0 176h320v1.600H0zM0 182h320v1.600H0z"/>
+      ${man(O, 82, 163, 0.620, { top: '#5a6a8c', hat: 'hair' })}${man(O, 92, 163, 0.620, { top: '#c7432f', legs: '#4a3a5a', skirt: true, hat: 'bun' })}${man(O, 152, 160, 0.520, { top: '#3f6a5a', hat: 'cap' })}${man(O, 126, 172, 0.780, { top: '#e0a23a', legs: '#4a5a7a', skirt: true, hat: 'bun', arms: [[11, -24, 15, -20]] })}${man(O, 30, 170, 0.740, { top: '#4f7a8c', hat: 'hair' })}${[[142, 173], [150, 176], [160, 172, -1], [58, 172], [66, 175, -1]].map(([x, y, f]) => pigeon(x, y, f)).join('')}
+      <g ${O}>${at(178, 181, 1.120, tram)}</g>`,
+    `<g ${O}><path fill="#e8dcc6" d="M-4 197h328v8H-4z"/><path fill="#2f3b38" d="M-4 181h328v3H-4zM-4 194h328v3H-4z${RANGE(33).map((i) => `M${i * 10} 183h1.600v12h-1.600z`).join('')}"/></g>${[34, 122].map((x, k) => `<g ${O}><path fill="#b5643f" d="M${x - 19} 186h38l-3 12h-32z"/><path fill="#9a4f30" d="M${x - 21} 184h42v4h-42z"/>${[-12, 0, 12].map((d) => herb(x + d, 186, 1.150, '#4f7a34', '#7fa04c')).join('')}</g>${[-14, -8, -2, 4, 10, 15].map((d, i) => `<circle cx="${x + d}" cy="${175 + ((i + k) % 3) * 2.600}" r="2.700" fill="${(i + k) % 2 ? '#d8342f' : '#f0705c'}"/>`).join('')}`).join('')}`,
+  ]);
+}

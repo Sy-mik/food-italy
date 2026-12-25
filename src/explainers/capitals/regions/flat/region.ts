@@ -70,6 +70,8 @@ export interface FlatRegion {
   vigW?: number;
   /** własne sceny dużej karty według id tagu (pozostałe miejsca pokazują winietę w powiększeniu) */
   scenes?: Record<string, (u: string) => string>;
+  /** scena całej stolicy na spis w jej książce (src/map/city-book.ts); bez niej winieta stolicy na pustym tle */
+  cityScene?: (u: string) => string;
   /** znaczniki na własnych scenach: ciekawostka (klucz z `more`) → punkt sceny 320 × 200 */
   hotspots?: Record<string, Record<string, [number, number]>>;
   /** ozdoby mapy rysowanej na Canvas (canvas.ts, ?render=canvas); bez tego pola sam tytuł z nazwy regionu */
