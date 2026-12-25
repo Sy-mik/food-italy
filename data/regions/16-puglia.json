@@ -33,8 +33,22 @@
         "en": "\"Little ear\" pasta with slightly bitter turnip greens, garlic, anchovies and chilli. A symbol of Bari.",
         "pl": "Makaron w kształcie „uszek” z gorzkawą natką rzepy, czosnkiem, anchois i chili — symbol Bari."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat pasta",
+          "turnip tops",
+          "garlic",
+          "anchovies",
+          "chilli",
+          "olive oil"
+        ],
+        "history": "The shape is very old, but nobody knows quite how old. A will of 1500, kept at the basilica of Saint Nicholas in Bari, is said to mention “recchjetedde” as part of a baker's daughter's dowry. The name means little ears.",
+        "order": "It is a first course. Not every cook adds anchovies, so ask if you do not eat fish. In Bari's old town you can watch women making the pasta by hand in the street.",
+        "good": "The pasta is chewy, rough outside and thinner in the middle, so each piece holds a little sauce. The greens are soft and pleasantly bitter, with only a light touch of garlic, anchovy and chilli."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Orecchiette"
+        "https://it.wikipedia.org/wiki/Orecchiette",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -68,8 +82,21 @@
         "en": "A pouch of mozzarella filled with stracciatella, shreds of curd in cream.",
         "pl": "Sakiewka z mozzarelli wypełniona stracciatellą (strzępkami sera w śmietanie)."
       },
+      "guide": {
+        "ingredients": [
+          "cow's milk",
+          "cream",
+          "rennet",
+          "salt"
+        ],
+        "history": "The story goes that in the early 1900s heavy snow stopped Lorenzo Bianchino from sending his milk to Andria. He mixed scraps of mozzarella with cream and closed them in a bag of the same cheese. A cheese called burrata, but without cream, was already shown at a fair in 1877.",
+        "order": "Eat it the day you buy it, as fresh as you can. One can weigh from 100 grams to a kilo, so choose the size.",
+        "good": "Outside it is white and shiny, tied or closed at the top. Cut it and the inside is soft and stringy, soaked in cream. It tastes of fresh milk and butter, with a slight tang."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Burrata"
+        "https://it.wikipedia.org/wiki/Burrata",
+        "https://www.qualigeo.eu/prodotto-qualigeo/burrata-di-andria-igp/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -103,8 +130,21 @@
         "en": "Durum wheat semolina bread with a thick, crunchy crust and a yellow crumb.",
         "pl": "Chleb z semoliny z pszenicy twardej o grubej, chrupiącej skórce i żółtym miąższu."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "sourdough",
+          "water",
+          "salt"
+        ],
+        "history": "Families made the dough at home and baked it in public ovens, and the baker stamped each loaf with the owner's initials. It had to last for weeks, for farmers and shepherds far from home. The poet Horace already praised the bread of this area in the 1st century BC.",
+        "order": "Buy a piece in a bakery and eat it with olive oil and salt, and maybe tomato. The tall folded loaf is called “sckuanète”, the other shape “priest's hat”. Stale bread goes into cialledda, a salad with tomatoes.",
+        "good": "The crust is at least 3 mm thick and very crunchy. The crumb is soft and straw yellow from the durum wheat, with even holes. It stays good for several days, which is what it was made for."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pane_di_Altamura"
+        "https://it.wikipedia.org/wiki/Pane_di_Altamura",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pane-di-altamura-dop/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -132,8 +172,22 @@
         "en": "An oval shortcrust pastry made with lard and filled with custard.",
         "pl": "Owalne ciastko z kruchego ciasta na smalcu, wypełnione kremem budyniowym."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "lard",
+          "sugar",
+          "eggs",
+          "custard"
+        ],
+        "history": "An inventory of 1707 from Nardò lists eight copper moulds for making pasticciotto, but not what went inside. The Ascalone pastry shop in Galatina says it made the first one in 1745 from leftover pastry and custard. Others think the custard kind spread only in the late 1800s.",
+        "order": "It is what people in the Salento eat for breakfast at the bar, with coffee. Ask for one that is still warm. The classic has only custard inside; some shops also make one with almond and jam.",
+        "good": "The pastry is golden, crumbly and full of thick custard. The original is made with lard, though many shops now use butter for a milder taste. It should be made by hand, and then it is good cold too."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pasticciotto"
+        "https://it.wikipedia.org/wiki/Pasticciotto",
+        "https://www.dissapore.com/grande-notizia/pasticciotto-e-morto-andrea-ascalone/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -160,8 +214,26 @@
       "description": {
         "en": "A soft focaccia made with durum wheat and potato in the dough, topped with cherry tomatoes, olives and oregano."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "boiled potato",
+          "olive oil",
+          "cherry tomatoes",
+          "olives",
+          "oregano",
+          "yeast",
+          "salt"
+        ],
+        "history": "It probably began as a way to use the first, too strong heat of the wood oven. Before the bread went in, the baker spread a piece of bread dough in a tin, topped it and baked it.",
+        "order": "Buy it by the piece in a bakery, in the morning or the afternoon, and eat it hot. Tomato and olive is the classic. There is also a white one with salt and rosemary, and one covered with potato slices.",
+        "good": "It is 1 to 3 cm high and softer than pizza. It is baked in a round tin with plenty of olive oil, and the topping goes on before baking, not after."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Focaccia_barese"
+        "https://it.wikipedia.org/wiki/Focaccia_barese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/",
+        "https://www.airdolomiti.eu/destinations/bari/what-to-eat/bari-street-food",
+        "https://www.finedininglovers.com/explore/articles/street-food-puglia-10-must-try-dishes"
       ]
     },
     {
@@ -185,8 +257,23 @@
       "description": {
         "en": "Crunchy ring-shaped snacks made with olive oil and white wine, often flavoured with fennel seeds or chilli. Boiled, then baked."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "olive oil",
+          "white wine",
+          "salt",
+          "fennel seeds or chilli"
+        ],
+        "history": "A legend tells of a mother in a time of famine who had only flour, oil, salt and wine, and made rings of dough for her children. When this happened, nobody can say.",
+        "order": "Eat them as a snack with a glass of wine before dinner, or instead of bread with olives, cheese and cured meats. Bakeries sell them plain or with fennel, chilli, onion and other flavours. Some kinds are sweet.",
+        "good": "They are dropped in boiling water first and then baked, and this makes them crisp and crumbly. The basic dough needs nothing more than flour, wine, olive oil and salt."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tarallo"
+        "https://it.wikipedia.org/wiki/Tarallo",
+        "https://www.visititaly.eu/food-and-flavours/apulian-taralli-origin-and-tradition",
+        "https://italysegreta.com/taralli-boiled-and-baked/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -214,8 +301,24 @@
       "description": {
         "en": "A baked dish (tiella) of layered rice, potatoes, mussels in their shells, tomato, onion and pecorino."
       },
+      "guide": {
+        "ingredients": [
+          "rice",
+          "mussels",
+          "potatoes",
+          "cherry tomatoes",
+          "onion",
+          "pecorino",
+          "parsley",
+          "garlic"
+        ],
+        "history": "It is named “tiella” after the wide pan it is baked in. It looks like paella, and some trace it to Spanish rule in the 17th century. People used to judge a family's wealth by the number of mussels on top.",
+        "order": "It is a filling dish of Bari home cooking, called “tiella” in Bari and “tajeddha” in the Salento. Do not be surprised by the cheese: this is one of the rare Italian dishes where it goes with seafood.",
+        "good": "Everything goes into the pan raw, in layers, and cooks together. So the rice should taste of mussels, not of plain water. The rice layer is thin, and the potatoes are cut into fine rounds."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tiella_barese"
+        "https://it.wikipedia.org/wiki/Tiella_barese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -245,8 +348,21 @@
       "description": {
         "en": "Small rolls of pork filled with cheese, salt and pepper, grilled on skewers at the butcher-grills (fornelli) of the Valle d'Itria."
       },
+      "guide": {
+        "ingredients": [
+          "pork neck (capocollo)",
+          "canestrato or caciocavallo cheese",
+          "salt",
+          "pepper",
+          "sometimes parsley or pancetta"
+        ],
+        "history": "They are younger than they look. The name became known in the early 1980s in Cisternino and the towns around it. In 2022 Puglia put them on its list of traditional foods.",
+        "order": "Go to a “macelleria con fornello”, a butcher's shop with its own oven. You choose the meat at the counter, they cook it and you eat it there. They also come in a paper cone. Many butchers have their own version, so ask what is inside.",
+        "good": "They are small, 3 to 5 cm, and well closed, so the cheese melts but stays in. In a real fornello the skewers stand upright beside the fire, and the fat drips away without burning."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bombette"
+        "https://it.wikipedia.org/wiki/Bombette",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/"
       ]
     },
     {
@@ -273,8 +389,22 @@
       "description": {
         "en": "Small half-moon turnovers filled with tomato and mozzarella, deep-fried until golden."
       },
+      "guide": {
+        "ingredients": [
+          "pizza dough of flour and durum wheat semolina",
+          "mozzarella",
+          "tomato",
+          "oil for frying"
+        ],
+        "history": "They come from poor kitchens: a piece of leftover bread dough was filled with a little cheese and tomato, folded into a half-moon and fried. Nobody knows who made the first one.",
+        "order": "Buy them hot from a bakery, a fry shop or a pizzeria and eat them standing. Tomato and mozzarella is the classic; minced meat or turnip tops are common too. Be careful with the first bite, as the filling is molten. In Naples the same word means a potato croquette.",
+        "good": "They are golden and crisp outside, well sealed, and the filling is melted and stringy. The ones baked in an oven are something else, a calzone."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Panzerotto"
+        "https://it.wikipedia.org/wiki/Panzerotto",
+        "https://italysegreta.com/20-foods-you-must-eat-in-puglia/",
+        "https://www.airdolomiti.eu/destinations/bari/what-to-eat/bari-street-food",
+        "https://www.finedininglovers.com/explore/articles/street-food-puglia-10-must-try-dishes"
       ]
     },
     {
@@ -299,8 +429,21 @@
       "description": {
         "en": "A smooth purée of dried broad beans served with boiled wild chicory and a generous pour of olive oil."
       },
+      "guide": {
+        "ingredients": [
+          "dried broad beans",
+          "wild chicory",
+          "olive oil",
+          "salt"
+        ],
+        "history": "Dried beans were called the meat of the poor. Some trace the dish to ancient Greece, because one local name, “'ncapriata”, sounds like a Greek one. The chicory was simply picked along the fields in autumn and winter.",
+        "order": "Mix a little of the greens into the purée with each bite. It comes with toasted country bread. It can be a starter or a light meal, and the basic version has no meat, milk or egg.",
+        "good": "The purée is velvety, thicker than soup. The wild chicory is bitter and boiled only briefly. Good raw olive oil on top matters, because there is little else in it."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fave_bianche_e_cicorie"
+        "https://it.wikipedia.org/wiki/Fave_bianche_e_cicorie",
+        "https://italysegreta.com/in-cucina-fave-e-cicoria/",
+        "https://www.dissapore.com/ricette/fave-e-cicoria/"
       ]
     }
   ]
