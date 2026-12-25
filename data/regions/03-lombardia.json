@@ -33,8 +33,24 @@
         "en": "Creamy saffron risotto finished with butter and Parmigiano, often served with ossobuco.",
         "pl": "Kremowe risotto z szafranem, masłem i parmezanem, często podawane z ossobuco."
       },
+      "guide": {
+        "ingredients": [
+          "rice",
+          "saffron",
+          "butter",
+          "beef bone marrow",
+          "broth",
+          "grated Parmigiano or Grana",
+          "onion"
+        ],
+        "history": "Legend has it that in 1574 glassmakers working on Milan cathedral, who used saffron to colour their glass, added it to the rice at a wedding. On paper, yellow rice in a pan turns up in 1809, and a cookbook of 1829 gives it the name we use today.",
+        "order": "Have it as a first course, or under an ossobuco, when the two together make a full meal.",
+        "good": "It is served “all'onda”, like a wave: creamy and loose, so it spreads by itself on a flat plate when you tilt or tap it. It should be neither stiff nor watery. The classic recipe has bone marrow in it, so vegetarians should ask."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Risotto_alla_milanese"
+        "https://it.wikipedia.org/wiki/Risotto_alla_milanese",
+        "https://www.manusmenu.com/?p=893",
+        "https://www.sbs.com.au/food/recipe/food-safaris-risotto-alla-milanese/4zfgr229h"
       ]
     },
     {
@@ -64,8 +80,20 @@
         "en": "A bone-in veal cutlet, breaded and fried in clarified butter.",
         "pl": "Panierowany kotlet cielęcy z kością, smażony na klarowanym maśle."
       },
+      "guide": {
+        "ingredients": [
+          "veal loin chop on the bone",
+          "egg",
+          "breadcrumbs",
+          "clarified butter"
+        ],
+        "history": "Milan and Vienna have long argued over who came first. A menu of the 12th-century canons of Sant'Ambrogio lists “lombolos cum panitio”, which some read as breaded loin and others as meat with millet. The first recipe called “alla milanese” was printed in 1855.",
+        "order": "There are two kinds. The classic one is thick and on the bone. The “orecchia d'elefante”, elephant's ear, is beaten very thin and is mostly crust. Lemon on the side is a modern habit; the old way was to pour the frying butter over the meat.",
+        "good": "In the thick one the meat stays soft and a little pink near the bone. The crust is made with white breadcrumbs and fried in butter, not oil."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cotoletta_alla_milanese"
+        "https://it.wikipedia.org/wiki/Cotoletta_alla_milanese",
+        "https://en.wikipedia.org/wiki/Cotoletta"
       ]
     },
     {
@@ -97,8 +125,23 @@
         "en": "Short buckwheat pasta cooked with cabbage and potatoes, then layered with butter, sage and cheese.",
         "pl": "Krótki makaron z mąki gryczanej, gotowany z kapustą i ziemniakami, zapiekany z masłem, szałwią i serem."
       },
+      "guide": {
+        "ingredients": [
+          "buckwheat flour",
+          "wheat flour",
+          "potatoes",
+          "savoy cabbage or chard",
+          "Valtellina Casera cheese",
+          "butter",
+          "garlic"
+        ],
+        "history": "Buckwheat is recorded in the Valtellina from 1616, around the village of Teglio, because it ripens fast in the mountains. The pasta itself shows up in wills of the 18th century: one of 1750 leaves the heirs a board for making pizzoccheri.",
+        "order": "It is a first course, but a filling one. The greens change with the season: savoy cabbage in winter, chard or spinach at other times. Do not mix them up with the pizzoccheri of Chiavenna, which are small white dumplings.",
+        "good": "The pasta is brown with darker specks from the buckwheat. It is layered hot with potatoes, greens and cheese, and garlic butter is poured over, so the cheese melts between the layers."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pizzoccheri_della_Valtellina"
+        "https://it.wikipedia.org/wiki/Pizzoccheri_della_Valtellina",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pizzoccheri-della-valtellina-igp/"
       ]
     },
     {
@@ -126,8 +169,23 @@
         "en": "A tall leavened cake with raisins and candied peel, the symbol of a Milanese Christmas.",
         "pl": "Wysoka, drożdżowa babka z rodzynkami i kandyzowaną skórką — symbol mediolańskiego Bożego Narodzenia."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "butter",
+          "eggs",
+          "sugar",
+          "raisins",
+          "candied orange and citron peel",
+          "sourdough yeast"
+        ],
+        "history": "One legend credits Toni, a kitchen boy who saved a duke's Christmas dinner with a sweet bread; another a falconer in love with a baker's daughter. Both are fanciful. The tall, soft shape is modern: Angelo Motta launched it in 1919.",
+        "order": "Cut it from top to bottom in wedges and drink a sweet wine with it, such as Moscato d'Asti. The Milanese keep a piece until 3 February, Saint Blaise's day, and eat it stale to protect the throat. Shops then sell off the last ones.",
+        "good": "It is soft and moist, yellow with butter and egg, with uneven holes. A dry, pale one has only the minimum. By Italian law it must have at least 16% butter and 20% raisins and candied fruit, so read the label."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Panettone"
+        "https://it.wikipedia.org/wiki/Panettone",
+        "https://www.italyabroad.com/wine_blog/panettone-industrial-vs-artisan"
       ]
     },
     {
@@ -155,8 +213,23 @@
       "description": {
         "en": "Cross-cut veal shanks braised in white wine and broth, topped with gremolata and served with saffron risotto. The marrow is the prize."
       },
+      "guide": {
+        "ingredients": [
+          "veal shank with the bone",
+          "butter",
+          "flour",
+          "white wine",
+          "broth",
+          "lemon peel, garlic and parsley (gremolada)"
+        ],
+        "history": "The name means bone with a hole. The first written recipe is in a Milanese dictionary of 1839, under the dialect name oss-buss. Pellegrino Artusi's cookbook made it known all over Italy in 1891.",
+        "order": "It usually comes on yellow saffron risotto, as one dish that replaces both the first and the second course. The version with tomato goes with polenta or mashed potato.",
+        "good": "The slice is 3 to 4 cm thick, tender after slow cooking, with the marrow still in the bone: that is the best bite. Lemon, garlic and parsley, chopped very fine, give it a fresh finish."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ossobuco"
+        "https://it.wikipedia.org/wiki/Ossobuco",
+        "https://it.wikipedia.org/wiki/Ossobuco_alla_milanese",
+        "https://en.wikipedia.org/wiki/Ossobuco"
       ]
     },
     {
@@ -184,8 +257,26 @@
       "description": {
         "en": "Folded filled pasta from Bergamo and Brescia, with a filling of meat, breadcrumbs and cheese, dressed with browned butter, sage and pancetta."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour and semolina pasta",
+          "beef and sausage meat",
+          "Grana Padano",
+          "breadcrumbs",
+          "amaretti, pear or raisins",
+          "butter",
+          "sage",
+          "pancetta"
+        ],
+        "history": "They are documented in Bergamo as early as 1386, and the slightly sweet filling is a reminder of medieval taste. Amaretti and spices came in when Venice ruled the city. It was also a way to use up leftover meat.",
+        "order": "They come as a first course with melted butter, sage, crisp pancetta and grated cheese. The Bergamo ones have meat and a sweet note; the Brescia ones rely more on bread, cheese and garlic. Every restaurant has its own version.",
+        "good": "The dough has little egg, so it is a bit coarse. In the Bergamo version you should taste sweet and savoury at once, and the pancetta on top is crisp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Casoncelli"
+        "https://it.wikipedia.org/wiki/Casoncelli",
+        "https://www.visitbergamo.net/en/?p=86041",
+        "https://en.wikipedia.org/wiki/Casoncelli",
+        "https://sharry.land/en/wonders/i-casonsei-alla-bergamasca-scrigni-di-storia-e-gusto"
       ]
     },
     {
@@ -213,8 +304,23 @@
       "description": {
         "en": "Mantua's sweet-savoury tortelli filled with pumpkin, amaretti and mostarda, served with butter and Grana."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "pumpkin",
+          "amaretti",
+          "fruit mostarda",
+          "grana cheese",
+          "nutmeg",
+          "butter and sage"
+        ],
+        "history": "Pumpkin fillings are recorded from the late 16th century. Tradition says the Gonzaga court of Mantua made the dish its symbol and added mostarda for the sweet-and-sour taste people liked then. It is meatless, so it became the first course of Christmas Eve.",
+        "order": "In the city of Mantua they come with butter, sage and grana. In the countryside and south of the Po expect a red sauce, with tomato or sausage. They are sweet, so share a plate if you are not sure.",
+        "good": "No single taste wins: sweet pumpkin, salty cheese, bittersweet amaretti and the heat of the mostarda are in balance. The pumpkin is a firm, tasty kind. If there is no mostarda and no amaretti, you have the Ferrara version."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tortelli_di_zucca"
+        "https://it.wikipedia.org/wiki/Tortelli_di_zucca",
+        "https://www.turismo.mantova.it/en_GB/cosa-mangiare/133/pumpkin-tortelli"
       ]
     },
     {
@@ -248,9 +354,23 @@
       "description": {
         "en": "A soft blue-veined cow's milk cheese, either sweet (dolce) or sharp (piccante), made in Lombardy and Piedmont."
       },
+      "guide": {
+        "ingredients": [
+          "whole cow's milk",
+          "rennet",
+          "Penicillium mould",
+          "salt"
+        ],
+        "history": "Many legends place it near the town of Gorgonzola, outside Milan, between the 10th and 12th centuries. Until the early 20th century people simply called it green stracchino. The mild, creamy type is modern: it came after the Second World War, with refrigerators.",
+        "order": "Say which one you want: dolce is creamy and mild, piccante is firmer, crumbly and much stronger. Apart from the cheese board, it is melted into risotto, gnocchi and pasta, or served with polenta.",
+        "good": "The paste is white to pale straw with blue-green veins. The rind is grey or pinkish and is not eaten. A cheese with mascarpone or other additions cannot be sold as Gorgonzola DOP."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Gorgonzola",
-        "https://www.gorgonzola.com"
+        "https://www.gorgonzola.com",
+        "https://it.wikipedia.org/wiki/Gorgonzola_(formaggio)",
+        "https://www.qualigeo.eu/prodotto-qualigeo/gorgonzola-dop/",
+        "https://en.wikipedia.org/wiki/Gorgonzola"
       ]
     },
     {
@@ -280,9 +400,21 @@
       "description": {
         "en": "Lean beef, salted, spiced and air-dried in the Alpine valley of Valtellina, eaten thinly sliced."
       },
+      "guide": {
+        "ingredients": [
+          "lean beef from the leg",
+          "salt",
+          "natural flavourings"
+        ],
+        "history": "It is on record from the 15th century, but families made it only for themselves until the early 1800s, when it began to sell across the border in Switzerland. The name may come from “brasa”, embers, because the meat was once dried in rooms warmed by braziers.",
+        "order": "It is eaten raw, in thin slices, as a starter. The local plate, bresaola santa, comes with curls of juniper butter and rye bread.",
+        "good": "The slices are an even red with only a thin dark edge and very little fat. It is firm but springy, lightly scented and only moderately salty. The IGP mark means it was made in the province of Sondrio; the beef itself is often imported."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Bresaola",
-        "https://www.bresaolavaltellina.it"
+        "https://www.bresaolavaltellina.it",
+        "https://it.wikipedia.org/wiki/Bresaola_della_Valtellina",
+        "https://www.qualigeo.eu/prodotto-qualigeo/bresaola-della-valtellina-igp/"
       ]
     },
     {
@@ -309,8 +441,22 @@
       "description": {
         "en": "A hearty winter stew of pork ribs, rind, trotters and sausages cooked with Savoy cabbage, served with polenta."
       },
+      "guide": {
+        "ingredients": [
+          "savoy cabbage",
+          "pork ribs",
+          "pork rind",
+          "trotters and other cheap cuts",
+          "small sausages (verzini)",
+          "tomato paste"
+        ],
+        "history": "It is linked to Saint Anthony's day, 17 January, which closed the pig-killing season: the cheap cuts gave flavour to the winter cabbage. A similar dish is in a 15th-century cookbook from the court of Naples. Today's version dates from the early 20th century.",
+        "order": "It is winter food, on menus after the first frost. It comes with polenta and a strong red wine, and it is a meal in itself. If you do not eat rind and trotters, choose something else.",
+        "good": "The cabbage has been through a frost, which makes it softer and tastier. There is only a touch of tomato, just for colour."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cassœula"
+        "https://it.wikipedia.org/wiki/Cassœula",
+        "https://en.wikipedia.org/wiki/Cassoeula"
       ]
     }
   ]
