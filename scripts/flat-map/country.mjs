@@ -138,7 +138,7 @@ if (ABROAD) {
 // próg 4 (pól siatki po ok. 1 km²): z 8 wypadała Linosa (5,4 km²; B-213)
 const out = { coast: level(0.5, 4, grid), bands: {} };
 // białe szczyty tylko w Alpach: Apeniny i Etna leżą na południe od PEAKS_LAT
-const PEAKS = 2500, PEAKS_LAT = 44;
+const PEAKS = 2200, PEAKS_LAT = 44;
 out.peaks = level(PEAKS, 12, smooth.map((v, s) => (LAT1 - (Math.floor(s / W) + 0.5) * STEP > PEAKS_LAT ? v : -100)));
 for (const th of BANDS) out.bands[th] = level(th, 25, smooth);
 const json = JSON.stringify(out);
