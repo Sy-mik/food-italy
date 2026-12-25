@@ -701,6 +701,7 @@ Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzieln
 - **Historia:** każda strona i każde danie to wpis z tym samym adresem (znacznik `fmBook`). „Wstecz” cofa strony, a na końcu zamyka książkę; „✕ Back to the map” zdejmuje wszystkie jej wpisy naraz. Książka nie ma własnego adresu, więc po przeładowaniu wraca to, co było pod nią.
 - **Plansza regionu z fokusu:** kliknięcie stolicy już jej nie otwiera, robi to nagłówek stolicy w panelu.
 - **Ograniczenia:** bez małych ikon miejsc i na mapie z Canvas stolica na planszy nie ma pola trafienia. Na planszy książkę otwiera tylko mysz albo dotyk; w fokusie ikona stolicy ma też klawiaturę.
+- **Duża scena miasta (B-271, 25 grudnia 2026):** Rzym i Mediolan mają na stronie spisu i na okładce własną scenę całego miasta z pięciu arkuszy (`scenes/stolice.ts`, pole `cityScene` w pliku `*-board.ts`). To wzór do oceny; pozostałe 18 stolic bez tego pola pokazuje jak dotąd powiększoną winietę. Zestawienie budowli w jednym kadrze jest umowne (nagłówek pliku), napisów na scenach nie ma.
 - **Test:** `node scripts/check-city-book.mjs <adres serwera>`.
 
 ## Próba: region jak książka pop-up (`?pop`, B-268, 25 grudnia 2026)
