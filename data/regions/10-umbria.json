@@ -207,7 +207,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Wood pigeon roasted on a spit and basted with a sauce of wine, olives, capers, sage and the bird's own giblets, a speciality of Spoleto."
+        "en": "Wood pigeon roasted on a spit and basted with a sauce of wine, olives, capers, sage and the bird's own giblets. Both Spoleto and Todi cook it as their own."
       },
       "guide": {
         "ingredients": [
@@ -431,7 +431,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Tiny multicoloured beans grown around Lake Trasimeno since Etruscan times, served simply with olive oil."
+        "en": "Tiny multicoloured beans from around Lake Trasimeno, served simply with olive oil. Local tradition traces them back to the Etruscans."
       },
       "guide": {
         "history": "This kind of bean came from Africa and was the only one Europe knew before the American beans arrived. Around the lake it nearly disappeared in the 20th century, because every pod is picked by hand. Slow Food took it under its wing in 2000.",
@@ -441,7 +441,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Castiglione_del_Lago",
         "https://it.wikipedia.org/wiki/Cucina_umbra",
-        "https://www.umbriatourism.it/en/-/fagiolina-del-lago"
+        "https://www.umbriatourism.it/en/-/fagiolina-del-lago",
+        "https://luoghi.italianbotanicalheritage.com/?p=2613"
       ]
     }
   ]

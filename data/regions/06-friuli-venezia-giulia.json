@@ -163,7 +163,7 @@
         "heat": 0
       },
       "description": {
-        "en": "A cow's milk mountain cheese first made by monks in the 13th century, eaten fresh or aged, and the main ingredient of frico."
+        "en": "A cow's milk mountain cheese, eaten fresh or aged, and the main ingredient of frico. It is linked to the monks of Moggio abbey, in the 13th or the 17th century."
       },
       "guide": {
         "ingredients": [
@@ -171,13 +171,13 @@
           "rennet",
           "salt"
         ],
-        "history": "It goes back to the 1200s and the monks of the abbey of Moggio. The name comes from the Montasio plateau in the Alps. A price list from 1773 already mentions it by name.",
+        "history": "Tradition says that the monks of the abbey of Moggio made it in the 1200s, but the consortium of its makers speaks of the 1600s. The name comes from the Montasio plateau in the Alps. A price list from 1773 already mentions it by name.",
         "order": "Choose by age. “Fresco” is mild and milky, “mezzano” is fuller, and “stagionato” or “stravecchio” is strong. Eat it on its own, or try it melted in frico.",
         "good": "Inside it is pale yellow and firm, with small holes. As it gets older it becomes grainy and crumbly. A brand mark burned into the rind means that it is at least 100 days old and has been checked by the consortium."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Montasio",
-        "https://www.formaggiomontasio.net",
+        "https://www.montasio.com/",
         "https://www.qualigeo.eu/prodotto-qualigeo/montasio-dop/",
         "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/"
       ]

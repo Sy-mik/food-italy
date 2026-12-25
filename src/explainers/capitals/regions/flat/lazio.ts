@@ -13,7 +13,6 @@
 import GEO from '../data/lazio.flat.json';
 import { compass, scaleBar } from './art';
 import { dome, house, mountain, ripples, sea, sheep, table, tree, wheel } from './kit';
-import { VIG_DIO } from './lazio-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Lazio as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines toward Abruzzo, with the round volcanic lakes of the north cut out in blue, the Tyrrhenian to the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are; Rome has six places of its own, and their stamps run from the city out to sea. Pick a place to open its big card.';
@@ -77,7 +76,7 @@ export const REGION: FlatRegion = {
   city: 'roma', code: '12', name: 'Lazio',
   geo: GEO,
   bands: ['100', '400', '800', '1300', '1800'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 30, ui: 1.2,
   spots: {
     ariccia: { vig: 'ariccia', off: [30, -1], at: [12.67, 41.72] },

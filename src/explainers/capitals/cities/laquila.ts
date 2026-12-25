@@ -542,8 +542,8 @@ export const LAQUILA: City = {
       ['Toasting', 'The stigmas are laid on a sieve over embers of almond or oak wood; afterwards they weigh a sixth of what they did.'],
       ['200,000 flowers', 'One kilogram of saffron takes about 200,000 flowers.'],
       ['Only here', 'It is produced only in the province of L’Aquila, especially on the Navelli plateau.'],
-      ['From Spain', 'Saffron came to Italy from Spain in the 13th century with a Dominican friar of the Santucci family of Navelli.']],
-      src: [['Wikipedia (it): Zafferano dell’Aquila', WIKI + 'Zafferano_dell%27Aquila'], ['Wikipedia (it): Navelli', WIKI + 'Navelli']] },
+      ['From Spain', 'The story says that a Dominican friar of the Santucci family of Navelli brought saffron from Spain in the 13th century. No written record of him has been found.']],
+      src: [['Wikipedia (it): Zafferano dell’Aquila', WIKI + 'Zafferano_dell%27Aquila'], ['Wikipedia (it): Navelli', WIKI + 'Navelli'], ['Great Italian Chefs: saffron', 'https://www.greatitalianchefs.com/features/abruzzo-saffron-laquila-navelli']] },
     { id: 'sulmona', name: 'Sulmona · confetti', text: 'Sulmona, in the middle of the Valle Peligna, west of the Maiella and Morrone mountains. Its confetti are almonds turned in copper pans under white or coloured sugar syrup, with no flour or starch, and polished at the end. The most typical are made into bunches of many-coloured flowers, daisies or poppies.', dishes: ['confetti-di-sulmona'], more: [
       ['Colours', 'White for weddings, pink for a birth, light blue for baptism and first communion, red for a degree.'],
       ['Pelino', 'The Pelino factory was founded in 1783; in 1988 the family opened the Museo del Confetto.'],
