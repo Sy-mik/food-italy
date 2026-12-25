@@ -705,6 +705,8 @@ Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzieln
 - **Duża scena miasta (B-271, 25 grudnia 2026):** Rzym i Mediolan mają na stronie spisu i na okładce własną scenę całego miasta z pięciu arkuszy (`scenes/stolice.ts`, pole `cityScene` w pliku `*-board.ts`). To wzór do oceny; stolice bez tego pola pokazują jak dotąd powiększoną winietę. Zestawienie budowli w jednym kadrze jest umowne (nagłówek pliku), napisów na scenach nie ma.
 - **Sceny miast, paczka 2 (B-271, 25 grudnia 2026):** Florencja (zachód słońca), Wenecja (świt, widok z wody) i Neapol (lato, zaułek z praniem) w `scenes/stolice-2.ts`. Każda paczka ma własny plik i jedną linijkę `cityScene` na miasto. Na telefonie widać x od 27 do 293, więc główne motywy stoją między 40 a 280.
 - **Sceny miast, paczka 3 (B-271, 25 grudnia 2026):** Palermo (wiosenne popołudnie), Turyn (śnieżny wieczór) i Bolonia (jesienny deszcz, widok spod portyku) w `scenes/stolice-3.ts`.
+- **Sceny miast, paczka 4 (B-271, 25 grudnia 2026):** Genua (wieczór), Bari (letni poranek) i Cagliari (różowy świt) w `scenes/stolice-4.ts`. Wygląd budowli sprawdzony ze zdjęciami i artykułami w Wikipedii; lista źródeł jest w opisie PR.
+- **Sceny miast, paczka 5 (B-271, 25 grudnia 2026):** Triest (zimowa bora), Perugia (jesienne popołudnie) i Matera (wieczór) w `scenes/stolice-5.ts`, według zdjęć i artykułów w Wikipedii.
 - **Test:** `node scripts/check-city-book.mjs <adres serwera>`.
 
 ## Próba: region jak książka pop-up (`?pop`, B-268, 25 grudnia 2026)
