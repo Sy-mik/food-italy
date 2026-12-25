@@ -16,7 +16,7 @@ import { cauldron, cheeseShelf, cow, house, mountain, person, tree, vines } from
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Piedmont as a paper map, north at the top: the land cut from stacked sheets of paper, darkest on the Alps that ring it on three sides, from Monviso to the Ossola, and pale on the plain and the hills of the Langhe and the Monferrato, with the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and Turin’s own places are four stamps west of the city. Pick a place to open its big card.';
-export const ALT = 'Paper-cut map of Piedmont with north at the top: the Alps in a dark arc on the west and north, with Monviso marked, Lake Maggiore in blue in the north-east, and the plain and hills in the middle and south; France, the Aosta Valley, Switzerland, Lombardy and Liguria are pale. Paper stickers mark the food places: Turin with arcaded houses and the tall spire of the Mole Antonelliana, and four stamps beside it, one a vermouth bottle; Nebbiolo vineyards, hazel trees and a truffle digger under oaks in the Langhe; a stone hut and wheels of Castelmagno on shelves on a summer pasture in the Valle Grana; Barbera vines, a field of bent cardoons and a cellar cut into the rock under a farmhouse in the Monferrato; and white cattle, a fair tent and a steaming pot of bollito at Carrù.';
+export const ALT = 'Paper-cut map of Piedmont with north at the top: the Alps in a dark arc on the west and north, with Monviso marked, Lake Maggiore in blue in the north-east, and the plain and hills in the middle and south; France, the Aosta Valley, Switzerland, Lombardy and Liguria are pale. Paper stickers mark the food places: Turin with arcaded houses and the tall spire of the Mole Antonelliana, and four stamps beside it, one a vermouth bottle; Nebbiolo vineyards under a hill village, with a white truffle and hazelnuts, in the Langhe; snowy peaks, a stone hut and a cut wheel of Castelmagno in the Valle Grana; Barbera vines, bent cardoons, a pot of bagna càuda and a cellar cut into the rock under a farmhouse in the Monferrato; and a white ox, a fair tent and a steaming pot of bollito at Carrù.';
 
 /** pieczątka baru: butelka vermouthu i kieliszek z plasterkiem pomarańczy (bar nie ma dania) */
 const VERMOUTH = '<path class="c-red o" d="M5 18v-9c0-1.4 1-2.4 1.6-3V3h2.8v3c.6.6 1.6 1.6 1.6 3v9z"/><path class="c-cream o" d="M5.6 11h4.8v3.6H5.6z"/><path class="c-glass o" d="M12.4 9h5l-1 5h-3z"/><path class="c-red o" d="M12.8 11h4.2l-.6 3h-3z"/><path class="l" d="M14.9 14v3.4M13 17.6h3.8"/><circle class="c-orange o" cx="17.4" cy="9" r="1.4"/>';
@@ -64,12 +64,14 @@ const VIG: Record<string, string> = {
 };
 
 const M = GEO.marks as Record<string, number[]>;
-const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y] = M[k];
-  return `<path d="M${x - 1.6} ${y + 1}l1.6-2.8 1.6 2.8z" fill="#2a1c12"/><text class="peak" x="${x + dx}" y="${y + dy}">${label}</text>`; };
+const peak = (k: string, label: string, dx: number, dy: number, anchor = 'start') => { const [x, y] = M[k];
+  return `<path d="M${x - 1.6} ${y + 1}l1.6-2.8 1.6 2.8z" fill="#2a1c12"/><text class="peak" text-anchor="${anchor}" x="${x + dx}" y="${y + dy}">${label}</text>`; };
 
 export const REGION: FlatRegion = {
   city: 'torino', code: '01', name: 'Piemonte',
-  geo: GEO,
+  // nazwa jeziora przy wodzie, na wschód od niej (w fokusie na mapie kraju nie widać jej, bo granica regionu ją przycina); sąsiedzi bliżej granicy, w węższym kadrze
+  geo: { ...GEO, areas: { ...GEO.areas, 'Lago Maggiore': [85, -48], 'France': [-95, 55], 'Lombardia': [88, -6], 'Switzerland': [-24, -119], 'Valle d’Aosta': [-52, -64] } },
+  lakes: [-400, -400, 800, 392], // same jeziora na północy: na południu kadru jest Morze Liguryjskie
   bands: ['200', '500', '1000', '2000', '3000'],
   vig: VIG,
   vigW: 36, ui: 1.3,
@@ -84,12 +86,15 @@ export const REGION: FlatRegion = {
     grissini: { stamp: [-46, 5], short: 'Grissini' },
   },
   cityVig: 'torino', cityOff: [6, -32],
-  areas: ['Roero', 'Valsesia', 'Ossola'],
+  areas: ['Roero', 'Valsesia', 'Ossola', 'Lago Maggiore'],
   towns: { cuneo: 'Cuneo', novara: 'Novara', biella: 'Biella', verbania: 'Verbania' },
+  townsLeft: ['verbania'],
   outAreas: ['France', 'Valle d’Aosta', 'Switzerland', 'Lombardia'], seas: [],
-  decor: peak('monviso', 'Monviso 3841 m', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-126, 128, 1.05)}</g>${scaleBar(60, -140, '#3b2a1c')}`,
-  frame: [-140, -155, 140, 158],
+  decor: peak('monviso', 'Monviso 3841 m', -2.4, 1.2, 'end')
+    + `<g color="#3b2a1c">${compass(92, 28, 1.05)}</g>${scaleBar(60, -140, '#3b2a1c')}`,
+  // wąski kadr jak w Lombardii: na telefonie skalę wyznacza szerokość, a region ma ok. 200 km
+  frame: [-108, -138, 108, 138],
+  frames: ['fm-frame-croce fm-frame-bandera', 'fm-frame-toro fm-frame-nocciola'],
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };

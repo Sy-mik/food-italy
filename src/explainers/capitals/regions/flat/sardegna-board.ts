@@ -4,7 +4,6 @@
 import GEO from '../data/sardegna.flat.json';
 import { SARDEGNA_MAP, SEA_PROPS } from './sardegna';
 import { nuraghe } from './art';
-import { VIG_DIO } from './art-dio';
 import { scenePastori } from './scenes/pastori';
 import { sceneCabras } from './scenes/cabras';
 import { sceneGavoi } from './scenes/gavoi';
@@ -41,7 +40,6 @@ export const SARDEGNA_FLAT: FlatRegion = {
     compass: [-79, 112], bar: [48, 136], boats: [[-90, 70]],
     props: [{ svg: nuraghe(M.barumini[0], M.barumini[1], 0.32), box: [M.barumini[0] - 6, M.barumini[1] - 6.5, 12, 7.5] },
       ...SEA_PROPS.map((p) => ({ ...p, alpha: 0.5 }))],
-    // winiety w stylu dioramy (B-013); mapa SVG zostaje przy VIG, a duża karta ma własne sceny wszystkich miejsc (B-067)
-    vig: VIG_DIO,
+    // winiety w stylu dioramy (B-013) dokłada dio-vigs.ts; duża karta ma własne sceny wszystkich miejsc (B-067)
   },
 };

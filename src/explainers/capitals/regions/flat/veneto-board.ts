@@ -5,6 +5,7 @@ import { REGION as MAP, LEDE, ALT } from './veneto';
 import { SCENES, PINS } from './scenes/veneto';
 import CLIP from '../../../../map/clip/veneto.json';
 import type { FlatRegion } from './region';
+import { venezia } from './scenes/stolice-2';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [-108, -108] };
+export const REGION: FlatRegion = { ...MAP, cityScene: venezia, scenes: SCENES, hotspots: PINS, mask: CLIP, titleAt: [-108, -108] };

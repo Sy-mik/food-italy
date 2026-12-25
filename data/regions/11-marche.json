@@ -304,7 +304,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Stockfish slowly baked with potatoes, tomatoes, olives, anchovies and Verdicchio wine."
+        "en": "Stockfish cooked slowly, in a pot or in the oven, with potatoes, tomatoes, olives, anchovies and Verdicchio wine."
       },
       "guide": {
         "ingredients": [
@@ -323,7 +323,8 @@
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Stoccafisso_all'anconitana",
-        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal"
+        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal",
+        "https://anconatourism.it/en/food-wine/fish-recipes/"
       ]
     },
     {
@@ -433,7 +434,7 @@
         "heat": 0
       },
       "description": {
-        "en": "Dried figs minced with almonds, walnuts, aniseed and sapa, shaped like a small salami and wrapped in fig leaves."
+        "en": "Dried figs minced with almonds, walnuts and anise, sometimes with sapa (cooked grape must), shaped like a small salami and wrapped in fig leaves."
       },
       "guide": {
         "ingredients": [
@@ -448,7 +449,8 @@
         "good": "It should be wrapped in real fig leaves and tied with thread. The slice is golden brown with pale bits of nut. You should clearly taste dried fig, then the nuts."
       },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lonzino_di_fico"
+        "https://it.wikipedia.org/wiki/Lonzino_di_fico",
+        "https://luoghi.italianbotanicalheritage.com/en/?p=34080"
       ]
     }
   ]

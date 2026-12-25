@@ -205,11 +205,11 @@
         "heat": 0
       },
       "description": {
-        "en": "Thick wholewheat noodles in a sauce of onions slowly stewed with salted anchovies or sardines."
+        "en": "Thick, rough noodles, often wholewheat, in a sauce of onions slowly stewed with salted anchovies or sardines."
       },
       "guide": {
         "ingredients": [
-          "bigoli (thick wholewheat pasta)",
+          "bigoli (thick pasta, often wholewheat)",
           "onions",
           "salted anchovies or sardines",
           "olive oil"
@@ -221,7 +221,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Bigoli",
         "https://en.wikipedia.org/wiki/Bigoli_in_salsa",
-        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/bigoli-in-salsa"
+        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/bigoli-in-salsa",
+        "https://en.wikipedia.org/wiki/Bigoli"
       ]
     },
     {

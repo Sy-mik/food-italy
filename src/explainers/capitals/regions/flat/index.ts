@@ -20,10 +20,10 @@ import type { FlatRegion, FlatLayout } from './region';
 import { unfilter } from './unfilter';
 import { createBase } from './base';
 import { liftMotion } from './motion';
-import { dioPainter } from './dio-paint';
 import { pickFrame } from './frame';
 import { still, watchMotion } from '../../../../motion-off';
-import { createCanvasMap, type MapLayer } from './canvas';
+import type { createCanvasMap as CreateCanvasMap, MapLayer } from './canvas';
+
 import { isPhone } from '../../../../bottom-sheet';
 import { regionPlant } from '../../../../region-plant';
 import { SMALL_ICONS } from '../../../../demo-flags';
@@ -35,6 +35,10 @@ export { SARDEGNA_FLAT_LEDE, SARDEGNA_FLAT_ALT } from './sardegna';
 export { CALABRIA } from './calabria-board';
 export { CALABRIA_FLAT_LEDE, CALABRIA_FLAT_ALT } from './calabria';
 export type { FlatRegion } from './region';
+
+let createCanvasMap: typeof CreateCanvasMap | undefined;
+/** kod mapy na Canvas (?render=canvas) tylko z flagą; przed planszą */
+export async function loadCanvasMap() { ({ createCanvasMap } = await import('./canvas')); }
 
 /** piksele płótna planszy na kilometr (płótno jest puste, liczy się tylko jego rozmiar dla przybliżania) */
 const U = 4;
@@ -146,7 +150,7 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum, Lombardia, Wenecja Euganejska, Toskania i Kampania, wyłącza je ?dio=off) */
+ *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum, Piemont, Lombardia, Wenecja Euganejska, Toskania i Kampania, tylko z ?dio=on) */
 export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {
@@ -163,7 +167,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   const { svg, hits } = buildMap(R, lay, dio, SMALL_ICONS && !canvas);
   const stage = cv.parentElement!, stagewrap = cv.closest<HTMLElement>('.cp-stagewrap'), cp = cv.closest<HTMLElement>('.cp');
   // mapa: na Canvas (canvas.ts) albo SVG nad pustym płótnem planszy (niżej, svgLayer)
-  const layer: MapLayer = canvas && stagewrap ? createCanvasMap({ R, cv, stage, stagewrap, lay, metrics: metrics(R), night: !!opts.night }) : svgLayer();
+  const layer: MapLayer = canvas && stagewrap && createCanvasMap ? createCanvasMap({ R, cv, stage, stagewrap, lay, metrics: metrics(R), night: !!opts.night }) : svgLayer();
 
   /** Mapa jako SVG nad pustym płótnem planszy, ze spodem jako obrazem (base.ts) i naklejkami bez filtrów (unfilter.ts). */
   function svgLayer(): MapLayer {
@@ -175,7 +179,8 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     stage.append(wrap);
     // filtry naklejek i cieni jako zwykły rysunek (unfilter.ts)
     // spód mapy (morze, arkusze z cieniami, granica: grupa .fm-base) jako obraz, przeliczany tylko po zatrzymaniu (base.ts)
-    const base = createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH], dio ? dioPainter(R) : undefined);
+    const painter = dio ? import('./dio-paint').then((m) => m.dioPainter(R)) : undefined;
+    const base = createBase(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap, stage, [VX, VY, VW, VH], painter && (async (...a) => (await painter)(...a)));
     unfilter(wrap);
     // ruch winiet we własnych warstwach nad mapą (motion.ts): w WebKicie odświeżał całe SVG mapy w każdej klatce
     if (!still()) liftMotion(wrap.querySelector<SVGSVGElement>('svg.fm-map')!, wrap);

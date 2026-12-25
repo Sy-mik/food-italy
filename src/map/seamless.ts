@@ -51,13 +51,12 @@ import { esc, insetSvg, label, layoutOf, metrics, stampSvg, trailStamp } from '.
 import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
-import { cutouts, dioCutout } from '../explainers/capitals/regions/flat/dio-paint';
 import type { CutoutMsg } from '../explainers/capitals/regions/flat/dio.worker';
 import { dishes } from '../data';
 import { regionName } from '../strings';
 import { HQ, SMALL_ICONS } from '../demo-flags';
 import { createPlaceIcons, iconsOf, settleNames } from './place-icons';
-import { createRaster } from './raster';
+import type { createRaster as CreateRaster } from './raster';
 
 /** krycie spodu: 0 przy FADE_K0 (próg prowincji mapy kraju), 1 przy FADE_K1 (region mniej więcej wypełnia ekran), liniowo po log k */
 export const FADE_K0 = 2.2, FADE_K1 = 4;
@@ -77,6 +76,9 @@ const DIO_PAD = 32, DIO_PPK = Math.min(12, 6 * (window.devicePixelRatio || 1));
 const HQ_RICH = '15';
 /** ?hq: obraz spodu się nie udał, więc następne wczytanie regionu rysuje ścieżki SVG */
 let rasterOff = false;
+let createRaster: typeof CreateRaster;
+/** kod ?hq (raster.ts) tylko z flagą; przed createSeamless */
+export async function loadExtras() { if (HQ) ({ createRaster } = await import('./raster')); }
 /** krycie spodu, od którego kliknięcia idą do naklejek, a nie do gasnących ikon (spód p, ikony 1 − p²: równo przy ok. 0,62) */
 const SWAP = 0.6;
 /** najmniejszy obszar trafienia naklejki na ekranie (px), gdy sama winieta jest mniejsza (telefon przy małym przybliżeniu) */
@@ -282,7 +284,7 @@ export function createSeamless(o: {
   const coast = ringsOf(GEO.coast);
   const stickers = createStickers({ ...o, laid: (hit) => settleNames(g, hit) }, projection);
   // region z sąsiadami: cały spód (z nakładką koloru i bitmapą) w masce lądu regionu i jego morza (B-095)
-  let clipPath: SVGPathElement | null = null, raster: ReturnType<typeof createRaster> | null = null;
+  let clipPath: SVGPathElement | null = null, raster: ReturnType<typeof CreateRaster> | null = null;
   if (o.clip) {
     const cp = document.createElementNS(NS, 'clipPath');
     cp.id = `seamless-clip-${code}`;
@@ -383,6 +385,7 @@ export function createSeamless(o: {
     const w = Math.round(VW * ppk), h = Math.round(VH * ppk);
     const cv = document.createElement('canvas');
     if (dio) {
+      const { cutouts, dioCutout } = await import('../explainers/capitals/regions/flat/dio-paint');
       const box = [VX, VY, VW, VH], png = await cutoutInWorker({ R: { geo: R.geo, bands: R.bands, mask: R.mask, lakes: R.lakes }, w, h, box, k: ppk });
       if (!png) { cv.width = w; cv.height = h; await dioCutout(R, cv, box, ppk); }
       const url = png ? URL.createObjectURL(png) : await toUrl(cv);

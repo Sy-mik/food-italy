@@ -118,24 +118,25 @@
         "heat": 0
       },
       "description": {
-        "en": "Pork back fat cured in wooden tubs with salt, herbs and spices.",
-        "pl": "Słonina dojrzewająca w drewnianych pojemnikach z solą, ziołami i przyprawami."
+        "en": "Pork fat from the back and shoulder, cured in wooden tubs with salt, herbs and spices.",
+        "pl": "Słonina z grzbietu i łopatki, dojrzewająca w drewnianych kadziach z solą, ziołami i przyprawami."
       },
       "guide": {
         "ingredients": [
-          "pork fat from the shoulder",
+          "pork fat from the back and shoulder",
           "salt",
           "pepper",
           "rosemary, bay leaf and sage",
           "cloves, cinnamon, juniper and nutmeg"
         ],
-        "history": "The first records are from 1570. A list of goods from Arnad castle, made in 1763, mentions four “doils” of old lard. These are chestnut-wood tubs in which it was cured. Today makers use glass.",
+        "history": "The first records are from 1570. A list of goods from Arnad castle, made in 1763, mentions four “doils” of old lard. These are wooden tubs, and the DOP rules still require them, made of chestnut, oak or larch.",
         "order": "Have it as a starter, in thin slices on dark rye bread with a little honey. It is also served with boiled chestnuts and honey, or on slices of hot toasted polenta.",
         "good": "The slice is white, sometimes with a thin line of meat, and light pink in the middle. It is firm but soft, and it tastes mostly of herbs."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Valle_d'Aosta_Lard_d'Arnad",
-        "https://www.qualigeo.eu/prodotto-qualigeo/valle-daosta-lard-darnad-dop/"
+        "https://www.qualigeo.eu/prodotto-qualigeo/valle-daosta-lard-darnad-dop/",
+        "https://www.lovevda.it/it/banca-dati/10/salumi/valle-d-aosta/lardo-di-arnad-dop/9012364"
       ]
     },
     {
@@ -209,7 +210,7 @@
         "heat": 0
       },
       "description": {
-        "en": "A baked \"soup\" of layered rye bread, Savoy cabbage, Fontina and meat broth, finished with butter."
+        "en": "A baked \"soup\" of stale bread, once dark rye and now often white, with Savoy cabbage, Fontina and meat broth, finished with butter."
       },
       "guide": {
         "ingredients": [

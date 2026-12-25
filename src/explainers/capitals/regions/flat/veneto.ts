@@ -14,7 +14,6 @@
 import GEO from '../data/veneto.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
 import { boat, cauldron, cheeseShelf, cow, dome, flatHouse, house, mountain, ripples, sea, table, tower } from './kit';
-import { VIG_DIO } from './veneto-dio';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of the Veneto as a paper map, north at the top: the land cut from stacked sheets of paper, pale on the plain and darker up the Prealps and the Dolomites to the Marmolada, with Venice in its lagoon, Lake Garda on the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the city’s own places are three stamps in the sea east of the lagoon. Pick a place to open its big card.';
@@ -93,7 +92,7 @@ export const REGION: FlatRegion = {
   geo: GEO,
   lakes: [-112, -20, 40, 62],
   bands: ['60', '300', '1000', '1800', '2600'],
-  vig: VIG, dio: { vig: VIG_DIO },
+  vig: VIG,
   vigW: 30, ui: 1.2,
   spots: {
     radicchio: { vig: 'radicchio', off: [16, -22], name: 'Treviso' },
