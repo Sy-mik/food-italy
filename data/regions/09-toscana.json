@@ -33,8 +33,20 @@
         "en": "A thick T-bone steak grilled over charcoal and served rare, with salt and olive oil.",
         "pl": "Gruby stek T-bone grillowany na węglu drzewnym, podawany krwisty, z solą i oliwą."
       },
+      "guide": {
+        "ingredients": [
+          "T-bone steak, ideally Chianina beef",
+          "salt",
+          "olive oil"
+        ],
+        "history": "The favourite story goes back to the Medici: on 10 August, Saint Lawrence's day, meat was roasted on big fires for the people, and English guests called it “beef steak”, which became bistecca. A second version credits the well-off English who lived in Florence in the 19th century.",
+        "order": "Order one steak for two or three people. It is sold by weight, so ask how heavy it is before you agree. It comes rare; many places will not cook it past medium.",
+        "good": "The steak is at least 3 to 4 cm thick and has the bone, with fillet on one side and sirloin on the other. It is brown and well seared outside, red, warm and juicy inside, and salted only after cooking."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina"
+        "https://it.wikipedia.org/wiki/Bistecca_alla_fiorentina",
+        "https://www.florencetourism.org/bistecca-alla-fiorentina-guide/",
+        "https://www.greatitalianchefs.com/features/bistecca-alla-fiorentina-tuscany-steak"
       ]
     },
     {
@@ -60,8 +72,22 @@
         "en": "A thick soup of stale bread, beans, Tuscan kale (cavolo nero) and vegetables. The name means \"boiled again\".",
         "pl": "Gęsta zupa z czerstwego chleba, fasoli, jarmużu toskańskiego (cavolo nero) i warzyw — „gotowana ponownie”."
       },
+      "guide": {
+        "ingredients": [
+          "stale unsalted Tuscan bread",
+          "cavolo nero (Tuscan kale)",
+          "beans",
+          "savoy cabbage",
+          "carrot, celery and onion",
+          "olive oil"
+        ],
+        "history": "Farm women cooked a big pot of bean and bread soup, mostly on Friday, a day without meat, and reheated it over the next days. The dish is old, but the name is recent: it first turns up in print in 1910.",
+        "order": "Have it in winter, as a first course. It gets a thread of raw olive oil on top, and some people add slices of fresh onion.",
+        "good": "It is thick and dense, almost solid, not a broth with bread in it. The best comes after the first hard frosts, which make the kale softer and sweeter."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ribollita"
+        "https://it.wikipedia.org/wiki/Ribollita",
+        "https://www.visittuscany.com/en/recipes/ribollita/"
       ]
     },
     {
@@ -89,8 +115,20 @@
         "en": "Thick hand-rolled spaghetti from around Siena, for example with aglione, a garlicky tomato sauce.",
         "pl": "Grube, ręcznie wałkowane spaghetti z okolic Sieny, np. z sosem aglione (czosnkowo-pomidorowym)."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour",
+          "water",
+          "salt"
+        ],
+        "history": "Pici belong to the country cooking of southern Tuscany, around Siena, the Val d'Orcia and the Val di Chiana. The name goes with “appiciare”, the local word for rolling and pulling the dough by hand. In Montalcino they are called pinci, and across the border in Umbria umbrichelli.",
+        "order": "Siena has two classic sauces: aglione, tomato with a huge, mild garlic from the Val di Chiana, and briciole, breadcrumbs fried in olive oil. You will also see duck, wild boar or hare ragù, and cacio e pepe with the milder Tuscan pecorino.",
+        "good": "Each strand is rolled by hand, so they are thick, rough and not all the same. The classic dough is only flour, water and salt, without egg."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pici"
+        "https://it.wikipedia.org/wiki/Pici",
+        "https://www.visittuscany.com/en/recipes/pici-allaglione",
+        "https://www.italia.it/en/tuscany/things-to-do/typical-food-and-dishes-in-tuscany-italy"
       ]
     },
     {
@@ -121,8 +159,22 @@
         "en": "A dense, spiced cake of candied fruit, nuts and honey, known since the Middle Ages.",
         "pl": "Gęsty, korzenny placek z bakaliami, orzechami i miodem, znany od średniowiecza."
       },
+      "guide": {
+        "ingredients": [
+          "almonds",
+          "candied orange and citron",
+          "candied melon (dark version)",
+          "honey or sugar",
+          "flour",
+          "spices"
+        ],
+        "history": "A document of 1205 mentions spiced honey loaves given to the nuns of an abbey near Siena. Later the city's apothecaries made it, and with its costly spices it was for the rich and the clergy. The white version dates from 1879, when Queen Margherita visited Siena.",
+        "order": "Choose between two: the black one, coated in spices and stronger, and the white one, also called Margherita, milder and covered in icing sugar. It is a Christmas cake, but Siena sells it all year.",
+        "good": "It is dense and full of whole nuts and candied fruit. “Panforte di Siena IGP” on the pack means it was made and packed in the province of Siena."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Panforte"
+        "https://it.wikipedia.org/wiki/Panforte",
+        "https://www.visittuscany.com/en/flavors/panforte-from-siena-igp/"
       ]
     },
     {
@@ -150,8 +202,23 @@
       "description": {
         "en": "A thick soup of stale Tuscan bread, ripe tomatoes, garlic, basil and olive oil, eaten hot or warm."
       },
+      "guide": {
+        "ingredients": [
+          "stale unsalted Tuscan bread",
+          "ripe tomatoes",
+          "garlic",
+          "basil",
+          "olive oil",
+          "vegetable broth"
+        ],
+        "history": "It began as a farmhouse way to use up old bread. The rest of Italy learned of it in 1907 from Gian Burrasca, a children's book by the Florentine writer Vamba, and in 1965 Rita Pavone sang “Viva la pappa col pomodoro” in the television version.",
+        "order": "It is a first course, usually eaten lukewarm or at room temperature. Recipes change with the town: the Florentine one starts with chopped celery, carrot and onion, while around Siena it is paler, with more bread than tomato.",
+        "good": "It is thick like porridge, with the bread melted into the tomato and good olive oil on top. A thin, brothy soup is something else."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pappa_al_pomodoro"
+        "https://it.wikipedia.org/wiki/Pappa_al_pomodoro",
+        "https://honestcooking.com/pappa-al-pomodoro-bread-soup-recipe/",
+        "https://en.julskitchen.com/tuscany/best-pappa-al-pomodoro"
       ]
     },
     {
@@ -179,8 +246,24 @@
       "description": {
         "en": "A sandwich of slow-cooked cow's fourth stomach, dipped in its broth and topped with green sauce and chilli. Sold from Florentine street carts."
       },
+      "guide": {
+        "ingredients": [
+          "cow's fourth stomach",
+          "tomato",
+          "onion, carrot and celery",
+          "parsley",
+          "crusty roll (semelle)",
+          "salsa verde",
+          "chilli oil"
+        ],
+        "history": "Offal was cheap, so everybody in Florence could afford it, and the street stalls of the trippai still sell it every day. The name comes from the lamprey, an eel-like fish once common in the Arno, because this part of the stomach looks like its mouth.",
+        "order": "The seller will ask three things. “Bagnato?”: say yes, and the top of the roll is dipped in broth. “Salsa verde?” is the green parsley sauce, “piccante?” the chilli oil. A glass of Chianti goes with it. Without bread, try it “in zimino”, stewed with spinach.",
+        "good": "The meat is very soft after hours in the broth, mild in taste, chopped and piled into the roll. The bread is crusty, with a soaked top."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lampredotto"
+        "https://it.wikipedia.org/wiki/Lampredotto",
+        "https://www.visittuscany.com/en/food/lampredotto-sandwich-in-florence/",
+        "https://www.eatingeurope.com/blog/lampredotto-florence-street-food/"
       ]
     },
     {
@@ -208,8 +291,25 @@
       "description": {
         "en": "A thick, spicy tomato stew of many kinds of fish and shellfish, served over garlic-rubbed toast."
       },
+      "guide": {
+        "ingredients": [
+          "octopus, cuttlefish and squid",
+          "scorpion fish, gurnard and other rockfish",
+          "mantis shrimps and mussels",
+          "tomato",
+          "garlic",
+          "chilli",
+          "red wine",
+          "toasted bread"
+        ],
+        "history": "Many legends explain it, from a lighthouse keeper forbidden to fry fish to fishermen feeding a dead friend's family. The likeliest story is simpler: it used up the fish left unsold. Artusi printed two recipes in 1891, from Livorno and from Viareggio, and called the first one very heavy.",
+        "order": "It is filling, so come hungry. In Livorno they drink red wine with it, not white. The Viareggio version is lighter.",
+        "good": "There should be several kinds of fish and shellfish; locals say at least five, one for each c in the name. The sauce is thick and a little spicy, and it soaks into toast rubbed with garlic."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cacciucco"
+        "https://it.wikipedia.org/wiki/Cacciucco",
+        "https://www.visittuscany.com/en/recipes/cacciucco/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-tuscany/"
       ]
     },
     {
@@ -240,6 +340,18 @@
       "description": {
         "en": "Twice-baked almond biscuits, traditionally dipped in Vin Santo. Prato is their best-known home."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "sugar",
+          "eggs",
+          "whole almonds",
+          "butter"
+        ],
+        "history": "A dictionary of 1691 describes them as sliced biscuits of flour, sugar and egg white, with no almonds. In the 19th century the Prato baker Antonio Mattei fixed the recipe that became the classic and won a mention at the Paris fair of 1867. His shop in Prato is still open.",
+        "order": "Order them at the end of the meal with a small glass of vin santo, a sweet wine, and dip them in it. In Prato they are called biscotti di Prato, and they are drier, with no added butter, yeast or flavouring.",
+        "good": "They are cut on the slant, golden on top, and full of whole almonds with the skin still on. They are baked twice, so they are dry and hard."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Cantuccio"
       ]
@@ -268,8 +380,20 @@
       "description": {
         "en": "A sheep's milk cheese, soft and milky when young and firm and nutty when aged."
       },
+      "guide": {
+        "ingredients": [
+          "whole sheep's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "Pliny the Elder already wrote about sheep's cheese from this area. It used to be called cacio marzolino, March cheese, because that was the month when cheesemaking started.",
+        "order": "Ask for fresco, the young one, aged at least 20 days, or stagionato, aged at least four months. The aged cheese goes well with honey or fruit jam, and is grated over ribollita and pasta.",
+        "good": "It is sweet and fragrant, never very salty or sharp, because it stays in salt for a much shorter time than other pecorinos. The young one is tender and almost white, the aged one firm and straw yellow."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pecorino_toscano"
+        "https://it.wikipedia.org/wiki/Pecorino_toscano",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pecorino-toscano-dop/",
+        "https://www.visittuscany.com/en/food/pecorino-toscano-dop/"
       ]
     },
     {
@@ -305,8 +429,23 @@
       "description": {
         "en": "Pork back fat cured with salt, herbs and spices in marble basins in a quarry village above Carrara."
       },
+      "guide": {
+        "ingredients": [
+          "pork back fat",
+          "sea salt",
+          "black pepper",
+          "rosemary",
+          "garlic",
+          "spices"
+        ],
+        "history": "It was food for the men who worked in the marble quarries around the village. Some trace it to the Romans, but the oldest marble basins found here are from the 17th century. In the 1990s health inspectors seized the lardo because marble cannot be sterilised; the row made it famous.",
+        "order": "Eat it raw, in very thin slices on toasted bread. A full-bodied wine goes with it.",
+        "good": "It is moist, soft and even, white with a hint of pink, and tastes delicate, almost sweet. The piece has rind underneath and dark, herby salt on top, and is at least 3 cm thick."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lardo_di_Colonnata"
+        "https://it.wikipedia.org/wiki/Lardo_di_Colonnata",
+        "https://www.visittuscany.com/en/food/lardo-di-colonnata-igp/",
+        "https://greatitalianchefs.com/features/lardo-di-colonnata-hidden-treasure-in-the-apuan-alps"
       ]
     }
   ]
