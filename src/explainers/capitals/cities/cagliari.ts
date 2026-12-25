@@ -582,12 +582,12 @@ export const CAGLIARI: City = {
       ['Carta da musica', 'Outside Sardinia it is sometimes called music paper, for the noise it makes when chewed.']],
       src: [['Wikipedia (it): Pane carasau', WIKI + 'Pane_carasau']] },
     { id: 'gavoi', name: 'Gavoi · fiore sardo', text: 'In the Barbagia di Ollolai, around Gavoi: a shepherd’s hut, sheep of the Sarda breed and shelves of Fiore Sardo, a hard cheese of raw sheep’s milk.', dishes: ['fiore-sardo'], more: [
-      ['The villages', 'It comes from Gavoi, Austis, Ovodda, Tiana, Teti, Ollolai, Lodine and Olzai, in the province of Nuoro.'],
-      ['The name', 'From the wooden moulds of chestnut or wild pear once used: a flower was carved in the bottom and marked the cheese.'],
+      ['The villages', 'It is best known from Gavoi, Austis, Ovodda, Tiana, Teti, Ollolai, Lodine and Olzai, in the province of Nuoro, but the PDO rules allow it to be made anywhere in Sardinia.'],
+      ['The name', 'Usually explained by the old wooden moulds of chestnut or wild pear: a flower carved in the bottom marked the cheese. The PDO papers point instead to a plant once used to curdle the milk.'],
       ['The cheese', 'Milk of Sarda sheep only, curdled raw with lamb or kid rennet. The wheels weigh 1.5 to 4 kg; after six months it becomes a grating cheese.'],
       ['History', 'Until the Pecorino Romano dairies arrived at the end of the 1800s it was the most-made cheese on the island.'],
       ['The label', 'A PDO since 1996. Gavoi has had a Fiore Sardo museum since 2018.']],
-      src: [['Wikipedia (it): Fiore Sardo', WIKI + 'Fiore_Sardo']] },
+      src: [['PDO specification: Fiore Sardo', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/c%252Fd%252Fd%252FD.04c3296554f6cba65d6c/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Wikipedia (it): Fiore Sardo', WIKI + 'Fiore_Sardo']] },
     { id: 'pastori', name: 'Shepherds’ fire · porceddu', text: 'Suckling pigs on spits beside a fire, with myrtle bushes around. Porceddu was first eaten by Sardinian shepherds, and only at Easter.', dishes: ['porceddu'], more: [
       ['The pig', 'A suckling pig of no more than six or seven kilos, split lengthways and threaded on the spit.'],
       ['The salt', 'It is salted only halfway through, so the rind ends crisp and the meat tender.'],
