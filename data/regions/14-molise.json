@@ -28,8 +28,22 @@
         "en": "Short pasta of durum wheat semolina and water, sometimes with potato, long with a hollow inside, served with ragù or with vegetables.",
         "pl": "Krótki makaron z semoliny z pszenicy durum i wody, czasem z ziemniakami, podłużny z wgłębieniem, podawany z ragù albo z warzywami."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "water",
+          "meat ragù or vegetables",
+          "potato in some recipes"
+        ],
+        "history": "It is one of the oldest pasta shapes in this part of Italy. The name means “little hollows”. Molise and Puglia both see it as their own, and every area has another name for it.",
+        "order": "In Campobasso have them with pork rib sauce. In Montenero di Bisaccia the sauce is made with ventricina, a local salami. Without meat, look for them with broccoli and chilli.",
+        "good": "Each piece is pressed with the fingers, so it has a deep hollow that catches the sauce. The classic dough is only durum wheat semolina and water, without egg."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cavatelli"
+        "https://it.wikipedia.org/wiki/Cavatelli",
+        "https://www.the-pasta-project.com/cavatelli-pasta/",
+        "https://www.greatitalianchefs.com/features/molise-food-guide-cuisine",
+        "https://www.italia.it/en/molise/things-to-do/typical-food-and-dishes-in-molise-italy"
       ]
     },
     {
@@ -60,8 +74,21 @@
         "en": "A pear-shaped stretched-curd cheese of cow’s milk. The cheeses dry in pairs for about twenty days, then age from three months to two years.",
         "pl": "Ser typu pasta filata z mleka krowiego w kształcie gruszki. Przez około dwadzieścia dni suszy się zawieszony parami, potem dojrzewa od trzech miesięcy do dwóch lat."
       },
+      "guide": {
+        "ingredients": [
+          "cow's milk",
+          "lamb or kid rennet",
+          "salt"
+        ],
+        "history": "The cheese goes back to the herders who moved their cattle between the plains and the mountains. Papers from the 1600s already mention its production in Agnone. The name comes from the way two cheeses hang “astride” a pole.",
+        "order": "Eat it in slices with home-made bread and salami, or ask for it grilled. A strong red wine goes with it. At Christmas it goes into “zuppa alla santé”, a rich local soup.",
+        "good": "The rind is thin and hard, yellow when young and light brown when old. Inside it is firm, with small cracks. A young one is sweet and an old one is sharp. Cheese made in spring, from mountain grass, is the most prized."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Caciocavallo_di_Agnone"
+        "https://it.wikipedia.org/wiki/Caciocavallo_di_Agnone",
+        "https://www.onaf.it/uploads/public/7225_caciocavallo-di-agnone.pdf",
+        "https://cookipedia.co.uk/recipes_wiki/Caciocavallo_di_Agnone_cheese",
+        "https://www.italia.it/en/molise/things-to-do/typical-food-and-dishes-in-molise-italy"
       ]
     },
     {
@@ -92,8 +119,21 @@
       "description": {
         "en": "Pork seasoned with garlic and chilli and baked until it turns bright red and very soft, a dish from San Martino in Pensilis."
       },
+      "guide": {
+        "ingredients": [
+          "pork",
+          "sweet and hot red pepper",
+          "garlic",
+          "salt",
+          "vinegar"
+        ],
+        "history": "The name probably comes from “pampini”, the vine leaves the meat was once wrapped in. A book from 1806 describes it as shepherds' food, cooked in the ground.",
+        "order": "It is street food: buy it at a village festival or a market, by itself or in a bun. The real home of the dish is San Martino in Pensilis. It is hot, so be ready for that.",
+        "good": "It is bright red all over from the pepper powder, and very soft. You should taste garlic and chilli. Do not confuse it with porchetta, which is a different dish."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pampanella_(gastronomia)"
+        "https://it.wikipedia.org/wiki/Pampanella_(gastronomia)",
+        "https://www.finedininglovers.com/explore/articles/10-typical-foods-try-molise-italy"
       ]
     },
     {
@@ -126,8 +166,23 @@
       "description": {
         "en": "Boiled mutton, a dish of the shepherds who moved their flocks along the tratturi. Capracotta holds a feast for it on the first Sunday of August."
       },
+      "guide": {
+        "ingredients": [
+          "mutton",
+          "potatoes",
+          "tomatoes",
+          "herbs",
+          "vegetables"
+        ],
+        "history": "Shepherds walked their flocks between Puglia and Molise. Sheep that could not finish the journey were cut up and boiled. Capracotta has held a festival for the dish since the 1960s.",
+        "order": "The best time is the first Sunday of August, at the festival on the Prato Gentile meadow above Capracotta. You eat it outdoors from a bowl, and there is grilled lamb too.",
+        "good": "It is cooked slowly for hours, by tradition in a copper pot, until the meat is tender. The taste of sheep is strong, and that is how it should be."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Capracotta"
+        "https://it.wikipedia.org/wiki/Capracotta",
+        "https://www.finedininglovers.com/explore/articles/10-typical-foods-try-molise-italy",
+        "https://www.vice.com/en/article/italys-most-lit-food-festival-involves-boiling-an-entire-sheep/",
+        "https://www.ilturista.info/blog/13062-La_Sagra_della_Pezzata_a_Capracotta/"
       ]
     },
     {
@@ -160,8 +215,24 @@
       "description": {
         "en": "The Adriatic fishermen’s stew of mixed fish, made in Termoli with fresh peppers."
       },
+      "guide": {
+        "ingredients": [
+          "mixed Adriatic fish",
+          "cuttlefish or squid",
+          "mussels and clams",
+          "sweet green pepper",
+          "tomatoes",
+          "garlic",
+          "olive oil"
+        ],
+        "history": "Fishermen cooked what they had not sold, mostly small fish. When there was too little, they are said to have added stones from the sea with weed and shellfish on them. In the local dialect it is called “u bredette”.",
+        "order": "It is a main course, often brought to the table in a clay bowl. The fish depends on the catch of the day, so ask what is in it.",
+        "good": "Sweet green pepper is what makes it different from other fish stews on this coast, and you should taste it. There should be several kinds of fish and shellfish, in a tomato broth."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Brodetto"
+        "https://it.wikipedia.org/wiki/Brodetto",
+        "https://storienogastronomiche.it/?p=108107",
+        "https://www.italia.it/en/molise/things-to-do/typical-food-and-dishes-in-molise-italy"
       ]
     },
     {
@@ -195,8 +266,24 @@
       "description": {
         "en": "A large cured pork sausage, from 800 g up to 5 kg, seasoned with pepper, chilli, wild fennel and coriander, from the mountains near Venafro."
       },
+      "guide": {
+        "ingredients": [
+          "pork loin, shoulder and thigh",
+          "pork belly and back fat",
+          "pepper",
+          "chilli powder",
+          "wild fennel",
+          "coriander"
+        ],
+        "history": "Most salami here was poor people's food, but not this one. Families gave it to the “signori”, such as the doctor or the notary, to pay for their help. That is where the name “lady” is said to come from.",
+        "order": "If you see it, try it: the village has about 200 people and only a few hundred are made each year. It is made in winter and eaten in summer. Expect a high price.",
+        "good": "It is big and uneven, a bit like a rugby ball. The meat is cut by hand, so the grain is coarse. It smells strongly of wild fennel, with a little citrus from the casing, which is washed in orange and lemon."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Signora_di_Conca_Casale"
+        "https://it.wikipedia.org/wiki/Signora_di_Conca_Casale",
+        "https://greatitalianchefs.com/features/la-signora-di-conca-casale-sausage",
+        "https://www.finedininglovers.com/explore/articles/10-typical-foods-try-molise-italy",
+        "https://www.italia.it/en/molise/things-to-do/typical-food-and-dishes-in-molise-italy"
       ]
     },
     {
@@ -228,8 +315,22 @@
       "description": {
         "en": "Pork cut by knife into irregular cubes, seasoned with sweet or hot dried pepper and fennel. The name comes from the pig’s stomach once used as the casing."
       },
+      "guide": {
+        "ingredients": [
+          "lean pork",
+          "pork fat",
+          "dried sweet or hot pepper",
+          "fennel",
+          "salt"
+        ],
+        "history": "It is made in the Trigno valley, on both sides of the border between Molise and Abruzzo. The two were one region in the past. The name comes from the pig's belly, which was once used as the casing.",
+        "order": "By tradition you peel it and break it into big pieces with your hands. It is also served sliced as a starter. In Montenero ask for “cavatelli con la ventricina”, the pasta of the town.",
+        "good": "You should see chunks of meat of two to four centimetres, not mince. Most of it is lean: the fat should be no more than about a third. The red colour comes from pepper."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ventricina"
+        "https://it.wikipedia.org/wiki/Ventricina",
+        "https://discoverplaces.travel/en/stories/food-wine/recipes/cavatelli-alla-ventricina-the-queen-of-molise",
+        "https://italia.it/en/molise/campobasso/montenero-di-bisaccia"
       ]
     },
     {
@@ -252,8 +353,23 @@
       "description": {
         "en": "An Easter pastry filled with cheese and eggs, sweet or savoury. In Molise it is called casciatello, with fillings from cheese and sausage to raisins."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "eggs",
+          "olive oil",
+          "white wine",
+          "hard cheese or ricotta",
+          "nutmeg or pepper"
+        ],
+        "history": "It is a pastry for Easter week, common in both Abruzzo and Molise. Families give them to one another. In Corsica the same name means something else, a lemon cheesecake.",
+        "order": "Ask if it is sweet or savoury, because both exist and look alike. The savoury one is good as a snack. In Molise look for the name “casciatello”; it can hold cheese and sausage, or raisins and candied fruit.",
+        "good": "It looks like a big baked raviolo, or a round or half-moon pie in Molise. The pastry is thin and golden, made with oil and wine. The filling is based on cheese mixed with egg, with a little nutmeg or pepper."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fiadone"
+        "https://it.wikipedia.org/wiki/Fiadone",
+        "https://www.italia.it/en/italy/things-to-do/easter-desserts-of-southern-italy",
+        "https://tg24.sky.it/lifestyle/ricette/fiadoni-ricetta"
       ]
     },
     {
@@ -276,8 +392,21 @@
       "description": {
         "en": "Lamb intestines wrapped around lamb offal and cooked over embers, from Molise, Basilicata and Puglia."
       },
+      "guide": {
+        "ingredients": [
+          "lamb's intestines",
+          "lamb's liver",
+          "sweetbreads",
+          "tripe in some recipes"
+        ],
+        "history": "It is a dish of people who threw nothing away: the parts of the lamb that were left over were cleaned, rolled up and cooked. The name comes from “torcere”, to twist.",
+        "order": "Eat them hot from the grill, as they are or in a roll. Some places cook them in a sauce. Gildone, near Campobasso, has a festival for them on the last Saturday of August.",
+        "good": "They are small, tight rolls, cooked over charcoal. This is offal and it tastes like it, so it is not for everyone."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Torcinello"
+        "https://it.wikipedia.org/wiki/Torcinello",
+        "https://www.greatitalianchefs.com/features/molise-food-guide-cuisine",
+        "https://www.finedininglovers.com/explore/articles/10-typical-foods-try-molise-italy"
       ]
     },
     {
@@ -305,8 +434,16 @@
       "description": {
         "en": "Molise is one of the first regions for the white truffle (Tuber magnatum). Most is gathered around Frosolone, Spinete and San Pietro Avellana, which each hold a truffle festival."
       },
+      "guide": {
+        "history": "Most people think of Alba in Piedmont, but Molise is one of the main regions for white truffles. A trade report says that most of what is found here is sold abroad. They grow wild in damp valleys inland.",
+        "order": "Come in early November, when San Pietro Avellana usually holds its white truffle fair. Have it in thin raw slices over simple food: buttered tagliolini, risotto or a fried egg. The town also has a truffle museum.",
+        "good": "The skin is smooth and yellow ochre, and the inside is pale and marbled. The smell should be very strong, a little like ripe cheese or gas. It loses out next to sour or strongly flavoured food."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tuber_magnatum"
+        "https://it.wikipedia.org/wiki/Tuber_magnatum",
+        "https://www.agi.it/lifestyle/news/2021-01-11/molise-diventa-patria-tartufo-10978317/",
+        "https://www.italia.it/it/molise/san-pietro-avellana",
+        "https://www.ilturista.info/blog/sagra-tartufo-bianco-san-pietro-avellana/"
       ]
     }
   ]
