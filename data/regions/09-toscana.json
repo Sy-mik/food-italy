@@ -200,7 +200,7 @@
         "heat": 0
       },
       "description": {
-        "en": "A thick soup of stale Tuscan bread, ripe tomatoes, garlic, basil and olive oil, eaten hot or warm."
+        "en": "A thick soup of stale Tuscan bread, ripe tomatoes, garlic, basil and olive oil, eaten hot, lukewarm or at room temperature."
       },
       "guide": {
         "ingredients": [
@@ -212,13 +212,14 @@
           "vegetable broth"
         ],
         "history": "It began as a farmhouse way to use up old bread. The rest of Italy learned of it in 1907 from Gian Burrasca, a children's book by the Florentine writer Vamba, and in 1965 Rita Pavone sang “Viva la pappa col pomodoro” in the television version.",
-        "order": "It is a first course, usually eaten lukewarm or at room temperature. Recipes change with the town: the Florentine one starts with chopped celery, carrot and onion, while around Siena it is paler, with more bread than tomato.",
+        "order": "It is a first course, often eaten lukewarm or at room temperature, sometimes hot. Recipes change with the town: the Florentine one starts with chopped celery, carrot and onion, while around Siena it is paler, with more bread than tomato.",
         "good": "It is thick like porridge, with the bread melted into the tomato and good olive oil on top. A thin, brothy soup is something else."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Pappa_al_pomodoro",
         "https://honestcooking.com/pappa-al-pomodoro-bread-soup-recipe/",
-        "https://en.julskitchen.com/tuscany/best-pappa-al-pomodoro"
+        "https://en.julskitchen.com/tuscany/best-pappa-al-pomodoro",
+        "https://en.wikipedia.org/wiki/Pappa_al_pomodoro"
       ]
     },
     {
