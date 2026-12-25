@@ -40,8 +40,20 @@
         "en": "Hard cow's milk cheese aged for at least 12 months. The production area covers Parma, Reggio Emilia, Modena, part of Bologna and part of Mantua in Lombardy.",
         "pl": "Twardy ser z krowiego mleka dojrzewający co najmniej 12 miesięcy. Strefa produkcji obejmuje prowincje Parma, Reggio Emilia, Modena, część Bolonii (oraz część Mantui w Lombardii)."
       },
+      "guide": {
+        "ingredients": [
+          "raw cow's milk, partly skimmed",
+          "calf rennet",
+          "salt"
+        ],
+        "history": "It goes back to the 12th century, when Benedictine and Cistercian monks around Parma and Reggio Emilia had plenty of milk and learned to turn it into a big, hard cheese that keeps. In the 14th century Boccaccio already joked about a whole mountain of it, grated.",
+        "order": "Eat it in flakes on its own, or with honey, fruit preserves or a little balsamic vinegar. Shops sell it at different ages, usually from 12 to 30 months, so ask to taste two side by side. In the region it is also grated over pasta and into passatelli.",
+        "good": "Look at the rind: the name is written in dots all over it, and an oval brand is burned in after the check at 12 months. The cheese is straw yellow and finely grainy, and it breaks into flakes. It is full of flavour but not sharp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Parmigiano_Reggiano"
+        "https://it.wikipedia.org/wiki/Parmigiano_Reggiano",
+        "https://www.qualigeo.eu/prodotto-qualigeo/parmigiano-reggiano-dop/",
+        "https://emiliaromagnaturismo.it/en/food-valley/pdo-parmigiano-reggiano"
       ]
     },
     {
@@ -74,8 +86,21 @@
         "en": "Cured ham salted only with sea salt and aged in the hills around Parma.",
         "pl": "Szynka surowa solona wyłącznie solą morską i dojrzewająca na wzgórzach wokół Parmy."
       },
+      "guide": {
+        "ingredients": [
+          "pork leg",
+          "sea salt"
+        ],
+        "history": "Ham has been eaten here since the 14th century, when salting pork became common around Parma. The hams are still made only in a strip of hills south of the Via Emilia, up to 900 metres, where the dry air helps them age.",
+        "order": "Have it in thin slices with bread. The tourist board suggests a glass of white Malvasia from the Parma hills. It also goes into pasta sauces and meat dishes such as rosa di Parma.",
+        "good": "A real one has a crown branded on the skin. The slice is pink with white fat, and the taste is mild and sweet rather than salty. Only pork and salt are allowed, with no preservatives."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Prosciutto_di_Parma"
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Parma",
+        "https://www.qualigeo.eu/prodotto-qualigeo/prosciutto-di-parma-dop/",
+        "https://emiliaromagnaturismo.it/en/food-valley/pdo-prosciutto-di-parma",
+        "https://www.visitemilia.com/en/food-wine/dop-igp-products/pdo-prosciutto-di-parma",
+        "https://en.wikipedia.org/wiki/Prosciutto"
       ]
     },
     {
@@ -105,8 +130,22 @@
         "en": "Small meat-filled pasta traditionally served in broth (in brodo). Their home is Bologna and Modena.",
         "pl": "Małe pierożki z nadzieniem mięsnym, tradycyjnie podawane w rosole (in brodo). Ich ojczyzną są Bolonia i Modena."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "pork loin",
+          "prosciutto",
+          "mortadella",
+          "Parmigiano Reggiano",
+          "nutmeg"
+        ],
+        "history": "Legend says an innkeeper in Castelfranco Emilia spied on Venus through a keyhole and copied her navel in dough. Recipes for small meat-filled pasta in capon broth are known from the 14th century. Bologna and Modena still argue over whose dish it is.",
+        "order": "Ask for them “in brodo”, in a clear meat or capon broth. This is the festive way, eaten at Christmas and Easter. Bologna restaurants also serve them in a rich Parmigiano cream.",
+        "good": "They are tiny and folded by hand. In Modena they are a touch larger and may have veal in the filling, so a different size is not a mistake."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tortellini"
+        "https://it.wikipedia.org/wiki/Tortellini",
+        "https://italysegreta.com/20-foods-you-must-eat-in-bologna/"
       ]
     },
     {
@@ -136,8 +175,24 @@
         "en": "Ribbons of fresh egg pasta with a slow-cooked meat sauce, the real \"bolognese\".",
         "pl": "Wstążki świeżego makaronu jajecznego z długo duszonym sosem mięsnym — prawdziwa „bolognese”."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "minced beef",
+          "pancetta",
+          "onion, carrot and celery",
+          "tomato",
+          "wine",
+          "broth or milk"
+        ],
+        "history": "An early meat sauce for pasta was written down in the late 1700s by Alberto Alvisi, cook to the bishop of Imola. Pellegrino Artusi printed a Bolognese one in 1891, still without tomato. In 1982 a recipe was registered in Bologna.",
+        "order": "Do not look for spaghetti bolognese: in Bologna the sauce is simply called ragù and comes on tagliatelle. It is a first course, but a filling one.",
+        "good": "The pasta is fresh and a little rough, so the sauce clings to it. The width is a local matter of honour: 8 mm when cooked, with a gold model kept at the Chamber of Commerce. The sauce simmers for about two hours and has no garlic."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ragù_bolognese"
+        "https://it.wikipedia.org/wiki/Ragù_bolognese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-bologna/",
+        "https://en.wikipedia.org/wiki/Tagliatelle"
       ]
     },
     {
@@ -170,8 +225,18 @@
         "en": "A dense vinegar made from cooked grape must, aged for years in a series of barrels of different woods.",
         "pl": "Gęsty ocet z gotowanego moszczu winogronowego, dojrzewający latami w szeregu beczek z różnych gatunków drewna."
       },
+      "guide": {
+        "ingredients": [
+          "cooked grape must"
+        ],
+        "history": "In 1046 the lord of Canossa gave the future emperor Henry III a much-praised local vinegar in a silver cask. The word “balsamic” came much later: it is recorded in 1747, at the court of the Este dukes in Modena, who kept their barrels in the palace attic.",
+        "order": "Drizzle a little over Parmigiano, risotto, tortelloni, an omelette or meat. It also goes with strawberries and plain ice cream.",
+        "good": "The real one comes only in a small round 100 ml bottle with a rectangular base and a numbered seal. “Affinato” is at least 12 years old, “extravecchio” at least 25. It is dark, shiny and syrupy. “Aceto balsamico di Modena IGP” is another, cheaper product."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Aceto_Balsamico_Tradizionale"
+        "https://it.wikipedia.org/wiki/Aceto_Balsamico_Tradizionale",
+        "https://emiliaromagnaturismo.it/en/food-valley/pdo-aceto-balsamico-tradizionale-modena",
+        "https://www.qualigeo.eu/prodotto-qualigeo/aceto-balsamico-tradizionale-di-modena-dop/"
       ]
     },
     {
@@ -204,8 +269,20 @@
         "en": "A thin flatbread cooked on a griddle (testo) and folded around a filling, for example squacquerone cheese and rocket.",
         "pl": "Cienki placek pieczony na płycie (testo), składany z nadzieniem — np. squacquerone i rukolą."
       },
+      "guide": {
+        "ingredients": [
+          "soft wheat flour",
+          "water",
+          "lard or olive oil",
+          "salt"
+        ],
+        "history": "A papal envoy, Cardinal Anglico, described it in 1371: flour, water and salt, sometimes with milk and a little lard. It was poor people's bread. The striped roadside kiosks you see by the sea spread from the 1970s.",
+        "order": "Buy it from a kiosk, hot and filled. Try squacquerone cheese with rocket or ham, or sausage with onion. Around Rimini it also comes with grilled anchovies, radicchio and onion. A glass of red Sangiovese goes well with it.",
+        "good": "Thin or thick is not a sign of quality but of place. Around Rimini it is 2 to 3 mm thin, around Forlì and Ravenna 4 to 8 mm. The dough needs only flour, water, salt and fat, sometimes with a raising agent."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Piadina_romagnola"
+        "https://it.wikipedia.org/wiki/Piadina_romagnola",
+        "https://emiliaromagnaturismo.it/en/food-valley/pgi-piadina-romagnola"
       ]
     },
     {
@@ -235,9 +312,22 @@
       "description": {
         "en": "A large, finely ground cooked pork sausage studded with cubes of fat, sometimes with pistachios."
       },
+      "guide": {
+        "ingredients": [
+          "pork",
+          "pork throat fat in cubes",
+          "salt",
+          "pepper"
+        ],
+        "history": "A Roman tombstone in Bologna shows pigs and a mortar, and the name may come from that mortar, or from myrtle, once used as a spice. In 1661 Cardinal Farnese issued a decree on how it must be made, an ancestor of today's rules.",
+        "order": "Have it sliced in bread, or in cubes as a starter. Look also for “spuma di mortadella”, a soft whipped spread. It is one of the things that go into the filling of tortellini.",
+        "good": "The slice is velvety and pink, with pearly white squares of fat. It smells lightly of spice and tastes delicate, never smoky. By the rules it is pork only."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Mortadella_Bologna",
-        "https://www.mortadellabologna.com"
+        "https://www.mortadellabologna.com",
+        "https://www.qualigeo.eu/prodotto-qualigeo/mortadella-bologna-igp/",
+        "https://emiliaromagnaturismo.it/en/food-valley/pgi-mortadella-bologna"
       ]
     },
     {
@@ -264,8 +354,21 @@
       "description": {
         "en": "Layers of green spinach egg pasta, ragù and béchamel with Parmigiano, baked until golden."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta with spinach or nettles",
+          "ragù",
+          "béchamel",
+          "Parmigiano Reggiano",
+          "butter"
+        ],
+        "history": "The word lasagne turns up in Bologna in 1282, in a poem that a notary copied into the blank space between contracts. The layered dish as we know it is much younger: the first written trace of the Bologna way of making it is from 1935.",
+        "order": "It is a first course, and in Bologna a Sunday lunch dish. It is rich, so you may not need a second course after it.",
+        "good": "The sheets are fresh and green, coloured with spinach or nettles. Between them there is ragù, béchamel and Parmigiano, and no mozzarella."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lasagne_al_forno"
+        "https://it.wikipedia.org/wiki/Lasagne_al_forno",
+        "https://italysegreta.com/20-foods-you-must-eat-in-bologna/"
       ]
     },
     {
@@ -300,8 +403,22 @@
       "description": {
         "en": "The heart of the pork thigh, cured in a pig's bladder and aged in the damp, foggy lowlands along the Po."
       },
+      "guide": {
+        "ingredients": [
+          "pork thigh muscle",
+          "salt",
+          "pepper",
+          "garlic"
+        ],
+        "history": "It was first named in a document of the city of Parma in 1735. The composer Giuseppe Verdi and the poet Gabriele D'Annunzio both mention it. The damp winter fog and hot summers by the Po are what make it age well.",
+        "order": "Eat it on its own, in thin slices. Local bread and butter go with it, and a dry sparkling wine. In Zibello there is a festival devoted to it.",
+        "good": "The slice is an even red with white fat between the muscles. It smells strong but tastes sweet and mild. It must age for at least 10 months, and once cut it should be eaten soon."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Culatello_di_Zibello"
+        "https://it.wikipedia.org/wiki/Culatello_di_Zibello",
+        "https://www.qualigeo.eu/prodotto-qualigeo/culatello-di-zibello-dop/",
+        "https://emiliaromagnaturismo.it/en/food-valley/pdo-culatello-di-zibello",
+        "https://www.visitemilia.com/en/food-wine/dop-igp-products/pdo-culatello-di-zibello"
       ]
     },
     {
@@ -332,8 +449,21 @@
       "description": {
         "en": "Large filled pasta with a sweet pumpkin and Parmigiano filling, served with butter and sage or meat sauce."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "pumpkin",
+          "grated hard cheese",
+          "nutmeg",
+          "salt"
+        ],
+        "history": "In 1584 Giovan Battista Rossetti, steward at the Este court in Ferrara, wrote down “pumpkin tortelli with butter”. The name cappellacci came later.",
+        "order": "In Ferrara they are traditionally served with meat ragù. To taste the pumpkin better, take them with melted butter, sage and grated cheese. A white wine such as Romagna Albana balances the sweetness.",
+        "good": "The filling is deep yellow and tastes of three things at once: sweet pumpkin, salty cheese and nutmeg. The pasta is fairly soft. Each piece is 4 to 7 cm across."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cappellacci_di_zucca"
+        "https://it.wikipedia.org/wiki/Cappellacci_di_zucca",
+        "https://www.qualigeo.eu/prodotto-qualigeo/cappellacci-di-zucca-ferraresi-igp/"
       ]
     }
   ]

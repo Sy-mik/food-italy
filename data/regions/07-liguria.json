@@ -33,8 +33,24 @@
         "en": "A sauce of basil, pine nuts, garlic, olive oil and cheese, traditionally pounded in a mortar and served with trofie or trenette.",
         "pl": "Sos z bazylii, orzeszków pinii, czosnku, oliwy i sera, tradycyjnie ucierany w moździerzu; podawany m.in. z trofie."
       },
+      "guide": {
+        "ingredients": [
+          "young basil leaves",
+          "extra virgin olive oil",
+          "pine nuts",
+          "Parmigiano Reggiano",
+          "Fiore Sardo pecorino",
+          "garlic",
+          "coarse salt"
+        ],
+        "history": "Pounded sauces are very old here: agliata, with garlic and walnuts, was known in the days of the Genoese republic. Pesto with basil is much younger. It first appears in Genoese cookbooks of the 1850s and 1860s.",
+        "order": "The usual pasta is trofie, short twists, or trenette, long and flat. In Genoa green beans and potatoes are often boiled together with the pasta, so do not be surprised to find them on the plate.",
+        "good": "Pesto is a raw sauce: it is never cooked, only loosened with a little pasta water. The best is pounded in a marble mortar, because a blender warms the basil and darkens it. The basil should taste delicate, with no hint of mint."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pesto_alla_genovese"
+        "https://it.wikipedia.org/wiki/Pesto_alla_genovese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/",
+        "https://en.wikipedia.org/wiki/Pesto"
       ]
     },
     {
@@ -69,8 +85,23 @@
         "en": "Two paper-thin sheets of dough filled with fresh stracchino cheese and baked in a very hot oven.",
         "pl": "Bardzo cienkie ciasto przełożone świeżym serem stracchino, pieczone w wysokiej temperaturze."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour",
+          "fresh soft cheese (crescenza or stracchino)",
+          "extra virgin olive oil",
+          "water",
+          "salt"
+        ],
+        "history": "A popular story takes it back to the Crusades, but written traces start in the 19th century. In Recco the Manuelina restaurant, started in 1885, is credited with making it famous. Since 2015 the name is protected.",
+        "order": "Eat it hot, on a plate: the cheese inside is runny, so it is awkward to hold in paper like ordinary focaccia.",
+        "good": "There is no yeast in it. The two sheets are thinner than a millimetre and the whole thing is never more than a centimetre high. The top is golden with brown blisters and crumbles, the inside is soft and slightly tangy. The real one is made only in Recco, Sori, Camogli and Avegno."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Focaccia_con_il_formaggio"
+        "https://it.wikipedia.org/wiki/Focaccia_con_il_formaggio",
+        "https://www.qualigeo.eu/prodotto-qualigeo/focaccia-di-recco-col-formaggio-igp/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/",
+        "https://www.greatitalianchefs.com/features/food-guide-liguria"
       ]
     },
     {
@@ -96,8 +127,22 @@
         "en": "A thin chickpea-flour pancake made with water and olive oil, baked in a copper pan in a wood-fired oven.",
         "pl": "Cienki placek z mąki z ciecierzycy, wody i oliwy, pieczony w miedzianej blasze w piecu opalanym drewnem."
       },
+      "guide": {
+        "ingredients": [
+          "chickpea flour",
+          "water",
+          "olive oil",
+          "salt"
+        ],
+        "history": "Legend says that after beating Pisa at Meloria, Genoese ships met a storm that soaked their chickpeas and oil in seawater. The mush dried in the sun and tasted good. On paper it appears in 1447, when Genoa banned the use of poor oil in it.",
+        "order": "Look for a “sciamadda”, an old shop with a wood oven, or a bakery. It is cut into uneven pieces and eaten hot, often standing up. Plain is the classic, and some places add onion, rosemary or a soft cheese.",
+        "good": "It comes from a wide copper pan in a very hot wood oven. The top is golden and crisp, the middle stays creamy, almost like custard. It is best straight from the oven."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Farinata"
+        "https://it.wikipedia.org/wiki/Farinata",
+        "https://it.wikipedia.org/wiki/Farinata_di_ceci",
+        "https://www.asmallkitcheningenoa.com/what-to-eat-in-genoa/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/"
       ]
     },
     {
@@ -125,8 +170,23 @@
       "description": {
         "en": "A soft, dimpled flatbread glistening with olive oil and brine, eaten in Genoa at any time, even dipped in cappuccino for breakfast."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour",
+          "water",
+          "extra virgin olive oil",
+          "yeast",
+          "coarse salt"
+        ],
+        "history": "It was cheap and kept well, so travellers, fishermen and the dockers of Genoa ate it. In the Middle Ages people even ate it in church at weddings and funerals, until a bishop of Genoa forbade it.",
+        "order": "Buy a piece at a bakery in the morning, when it is warm. Locals dip it in their cappuccino. Later in the day it goes with a small glass of white wine. Plain is the classic, and there are versions with onion or olives.",
+        "good": "It is only 1 to 2 cm high, soft inside, with a golden, dimpled top that shines with oil and salt. Bakeries differ: some make it thinner and crisper. Cheaper ones replace the olive oil with other fats."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Focaccia_genovese"
+        "https://it.wikipedia.org/wiki/Focaccia_genovese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/",
+        "https://www.asmallkitcheningenoa.com/what-to-eat-in-genoa/",
+        "https://www.greatitalianchefs.com/features/food-guide-liguria"
       ]
     },
     {
@@ -154,8 +214,23 @@
       "description": {
         "en": "Triangular filled pasta stuffed with wild herbs (preboggion) and ricotta, served with a creamy walnut sauce."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta",
+          "wild herbs (preboggion) or chard",
+          "prescinsêua or ricotta",
+          "Parmigiano Reggiano",
+          "eggs",
+          "marjoram"
+        ],
+        "history": "The name comes from “pansa”, belly in Genoese, because of their round shape. There is no meat in them, so they suited Lent. A touring club guide of 1931 already lists them with walnut sauce, as a dish of Rapallo.",
+        "order": "Take them with “salsa di noci”, a creamy sauce of walnuts, garlic, oil and bread soaked in milk. Butter and sage is the other choice. A light still white such as Pigato goes well with them. If you avoid nuts, ask first.",
+        "good": "They should be plump. The filling is mostly greens, mixed so that no bitter one stands out, with a fresh, slightly sour local cheese called prescinsêua."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pansoti"
+        "https://it.wikipedia.org/wiki/Pansoti",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/",
+        "https://www.greatitalianchefs.com/features/food-guide-liguria"
       ]
     },
     {
@@ -183,8 +258,25 @@
       "description": {
         "en": "A pocket of veal breast stuffed with offal, eggs, peas, cheese and herbs, poached and served cold in slices."
       },
+      "guide": {
+        "ingredients": [
+          "veal belly",
+          "eggs",
+          "sweetbreads, brain and other offal",
+          "peas",
+          "Parmigiano Reggiano",
+          "pine nuts",
+          "marjoram",
+          "chard"
+        ],
+        "history": "It began as a poor dish that used up scraps and turned into a rich one. Making it is slow and tense, because the sewn pocket can burst in the pot. The Genoese singer Fabrizio De André wrote a whole song about it, “'Â çímma”.",
+        "order": "It is a main course, served cold in thin slices, sometimes with a little olive oil. The filling usually contains offal, so ask if you would rather avoid it.",
+        "good": "The slice holds together and shows its colours: green herbs, yellow egg, peas, sometimes a whole egg or carrot in the middle. Marjoram is the herb it cannot do without."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cima_alla_genovese"
+        "https://it.wikipedia.org/wiki/Cima_alla_genovese",
+        "https://www.asmallkitcheningenoa.com/what-to-eat-in-genoa/",
+        "https://saltandwind.com/liguria-foods/"
       ]
     },
     {
@@ -212,8 +304,23 @@
       "description": {
         "en": "A savoury Easter pie of many thin pastry layers filled with chard, curd cheese and whole eggs."
       },
+      "guide": {
+        "ingredients": [
+          "thin pastry of flour, water and olive oil",
+          "chard",
+          "prescinsêua curd cheese",
+          "whole eggs",
+          "grated cheese",
+          "marjoram"
+        ],
+        "history": "It was known in the 16th century as “gattafura”, because cats liked to steal it: the writer Ortensio Lando loved it more than a bear loves honey. Legend says skilled cooks laid 33 sheets of pastry, one for each year of Christ's life.",
+        "order": "Have a slice as a starter. It belongs to Easter. A young white wine such as Vermentino goes with it. At other times of year you may find it with artichokes, but the true Genoese one is made with chard.",
+        "good": "The pastry is made with oil, not butter, in very thin layers that puff into a dome. When you cut it you should find whole eggs, baked inside the filling."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Torta_pasqualina"
+        "https://it.wikipedia.org/wiki/Torta_pasqualina",
+        "https://italysegreta.com/20-foods-you-must-eat-in-liguria/",
+        "https://www.greatitalianchefs.com/features/food-guide-liguria"
       ]
     },
     {
@@ -239,8 +346,24 @@
       "description": {
         "en": "An elaborate layered salad of fish, shellfish and vegetables on ship's biscuit, dressed with green sauce and built into a dome."
       },
+      "guide": {
+        "ingredients": [
+          "ship's biscuit",
+          "white fish",
+          "shellfish",
+          "vegetables such as beetroot, green beans and potatoes",
+          "green sauce",
+          "hard-boiled eggs",
+          "garlic and vinegar"
+        ],
+        "history": "It started as a poor dish of fish and vegetable scraps, eaten by fishermen on their boats or by servants after a feast. In Baroque times it grew into a showpiece. “Magro” means lean, a dish for days without meat. The “cappon” part is disputed.",
+        "order": "Look for it on Christmas Eve and Good Friday, when it is traditional, though restaurants serve it all year. It is usually a starter, and many places make single portions.",
+        "good": "You should see clear layers of fish and vegetables, built up over biscuit soaked in vinegar water and rubbed with garlic. Green sauce holds it together, and prawns and eggs decorate the top."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cappon_magro"
+        "https://it.wikipedia.org/wiki/Cappon_magro",
+        "https://www.greatitalianchefs.com/features/food-guide-liguria",
+        "https://www.asmallkitcheningenoa.com/what-to-eat-in-genoa/"
       ]
     },
     {
@@ -268,8 +391,24 @@
       "description": {
         "en": "A thick focaccia from the Riviera di Ponente, topped with tomato, anchovies or sardines, olives, garlic and oregano."
       },
+      "guide": {
+        "ingredients": [
+          "bread dough with olive oil",
+          "tomato sauce",
+          "salted anchovies or sardines",
+          "Taggiasca olives",
+          "capers",
+          "garlic",
+          "oregano"
+        ],
+        "history": "The name probably comes from the salted sardines once put on top; today it is mostly anchovies. The oldest versions were white, because tomatoes came later. Along the coast it has other names, such as pissalandrea, after Admiral Andrea Doria.",
+        "order": "Ask for a square from the pan, hot or cold, as a snack. In Sanremo do not call it pizza. Next door in Nice the relative is pissaladière, with onions and no tomato.",
+        "good": "The base is soft and leavened. The garlic cloves are often left whole in their skin. Under Sanremo's own rules of 2012 there is no onion in it, although many home cooks add some."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pissalandrea"
+        "https://it.wikipedia.org/wiki/Pissalandrea",
+        "https://www.asmallkitcheningenoa.com/?p=8557",
+        "https://www.italia.it/en/liguria/things-to-do/sanremo-on-a-plate"
       ]
     },
     {
@@ -296,8 +435,24 @@
       "description": {
         "en": "A Genoese Christmas cake with raisins, pine nuts, candied fruit and fennel seeds, either tall and leavened or low and crumbly."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "butter",
+          "raisins",
+          "candied citron and pumpkin",
+          "pine nuts",
+          "fennel or anise seeds",
+          "orange blossom water",
+          "yeast"
+        ],
+        "history": "A legend says Admiral Andrea Doria held a contest in the 16th century for a cake that would show off Genoa's wealth and last on long voyages. The tall version is the older one. The low one came in the late 1800s with baking powder.",
+        "order": "At Christmas the youngest person brings it in with a sprig of laurel on top and the oldest cuts it. One slice is kept for the first poor person at the door and one for 3 February, Saint Blaise's day. Drink a sweet wine with it, such as Sciacchetrà.",
+        "good": "Choose by type. “Alto” is tall, raised slowly with sourdough and closer to bread. “Basso” is low and crumbly, like shortcrust. Both should be full of raisins, pine nuts and candied fruit."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pandolce"
+        "https://it.wikipedia.org/wiki/Pandolce",
+        "https://liguriabyluisa.blogspot.com/2022/12/what-makes-pandolce-genovese-so-special.html"
       ]
     }
   ]
