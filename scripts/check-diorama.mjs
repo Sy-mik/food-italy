@@ -1,5 +1,5 @@
 // Diorama (tylko z ?dio=on) Piemontu, Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
-// spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173
+// spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173 [miasta po przecinku]
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
@@ -28,8 +28,26 @@ async function region(city, code, land, hole, motion = 'reduce') {
   assert.equal((await p.locator('.fm-paper .fm-frame').getAttribute('class')).trim(), frame.replace('map-frame ', '').trim(), `${city}: rama planszy jak w fokusie`);
   await p.goBack(); await p.locator('#map-wrap.dio-frame').waitFor();
   assert.equal(await p.locator('.map-frame').getAttribute('class'), frame, `${city}: rama po powrocie z planszy`);
+  await p.context().close();
   console.log(`ok ${city}, ruch ${motion}`);
 }
-const res = await Promise.allSettled([region('torino', '01', [30, 0]), region('torino', '01', [-30, 30], undefined, 'no-preference'), region('palermo', '19', [14, 10], [165, -40]), region('palermo', '19', [14, 10], [165, -40], 'no-preference'), region('roma', '12', [40, -10]), region('roma', '12', [40, -10], undefined, 'no-preference'), region('cagliari', '20', [0, 0]), region('milano', '03', [0, 30]), region('milano', '03', [0, 30], undefined, 'no-preference'), region('venezia', '05', [-5, 60]), region('venezia', '05', [29, 55], undefined, 'no-preference'), region('firenze', '09', [0, 10]), region('firenze', '09', [-63, 64], undefined, 'no-preference'), region('napoli', '15', [0, -30]), region('napoli', '15', [50, 50], undefined, 'no-preference')]);
+// po kolei: kilkanaście stron naraz nie mieściło się w 30 s
+const only = process.argv[3]?.split(',');
+for (const run of [
+  ['torino', '01', [30, 0]],
+  ['torino', '01', [-30, 30], undefined, 'no-preference'],
+  ['palermo', '19', [14, 10], [165, -40]],
+  ['palermo', '19', [14, 10], [165, -40], 'no-preference'],
+  ['roma', '12', [40, -10]],
+  ['roma', '12', [40, -10], undefined, 'no-preference'],
+  ['cagliari', '20', [0, 0]],
+  ['milano', '03', [0, 30]],
+  ['milano', '03', [0, 30], undefined, 'no-preference'],
+  ['venezia', '05', [-5, 60]],
+  ['venezia', '05', [29, 55], undefined, 'no-preference'],
+  ['firenze', '09', [0, 10]],
+  ['firenze', '09', [-63, 64], undefined, 'no-preference'],
+  ['napoli', '15', [0, -30]],
+  ['napoli', '15', [50, 50], undefined, 'no-preference'],
+]) if (!only || only.includes(run[0])) await region(...run).catch((e) => { console.error(run[0], e.message); process.exitCode = 1; });
 await browser.close();
-for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }

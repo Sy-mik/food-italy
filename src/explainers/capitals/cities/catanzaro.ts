@@ -565,9 +565,9 @@ export const CATANZARO: City = {
       src: [['Wikipedia (it): Morzello', WIKI + 'Morzello']] },
     { id: 'salumeria', name: 'Salumeria · soppressata', text: 'A cured-meat shop on the square. Soppressate hang on a rail outside, between strings of dried chilli.', dishes: ['soppressata-di-calabria'], more: [
       ['The meat', 'The best parts of the pig’s leg, minced and cleaned of sinew, seasoned with salt and hot red chilli. In the south of the region it is salt and black pepper instead.'],
-      ['Pressed', 'In the north of Calabria the salami are laid under weights, which gives them their flattened shape, and then aged for five to six months.'],
+      ['Pressed', 'In the north of Calabria the salami are laid under weights, which gives them their flattened shape, and then aged, often for five to six months. The PDO rules ask for at least 45 days.'],
       ['The label', 'A PDO since 1998 (Regulation (EC) No 134/98).']],
-      src: [['Wikipedia (it): Soppressata di Calabria', WIKI + 'Soppressata_di_Calabria']] },
+      src: [['PDO specification', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/b%252Fc%252F4%252FD.273e0cbe8041f47e5a2e/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Soppressata di Calabria', WIKI + 'Soppressata_di_Calabria']] },
     { id: 'forno', name: 'Forno · pitta ’mpigliata', text: 'A bakery with pitta ’mpigliata on the counter: a flat, round pastry of durum wheat dough, olive oil, walnuts and raisins. It is common all over the Sila area, north of the city.', dishes: ['pitta-mpigliata'], more: [
       ['On paper', 'A notarial deed from San Giovanni in Fiore, dated 1728, already mentions it.'],
       ['When', 'It was made above all for weddings, and it is a typical Christmas sweet.']],
