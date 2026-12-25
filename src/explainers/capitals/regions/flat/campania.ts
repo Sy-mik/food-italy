@@ -123,7 +123,7 @@ export const REGION: FlatRegion = {
   outAreas: ['Lazio', 'Molise', 'Puglia', 'Basilicata'], seas: ['Mar Tirreno'],
   decor: peak('cervati', 'Monte Cervati 1899 m', 2, 1)
     + (DIO ? `<g color="#fbf4e4">${compass(-52, 90, 0.9)}</g>${scaleBar(-30, 101, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-100, 52, 0.32)}${mapBoat(30, 92, 0.3)}</g>`
-      : `<g color="#fbf4e4">${compass(-26, 74, 0.9)}</g>${scaleBar(-28, 112, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-110, 98, 0.32)}${mapBoat(8, 78, 0.3)}</g>`),
+      : `<g color="#fbf4e4">${compass(-26, 74, 0.9)}</g>${scaleBar(-28, 104, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-110, 98, 0.32)}${mapBoat(8, 78, 0.3)}</g>`),
   frame: [-120, -120, 120, 120],
   frames: ['fm-frame-ciuccio fm-frame-vietri', 'fm-frame-amalfi fm-frame-seta'],
   // granica lądowa z Lazio, Molise, Apulią i Basilicatą: północ i wschód, bez wybrzeża

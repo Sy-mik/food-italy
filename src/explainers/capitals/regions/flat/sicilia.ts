@@ -145,7 +145,8 @@ const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y
 
 export const REGION: FlatRegion = {
   city: 'palermo', code: '19', name: 'Sicilia',
-  geo: GEO,
+  // nazwa cieśniny niżej: na telefonie zasłaniała ją karteczka Castelvetrano
+  geo: { ...GEO, areas: { ...GEO.areas, 'Canale di Sicilia': [-52, 118] } },
   bands: ['150', '400', '800', '1300', '2200'],
   vig: VIG,
   vigW: 34, ui: 1.4,
@@ -190,7 +191,7 @@ export const REGION: FlatRegion = {
   towns: { messina: 'Messina', siracusa: 'Siracusa', agrigento: 'Agrigento', enna: 'Enna', caltanissetta: 'Caltanissetta' },
   outAreas: ['Calabria'], seas: ['Mar Tirreno', 'Mar Ionio', 'Canale di Sicilia'],
   decor: peak('etna', 'Etna', 2.4, 1.2)
-    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 150, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
+    + `<g color="#3b2a1c">${compass(-186, 58, 1.2)}</g>${scaleBar(40, 138, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(150, 100, 0.4)}${mapBoat(26, 112, 0.36)}</g>`,
   titleAt: [22, -150], // nad Liparami: na telefonie róg kadru jest ucięty
   frames: ['fm-frame-maiolica', 'fm-frame-maiolica fm-frame-lemon'],
   frame: [-205, -216, 215, 165],
