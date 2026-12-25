@@ -33,8 +33,23 @@
         "en": "Large green olives stuffed with meat, breaded and fried.",
         "pl": "Duże zielone oliwki nadziewane mięsem, panierowane i smażone."
       },
+      "guide": {
+        "ingredients": [
+          "large green olives",
+          "beef and pork",
+          "egg",
+          "breadcrumbs",
+          "grated cheese",
+          "nutmeg"
+        ],
+        "history": "Olives from this area were already on Roman tables. In the 1600s they were filled with herbs. The meat filling is thought to date from around 1800, when cooks of noble families in Ascoli needed to use up a lot of meat.",
+        "order": "They come as a snack or a starter. In Ascoli ask for the whole mixed fry, with artichokes, courgettes, lamb cutlets and cubes of fried custard. Shops selling fresh pasta also have them ready to cook.",
+        "good": "The right olive is the “Ascolana Tenera”, which is large and juicy. The stone is cut out in a spiral and meat takes its place, so there is a real olive around the filling. Eat them freshly fried."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Olive_ascolane"
+        "https://it.wikipedia.org/wiki/Olive_ascolane",
+        "https://www.qualigeo.eu/prodotto-qualigeo/oliva-ascolana-del-piceno-dop/",
+        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal"
       ]
     },
     {
@@ -63,8 +78,25 @@
         "en": "A rich baked lasagne with a ragù that includes giblets, and béchamel, typical of Macerata.",
         "pl": "Bogata lasagne z ragù z podrobami i beszamelem, typowa dla Macerata i okolic."
       },
+      "guide": {
+        "ingredients": [
+          "egg pasta sheets",
+          "beef and pork in small pieces",
+          "chicken giblets",
+          "béchamel",
+          "tomato",
+          "grated cheese",
+          "cloves and nutmeg"
+        ],
+        "history": "A legend says a cook in Ancona made it for the Austrian general Windisch-Graetz, who beat Napoleon's troops there in 1799. But a cookbook from Macerata had a similar dish, “princisgrass”, already in 1779.",
+        "order": "It is a rich first course for feast days, so one portion can be a meal. The sauce often has chicken giblets in it; ask first if you do not eat them.",
+        "good": "The meat is cut into pieces, not minced, and you can taste cloves and nutmeg. It stands firmer than ordinary lasagne, and the top layer is crisp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Vincisgrassi"
+        "https://it.wikipedia.org/wiki/Vincisgrassi",
+        "https://en.wikipedia.org/wiki/Vincisgrassi",
+        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal",
+        "https://letsmarche.it/en/-/typical-dishes-1"
       ]
     },
     {
@@ -94,8 +126,24 @@
         "en": "A soupy stew made with many kinds of Adriatic fish.",
         "pl": "Rybna zupa-gulasz z wielu gatunków ryb Adriatyku."
       },
+      "guide": {
+        "ingredients": [
+          "many kinds of Adriatic fish",
+          "cuttlefish or squid",
+          "olive oil",
+          "onion",
+          "vinegar",
+          "tomato",
+          "toasted bread"
+        ],
+        "history": "Fishermen made it from what they could not sell: fish that were too small or not in demand. Every port has its own version. The one from Ancona is considered the oldest in the region.",
+        "order": "It is a main course, and a filling one. Toasted bread belongs in the plate, to soak up the sauce. A local white wine, Verdicchio, goes with it. The version from Fano is redder and sharper, with more tomato and vinegar.",
+        "good": "The Ancona rule is thirteen kinds of fish, for the guests at the Last Supper or for the thirteen spouts of a city fountain. It uses only a little tomato, so you taste the fish. The sauce is neither watery nor thick."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Brodetto"
+        "https://it.wikipedia.org/wiki/Brodetto",
+        "https://www.italia.it/en/marche/things-to-do/brodetto-marche",
+        "https://letsmarche.it/en/-/typical-dishes-1"
       ]
     },
     {
@@ -124,8 +172,22 @@
       "description": {
         "en": "A soft, spreadable pork salami flavoured with garlic and pepper, typical of the Macerata hills."
       },
+      "guide": {
+        "ingredients": [
+          "pork belly, shoulder and trimmings",
+          "salt",
+          "black pepper",
+          "garlic",
+          "wine"
+        ],
+        "history": "It comes from farm life in the hills, where the pig fed the family through the winter. The name probably comes from a Latin word for a small snack. The oldest known mention is a price list from 1696.",
+        "order": "Take off the skin and spread it on bread, like a pâté. It is also good on toast, and you can warm the bread again once it is spread. It is eaten young, so do not keep it for months.",
+        "good": "It is soft enough to spread, evenly pink, and finely ground. It smells gently of spice, and it should taste full but never sour. The kinds with more fat, from the hills, spread best."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ciauscolo"
+        "https://it.wikipedia.org/wiki/Ciauscolo",
+        "https://www.qualigeo.eu/prodotto-qualigeo/ciauscolo-igp/",
+        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal"
       ]
     },
     {
@@ -155,8 +217,20 @@
       "description": {
         "en": "A soft cheese made mostly from sheep's milk with some cow's milk, said to have been a favourite of Michelangelo."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk (70 to 80 percent)",
+          "cow's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "It was made already in the 1400s, under the dukes of Urbino, and was sold to Rome. By tradition Michelangelo loved it, above all when young. In 1761 a cardinal who later became pope wrote a letter to thank a friend for some.",
+        "order": "Try it with “crescia sfogliata”, the flaky flatbread of Urbino. At the end of a meal it goes with fruit, or with honey and a sweet wine. Let it reach room temperature first.",
+        "good": "It is a small round cheese with a thin yellow rind. Inside it is pale, soft and a little crumbly, with a few tiny holes. It tastes sweet and milky, with only a light sourness."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Casciotta_d'Urbino"
+        "https://it.wikipedia.org/wiki/Casciotta_d'Urbino",
+        "https://www.qualigeo.eu/prodotto-qualigeo/casciotta-durbino-dop/"
       ]
     },
     {
@@ -191,8 +265,20 @@
       "description": {
         "en": "Extremely thin egg noodles cut by hand, usually served with a meat ragù."
       },
+      "guide": {
+        "ingredients": [
+          "durum or soft wheat flour",
+          "eggs (7 to 10 per kilo of flour)",
+          "meat ragù",
+          "pecorino"
+        ],
+        "history": "Women in Campofilone dried their egg pasta so that it would last through the year, also when there were few eggs. Wide strips bent and broke, so they cut it into very fine threads. Local tradition traces it to the 1400s.",
+        "order": "The classic is with meat ragù and plenty of pecorino. On the coast you will also find it with fish sauce. Dried packets are light and easy to take home; the pasta cooks in about a minute.",
+        "good": "The threads are only about a millimetre wide. They take up more sauce than other pasta. The dough is made with eggs and no water at all: check the label for the IGP mark."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Maccheroncini_di_Campofilone"
+        "https://it.wikipedia.org/wiki/Maccheroncini_di_Campofilone",
+        "https://www.qualigeo.eu/prodotto-qualigeo/maccheroncini-di-campofilone-igp/"
       ]
     },
     {
@@ -220,8 +306,24 @@
       "description": {
         "en": "Stockfish slowly baked with potatoes, tomatoes, olives, anchovies and Verdicchio wine."
       },
+      "guide": {
+        "ingredients": [
+          "stockfish",
+          "potatoes",
+          "tomatoes",
+          "olive oil",
+          "onion and garlic",
+          "anchovies",
+          "capers",
+          "Verdicchio wine"
+        ],
+        "history": "Ships from Ancona sailed as far as Norway and came back loaded with dried cod from the Lofoten islands. The city takes the dish seriously: since 1997 it has had its own stockfish academy.",
+        "order": "It is a main course, and the potatoes are cooked with it. If you see pasta with stockfish sauce, try it: in Ancona people dress pasta with what is left in the pan.",
+        "good": "It is cooked slowly, for two to three hours, and then rests. It is served without stirring, so you should see pieces of fish and wedges of potato, not a mash. It has a lot of olive oil, and that is correct."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Stoccafisso_all'anconitana"
+        "https://it.wikipedia.org/wiki/Stoccafisso_all'anconitana",
+        "https://www.italia.it/en/marche/things-to-do/pizza-gabriele-bonci-history-offal"
       ]
     },
     {
@@ -252,9 +354,20 @@
       "description": {
         "en": "Cheese sealed in cloth bags and aged for 80 to 100 days in pits dug into sandstone, where it becomes crumbly and pungent. The DOP is named after Sogliano al Rubicone in Romagna, but its zone also takes in the Marche provinces of Pesaro-Urbino, Ancona, Macerata and Ascoli Piceno."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk, cow's milk or a mix of the two",
+          "rennet",
+          "salt"
+        ],
+        "history": "People hid food in pits in the Middle Ages, to save it from raiders passing between Romagna and Marche. Papers from the 1300s already describe the method. By custom the pits are filled in August and opened on 25 November.",
+        "order": "Come in November, when Sogliano and Talamello hold fairs for it. Ask what milk it is made from: sheep's is strong and slightly hot, cow's is milder with a bitter end. Take it out of the fridge a few minutes before eating.",
+        "good": "It looks odd and that is right: an uneven shape with almost no rind. It crumbles easily and is ivory to pale yellow. The smell is very strong, of sulphur, mould and truffle."
+      },
       "sources": [
         "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F0%252F3%252FD.ad1b3415859559b1d09e/P/BLOB%3AID%3D3340/E/pdf?mode=download",
-        "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano"
+        "https://it.wikipedia.org/wiki/Formaggio_di_fossa_di_Sogliano",
+        "https://www.qualigeo.eu/prodotto-qualigeo/formaggio-di-fossa-di-sogliano-dop/"
       ]
     },
     {
@@ -277,8 +390,25 @@
       "description": {
         "en": "A dark Christmas cake of dried figs, nuts, cocoa, coffee and spices, with origins in peasant cooking."
       },
+      "guide": {
+        "ingredients": [
+          "dried figs",
+          "walnuts and almonds",
+          "raisins",
+          "stale bread or flour",
+          "cooked grape must",
+          "candied peel",
+          "cocoa or chocolate",
+          "olive oil"
+        ],
+        "history": "People like to trace it to a Roman bread from this area that Pliny described, softened in milk and honey. That was a much simpler thing. Chocolate and coffee came into the recipe far later.",
+        "order": "Look for it around Christmas. Have it with a small glass of “vino cotto”, a local wine made from cooked must. It keeps for weeks, so it travels well.",
+        "good": "It is moist and full of figs and nuts, more like a fruit cake than a sponge. The sweetness comes largely from figs and cooked must. Every family has its own recipe, so no two taste the same."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Frustingo"
+        "https://it.wikipedia.org/wiki/Frustingo",
+        "https://www.dissapore.com/ricette/frustingo/",
+        "https://italymagazine.com/recipe/frustingo-holiday-fruit-cake-le-marche"
       ]
     },
     {
@@ -304,6 +434,18 @@
       },
       "description": {
         "en": "Dried figs minced with almonds, walnuts, aniseed and sapa, shaped like a small salami and wrapped in fig leaves."
+      },
+      "guide": {
+        "ingredients": [
+          "dried figs",
+          "walnuts",
+          "almonds",
+          "aniseed or star anise",
+          "cooked grape must or aniseed liqueur"
+        ],
+        "history": "Figs once grew all over the countryside here, then became rare. In 1999 Slow Food took this sweet under its protection to bring them back. It is named after “lonza”, a cured pork loin, because it looks like one.",
+        "order": "Have it at the end of a meal, cut into thin slices, with a well-aged cheese and a glass of sweet passito wine.",
+        "good": "It should be wrapped in real fig leaves and tied with thread. The slice is golden brown with pale bits of nut. You should clearly taste dried fig, then the nuts."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Lonzino_di_fico"
