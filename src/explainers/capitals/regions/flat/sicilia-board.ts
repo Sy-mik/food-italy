@@ -4,10 +4,12 @@ import { REGION as MAP, LEDE, ALT } from './sicilia';
 import * as s from './scenes/sicilia';
 import * as city from './scenes/palermo';
 import type { FlatRegion } from './region';
+import { palermo } from './scenes/stolice-3';
 
 export { LEDE, ALT };
 export const REGION: FlatRegion = {
   ...MAP,
+  cityScene: palermo,
   // wszystkie miejsca z winietą na mapie i pięć miejsc Palermo (scenes/palermo.ts)
   scenes: {
     ...city.SCENES,

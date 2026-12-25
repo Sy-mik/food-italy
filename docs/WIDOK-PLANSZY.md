@@ -704,6 +704,7 @@ Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzieln
 - **Ograniczenia:** bez małych ikon miejsc i na mapie z Canvas stolica na planszy nie ma pola trafienia. Na planszy książkę otwiera tylko mysz albo dotyk; w fokusie ikona stolicy ma też klawiaturę.
 - **Duża scena miasta (B-271, 25 grudnia 2026):** Rzym i Mediolan mają na stronie spisu i na okładce własną scenę całego miasta z pięciu arkuszy (`scenes/stolice.ts`, pole `cityScene` w pliku `*-board.ts`). To wzór do oceny; stolice bez tego pola pokazują jak dotąd powiększoną winietę. Zestawienie budowli w jednym kadrze jest umowne (nagłówek pliku), napisów na scenach nie ma.
 - **Sceny miast, paczka 2 (B-271, 25 grudnia 2026):** Florencja (zachód słońca), Wenecja (świt, widok z wody) i Neapol (lato, zaułek z praniem) w `scenes/stolice-2.ts`. Każda paczka ma własny plik i jedną linijkę `cityScene` na miasto. Na telefonie widać x od 27 do 293, więc główne motywy stoją między 40 a 280.
+- **Sceny miast, paczka 3 (B-271, 25 grudnia 2026):** Palermo (wiosenne popołudnie), Turyn (śnieżny wieczór) i Bolonia (jesienny deszcz, widok spod portyku) w `scenes/stolice-3.ts`.
 - **Test:** `node scripts/check-city-book.mjs <adres serwera>`.
 
 ## Próba: region jak książka pop-up (`?pop`, B-268, 25 grudnia 2026)
