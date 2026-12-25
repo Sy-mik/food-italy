@@ -460,6 +460,7 @@
           "egg pasta",
           "pumpkin",
           "grated hard cheese",
+          "breadcrumbs",
           "nutmeg",
           "salt"
         ],
@@ -469,7 +470,8 @@
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Cappellacci_di_zucca",
-        "https://www.qualigeo.eu/prodotto-qualigeo/cappellacci-di-zucca-ferraresi-igp/"
+        "https://www.qualigeo.eu/prodotto-qualigeo/cappellacci-di-zucca-ferraresi-igp/",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/b%252Fe%252Fc%252FD.b3bba3f3d7d635975c47/P/BLOB%3AID%3D3348/E/pdf?mode=download"
       ]
     }
   ]

@@ -594,7 +594,7 @@ export const BOLOGNA: City = {
       src: [['Emilia-Romagna Tourism: Piadina', 'https://emiliaromagnaturismo.it/en/food-valley/pgi-piadina-romagnola'], ['Regulation (EU) 1174/2014', 'https://eur-lex.europa.eu/eli/reg_impl/2014/1174/oj/eng'], ['ANSA (2014)', 'https://www.ansa.it/english/news/2014/11/04/romagnas-piadina-stretches-italys-quality-food-lead_0182f639-8c97-4e43-a583-f244b7fcfe8c.html']] },
     { id: 'culatello', name: 'Zibello · culatello', text: 'A brick farmhouse behind the Po levee. Culatello is the best part of the pork thigh, packed into a pig’s bladder, tied with string and hung to age. The cut edge of the plot shows the cellar below.', dishes: ['culatello-di-zibello'], more: [
       ['The cut', 'The most prized part of the thigh of an adult pig goes into the pig’s bladder and is tied with string. After ageing the string hangs in a loose, irregular net.'],
-      ['The season', 'It is made only between October and February, and aged for at least 10 months.'],
+      ['The season', 'Traditionally it is made in the cold months, from October to February. It ages for at least 10 months.'],
       ['The fog', 'The land by the Po is often wrapped in thick fog: cold, damp winters, then hot, sultry summers. In the cellar the culatello goes through both.'],
       ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96). It may be made in seven places in the province of Parma: Busseto, Colorno, Polesine Zibello, Roccabianca, San Secondo, Sissa Trecasali and Soragna.']],
       src: [['Wikipedia (it): Culatello di Zibello', 'https://it.wikipedia.org/wiki/Culatello_di_Zibello'], ['Visit Emilia-Romagna: PDO Culatello di Zibello', 'https://www.visitemiliaromagna.com/en/things-to-do/pdo-pgi-products/pdo-culatello-di-zibello']] },
@@ -606,11 +606,11 @@ export const BOLOGNA: City = {
       src: [['Consorzio del Prosciutto di Parma: territory', 'https://www.prosciuttodiparma.com/en/territory-and-culture/'], ['Consorzio del Prosciutto di Parma: preparation', 'https://www.prosciuttodiparma.com/en/preparation-of-parma-ham/'], ['Visit Emilia-Romagna: PDO Prosciutto di Parma', 'https://www.visitemiliaromagna.com/en/things-to-do/pdo-pgi-products/pdo-prosciutto-di-parma']] },
     { id: 'cappellacci', name: 'Ferrara · cappellacci di zucca', text: 'A pumpkin field beside the moated Este castle. At the table a sfoglina folds cappellacci: squares of egg pasta filled with baked pumpkin, grated grana, nutmeg and salt.', dishes: ['cappellacci-di-zucca'], more: [
       ['The pumpkin', 'Traditionally zucca violina, baked in the oven before it goes into the filling.'],
-      ['The name', 'Cappellaccio, caplàz in the Ferrara dialect, comes from the peasants’ straw hat that the shape recalls. Closed, each one is about 7 cm across.'],
+      ['The name', 'Cappellaccio, caplàz in the Ferrara dialect, comes from the peasants’ straw hat that the shape recalls. Closed, each one is 4 to 7 cm across.'],
       ['1584', 'The first written record is in the recipe book of Giovan Battista Rossetti, steward of the Este court under Duke Alfonso II. He called them tortelli di zucca, with butter.'],
       ['On the plate', 'Ferrara prefers meat ragù. The other classic is melted butter and sage with grated grana.'],
       ['The label', 'A PGI since 2016. The production area is the province of Ferrara.']],
-      src: [['Wikipedia (it): Cappellacci di zucca', 'https://it.wikipedia.org/wiki/Cappellacci_di_zucca']] },
+      src: [['PGI specification', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/b%252Fe%252Fc%252FD.b3bba3f3d7d635975c47/P/BLOB%3AID%3D3348/E/pdf?mode=download'], ['Wikipedia (it): Cappellacci di zucca', 'https://it.wikipedia.org/wiki/Cappellacci_di_zucca']] },
   ],
   build,
 };

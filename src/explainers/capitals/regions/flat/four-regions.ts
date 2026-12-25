@@ -80,7 +80,7 @@ export const VALLE_D_AOSTA: RegionPlaces = {
       ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96).']],
       src: [['PDO specification: Valle d’Aosta Lard d’Arnad', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F7%252F8%252FD.fc1c0b8e8cc3805edead/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Valle d’Aosta Lard d’Arnad', WIKI + 'Valle_d%27Aosta_Lard_d%27Arnad'], ['Wikipedia (it): Arnad', WIKI + 'Arnad']] },
     { id: 'valpelline', name: 'Valpelline · fontina', text: 'In Valpelline, the fontina visitor centre and its ageing store are in the old copper mines of the hamlet of Frissonière. Fontina is made only in the Aosta Valley, from the whole milk of Valdostana cows, raw or only gently heated.', dishes: ['fontina', 'seupa-valpellinentze'], more: [
-      ['One milking', 'Each cheese is made from the milk of a single milking and aged for at least three months.'],
+      ['One milking', 'Each cheese is made from the milk of a single milking and aged for at least 80 days.'],
       ['In the huts', 'Traditionally the arpian, the shepherds of the summer pastures, make fontina in their mountain huts.'],
       ['The name', 'It may come from a summer pasture called Fontin; other versions link it to the village of Fontinaz.'],
       ['Seupa', 'Seupa à la vapelenentse, typical above all of the Valpelline: stale bread, Savoy-cabbage broth, fontina and butter, with cinnamon in the melted butter. Valpelline holds its festival in late July.'],
@@ -206,12 +206,12 @@ export const FRIULI_VENEZIA_GIULIA: RegionPlaces = {
       ['Cjarsons', 'Pasta parcels of the Alpine Carnia, sweet and savoury at once: the filling can hold raisins, dark chocolate or cocoa, cinnamon, spinach, chives, ricotta or jam. They are dressed with melted butter and smoked ricotta.']],
       src: [['Wikipedia (it): Prosciutto di Sauris', WIKI + 'Prosciutto_di_Sauris'], ['Wikipedia (it): Sauris', WIKI + 'Sauris'], ['Wikipedia (it): Cjarsons', WIKI + 'Cjarsons']] },
     { id: 'montasio', name: 'Montasio · cheese', text: 'On the Montasio plateau, 1,600 to 1,800 m up on the southern side of the Jôf di Montasio in the Julian Alps, summer pastures and malghe make the cheese named after it.', dishes: ['montasio', 'frico'], more: [
-      ['Since 1200', 'Cheese has been made on the plateau since the 1200s; the first methods were refined at the abbey of San Gallo in Moggio Udinese.'],
-      ['Ages', 'It is sold as fresco, mezzano or stravecchio.'],
+      ['How old', 'Tradition says that the monks of the abbey of San Gallo in Moggio Udinese made it in the 1200s, but the consortium of its makers speaks of the 1600s.'],
+      ['Ages', 'It is sold as fresco from 60 days, mezzano from 120 days, stagionato from 10 months and stravecchio from 18 months.'],
       ['The label', 'A PDO since 1996.'],
       ['Frico', 'The most typical dish of Friulian cooking, from cheese aged 6 to 12 months such as montasio: thin and crisp, of cheese alone, or soft with potatoes and onion and served with polenta.'],
       ['On paper', 'Frico was first described, as “caso in patellecte”, in De Arte Coquinaria in the mid-15th century.']],
-      src: [['Wikipedia (it): Altopiano del Montasio', WIKI + 'Altopiano_del_Montasio'], ['Wikipedia (it): Montasio', WIKI + 'Montasio'], ['Wikipedia (it): Frico', WIKI + 'Frico']] },
+      src: [['PDO specification: Montasio', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/2%252F1%252F1%252FD.9b346d960115c74d8ae6/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Montasio consortium', 'https://www.montasio.com/'], ['Wikipedia (it): Altopiano del Montasio', WIKI + 'Altopiano_del_Montasio'], ['Wikipedia (it): Montasio', WIKI + 'Montasio'], ['Wikipedia (it): Frico', WIKI + 'Frico']] },
     { id: 'natisone', name: 'Natisone valleys · gubana', text: 'Gubana, a typical cake of the Natisone valleys: a snail-shaped spiral filled with walnuts, raisins, pine nuts, sugar, grappa and grated lemon zest. San Pietro al Natisone is commonly considered the main town of the valleys.', dishes: ['gubana'], more: [
       ['When', 'It is made for big feasts, at Christmas and Easter.'],
       ['Old', 'It has been known since the late 16th century.'],
@@ -290,10 +290,10 @@ export const MARCHE: RegionPlaces = {
       ['The Sferisterio', 'An open-air theatre in the historic centre of Macerata.']],
       src: [['Wikipedia (it): Vincisgrassi', WIKI + 'Vincisgrassi'], ['Wikipedia (it): Macerata', WIKI + 'Macerata']] },
     { id: 'visso', name: 'Visso · ciauscolo', text: 'Ciauscolo has its origin in Visso, seat of the Monti Sibillini National Park: a pork salami so soft that it spreads like pâté, seasoned with white wine, garlic and pepper.', dishes: ['ciauscolo'], more: [
-      ['The meat', 'Shoulder, belly, ham, loin, lard and other smaller cuts.'],
+      ['The meat', 'Mostly pork belly and shoulder, with trimmings of leg and loin.'],
       ['The label', 'A PGI since 2009, for ciauscolo made in the provinces of Ancona, Macerata, Fermo and Ascoli Piceno.'],
       ['The name', 'Uncertain; most likely from the Latin ci(a)busculum, “small food”, a snack.']],
-      src: [['Wikipedia (it): Ciauscolo', WIKI + 'Ciauscolo'], ['Wikipedia (it): Visso', WIKI + 'Visso']] },
+      src: [['PGI specification', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F7%252Fe%252FD.61916854a9e329929f3f/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Ciauscolo', WIKI + 'Ciauscolo'], ['Wikipedia (it): Visso', WIKI + 'Visso']] },
   ],
   stamps: { osteria: 'Osteria', porto: 'Harbour' },
   at: {
