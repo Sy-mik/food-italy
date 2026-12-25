@@ -581,7 +581,7 @@ Na prośbę właściciela lupa stoi na morzu nad Palermo, a nie na południowy z
 
 ## Flaga regionu (22 grudnia 2026)
 
-Przy nazwie regionu stoi jego flaga (`src/region-flag.ts`, B-247): panel regionu i dania, panel planszy stolicy, duża karta miejsca, a na telefonie także minimapa, bo sama plansza nie ma tam nagłówka. Na razie tylko Sycylia; region bez wpisu w `FLAGS` nie pokazuje nic. Rysunek jest uproszczony, układ i barwy według ustawy regionalnej z 4 stycznia 2000.
+Przy nazwie regionu stoi jego flaga (`src/region-flag.ts`, B-247): panel regionu i dania, panel planszy stolicy, duża karta miejsca, a na telefonie także minimapa, bo sama plansza nie ma tam nagłówka. Flagę ma każdy z 20 regionów (od 25 grudnia 2026). Rysunek jest uproszczony: układ, barwy i główny znak jak w źródle podanym przy każdym wpisie w `FLAGS`, herb powiększony, napisy („Regione Lazio”) pominięte. Część flag jest tylko w użyciu, bez własnej ustawy; mówi o tym komentarz przy wpisie.
 
 ## Wstecz z planszy do regionu (22 grudnia 2026)
 
