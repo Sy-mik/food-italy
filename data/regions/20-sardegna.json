@@ -34,8 +34,23 @@
         "en": "Pasta parcels filled with potato, pecorino and mint, sealed with a decorative wheat-ear braid.",
         "pl": "Pierogi z nadzieniem z ziemniaków, sera pecorino i mięty, zamykane ozdobnym „kłosem”."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat pasta",
+          "potatoes",
+          "pecorino and other Sardinian cheese",
+          "mint",
+          "garlic or onion",
+          "olive oil or lard"
+        ],
+        "history": "They come from the Ogliastra, on the east side of the island. The seam copies an ear of wheat, and they were once made to celebrate the grain harvest. Each village has its own filling, some with a sour cheese in brine.",
+        "order": "It is a first course, with a plain tomato sauce and grated pecorino, or just with olive oil. In the south of the island similar names can mean ravioli with ricotta and greens, so ask what is inside.",
+        "good": "Look at the seam: a neat plait like an ear of wheat can only be closed by hand. The pasta is soft and pale, and the filling is creamy, with the cool taste of mint."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Culurgiones"
+        "https://it.wikipedia.org/wiki/Culurgiones",
+        "https://www.qualigeo.eu/prodotto-qualigeo/culurgionis-dogliastra-igp/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/"
       ]
     },
     {
@@ -63,8 +78,20 @@
         "en": "Suckling pig roasted slowly on a spit beside a fire of myrtle wood.",
         "pl": "Prosię pieczone powoli na rożnie przy ogniu z drewna z mirtem."
       },
+      "guide": {
+        "ingredients": [
+          "suckling pig",
+          "salt",
+          "myrtle and other herbs"
+        ],
+        "history": "Some sources trace it to the years of Spanish rule, others to the Bronze Age people of the island, from finds of pig bones and small pig figures. Shepherds ate it mainly at Easter, because a pig was too valuable for an ordinary day.",
+        "order": "It is a main course for a feast, roasted whole and slowly for about four hours, so in a restaurant or farmhouse ask whether you need to order it ahead. “A carraxiu” means it was cooked buried in a pit with embers and myrtle.",
+        "good": "The skin is crunchy and the meat under it is so soft that it melts. It is a very small animal, no more than six or seven kilos, and is often left to rest on myrtle leaves, which give it their scent."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Porceddu"
+        "https://it.wikipedia.org/wiki/Porceddu",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/",
+        "https://sardegnaturismo.it/en/sardinian-cuisine-identity-and-flavour"
       ]
     },
     {
@@ -94,8 +121,20 @@
         "en": "A very thin, crisp shepherds' flatbread from Barbagia that keeps for months.",
         "pl": "Bardzo cienki, chrupiący, długo trwały chleb pasterski z Barbagii."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "water",
+          "yeast",
+          "salt"
+        ],
+        "history": "It was the bread of shepherds: light, easy to carry and good for months. Baking it took at least three women, who started before dawn and helped one another in turn. On the mainland it is called “carta da musica”, music paper.",
+        "order": "It is on the table with every meal. Try “pane frattau” too: sheets softened in broth, with tomato sauce, pecorino and an egg on top.",
+        "good": "It is as thin as paper and cracks loudly when you break it. It is baked twice: in the first heat it swells like a balloon, then it is split into two sheets and toasted again."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pane_carasau"
+        "https://it.wikipedia.org/wiki/Pane_carasau",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/"
       ]
     },
     {
@@ -120,8 +159,22 @@
         "en": "A fried pastry filled with cheese and lemon zest, drizzled with hot honey.",
         "pl": "Smażony pieróg z serem i skórką cytryny, polany gorącym miodem."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "lard",
+          "fresh sour pecorino",
+          "lemon zest",
+          "honey"
+        ],
+        "history": "They come from the mountains between Dorgali and Urzulei, where people kept sheep. They were once a main dish rather than a dessert. The name may come from a Sardinian word for animal fat, because of their shine.",
+        "order": "Eat it at once, while it is hot. It is 12 to 15 cm across, a whole dessert on its own. If you can, choose bitter “corbezzolo” honey, made from strawberry tree flowers in autumn. On menus you may also see “sebadas”.",
+        "good": "Outside it is crisp and fried, inside the cheese is melted and pulls into strings, with a slightly sour taste. The original cheese is sheep's, though some makers use cow's."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Seada"
+        "https://it.wikipedia.org/wiki/Seada",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/",
+        "https://sardegnaturismo.it/en/sardinian-cuisine-identity-and-flavour"
       ]
     },
     {
@@ -150,8 +203,22 @@
       "description": {
         "en": "Small ridged semolina pasta flavoured with saffron, served with a sausage and tomato sauce and pecorino."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat pasta",
+          "sausage",
+          "tomato",
+          "onion",
+          "saffron",
+          "pecorino"
+        ],
+        "history": "They were the pasta of weddings and village feasts. Women shaped them by pressing small cubes of dough against a straw basket, which left the ridges. The name may mean “little calves”, because of their round belly, or come from a Latin word for a lump of dough.",
+        "order": "“Alla campidanese” is the classic, named after the Campidano plain in the south. It is a hearty first course. On menus they may also be called “gnocchetti sardi”, but there is no potato in them.",
+        "good": "The pasta is small, and its ridges hold the sauce. The sauce is thick, made from Sardinian sausage, often with fennel, and coloured with a little saffron."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Malloreddus"
+        "https://it.wikipedia.org/wiki/Malloreddus",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/"
       ]
     },
     {
@@ -179,8 +246,22 @@
       "description": {
         "en": "Small toasted beads of semolina pasta cooked like a risotto with clams, tomato and parsley."
       },
+      "guide": {
+        "ingredients": [
+          "fregola (toasted semolina pasta)",
+          "clams",
+          "tomato",
+          "parsley"
+        ],
+        "history": "Fregola is already mentioned in the 14th century, in the rules of the millers of Tempio Pausania. They could make it only from Monday to Friday, so that the water could go to the fields at the weekend.",
+        "order": "It is a first course with clams, called “arselle” here. On menus you may see it written “fregula cun còciulas”. It looks like couscous but is a pasta, with bigger, toasted grains.",
+        "good": "The grains are uneven, 2 to 6 mm across, because they are rolled by hand in a clay bowl. They taste a little nutty from the oven, and they soak up the juice of the clams."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fregola"
+        "https://it.wikipedia.org/wiki/Fregola",
+        "https://it.wikipedia.org/wiki/Fregula",
+        "https://en.wikipedia.org/wiki/Fregula",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/"
       ]
     },
     {
@@ -210,8 +291,19 @@
       "description": {
         "en": "A raw sheep’s milk cheese from the villages of Barbagia, named after the flower carved into old wooden moulds. Its flavour turns sharp as it ages."
       },
+      "guide": {
+        "ingredients": [
+          "raw sheep's milk",
+          "lamb or kid rennet",
+          "salt"
+        ],
+        "history": "Until the late 1800s it was the most common cheese on the island; then factories began to make Pecorino Romano here. The flower in the name was carved in the bottom of the old wooden moulds. The village of Gavoi has a museum about it.",
+        "order": "Ask how old it is. From about three and a half months it is a cheese for the table; after six months it is hard enough to grate over pasta.",
+        "good": "The rind is dark yellow to brown. The cheese is smoked over local shrubs for 10 to 15 days. The inside is white and firm, with no holes. The older it is, the sharper it tastes."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fiore_Sardo"
+        "https://it.wikipedia.org/wiki/Fiore_Sardo",
+        "https://www.qualigeo.eu/prodotto-qualigeo/fiore-sardo-dop/"
       ]
     },
     {
@@ -244,8 +336,16 @@
       "description": {
         "en": "Salted and dried grey mullet roe from the Cabras lagoon, grated over pasta or sliced thin with olive oil."
       },
+      "guide": {
+        "history": "People around the Mediterranean have salted and dried fish roe for about 3,000 years, and the Phoenicians are said to have brought the method to Sardinia. Fishermen took it to sea because it does not spoil. The word comes from Arabic.",
+        "order": "Try it grated over spaghetti, or in thin slices with olive oil or on buttered bread. Buy a whole piece, not a jar of powder. Mullet bottarga is milder than the kind made from tuna. The main season for the fish is late summer.",
+        "good": "The colour is an even amber or gold; very dark means it is old. It should be firm but a little waxy, not hard as stone. It tastes salty, with a light bitter end. A small bit of flesh left on the sac is a good sign."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bottarga"
+        "https://it.wikipedia.org/wiki/Bottarga",
+        "https://en.wikipedia.org/wiki/Bottarga",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/",
+        "https://doeatbetterexperience.com/blog/bottarga-sardinia-cabras-guide/"
       ]
     },
     {
@@ -273,8 +373,22 @@
       "description": {
         "en": "Despite the name, not a soup but a bake of stale bread soaked in mutton broth and layered with cow’s milk cheese, sometimes with aged pecorino."
       },
+      "guide": {
+        "ingredients": [
+          "stale bread",
+          "mutton broth",
+          "cow's milk cheese",
+          "aged pecorino",
+          "mint, parsley or nutmeg"
+        ],
+        "history": "It was called a poor people's dish, because it uses old bread, but rich and poor both ate it. In the Gallura it is the first course for big occasions, above all weddings. Its local name is “suppa cuata”.",
+        "order": "Do not expect a bowl of soup: it is baked and comes as a slice, like lasagne. The broth is made with mutton, so it is not for vegetarians. It is filling, so go easy on what follows.",
+        "good": "The slice holds its shape and is soft inside, with no liquid on the plate. The cheese is melted between the layers of bread. Every village uses its own herbs and cheese."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Zuppa_gallurese"
+        "https://it.wikipedia.org/wiki/Zuppa_gallurese",
+        "https://italysegreta.com/20-foods-you-must-eat-in-sardinia/",
+        "https://sardegnaturismo.it/en/sardinian-cuisine-identity-and-flavour"
       ]
     },
     {
@@ -301,8 +415,23 @@
       "description": {
         "en": "Small star-shaped pastries filled with ricotta or fresh cheese and scented with saffron and orange, made for Easter."
       },
+      "guide": {
+        "ingredients": [
+          "semolina pastry with lard",
+          "ricotta",
+          "sugar",
+          "eggs",
+          "saffron",
+          "orange and lemon zest"
+        ],
+        "history": "They are the Easter sweet of the Campidano in the south, but now you can find them all year. In the centre and north there is a cousin, the casadina, with cheese and citrus and no saffron.",
+        "order": "Have one plain or with icing sugar, best slightly warm. Some are brushed with honey. In bakeries they may also be called “formaggelle”.",
+        "good": "The pastry is thin and pinched into points all around, like a star or a small sun. The filling is yellow from the saffron, soft and spongy, and smells of citrus."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pardulas"
+        "https://it.wikipedia.org/wiki/Pardulas",
+        "https://greatitalianchefs.com/recipes/pardulas-recipe",
+        "https://www.arborea1956.com/en/recipe/pardulas/"
       ]
     }
   ]
