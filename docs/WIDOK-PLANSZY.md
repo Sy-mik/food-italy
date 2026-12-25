@@ -702,3 +702,15 @@ Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzieln
 - **Plansza regionu z fokusu:** kliknięcie stolicy już jej nie otwiera, robi to nagłówek stolicy w panelu.
 - **Ograniczenia:** bez małych ikon miejsc i na mapie z Canvas stolica na planszy nie ma pola trafienia. Na planszy książkę otwiera tylko mysz albo dotyk; w fokusie ikona stolicy ma też klawiaturę.
 - **Test:** `node scripts/check-city-book.mjs <adres serwera>`.
+
+## Próba: region jak książka pop-up (`?pop`, B-268, 25 grudnia 2026)
+
+Za flagą `?pop`, domyślny widok bez zmian. Kod: `lay` i `rise` w `src/map/place-icons.ts`, ruch w `regions/flat/flat.css` (`pi-rise`, `pi-hop`).
+
+- **Co się dzieje:** w czasie dolotu karteczki z nazwami leżą na mapie bez winiet. Po dolocie winiety wstają od podstawy, od stolicy na zewnątrz, a na końcu na karteczki wyskakują dania. Całość trwa ok. 1,4 s. Tak samo na planszy na telefonie.
+- **Kiedy nie:** plansza otwarta z fokusu, ikony widoczne jeszcze przed fokusem (możliwe przy przewijaniu) i ograniczony ruch.
+- **Odrzucone:** pochylenie całej mapy w czasie dolotu. Przy pierwszym wejściu prawie go nie widać, bo spód regionu dochodzi po dolocie.
+- **Pomiar (Chrome na Macu, 1440 × 900, DPR 2, drugie wejście w Sycylię, po 3 przebiegi):** 53–56 klatek/s z flagą i bez.
+- **Test:** `node scripts/check-pop.mjs <adres>`.
+
+Niesprawdzone: prawdziwy iPhone, Safari, Firefox i słaby komputer (kod pomija tam ruch przez `still` z `motion-off.ts`).

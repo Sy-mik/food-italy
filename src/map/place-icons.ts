@@ -15,6 +15,7 @@ import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { isPhone } from '../bottom-sheet';
 import { still as calm } from '../motion-off';
 import { dishes } from '../data';
+import { POP } from '../demo-flags';
 
 /** kategorie dań dla filtra: styl z main.ts (applyCats) przygasza elementy, których `data-cats` nie zawiera wybranej kategorii */
 const cats = (pucks: Puck[]) => `data-cats="${pucks.map((q) => dishes.find((d) => d.id === q.dish)?.category ?? '').join(' ')}"`;
@@ -131,6 +132,9 @@ export function settleNames(root: Element, hit: (x: number, y: number) => boolea
     placed.push([x + at[0], y + at[1] - up, x + at[0] + w, y + at[1] - up + h]);
   });
 }
+
+/** ?pop: region, którego winiety już stoją; plansza otwarta z fokusu nie podnosi ich drugi raz */
+let risen = '';
 
 /** Rysunki jako bitmapy: ikony mają stały rozmiar na ekranie, a jako SVG (tysiące ścieżek, dania po ok. 80 kB) rysowały się od nowa
  *  w każdej klatce przybliżania (Sycylia, Chrome: ok. 20 klatek na sekundę, bez nich 60). Wspólne dla mapy kraju i planszy. */
@@ -386,7 +390,26 @@ export function createPlaceIcons(o: {
     g.querySelectorAll('[role="button"]').forEach((el) => el.setAttribute('tabindex', on ? '0' : '-1'));
   }
   if (o.open) new MutationObserver(sync).observe(svg, { attributes: true, attributeFilter: ['class'] });
-  let movingT = 0;
+  let movingT = 0, riseT = 0;
+  /** winiety leżą, póki kamera leci; `rise` woła focus() i każdy ruch kamery (moving) */
+  function rise() {
+    clearTimeout(riseT);
+    riseT = window.setTimeout(() => {
+      risen = o.R.code;
+      // od stolicy na zewnątrz, jak rozkładana strona
+      const [cap] = items, far = items.map((it) => Math.hypot(it.x - cap.x, it.y - cap.y)), max = Math.max(...far) || 1;
+      items.forEach((it, i) => it.el.style.setProperty('--pi-wait', `${Math.round((far[i] / max) * 550)}ms`));
+      g.classList.replace('pi-flat', 'pi-rise');
+      riseT = window.setTimeout(() => g.classList.remove('pi-rise'), 1400);
+    }, 220);
+  }
+  function lay(on: boolean) {
+    if (!on) { if (risen === o.R.code) risen = ''; clearTimeout(riseT); g.classList.remove('pi-flat', 'pi-rise'); return; }
+    // ikony już widoczne (wejście przewijaniem) stoją dalej
+    if (!POP || calm() || risen === o.R.code || (o.open && g.style.display !== 'none' && +(g.style.opacity || 0) > 0.3)) { risen = o.R.code; return; }
+    g.classList.add('pi-flat');
+    rise();
+  }
   if (o.open) country.set(o.uid, { sides: [], blocks: () => items.map((it) => ({ x: it.x, y: it.y, w: width(it) })), apply: (at, nk) => { if (focused) return; k = laidK = nk; place(); zones = []; draw(at); } });
   return {
     g, sync,
@@ -397,11 +420,12 @@ export function createPlaceIcons(o: {
       if (Math.abs(Math.log(k / (laidK || 1e-9))) > 0.03) layout(false);
     },
     moving() {
+      if (g.classList.contains('pi-flat')) rise();
       g.classList.add('seamless-moving');
       clearTimeout(movingT);
       movingT = window.setTimeout(() => { g.classList.remove('seamless-moving'); if (laidK !== k) layout(); else names(); }, 200);
     },
-    focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; if (k) { last.off = undefined; layout(); } } },
+    focus(on: boolean) { g.classList.toggle('seamless-focused', on); if (on !== focused) { focused = on; lay(on); if (k) { last.off = undefined; layout(); } } },
     reproject() {
       for (const it of items) [it.x, it.y] = o.project(it.p.at);
       if (lensEl) {

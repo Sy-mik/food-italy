@@ -63,3 +63,6 @@ export const HEAT = q.has('heat');
 // ?home=off mała mapa z samymi herbami, jak dawniej.
 const homeQ = q.get('home');
 export const HOME = homeQ === 'off' ? undefined : homeQ === 'c' ? 'c' : 'b';
+
+// ?pop (próba, B-268): po dolocie do regionu winiety wstają z mapy jak w książce pop-up (src/map/place-icons.ts)
+export const POP = q.has('pop');
