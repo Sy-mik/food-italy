@@ -36,8 +36,23 @@
         "en": "Soft pizza with a puffy rim (cornicione), baked for 60 to 90 seconds in a wood-fired oven. The classics are Margherita and Marinara.",
         "pl": "Miękka pizza z wysokim brzegiem (cornicione), pieczona ok. 60–90 s w piecu opalanym drewnem; klasyki to Margherita i Marinara."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour dough",
+          "tomato",
+          "fior di latte or mozzarella",
+          "basil",
+          "olive oil",
+          "garlic and oregano (marinara)"
+        ],
+        "history": "In the 1600s it was bread dough baked with garlic, lard and coarse salt. The famous tale says Raffaele Esposito created the Margherita for Queen Margherita in 1889, but historians doubt the letter that is meant to prove it, and a book of 1858 already lists basil, tomato and mozzarella as toppings. In 2017 UNESCO listed the craft of the Neapolitan pizza maker.",
+        "order": "Strict tradition knows only two: Margherita, with tomato, fior di latte and basil, and marinara, with tomato, garlic and oregano and no cheese. For the street, ask for a small one “a portafoglio”, folded in four in a sheet of paper.",
+        "good": "The base is thin, soft and elastic, and easy to fold. The rim is raised and full of air holes, 1 to 2 cm high. Eat it as soon as it leaves the oven."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pizza_napoletana"
+        "https://it.wikipedia.org/wiki/Pizza_napoletana",
+        "https://it.wikipedia.org/wiki/Pizza_Margherita",
+        "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf"
       ]
     },
     {
@@ -72,8 +87,20 @@
         "en": "A delicate buffalo-milk cheese, made mostly around Caserta and Salerno.",
         "pl": "Delikatny ser z mleka bawolego, produkowany głównie w okolicach Caserty i Salerno."
       },
+      "guide": {
+        "ingredients": [
+          "whole buffalo milk",
+          "whey starter",
+          "calf rennet",
+          "salt"
+        ],
+        "history": "How the buffalo reached Italy is disputed: some point to Arab rule in the 8th century, others to the Lombards before that. Roman authors already described soft stretched cheeses in the south, and the first official document on the mozzarella of Aversa is from the early 15th century.",
+        "order": "Eat it the day you buy it, as the consortium of producers advises, and keep it in its liquid until then. If it has been in the fridge, leave it at room temperature for at least an hour. There is also a smoked version, made with wheat straw.",
+        "good": "The skin is smooth, thin and porcelain white. Cut it and a little milky whey runs out. It is springy in the first hours and then turns softer. The DOP cheese is always sold in a sealed pack with the full name “Mozzarella di Bufala Campana” and the consortium's logo."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Mozzarella_di_bufala_campana"
+        "https://it.wikipedia.org/wiki/Mozzarella_di_bufala_campana",
+        "https://www.mozzarelladop.it/bufala-campana"
       ]
     },
     {
@@ -101,8 +128,23 @@
         "en": "A shell-shaped pastry of many crisp layers, filled with ricotta, semolina and candied fruit.",
         "pl": "Wielowarstwowe, chrupiące ciastko w kształcie muszli z nadzieniem z ricotty, semoliny i kandyzowanych owoców."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "ricotta",
+          "semolina",
+          "sugar",
+          "candied fruit",
+          "cinnamon"
+        ],
+        "history": "Tradition gives it to the nuns of Santa Rosa in Conca dei Marini, on the Amalfi Coast, in the 17th century; another account puts a Naples convent first. Both agree on what followed: in 1818 the Naples innkeeper Pasquale Pintauro got the recipe, dropped the custard and sour cherries and used ricotta.",
+        "order": "Choose between two: riccia, with crisp layers, and frolla, a round one in shortcrust pastry. The filling is the same. A “Santa Rosa” is the older kind, with custard and sour cherries. Eat it warm.",
+        "good": "A good riccia is fully closed and caramel in colour, neither pale nor burnt, and shatters loudly at the first bite. The frolla is thin, crumbly and not greasy, with no cracks. Inside, the ricotta cream is moist but not runny, and lightly scented."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Sfogliatella"
+        "https://it.wikipedia.org/wiki/Sfogliatella",
+        "https://www.scattidigusto.it/2020/02/27/sfogliatelle-ricce-e-frolle-le-migliori-e-le-peggiori-a-napoli-e-dintorni/",
+        "https://summerinitaly.com/guide/sfogliatella-riccia"
       ]
     },
     {
@@ -129,8 +171,23 @@
         "en": "An Easter tart of ricotta, cooked wheat berries, orange blossom water and candied fruit.",
         "pl": "Wielkanocna tarta z ricottą, gotowaną pszenicą, kwiatem pomarańczy i kandyzowanymi owocami."
       },
+      "guide": {
+        "ingredients": [
+          "shortcrust pastry",
+          "cooked wheat",
+          "ricotta",
+          "eggs",
+          "sugar",
+          "orange blossom water",
+          "candied fruit"
+        ],
+        "history": "The first known recipe is from 1693, by Antonio Latini, a cook in Naples: wheat cooked in milk and sheep's ricotta, but also pepper, parmesan and pistachios. In 1837 Ippolito Cavalcanti wrote down one closer to today's, with candied fruit. Links to pagan spring feasts are often told but not proven.",
+        "order": "It is an Easter cake, baked between Maundy Thursday and Holy Saturday, but pastry shops in Campania sell it all year. Around Salerno look for one made with rice, and around Caserta for one with thin pasta.",
+        "good": "It is 3 to 4 cm high, with a thin crumbly crust and a moist filling in which you still feel the wheat. It should not be sickly sweet, and the orange blossom stays light. It tastes best a few days after baking."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pastiera_napoletana"
+        "https://it.wikipedia.org/wiki/Pastiera_napoletana",
+        "https://www.greatitalianchefs.com/features/pastiera-easter-cake"
       ]
     },
     {
@@ -158,8 +215,24 @@
       "description": {
         "en": "Spaghetti tossed with fresh clams, garlic, olive oil, parsley and a little chilli, with or without tomato."
       },
+      "guide": {
+        "ingredients": [
+          "spaghetti, linguine or vermicelli",
+          "clams",
+          "garlic",
+          "olive oil",
+          "parsley",
+          "white wine",
+          "chilli"
+        ],
+        "history": "The first written recipe comes from Naples, from Ippolito Cavalcanti's cookbook of the 1830s, and it had no tomato. Pasta with clams also grew up separately in Sicily, Liguria and on the Adriatic, so the origin is debated. The word vongola itself is Neapolitan dialect.",
+        "order": "Choose “in bianco”, the older version without tomato, or “in rosso”, with tomatoes. Do not ask for cheese: Italians say it hides the taste of the clams. The richer “allo scoglio” adds mussels, prawns or other shellfish.",
+        "good": "The spaghetti are al dente and finished in the pan with the juice of the clams, so the sauce clings to them. There is no cream. The traditional clam is the vongola verace; most sold today are a related species from the Philippines, often under the same name."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Spaghetti_alle_vongole"
+        "https://it.wikipedia.org/wiki/Spaghetti_alle_vongole",
+        "https://en.wikipedia.org/wiki/Spaghetti_alle_vongole",
+        "https://italysegreta.com/spaghetti-alle-vongole/"
       ]
     },
     {
@@ -184,8 +257,23 @@
       "description": {
         "en": "Layers of fried aubergine, tomato sauce, mozzarella and grated cheese, baked. Campania and Sicily both claim it."
       },
+      "guide": {
+        "ingredients": [
+          "aubergine",
+          "tomato passata",
+          "mozzarella",
+          "grated parmesan",
+          "basil",
+          "garlic"
+        ],
+        "history": "Nobody can say for sure where it began, and Campania, Sicily, Calabria and Puglia all list it as traditional. The first recipe close to today's is in Ippolito Cavalcanti's Naples cookbook of 1837; frying came in the 1839 edition and mozzarella in 1844. The name is disputed too.",
+        "order": "The Naples version has fried aubergine, tomato, mozzarella, basil and parmesan. Do not worry if it arrives warm rather than piping hot: it needs to cool a little, or the slices fall apart.",
+        "good": "A slice holds its shape and you can see the layers. The aubergine is fried before it goes into the oven."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Parmigiana_di_melanzane"
+        "https://it.wikipedia.org/wiki/Parmigiana_di_melanzane",
+        "https://www.italianrecipebook.com/?p=1548",
+        "https://uk.news.yahoo.com/chef-nino-mosca-parmigiana-di-143638586.html"
       ]
     },
     {
@@ -213,8 +301,22 @@
       "description": {
         "en": "Whole cuts of meat simmered for hours in tomato sauce. The sauce dresses ziti or other pasta and the meat follows as a main course."
       },
+      "guide": {
+        "ingredients": [
+          "beef in large pieces",
+          "pork ribs",
+          "tomato",
+          "onion",
+          "red wine",
+          "ziti or candele pasta"
+        ],
+        "history": "A legend sets it in the 14th century, when a stubborn nobleman's macaroni turned red by a miracle, but tomatoes reached Europe much later. The word comes from the French ragoût. Eduardo De Filippo wrote a poem about his mother's ragù.",
+        "order": "It is a Sunday and feast-day dish that gives two courses: first pasta with the sauce, usually ziti or broken candele, then the meat. A braciola here is not a chop but a beef roll filled with garlic, parsley, pine nuts, raisins and cheese.",
+        "good": "The sauce is deep red, almost dark, and thick and creamy. It has barely bubbled for five or six hours; Neapolitans call this pippiare. The meat is in whole pieces, never minced."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Ragù_napoletano"
+        "https://it.wikipedia.org/wiki/Ragù_napoletano",
+        "https://www.scattidigusto.it/ragu-ricetta-perfetta-napoli-titina-basso"
       ]
     },
     {
@@ -240,8 +342,23 @@
       "description": {
         "en": "A light yeasted cake shaped like a mushroom and soaked in rum syrup."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "eggs",
+          "butter",
+          "yeast",
+          "sugar syrup",
+          "rum"
+        ],
+        "history": "It starts with a Polish cake and with Stanisław Leszczyński, the exiled king who lived in Lorraine and liked his cake soaked; the story of the spilled bottle of rum is a legend. From Paris it reached Naples with the French cooks of noble families, and a Naples recipe is known from 1836.",
+        "order": "Start with the plain one, soaked in rum syrup. You will also see it with cream, with custard and sour cherries, or soaked in limoncello. If a Neapolitan calls you “nu babbà”, it is a compliment.",
+        "good": "It is amber outside and shaped like a mushroom. Inside it is very soft, because it is bathed in syrup before it is served."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Babà"
+        "https://it.wikipedia.org/wiki/Babà",
+        "https://agricoltura.regione.campania.it/Tipici/tradizionali/baba.htm",
+        "https://www.finedininglovers.com/explore/articles/italian-icons-neapolitan-baba"
       ]
     },
     {
@@ -269,8 +386,22 @@
       "description": {
         "en": "A folded pizza filled with ricotta, cicoli, provola and tomato, deep-fried and eaten on the street."
       },
+      "guide": {
+        "ingredients": [
+          "pizza dough",
+          "ricotta",
+          "provola",
+          "pork cracklings (cicoli) or salami",
+          "tomato"
+        ],
+        "history": "It became the people's pizza after the Second World War, when many ovens in Naples had been destroyed and mozzarella and tomato were luxuries. Women fried and sold it outside their homes. It was called “pizza a otto”: you ate it at once and paid eight days later. The film The Gold of Naples has a fried-pizza seller and his wife, played by Sophia Loren.",
+        "order": "Get it from a fry shop and eat it on the street. The typical filling is ricotta, provola and cicoli, which are pork cracklings, or salami. It is filling, so one is usually enough.",
+        "good": "It is puffed up and golden, light and airy rather than heavy, with a melting centre. The oil has to be very hot."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pizza_fritta"
+        "https://it.wikipedia.org/wiki/Pizza_fritta",
+        "https://www.napolisotterranea.org/en/?p=1612",
+        "https://www.eatingeurope.com/blog/fried-pizza-naples"
       ]
     },
     {
@@ -303,8 +434,14 @@
       "description": {
         "en": "Long, fleshy plum tomatoes grown in volcanic soil between Naples and Salerno, the classic tomato for sauces and peeled tomatoes."
       },
+      "guide": {
+        "history": "One theory says the first seeds came in 1770 as a gift from the viceroy of Peru to the king of Naples. Canning on an industrial scale began around 1926. A virus later wiped out the original plants, so today's DOP tomatoes are selected lines that keep part of the old genes.",
+        "order": "You will mostly meet it in sauces. The protected product is the peeled tomato in a tin or jar, so it is easy to take home. It cooks quickly, which keeps the taste of the sauce fresh.",
+        "good": "The tomato is long, with firm, meaty flesh, little water and few seeds. On the label look for the DOP mark and the full name, “Pomodoro San Marzano dell'Agro Sarnese-Nocerino”."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pomodoro_di_San_Marzano_dell'agro_sarnese-nocerino"
+        "https://it.wikipedia.org/wiki/Pomodoro_di_San_Marzano_dell'agro_sarnese-nocerino",
+        "https://thetakeout.com/how-to-distinguish-real-san-marzano-tomatoes-from-impos-1848879029"
       ]
     },
     {
@@ -326,9 +463,15 @@
         "en": "An oval, very fragrant lemon from the Sorrento peninsula and Capri, grown under pergolas covered with straw mats. Its peel goes into limoncello.",
         "pl": "Owalna, bardzo aromatyczna cytryna z półwyspu Sorrento i z Capri, uprawiana pod pergolami przykrytymi matami ze słomy. Ze skórki robi się limoncello."
       },
+      "guide": {
+        "history": "Documents mention lemons around Sorrento from the 1500s, and Jesuit fathers started the first real lemon groves in the 1600s. One of them, called Il Gesù, still exists between Sorrento and Massa Lubrense. In the 19th century ships took the fruit to America.",
+        "order": "You will find it in starters, pasta, main courses and desserts, such as babà with lemon, and even with coffee. The best-known souvenir is limoncello, made from the peel. The harvest runs from January to October.",
+        "good": "It is oval, medium to large, at least 85 g, with lemon-yellow, strongly scented peel. The juice is plentiful and sharp. The Amalfi lemon, the sfusato, is a different variety and less acidic."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Limone_di_Sorrento",
-        "https://eur-lex.europa.eu/eli/reg/2000/2446/oj"
+        "https://eur-lex.europa.eu/eli/reg/2000/2446/oj",
+        "https://www.qualigeo.eu/prodotto-qualigeo/limone-di-sorrento-igp/"
       ]
     },
     {
@@ -350,6 +493,15 @@
       "description": {
         "en": "Dried durum wheat pasta from the town of Gragnano, south-east of Naples. It is pushed through bronze dies, which leave a rough surface, and dried slowly.",
         "pl": "Suszony makaron z semoliny z miasteczka Gragnano na południowy wschód od Neapolu. Ciasto przeciska się przez matryce z brązu, które zostawiają chropowatą powierzchnię, a potem powoli suszy."
+      },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "water"
+        ],
+        "history": "Family pasta workshops opened here in the late 16th century. The town's mix of wind, sun and damp air was right for drying pasta, and in the 1840s its streets were redrawn to let the air flow. In 1845 King Ferdinand II let Gragnano supply the court with long pasta.",
+        "order": "It comes in many shapes. One local recipe uses mezzi rigatoni with cauliflower, lard, dried tomatoes and flakes of Provolone del Monaco. It keeps for up to three years, so it travels home well.",
+        "good": "The dry pasta is an even straw yellow and rough to the touch, which helps sauce to stick. Cooked, it is firm and springy, never gluey, and tastes clearly of wheat."
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Pasta_di_Gragnano",
