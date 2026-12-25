@@ -37,8 +37,8 @@ export function palermo(u: string): string {
     sky(u, S, ['#8ec3cf', '#aad2d2', '#cbdfcb', '#ead9a8', '#f4c884'], 268, 44) + clouds([60, 30, 0.700], [214, 24, 0.500]) + birds([232, 64, 0.700], [244, 58, 0.500]),
     `<path ${L} fill="#b99a86" d="M0 118l20-10 22-26 20-10 26-4 30 4 24-3 22 8 20 22 30 10 30-6 40 8 36-4v93H0z"/><path fill="#a08474" d="M42 82l20-10 8 14-6 20-14 14zM118 72l24-3 6 16-10 18-14-8zM164 77l20 22 4 20-22-10z"/>${ridge(L, '#a9ad72', [116, 112, 116, 110, 114, 110, 116, 112, 116])}`,
     `${palm(236, 146, 1.500)}<g ${O}>${street(-8, 148, [[26, 38, '#e6a878'], [22, 30, '#ecc99a']])}${street(286, 148, [[24, 40, '#ecc99a'], [26, 34, '#d98a5a']])}</g><g ${O}>${at(86, 150, 1, cattedrale)}</g>`,
-    `<path ${L} fill="#e6cda0" d="M0 148h320v52H0z"/><path fill="#d2b482" d="M0 156h320v1.200H0zM0 168h320v1.200H0z"/><g ${O}>${at(222, 160, 0.860, eremiti())}</g>${palm(302, 166, 1.400, -2)}${man(O, 100, 158, 0.480, { top: '#4f7a8c', hat: 'hair' })}${man(O, 110, 158, 0.480, { top: '#e8a0a8', legs: '#5a4a6a', skirt: true, hat: 'straw' })}${man(O, 134, 160, 0.460, { top: '#5f7a34', hat: 'cap' })}
-      ${man(O, 158, 179, 0.780, { top: '#fbf4e4', legs: '#3a4a5a', hat: 'cap', arms: [[11, -24, 17, -22]] })}<g ${O}>${at(200, 171, 0.780, carretto)}</g>`,
+    `<path ${L} fill="#e6cda0" d="M0 148h320v52H0z"/><path fill="#d2b482" d="M0 156h320v1.200H0zM0 168h320v1.200H0z"/><g ${O}>${at(230, 160, 0.820, eremiti())}</g>${palm(302, 166, 1.400, -2)}${man(O, 100, 158, 0.480, { top: '#4f7a8c', hat: 'hair' })}${man(O, 110, 158, 0.480, { top: '#e8a0a8', legs: '#5a4a6a', skirt: true, hat: 'straw' })}${man(O, 134, 160, 0.460, { top: '#5f7a34', hat: 'cap' })}
+      ${man(O, 150, 179, 0.780, { top: '#fbf4e4', legs: '#3a4a5a', hat: 'cap', arms: [[11, -24, 17, -22]] })}<g ${O}>${at(193, 171, 0.780, carretto)}</g>`,
     `<g ${O}><path fill="#a9763c" d="M-4 206v-19h330v19z"/><path fill="#c98f4a" d="M-6 184h334v5H-6z"/></g>${crate(O, 34, 191, 46, 8, ball('#ea8a24', 4))}${crate(O, 86, 191, 42, 8, ball('#f0cf3a', 3.800))}${crate(O, 240, 193, 46, 8, ball('#ea8a24', 4))}`,
   ]);
 }
