@@ -38,8 +38,21 @@
         "en": "Sweet peppers from Senise, sun-dried and briefly fried until crisp. The \"red gold\" of Basilicata.",
         "pl": "Suszone na słońcu słodkie papryki z Senise, krótko smażone na chrupko — „czerwone złoto” Basilicaty."
       },
+      "guide": {
+        "ingredients": [
+          "sweet Senise peppers",
+          "olive oil",
+          "salt"
+        ],
+        "history": "Peppers came to Italy from the Americas in the 1500s. Farmers in Senise chose a kind with thin flesh and little water, which dries well. They are threaded on long strings and hung on balconies in the sun.",
+        "order": "Eat them like crisps, as a starter, or look for them on pasta, with salt cod, or with eggs and sausage. They are sweet, not hot. Dried and ground into powder they are easy to take home.",
+        "good": "They should be dark red and break with a crack. They need only a few seconds in hot oil. Whole strings of dried peppers should still have their stalks firmly on."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Peperone_di_Senise"
+        "https://it.wikipedia.org/wiki/Peperone_di_Senise",
+        "https://www.italia.it/it/basilicata/cosa-fare/peperoni-cruschi-di-senise-igp",
+        "https://www.italia.it/en/basilicata/things-to-do/typical-food-and-dishes-in-basilicata-italy",
+        "https://www.dissapore.com/cucina/cucina-lucana-i-piatti-tipici-della-basilicata-da-provare/"
       ]
     },
     {
@@ -71,8 +84,21 @@
         "en": "Durum wheat semolina bread with a distinctive horn (cornetto) shape and a long shelf life.",
         "pl": "Chleb z semoliny z charakterystycznym kształtem „cornetto”, o długiej trwałości."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "sourdough starter",
+          "salt",
+          "water"
+        ],
+        "history": "Families made the dough at home and sent it to a shared oven. Each had its own wooden or clay stamp, so that the loaves did not get mixed up. The three cuts on top stood for the Holy Trinity.",
+        "order": "Have it as “feddarauss”, toasted with tomato, oil and oregano, or with local ham and cheese. Old bread goes into “cialledda”, a simple bread soup. A one-kilo loaf keeps for about a week.",
+        "good": "The crust is thick, crunchy and golden brown. The inside is yellow, with holes of very different sizes. Look for the “cornetto”, a long loaf with a curved top, and for the IGP label."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pane_di_Matera"
+        "https://it.wikipedia.org/wiki/Pane_di_Matera",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pane-di-matera-igp/",
+        "https://www.italia.it/en/basilicata/things-to-do/typical-food-and-dishes-in-basilicata-italy"
       ]
     },
     {
@@ -97,9 +123,23 @@
         "en": "A pork sausage named after ancient Lucania, flavoured with wild fennel seeds and sometimes with sweet or hot chilli.",
         "pl": "Kiełbasa wieprzowa nazwana od starożytnej Lukanii, przyprawiana nasionami dzikiego kopru włoskiego, czasem też słodką albo ostrą papryczką."
       },
+      "guide": {
+        "ingredients": [
+          "pork",
+          "wild fennel seeds",
+          "pepper",
+          "sweet or hot chilli",
+          "salt"
+        ],
+        "history": "The Roman writer Varro says that soldiers learned to make this sausage from the Lucanians, the people who lived here. That is where the name comes from. Sausages called “luganega” in the north have the same root.",
+        "order": "The aged one is sliced as a starter with local cheese. The fresh one goes into sauces, or into dishes with beans and vegetables. Ask for “piccante” if you want it hot.",
+        "good": "The one from Picerno has an IGP mark and is bent into a U. The slice is soft, ruby red, with small grains of fat. The first thing you smell should be wild fennel."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Luganega",
-        "https://it.wikipedia.org/wiki/Lucanica_di_Picerno"
+        "https://it.wikipedia.org/wiki/Lucanica_di_Picerno",
+        "https://www.qualigeo.eu/prodotto-qualigeo/lucanica-di-picerno-igp/",
+        "https://www.dissapore.com/cucina/cucina-lucana-i-piatti-tipici-della-basilicata-da-provare/"
       ]
     },
     {
@@ -124,8 +164,24 @@
       "description": {
         "en": "Lagane, an old pasta shape like tagliatelle but shorter and thicker, cooked with chickpeas, garlic or leek and bay leaf. It is also called the brigands’ dish."
       },
+      "guide": {
+        "ingredients": [
+          "lagane (flour and water pasta)",
+          "chickpeas",
+          "garlic or leek",
+          "olive oil",
+          "bay leaf",
+          "chilli (optional)"
+        ],
+        "history": "Lagane are thought to be one of the oldest kinds of pasta. The dish is said to have been a favourite of the bandits who hid in the forests here in the 1800s. People even called them “scolalagane”, lagane drainers.",
+        "order": "It is a first course, simple and filling, and it is usually made without meat. Some cooks use lard, so ask if that matters to you. You will find it in Calabria too.",
+        "good": "The pasta is wide, short and thick. The chickpeas and oil should make a creamy sauce by themselves. Some places serve it thicker, others more like a soup."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cucina_lucana"
+        "https://it.wikipedia.org/wiki/Cucina_lucana",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/",
+        "https://en.wikipedia.org/wiki/Lagane_e_ceci",
+        "https://www.dissapore.com/cucina/cucina-lucana-i-piatti-tipici-della-basilicata-da-provare/"
       ]
     },
     {
@@ -152,8 +208,22 @@
       "description": {
         "en": "Pasta \"dragged\" with the fingers over a board, served with lamb or pork ragù or with mollica (fried breadcrumbs) and peperoni cruschi."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "water",
+          "peperoni cruschi",
+          "fried breadcrumbs",
+          "cacioricotta or salted ricotta"
+        ],
+        "order": "Try them first with crisp peppers and fried breadcrumbs. On Sundays look for “ragù potentino”, a meat sauce cooked for hours. Another good version has sausage browned in red Aglianico wine.",
+        "good": "They look like large, open orecchiette. One side is smooth from the board and the other is rough from the fingers, so that it holds the sauce. The dough has no egg."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Strascinati"
+        "https://it.wikipedia.org/wiki/Strascinati",
+        "https://www.italia.it/it/basilicata/cosa-fare/peperoni-cruschi-di-senise-igp",
+        "https://tg24.sky.it/lifestyle/ricette/ricette-cucina-lucana-foto",
+        "https://www.italia.it/en/basilicata/things-to-do/typical-food-and-dishes-in-basilicata-italy"
       ]
     },
     {
@@ -180,8 +250,24 @@
       "description": {
         "en": "A Matera summer soup of mixed legumes and grains, once made with whatever each family could contribute."
       },
+      "guide": {
+        "ingredients": [
+          "chickpeas",
+          "beans",
+          "broad beans",
+          "lentils",
+          "grass peas",
+          "wheat",
+          "new potatoes",
+          "salt"
+        ],
+        "history": "Farmers in the cave districts of Matera cooked it together to celebrate the new harvest. Everyone gave what they could, and salt was the only seasoning. Some trace it back to Roman times.",
+        "order": "The best day is 1 August, when people in Matera cook it in big pots and eat it outdoors with music. Have it with Matera bread and a glass of red Primitivo. Shops also sell it in jars.",
+        "good": "You should see many different beans and grains, each still whole, and small potatoes. It is plain food, seasoned with little more than salt."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Crapiata"
+        "https://it.wikipedia.org/wiki/Crapiata",
+        "https://www.dissapore.com/cucina/cucina-lucana-i-piatti-tipici-della-basilicata-da-provare/"
       ]
     },
     {
@@ -208,8 +294,21 @@
       "description": {
         "en": "A caciocavallo made only from the milk of Podolica cows, a hardy breed of poor pastures, and only at certain times of the year. It can age for five or six years."
       },
+      "guide": {
+        "ingredients": [
+          "milk of Podolica cows",
+          "rennet",
+          "salt"
+        ],
+        "history": "The Podolica is a grey cow with big horns that lives outdoors on poor land. It was often said to come from Ukraine, but modern research does not support this. The cows give little milk, so the cheese is rare.",
+        "order": "Eat it on its own at the end of a meal, not cooked. If the shop has several, ask to try a young one next to an old one, because they taste very different.",
+        "good": "It is shaped like a jar with a small head and has marks from the rope. Young, it is sweet and buttery. Aged, it is sharp and slightly grainy, and smells of pasture and wild herbs."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Caciocavallo_podolico"
+        "https://it.wikipedia.org/wiki/Caciocavallo_podolico",
+        "https://www.finedininglovers.com/explore/articles/italian-delicacies-caciocavallo-podolico-cheese",
+        "https://www.italia.it/en/basilicata/things-to-do/typical-food-and-dishes-in-basilicata-italy",
+        "https://en.wikipedia.org/wiki/Podolica"
       ]
     },
     {
@@ -244,8 +343,20 @@
       "description": {
         "en": "A cheese from Moliterno made with the milk of sheep and goats on open pastures. The name comes from the Latin mulcternum, a place where milk is drawn and curdled."
       },
+      "guide": {
+        "ingredients": [
+          "sheep's milk",
+          "goat's milk",
+          "lamb or kid rennet",
+          "salt"
+        ],
+        "history": "Finds from the 4th century BC show that people here already made cheese. The cheese gets its name from the baskets, “canestri”, in which it is shaped. It still has to age in Moliterno itself.",
+        "order": "There are three ages: “primitivo” up to six months, “stagionato” up to a year, and “extra” over a year. Start with the youngest if you like mild cheese.",
+        "good": "The rind has ridges from the basket. The inside is firm, white to pale yellow, with a few uneven holes. The young one is sweet and the old one is sharp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Canestrato_di_Moliterno"
+        "https://it.wikipedia.org/wiki/Canestrato_di_Moliterno",
+        "https://www.qualigeo.eu/prodotto-qualigeo/canestrato-di-moliterno-igp/"
       ]
     },
     {
@@ -281,8 +392,14 @@
       "description": {
         "en": "A small red-orange aubergine that looks like a tomato, with a bitter, spicy flavour, often preserved in oil."
       },
+      "guide": {
+        "history": "It comes from Africa. Families who had gone to the Italian colonies are said to have brought it back to Rotonda, probably in the 1930s; other sources say a few decades earlier. In the local dialect it is called “tomato aubergine”.",
+        "order": "The easiest way to try it is preserved in oil or vinegar, as a starter. In restaurants look for it fried with mint and garlic, or in a pasta sauce with caciocavallo podolico. It is fresh from July to November.",
+        "good": "It looks like a tomato, bright orange turning to red. It smells fruity, a little like prickly pear. The taste is slightly hot and ends bitter, and that is how it should be."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Solanum_aethiopicum"
+        "https://it.wikipedia.org/wiki/Solanum_aethiopicum",
+        "https://www.qualigeo.eu/prodotto-qualigeo/melanzana-rossa-di-rotonda-dop/"
       ]
     },
     {
@@ -318,8 +435,15 @@
       "description": {
         "en": "Many varieties of beans grown in the upper Agri valley, known for their thin skins and quick cooking."
       },
+      "guide": {
+        "history": "Beans have been grown around Sarconi for a very long time: a food map from 1865 already marks the place with a sack of beans. More than twenty local kinds are grown. The town holds a bean festival in August.",
+        "order": "Have them in a soup, with pasta or as a side dish. “Fasoldò” is a sweet bean cream, eaten with cheese or in cakes. Dried beans in a small bag are an easy thing to take home.",
+        "good": "They cook fast and the skin does not break, so they should be whole and tender, not mushy. They taste a little sweet, because they have more sugar and less starch than other beans. Many are striped or spotted."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fagiolo_di_Sarconi"
+        "https://it.wikipedia.org/wiki/Fagiolo_di_Sarconi",
+        "https://www.italianside.com/basilicata-traditional-food/igp-sarconi-beans/",
+        "https://www.italia.it/en/basilicata/things-to-do/typical-food-and-dishes-in-basilicata-italy"
       ]
     }
   ]
