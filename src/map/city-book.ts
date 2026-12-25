@@ -46,8 +46,8 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
   const from = document.activeElement as HTMLElement | null, id = Date.now();
 
   /* ---------- strony ---------- */
-  // rysunek miasta: winieta z mapy na arkuszach pop-upu (tło jak w sceneVignette, art.ts)
-  const cityScene = () => `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(city)}"><g class="vig scene">
+  // rysunek miasta: własna scena (scenes/stolice.ts) albo winieta z mapy na arkuszach pop-upu (tło jak w sceneVignette, art.ts)
+  const cityScene = () => R.cityScene ? stillVig(R.cityScene(`cb${++uid}`)) : `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(city)}"><g class="vig scene">
     <g data-layer="0"><rect width="320" height="200" fill="#e9dcc0"/></g><g data-layer="1"><path fill="#dcd59c" d="M0 150c60-8 120-6 180-4s100-6 140-2v56H0z"/></g>
     <g data-layer="3"><g transform="translate(70 14) scale(1.8)">${stillVig(R.vig[R.cityVig])}</g></g></g></svg>`;
   const scene = (i: number) => { const own = i >= 0 && R.scenes?.[places[i].t.id]; return own ? stillVig(own(`cb${++uid}`)) : cityScene(); };
@@ -220,8 +220,9 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
   const ready = () => { if (!el.isConnected) return; book.classList.remove('cb-shut'); if (still()) land(-1); else { put(L, left(-1)); land(-1, false); } busy = false; void catchUp(); };
   if (still()) ready();
   else {
+    // okładka w ruchu: duża scena bez cieni, bo zamiana filtrów na kopie (unfilter) opóźniałaby otwarcie
     put(Rt, right(-1)); book.classList.add('cb-shut');
-    void flip(`<div class="cb-cover"><div>${cityScene()}</div><h2>${esc(city)}</h2><p>${esc(R.name)}</p></div>`, left(-1), true).then(ready);
+    void flip(`<div class="cb-cover"><div>${R.cityScene ? thumb(-1) : cityScene()}</div><h2>${esc(city)}</h2><p>${esc(R.name)}</p></div>`, left(-1), true).then(ready);
   }
   Rt.focus({ preventScroll: true });
   return true;
