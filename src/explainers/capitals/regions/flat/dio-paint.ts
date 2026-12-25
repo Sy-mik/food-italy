@@ -2,6 +2,9 @@
 // Wspólne dla mapy na Canvas (canvas.ts, ?render=canvas) i dla spodu mapy SVG (base.ts rysuje nim obraz spodu).
 import type { FlatRegion } from './region';
 
+/** to, czego z regionu potrzebuje dioCutout; same dane, bo cały FlatRegion ma funkcje i nie przejdzie do workera */
+export type CutoutRegion = Pick<FlatRegion, 'geo' | 'bands' | 'mask' | 'lakes'>;
+
 /** Światło: złota godzina, słońce od zachodu (NAKLEJKI.md, zasada 4). Dzień i wieczór z próby na razie bez przełącznika. */
 export const LIGHT = { dx: 2.3, dy: 1.0, blur: 3.0, col: 'rgba(80,36,8,.42)', grade: '#ffcf8f', gradeA: 0.24 };
 /** arkusze od najniższego (NAKLEJKI.md, zasada 5) */
@@ -11,8 +14,11 @@ const SEA_DEEP = '#2f6f86', SHALLOW = '#7fb3b8';
 /** kafel głębokiego morza: 36 km */
 export const SEA_TILE_KM = 36, SEA_TILE_PX = 1024;
 
-export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
-export const ctx2d = (c: HTMLCanvasElement) => c.getContext('2d')!;
+/** w workerze (dio.worker.ts) płótno bez dokumentu, a dla reszty modułu to samo */
+const WORKER = typeof document === 'undefined';
+export function canvas(w: number, h: number) { const c = WORKER ? new OffscreenCanvas(1, 1) as unknown as HTMLCanvasElement : document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+/** worker maluje procesorem (willReadFrequently): karta graficzna jest wspólna, więc jej praca i tak zatrzymałaby mapę */
+export const ctx2d = (c: HTMLCanvasElement) => c.getContext('2d', { willReadFrequently: WORKER })!;
 /** Safari trzyma pamięć płótna, dopóki ma ono rozmiar; przy wielu bitmapach na zatrzymanie łatwo o limit na iOS */
 export function free(c: HTMLCanvasElement | null | undefined) { if (c) c.width = c.height = 0; }
 export function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -105,7 +111,7 @@ function maskPath({ mask, geo: { center: [lat, lon] } }: FlatRegion) {
 const NEIGHBOUR = '#e3dccb';
 /** Wybrzeże regionu i ląd sąsiadów, po pierwszym punkcie każdego konturu: w granicy regionu z zapasem 4 km (wysepki, których ISTAT nie ma).
  *  Tylko regiony oddzielone od sąsiadów morzem; granica na lądzie to wspólny kontur, więc dzieli go maska (R.mask, maskPath). */
-function splitCoast(c: CanvasRenderingContext2D, R: FlatRegion) {
+function splitCoast(c: CanvasRenderingContext2D, R: CutoutRegion) {
   if (R.mask) return { own: new Path2D(R.geo.coast), nb: new Path2D() };
   const own = new Path2D(), nb = new Path2D(), reg = R.geo.region ? new Path2D(R.geo.region) : null;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineWidth = 8;
@@ -119,7 +125,7 @@ function splitCoast(c: CanvasRenderingContext2D, R: FlatRegion) {
 
 /** Złota godzina (zasada 4) na samym lądzie `land`: ton i światło od zachodu gasnące ku wschodowi. Morze zostaje czyste: żółte
  *  światło na błękicie dawało szarą zieleń, inną niż morze mapy kraju. */
-function landLight(c: CanvasRenderingContext2D, land: Path2D, R: FlatRegion) {
+function landLight(c: CanvasRenderingContext2D, land: Path2D, R: CutoutRegion) {
   const [x, y, w, h] = R.geo.viewBox, g = c.createLinearGradient(x, 0, x + w, 0);
   g.addColorStop(0, 'rgba(255,214,150,.22)'); g.addColorStop(1, 'rgba(255,214,150,0)');
   c.save(); c.clip(land);
@@ -129,7 +135,7 @@ function landLight(c: CanvasRenderingContext2D, land: Path2D, R: FlatRegion) {
 }
 
 /** Woda jezior w kadrze regionu (R.lakes) na wierzchu arkuszy, z wąskim cieniem przy zachodnim brzegu. */
-function paintLakes(c: CanvasRenderingContext2D, R: FlatRegion) {
+function paintLakes(c: CanvasRenderingContext2D, R: CutoutRegion) {
   if (!R.lakes) return;
   const [x, y, w, h] = R.geo.viewBox, coast = new Path2D(R.geo.coast), water = new Path2D();
   water.rect(x, y, w, h); water.addPath(coast);
@@ -193,7 +199,7 @@ export function dioPainter(R: FlatRegion): BasePainter {
 
 /** Spód regionu na przezroczystym tle do płynnego przybliżania mapy kraju (src/map/seamless.ts): warstwy morza przy
  *  brzegu i arkusze, bez głębokiego morza (to jest morze mapy kraju), zgięć i ramy. Ląd sąsiadów wycięty: widać tam mapę kraju. */
-export async function dioCutout(R: FlatRegion, c: HTMLCanvasElement, box: number[], k: number) {
+export async function dioCutout(R: CutoutRegion, c: HTMLCanvasElement, box: number[], k: number) {
   const x = ctx2d(c), { own, nb } = splitCoast(x, R), sheets = [own, ...R.bands.map((b) => new Path2D(R.geo.bands[b]))];
   x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k);
   // region z maską: mapa kraju przycina go 6,5 km od brzegu, więc szerokie warstwy morza miałyby ostry koniec
