@@ -119,7 +119,7 @@ Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terra
 
 ## Styl okładek (G, od 22 grudnia 2026)
 
-Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i w daniach na stronie (mapa, listy, karty), na stałe i bez flagi. Danie bez takiego rysunku pokazuje zwykłą ilustrację. Gotowe dania: Sycylia, Lacjum, Kampania oraz tortellini, pesto, risotto i tiramisù. Dalej partiami po regionie, w stronę prostszych rysunków (decyzja Szymona, 25 grudnia 2026).
+Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i w daniach na stronie (mapa, listy, karty), na stałe i bez flagi. Danie bez takiego rysunku pokazuje zwykłą ilustrację. Gotowe dania: Sycylia, Lacjum, Kampania, Toskania oraz tortellini, pesto, risotto i tiramisù. Dalej partiami po regionie, w stronę prostszych rysunków (decyzja Szymona, 25 grudnia 2026).
 
 **Wspólne zasady:**
 - **Jeden bohater.** Jeden duży przedmiot albo jedzenie robi układ całego obrazu. Bez talerza i bez kilku małych rysunków obok siebie.
