@@ -6,6 +6,7 @@ import { SCENES, PINS } from './scenes/campania';
 import * as city from './scenes/napoli';
 import CLIP from '../../../../map/clip/campania.json';
 import type { FlatRegion } from './region';
+import { napoli } from './scenes/stolice-2';
 
 export { LEDE, ALT };
-export const REGION: FlatRegion = { ...MAP, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS }, mask: CLIP, titleAt: [32, -85] };
+export const REGION: FlatRegion = { ...MAP, cityScene: napoli, scenes: { ...SCENES, ...city.SCENES }, hotspots: { ...PINS, ...city.PINS }, mask: CLIP, titleAt: [32, -85] };
