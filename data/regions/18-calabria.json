@@ -414,9 +414,6 @@
       ],
       "place": "Pizzo",
       "icon": "granita",
-      "tags": [
-        "IGP"
-      ],
       "canon": true,
       "taste": {
         "sweet": 5,
