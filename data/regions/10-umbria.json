@@ -33,8 +33,23 @@
         "en": "Simple flour-and-water pasta served with black truffle from around Norcia and Spoleto.",
         "pl": "Prosty makaron z mąki i wody, podawany z czarną truflą z okolic Norcii i Spoleto."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "water",
+          "black truffle",
+          "olive oil",
+          "garlic"
+        ],
+        "history": "This was poor people's pasta, made without eggs. The name probably comes from “stringhe”, leather shoelaces, which it looks like. A legend says that people angry with the Pope's rule used such laces to strangle priests.",
+        "order": "It is a first course. If you do not want truffle, ask for “alla spoletina”, with a spicy tomato sauce. On other menus the same pasta may be called stringozzi, or ciriole near Terni.",
+        "good": "The pasta is square-edged, thicker than tagliolini, and made by hand in the traditional version. The truffle is grated and only warmed in the oil, never cooked. There is a winter black truffle and a summer one, so ask which you are getting."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Strangozzi"
+        "https://it.wikipedia.org/wiki/Strangozzi",
+        "https://e-borghi.com/en/traditional-cooking/recipe-strangozzi-with-black-truffle-excellence-of-norcia",
+        "https://www.italia.it/en/umbria/things-to-do/products-typical-dishes-umbri",
+        "https://greatitalianchefs.com/features/umbria-food-guide-cuisine"
       ]
     },
     {
@@ -69,8 +84,15 @@
         "en": "Small, fragrant lentils grown on the Castelluccio plateau. They need no soaking.",
         "pl": "Drobna, aromatyczna soczewica uprawiana na płaskowyżu Castelluccio, nie wymaga moczenia."
       },
+      "guide": {
+        "history": "They grow on a high plain that is under snow in winter, so they are sown in spring and cut by August. Farmers still work much as they did hundreds of years ago. The plants flower between May and August, when the whole plain turns into a carpet of colour.",
+        "order": "Have them as a soup or as a side dish with sausages and cured meats. At a shop a small bag is an easy thing to take home: they keep for a long time in a jar or a paper bag in a cool, dry place.",
+        "good": "They are very small and flat, in mixed colours from speckled green to light brown, some striped. The skin is so thin that you do not soak them. They cook in half an hour at most and stay whole."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Lenticchia_di_Castelluccio_di_Norcia"
+        "https://it.wikipedia.org/wiki/Lenticchia_di_Castelluccio_di_Norcia",
+        "https://www.qualigeo.eu/prodotto-qualigeo/lenticchia-di-castelluccio-di-norcia-igp/",
+        "https://greatitalianchefs.com/features/umbria-food-guide-cuisine"
       ]
     },
     {
@@ -106,8 +128,19 @@
         "en": "A boldly flavoured cured ham from the town famous for its butchery tradition (norcineria).",
         "pl": "Szynka surowa o wyrazistym smaku, z miasta słynącego z tradycji rzeźnickiej (norcineria)."
       },
+      "guide": {
+        "ingredients": [
+          "pork leg",
+          "sea salt",
+          "pepper"
+        ],
+        "history": "People here have salted pork since Roman times. The town became so well known for it that “norcino” is now the Italian word for a pork butcher. The hams are made only in five mountain towns, above 500 metres.",
+        "order": "Have it in thin slices, best cut by hand, as a starter with local cheese, bread without salt or fresh fruit. A full red wine from the region goes with it.",
+        "good": "The whole ham is shaped like a pear. The slice is firm, pink to red, and smells lightly of spice from the pepper. It has plenty of flavour but should not taste salty."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Prosciutto_di_Norcia"
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Norcia",
+        "https://www.qualigeo.eu/prodotto-qualigeo/prosciutto-di-norcia-igp/"
       ]
     },
     {
@@ -135,8 +168,20 @@
       "description": {
         "en": "A flat round bread cooked on a hot griddle (testo), split and filled with cured meats, cheese or sautéed greens."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "water",
+          "bicarbonate of soda or yeast",
+          "salt"
+        ],
+        "history": "The name comes from the Latin “testum”, a clay tile on which the Romans baked flatbread. Later people used a flat round stone, and since the middle of the 20th century mostly cast iron.",
+        "order": "It is bread and sandwich in one. Ask for it filled with ham, or with grilled sausage and boiled wild greens. In Gubbio it is called crescia, and near the Tuscan border ciaccia.",
+        "good": "It should be hot from the plate, about one centimetre thick, and cut into wedges. It is a plain bread, so the filling matters."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Torta_al_testo"
+        "https://it.wikipedia.org/wiki/Torta_al_testo",
+        "https://www.umbriatourism.it/en/-/torta-al-testo"
       ]
     },
     {
@@ -164,8 +209,23 @@
       "description": {
         "en": "Wood pigeon roasted on a spit and basted with a sauce of wine, olives, capers, sage and the bird's own giblets, a speciality of Spoleto."
       },
+      "guide": {
+        "ingredients": [
+          "wood pigeon",
+          "wine",
+          "vinegar",
+          "giblets",
+          "garlic",
+          "sage, rosemary and bay",
+          "capers or olives"
+        ],
+        "history": "Hunting wood pigeon was mostly a privilege of landowners, and for the farm workers a bird was a rare treat. “Ghiotta” was the pan under the spit that caught the juices; now it means the sauce. Todi and Spoleto both cook it as their own.",
+        "order": "It is a main course for autumn and winter. In Todi it belongs to 14 October, the feast of Saint Fortunatus. The sauce contains the bird's giblets, so ask if you would rather avoid them.",
+        "good": "The meat is dark and tastes of game, but long cooking makes it tender and juicy. The sauce is rich and strong, made from the juices, wine and herbs."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cucina_umbra"
+        "https://it.wikipedia.org/wiki/Cucina_umbra",
+        "https://www.umbriatourism.it/en/-/palomba-alla-ghiotta"
       ]
     },
     {
@@ -192,8 +252,24 @@
       "description": {
         "en": "Pasta with crumbled Norcia pork sausage, cream or ricotta and, in many versions, black truffle."
       },
+      "guide": {
+        "ingredients": [
+          "pasta",
+          "pork sausage",
+          "sheep's milk ricotta or cream",
+          "onion",
+          "white wine",
+          "grated cheese",
+          "black truffle (optional)"
+        ],
+        "history": "It is named after Norcia, the town of pork butchers. The older recipe used fresh sheep's ricotta, loosened with a little pasta water. Cream took its place later, probably because it keeps longer.",
+        "order": "It is a filling first course, usually with short pasta such as penne. Truffle is an extra, not a must, so check whether it is included in the price.",
+        "good": "Around Norcia people prefer it with ricotta and do not much like the version with cream. The sausage is crumbled and browned first, then cooked with a little white wine."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cucina_umbra"
+        "https://it.wikipedia.org/wiki/Cucina_umbra",
+        "https://www.umbriatourism.it/en/-/pasta-alla-norcina",
+        "https://www.italia.it/en/umbria/things-to-do/products-typical-dishes-umbri"
       ]
     },
     {
@@ -221,8 +297,23 @@
       "description": {
         "en": "A whole boned pig seasoned with wild fennel, garlic and pepper, slow-roasted and sold in sandwiches at markets and fairs. Umbria and Lazio both claim it."
       },
+      "guide": {
+        "ingredients": [
+          "whole boned pig",
+          "wild fennel",
+          "garlic",
+          "salt",
+          "pepper",
+          "liver and spleen in some recipes"
+        ],
+        "history": "Nobody knows where it was born. Umbria says Norcia, Lazio says Ariccia, and Abruzzo has town rules about selling it from 1575. In Umbria the village best known for it is Costano, near Assisi, which even has a small porchetta museum.",
+        "order": "Buy it from a van at a market or a fair, sliced into a roll. Ask for a piece of the crust with it. It is best the same day and still lukewarm.",
+        "good": "The crust is golden and cracks when you bite: that is how you know it is fresh. In Umbria it smells of wild fennel, while the kind from Ariccia uses rosemary. The fatty parts have the most flavour."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Porchetta"
+        "https://it.wikipedia.org/wiki/Porchetta",
+        "https://www.umbriatourism.it/en/-/porchetta",
+        "https://www.italia.it/en/umbria/things-to-do/products-typical-dishes-umbri"
       ]
     },
     {
@@ -250,8 +341,23 @@
       "description": {
         "en": "A ring cake with candied citron, raisins, pine nuts and aniseed, made for the feast of Perugia's patron saint in January."
       },
+      "guide": {
+        "ingredients": [
+          "bread dough",
+          "candied citron",
+          "raisins",
+          "pine nuts",
+          "aniseed",
+          "sugar",
+          "lard"
+        ],
+        "history": "It is baked for the feast of Saint Constantius on 29 January. The ring is said to recall the garland laid on the saint after he was beheaded, and the five cuts the five old gates of Perugia. In the 1500s rich brotherhoods gave it to the poor.",
+        "order": "Today bakeries in Perugia sell it all year. Dip a slice in milk for breakfast, or have it after a meal with a small glass of sweet wine. On the feast day slices are given out in the street.",
+        "good": "It is closer to sweet bread than to cake, simple and rustic. It smells of aniseed and has raisins, candied fruit and pine nuts in every slice."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Torcolo_di_San_Costanzo"
+        "https://it.wikipedia.org/wiki/Torcolo_di_San_Costanzo",
+        "https://www.umbriatourism.it/en/-/torcolo-di-san-costanzo"
       ]
     },
     {
@@ -278,8 +384,25 @@
       "description": {
         "en": "A rolled pastry filled with apples, nuts, raisins and cinnamon, often tinted red with Alchermes, from around Foligno and Assisi."
       },
+      "guide": {
+        "ingredients": [
+          "thin dough of flour, oil and white wine",
+          "apples",
+          "walnuts",
+          "raisins",
+          "pine nuts",
+          "sugar",
+          "cinnamon",
+          "cocoa"
+        ],
+        "history": "Some see an early form of it in the Iguvine Tablets, ancient texts with the rites of the Umbrians. It looks like strudel, but the story that Austrian soldiers brought it in the 1700s has no real basis.",
+        "order": "Look for it in bakeries from autumn to Christmas, above all around All Saints' Day. Near Spoleto a very similar cake is called “attorta”. There are versions with ricotta, and even savoury ones with cabbage.",
+        "good": "The dough is thin and rolled around a lot of filling, then curled into a spiral. A pink or red top comes from Alchermes, a red liqueur, not from fruit. It is nicest slightly warm."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Rocciata"
+        "https://it.wikipedia.org/wiki/Rocciata",
+        "https://www.umbriatourism.it/en/-/umbria-s-sweets",
+        "https://www.dissapore.com/ricette/rocciata-umbra/"
       ]
     },
     {
@@ -310,9 +433,15 @@
       "description": {
         "en": "Tiny multicoloured beans grown around Lake Trasimeno since Etruscan times, served simply with olive oil."
       },
+      "guide": {
+        "history": "This kind of bean came from Africa and was the only one Europe knew before the American beans arrived. Around the lake it nearly disappeared in the 20th century, because every pod is picked by hand. Slow Food took it under its wing in 2000.",
+        "order": "Eat it the old way first: boiled, with olive oil, salt and pepper. You will also find it in soups, on toasted bread and with fish from the lake.",
+        "good": "The beans are tiny, with a thin skin, so they need no soaking and cook in about 45 minutes. They are soft and delicate, with a grassy note. The white ones are called “risina”, and the mixed ones often have a dark eye."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Castiglione_del_Lago",
-        "https://it.wikipedia.org/wiki/Cucina_umbra"
+        "https://it.wikipedia.org/wiki/Cucina_umbra",
+        "https://www.umbriatourism.it/en/-/fagiolina-del-lago"
       ]
     }
   ]
