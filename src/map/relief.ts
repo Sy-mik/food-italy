@@ -4,12 +4,13 @@
 // Moduł z danymi (~170 kB) ładuje main.ts dynamicznym import() poza główną paczką (loadRelief), dopiero gdy widać mapę kraju.
 import type { GeoProjection } from 'd3-geo';
 import data from './data/country-relief.json';
+import rivers from './data/country-rivers.json'; // 12 głównych rzek (B-269), scripts/flat-map/country-rivers.mjs
 import abroad from './data/abroad.json'; // ląd sąsiednich państw, widoczny w fokusie regionu (.abroad w style.css)
 
 const COLORS = ['#f0e1b6', '#dcd59c', '#bcbf7f', '#9ca566', '#7f8e52', '#66753f'];
 type Rings = number[][][]; // wielokąty → pierścienie → [x0, y0, dx, dy, …] w setnych stopnia
 
-function toPath(polys: Rings, projection: GeoProjection) {
+function toPath(polys: Rings, projection: GeoProjection, end = 'z') {
   let d = '';
   for (const rings of polys) for (const r of rings) {
     let x = r[0], y = r[1];
@@ -18,12 +19,12 @@ function toPath(polys: Rings, projection: GeoProjection) {
       const p = projection([x / 100, y / 100]);
       if (p) d += (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
     }
-    d += 'z';
+    d += end;
   }
   return d;
 }
 
-/** Tworzy grupę przed `before` w `parent`; zwraca funkcję przerysowania po zmianie projekcji. */
+/** Tworzy grupę i rzeki przed `before` w `parent`; zwraca funkcję przerysowania po zmianie projekcji. */
 export function createRelief(parent: SVGGElement, before: Element | null, projection: GeoProjection) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('class', 'relief-base');
@@ -36,5 +37,18 @@ export function createRelief(parent: SVGGElement, before: Element | null, projec
     g.append(p);
     return p;
   });
-  return () => layers.forEach((l, i) => paths[i].setAttribute('d', toPath(l, projection)));
+  // rzeki w osobnej grupie nad spodem: ?fun=paper chowa .relief-base i wstawia obraz lądu zaraz za nią
+  const water = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  water.setAttribute('class', 'rivers');
+  g.after(water);
+  const streams = rivers.map((_, i) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('stroke-width', String(1.2 + i * 0.6));
+    water.append(p);
+    return p;
+  });
+  return () => {
+    layers.forEach((l, i) => paths[i].setAttribute('d', toPath(l, projection)));
+    rivers.forEach((l, i) => streams[i].setAttribute('d', toPath([l], projection, '')));
+  };
 }
