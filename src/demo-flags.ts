@@ -50,6 +50,12 @@ export const DISH_CARD = q.get('dishcard') !== 'off';
 // ?fun=paper (B-252): do tego ląd i pasy morza namalowane jak dioramy regionów (scripts/build-country-paper.mjs).
 export const FUN = q.has('fun'), FUN_PAPER = q.get('fun') === 'paper';
 
+// ?snow (próba, B-270): śnieg nad Alpami na mapie kraju (src/map/snow.ts). Z flagą pada zawsze, ?snow=off wyłącza; po zmianie
+// SNOW_DEFAULT na true pada sam od grudnia do marca.
+const SNOW_DEFAULT: boolean = false;
+const winter = (month = new Date().getMonth()) => month === 11 || month < 3;
+export const SNOW = q.has('snow') ? q.get('snow') !== 'off' : SNOW_DEFAULT && winter();
+
 // ?heat (próba): suwak temperatury sosu w carbonarze (explainers/roman-pasta): surowy, kremowy albo ścięty.
 export const HEAT = q.has('heat');
 
