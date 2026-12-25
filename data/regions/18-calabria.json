@@ -33,8 +33,21 @@
         "en": "A spicy, spreadable pork salume made with plenty of Calabrian chilli.",
         "pl": "Pikantna, smarowna kiełbasa wieprzowa z dużą ilością kalabryjskiej papryczki chili."
       },
+      "guide": {
+        "ingredients": [
+          "fatty pork",
+          "Calabrian chilli",
+          "salt"
+        ],
+        "history": "Poor farmers sold the best cuts and minced what was left: fat, trimmings and innards. Chilli helped to preserve it. The name is close to the French “andouille”, and nobody is sure where the idea came from.",
+        "order": "Spread it on warm toast, or have it on pizza or in a tomato sauce. It is about one third chilli, so start with a little. Spilinga holds its own festival for it on 8 August.",
+        "good": "It is soft enough to spread, deep red and smoky, and needs no cooking. The best known comes from Spilinga, where it is smoked and then left to age. It melts when it meets something hot."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/'Nduja"
+        "https://it.wikipedia.org/wiki/'Nduja",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/",
+        "https://greatitalianchefs.com/features/calabria-food-guide-cuisine",
+        "https://www.dissapore.com/cucina/i-piatti-tipici-calabresi-da-provare-assolutamente"
       ]
     },
     {
@@ -69,8 +82,15 @@
         "en": "A sweet, mild red onion from the coast around Tropea, good enough to eat raw.",
         "pl": "Słodka, łagodna czerwona cebula z wybrzeża wokół Tropei, jadana nawet na surowo."
       },
+      "guide": {
+        "history": "The Phoenicians, and then the Greeks, are said to have brought onions here. In the 1700s and 1800s travellers wrote about the red onions of Tropea and how sweet they were. Later they were sold far beyond Calabria.",
+        "order": "Try them raw first, in a salad with tomatoes or cheese. The green tops go into omelettes. The fresh ones, sold in bunches, are picked from April to July and keep only a few days; a plait keeps for over a month.",
+        "good": "Red outside and white inside, round or slightly long. The taste is sweet and light, not sharp. Look for the IGP mark, because the name is well known."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea_Calabria"
+        "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea_Calabria",
+        "https://www.qualigeo.eu/prodotto-qualigeo/cipolla-rossa-di-tropea-calabria-igp/",
+        "https://greatitalianchefs.com/features/calabria-food-guide-cuisine"
       ]
     },
     {
@@ -98,8 +118,22 @@
         "en": "Hand-rolled pasta twisted around a thin rod, from around Vibo Valentia, often served with 'nduja sauce.",
         "pl": "Ręcznie zwijany makaron (na drucie) z okolic Vibo Valentia, często z sosem z 'nduji."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat semolina",
+          "water",
+          "'nduja or meat sauce",
+          "tomato",
+          "pecorino"
+        ],
+        "history": "It is home-made pasta from around Vibo Valentia. The dough was rolled by hand around a thin stick cut from a wild plant. In some places the same pasta is called “maccarruni” or “strangugghi”.",
+        "order": "Have it with 'nduja sauce if you like it hot, or with goat or pork ragù. Around Tropea there is a version without meat, with aubergine, courgette and small tomatoes.",
+        "good": "Each piece is about ten centimetres long, curved and twisted, with a hollow that holds the sauce. The dough has no egg, and the pasta is thick and chewy."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fileja"
+        "https://it.wikipedia.org/wiki/Fileja",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/",
+        "https://www.dissapore.com/cucina/i-piatti-tipici-calabresi-da-provare-assolutamente"
       ]
     },
     {
@@ -132,8 +166,20 @@
       "description": {
         "en": "A stretched-curd cow's milk cheese shaped like a gourd and tied in pairs, made across southern Italy and named after the Sila plateau."
       },
+      "guide": {
+        "ingredients": [
+          "cow's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "It is one of the oldest stretched cheeses of southern Italy. The name most likely comes from the way it hangs: in pairs, “a cavallo”, astride a wooden pole. “Silano” means from the Sila mountains.",
+        "order": "Eat it at the end of a meal, or ask for it grilled on a hot plate. It goes with red meat, mushrooms and an older red wine.",
+        "good": "The rind is thin, smooth and straw yellow, with marks where the string was. Inside it is firm, with very few holes. A young one is mild and a little sweet; an old one is sharp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Caciocavallo_silano"
+        "https://it.wikipedia.org/wiki/Caciocavallo_silano",
+        "https://www.qualigeo.eu/prodotto-qualigeo/caciocavallo-silano-dop/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/"
       ]
     },
     {
@@ -160,8 +206,20 @@
       "description": {
         "en": "A pressed pork salami flattened into a slightly oval shape, sweet or spicy with Calabrian chilli."
       },
+      "guide": {
+        "ingredients": [
+          "pork",
+          "salt",
+          "black pepper",
+          "chilli"
+        ],
+        "history": "A book from 1691 already lists it among the salted meats of Calabria. It gets its flat shape because it is pressed under weights while it dries.",
+        "order": "Have it as a starter with local bread and a strong red wine. Ask if it is the hot kind or the mild one. A whole one keeps for months in a cool, dry place.",
+        "good": "It is a slightly flattened cylinder, 10 to 18 centimetres long. The slice is compact but still soft, in a natural red, or bright red when there is chilli. The DOP mark shows that it was made here."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Soppressata_di_Calabria"
+        "https://it.wikipedia.org/wiki/Soppressata_di_Calabria",
+        "https://www.qualigeo.eu/prodotto-qualigeo/soppressata-di-calabria-dop/"
       ]
     },
     {
@@ -191,8 +249,19 @@
       "description": {
         "en": "Liquorice root growing wild along the Ionian coast, boiled down into an intensely flavoured pure extract."
       },
+      "guide": {
+        "ingredients": [
+          "liquorice root",
+          "water"
+        ],
+        "history": "The plant was common here in the 1600s, and in the 1700s noble families earned good money from the juice. Later many factories closed because of competition from abroad. In Rossano the Amarelli family has worked with the root for centuries and has a museum.",
+        "order": "It comes in two forms. You can chew the root, or let a small piece of the black extract melt in your mouth. Both keep well and weigh little, so they are easy to take home.",
+        "good": "The pure extract is dark brown to black, and both sweet and bitter. It is just juice of the root, boiled until thick. The dried root is yellow and tastes sweet and slightly dry."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Liquirizia_di_Calabria"
+        "https://it.wikipedia.org/wiki/Liquirizia_di_Calabria",
+        "https://www.qualigeo.eu/prodotto-qualigeo/liquirizia-di-calabria-dop/",
+        "https://www.italia.it/en/calabria/cosenza/rossano"
       ]
     },
     {
@@ -219,9 +288,16 @@
       "description": {
         "en": "A fragrant citrus fruit grown almost only on the coast of Reggio Calabria, used in Earl Grey tea, perfumes and local sweets."
       },
+      "guide": {
+        "history": "Nobody knows exactly where the fruit comes from; it is probably a natural cross that appeared near Reggio in the 1600s. The first big orchard was planted there in 1750. Its oil became the base of eau de Cologne.",
+        "order": "Look for it in granita, ice cream, marmalade, pastries and liqueurs. The fresh fruit is around from November to March, mostly from farmers. You can put a slice in tea, or squeeze it, but the juice is very bitter.",
+        "good": "The fruit is a little bigger than an orange, yellow, smooth and slightly flat at both ends. What you want is the scent, which is in the skin. The flesh is sour and bitter, and that is normal."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Citrus_×_bergamia",
-        "https://it.wikipedia.org/wiki/Bergamotto_di_Reggio_Calabria_-_Olio_essenziale"
+        "https://it.wikipedia.org/wiki/Bergamotto_di_Reggio_Calabria_-_Olio_essenziale",
+        "https://www.qualigeo.eu/prodotto-qualigeo/bergamotto-di-reggio-calabria-olio-essenziale-dop/",
+        "https://greatitalianchefs.com/features/calabria-food-guide-cuisine"
       ]
     },
     {
@@ -249,8 +325,24 @@
       "description": {
         "en": "A spicy stew of veal tripe and offal with tomato and chilli, served inside a round pitta bread."
       },
+      "guide": {
+        "ingredients": [
+          "veal tripe",
+          "heart, lung and spleen",
+          "tomato concentrate",
+          "hot chilli",
+          "oregano",
+          "bay leaf",
+          "pitta bread"
+        ],
+        "history": "For a long time this was the morning meal of builders and workmen in Catanzaro. A legend says that a poor servant invented it from the offal her rich employers threw away. The name means “cut into small pieces”.",
+        "order": "Ask for it in “pitta”, a flat ring of bread. It drips, so eat it over the plate. If you do not want the other organs, ask for the version made only with tripe.",
+        "good": "The pieces are small, in a thick and hot red sauce. The bread has a crisp crust and little crumb, so that it can hold the sauce."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Morzello"
+        "https://it.wikipedia.org/wiki/Morzello",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/",
+        "https://www.dissapore.com/cucina/i-piatti-tipici-calabresi-da-provare-assolutamente"
       ]
     },
     {
@@ -281,8 +373,24 @@
       "description": {
         "en": "A rose-shaped pastry of thin strips of dough rolled around walnuts, raisins, honey and spices, made for weddings and Christmas."
       },
+      "guide": {
+        "ingredients": [
+          "durum wheat flour",
+          "walnuts",
+          "raisins",
+          "honey",
+          "olive oil",
+          "sweet wine or vermouth",
+          "cinnamon and cloves",
+          "orange"
+        ],
+        "history": "It was a wedding cake first. A notary's paper from San Giovanni in Fiore mentions it in 1728. Today people make it above all at Christmas.",
+        "order": "Look for it in bakeries in the Sila mountains, where you can now find it outside the holidays too. In Catanzaro a similar cake is called “pitta 'nchiusa”.",
+        "good": "It should look like a flat bunch of roses: strips of thin dough rolled up around the filling and packed into a round tin. It smells of cinnamon and cloves and is full of nuts and raisins."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pitta_'mpigliata"
+        "https://it.wikipedia.org/wiki/Pitta_'mpigliata",
+        "https://www.dissapore.com/cucina/i-piatti-tipici-calabresi-da-provare-assolutamente"
       ]
     },
     {
@@ -318,8 +426,21 @@
       "description": {
         "en": "A ball of hazelnut and chocolate ice cream with a molten chocolate centre, dusted with cocoa, created in Pizzo in the 1950s."
       },
+      "guide": {
+        "ingredients": [
+          "hazelnut ice cream",
+          "chocolate ice cream",
+          "melted dark chocolate",
+          "cocoa powder",
+          "sugar"
+        ],
+        "history": "In about 1952 the ice cream maker Giuseppe De Maria ran out of moulds during a wedding. He shaped the ice cream in his palm, put melted chocolate inside and wrapped it in paper. It has nothing to do with real truffles.",
+        "order": "Have it in Pizzo, sitting at one of the ice cream bars in the centre. The classic is hazelnut and chocolate, but there are many other flavours now.",
+        "good": "The real one is shaped by hand, so no two are quite the same. When you cut it, soft chocolate should come out of the middle. Factory-made ones have little in common with it."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tartufo_di_Pizzo"
+        "https://it.wikipedia.org/wiki/Tartufo_di_Pizzo",
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/"
       ]
     }
   ]
