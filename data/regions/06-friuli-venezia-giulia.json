@@ -27,8 +27,22 @@
         "en": "A cake of Montasio cheese fried with potatoes and onion, crisp outside and soft inside.",
         "pl": "Placek z sera Montasio smażonego z ziemniakami i cebulą — chrupiący z zewnątrz, miękki w środku."
       },
+      "guide": {
+        "ingredients": [
+          "Montasio cheese",
+          "potatoes",
+          "onion"
+        ],
+        "history": "Mountain families made it to use up bits and rinds of cheese. The cook Maestro Martino wrote down a similar cheese dish from the pan in the 1400s. The first recipes had no potatoes.",
+        "order": "There are two kinds. The soft one, “frico morbido”, is a thick cake with potatoes, often served with polenta. The crunchy one, “frico friabile”, is only cheese and is more of a snack. A glass of red wine goes well with it.",
+        "good": "The soft one has a golden crust and crisp edges, and it is soft inside. The crunchy one is thin and breaks easily."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Frico"
+        "https://it.wikipedia.org/wiki/Frico",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/",
+        "https://www.dissapore.com/cucina/la-cucina-friulana-nei-suoi-piatti-tipici-imperdibili/",
+        "https://greatitalianchefs.com/features/friuli-food-guide-cuisine",
+        "https://www.italia.it/en/friuli-venezia-giulia/things-to-do/typical-food-and-dishes-in-friuli-venezia-giulia-italy"
       ]
     },
     {
@@ -64,8 +78,19 @@
         "en": "A sweet, long-aged cured ham from the town of San Daniele del Friuli.",
         "pl": "Słodkawa, długo dojrzewająca szynka surowa z miasteczka San Daniele del Friuli."
       },
+      "guide": {
+        "ingredients": [
+          "pork leg",
+          "sea salt"
+        ],
+        "history": "In the middle of the 1500s, during the Council of Trent, the Patriarch of Aquileia is said to have sent the bishops twelve hams from San Daniele. Later it was eaten at the courts of France and Austria and by the doges of Venice.",
+        "order": "Have it as a starter, on its own or with melon, figs or pears. In the town of San Daniele you can visit the ham makers.",
+        "good": "The whole ham is shaped like a guitar and still has its foot. The slices should be thin and freshly cut, pink-red with white fat. The taste is sweet and delicate. It is aged for at least 13 months."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Prosciutto_di_San_Daniele"
+        "https://it.wikipedia.org/wiki/Prosciutto_di_San_Daniele",
+        "https://www.qualigeo.eu/prodotto-qualigeo/prosciutto-di-san-daniele-dop/",
+        "https://www.italia.it/en/friuli-venezia-giulia/things-to-do/typical-food-and-dishes-in-friuli-venezia-giulia-italy"
       ]
     },
     {
@@ -93,8 +118,24 @@
         "en": "A thick soup of beans, sauerkraut and potatoes, typical of Trieste.",
         "pl": "Gęsta zupa z fasoli, kiszonej kapusty i ziemniaków, typowa dla Triestu."
       },
+      "guide": {
+        "ingredients": [
+          "beans",
+          "sauerkraut",
+          "potatoes",
+          "smoked pork or ribs",
+          "bay leaf",
+          "cumin"
+        ],
+        "history": "The name probably comes from an old word for a thin soup or broth. In Friuli it was everyday food for the poor, and a folk song complains about eating “always jota”. In Trieste people were always proud of it.",
+        "order": "It is a filling first course for cold days. The Trieste version has sauerkraut. In other places they use sour turnip or pumpkin, or add barley. It usually has pork in it, so ask if you do not eat meat.",
+        "good": "It should be thick, with a creamy taste of beans and a clear sour note from the cabbage."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Jota_(gastronomia)"
+        "https://it.wikipedia.org/wiki/Jota_(gastronomia)",
+        "https://www.dissapore.com/cucina/la-cucina-friulana-nei-suoi-piatti-tipici-imperdibili/",
+        "https://greatitalianchefs.com/features/friuli-food-guide-cuisine",
+        "https://en.wikipedia.org/wiki/Jota_(food)"
       ]
     },
     {
@@ -124,9 +165,21 @@
       "description": {
         "en": "A cow's milk mountain cheese first made by monks in the 13th century, eaten fresh or aged, and the main ingredient of frico."
       },
+      "guide": {
+        "ingredients": [
+          "cow's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "It goes back to the 1200s and the monks of the abbey of Moggio. The name comes from the Montasio plateau in the Alps. A price list from 1773 already mentions it by name.",
+        "order": "Choose by age. “Fresco” is mild and milky, “mezzano” is fuller, and “stagionato” or “stravecchio” is strong. Eat it on its own, or try it melted in frico.",
+        "good": "Inside it is pale yellow and firm, with small holes. As it gets older it becomes grainy and crumbly. A brand mark burned into the rind means that it is at least 100 days old and has been checked by the consortium."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Montasio",
-        "https://www.formaggiomontasio.net"
+        "https://www.formaggiomontasio.net",
+        "https://www.qualigeo.eu/prodotto-qualigeo/montasio-dop/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/"
       ]
     },
     {
@@ -154,8 +207,25 @@
       "description": {
         "en": "Half-moon pasta from Carnia with a sweet-savoury filling that can include potato, raisins, herbs, cinnamon and chocolate, dressed with smoked ricotta and butter."
       },
+      "guide": {
+        "ingredients": [
+          "pasta dough",
+          "potatoes or ricotta",
+          "herbs",
+          "raisins",
+          "cinnamon",
+          "smoked ricotta",
+          "melted butter"
+        ],
+        "history": "In Carnia they tell that travelling spice sellers, the “cramârs”, brought home what was left in their boxes, and their wives put it in the filling. It was a dish for feast days. The cook Gianni Cosetti made it popular again in the 1970s.",
+        "order": "It is a first course, even if it tastes a little like a dessert. Every valley has its own filling, some sweeter and some with more herbs, so ask what is inside.",
+        "good": "You should taste sweet and salty together. The dressing is simple: melted butter and grated smoked ricotta."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Cjarsons"
+        "https://it.wikipedia.org/wiki/Cjarsons",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/",
+        "https://www.dissapore.com/cucina/la-cucina-friulana-nei-suoi-piatti-tipici-imperdibili/",
+        "https://www.italia.it/en/friuli-venezia-giulia/things-to-do/typical-food-and-dishes-in-friuli-venezia-giulia-italy"
       ]
     },
     {
@@ -182,8 +252,25 @@
       "description": {
         "en": "A spiral cake of sweet dough rolled around walnuts, raisins and pine nuts, from the Natisone valleys."
       },
+      "guide": {
+        "ingredients": [
+          "sweet yeast dough",
+          "walnuts",
+          "raisins",
+          "pine nuts",
+          "sugar",
+          "grappa",
+          "lemon zest"
+        ],
+        "history": "The name probably comes from the Slovenian “guba”, a fold. A story says that it was served to Pope Gregory XII in Cividale in 1409. People made it for Christmas, Easter and weddings.",
+        "order": "Many people pour a little grappa or slivovitz, a plum spirit, over the slice. Some bakers say this is a mistake, because the filling already has alcohol in it. Taste it plain first.",
+        "good": "It is round and rolled up like a snail. There should be a lot of filling: one baker uses the same weight of filling and dough. A good one is moist enough without extra alcohol."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Gubana"
+        "https://it.wikipedia.org/wiki/Gubana",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/",
+        "https://www.ilfattoquotidiano.it/2014/01/02/gubana-speciale-strudel-friulano/829950/",
+        "https://www.scattidigusto.it/dove-comprare-gubana-gubanetta-e-strucchi"
       ]
     },
     {
@@ -219,8 +306,20 @@
       "description": {
         "en": "A lightly beechwood-smoked cured ham from a high mountain village of German-speaking origin."
       },
+      "guide": {
+        "ingredients": [
+          "pork leg",
+          "salt",
+          "pepper",
+          "garlic"
+        ],
+        "history": "Sauris was probably founded in the 1200s by families from Bavaria. They brought the northern habit of smoking meat and joined it with the Italian way of curing with salt. A fire destroyed most of the old village records.",
+        "order": "Have it as a starter with bread, best with cumin or poppy seeds. Dry white wine goes well with it.",
+        "good": "It is round and has no foot, unlike San Daniele. The slice is pink-red with white fat. It tastes sweet, with only a light note of beech smoke."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Prosciutto_di_Sauris"
+        "https://it.wikipedia.org/wiki/Prosciutto_di_Sauris",
+        "https://www.qualigeo.eu/prodotto-qualigeo/prosciutto-di-sauris-igp/"
       ]
     },
     {
@@ -248,8 +347,24 @@
       "description": {
         "en": "Turnips fermented in grape pomace (brovada), grated and cooked, served with muset, a spiced pork sausage similar to cotechino."
       },
+      "guide": {
+        "ingredients": [
+          "turnips",
+          "grape pomace",
+          "muset sausage",
+          "olive oil or lard",
+          "bay leaf"
+        ],
+        "history": "Turnips were already kept in grape pomace here in 1478. It was a way to have vegetables all winter and to use what was left from making wine.",
+        "order": "It is a winter dish, common around Christmas. The sausage is boiled, fatty and full of spices, and the sour turnip balances it. Brovada also comes with other pork or in soup.",
+        "good": "Brovada is cut in thin strips, cream to pink in colour, with a sharp taste. The muset, made from the pig's snout and other cheap cuts, smells of cinnamon, nutmeg and cloves."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Brovada"
+        "https://it.wikipedia.org/wiki/Brovada",
+        "https://www.qualigeo.eu/prodotto-qualigeo/brovada-dop/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/",
+        "https://greatitalianchefs.com/features/friuli-food-guide-cuisine",
+        "https://it.wikipedia.org/wiki/Musetto_(gastronomia)"
       ]
     },
     {
@@ -276,8 +391,24 @@
       "description": {
         "en": "A spiral of puff pastry filled with walnuts, pine nuts, raisins, spices and rum, typical of Trieste at Easter."
       },
+      "guide": {
+        "ingredients": [
+          "puff pastry",
+          "walnuts and almonds",
+          "pine nuts",
+          "raisins and dried figs",
+          "chocolate",
+          "cinnamon and cloves",
+          "rum"
+        ],
+        "history": "A popular story says that it won a “Preis Prinzessin”, a princess's prize, when the emperor visited Trieste in 1832. A dictionary of the Trieste dialect explains it differently, from a Slovenian word for Easter bread. It is often linked to Empress Sissi, but she was born only in 1837.",
+        "order": "It is an Easter cake, and the ring stands for the crown of thorns. If you like it, try gubana too, which has a similar filling in a yeast dough.",
+        "good": "It looks like a rolled-up snake of puff pastry. Inside there should be nuts, dried fruit, chocolate and spices. Recipes differ from baker to baker."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Presnitz"
+        "https://it.wikipedia.org/wiki/Presnitz",
+        "https://greatitalianchefs.com/features/friuli-food-guide-cuisine",
+        "https://www.italia.it/en/friuli-venezia-giulia/things-to-do/typical-food-and-dishes-in-friuli-venezia-giulia-italy"
       ]
     },
     {
@@ -306,8 +437,23 @@
       "description": {
         "en": "Smoked meatballs of game or mutton rolled in cornmeal, once a way to keep meat through winter in the Val Tramontina."
       },
+      "guide": {
+        "ingredients": [
+          "game, sheep or goat meat",
+          "pork fat",
+          "salt",
+          "pepper",
+          "garlic",
+          "cornmeal"
+        ],
+        "history": "It comes from poor valleys north of Pordenone and was common in the early 1800s. When an animal was hunted or hurt, no meat was wasted. It was chopped, rolled in cornmeal and smoked over the fire.",
+        "order": "You can eat it raw in thin slices, like salami. Or have it cooked: in vinegar with polenta, in butter, or in milk, which is called “al cao”.",
+        "good": "It looks like a small golden-brown ball cut in half. Inside it is lean, very fine and dark red. The taste is salty, with smoke."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pitina"
+        "https://it.wikipedia.org/wiki/Pitina",
+        "https://www.qualigeo.eu/prodotto-qualigeo/pitina-igp/",
+        "https://italysegreta.com/20-foods-you-must-eat-in-friuli-venezia-giulia/"
       ]
     }
   ]

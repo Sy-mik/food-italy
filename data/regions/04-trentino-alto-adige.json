@@ -30,8 +30,24 @@
         "en": "Large dumplings of stale bread, often with speck, served in broth or with melted butter.",
         "pl": "Duże knedle z czerstwego chleba, często ze speckiem, podawane w rosole lub z masłem."
       },
+      "guide": {
+        "ingredients": [
+          "stale bread",
+          "milk",
+          "eggs",
+          "flour",
+          "speck",
+          "cheese or spinach in some recipes",
+          "parsley"
+        ],
+        "history": "It was a way to use up old bread. A wall painting from about 1180 in the chapel of Appiano castle in South Tyrol shows them already. In German they are called “Knödel”.",
+        "order": "Choose between “in brodo”, in clear broth, and “asciutti”, with melted butter. The dry ones often come with cabbage salad or next to goulash. If you do not eat meat, ask for the ones with cheese, spinach or beetroot, and check the broth.",
+        "good": "They are big, four to six centimetres across. They should be dense but soft. The classic ones have small cubes of speck in them, and some hide a piece of cheese in the middle."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Canederli"
+        "https://it.wikipedia.org/wiki/Canederli",
+        "https://www.iltrentinodeibambini.it/en/eating-in-trentino-alto-adige/",
+        "https://www.scattidigusto.it/10-piatti-tipici-del-trentino-alto-adige-come-non-ve-li-hanno-mai-raccontati"
       ]
     },
     {
@@ -63,8 +79,22 @@
         "en": "A lightly smoked, spiced and air-dried ham typical of South Tyrol.",
         "pl": "Lekko wędzona, dojrzewająca szynka z przyprawami, typowa dla Górnej Adygi."
       },
+      "guide": {
+        "ingredients": [
+          "pork leg",
+          "salt",
+          "pepper",
+          "juniper",
+          "rosemary",
+          "bay leaf"
+        ],
+        "history": "Two ways of keeping meat meet here: drying in the air, as in the south, and smoking, as in the north. Farmers made it so that the pig killed at Christmas would last all year.",
+        "order": "It is the heart of the “Marende”, the afternoon snack, with dark bread, cheese and a glass of wine. You can have it in thin slices or in small sticks. Let it warm up a little out of the fridge first.",
+        "good": "The local rule is “little salt, little smoke and a lot of fresh air”. The slice is red with white and pink fat, springy and not sticky. It tastes of smoke and herbs but is not salty."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Speck_Alto_Adige"
+        "https://it.wikipedia.org/wiki/Speck_Alto_Adige",
+        "https://www.qualigeo.eu/prodotto-qualigeo/speck-alto-adige-igp/"
       ]
     },
     {
@@ -91,8 +121,24 @@
         "en": "Thin rolled pastry filled with apples, raisins, cinnamon and pine nuts or walnuts.",
         "pl": "Cienkie ciasto zawijane z jabłkami, rodzynkami, cynamonem i orzechami."
       },
+      "guide": {
+        "ingredients": [
+          "thin dough of flour, water and oil",
+          "apples",
+          "raisins",
+          "pine nuts",
+          "cinnamon",
+          "sugar"
+        ],
+        "history": "It is probably a relative of the Turkish baklava, which came to Austria through Hungary. The oldest known strudel recipe is from 1696, in a cookbook kept in Vienna. This region was part of Austria until the First World War.",
+        "order": "Have a slice in a café or a mountain hut. Ask what the dough is, because it differs from place to place. There are also versions with ricotta or poppy seeds.",
+        "good": "The classic dough is stretched very thin and has no egg. It is not puff pastry. The filling is apple, often Renette or Golden Delicious, with cinnamon and pine nuts."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Strudel"
+        "https://it.wikipedia.org/wiki/Strudel",
+        "https://www.iltrentinodeibambini.it/en/eating-in-trentino-alto-adige/",
+        "https://en.wikipedia.org/wiki/Strudel",
+        "https://greatitalianchefs.com/features/complete-foodie-guide-trentino"
       ]
     },
     {
@@ -120,8 +166,23 @@
       "description": {
         "en": "A thin, crisp rye flatbread flavoured with fennel, cumin and fenugreek, shaken (geschüttelt) into shape before baking."
       },
+      "guide": {
+        "ingredients": [
+          "rye flour",
+          "wheat or spelt flour",
+          "water",
+          "yeast",
+          "salt",
+          "fennel seeds",
+          "cumin, coriander or blue fenugreek"
+        ],
+        "history": "Mountain farms were cut off for long periods, so they needed bread that would keep. Tyrolean rules for bakers already mention it in 1610. The name comes from “schütteln”, to shake: the dough is shaken flat on a round board.",
+        "order": "Break it by hitting it in the middle, then share the pieces. It goes with speck, cheese and horseradish sauce, and with local wine or beer. It keeps for months, so it is easy to take home.",
+        "good": "It is flat, uneven and hard all the way through, with a bumpy surface. It should snap. The taste is spicy and slightly sour, with fennel first."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Schüttelbrot"
+        "https://it.wikipedia.org/wiki/Schüttelbrot",
+        "https://www.qualigeo.eu/prodotto-qualigeo/schuttelbrot-alto-adige-igp/"
       ]
     },
     {
@@ -146,8 +207,24 @@
       "description": {
         "en": "Small soft egg dumplings pushed through a grater into boiling water, often made green with spinach and served with cream and speck."
       },
+      "guide": {
+        "ingredients": [
+          "wheat flour",
+          "eggs",
+          "water or milk",
+          "spinach (for the green ones)",
+          "cream",
+          "speck"
+        ],
+        "history": "They come from southern Germany, and the name means “little sparrows” in the Swabian dialect. Written records go back to the 1700s, but they may be much older.",
+        "order": "In Germany they are a side dish, but here they are a first course. The classic order is green ones with cream and speck. The red ones are made with beetroot.",
+        "good": "They are small, soft and uneven, because the dough drops through holes straight into boiling water. They should taste of egg and be tender."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Spätzle"
+        "https://it.wikipedia.org/wiki/Spätzle",
+        "https://www.iltrentinodeibambini.it/en/eating-in-trentino-alto-adige/",
+        "https://www.scattidigusto.it/10-piatti-tipici-del-trentino-alto-adige-come-non-ve-li-hanno-mai-raccontati",
+        "https://en.wikipedia.org/wiki/Spätzle"
       ]
     },
     {
@@ -175,8 +252,25 @@
       "description": {
         "en": "Gnocchi of stale bread and spinach or chard, dressed with melted butter, sage and grated cheese."
       },
+      "guide": {
+        "ingredients": [
+          "stale bread",
+          "spinach or chard",
+          "eggs",
+          "milk",
+          "flour",
+          "grana cheese",
+          "butter and sage"
+        ],
+        "history": "The name means “priest stranglers”. It is a joke about greedy priests who ate so fast that they choked. The name is known since the 1500s, but then it meant a different dumpling. The Trentino ones began as a way to use up old bread and greens.",
+        "order": "It is a first course without meat. Do not mix them up with “strozzapreti”, which is a pasta from other parts of Italy.",
+        "good": "They are soft, green and a little uneven, with a mild taste. The dressing is simple: melted butter, sage and grated cheese."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Strangolapreti"
+        "https://it.wikipedia.org/wiki/Strangolapreti",
+        "https://www.iltrentinodeibambini.it/en/eating-in-trentino-alto-adige/",
+        "https://www.scattidigusto.it/10-piatti-tipici-del-trentino-alto-adige-come-non-ve-li-hanno-mai-raccontati",
+        "https://en.wikipedia.org/wiki/Strangolapreti"
       ]
     },
     {
@@ -211,8 +305,19 @@
       "description": {
         "en": "A strong-smelling washed-rind cow's milk cheese from the Val di Fassa and Val di Fiemme, whose name means \"big stinker\"."
       },
+      "guide": {
+        "ingredients": [
+          "raw cow's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "Farmers in the Val di Fassa liked it because a small piece gave taste to plain polenta or potatoes. The name began as a joke on local radio in 1974, and it stayed. In the Ladin language it is “Spretz Tzaorì”, tasty pressed cheese.",
+        "order": "Do as the farmers did and have it with polenta or potatoes. If you buy a piece to take home, wrap it well, because of the smell.",
+        "good": "The smell is meant to be strong. The rind is smooth, greasy and yellow to reddish brown, because it is washed with water by hand for at least 90 days. Inside it is pale with a few holes, and the taste is full, a bit salty or sharp."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Puzzone_di_Moena"
+        "https://it.wikipedia.org/wiki/Puzzone_di_Moena",
+        "https://www.qualigeo.eu/prodotto-qualigeo/puzzone-di-moena-dop/"
       ]
     },
     {
@@ -239,8 +344,24 @@
       "description": {
         "en": "A thick, fluffy pancake torn into pieces in the pan, dusted with icing sugar and served with cranberry or plum jam."
       },
+      "guide": {
+        "ingredients": [
+          "eggs",
+          "flour",
+          "milk",
+          "sugar",
+          "butter",
+          "raisins",
+          "icing sugar"
+        ],
+        "history": "The name means “emperor's mess” and points to Franz Joseph I of Austria, who liked it. There are several stories about how he first got it, and none of them can be proved.",
+        "order": "It is big and sweet, and in mountain huts people have it as a whole lunch. Share one if you want it as a dessert. It comes with jam or stewed fruit, such as cranberry, plum or apple.",
+        "good": "It should be thick, fluffy and golden, because the egg whites are beaten separately. It is torn up with forks in the pan and served hot."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Kaiserschmarrn"
+        "https://it.wikipedia.org/wiki/Kaiserschmarrn",
+        "https://en.wikipedia.org/wiki/Kaiserschmarrn",
+        "https://www.mayrhofen.at/en/stories/kaiserschmarrn-recipe"
       ]
     },
     {
@@ -264,8 +385,25 @@
       "description": {
         "en": "A dense Christmas cake packed with dried figs, raisins, nuts and candied fruit."
       },
+      "guide": {
+        "ingredients": [
+          "dried figs",
+          "raisins",
+          "walnuts and almonds",
+          "pine nuts",
+          "candied fruit",
+          "flour",
+          "eggs and butter in Trentino"
+        ],
+        "history": "The name may come from the German “selten”, rarely, because it was made only once a year. A recipe for “Celteno” from the 1700s is kept in the library in Rovereto.",
+        "order": "Look for it during Advent and at Christmas. It is worth trying both kinds, because every valley and family has its own recipe.",
+        "good": "In Trentino it is more like a soft cake with fruit in it. In South Tyrol it is closer to bread, with rye flour, spices and a lot of fruit. Both are dark and golden, with nuts and almonds on top."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Zelten"
+        "https://it.wikipedia.org/wiki/Zelten",
+        "https://www.sanmartino.com/en/what-to-do/wine-and-food/recipes/trentino-zelten",
+        "https://www.visititaly.eu/it/cibo-e-sapori/zelten-di-natale-il-dolce-della-tradizione-natalizia-in-alto-adige",
+        "https://www.iltrentinodeibambini.it/en/eating-in-trentino-alto-adige/"
       ]
     },
     {
@@ -292,8 +430,24 @@
       "description": {
         "en": "Beef rump cured for weeks with salt, garlic, juniper and bay, served raw and thinly sliced or seared, often with beans."
       },
+      "guide": {
+        "ingredients": [
+          "lean beef leg",
+          "salt",
+          "black pepper",
+          "garlic",
+          "bay leaf",
+          "juniper",
+          "rosemary"
+        ],
+        "history": "It comes from the area of Arco and Tenno, north of Lake Garda. It has been made since about the 1400s, when meat had to be kept for a long time. Since 2025 it has had the European IGP mark.",
+        "order": "You can have it raw, in very thin slices with olive oil and flakes of cheese. Or have it grilled for a few seconds, with warm beans: ask for “carne salada e fasoi”.",
+        "good": "The meat is very lean and tender. It rests in its own brine for at least two weeks, often longer. It is not smoked; the smoked kind from the Val di Cembra is a different thing."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Carne_salada_del_Trentino"
+        "https://it.wikipedia.org/wiki/Carne_salada_del_Trentino",
+        "https://www.gardatrentino.it/en/dolce-vita/food-and-wine/regional-produce/carne-salada",
+        "https://www.gardatrentino.it/en/discover/blu-magazine/carne-salada"
       ]
     }
   ]
