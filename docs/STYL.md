@@ -119,7 +119,7 @@ Dla serów i wędlin zamień „on a round cream ceramic plate with a thin terra
 
 ## Styl okładek (G, od 22 grudnia 2026)
 
-Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i w daniach na stronie (mapa, listy, karty), na stałe i bez flagi. Danie bez takiego rysunku pokazuje zwykłą ilustrację. Gotowe dania: Sycylia.
+Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiazeczka-sycylia/okladki-sicily/` w folderze nadrzędnym). Używamy go w druku (okładki, plansze miejsc) i w daniach na stronie (mapa, listy, karty), na stałe i bez flagi. Danie bez takiego rysunku pokazuje zwykłą ilustrację. Gotowe dania: Sycylia, Lacjum, Kampania oraz tortellini, pesto, risotto i tiramisù. Dalej partiami po regionie, w stronę prostszych rysunków (decyzja Szymona, 25 grudnia 2026).
 
 **Wspólne zasady:**
 - **Jeden bohater.** Jeden duży przedmiot albo jedzenie robi układ całego obrazu. Bez talerza i bez kilku małych rysunków obok siebie.
@@ -131,22 +131,16 @@ Wyszedł z okładki książeczki o Sycylii z puszką sardynek (`docs/druk/ksiaze
 - Pole 100 × 100, kontur 4, drobne kreski 2–3, biały brzeg `#fffaf0` dookoła całej sylwetki, pojedynczy jasny odblask. SVG do około 10 kB.
 - Najwyżej 2–3 duże kształty. Danie ma być rozpoznawalne w 22 px; sprawdzamy je na zieleni mapy w 22, 27 i 44 px obok reszty serii.
 - Bez ziarna: poniżej około 100 px i tak go nie widać.
-- Nowe danie dopisujemy do skryptu (`scripts/cover-dishes-sicilia.mjs`). Skrypt zapisuje `src/illustrations/cover/<id-dania>.svg`, a strona sama go wykrywa.
+- Nowe danie dopisujemy do skryptu (`scripts/cover-dishes.mjs`). Skrypt zapisuje `src/illustrations/cover/<id-dania>.svg`, a strona sama go wykrywa.
 - Automatyczne przerabianie starych ilustracji na ten styl nie działa: talerze zostają, a kolory się psują.
 
-**Winiety miejsc na mapie (Sycylia, od 22 grudnia 2026):**
-- Wyglądają jak wycięte z plansz miejsc: jedzenie w skali krajobrazu (Etna jest pistacją), bez oczu i buziek, pod spodem zwykle czarna ziemia albo ciemna woda, czasem mały człowiek dla skali.
-- Pole 100 × 80, podstawa na dolnej krawędzi, kontur 2–2,6, drobne kreski 1–1,5. Linia lekko drży. Biały brzeg dodaje mapa.
-- Cień robi rzadkie ziarno: jedna ścieżka kropek w kolorze atramentu, bo mapa usuwa gradienty i filtry.
-- Przed dodaniem sprawdzamy rysunek w 40 i 54 px. Dwa podobne kształty nad łukiem układają się w buzię.
-- Rysunek nie wychodzi dużo ponad pole: wyższy zasłania podpis sąsiada, a panel ucina mu czubek.
-- Plik: `src/explainers/capitals/regions/flat/sicilia-vig.ts`, na stałe, bez flagi.
+**Winiety miejsc na mapie:** nie w tym stylu. Sycylia miała je od 22 do 25 grudnia 2026; wróciły winiety z papieru (`regions/flat/sicilia.ts`).
 
 **Druk i duże obrazy (od około 100 px):**
 - Cienie robi ziarno tej samej czerni zamiast półtonów, kolor jest minimalnie przesunięty względem konturu, a linie lekko drżą.
 - Tytuł: Bodoni Moda, kursywa 800, tylko nazwa miejsca albo regionu.
 - Plansza miejsca ma proporcje 320 × 200. Wzór i skrypt: `docs/druk/ksiazeczka-sycylia/plansze-bronte/`.
-- Na stronie: duże karty Bronte, Modiki, Marsali i Ragusy (id `ragusano`: most z serami i osioł z serami) pokazują na zmianę po dwa takie obrazy zamiast sceny z papieru (`src/illustrations/cover-places/`, `regions/flat/cover-scenes.ts`). Ciekawostki stoją wtedy pod obrazem, a na telefonie na końcu karty. Cukiernia Santa Caterina w Palermo ma jeden taki obraz: Fontana Pretoria jako cassata. Katania też ma jeden: targ z góry, z plastrami bakłażana zamiast parasoli (`catania-c.webp`). Salina też ma jeden: Stromboli wybucha kwiatem kapara (plik `eolie-a.webp`). Scopello też ma jeden: bliźniacze skały jako bottarga (plik `tonnara-b.webp`, bo id miejsca to `tonnara`), a Trapani wiatrak z salin jako młynek do soli. Acireale tak samo: Etna jako brioszka, której odrywają czubek (`granita-b.webp`, id `granita`). Poza Sycylią pierwszy jest Mediolan: tramwaj wyjeżdża z kości ossobuco (`trattoria-milanese-b.webp`). Obraz dobiera się po samym id miejsca, więc id musi być jedno na wszystkie stolice (`trattoria` jest w wielu miastach). Castelvetrano (id `belice`) ma trzy na zmianę: świątynia z oliwek, oliwka w siatce i czarny chleb jako pastwisko.
+- Na stronie duże karty miejsc mają sceny z papieru (`regions/flat/scenes/`), nie obrazy w tym stylu (decyzja Szymona, 25 grudnia 2026: wracamy do dioramy z papieru).
 
 ## Telefon
 

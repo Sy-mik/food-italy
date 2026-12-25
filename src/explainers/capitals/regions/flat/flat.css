@@ -164,9 +164,6 @@
 .fm-card-in > .fm-card-text { grid-area: 1 / 2 / 3 / 3; }
 .fm-card-left > .fm-card-scene { grid-area: 1 / 1; }
 .fm-card-left > .fm-card-facts { grid-area: 2 / 1; }
-/* skrawki pod obrazem w stylu okładek: obok siebie, a na telefonie na końcu karty */
-.fm-card-extra { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: start; padding: 18px 14px 0; }
-.fm-card-extra .fm-scrap { margin: 0; }
 /* tekst dłuższy od sceny, ale karta bez przewijania (B-194, klasa z card.ts): scena z faktami stoi pośrodku wysokości tekstu zamiast zostawiać pustą dolną połowę kolumny; rozciągać sceny nie wolno, bo rysunek ma swoje proporcje */
 @media (min-width: 861px) { .fm-card:not(.fm-card-phone) .fm-card-in.fm-mid .fm-card-left { display: flex; flex-direction: column; justify-content: center; grid-area: 1 / 1 / 3 / 2; align-self: stretch; } }
 /* scena w dwóch kolumnach: stała wysokość z szerokości karty (kolumna sceny to 1,6/2,6 szerokości, scena 16:10),
@@ -308,7 +305,6 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-card-phone .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
 .fm-card-phone .fm-card-facts { order: 2; padding: 0 10px 8px; }
 .fm-card-phone .fm-card-text { order: 3; padding: 14px 16px 12px; }
-.fm-card-phone .fm-card-extra { order: 4; padding: 4px 16px 12px; }
 .fm-card-phone .fm-card-nav { margin: 8px 10px 0; /* B-198: zakładki pod kartką, nie na jej dolnym tekście */ padding-bottom: env(safe-area-inset-bottom); }
 .fm-card-phone .fm-card-nav button { max-width: 44%; font-size: 16px !important; }
 @media (max-width: 860px) {
@@ -320,7 +316,6 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
   .fm-card-scene { order: 1; flex: none; height: auto; aspect-ratio: 16 / 10; }
   .fm-card-facts { order: 2; padding: 0 10px 8px; }
   .fm-card-text { order: 3; padding: 16px 18px 12px; }
-  .fm-card-extra { order: 4; padding: 4px 18px 12px; }
   .fm-card-text h2 { font-size: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .fm-card .fm-pp-thud { animation: none; } }

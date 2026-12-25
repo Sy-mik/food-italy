@@ -17,7 +17,6 @@ import { regionName } from '../../../../strings';
 import { cutTitle } from '../../../../cut-title';
 import { REGION_CAPITALS } from '../../../../region-capitals';
 import { sceneVignette } from './art';
-import { coverScene } from './cover-scenes';
 import type { FlatRegion } from './region';
 import { unfilter } from './unfilter';
 import { still } from '../../../../motion-off';
@@ -319,9 +318,9 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     dropCard();
     cardFrom = document.activeElement; cardTag = tag; cardDish = openDish; cardGo = go;
     const u = `${++uid}`, name = shortName(t);
-    const vig = s.vig ?? R.cityVig, cover = coverScene(t.id), own = cover ? undefined : R.scenes?.[t.id];
+    const vig = s.vig ?? R.cityVig, own = R.scenes?.[t.id];
     // własne sceny regionu (R.scenes); inaczej winieta z mapy w powiększeniu
-    const scene = cover ?? (own ? own(u) : sceneVignette(R.vig[vig], esc(name), u));
+    const scene = own ? own(u) : sceneVignette(R.vig[vig], esc(name), u);
     const kicker = s.near ? `Beside ${shortName(TAGS[T(s.near)] ?? t)} · no single place` : s.stamp ? `In ${REGION_CAPITALS[R.code].name}` : `${s.sub ? `${s.sub} · ` : ''}${R.name}`;
     const ds = (t.dishes ?? []).map(byDish).filter((d) => !!d);
     // znaczniki na scenie: numer ciekawostki (1, 2, …) tylko dla tych, które mają punkt na rysunku
@@ -336,8 +335,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
       return `<button type="button" class="fm-card-${dir}" aria-label="${dir === 'next' ? 'Next' : 'Previous'} place: ${esc(shortName(o))}">${dir === 'next' ? lbl + arrow : arrow + lbl}</button>`;
     };
     const nav = at >= 0 && n > 1 ? `<nav class="fm-card-nav" aria-label="Places on the map">${navBtn('prev')}<span class="fm-card-n"><span class="fm-card-dots" aria-hidden="true">${ORDER.map((_, k) => `<i${k === at ? ' class="on"' : ''}></i>`).join('')}</span><span class="fm-sr">Place ${at + 1} of ${n}</span></span>${navBtn('next')}</nav>` : '';
-    // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami,
-    // a przy obrazie w stylu okładek (cover) skrawki pod obrazem, jako dodatek
+    // fakty: z numerkiem na scenie to zakładki pod sceną (otwierają notatkę przy numerku), bez numerka skrawki pod źródłami
     const more = t.more ?? [];
     const tabs = more.flatMap(([k], i) => (hsN[i] ? [`<button type="button" class="fm-tab" data-fact="${i}" aria-label="Fact ${hsN[i]}: ${esc(k)}" aria-expanded="false" aria-controls="fm-note-${u}"><span class="fm-hs-n" aria-hidden="true">${hsN[i]}</span>${esc(k)}</button>`] : []));
     const scraps = more.flatMap(([k, v], i) => (hsN[i] ? [] : [`<div class="fm-scrap"><b>${esc(k)}</b> ${esc(v)}</div>`]));
@@ -352,16 +350,16 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     // fokus na treść karty, nie na przycisk (po kliknięciu myszą obwódka na przycisku wyglądała jak zaznaczenie);
     // treść przewija się pod przyciskiem, który stoi w miejscu
     cardEl.innerHTML = `<div class="fm-card-sheet"><div class="fm-card-paper"><div class="fm-card-shadow" aria-hidden="true"><div></div></div><div class="fm-card-box"><button type="button" class="fm-card-x">✕ Back to the map</button>
-      <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}${cover ? '' : `<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div>`}</div>
+      <div class="fm-card-in" tabindex="-1"><div class="fm-card-left"><div class="fm-card-scene">${scene}<div class="fm-grain" style="background-image:url(${grainUrl()});${location.search.includes('nograin') ? 'display:none' : ''}"></div></div>
         ${tabs.length ? `<div class="fm-card-facts" role="group" aria-label="Notes on the scene">${tabs.join('')}</div>` : ''}</div>
       <div class="fm-card-text"><p class="fm-card-k">${regionFlag(R.code)}${esc(kicker)}</p><h2 id="fm-ct-${u}" class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>
         ${ds.map((d) => `<div class="fm-card-dish" data-dish="${esc(d.id)}">${dishRowsHtml([d])}${markRow(d)}</div>`).join('')}
         <p>${esc(t.text)}</p>
         <p class="share-row">${shareHtml(`place/${R.city}/${t.id}/`, name)}</p>
         ${t.src?.length ? `<p class="fm-card-src">Sources: ${t.src.map(([l, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p>` : ''}
-        ${cover ? '' : scraps.join('')}
+        ${scraps.join('')}
         ${ds[0] ? passHtml(ds[0].region) : ''}
-      </div>${cover && scraps.length ? `<div class="fm-card-extra">${scraps.join('')}</div>` : ''}</div></div></div>${nav}</div>`;
+      </div></div></div></div>${nav}</div>`;
     parent.append(cardEl);
     // wpis w historii dla karty, jeśli gospodarz go chce (plansza na telefonie: index.ts, B-077/B-080; fokus: main.ts)
     host.opened?.(tag, u);
@@ -428,7 +426,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     }, { passive: true });
     box.addEventListener('touchcancel', () => { sw = null; if (pull) unpull(); }, { passive: true });
     const paper = cardEl.querySelector<HTMLElement>('.fm-card-paper')!;
-    const mid = () => inner.classList.toggle('fm-mid', !inner.querySelector('.fm-card-extra') && inner.scrollHeight <= inner.clientHeight + 1);
+    const mid = () => inner.classList.toggle('fm-mid', inner.scrollHeight <= inner.clientHeight + 1);
     const ro = new ResizeObserver(() => {
       paper.style.setProperty('--jag', jag(paper.clientWidth, paper.clientHeight));
       // B-194: scena z faktami na środku wysokości tekstu tylko wtedy, gdy nic się nie przewija (inaczej scena zjechałaby pod krawędź okna)
