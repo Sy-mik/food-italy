@@ -1,5 +1,5 @@
 // Roślina regionu w lewym dolnym rogu ramy dioramy (prototyp): papierowa figurka, a po kliknięciu karteczka z sezonem i linkiem
-// do Seasons. <details>, więc działa z klawiatury bez skryptu. Bez wpisu w PLANTS ramka zostaje pusta.
+// do Seasons (w Piemoncie trufla przy korzeniach dębu). <details>, więc działa z klawiatury bez skryptu. Bez wpisu w PLANTS ramka zostaje pusta.
 // shortcut: teksty przepisane z data/seasons/produce.json; przy większej liczbie regionów brać je z danych.
 import './region-plant.css';
 
@@ -79,7 +79,24 @@ const tomatoes = () => {
     <path d="${GROUND}" fill="#6b5a50"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#4c4240"/></svg>`;
 };
 
+/** białe trufle przy korzeniach młodego dębu (przekrój ziemi), z przodu jedna przekrojona */
+const truffles = () => {
+  const OAK = 'M0 0C-3-3-9-1-10-7c-1-3 1-4 0-6-4-1-6-5-4-9 1-2 3-2 3-4-3-3-3-8 1-10 2-1 4 0 5-2 1-3 3-4 5-4s4 1 5 4c1 2 3 1 5 2 4 2 4 7 1 10 0 2 2 2 3 4 2 4 0 8-4 9-1 2 1 3 0 6C9-1 3-3 0 0z', BLOB = 'M-24 8c-4-10 2-20 11-20 4-8 16-9 21-2 9-2 17 5 15 14 4 8-2 17-11 16-6 6-16 6-21 1-7 1-13-3-15-9z';
+  const GROUND = 'M4 190c-1-24 4-44 18-50 18-8 38-4 58-8 22 4 42 0 60 8 14 6 20 26 19 50z', TREE = 'M80 142C78 120 84 100 80 66M81 112C70 104 60 98 50 96M81 96C94 90 104 84 114 82', ROOTS = 'M80 136c-4 12-20 12-30 24M80 136c2 14 0 20 6 30M80 136c8 10 24 10 34 20';
+  const leaves = [[80, 74, 0, 1.100], [52, 98, -62, 1], [112, 84, 58, 1], [66, 84, -34, 0.950], [98, 74, 32, 0.950], [92, 106, 72, 0.850], [66, 116, -78, 0.800]].map(([x, y, a, s]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+  const blobs = [[38, 160, 0.900, 0], [124, 158, 0.820, 24]].map(([x, y, s, a]) => `translate(${x} ${y}) scale(${s}) rotate(${a})`), ACORN = 'M-5-3h10c1 6-1 11-5 14-4-3-6-8-5-14z', CAP = 'M-6.500-2c0-5 3-7 6.500-7s6.500 2 6.500 7z';
+  const acorns = ['translate(120 104) rotate(-8)', 'translate(40 116) rotate(10)'];
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${leaves.map((t) => `<path d="${OAK}" transform="${t}"/>`).join('')}${acorns.map((t) => `<path d="${ACORN}${CAP}" transform="${t}"/>`).join('')}<path d="${TREE}M114 82l6 14M50 96l-9 12" fill="none" stroke-width="11"/><path d="${GROUND}"/></g>
+    <path d="${TREE}M114 82l6 14M50 96l-9 12" fill="none" stroke="#7a5a3a" stroke-width="3.600" stroke-linecap="round"/>${leaves.map((t, i) => `<g transform="${t}"><path d="${OAK}" fill="${[G, G3, G, G2][i % 4]}"/><path d="M0-1V-36M0-12l-6-5M0-12l6-5M0-23l-6-5M0-23l6-5" fill="none" stroke="${CREAM}" stroke-width="1.200" stroke-linecap="round" opacity=".6"/></g>`).join('')}
+    ${acorns.map((t) => `<g transform="${t}"><path d="${ACORN}" fill="#c9944a"/><path d="M1-3h4c1 6-1 11-5 14 2-4 2-9 1-14z" fill="#a9763f"/><path d="${CAP}" fill="#7a5a3a"/></g>`).join('')}
+    <path d="${GROUND}" fill="#7a5a3a"/><path d="M4 190c0-9 0-17 2-24 20 4 40-4 72 0 34 4 56-4 80 2 1 7 1 14 1 22z" fill="#5f4329"/><path d="M22 140c18-8 38-4 58-8 22 4 42 0 60 8 3 2 6 4 8 8-20-6-44-4-68-6-24 2-46 0-66 6 2-4 5-6 8-8z" fill="${G2}"/><path d="${ROOTS}" fill="none" stroke="#a9763f" stroke-width="3" stroke-linecap="round"/>
+    ${blobs.map((t) => `<g transform="${t}"><path d="${BLOB}" fill="#d9bb86"/><path d="M8-14c9-2 17 5 15 14 4 8-2 17-11 16-6 6-16 6-21 1C4 14 12 2 8-14z" fill="#b8955c"/><ellipse cx="-11" cy="-3" rx="4" ry="2.400" fill="#f3e6c2" transform="rotate(-30 -11 -3)"/></g>`).join('')}
+    <g transform="translate(82 168) scale(1.150)"><path d="${BLOB}" fill="#d9bb86"/><ellipse cx="1" cy="3" rx="18" ry="14.500" fill="#f3e6c2"/><ellipse cx="1" cy="3" rx="16" ry="12.500" fill="#b98357"/><path d="M-13 0c6 1 8-2 9-7M-9 9c1-5 5-7 9-6s8-1 9-8M-1 14c0-4 3-6 7-6s6-2 7-5M8-7c1 3 4 4 7 3" fill="none" stroke="#f3e6c2" stroke-width="1.700" stroke-linecap="round"/></g></svg>`;
+};
+
 const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
+  '01': { art: truffles, id: 'white-truffle', name: 'White truffle', it: 'Tartufo bianco', season: 'October to December, best in November',
+    text: 'The most prized truffle, found only wild under oaks, poplars and willows. It is shaved raw over buttered tajarin or fried eggs, never cooked.' },
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
   '05': { art: tardivo, id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', season: 'November to March, best in December and January',
@@ -93,6 +110,6 @@ const PLANTS: Record<string, { art: () => string; id: string; name: string; it: 
 };
 export function regionPlant(code: string | null | undefined) {
   const p = code ? PLANTS[code] : undefined;
-  return p ? `<details class="region-plant"><summary aria-label="${p.name}: about this plant" title="${p.name}">${p.art()}</summary>
+  return p ? `<details class="region-plant"><summary aria-label="${p.name}: about this product" title="${p.name}">${p.art()}</summary>
     <div class="region-plant-note"><b>${p.name}</b><i>${p.it}</i><p><strong>In season:</strong> ${p.season}.</p><p>${p.text}</p><a href="${import.meta.env.BASE_URL}seasons/#product/${p.id}">See it in Seasons →</a></div></details>` : '';
 }
