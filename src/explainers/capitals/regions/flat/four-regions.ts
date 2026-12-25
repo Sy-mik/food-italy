@@ -86,13 +86,13 @@ export const VALLE_D_AOSTA: RegionPlaces = {
       ['Seupa', 'Seupa à la vapelenentse, typical above all of the Valpelline: stale bread, Savoy-cabbage broth, fontina and butter, with cinnamon in the melted butter. Valpelline holds its festival in late July.'],
       ['The label', 'Fontina has been a PDO since 1996.']],
       src: [['PDO specification: Fontina', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F3%252F2%252FD.aa02f9cdb69a4d9a993c/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Wikipedia (it): Fontina', WIKI + 'Fontina'], ['Wikipedia (it): Valpelline (comune)', WIKI + 'Valpelline_(comune)'], ['Wikipedia (it): Seupa à la vapelenentse', WIKI + 'Seupa_%C3%A0_la_vapelenentse']] },
-    { id: 'bosses', name: 'Saint-Rhémy · jambon', text: 'Saint-Rhémy-en-Bosses, at about 1,600 m, is the only place where Jambon de Bosses is made. The ham is cured with pepper, sage, rosemary, garlic, juniper, thyme, bay and local herbs.', dishes: ['jambon-de-bosses', 'mocetta'], more: [
+    { id: 'bosses', name: 'Saint-Rhémy · jambon', text: 'Saint-Rhémy-en-Bosses, at about 1,600 m, is the only place where Jambon de Bosses is made. The ham is cured with salt, garlic, sage, rosemary, coarse pepper and local berries.', dishes: ['jambon-de-bosses', 'mocetta'], more: [
       ['On hay', 'It matures for 12 to 30 months on a bed of hay that is changed regularly.'],
       ['In August', 'On 13 August the village holds the Percorso in rosso, a food and wine trail around the ham, with other local products such as mocetta.'],
       ['Mocetta', 'Lean cured meat, from beef or from sheep, goat, pork or game, flavoured with garlic, bay, rosemary, sage and mountain herbs, dried hanging in an airy room and sliced very thin.'],
       ['The pass', 'In the 11th century the Counts of Savoy gave the people of the village the sole right to guide travellers and their goods from Aosta to the Great St Bernard pass.'],
       ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96).']],
-      src: [['Wikipedia (it): Valle d’Aosta Jambon de Bosses', WIKI + 'Valle_d%27Aosta_Jambon_de_Bosses'], ['Wikipedia (it): Saint-Rhémy-en-Bosses', WIKI + 'Saint-Rh%C3%A9my-en-Bosses'], ['Wikipedia (it): Motsetta', WIKI + 'Motsetta']] },
+      src: [['PDO specification: Valle d’Aosta Jambon de Bosses', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/0%252Fe%252F7%252FD.d6b97751d7dbc9ff86af/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Valle d’Aosta Jambon de Bosses', WIKI + 'Valle_d%27Aosta_Jambon_de_Bosses'], ['Wikipedia (it): Saint-Rhémy-en-Bosses', WIKI + 'Saint-Rh%C3%A9my-en-Bosses'], ['Wikipedia (it): Motsetta', WIKI + 'Motsetta']] },
   ],
   stamps: { forno: 'Pastry shop', trattoria: 'Trattoria' },
   at: {
