@@ -33,8 +33,22 @@
         "en": "Fried sardines marinated in sweet-and-sour onions with vinegar, raisins and pine nuts. A Venetian classic.",
         "pl": "Smażone sardynki marynowane w słodko-kwaśnej cebuli z octem, rodzynkami i orzeszkami pinii — wenecka klasyka."
       },
+      "guide": {
+        "ingredients": [
+          "sardines",
+          "white onions",
+          "vinegar",
+          "raisins",
+          "pine nuts",
+          "olive oil"
+        ],
+        "history": "Venetian sailors and fishermen needed food that would last on board, so they layered fried sardines in clay pots with onions cooked in oil and vinegar. Raisins came later, and pine nuts are a modern addition. “Saor” is Venetian for flavour.",
+        "order": "Have it as a starter, or as a snack with a glass of wine in a bacaro, a Venetian wine bar.",
+        "good": "It has rested for at least a day, so the sweet and sour taste has gone into the fish. The onions are soft, and there are plenty of them."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Sarde_in_saor"
+        "https://it.wikipedia.org/wiki/Sarde_in_saor",
+        "https://italysegreta.com/20-cibi-che-devi-assolutamente-mangiare-a-venezia/"
       ]
     },
     {
@@ -64,8 +78,24 @@
         "en": "Dried cod (stockfish) slowly stewed in milk and olive oil with onion and anchovies, served with polenta.",
         "pl": "Suszony dorsz (sztokfisz) duszony długo w mleku i oliwie z cebulą i anchois, podawany z polentą."
       },
+      "guide": {
+        "ingredients": [
+          "stockfish (air-dried cod)",
+          "onion",
+          "milk",
+          "olive oil",
+          "salted anchovies or sardines",
+          "grated hard cheese",
+          "parsley"
+        ],
+        "history": "The usual story is that the Venetian captain Pietro Querini was shipwrecked in Norway in 1432 and brought dried cod home. In the Veneto it is called bacalà, though elsewhere in Italy baccalà means salted cod. Since 1987 a brotherhood in Sandrigo, near Vicenza, has looked after the recipe.",
+        "order": "It always comes with polenta, soft or in slices, yellow or white. Good local wines with it are the white Vespaiolo from Breganze and the red Tai Rosso from Barbarano.",
+        "good": "The fish is very soft after soaking for about three days and cooking for more than four hours on a tiny flame. It is never stirred, only the pot is moved, so the pieces stay whole. It is just as good, or better, the next day."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Baccalà_alla_vicentina"
+        "https://it.wikipedia.org/wiki/Baccalà_alla_vicentina",
+        "https://ladolcevitacooking.com/recipe-classical-baccala-alla-vicentina",
+        "https://stefangourmet.com/2016/02/07/bacala-alla-vicentina-dried-cod-braised-in-milk-and-olive-oil/"
       ]
     },
     {
@@ -94,8 +124,22 @@
         "en": "Coffee-soaked ladyfingers layered with mascarpone cream and dusted with cocoa. Treviso is most often named as its birthplace, though Friuli disputes it.",
         "pl": "Deser z biszkoptów nasączonych kawą i kremu z mascarpone, posypany kakao. Za miejsce narodzin najczęściej uznaje się Treviso (spór o pochodzenie trwa z Friuli)."
       },
+      "guide": {
+        "ingredients": [
+          "mascarpone",
+          "egg yolks",
+          "sugar",
+          "ladyfingers (savoiardi)",
+          "coffee",
+          "cocoa powder"
+        ],
+        "history": "Two regions argue about it. In Treviso the restaurant Le Beccherie put it on the menu in 1972. In Friuli a cook in Pieris used the name for a different dessert, with cream and marsala, in the 1940s, and a hotel in Tolmezzo says it made one with mascarpone and coffee in the early 1950s.",
+        "order": "It comes at the end of the meal, with a spoon. If you avoid alcohol, ask first: the classic recipes have none, but many versions add a liqueur.",
+        "good": "Only six things go in: mascarpone, eggs, sugar, savoiardi, coffee and cocoa. The Treviso version uses only the yolks and is richer; the Friuli one adds whipped whites and is lighter. It is better after a few hours in the fridge."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Tiramisù"
+        "https://it.wikipedia.org/wiki/Tiramisù",
+        "https://www.nationalgeographic.com/travel/article/deconstructing-tiramisu-coffee-infused-italian-classic"
       ]
     },
     {
@@ -123,8 +167,19 @@
       "description": {
         "en": "A soupy rice dish of young spring peas cooked in a broth made with their pods, once served to the Doge on St Mark's Day."
       },
+      "guide": {
+        "ingredients": [
+          "vialone nano rice",
+          "fresh peas",
+          "broth made from the pea pods"
+        ],
+        "history": "It marked the start of spring in the Venetian Republic. On 25 April, the feast of Saint Mark, it was served to the Doge at the banquet in his palace. The best peas came from the hills near Vicenza. The Venice chamber of commerce registered the traditional recipe in 2013.",
+        "order": "It is a first course, eaten with a spoon. Spring is the time for it, when the first peas are picked. Vegetarians should ask: the registered recipe has no pancetta, but some cooks add it.",
+        "good": "It is looser than a risotto and thicker than a soup, almost flowing on the plate. The peas are fresh and sweet, and the broth is made with their pods."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Risi_e_bisi"
+        "https://it.wikipedia.org/wiki/Risi_e_bisi",
+        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/risi-e-bisi"
       ]
     },
     {
@@ -152,8 +207,21 @@
       "description": {
         "en": "Thick wholewheat noodles in a sauce of onions slowly stewed with salted anchovies or sardines."
       },
+      "guide": {
+        "ingredients": [
+          "bigoli (thick wholewheat pasta)",
+          "onions",
+          "salted anchovies or sardines",
+          "olive oil"
+        ],
+        "history": "This was food for days without meat, such as Christmas Eve and Good Friday. In the past the sauce was made more often with sardines, today mostly with anchovies. The pasta is pushed through a hand press called a bigolaro.",
+        "order": "It is a first course, on menus all year. “Salsa” here means the onion and anchovy sauce, so there is no tomato. The other classic with this pasta is duck ragù, bigoli con l'anatra.",
+        "good": "The onions are cooked so slowly that they turn soft and sweet, and the anchovies melt into them. The pasta is thick and rough, so the sauce holds on to it."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Bigoli"
+        "https://it.wikipedia.org/wiki/Bigoli",
+        "https://en.wikipedia.org/wiki/Bigoli_in_salsa",
+        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/bigoli-in-salsa"
       ]
     },
     {
@@ -180,8 +248,21 @@
       "description": {
         "en": "Thin strips of calf's liver quickly cooked with a large amount of slowly softened onions, served with polenta."
       },
+      "guide": {
+        "ingredients": [
+          "calf's liver",
+          "onions",
+          "butter or olive oil",
+          "white wine or vinegar",
+          "parsley"
+        ],
+        "history": "Ancient Roman cooks are said to have paired liver with onions already, to soften its strong taste. Venice made the dish its own with calf's liver and the sweet onions grown on the nearby mainland.",
+        "order": "It is a main course and comes with polenta, white or yellow.",
+        "good": "The liver is cut into thin strips and cooked very briefly, so it is tender, not rubbery or grainy. The onions are soft, golden and sweet, never burnt, and there are a lot of them."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Fegato_alla_veneziana"
+        "https://it.wikipedia.org/wiki/Fegato_alla_veneziana",
+        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/fegato-alla-veneziana"
       ]
     },
     {
@@ -208,8 +289,23 @@
       "description": {
         "en": "A tall, star-shaped, buttery Christmas cake from Verona, dusted with icing sugar."
       },
+      "guide": {
+        "ingredients": [
+          "flour",
+          "butter",
+          "egg yolks",
+          "sugar",
+          "yeast",
+          "vanilla",
+          "icing sugar"
+        ],
+        "history": "The Verona pastry cook Domenico Melegatti advertised his “Pan d'oro” in March 1894 and applied for a patent that October. He started from an older local Christmas cake, the nadalin, took off its almond and sugar crust and designed the tall star-shaped tin.",
+        "order": "Look for it before Christmas. The icing sugar goes on just before serving. Cut it from top to bottom, or across into star-shaped slices that you can stack like a tree.",
+        "good": "The inside is deep yellow and very soft, and smells of butter and vanilla. It melts in the mouth and does not feel greasy. There are no raisins or candied fruit: that is panettone."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Pandoro"
+        "https://it.wikipedia.org/wiki/Pandoro",
+        "https://eatingarounditaly.com/how-to-cut-pandoro/"
       ]
     },
     {
@@ -239,8 +335,14 @@
       "description": {
         "en": "A winter chicory with long, curled crimson-and-white leaves, forced in spring water. Bitter and crunchy, eaten raw, grilled or in risotto."
       },
+      "guide": {
+        "history": "Radicchio reached the Treviso area in the 16th century as food for the poor. The first radicchio show was held in December 1900 by the agronomist Giuseppe Benzi. It has had the IGP mark since 1996.",
+        "order": "It is a winter vegetable. Try it raw in a salad, or cooked in a first or second course. There is even beer and gin flavoured with it.",
+        "good": "The late one, tardivo, has long, narrow, crisp leaves that curl in at the tip, wine red with a white rib. It is only pleasantly bitter. It is picked after two frosts, then kept in spring water in the dark. The early one, precoce, has wider leaves and is more bitter."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso"
+        "https://it.wikipedia.org/wiki/Radicchio_rosso_di_Treviso",
+        "https://www.qualigeo.eu/prodotto-qualigeo/radicchio-rosso-di-treviso-igp/"
       ]
     },
     {
@@ -270,9 +372,20 @@
       "description": {
         "en": "Cow's milk cheese from the Asiago plateau, sold fresh and mild (pressato) or aged and sharp (d'allevo)."
       },
+      "guide": {
+        "ingredients": [
+          "cow's milk",
+          "rennet",
+          "salt"
+        ],
+        "history": "Cheese has been made on the Asiago plateau for about a thousand years, at first from sheep's milk. Cows took over from around 1500. When the First World War front ran across the plateau, people left and took the craft down to the plains. The fresh type came only in the 1940s.",
+        "order": "Choose by age: fresh, sold after 20 days or more, or aged, from 4 months to more than 15. Drink a light white or rosé with the fresh one and a fuller red with the old one.",
+        "good": "The fresh one is soft, buttery, white or pale straw, with uneven holes and a taste of milk and cream. With age it turns hard, grainy and deep yellow, and the taste gets strong and a little sharp."
+      },
       "sources": [
         "https://it.wikipedia.org/wiki/Asiago_(formaggio)",
-        "https://www.asiagocheese.it"
+        "https://www.asiagocheese.it",
+        "https://www.asiagocheese.it/en/"
       ]
     },
     {
@@ -300,8 +413,20 @@
       "description": {
         "en": "Small lagoon crabs caught right after moulting, soaked in egg and fried whole. A short spring and autumn season."
       },
+      "guide": {
+        "ingredients": [
+          "green lagoon crabs with soft shells",
+          "egg",
+          "flour",
+          "frying oil"
+        ],
+        "history": "A crab is soft only for a few hours, when it has dropped its old shell and the new one has not hardened yet. The moecanti, the lagoon fishermen who know how to pick that moment, have handed the skill down for generations.",
+        "order": "Ask for them in spring, around April and May, or in autumn, in October and November; the exact weeks change every year. You eat them whole, legs and all, often with grilled polenta. Animal lovers should know they are cooked alive.",
+        "good": "They are crisp and golden outside and so soft inside that they almost melt. There is no hard shell left to spit out."
+      },
       "sources": [
-        "https://it.wikipedia.org/wiki/Moeche_e_masanete"
+        "https://it.wikipedia.org/wiki/Moeche_e_masanete",
+        "https://venicexplorer.com/the-city/explore-venice/venetian-foods/moleche"
       ]
     }
   ]
