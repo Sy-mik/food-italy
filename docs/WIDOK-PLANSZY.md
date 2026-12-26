@@ -708,6 +708,7 @@ Szymon, 22 grudnia 2026: stolica nie dawała się kliknąć, tylko jej „dzieln
 - **Sceny miast, paczka 4 (B-271, 25 grudnia 2026):** Genua (wieczór), Bari (letni poranek) i Cagliari (różowy świt) w `scenes/stolice-4.ts`. Wygląd budowli sprawdzony ze zdjęciami i artykułami w Wikipedii; lista źródeł jest w opisie PR.
 - **Sceny miast, paczka 5 (B-271, 25 grudnia 2026):** Triest (zimowa bora), Perugia (jesienne popołudnie) i Matera (wieczór) w `scenes/stolice-5.ts`, według zdjęć i artykułów w Wikipedii.
 - **Sceny miast, paczka 6 (B-271, 25 grudnia 2026):** Ankona (letni poranek w porcie), Trydent (wiosna) i Aosta (zimowy targ Sant'Orso) w `scenes/stolice-6.ts`, według zdjęć i artykułów w Wikipedii. Drobne rzeczy (liście, śnieg) rysuj na pełnych arkuszach: na własnym dostają białą krawędź.
+- **Sceny miast, paczka 7 (B-271, 25 grudnia 2026):** L'Aquila (zachód słońca, pochód Perdonanzy), Campobasso (Boże Ciało, Misterium na barkach) i Catanzaro (wietrzna wiosna pod mostem Bisantis) w `scenes/stolice-7.ts`. Tym samym wszystkie 20 stolic ma własną scenę.
 - **Test:** `node scripts/check-city-book.mjs <adres serwera>`.
 
 ## Próba: region jak książka pop-up (`?pop`, B-268, 25 grudnia 2026)
