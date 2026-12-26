@@ -4,7 +4,7 @@
 // (naprawdę stoją na południe od katedry), w głębi Monte Pellegrino, z przodu malowany wóz i stragan z cytrusami.
 // Turyn: zimowy wieczór; Mole, kościół Gran Madre i most nad Padem, Alpy, a z przodu zielona fontanna z głową byka (toret).
 // Bolonia: jesienny deszcz spod portyku; dwie wieże, San Petronio i sanktuarium San Luca na wzgórzu. Umowne: skala, odległości,
-// kierunek pochylenia Garisendy, kamienice, ludzie.
+// kamienice, ludzie. Garisenda stoi na lewo od Asinelli i pochyla się od niej, jak na zdjęciach w Wikipedii.
 import { fx, shell } from './shell';
 import { ball, birds, clouds, crate, man, palm, peaks, ridge, sky, street, waves } from './figures';
 import { arch, at, duo, ogive } from './citta';
@@ -72,7 +72,7 @@ export function torino(u: string): string {
 
 /* ---------- Bolonia ---------- */
 /** Asinelli i Garisenda: środek podstawy wyższej w (0, 0), niższa po lewej */
-const dueTorri = `<g transform="rotate(4 -38 0)"><path fill="#a5553a" d="M-49 0l1.500-62h19L-27 0z"/><path fill="#86402c" d="M-34 0l-.5-62h6L-27 0z"/><path fill="#c97a5a" d="M-48-20h20v1.200h-20zM-47.500-40h19v1.200h-19z"/><path fill="#4a2a20" d="M-41-28h3v-6h-3zM-41-50h3v-6h-3z"/><path fill="#d9c6b0" d="M-50 0l.4-10h23.200L-26 0z"/></g>
+const dueTorri = `<g transform="rotate(-3 -38 0)"><path fill="#a5553a" d="M-49 0l1.500-62h19L-27 0z"/><path fill="#86402c" d="M-34 0l-.5-62h6L-27 0z"/><path fill="#c97a5a" d="M-48-20h20v1.200h-20zM-47.500-40h19v1.200h-19z"/><path fill="#4a2a20" d="M-41-28h3v-6h-3zM-41-50h3v-6h-3z"/><path fill="#d9c6b0" d="M-50 0l.4-10h23.200L-26 0z"/></g>
   <path fill="#b8603f" d="M-9-14l2-90H7l2 90z"/><path fill="#94472e" d="M2.500-14l-.5-90h5l2 90z"/><path fill="#d98a66" d="M-8.500-40h17v1.200h-17zM-8-66h16v1.200h-16z"/><path fill="#4a2a20" d="M-1.500-30h3v-6h-3zM-1.500-52h3v-6h-3zM-1.500-76h3v-6h-3zM-1.500-94h3v-5h-3z"/><path fill="#c97a5a" d="M-9.500-104h19v-5h-19z"/><path fill="#c97a5a" d="${RANGE(5).map((i) => `M${-9.500 + i * 4.100} -109v-3.600h2.600v3.600z`).join('')}"/><path fill="#b8603f" d="M-5-109v-10H5v10z"/><path fill="#4a2a20" d="${arch(-2, -110, 4, 7)}"/><path fill="#6f8a80" d="M-6-119c1-7 11-7 12 0z"/><path d="M0-124v-6" stroke="#4a2a20" stroke-width="1"/>
   <path fill="#a5553a" d="M-16 0v-16h32V0z"/><path fill="#a5553a" d="${RANGE(6).map((i) => `M${-16 + i * 5.700} -16v-3.500h3.500v3.500z`).join('')}"/><path fill="#4a2a20" d="${[-13, -3.500, 6].map((x) => arch(x, 0, 7, 11)).join('')}"/>`;
 /** niedokończona fasada San Petronio: środek podstawy w (0, 0) */
