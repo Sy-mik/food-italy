@@ -72,15 +72,17 @@ function draw(o: OgImage): Uint8Array {
   const x = scene ? 662 : pics ? 578 : 110, max = OG_W - 84 - x;
   const t = fit(o.title, max, 3, [88, 80, 70, 62, 54, 46, 40]), lh = t.size * 1.06;
   const sub = o.sub ? fit(o.sub, max, 2, [34, 30, 26], 'Libre Franklin') : { size: 0, out: [] };
+  // podpis nad nazwą (kilka prowincji bywa długich): najwyżej dwa wiersze; zapas 12% na odstępy między literami
+  const k = fit(o.kicker.toUpperCase(), max * 0.88, 2, [27, 24, 21, 18], 'Libre Franklin'), kh = (k.out.length - 1) * k.size * 1.25;
   // blok tekstu na środku wysokości kartki, nad podpisem strony
-  const h = 48 + t.out.length * lh + (sub.out.length ? 22 + sub.out.length * sub.size * 1.3 : 0);
+  const h = 48 + kh + t.out.length * lh + (sub.out.length ? 22 + sub.out.length * sub.size * 1.3 : 0);
   let y = 290 - h / 2 + 26;
-  const lines = [text(o.kicker.toUpperCase(), x, y, 27, ACCENT, 'Libre Franklin', ' letter-spacing="2"')];
-  y += 22 + t.size * 0.8;
+  const lines = k.out.map((l, i) => text(l, x, y + i * k.size * 1.25, k.size, ACCENT, 'Libre Franklin', ' letter-spacing="2"'));
+  y += kh + 22 + t.size * 0.8;
   for (const l of t.out) { lines.push(text(l, x, y, t.size, INK)); y += lh; }
   y += 22 - t.size * 0.8 + sub.size * 0.8;
   for (const l of sub.out) { lines.push(text(l, x, y, sub.size, MUTED, 'Libre Franklin')); y += sub.size * 1.3; }
-  const r = new Resvg(svg(`<defs><filter id="sh" x="-3%" y="-3%" width="110%" height="110%" color-interpolation-filters="sRGB"><feDropShadow dx="6" dy="9" stdDeviation="5" flood-color="${INK}" flood-opacity=".38"/></filter></defs>
+  const r = new Resvg(svg(`<defs><filter id="sh" x="-15%" y="-15%" width="135%" height="135%" color-interpolation-filters="sRGB"><feDropShadow dx="6" dy="9" stdDeviation="5" flood-color="${INK}" flood-opacity=".38"/></filter></defs>
     <rect width="${OG_W}" height="${OG_H}" fill="${SEA}"/>${waves}<polygon points="${CARD}" transform="translate(8 11)" fill="#173e4c" fill-opacity=".55"/><polygon points="${CARD}" fill="${PAPER}"/>
     ${tape(70, 58, -36)}${tape(OG_W - 70, 58, 36)}${pics}${lines.join('')}
     <path d="M${x} 520h90" stroke="${INK}" stroke-width="3"/>${text('Flavours of Italy', x, 563, 34, INK)}`), { font });

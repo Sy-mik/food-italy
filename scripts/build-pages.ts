@@ -69,7 +69,8 @@ const plate = (id: string) => {
 };
 const dishLink = (d: Dish) => `<a href="${BASE}dish/${d.id}/">${esc(d.name.it)}</a>`;
 const about = (d: Dish) => d.description.en ?? '';
-const from = (d: Dish, code: string) => [...(d.place ? [d.place] : (d.provinces ?? []).map((p) => PROVINCE_NAMES[p] ?? p)).map(cityName), regionName(code)].filter(Boolean).join(', ');
+/** skąd jest danie: miejsce albo prowincje i region; z nazw dwujęzycznych tylko włoska („Bolzano/Bozen”), a Dolina Aosty bez prowincji, bo to cały region */
+const from = (d: Dish, code: string) => [...(d.place ? [d.place] : (d.provinces ?? []).filter((p) => p !== 'AO').map((p) => (PROVINCE_NAMES[p] ?? p).split('/')[0])).map(cityName), regionName(code)].filter(Boolean).join(', ');
 
 const urls: string[] = [''], pictures: OgImage[] = [];
 const heads = new Map<string, string>();
