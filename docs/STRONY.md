@@ -5,10 +5,12 @@ Aplikacja ma adresy z `#` (`#dish/carbonara`), których wyszukiwarka nie traktuj
 - `dish/<id>/` – strona każdego dania: opis, ilustracja, przewodnik (`guide`, jeśli danie go ma), podpisy z planszy miasta (z linkiem do niej), gdzie zjeść, co wypić, inne dania regionu, źródła,
 - `region/<nazwa>/` – strona każdego regionu z listą dań,
 - `place/<miasto>/<miejsce>/` – strona każdego miejsca z planszy stolicy (B-264, 174 strony): scena z dużej karty (`scene.svg`), opis, dania, ciekawostki, inne miejsca regionu, źródła. Bez miejsc ukrytych (`chip: false`). Kolory scen generator bierze z klas `.c-*` w `regions/flat/flat.css`,
-- `dishes/` – spis wszystkich dań (link w stopce panelu, po nim robot trafia do reszty),
+- `dishes/` – spis wszystkich dań (link w stopce panelu, po nim robot trafia do reszty; ten sam link stoi w `index.html`, więc działa też bez uruchamiania kodu),
 - `sitemap.xml` i `pages.css` (`src/tokens.css` + `src/pages.css`).
 
 Treść pochodzi tylko z `data/` i z opisów miejsc na planszach stolic (`src/explainers/capitals/cities/`), więc nowe danie dostaje stronę samo. Generator przerywa build, gdy dwie strony mają ten sam tytuł lub opis albo gdy link prowadzi do pliku, którego nie ma.
+
+Rysunek dania na stronie i na obrazku podglądu jest ten sam co w aplikacji: w stylu okładek (`src/illustrations/cover/`), a gdy danie go nie ma, zwykła ilustracja.
 
 Przycisk na stronie otwiera danie na mapie (`#dish/<id>`). Adresy w aplikacji się nie zmieniły.
 

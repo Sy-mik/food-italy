@@ -78,7 +78,8 @@
       </div>
       <aside class="sheet" id="sheet">
         <button class="sheet-handle" id="sheet-handle" aria-controls="panel"><span></span></button>
-        <div class="panel" id="panel" aria-live="polite"></div>
+        <!-- link do spisu dań jest już w HTML, żeby wyszukiwarka doszła do stron dań bez uruchamiania kodu (docs/STRONY.md); aplikacja zastępuje go panelem -->
+        <div class="panel" id="panel" aria-live="polite"><p class="panel-credits"><a href="%BASE_URL%dishes/">All dishes, region by region</a></p></div>
       </aside>
     </main>
     <!-- dolny pasek: tylko telefon (docs/PLAN-UX.md, krok 7) -->
