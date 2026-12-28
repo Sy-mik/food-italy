@@ -8,7 +8,7 @@
 import type { TagInfo } from '../explainers/capitals/engine';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { stillVig } from '../panel';
-import { DIORAMA } from '../demo-flags';
+import { DECOR } from '../demo-flags';
 import { REGION_CAPITALS } from '../region-capitals';
 import { PLOT_WHERE } from '../explainers/capitals/plot-geo';
 import { createFlatCard, type FlatCard } from '../explainers/capitals/regions/flat/card';
@@ -63,7 +63,7 @@ function load(code: string): Promise<Loaded | null> {
   if (!p) {
     p = (CARD_DATA[code]?.() ?? Promise.resolve(null)).then(async (d) => {
       if (!d) return null;
-      const R = DIORAMA ? await (await import('../explainers/capitals/regions/flat/dio-vigs')).withDio(d[0]) : d[0], tags = d[1], TAGS: (TagInfo | null)[] = [null, ...tags];
+      const R = DECOR ? await (await import('../explainers/capitals/regions/flat/dio-vigs')).withDio(d[0]) : d[0], tags = d[1], TAGS: (TagInfo | null)[] = [null, ...tags];
       const card = createFlatCard(R, TAGS, {
         // nad całą stroną (także nad panelem i kartą od dołu na telefonie): fm-card-over w flat.css
         place: () => ({ parent: document.body, phone: !!ops?.phone(), cls: 'fm-card-over' }),

@@ -1,4 +1,4 @@
-// Diorama (tylko z ?dio=on) Piemontu, Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
+// Oprawa dioramy na płaskiej mapie (domyślna, B-277) i pełna diorama (tylko z ?dio=on) Piemontu, Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
 // spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173 [miasta po przecinku]
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -32,6 +32,33 @@ async function region(city, code, land, hole, motion = 'reduce') {
   console.log(`ok ${city}, ruch ${motion}`);
 }
 // po kolei: kilkanaście stron naraz nie mieściło się w 30 s
+// domyślnie (B-277): rama, roślina i winiety dioramy, ale teren z płaskiej mapy; ?dio=off bez oprawy
+async function framed(city, phone) {
+  const c = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
+  const p = await c.newPage(), errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto(`${B}/#explainer/capitals/${city}`);
+  const frame = p.locator(phone ? '.fm-paper .fm-frame' : '#map-wrap.dio-frame .map-frame');
+  await frame.waitFor({ state: 'attached' });
+  assert.match(await frame.getAttribute('class'), /fm-frame/, `${city}: rama`);
+  assert.equal(await frame.locator('.region-plant').count(), PLANTLESS.includes(city) ? 0 : 1, `${city}: roślina w rogu`);
+  assert.equal(await p.locator('.seamless-dio, .fm-dio, .fm-dio-on').count(), 0, `${city}: teren płaskiej mapy`);
+  // karteczki miejsc na telefonie nie wchodzą pod ramę
+  if (phone) {
+    await p.waitForTimeout(2500);
+    const [all, cut] = await p.evaluate(() => { const rs = [...document.querySelectorAll('.cp .place-icons .pi-label')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+      return [rs.length, rs.filter((r) => r.left < 11 || r.right > innerWidth - 11).length]; });
+    assert.ok(all > 3, `${city}: karteczki miejsc na mapie (${all})`);
+    assert.equal(cut, 0, `${city}: karteczki pod ramą`);
+  }
+  assert.deepEqual(errs, []);
+  await p.goto(`${B}/?dio=off#explainer/capitals/${city}`);
+  await p.locator(phone ? '.fm-paper .fm-veil' : '#map.region-focus .seamless-stickers').first().waitFor({ state: 'attached' });
+  assert.equal(await p.locator('#map-wrap.dio-frame, .fm-paper .fm-frame').count(), 0, `${city}: ?dio=off bez ramy`);
+  await c.close();
+  console.log(`ok ${city}, oprawa na płaskiej mapie${phone ? ', telefon' : ''}`);
+}
+const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli'];
 const only = process.argv[3]?.split(',');
 for (const run of [
   ['torino', '01', [30, 0]],
@@ -50,4 +77,5 @@ for (const run of [
   ['napoli', '15', [0, -30]],
   ['napoli', '15', [50, 50], undefined, 'no-preference'],
 ]) if (!only || only.includes(run[0])) await region(...run).catch((e) => { console.error(run[0], e.message); process.exitCode = 1; });
+for (const city of FRAMED) if (!only || only.includes(city)) for (const phone of [false, true]) await framed(city, phone).catch((e) => { console.error(city, e.message); process.exitCode = 1; });
 await browser.close();
