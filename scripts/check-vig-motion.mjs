@@ -98,7 +98,8 @@ if (out === 'flat') {
       if (!at) { console.log(`zasłonięta: ${c} ${n}`); continue; }
       await p.mouse.move(...at); await expect(p, sel, [n], `${c}: kursor na ${n}`); await p.waitForTimeout(300);
       const clip = await p.evaluate(([sel, n]) => { const r = [...document.querySelectorAll(`${sel} .pi-place`)].find((e) => e.querySelector('text').textContent === n).querySelector('.pi-art').getBoundingClientRect(); return { x: Math.max(0, r.x), y: Math.max(0, r.y), width: r.width, height: r.height }; }, [sel, n]), shots = [];
-      for (let i = 0; i < 3; i++) { shots.push(await p.screenshot({ clip })); await p.waitForTimeout(600); }
+      // nierówne odstępy: przy równych (ok. 0,7 s ze zrzutem) flagi o okresie 1,4 s wychodziły na każdym zrzucie tak samo
+      for (const wait of [350, 550, 0]) { shots.push(await p.screenshot({ clip })); await p.waitForTimeout(wait); }
       weak.push([await diff(shots), c, n]);
       if (dir) await import('node:fs').then((f) => f.writeFileSync(`${dir}/flat-${c}-${n}.png`, shots[2]));
     }
