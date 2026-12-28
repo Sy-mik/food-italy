@@ -33,7 +33,7 @@ const VIG: Record<string, string> = {
     <path class="c-green2 o" d="M0 80V52c20-24 60-24 100 0v28z"/>
     ${house(30, 48, 12, 10, 'c-cream', 'c-roof')}${house(44, 46, 12, 12, 'c-stone2', 'c-roof')}${tower(58, 46, 7, 22, 'c-pink', 'pyr')}${house(68, 50, 10, 9, 'c-cream', 'c-roof')}
     <path class="c-wood o" d="M6 78V50h1.6v28zM74 78V50h1.6v28zM6 50h70v1.6H6z"/>
-    ${[18, 34, 50, 64].map((x) => `<path class="l" d="M${x} 51.6v2"/>${ham(x, 54, 0.7)}`).join('')}`,
+    ${[18, 34, 50, 64].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.6}s"><path class="l" d="M${x} 51.6v2"/>${ham(x, 54, 0.7)}</g>`).join('')}`,
   // Sauris: wieś w górach nad sztucznym jeziorem, wędzarnia z dymem bukowym, talerz cjarsons z masłem
   sauris: `
     ${mountain(0, 42, 60, 36, 'c-rockg', true)}${mountain(46, 42, 54, 30, 'c-rock', false)}
@@ -57,7 +57,7 @@ const VIG: Record<string, string> = {
     <path class="c-water o" d="M44 80c4-12 8-20 6-34h4c2 14-2 22-6 34z"/>
     ${house(6, 58, 12, 10, 'c-cream', 'c-roof')}${tower(20, 58, 6, 16, 'c-stone2', 'pyr')}${house(72, 58, 12, 10, 'c-stone2', 'c-roof')}${fir(90, 58, 0.8)}
     ${table(54, 80, 44, 'c-white', 8)}
-    <path class="c-bread o" d="M62 71c0-5 6-8 12-8s12 3 12 8c0 4-4 6-8 6-6 0-10-3-10-7 0-3 2-5 6-5 3 0 5 2 5 4"/><path class="l" d="M68 68c2-2 8-2 10 1M70 72c2 2 8 2 10 0"/>`,
+    <path class="c-bread o" d="M62 71c0-5 6-8 12-8s12 3 12 8c0 4-4 6-8 6-6 0-10-3-10-7 0-3 2-5 6-5 3 0 5 2 5 4"/><path class="l" d="M68 68c2-2 8-2 10 1M70 72c2 2 8 2 10 0"/>${smoke(74, 61, 3)}`,
   // Val Tramontina: kamienny dom w górskiej dolinie, palenisko z półką, kulki pitiny w mące kukurydzianej
   tramontina: `
     ${mountain(0, 44, 56, 34, 'c-rockg', false)}${mountain(46, 44, 54, 30, 'c-rock', false)}
@@ -65,7 +65,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone2 o" d="M4 66V48h30v18z"/><path class="c-roof o" d="M0 49l19-10 19 10z"/><path class="c-dark o" d="M12 66V54h10v12z"/>${fir(44, 62, 0.8)}
     <path class="c-stone o" d="M56 80V44h40v36z"/><path class="c-dark o" d="M62 80V58h28v22z"/><path class="c-wood o" d="M60 62h32v2H60z"/>
     ${[66, 72, 78, 84].map((x) => `<circle class="c-wheat o" cx="${x}" cy="60" r="2.2"/>`).join('')}
-    <path class="c-fire o" d="M68 80c0-6 3-8 6-8s6 2 6 8z"/><path class="c-flame a-flame" d="M71 80c0-4 1.5-6 3-6s3 2 3 6z"/>${smoke(74, 56, 2)}`,
+    <path class="c-fire o" d="M68 80c0-6 3-8 6-8s6 2 6 8z"/><path class="c-flame a-flame" d="M71 80c0-4 1.5-6 3-6s3 2 3 6z"/>${smoke(74, 45, 3)}`,
 };
 
 const { poly } = (() => { const [c0, c1] = GEO.center; const kx = 111.32 * Math.cos((c0 * Math.PI) / 180);

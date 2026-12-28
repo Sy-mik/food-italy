@@ -235,11 +235,15 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
       for (const h of hits) if (h.rects.some((r) => inR(p, r))) return h.tag;
       return 0;
     }
+    // stolica nie ma numeru miejsca, więc kursor nad nią zgłasza osobno hoverCity
+    let hlKey = '', overCity = false;
+    const mark = () => icons?.highlight(overCity ? R.city : hlKey);
     return {
       root: wrap, tagAt,
+      hoverCity(v) { if (v !== overCity) { overCity = v; mark(); } },
       dishAt: icons ? (x, y) => icons.pick(toMap(x, y))?.dish : undefined,
       cityAt: icons ? (x, y) => icons.pick(toMap(x, y))?.key === R.city : undefined,
-      highlight(tag) { icons?.highlight(tag ? `${R.city}/${TAGS[tag]?.id}` : ''); wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
+      highlight(tag) { hlKey = tag ? `${R.city}/${TAGS[tag]?.id}` : ''; mark(); wrap.querySelectorAll('.fm-pl').forEach((g) => g.classList.toggle('on', +(g as SVGElement).dataset.tag! === tag)); },
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
         ro.disconnect(); clearTimeout(settle); base?.destroy();
@@ -258,7 +262,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     const cam = el.querySelector<SVGGElement>('svg > g')!;
     let k = 0;
     const edge = dio ? 16 : 0; // karteczki nie wchodzą pod ramę (12 px na telefonie, flat.css)
-    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at, laid: (hit) => settleNames(wrap, hit),
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at, home: () => Math.min(stage.clientWidth / VW, stage.clientHeight / VH), laid: (hit) => settleNames(wrap, hit),
       view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x + edge, r.right + x - edge]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);
@@ -277,8 +281,15 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   }
   const px = (b: number[]): [number, number, number, number] => [(b[0] - VX) * U, (b[1] - VY) * U, (b[2] - VX) * U, (b[3] - VY) * U];
   // kursor ręki nad miejscem (board.signAt nic nie zwraca, więc capitals/index.ts zostawia kursor domyślny)
-  const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !card.isOpen()) cv.style.cursor = layer.tagAt(e.clientX, e.clientY) || layer.cityAt?.(e.clientX, e.clientY) ? 'pointer' : ''; };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || card.isOpen()) return;
+    const city = !!layer.cityAt?.(e.clientX, e.clientY);
+    layer.hoverCity?.(city);
+    cv.style.cursor = city || layer.tagAt(e.clientX, e.clientY) ? 'pointer' : '';
+  };
+  const onLeave = () => layer.hoverCity?.(false);
   cv.addEventListener('pointermove', onMove);
+  cv.addEventListener('pointerleave', onLeave);
 
   /* ---------- ruch: rożen (pętla) i przerwa w animacjach, gdy otwarta jest duża karta ---------- */
   let spits: Spit[] = [], raf = 0, cardOpen = false;
@@ -376,7 +387,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     size: [W, H], tags: TAGS, T,
     destroy() {
       card.destroy(); cancelAnimationFrame(raf);
-      window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); raf = 0; layer.destroy(); cv.removeEventListener('pointermove', onMove);
+      window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); raf = 0; layer.destroy(); cv.removeEventListener('pointermove', onMove); cv.removeEventListener('pointerleave', onLeave);
       cv.style.cursor = '';
       if (current === me) current = null;
     },

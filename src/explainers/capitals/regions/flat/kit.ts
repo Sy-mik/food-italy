@@ -10,6 +10,13 @@ const dl = (d: number) => (d ? ` style="animation-delay:${d}s"` : '');
 export const puff = (x: number, y: number, r: number, d: number) => `<circle class="a-smoke" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="${r}" fill="#ddd5c6"/>`;
 export const smoke = (x: number, y: number, r = 2.4) => puff(x, y, r, 0) + puff(x, y, r, -1.2) + puff(x, y, r, -2.4);
 
+/** płatki śniegu, cukier puder, kakao: kropki klasy `cls` spadające z punktów `pts` */
+export const flakes = (pts: number[][], cls = 'd-wool', r = 1.5) => pts.map(([x, y], i) => `<circle class="${cls} a-fall" style="animation-delay:${((-i * 1.1) % 2.8).toFixed(1)}s" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+/** błysk złota: czteroramienna iskra o środku w (x, y) */
+export const glint = (x: number, y: number, r = 5) => `<path class="d-fire3 a-glint" d="M${x} ${y - r}l${r * 0.25} ${r * 0.75} ${r * 0.75} ${r * 0.25}-${r * 0.75} ${r * 0.25}-${r * 0.25} ${r * 0.75}-${r * 0.25}-${r * 0.75}-${r * 0.75}-${r * 0.25} ${r * 0.75}-${r * 0.25}z"/>`;
+/** ptak w locie, skrzydła rozpostarte na 12 × s */
+export const bird = (x: number, y: number, s = 1, c = 'c-dark') => `<g ${T(x, y, s)}><g class="a-bob"><path class="${c} o" d="M-7-2C-4.5-3.8-2-2.6 0-.4 2-2.6 4.5-3.8 7-2 4.5-2 2.6-.4 1.1 1.2L1.8 3.8H-1.8L-1.1 1.2C-2.6-.4-4.5-2-7-2z"/><circle class="${c}" cx="0" cy="-1" r="1.1"/></g></g>`;
+
 /* ---------- drzewa ---------- */
 /** okrągłe drzewo liściaste (dąb, kasztan) */
 export const tree = (x: number, y: number, s = 1, c = 'c-green2', d = 0) => `<g ${T(x, y, s)}><path class="c-wood o" d="M-1 0v-7h2v7z"/><g class="a-sway"${dl(d)}><path class="${c} o" d="M-8-6c-3-6 2-11 7-10 2-5 10-5 12 0 4 1 5 7 2 10-4 2-17 2-21 0z"/></g></g>`;

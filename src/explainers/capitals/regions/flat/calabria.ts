@@ -41,7 +41,7 @@ export const VIG_CALABRIA: Record<string, string> = {
     <path class="c-stone o" d="M38 60h10v-12h-10zM48 58h9V44h-9zM88 62h8V50h-8z"/><path class="c-cream o" d="M57 56h9V40h-9z"/>
     <path class="c-roof o" d="M37 48l6-4 6 4zM47 44l5.5-4 5.5 4zM56 40l5.5-4 5.5 4zM87 50l5-3.5 5 3.5z"/>
     <path class="c-white o" d="M76 60V44h12v16z"/><path class="c-concrete2 o" d="M76.6 44a5.4 5.4 0 0 1 10.8 0z"/><path class="c-concrete2 o" d="M81.2 38.6v-3h1.6v3z"/><path class="c-dark o" d="M80.4 60v-5a1.6 1.6 0 0 1 3.2 0v5z"/><circle class="c-dark o" cx="82" cy="49" r="1.3"/>
-    <path class="c-stone2 o" d="M66 58V22h10v36z"/><path class="c-stone o" d="M65 22l6-8 6 8z"/><path class="l" d="M71 14V6"/><path class="c-red o a-flag" d="M71.5 6.5h8l-2.4 2.5 2.4 2.5h-8z"/>
+    <path class="c-stone2 o" d="M66 58V22h10v36z"/><path class="c-stone o" d="M65 22l6-8 6 8z"/><path class="l" d="M71 14V6"/><path class="c-red o a-flag" d="M71.5 5h15l-4 4 4 4h-15z"/>
     <path class="c-dark o" d="M69 30a2 2 0 014 0v4h-4zM69 42a2 2 0 014 0v4h-4z"/>
     <path class="l" d="M40 52h2M44 52h2M40 56h2M44 56h2M50 48h2M54 48h2M50 52h2M54 52h2M59 44h2M63 44h2M59 49h2M63 49h2M90 54h1.6M93 54h1.6"/>
     <path class="c-stone o" d="M36 66h56v4H36z"/><path class="c-stone2 o" d="M40 70h48v6H40z"/><path class="l" d="M46 70v6M54 70v6M62 70v6M70 70v6M78 70v6"/>`,

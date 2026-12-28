@@ -66,7 +66,7 @@ const VIG: Record<string, string> = {
     <path class="c-dark o" d="M42 70V60a5 5 0 0110 0v10z"/><path class="l" d="M30 26q17-6 34 0"/>
     <path class="c-white o" d="M76 70V52h22v18z"/><path class="c-glass o" d="M79 66v-8h7v8z"/>
     <path class="c-red o" d="M74 52h26l-2 5H76z"/><path class="c-white o" d="M79 52h4l-.4 5h-3.4zM88 52h4l.4 5h-4z"/>
-    ${table(4, 80, 16, 'c-white', 7)}${pasticciotto(8, 72)}${pasticciotto(15, 72)}<path class="c-white o" d="M11 71.6h2.4v-2.4H11z"/>`,
+    ${table(4, 80, 16, 'c-white', 7)}${pasticciotto(8, 72)}${pasticciotto(15, 72)}<path class="c-white o" d="M11 71.6h2.4v-2.4H11z"/>${smoke(12, 67, 4.2)}`,
 };
 
 const { poly } = lonlat(GEO.center);

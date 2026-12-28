@@ -12,7 +12,7 @@
 // wykuty pod domem w Monferrato; białe krowy piemonckie, namiot jarmarku i kocioł bollito w Carrù.
 import GEO from '../data/piemonte.flat.json';
 import { compass, scaleBar } from './art';
-import { cauldron, cheeseShelf, cow, house, mountain, person, tree, vines } from './kit';
+import { cauldron, cheeseShelf, cow, house, mountain, person, tree, vines, flag } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Piedmont as a paper map, north at the top: the land cut from stacked sheets of paper, darkest on the Alps that ring it on three sides, from Monviso to the Ossola, and pale on the plain and the hills of the Langhe and the Monferrato, with the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and Turin’s own places are four stamps west of the city. Pick a place to open its big card.';
@@ -33,7 +33,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone3 o" d="M38 31.6l12-18 12 18z"/><path class="l" d="M44 31.6l6-12M56 31.6l-6-12"/>
     <path class="c-stone2 o" d="M46.4 14V9h7.2v5z"/><path class="c-stone3 o" d="M48.8 9L50 0l1.2 9z"/>
     <path class="c-ochre o" d="M0 72V58h100v14z"/><path class="c-roof o" d="M-2 58h104v-2.6H-2z"/>
-    ${Array.from({ length: 10 }, (_, i) => `<path class="c-dark o" d="M${3 + i * 10} 72v-6a3.6 3.6 0 017.2 0v6z"/>`).join('')}<path class="l" d="M0 62h100"/>`,
+    ${Array.from({ length: 10 }, (_, i) => `<path class="c-dark o" d="M${3 + i * 10} 72v-6a3.6 3.6 0 017.2 0v6z"/>`).join('')}<path class="l" d="M0 62h100"/><g transform="translate(14 55.4) scale(2)">${flag(0, 0, 'c-blue', 'c-yellow', 'c-blue')}</g><g transform="translate(78 55.4) scale(2)">${flag(0, 0, 'c-blue', 'c-yellow', 'c-blue')}</g>`,
   // Langhe: winnice Nebbiolo na wzgórzu, leszczyny, dęby i człowiek wykopujący białą truflę
   langhe: `
     <path class="c-green o" d="M0 50c14-10 32-14 50-10 20-8 38-6 50 2v38H0z"/>
@@ -41,7 +41,7 @@ const VIG: Record<string, string> = {
     ${hazel(66, 56, 0)}${hazel(78, 54, -1)}${hazel(90, 56, -2)}
     <path class="c-green2 o" d="M0 80V68h100v12z"/>
     ${tree(14, 76, 1.05, 'c-green2', 0)}${tree(84, 78, 1.1, 'c-green2', -1.4)}
-    ${person(48, 78, 0.9, 'c-brown', 'down', 'c-dark')}<path class="c-wood o" d="M52 70l6 8-.8.6-6-8z"/><circle class="c-cream o" cx="60" cy="78" r="1.6"/>`,
+    <g class="a-bob">${person(48, 78, 0.9, 'c-brown', 'down', 'c-dark')}<path class="c-wood o" d="M52 70l6 8-.8.6-6-8z"/></g><circle class="c-cream o" cx="60" cy="78" r="1.6"/>`,
   // Valle Grana: letnie pastwisko pod szczytami, kamienna chata, krążki Castelmagno na półkach, krowy
   castelmagno: `
     ${mountain(0, 50, 56, 40, 'c-rockg', true)}${mountain(40, 50, 60, 44, 'c-rockg', true)}
@@ -52,7 +52,7 @@ const VIG: Record<string, string> = {
   monferrato: `
     <path class="c-green o" d="M0 46c20-8 40-10 60-6 18-4 30-2 40 2v38H0z"/>
     ${vines(4, 48, 44, 6, 'c-vine')}${vines(6, 54, 42, 6, 'c-vine')}
-    <path class="c-redearth o" d="M0 80V60h48v20z"/>${[4, 12, 20, 28, 36].map((x) => cardoon(x, 76)).join('')}${[8, 16, 24, 32, 40].map((x) => cardoon(x, 68)).join('')}
+    <path class="c-redearth o" d="M0 80V60h48v20z"/>${[4, 12, 20, 28, 36].map((x, i) => `<g class="a-sway" style="animation-delay:${-i * 0.6}s">${cardoon(x, 76)}</g>`).join('')}${[8, 16, 24, 32, 40].map((x, i) => `${cardoon(x, 68)}`).join('')}
     <path class="c-sand o" d="M52 80V58h48v22z"/>${house(56, 58, 38, 16, 'c-cream', 'c-roof')}
     <path class="c-dark o" d="M62 80V67c0-3 4-5 12-5s12 2 12 5v13z"/>${[66, 70, 74, 78, 82].map((x) => `<path class="c-green2 o" d="M${x} 78v-6h2v6z"/>`).join('')}<path class="c-wood o" d="M64 72h20v1H64z"/>`,
   // Carrù: białe krowy rasy piemonckiej na jarmarku, namiot z kotłem bollito

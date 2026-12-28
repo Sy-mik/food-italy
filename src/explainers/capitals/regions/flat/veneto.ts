@@ -13,7 +13,7 @@
 // Burano, łódź rybacka i fioletowe karczochy Sant’Erasmo. Gondola w winiecie Wenecji nie jest z tekstów (dodana).
 import GEO from '../data/veneto.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
-import { boat, cauldron, cheeseShelf, cow, dome, flatHouse, house, mountain, ripples, sea, table, tower } from './kit';
+import { boat, cauldron, cheeseShelf, cow, dome, flatHouse, house, mountain, ripples, sea, table, tower, flakes, smoke } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of the Veneto as a paper map, north at the top: the land cut from stacked sheets of paper, pale on the plain and darker up the Prealps and the Dolomites to the Marmolada, with Venice in its lagoon, Lake Garda on the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the city’s own places are three stamps in the sea east of the lagoon. Pick a place to open its big card.';
@@ -41,21 +41,21 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V60h100v20z"/><path class="c-white" d="M2 66h14M30 70h10M70 66h12" stroke="#f6efe2" stroke-width="1.4" stroke-linecap="round"/>
     <path class="c-wood o" d="M14 70V34h72v36z"/><path class="c-roof o" d="M10 35l40-16 40 16z"/><path class="c-dark o" d="M20 70V40h60v30z"/>
     <path class="c-water o" d="M24 70v-8h22v8zM54 70v-8h22v8z"/>
-    ${[28, 34, 40, 58, 64, 70].map((x) => radicchio(x, 64)).join('')}`,
+    ${[28, 34, 40, 58, 64, 70].map((x, i) => `<g${i % 2 ? '' : ` class="a-sway" style="animation-delay:${-i * 0.6}s"`}>${radicchio(x, 64)}</g>`).join('')}${ripples([[26, 67], [57, 67]])}`,
   // Treviso: osteria pod portykiem, taca tiramisù na stole
   tiramisu: `
     <path class="c-stone o" d="M0 80V70h100v10z"/>
     <path class="c-ochre o" d="M0 70V36h100v34z"/><path class="c-roof o" d="M-2 36h104v-3H-2z"/>
     ${[4, 28, 52, 76].map((x) => `<path class="c-cream o" d="M${x} 70V48a10 10 0 0120 0v22z"/>`).join('')}<path class="c-glass o" d="M8 40h6v5H8zM32 40h6v5h-6zM56 40h6v5h-6zM80 40h6v5h-6z"/>
-    ${table(26, 80, 48)}<path class="c-white o" d="M32 71.6h36v-6H32z"/><path class="c-cream o" d="M33 66h34v-3H33z"/><path class="c-choc o" d="M33 63h34v-1.6H33z"/>`,
+    ${table(26, 80, 48)}<path class="c-white o" d="M32 71.6h36v-6H32z"/><path class="c-cream o" d="M33 66h34v-3H33z"/><path class="c-choc o" d="M33 63h34v-1.6H33z"/>${flakes([[37, 46], [45, 42], [53, 46], [61, 42]], 'c-choc', 1.8)}`,
   // Werona: łuki Areny, piekarnia z wysokimi gwiaździstymi formami, pandoro pod cukrem na ladzie
   pandoro: `
     <path class="c-stone o" d="M0 80V70h100v10z"/>
     <path class="c-pink o" d="M0 70V38c14-4 30-6 48-6v38z"/><path class="c-stone2 o" d="M0 50c14-3 30-4 48-4v2c-18 0-34 1-48 4z"/>
     ${[4, 14, 24, 34].map((x) => `<path class="c-dark o" d="M${x} 70v-10a3.6 3.6 0 017.2 0v10zM${x} 44v-3a3 3 0 016 0v3z"/>`).join('')}
-    <path class="c-cream o" d="M52 70V40h46v30z"/><path class="c-roof o" d="M50 41l25-10 25 10z"/><path class="c-dark o" d="M56 70V48h18v22z"/>
+    <path class="c-cream o" d="M52 70V40h46v30z"/><path class="c-roof o" d="M50 41l25-10 25 10z"/><path class="c-dark o" d="M56 70V48h18v22z"/><g class="a-flame"><path class="c-fire o" d="M58 70c-1-6 2-9 4-14 1 3 2 4 3 6 1-3 2-5 4-7 0 5 4 9 3 15z"/></g>
     <path class="c-wood o" d="M76 70v-10h20v10z"/>${pandoro(81, 60, 0.9)}${pandoro(91, 60, 0.9)}
-    ${[60, 66, 72].map((x) => `<path class="c-copper o" d="M${x - 2.6} 66l1-8h3.2l1 8z"/>`).join('')}`,
+    ${[60, 66, 72].map((x) => `<path class="c-copper o" d="M${x - 2.6} 66l1-8h3.2l1 8z"/>`).join('')}${flakes([[78, 36], [84, 34], [90, 36], [95, 38]], 'c-white', 1.8)}${smoke(68, 31, 3.4)}`,
   // Asiago: malga na płaskowyżu, miedziany kocioł, krążki na półkach, krowy na łące
   asiago: `
     ${mountain(0, 50, 50, 26, 'c-rockg', false)}${mountain(46, 50, 54, 22, 'c-rockg', false)}
@@ -69,7 +69,7 @@ const VIG: Record<string, string> = {
     <path class="c-marble o" d="M4 68V40h56v28z"/><path class="c-teal o" d="M2 40c6-12 18-18 30-18s24 6 30 18z"/>
     ${[8, 20, 32, 44].map((x) => `<path class="c-dark o" d="M${x} 68v-10a4 4 0 018 0v10zM${x + 1} 52v-6a3 3 0 016 0v6z"/>`).join('')}
     <path class="c-cream o" d="M64 68V44h34v24z"/><path class="c-wood o" d="M64 48h34v1.4H64z"/>
-    ${[69, 76, 83, 90].map((x) => `<path class="c-straw o" d="M${x} 49.4h4l-.6 12-1.4 2-1.4-2z"/>`).join('')}
+    ${[69, 76, 83, 90].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.6}s"><path class="c-straw o" d="M${x} 49.4h4l-.6 12-1.4 2-1.4-2z"/></g>`).join('')}
     <path class="c-redearth o" d="M30 80c0-4 4-6 10-6s10 2 10 6z"/><path class="c-white o" d="M32 74.6h16v1.4H32z"/>`,
   // laguna: kolorowe domy Burano z krzywą dzwonnicą, łódź rybaka, fioletowe karczochy Sant’Erasmo
   laguna: `

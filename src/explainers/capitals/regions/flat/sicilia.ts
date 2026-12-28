@@ -16,7 +16,7 @@
 // między murami z kamienia na sucho i bloki Ragusano zawieszone parami na belce.
 import GEO from '../data/sicilia.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
-import { boat, cow, crate, dome, dryWall, house, mountain, olive, palm, ripples, sea, smoke, table, tower, tree, vines, awning } from './kit';
+import { boat, cow, crate, dome, dryWall, house, mountain, olive, palm, ripples, sea, smoke, table, tower, tree, vines, awning, flakes } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Sicily as a paper map, north at the top: the island is cut from stacked sheets of paper, pale on the coast and darker up the Peloritani, the Nebrodi and the Madonie to Etna, with the Aeolian Islands in the north-east and the tip of Calabria left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the five places inside Palermo are stamps in the sea east of the city. Pick a place to open its big card.';
@@ -30,8 +30,8 @@ const octopus = (x: number, y: number) => `<ellipse class="c-white o" cx="${x}" 
 const saltHeap = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="c-white o" d="M-8 0c1-6 4-8 8-8s7 2 8 8z"/><path class="c-wood o" d="M-8-9h1v9h-1zM7-9h1v9H7z"/><path class="c-roof o" d="M-10-9l10-5 10 5z"/></g>`;
 /** krzew kaparowy na tarasie: zielony kopczyk z białymi kwiatami i pączkami */
 const caper = (x: number, y: number) => `<path class="c-green2 o" d="M${x - 6} ${y}c-1-4 1-6 3-6 1-2 5-2 6 0 2 0 4 2 3 6z"/><path class="l" d="M${x - 2} ${y}v-4M${x + 2} ${y}v-3"/><path class="c-pink o" d="M${x - 3} ${y - 6.400}h2.200v1.800h-2.200zM${x + 2} ${y - 5}h2.200v1.800h-2.200z"/>`;
-/** wiatrak solny: wieża i cztery żagle */
-const windmill = (x: number, y: number) => `${tower(x, y, 8, 18, 'c-white', 'dome', 'c-roof')}<path class="l" d="M${x + 4} ${y - 17}l-9-7M${x + 4} ${y - 17}l9 7M${x + 4} ${y - 17}l7-9M${x + 4} ${y - 17}l-7 9"/><path class="c-cream o" d="M${x + 4} ${y - 17}l-9-7 2-2 7 9zM${x + 4} ${y - 17}l9 7-2 2-7-9z"/>`;
+/** wiatrak solny: wieża i cztery żagle, które się obracają */
+const windmill = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${tower(0, 0, 8, 18, 'c-white', 'dome', 'c-roof')}<g transform="translate(4 -17)"><g class="a-turn">${[0, 90, 180, 270].map((r) => `<path class="c-cream o" transform="rotate(${r})" d="M-.5 0v-12h4v9H.5v3z"/><path class="l" transform="rotate(${r})" d="M0 0v-12"/>`).join('')}</g></g></g>`;
 /** czarna łódź tonnary: długa, z dziobem */
 const tunaBoat = (x: number, y: number, s = 1, f = 1) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})"><g class="a-bob"><path class="c-dark o" d="M-16 0h30l4-4-2 7H-13z"/><path class="c-red o" d="M-16 0h30v1.2h-30z"/><path class="c-wood o" d="M-4 0v-6h6v6z"/></g></g>`;
 const anchor = (x: number, y: number) => `<path class="l" d="M${x} ${y}v10M${x - 3} ${y + 3}h6M${x - 4} ${y + 8}c1 3 3 4 4 4s3-1 4-4"/><circle class="c-dark" cx="${x}" cy="${y - 1}" r="1.2"/>`;
@@ -71,7 +71,7 @@ const VIG: Record<string, string> = {
     <path class="c-pink o" d="M4 34h40l-3 12H8z"/><path class="c-water o" d="M48 34h46l-2 12H51z"/>
     <path class="c-pink o" d="M2 50h34l-2 10H6z"/><path class="c-water o" d="M40 50h54l-2 10H44z"/>
     <path class="l" d="M8 40h30M52 40h38M6 55h26M44 55h46"/>
-    ${windmill(8, 33)}
+    ${windmill(14, 48, 1.6)}
     ${saltHeap(56, 33, 0.9)}${saltHeap(76, 33, 0.8)}${saltHeap(22, 66, 1)}
     <ellipse class="c-white o" cx="70" cy="72" rx="16" ry="4"/><path class="c-cream o" d="M56 72c0-8 6-12 14-12s14 4 14 12z"/><path class="c-straw o" d="M60 66c2-2 6-3 10-3s8 1 10 3z"/><path class="c-fish o" d="M72 60c2-2 5-2 7 0-2 2-5 2-7 0z"/>`,
   // Bronte: drzewa pistacji na czarnej lawie, stok Etny z dymem, zielone orzechy w kiściach
@@ -87,9 +87,9 @@ const VIG: Record<string, string> = {
     <path class="c-ochre o" d="M8 62V30h84v32z"/><path class="c-roof o" d="M4 31l46-14 46 14z"/>
     <path class="c-dark o" d="M40 62V44a10 10 0 0120 0v18z"/>
     <path class="c-wood o" d="M42 62V52a8 8 0 0116 0v10z"/>
-    <ellipse class="c-wood o" cx="48" cy="58" rx="4.6" ry="4"/><ellipse class="c-brown o" cx="55" cy="58" rx="4.6" ry="4"/><path class="l" d="M45 54v8M52 54v8"/>
+    <g class="a-bob"><ellipse class="c-wood o" cx="48" cy="58" rx="4.6" ry="4"/><ellipse class="c-brown o" cx="55" cy="58" rx="4.6" ry="4"/><path class="l" d="M45 54v8M52 54v8"/></g>
     <path class="c-dark o" d="M16 46h8v7h-8zM76 46h8v7h-8z"/>
-    ${vines(4, 74, 44, 8)}${vines(52, 74, 44, 8)}${vines(2, 79, 96, 14)}`,
+    ${[[4, 74, 44, 8], [52, 74, 44, 8], [2, 79, 46, 7], [52, 79, 46, 7]].map(([x, y, w, n], i) => `<g class="a-sway" style="animation-delay:${-i * 0.7}s">${vines(x, y, w, n)}</g>`).join('')}`,
   // dolina Belice: gaj oliwny, zielone duże oliwki Nocellara w misce i butelka oliwy
   belice: `
     <path class="c-wheat o" d="M0 80V46c30-5 70-5 100 0v34z"/>
@@ -120,7 +120,7 @@ const VIG: Record<string, string> = {
     <path class="c-sand o" d="M0 80V52c20-4 48-4 100 0v28z"/>
     <path class="c-wood o" d="M62 54v10h1.6V54zM78 54v10h1.6V54zM86 54v10h1.600V54z"/>
     <path class="c-white o" d="M58 54V40h32v14z"/><path class="c-blue o" d="M56 40h36l-4-6H60z"/><path class="c-glass o" d="M62 44h6v6h-6zM72 44h6v6h-6z"/>
-    ${table(6, 80, 52, 'c-white')}${awning(4, 52, 56, 'c-blue', 'c-white')}<path class="c-wood o" d="M6 52h1.600v28H6zM58 52h1.600v28H58z"/>${octopus(32, 71)}`,
+    ${table(6, 80, 52, 'c-white')}${awning(4, 52, 56, 'c-blue', 'c-white')}<path class="c-wood o" d="M6 52h1.600v28H6zM58 52h1.600v28H58z"/><g class="a-bob">${octopus(32, 71)}</g>`,
   // Modica: barokowe miasto na zboczu, kopuły i dzwonnica, tabliczka czekolady z ziarnistym cukrem na pierwszym planie
   modica: `
     <path class="c-green o" d="M0 80V30c24-8 58-6 100 8v42z"/>
@@ -129,7 +129,7 @@ const VIG: Record<string, string> = {
     ${tower(86, 50, 8, 28, 'c-cream', 'pyr', 'c-copper2')}${dome(52, 46, 6, 'c-cream', 'c-copper2')}
     <path class="c-stone o" d="M0 80V70h100v10z"/>
     <path class="c-choc o" d="M24 79l4-12h44l4 12z"/><path class="l" d="M36 67l-2 12M48 67v12M60 67l2 12M26 73h48"/>
-    <circle class="c-sand" cx="32" cy="70" r=".8"/><circle class="c-sand" cx="44" cy="74" r=".8"/><circle class="c-sand" cx="56" cy="71" r=".8"/><circle class="c-sand" cx="66" cy="75" r=".8"/>`,
+    <circle class="c-sand" cx="32" cy="70" r=".8"/><circle class="c-sand" cx="44" cy="74" r=".8"/><circle class="c-sand" cx="56" cy="71" r=".8"/><circle class="c-sand" cx="66" cy="75" r=".8"/>${flakes([[32, 50], [44, 46], [56, 50], [68, 46]], 'c-sand', 1.7)}`,
   // płaskowyż Ragusy: krowy między murami z kamienia na sucho, bloki Ragusano zawieszone parami na belce
   ragusano: `
     <path class="c-green o" d="M0 80V40c30-6 70-6 100 0v40z"/>

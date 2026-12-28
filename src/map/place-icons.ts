@@ -13,7 +13,7 @@ import { esc, glyphSvg, insetSvg, stampSvg, trailStamp } from '../explainers/cap
 import type { FlatLayout, FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { isPhone } from '../bottom-sheet';
-import { still as calm } from '../motion-off';
+import { still as calm, watchMotion } from '../motion-off';
 import { dishes } from '../data';
 import { POP } from '../demo-flags';
 
@@ -159,26 +159,42 @@ function bakeOnce(key: string, make: () => Promise<string>) {
 }
 /** największe powiększenie ikony pod kursorem (.pi-art w flat.css) */
 const HOVER = 1.35, DPR = Math.min(3, window.devicePixelRatio || 1);
-/** Zamienia rysunki ikon i dań w `g` na bitmapy, po kolei; ruchome winiety zostają w SVG, a bitmapą jest ich nieruchomy spód.
+/** ruch winiety (klasy a-* z flat.css) i ten jego rodzaj, którego w spoczynku nie widać (dym, śnieg, błysk) */
+const MOVES = '[class^="a-"], [class*=" a-"]', FADES = '.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-drip, .a-fall, .a-glint';
+/** od tylu razy bliżej niż cały region w oknie ruszają się wszystkie winiety, bez najeżdżania (na telefonie jedyny sposób) */
+const NEAR = 1.4;
+/** wszystkie naraz to za dużo dla tej przeglądarki (Safari: każda ruchoma winieta kosztuje ok. 6 ms na klatkę): zostaje ruch pod kursorem */
+let crowded = false;
+/** Winieta z sticker() na dwa stany (flat.css, .pi-art): w spoczynku nieruchomy obrazek (pi-rest), a pod kursorem albo z bliska
+ *  żywy rysunek na obrazku bez ruchomych części (pi-base), żeby pod śmigłami wiatraka nie stały drugie. Przed unfilter(). */
+function splitArt(art: Element) {
+  const [flat, ...live] = art.children, moves = live.some((v) => v.querySelector(MOVES));
+  const wrap = (cls: string, el: Element) => { const w = document.createElementNS(NS, 'g'); w.setAttribute('class', cls); w.append(el); return w; };
+  flat.querySelectorAll(FADES).forEach((e) => e.remove());
+  const base = flat.cloneNode(true) as Element;
+  art.prepend(wrap('pi-rest', flat));
+  if (!moves) { live.forEach((v) => v.remove()); return; }
+  base.querySelectorAll(MOVES).forEach((e) => e.remove());
+  art.firstElementChild!.after(wrap('pi-base', base));
+}
+/** Zamienia rysunki ikon i dań w `g` na bitmapy, po kolei; w SVG zostaje tylko żywy rysunek ruchomej winiety (splitArt).
  *  Gdy bitmapa się nie uda, zostaje SVG. */
 async function bakeIcons(g: Element, icons: PlaceIcon[]) {
   // obwódka i cień wychodzą poza pole winiety, stąd zapas
   const m = W * 0.25, x = -W / 2 - m, y = -H - m, w = W + 2 * m, h = H + 2 * m;
-  for (const [i, art] of [...g.querySelectorAll('.pi-art')].entries()) {
+  for (const [i, art] of [...g.querySelectorAll('.pi-art')].entries()) for (const flat of art.querySelectorAll(':scope > :is(.pi-rest, .pi-base)')) {
     // plansza zamknięta w trakcie: poza dokumentem nie ma stylów, a bitmapa bez kolorów zostałaby w `baked`
     if (!g.isConnected) return;
-    const s = DPR * HOVER * (i ? 1 : CAP), live = [...art.querySelectorAll(':scope > .vig:not(.still)')];
-    const flat = live.some((v) => v.querySelector('[class*="a-"]')) ? [...art.children].filter((e) => !live.includes(e)) : [...art.children];
+    const s = DPR * HOVER * (i ? 1 : CAP);
     try {
-      const href = await bakeOnce(`${s} ${icons[i].art}`, async () => {
-        const xml = flat.map((e) => new XMLSerializer().serializeToString(inlineClone(e))).join('');
+      const href = await bakeOnce(`${s} ${flat.classList} ${icons[i].art}`, async () => {
+        const xml = [...flat.children].map((e) => new XMLSerializer().serializeToString(inlineClone(e))).join('');
         const url = URL.createObjectURL(new Blob([`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w * s}" height="${h * s}">${xml}</svg>`], { type: 'image/svg+xml' }));
         try { return await bake(url, w * s, h * s); } finally { URL.revokeObjectURL(url); }
       });
       const el = document.createElementNS(NS, 'image');
       for (const [k, v] of Object.entries({ href, x, y, width: w, height: h })) el.setAttribute(k, String(v));
-      flat.forEach((e) => e.remove());
-      art.prepend(el);
+      flat.replaceChildren(el);
     } catch (e) { console.warn('place icon stays as SVG', icons[i].key, e); }
   }
   // dania: krążek na karteczce ma stały rozmiar, a w lupie miasta rośnie z mapą
@@ -197,6 +213,8 @@ export function createPlaceIcons(o: {
   icons: PlaceIcon[];
   /** punkt miejsca (km mapy z papieru) → px mapy przy k = 1 */
   project: (at: [number, number]) => [number, number];
+  /** skala, przy której w oknie mieści się cały region */
+  home: () => number;
   /** widoczny zakres x (px od początku mapy): ikony z kadru i ich karteczki nie wychodzą za jego krawędź */
   view?: () => [number, number];
   /** po każdym układzie ikon w fokusie i na planszy, a na mapie kraju też po każdym ruchu, bo nazwy pokazują się później niż ikony (settleNames) */
@@ -231,6 +249,7 @@ export function createPlaceIcons(o: {
       <g class="pi-icon"><g class="pi-art">${sticker(still(p.art), `translate(${-W / 2} ${-H}) scale(${W / 100})`, vig)}</g><rect class="seamless-hit" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>
       <g class="pi-label"><rect class="pi-shade" x="1" y="${-LH / 2 + 2}" height="${LH}" rx="2"/><rect class="pi-box seamless-hit" y="${-LH / 2}" height="${LH}" rx="2"/><text x="7" y="5">${esc(p.name)}</text><g class="pi-tape"/></g></g>
     <g class="pi-pucks">${p.pucks.map((q, j) => `<g class="seamless-puck" data-puck="${j}" ${cats([q])} role="button" tabindex="-1" aria-label="${esc(q.label)}"><title>${esc(q.label)}</title>${q.glyph ? glyphSvg(q.glyph, 0, 0, R, dot) : q.dish ? stampSvg(q.dish, 0, 0, R, dot) : ''}<rect class="seamless-hit" x="${-STEP / 2}" y="${-LH / 2}" width="${STEP}" height="${LH}"/></g>`).join('')}</g></g>`).join('');
+  g.querySelectorAll('.pi-art').forEach(splitArt);
   o.before.before(g);
   unfilter(g);
   void bakeIcons(g, o.icons);
@@ -262,7 +281,14 @@ export function createPlaceIcons(o: {
     el.addEventListener('click', run);
     el.addEventListener('keydown', (e) => { const key = (e as KeyboardEvent).key; if (key === 'Enter' || key === ' ') { e.preventDefault(); run(e); } });
   };
-  for (const it of items) {
+  /** wskazana ikona nad sąsiednimi (dym Etny ginął pod karteczką Acireale), potem z powrotem na swoje miejsce w kolejności */
+  const raise = (i: number, up: boolean) => {
+    const { el } = items[i], next = up ? null : items[i + 1]?.el ?? null;
+    if (el.nextElementSibling !== next && !el.contains(document.activeElement)) g.insertBefore(el, next);
+  };
+  for (const [i, it] of items.entries()) {
+    it.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { it.el.classList.add('pi-over'); raise(i, true); } });
+    it.el.addEventListener('pointerleave', (e) => { it.el.classList.remove('pi-over'); if (e.pointerType === 'mouse') raise(i, false); });
     const main = it.el.querySelector<SVGGElement>('.seamless-sticker')!;
     wire(main, () => o.open?.(it.p.key, main));
     it.pucks.forEach((el, j) => wire(el, () => { const q = it.p.pucks[j]; if (q.key) o.open?.(q.key, el); else o.openDish?.(q.dish!); }));
@@ -280,9 +306,16 @@ export function createPlaceIcons(o: {
     // rysunek ikony zwęża się ku górze: jej górne rogi są puste i niczego nie zasłaniają
     return zones.some(({ b, art }) => inside(b) && !(art && py < b[1] + (b[3] - b[1]) * 0.35 && Math.abs(px - (b[0] + b[2]) / 2) > (b[2] - b[0]) / 4)) || (!!lensAt && inside(lensAt));
   });
+  function nearer() {
+    const near = !crowded && k >= NEAR * o.home();
+    // ruch tylu winiet naraz może być za ciężki dla słabego komputera
+    if (near && !g.classList.contains('pi-near')) watchMotion(() => { crowded = true; nearer(); });
+    g.classList.toggle('pi-near', near);
+  }
   function layout(force = true) {
     const keep = laidK ? Math.exp(-FORGET * Math.abs(Math.log(k / laidK))) : 1;
     laidK = k;
+    nearer();
     if (o.open && !focused) { countryLayout(k, force); return; }
     const pts = items.map((it) => [it.x * k, it.y * k]);
     // blok: ikona i karteczka pod nią; `at` to środek jego dolnej krawędzi
@@ -450,7 +483,10 @@ export function createPlaceIcons(o: {
     /** podświetlenie miejsca wskazanego poza mapą (panel planszy) */
     highlight(key: string) {
       stampEls.forEach((el, i) => el.classList.toggle('on', stamps[i].key === key));
-      for (const it of items) {
+      // najpierw powroty (od końca, bo każda wraca przed następną), potem wskazana, żeby została na wierzchu
+      for (let i = items.length - 1; i >= 0; i--) if (items[i].p.key !== key) raise(i, false);
+      for (const [i, it] of items.entries()) {
+        if (it.p.key === key) raise(i, true);
         it.el.querySelector('.seamless-sticker')!.classList.toggle('on', it.p.key === key);
         it.pucks.forEach((el, j) => el.classList.toggle('on', !!key && it.p.pucks[j].key === key));
       }

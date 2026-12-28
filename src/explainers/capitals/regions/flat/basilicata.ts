@@ -13,7 +13,7 @@
 // dom obwieszony sertami czerwonych papryk w Senise; pole czerwonych okrągłych bakłażanów pod Pollino w Rotondzie.
 import GEO from '../data/basilicata.flat.json';
 import { compass, scaleBar } from './art';
-import { caciocavallo, cow, goat, house, mountain, pig, sheep, table, tower, tree } from './kit';
+import { caciocavallo, cow, goat, house, mountain, pig, sheep, table, tower, tree, smoke } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Basilicata as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Lucanian Apennines and the Pollino massif, pale on the Murgia around Matera and on the plain by the Ionian Sea, with a short stretch of Tyrrhenian coast at Maratea and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and Matera’s own places are three stamps south-east of the city. Pick a place to open its big card.';
@@ -32,7 +32,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone2 o" d="M0 70V40c20-14 40-20 56-18 20 2 34 10 44 20v28z"/>
     ${[[6, 60], [16, 56], [26, 52], [36, 48], [12, 66], [22, 62], [32, 58], [42, 54], [56, 52], [66, 56], [76, 60], [86, 64], [62, 62], [72, 66]].map(([x, y]) => `<path class="c-stone o" d="M${x} ${y}h9v-6h-9z"/><path class="c-dark o" d="M${x + 3} ${y}v-3a1.4 1.4 0 012.8 0v3z"/>`).join('')}
     ${tower(46, 40, 6, 20, 'c-stone', 'pyr')}<path class="c-stone o" d="M38 40V30h20v10z"/><circle class="c-white o" cx="48" cy="34" r="2"/>
-    <path class="c-cliff o" d="M0 80V70c20 0 30 4 40 10zM100 80V70c-20 0-34 4-44 10z"/><path class="c-water o" d="M40 80c4-4 12-4 16 0z"/>`,
+    <path class="c-cliff o" d="M0 80V70c20 0 30 4 40 10zM100 80V70c-20 0-34 4-44 10z"/><path class="c-water o" d="M40 80c4-4 12-4 16 0z"/>${smoke(21, 44, 3)}${smoke(72, 46, 3)}`,
   // pastwiska na zachód od Matery: szare krowy podolica wśród dębów, kamienna chata, caciocavallo parami
   pascoli: `
     <path class="c-green o" d="M0 80V48c30-8 70-8 100 0v32z"/>
@@ -44,14 +44,14 @@ const VIG: Record<string, string> = {
     <path class="c-green2 o" d="M0 52c14-14 30-20 44-18s28 8 36 18l20 2v26H0z"/>
     ${house(18, 44, 12, 10, 'c-stone2', 'c-roof')}${house(30, 40, 12, 14, 'c-cream', 'c-roof')}${tower(42, 40, 6, 14, 'c-stone', 'pyr')}
     <path class="c-green o" d="M0 80V56h100v24z"/>
-    <path class="c-wood o" d="M4 74V54h1.4v20zM38 74V54h1.4v20zM4 56h36v1.4H4z"/>${[10, 16, 22, 28, 34].map((x) => lucanica(x, 57.4)).join('')}
+    <path class="c-wood o" d="M4 74V54h1.4v20zM38 74V54h1.4v20zM4 56h36v1.4H4z"/>${[10, 16, 22, 28, 34].map((x, i) => `<g${i % 2 ? '' : ` class="a-swing" style="animation-delay:${-i * 0.6}s"`}>${lucanica(x, 57.4)}</g>`).join('')}
     <path class="c-wood o" d="M48 78h30v-1.4H48zM48 72h30v-1.4H48zM48 78V68h1.4v10zM76.6 78V68H78v10z"/>${pig(58, 76, 0.7, 1, 0)}${pig(70, 77, 0.6, -1, -1.4)}
     ${table(80, 80, 18)}${[83, 87, 91, 95].map((x) => `<path class="c-pasta o" d="M${x} 71.6c0-1 1-1.6 1.6-1.6s1.6.6 1.6 1.6z"/>`).join('')}`,
   // Sarconi: fasola pnąca się po tyczkach, łuskana fasola rozłożona na płachcie
   sarconi: `
     ${mountain(0, 46, 100, 26, 'c-green2', false)}
     <path class="c-green o" d="M0 80V46h100v34z"/>
-    ${[8, 20, 32, 44, 56, 68].map((x) => `<path class="c-wood o" d="M${x} 70V40l2-2v32z"/><path class="c-leaf o" d="M${x - 2} 66c2-2 4-2 4 0zM${x + 2} 60c2-2 4-2 4 0zM${x - 2} 54c2-2 4-2 4 0zM${x + 2} 48c2-2 4-2 4 0z"/>`).join('')}
+    ${[8, 20, 32, 44, 56, 68].map((x, i) => `<g${i % 2 ? '' : ` class="a-sway" style="animation-delay:${-i * 0.6}s"`}><path class="c-wood o" d="M${x} 70V40l2-2v32z"/><path class="c-leaf o" d="M${x - 2} 66c2-2 4-2 4 0zM${x + 2} 60c2-2 4-2 4 0zM${x - 2} 54c2-2 4-2 4 0zM${x + 2} 48c2-2 4-2 4 0z"/></g>`).join('')}
     <path class="c-white o" d="M66 80l4-8h30v8z"/>${Array.from({ length: 16 }, (_, i) => `<ellipse class="${i % 2 ? 'c-cream' : 'c-red'} o" cx="${72 + (i % 8) * 3.4}" cy="${75 + Math.floor(i / 8) * 2.6}" rx="1.3" ry=".9"/>`).join('')}`,
   // Moliterno: owce i kozy na pastwisku, stół z serami canestrato (ślady koszyka na skórce)
   moliterno: `
@@ -63,13 +63,13 @@ const VIG: Record<string, string> = {
   senise: `
     <path class="c-green o" d="M0 80V56h100v24z"/>
     <path class="c-cream o" d="M18 76V30h64v46z"/><path class="c-roof o" d="M14 31l36-14 36 14z"/><path class="c-dark o" d="M44 76V58h12v18z"/>
-    <path class="c-wood o" d="M18 34h64v1.4H18z"/>${[24, 30, 36, 64, 70, 76].map((x) => serta(x, 35.4, 7)).join('')}
+    <path class="c-wood o" d="M18 34h64v1.4H18z"/>${[24, 30, 36, 64, 70, 76].map((x, i) => `<g${i % 2 ? '' : ` class="a-swing" style="animation-delay:${-i * 0.5}s"`}>${serta(x, 35.4, 7)}</g>`).join('')}
     <path class="c-glass o" d="M44 40h12v10H44z"/>`,
   // Rotonda: pole czerwonych okrągłych bakłażanów pod masywem Pollino
   rotonda: `
     ${mountain(0, 48, 64, 40, 'c-rockg', true)}${mountain(44, 48, 56, 34, 'c-rockg', true)}
     <path class="c-green o" d="M0 80V48h100v32z"/>
-    ${[0, 1, 2].map((r) => Array.from({ length: 8 }, (_, i) => `<path class="c-leaf o" d="M${6 + i * 12.4 + (r % 2) * 6 - 4} ${62 + r * 7}c2-3 6-3 8 0z"/>${redAubergine(6 + i * 12.4 + (r % 2) * 6, 62 + r * 7)}`).join('')).join('')}`,
+    ${[0, 1, 2].map((r) => `<g${r ? ` class="a-bob" style="animation-delay:${-r * 1.3}s"` : ''}>${Array.from({ length: 8 }, (_, i) => `<path class="c-leaf o" d="M${6 + i * 12.4 + (r % 2) * 6 - 4} ${62 + r * 7}c2-3 6-3 8 0z"/>${redAubergine(6 + i * 12.4 + (r % 2) * 6, 62 + r * 7)}`).join('')}</g>`).join('')}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;

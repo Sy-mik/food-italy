@@ -14,7 +14,7 @@
 // na Duomo w winiecie Mediolanu oraz wieże Città Alta nie są z tekstów tagów (dodane do rysunku).
 import GEO from '../data/lombardia.flat.json';
 import { compass, scaleBar } from './art';
-import { beam, cauldron, cheeseShelf, cow, fruitTree, house, mountain, person, pig, poplar, ripples, tower, vines } from './kit';
+import { beam, cauldron, cheeseShelf, cow, fruitTree, house, mountain, person, pig, poplar, ripples, tower, vines, smoke, bird } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Lombardy as a paper map, north at the top: the land cut from stacked sheets of paper, flat and pale on the Po plain and darker up through the Prealps to the Alps on the Swiss border, with the great lakes cut out in blue and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, and the gorgonzola cellar stands just across the Ticino, in Piedmont. Pick a place to open its big card.';
@@ -36,13 +36,13 @@ const VIG: Record<string, string> = {
     ${[20, 30, 40, 58, 68, 78].map((x) => `<path class="c-marble o" d="M${x} 70V38h3v32z"/><path class="c-marble o" d="M${x} 38l1.5-8 1.5 8z"/>`).join('')}
     <path class="c-marble o" d="M48.6 28V10h2.8v18z"/><path class="c-marble o" d="M48.6 10l1.4-5 1.4 5z"/><path class="c-yellow o" d="M49 5l1-3 1 3z"/>
     <path class="c-dark o" d="M45 70V58a5 5 0 0110 0v12zM26 70v-8a2.6 2.6 0 015.2 0v8zM69 70v-8a2.6 2.6 0 015.2 0v8z"/>
-    <path class="l" d="M18 50h64M38 46l12-5 12 5"/><circle class="c-glass o" cx="50" cy="48" r="3"/>`,
+    <path class="l" d="M18 50h64M38 46l12-5 12 5"/><circle class="c-glass o" cx="50" cy="48" r="3"/>${bird(35, 62, 1.7, 'c-rockg')}${bird(65, 57, 1.5, 'c-rockg')}`,
   // Lomellina: szachownica pól ryżowych, z lewej zalane i obsiane, z przodu rośliny w wodzie, z prawej osuszone po żniwach
   risaia: `
     <path class="c-green o" d="M0 46h100v34H0z"/>
     <path class="c-water o" d="M2 48h46l-4 12H0z"/>${ripples([[10, 52, 6], [28, 55, 7]])}${[8, 16, 24, 32, 40].map((x) => `<circle class="c-leaf" cx="${x}" cy="57" r=".7"/>`).join('')}
     <path class="c-straw o" d="M52 48h46v12H56z"/><path class="l" d="M60 51h4M70 54h6M84 51h4M64 57h6M88 56h4"/>
-    <path class="c-water o" d="M0 64h100v16H0z"/>${Array.from({ length: 13 }, (_, i) => `<path class="c-leaf o" d="M${4 + i * 7.6} 76c0-3 1-5 2-7 .4 2 .2 4-.4 7z"/>`).join('')}
+    <path class="c-water o" d="M0 64h100v16H0z"/>${Array.from({ length: 13 }, (_, i) => `<path class="c-leaf o${i % 3 ? '' : ' a-sway'}" style="animation-delay:${-i * 0.4}s" d="M${4 + i * 7.6} 76c0-3 1-5 2-7 .4 2 .2 4-.4 7z"/>`).join('')}
     <path class="c-sand o" d="M0 60h100v4H0zM48 48h4v12h-4z"/>
     <path class="c-water o" d="M0 44h100v2.4H0z"/>
     ${house(64, 44, 24, 10, 'c-cream', 'c-roof')}`,
@@ -55,7 +55,7 @@ const VIG: Record<string, string> = {
     <path class="c-redearth o" d="M0 69h62v6H0z"/><path class="c-water o" d="M0 75h100v5H0z"/>
     ${house(70, 64, 16, 14, 'c-stone2', 'c-rockg')}
     <path class="c-wood o" d="M70 64V50h1.4v14zM96 64V50h1.4v14zM70 50h28v1.6H70z"/>
-    ${[74, 80, 86, 92].map((x) => `<path class="c-salame o" d="M${x} 51.6h3.4v9c0 .8-.6 1.4-1.7 1.4s-1.7-.6-1.7-1.4z"/>`).join('')}`,
+    ${[74, 80, 86, 92].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.6}s"><path class="c-salame o" d="M${x} 51.6h3.4v9c0 .8-.6 1.4-1.7 1.4s-1.7-.6-1.7-1.4z"/></g>`).join('')}${ripples([[6, 78, 9], [40, 78, 9], [76, 78, 9]])}`,
   // Bassa: zagony marcite z kanałem na grzbiecie i wodą spływającą na obie strony, fontanile, krowy, wieża Chiaravalle
   marcite: `
     <path class="c-green o" d="M0 48h100v32H0z"/>
@@ -74,7 +74,7 @@ const VIG: Record<string, string> = {
   novara: `
     <path class="c-stone3 o" d="M0 80V40c0-12 22-20 50-20s50 8 50 20v40z"/><path class="c-dark o" d="M4 80V42c0-10 20-17 46-17s46 7 46 17v38z"/>
     ${cheeseShelf(8, 50, 3, 3, 10, 4.4, 'c-cream')}
-    ${person(64, 80, 1, 'c-white', 'out')}<path class="c-stone o" d="M68 66l20-6 .3 1-20 6z"/>
+    <g class="a-ripple">${person(64, 80, 1, 'c-white', 'out')}<path class="c-stone o" d="M68 66l20-6 .3 1-20 6z"/></g>
     <path class="c-cream o" d="M76 80v-8h18v8z"/><path class="c-teal" d="M79 74.4l2 2 2-1.6M85 77l2-2 2 1.4M80 78.6l3-1M89 73.6l2 2.4" stroke="#3b8a86" stroke-width="1" fill="none"/>`,
   // pod Mantuą: stos dyń na podwórzu dworu (corte), rząd topoli, jabłonie i grusze za polem
   mantova: `
@@ -91,7 +91,7 @@ const VIG: Record<string, string> = {
     ${house(22, 46, 12, 10, 'c-cream', 'c-roof')}${house(34, 46, 10, 12, 'c-ochre', 'c-roof')}${house(60, 46, 12, 10, 'c-cream', 'c-roof')}
     ${tower(46, 46, 8, 26, 'c-stone', 'flat')}${tower(72, 46, 6, 18, 'c-brick', 'pyr')}
     <path class="c-white o" d="M20 80v-5h60v5z"/><ellipse class="c-white o" cx="50" cy="72" rx="20" ry="4.4"/><ellipse class="c-cream o" cx="50" cy="71.4" rx="15" ry="2.8"/>
-    ${[40, 46, 52, 58].map((x, i) => `<path class="c-pasta o" d="M${x} ${71.6 - (i % 2)}a3 2.4 0 016 0z"/>`).join('')}<path class="c-leaf o" d="M44 69l2-1.4 1 1.6zM54 68.6l2-1 .6 1.6z"/>`,
+    ${[40, 46, 52, 58].map((x, i) => `<path class="c-pasta o" d="M${x} ${71.6 - (i % 2)}a3 2.4 0 016 0z"/>`).join('')}<path class="c-leaf o" d="M44 69l2-1.4 1 1.6zM54 68.6l2-1 .6 1.6z"/>${smoke(50, 67, 3.6)}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;

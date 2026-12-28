@@ -69,7 +69,7 @@ Winieta to rysunek w polu 100 × 80 jednostek z podstawą na y = 80; próba uży
      - trzy plany;
      - sąsiedzi bliżej niż około 50 km mają inny zarys i inny kolor przewodni;
      - najmniejszy szczegół co najmniej 2 jednostki;
-     - najwyżej 1–2 ruchome rzeczy;
+     - najwyżej 1–2 ruchome rzeczy. Małe ikony na mapie i na planszy w spoczynku stoją, a ruszają się pod kursorem albo wszystkie naraz od 1,4 przybliżenia całego regionu (`NEAR` w `place-icons.ts`); na telefonie działa tylko przybliżenie. Dym, śnieg i błyski widać dopiero w ruchu (`FADES`). Ruch ma każda winieta, także w płaskim stylu, i musi go być widać przy 54 px (rusza się największa rzecz, nie drobiazg). Klasa `a-*` nigdy na elemencie z atrybutem `transform`. Test: `scripts/check-vig-motion.mjs` (z `flat` na końcu: płaski styl wszystkich regionów z listą najsłabiej widocznych);
      - żadnych napisów w rysunku.
    - **Stolica regionu wyróżniona** (decyzja Szymona, 22 grudnia 2026): w fokusie i na planszy obrazek 1,6 raza większy (telefon 1,4; `CAP` w `place-icons.ts`), karteczka purpurowa `#7a1f2b` ze złotą krawędzią i bez taśmy. Na mapie całych Włoch zwykły rozmiar, bo jest tam ciasno. Rzym stoi na cokole ze złotym laurem (`lazio-dio.ts`).
 7. **Etykiety na skrawku papieru z taśmą.**

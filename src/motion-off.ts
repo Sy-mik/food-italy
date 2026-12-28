@@ -16,22 +16,28 @@ mark();
 export const still = () => reduced.matches || calm;
 
 let timer = 0;
-/** Mapa z ruchem właśnie się pokazała: jeśli po chwili klatek jest za mało, ruch gaśnie do końca sesji karty. */
-export function watchMotion() {
+const calmDown = () => {
+  calm = true; mark();
+  try { sessionStorage.setItem(KEY, '1'); } catch { /* bez sessionStorage */ }
+};
+/** Mapa z ruchem właśnie się pokazała: jeśli po chwili klatek jest za mało, ruch gaśnie do końca sesji karty (albo robi się `slow`). */
+export function watchMotion(slow = calmDown) {
   clearTimeout(timer);
   if (still()) return;
   const id = (timer = window.setTimeout(() => {
-    const t0 = performance.now();
-    let n = 0;
+    let t0 = performance.now(), last = t0, n = 0, stalls = 0;
     const step = () => {
       // nowsza mapa zaczęła własny pomiar albo karta przeglądarki w tle (tam klatek nie ma)
       if (id !== timer || document.hidden) return;
+      const now = performance.now();
+      // jednorazowe zamarcie (Safari przy otwieraniu planszy: kilka sekund) to wczytywanie, nie słaby komputer: pomiar od nowa
+      if (now - last > 500 && stalls++ < 3) { t0 = now; n = 0; }
+      last = now;
       n++;
-      const dt = performance.now() - t0;
+      const dt = now - t0;
       if (dt < SPAN) { requestAnimationFrame(step); return; }
       if ((n * 1000) / dt >= MIN_FPS) return;
-      calm = true; mark();
-      try { sessionStorage.setItem(KEY, '1'); } catch { /* bez sessionStorage */ }
+      slow();
     };
     requestAnimationFrame(step);
   }, WAIT));

@@ -13,7 +13,7 @@
 // piętro nad piętrem pod Langhirano; zamek Estów z fosą, pole dyń i stół z cappellacci w Ferrarze.
 import GEO from '../data/emilia.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
-import { awning, barrel, cheeseShelf, cow, ham, house, person, ripples, sea, table, tower } from './kit';
+import { awning, barrel, cheeseShelf, cow, ham, house, person, ripples, sea, table, tower, smoke, flag } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Emilia-Romagna as a paper map, north at the top: the land cut from stacked sheets of paper, pale and flat on the Po plain and darker up the Apennines to Monte Cimone, with the Adriatic to the east and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are; Bologna’s own places are four stamps east of the city, and the piadina kiosk stands in the sea off Rimini. Pick a place to open its big card.';
@@ -34,7 +34,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone o" d="M0 80V72h100v8z"/>
     <path class="c-brick o" d="M6 72V46l20-10 20 10v26z"/><path class="c-marble o" d="M6 72V58h40v14z"/><path class="c-dark o" d="M22 72v-9a4 4 0 018 0v9z"/><path class="l" d="M14 58v14M38 58v14"/>
     ${tower(58, 72, 8, 66, 'c-brick', 'flat')}<g transform="rotate(5 74 72)">${tower(70, 72, 8, 40, 'c-brick2', 'flat')}</g>
-    <path class="c-ochre o" d="M80 72V54h20v18z"/><path class="c-roof o" d="M78 54h24v-2.4H78z"/>${[82, 88, 94].map((x) => `<path class="c-dark o" d="M${x} 72v-7a2.6 2.6 0 015.2 0v7z"/>`).join('')}`,
+    <path class="c-ochre o" d="M80 72V54h20v18z"/><path class="c-roof o" d="M78 54h24v-2.4H78z"/>${[82, 88, 94].map((x) => `<path class="c-dark o" d="M${x} 72v-7a2.6 2.6 0 015.2 0v7z"/>`).join('')}<g transform="translate(26 37) scale(2)">${flag(0, 0, 'c-red', 'c-white', 'c-red')}</g>`,
   // między Modeną a Reggio: mleczarnia z kadziami w kształcie dzwonu, krowy na pastwisku, magazyn z kręgami do dachu
   parmigiano: `
     <path class="c-green o" d="M0 80V56h100v24z"/>
@@ -47,7 +47,7 @@ const VIG: Record<string, string> = {
     <path class="c-ochre o" d="M10 80V46h80v34z"/><path class="c-roof o" d="M4 47l46-24 46 24z"/>
     <path class="c-dark o" d="M16 46l34-18 34 18z"/><path class="c-wood o" d="M18 45h64v1.4H18z"/>
     ${barrel(30, 40, 5.4)}${barrel(43, 40.6, 4.6)}${barrel(54, 41.2, 4)}${barrel(64, 41.8, 3.4)}${barrel(72, 42.4, 2.8)}
-    <path class="c-dark o" d="M44 80V66h12v14z"/><path class="c-glass o" d="M20 54h10v8H20zM70 54h10v8H70z"/>`,
+    <path class="c-dark o" d="M44 80V66h12v14z"/><path class="c-glass o" d="M20 54h10v8H20zM70 54h10v8H70z"/>${smoke(36, 33, 3)}${smoke(60, 34, 3)}`,
   // Rimini: pasiasty kiosk z piadiną na nabrzeżu nad morzem, piada na blasze
   piadina: `
     ${sea(46)}${ripples([[6, 54], [24, 60, 8], [70, 52], [86, 58, 6]])}
@@ -61,15 +61,15 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 50h100v30H0z"/>
     <path class="c-green2 o" d="M0 50c10-6 20-8 30-8h40c10 0 20 2 30 8z"/>
     ${house(30, 58, 40, 16, 'c-brick', 'c-roof')}
-    <path class="c-white" d="M8 51h30M56 50h34M14 55h22" stroke="#f6efe2" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <path class="c-white a-ripple" d="M8 51h30M56 50h34M14 55h22" stroke="#f6efe2" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
     <path class="c-stone3 o" d="M0 80V60h100v20z"/><path class="c-dark o" d="M8 80V63h84v17z"/>
-    <path class="c-wood o" d="M10 64h80v1.4H10z"/>${[18, 30, 42, 54, 66, 78].map((x) => culatello(x, 65.4)).join('')}`,
+    <path class="c-wood o" d="M10 64h80v1.4H10z"/>${[18, 30, 42, 54, 66, 78].map((x, i) => `<g${i % 2 ? '' : ` class="a-swing" style="animation-delay:${-i * 0.5}s"`}>${culatello(x, 65.4)}</g>`).join('')}`,
   // Langhirano: dom do suszenia przecięty, szynki na stojakach piętro nad piętrem, wzgórza
   prosciutto: `
     <path class="c-green2 o" d="M0 52c16-10 34-12 50-6 18-8 36-6 50 2v32H0z"/>
     <path class="c-cream o" d="M20 80V30h60v50z"/><path class="c-roof o" d="M16 31l34-14 34 14z"/>
     <path class="c-dark o" d="M24 46V34h52v12zM24 62V50h52v12zM24 78V66h52v12z"/>
-    ${[34, 50, 66].map((y) => [30, 38, 46, 54, 62, 70].map((x) => ham(x, y + 1, 0.5)).join('')).join('')}
+    ${[34, 50, 66].map((y) => [30, 46, 62].map((x, i) => `<g${y === 50 ? ` class="a-swing" style="animation-delay:${-i * 0.8}s"` : ''}>${ham(x, y + 1, 0.5)}${ham(x + 8, y + 1, 0.5)}</g>`).join('')).join('')}
     <path class="c-wood o" d="M24 35h52v1H24zM24 51h52v1H24zM24 67h52v1H24z"/>`,
   // Ferrara: zamek Estów z czterema wieżami i fosą, pole dyń, stół z cappellacci
   cappellacci: `
@@ -78,7 +78,7 @@ const VIG: Record<string, string> = {
     <path class="c-brick o" d="M22 62V38h40v24z"/>${tower(16, 62, 10, 32, 'c-brick', 'flat')}${tower(58, 62, 10, 32, 'c-brick', 'flat')}${tower(36, 38, 12, 10, 'c-brick2', 'flat')}
     <path class="c-dark o" d="M38 62v-8a4 4 0 018 0v8z"/>
     ${[[76, 58], [84, 60], [92, 58], [80, 64], [90, 65]].map(([x, y]) => pumpkin(x, y)).join('')}
-    ${table(18, 80, 40)}${[0, 1, 2, 3, 4].map((i) => `<path class="c-pasta o" d="M${23 + i * 7} 71.6c0-2 2-3 3-3s3 1 3 3c-1 .6-5 .6-6 0z"/>`).join('')}`,
+    ${table(18, 80, 40)}${[0, 1, 2, 3, 4].map((i) => `<path class="c-pasta o" d="M${23 + i * 7} 71.6c0-2 2-3 3-3s3 1 3 3c-1 .6-5 .6-6 0z"/>`).join('')}${smoke(40, 67, 3.4)}`,
 };
 
 const { poly } = (() => { const [c0, c1] = GEO.center; const kx = 111.32 * Math.cos((c0 * Math.PI) / 180);
