@@ -56,10 +56,17 @@ const placeLink = (p: (typeof places)[number]) => `<a href="${BASE}${p.path}">${
 const names = new Map(regions.flatMap((r) => r.dishes.map((d) => [d.id, d.name.it])));
 const nameOf = (id: string) => names.get(id) ?? '';
 const assets = readdirSync(join(dist, 'assets'));
-/** ilustracja talerza, którą Vite już zapisał do assets/ z sumą w nazwie */
-const plate = (id: string) => assets.find((f) => f.startsWith(`${id}-`) && f.endsWith('.svg') && f.length === id.length + 13);
-/** ilustracja dania na obrazek podglądu linku (scripts/og-image.ts); [] gdy danie jej nie ma */
-const drawing = (d: Dish) => [join(root, 'src/illustrations', `${d.id}.svg`)].filter(existsSync);
+/** rysunek dania ten sam co w aplikacji (illustrationFor w src/illustrations.ts): w stylu okładek, a bez niego zwykła ilustracja; [] gdy danie nie ma żadnego */
+const drawingOf = (id: string) => ['src/illustrations/cover', 'src/illustrations'].map((dir) => join(root, dir, `${id}.svg`)).filter(existsSync).slice(0, 1);
+const drawing = (d: Dish) => drawingOf(d.id);
+/** ten rysunek w assets/, gdzie Vite zapisał go z sumą w nazwie. Oba rysunki dania mają tam tę samą nazwę bez sumy, więc rozstrzyga treść pliku */
+const plate = (id: string) => {
+  const [file] = drawingOf(id);
+  if (!file) return undefined;
+  const src = readFileSync(file), hit = assets.find((f) => f.startsWith(`${id}-`) && f.endsWith('.svg') && f.length === id.length + 13 && src.equals(readFileSync(join(dist, 'assets', f))));
+  if (!hit) throw new Error(`build-pages: brak rysunku ${id} w assets/`);
+  return hit;
+};
 const dishLink = (d: Dish) => `<a href="${BASE}dish/${d.id}/">${esc(d.name.it)}</a>`;
 const about = (d: Dish) => d.description.en ?? '';
 const from = (d: Dish, code: string) => [...(d.place ? [d.place] : (d.provinces ?? []).map((p) => PROVINCE_NAMES[p] ?? p)).map(cityName), regionName(code)].filter(Boolean).join(', ');
@@ -162,7 +169,7 @@ page('dishes/', `All ${total} regional dishes of Italy`, `${total} Italian dishe
   `<h1>Dishes of Italy, region by region</h1>${regions.map((r) => `<h2><a href="${BASE}region/${regionSlug(r.region)}/">${esc(regionName(r.region))}</a></h2>${list(r.dishes.map(dishLink))}`).join('')}`);
 urls.push('drinks/', 'seasons/');
 // podgląd linku strony głównej; znaczniki og: są w index.html
-pictures.push({ file: join(dist, 'og.png'), kicker: `${total} dishes, ${regions.length} regions`, title: 'What Italy eats', sub: 'Regional dishes on the map', pictures: ['pizza-napoletana', 'tiramisu', 'carbonara'].map((id) => join(root, 'src/illustrations', `${id}.svg`)) });
+pictures.push({ file: join(dist, 'og.png'), kicker: `${total} dishes, ${regions.length} regions`, title: 'What Italy eats', sub: 'Regional dishes on the map', pictures: ['pizza-napoletana', 'tiramisu', 'carbonara'].flatMap(drawingOf) });
 await ogImages(pictures);
 
 const css = (f: string) => readFileSync(join(root, 'src', f), 'utf8');
