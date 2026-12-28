@@ -233,6 +233,8 @@ export function createSeamless(o: {
   open: (key: string, trigger: Element) => void;
   /** krążek dania na karteczce naklejki */
   openDish: (id: string) => void;
+  /** przybliżenie kadru całego regionu */
+  home: () => number;
 }): Seamless {
   const { projection, R } = o, dio = !!o.dio, hq = HQ && !!o.clip && !rasterOff, mode = dio ? 'img' : hq ? 'hq' : o.mode;
   const rich = hq && R.code === HQ_RICH;
@@ -505,7 +507,7 @@ function namesSvg(R: FlatRegion) {
 
 /** Naklejki z winietami mapy z papieru regionu w kamerze mapy kraju (B-086). Każda w swojej grupie z macierzą km mapy
  *  z papieru → piksele mapy kraju liczoną w jej środku (to samo przeliczenie co spód, z tym samym obrotem). */
-function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void; laid: (hit: (x: number, y: number) => boolean) => void }, projection: GeoProjection) {
+function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stickersBefore: Element; open: (key: string, trigger: Element) => void; openDish: (id: string) => void; home: () => number; laid: (hit: (x: number, y: number) => boolean) => void }, projection: GeoProjection) {
   const { R } = o, c = R.geo.center, KM_LAT = 110.99, KM_LON = 111.32 * Math.cos((c[0] * Math.PI) / 180);
   const lonLat = (x: number, y: number): [number, number] => [c[1] + x / KM_LON, c[0] - y / KM_LAT];
   const { VIG_W, VS, VH2 } = metrics(R), ui = R.ui ?? 1;
@@ -522,7 +524,7 @@ function createStickers(o: { R: FlatRegion; dio?: boolean; tags: TagInfo[]; stic
 
   if (SMALL_ICONS) return {
     ...createPlaceIcons({
-      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish, laid: o.laid,
+      before: o.stickersBefore, uid: `seamless-${R.code}`, R, L, icons: iconsOf(R, L), open: o.open, openDish: o.openDish, home: o.home, laid: o.laid,
       project: ([x, y]) => projection(lonLat(x, y))!,
     }), list,
   };

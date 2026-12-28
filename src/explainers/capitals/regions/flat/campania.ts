@@ -64,7 +64,7 @@ const VIG: Record<string, string> = {
     <path class="c-green2 o" d="M0 46c10-10 24-16 36-12 10-10 30-12 44-2 8-2 16 0 20 4v44H0z"/>
     ${house(4, 70, 18, 26, 'c-ochre', 'c-roof')}${house(78, 70, 18, 28, 'c-yellow', 'c-roof')}
     <path class="c-stone o" d="M0 80V70h100v10z"/><path class="l" d="M10 74h12M40 76h20M70 74h14"/>
-    ${pastaCane(26, 44, 22)}${pastaCane(52, 44, 22)}${pastaCane(30, 58, 16)}${pastaCane(54, 58, 18)}
+    <g class="a-swing" style="animation-delay:-0.6s">${pastaCane(26, 44, 22)}</g><g class="a-swing" style="animation-delay:-1.2s">${pastaCane(52, 44, 22)}</g><g class="a-swing" style="animation-delay:-1.8s">${pastaCane(30, 58, 16)}</g><g class="a-swing" style="animation-delay:-2.4s">${pastaCane(54, 58, 18)}</g>
     <path class="c-wood o" d="M25 70V43h1.4v27zM74 70V43h1.4v27zM49.4 70V43h1.4v27z"/>`,
   // Pozzuoli: port z łodziami, trzy marmurowe kolumny Macellum, liny z omułkami na bojach w zatoce
   pozzuoli: `

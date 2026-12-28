@@ -82,7 +82,8 @@ export const VIG: Record<string, string> = {
     <path class="c-stone o" d="M32 76V62h18v14z"/><path class="c-roof o" d="M30 62l11-7 11 7z"/><path class="l" d="M46 58v-4"/><path class="c-dark o" d="M39 76v-7h4v7z"/><path class="l" d="M45 66h3"/>`,
 };
 
-const PUFF_RE = /<circle class="a-smoke"[^>]*\/>/g;
+/** dym, a z kit.ts także płatki (flakes) i błysk (glint) */
+const PUFF_RE = /<(?:circle class="(?:a-smoke|[\w-]+ a-fall)"|path class="d-fire3 a-glint")[^>]*\/>/g;
 /** Winieta jako naklejka w trzech warstwach:
  *  1. nieruchoma kopia z filtrem naklejki (biała obwódka i cień), bez animacji, żeby przeglądarka nie liczyła filtra co klatkę;
  *  2. ta sama winieta bez filtra, z ruchem, na wierzchu;

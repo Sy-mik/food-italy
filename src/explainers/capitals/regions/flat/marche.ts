@@ -13,7 +13,7 @@
 // (dodane, jak gondola w Wenecji).
 import GEO from '../data/marche.flat.json';
 import { compass, scaleBar } from './art';
-import { boat, house, mountain, ripples, sea, sheep, table, tower, wheel } from './kit';
+import { boat, house, mountain, ripples, sea, sheep, table, tower, wheel, smoke } from './kit';
 import { MARCHE as P } from './four-regions';
 import type { FlatRegion } from './region';
 
@@ -35,7 +35,7 @@ const VIG: Record<string, string> = {
     ${[12, 29, 46, 63, 80].map((x) => `<path class="c-stone3 o" d="M${x} 58V44a5 5 0 0110 0v14z"/><path class="c-stone2 o" d="M${x + 2} 28v-6a3 3 0 016 0v6z"/>`).join('')}
     <path class="c-stone o" d="M0 80V58h100v22z"/>
     ${table(6, 80, 88, 'c-red', 7)}
-    ${[[22, 62], [32, 62], [42, 62], [52, 62], [27, 55], [37, 55], [47, 55], [37, 49]].map(([x, y]) => `<ellipse class="c-mustard o" cx="${x}" cy="${y + 3}" rx="5" ry="4.2"/>`).join('')}
+    ${[[22, 62], [32, 62], [42, 62], [52, 62], [27, 55], [37, 55], [47, 55], [37, 49]].map(([x, y], i) => `<g${i > 3 ? ` class="a-bob" style="animation-delay:${-i * 0.7}s"` : ''}><ellipse class="c-mustard o" cx="${x}" cy="${y + 3}" rx="5" ry="4.2"/></g>`).join('')}
     <path class="c-white o" d="M12 65h50c-3 6-13 7-25 7s-22-1-25-7z"/>
     <path class="c-choc o" d="M66 71c0-8 6-11 13-11s13 3 13 11z"/>${[73, 79, 85].map((x) => `<ellipse class="c-cream" cx="${x}" cy="65" rx="1.7" ry="1.1"/>`).join('')}`,
   // Campofilone: miasteczko na wzgórzu, morze po prawej, nici makaronu na ramie
@@ -44,7 +44,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V44c10-18 40-20 52-4 8 10 14 24 18 40z"/>
     ${house(10, 38, 11, 10, 'c-cream', 'c-roof')}${house(22, 36, 11, 12, 'c-stone2', 'c-roof')}${tower(34, 36, 6, 18, 'c-pink', 'pyr')}${house(41, 40, 10, 9, 'c-cream', 'c-roof')}
     <path class="c-wood o" d="M22 80V52h2.4v28zM86 80V52h2.4v28zM22 52h66.4v2.6H22z"/>
-    ${[28, 36, 44, 52, 60, 68, 76].map((x) => `<path class="c-pasta o" d="M${x} 54.6h5.6c0 8-1 14-.4 19h-4.8c.6-5-.4-11-.4-19z"/><path class="l" d="M${x + 2.8} 56v15"/>`).join('')}`,
+    ${[28, 36, 44, 52, 60, 68, 76].map((x, i) => `<g${i % 2 ? '' : ` class="a-swing" style="animation-delay:${-i * 0.5}s"`}><path class="c-pasta o" d="M${x} 54.6h5.6c0 8-1 14-.4 19h-4.8c.6-5-.4-11-.4-19z"/><path class="l" d="M${x + 2.8} 56v15"/></g>`).join('')}`,
   // Urbino: ceglany pałac z dwiema smukłymi wieżyczkami nad miastem, owce i krąg casciotty
   urbino: `
     <path class="c-green2 o" d="M0 80V50c24-16 76-16 100 0v30z"/>
@@ -61,7 +61,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V58h100v22z"/>
     <path class="c-grey o" d="M14 62h72l-6 18H20z"/>
     <path class="c-pasta o" d="M18 62c0-6 10-8 32-8s32 2 32 8z"/><path class="c-tomato o" d="M24 58c4-3 12-3 18-1s14-1 22 0l8 3c-10 1-38 1-48-2z"/>
-    <path class="c-pasta o" d="M19 64h62l-.8 2.6H19.8z"/><path class="c-tomato o" d="M20 68h60l-.6 2H20.6z"/><path class="c-pasta o" d="M21 72h58l-.8 2.4H21.8z"/>`,
+    <path class="c-pasta o" d="M19 64h62l-.8 2.6H19.8z"/><path class="c-tomato o" d="M20 68h60l-.6 2H20.6z"/><path class="c-pasta o" d="M21 72h58l-.8 2.4H21.8z"/>${smoke(40, 52, 4)}${smoke(62, 50, 4)}`,
   // Visso: kamienne miasteczko w dolinie pod Sibillinami, kromka chleba z rozsmarowanym ciauscolo i kiełbasa
   visso: `
     ${mountain(0, 50, 58, 44, 'c-rock', true)}${mountain(40, 50, 60, 36, 'c-rockg', false)}
@@ -69,7 +69,7 @@ const VIG: Record<string, string> = {
     ${house(14, 58, 13, 11, 'c-stone2', 'c-roof')}${tower(30, 58, 7, 22, 'c-stone', 'flat')}${house(40, 58, 12, 10, 'c-stone2', 'c-roof')}${house(56, 58, 14, 12, 'c-stone', 'c-roof')}
     <path class="c-wood o" d="M6 80v-8h88v8z"/>
     <path class="c-bread o" d="M12 74c-2-10 8-12 20-12s22 2 20 12z"/><path class="c-pork o" d="M17 70c3-5 22-7 30-1-8 3-22 3-30 1z"/>
-    <path class="c-pork o" d="M58 66h26c5 0 5 8 0 8H58c-5 0-5-8 0-8z"/><ellipse class="c-salame o" cx="58" cy="70" rx="3.4" ry="4"/><ellipse class="c-fat" cx="57.4" cy="69" rx="1" ry="1.2"/>`,
+    <path class="c-pork o" d="M58 66h26c5 0 5 8 0 8H58c-5 0-5-8 0-8z"/><ellipse class="c-salame o" cx="58" cy="70" rx="3.4" ry="4"/><ellipse class="c-fat" cx="57.4" cy="69" rx="1" ry="1.2"/>${smoke(46, 45, 3)}${smoke(64, 43, 3)}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;

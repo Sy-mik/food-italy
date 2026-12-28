@@ -12,7 +12,7 @@
 // w Ladispoli; miasteczko pod Monti della Laga, owce i guanciale schnące na zimnym powietrzu w Amatrice.
 import GEO from '../data/lazio.flat.json';
 import { compass, scaleBar } from './art';
-import { dome, house, mountain, ripples, sea, sheep, table, tree, wheel } from './kit';
+import { dome, house, mountain, ripples, sea, sheep, table, tree, wheel, smoke } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Lazio as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines toward Abruzzo, with the round volcanic lakes of the north cut out in blue, the Tyrrhenian to the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are; Rome has six places of its own, and their stamps run from the city out to sea. Pick a place to open its big card.';
@@ -40,7 +40,7 @@ const VIG: Record<string, string> = {
     ${house(2, 40, 14, 12, 'c-cream', 'c-roof')}${dome(86, 40, 7, 'c-cream', 'c-grey')}
     <path class="c-wood o" d="M2 80V66h40v14z"/>${awningLite(0, 66, 44)}<path class="c-white o" d="M4 66h36v-2H4z"/>
     <path class="c-pork o" d="M8 64c0-3 4-5 12-5s14 2 14 5z"/><path class="c-ham o" d="M30 64c1-2 3-3 5-2l-1 2z"/><path class="l" d="M14 61v3M20 60v4M26 60.4v3.6"/>
-    <path class="c-green2 o" d="M84 80v-8c0-1 1-2 2-2s2 1 2 2v8z"/><path class="c-bread o" d="M70 80c0-3 3-4 6-4s6 1 6 4z"/>`,
+    <path class="c-green2 o" d="M84 80v-8c0-1 1-2 2-2s2 1 2 2v8z"/><path class="c-bread o" d="M70 80c0-3 3-4 6-4s6 1 6 4z"/>${smoke(20, 58, 3)}`,
   // Campagna Romana: owce pod łukami starego akweduktu, krąg pecorino
   campagna: `
     <path class="c-green o" d="M0 80V52h100v28z"/>
@@ -52,7 +52,7 @@ const VIG: Record<string, string> = {
   ladispoli: `
     ${sea(40)}${ripples([[8, 46], [40, 44, 8], [76, 48]])}<path class="c-sand o" d="M0 56c30-3 70-3 100 0v-4c-30-3-70-3-100 0z"/>
     <path class="c-green o" d="M0 80V56c30-3 70-3 100 0v24z"/>
-    ${[0, 1, 2].map((r) => Array.from({ length: 8 }, (_, i) => artichoke(6 + i * 12.4 + (r % 2) * 6, 66 + r * 7)).join('')).join('')}`,
+    ${[0, 1, 2].map((r) => `<g${r ? ` class="a-bob" style="animation-delay:${-r * 1.3}s"` : ''}>${Array.from({ length: 8 }, (_, i) => artichoke(6 + i * 12.4 + (r % 2) * 6, 66 + r * 7)).join('')}</g>`).join('')}`,
   // Amatrice: miasteczko pod Monti della Laga, owce, guanciale na drążku pod daszkiem na zimnym powietrzu
   amatrice: `
     ${mountain(0, 52, 56, 40, 'c-rockg', true)}${mountain(40, 52, 60, 44, 'c-rockg', true)}

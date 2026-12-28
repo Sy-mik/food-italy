@@ -38,6 +38,8 @@ export interface MapLayer {
   dishAt?(clientX: number, clientY: number): string | undefined;
   /** sama stolica pod kursorem (małe ikony miejsc) */
   cityAt?(clientX: number, clientY: number): boolean;
+  /** kursor nad stolicą (małe ikony miejsc): jej winieta się rusza */
+  hoverCity?(v: boolean): void;
   highlight(tag: number): void;
   setNight(v: boolean): void;
   /** true: duża karta zasłania mapę, Canvas przestaje rysować */
@@ -175,6 +177,8 @@ const ANIMS: Record<string, Anim> = {
       rot: track([[0, 10], [0.68, 10], [0.84, -20], [0.94, 35], [1, 0]], u, true), op: track([[0, 0], [0.68, 0], [0.74, 1], [0.84, 1], [0.94, 0], [1, 0]], u, true) }),
   },
   'a-glow': { dur: 2.2, o: [0, 0], ease: true, at: (u) => ({ op: track([[0, 0.55], [0.4, 0.85], [0.7, 0.65], [1, 0.55]], u, true) }), rest: { op: 0.7 } },
+  'a-turn': { dur: 9, o: [0.5, 0.5], ease: false, at: (u) => ({ rot: 360 * u }) },
+  'a-fall': { dur: 2.8, o: [0, 0], ease: false, rest: { op: 0 }, at: (u) => ({ ty: 20 * u, op: track([[0, 0], [0.2, 1], [0.6, 1], [1, 0]], u, false) }) },
   'a-ember': { dur: 1.3, o: [0, 0], ease: true, at: (u) => ({ op: track([[0, 0.45], [0.5, 1], [1, 0.45]], u, true) }) },
   'a-twinkle': { dur: 3, o: [0, 0], ease: true, at: (u) => ({ op: track([[0, 0.95], [0.5, 0.25], [1, 0.95]], u, true) }) },
   // ruch winiet Kalabrii (kołysanie na sznurku, błysk miedzi, kapanie): gotowe na kolejne regiony
@@ -183,7 +187,7 @@ const ANIMS: Record<string, Anim> = {
   'a-drip': { dur: 2.4, o: [0, 0], ease: false, rest: { op: 0 }, at: (u) => ({ ty: track([[0, 0], [0.6, 0], [1, 6]], u, false), op: track([[0, 0], [0.6, 0], [0.7, 1], [1, 0]], u, false) }) },
 };
 /** ruch, który przy zatrzymanym obrazie znika: nie wchodzi do sylwetki (białego brzegu) winiety */
-const FADING = new Set(['a-smoke', 'a-smoke-big', 'a-jump', 'a-glow', 'a-ember', 'a-twinkle', 'a-drip', 'a-spark']);
+const FADING = new Set(['a-smoke', 'a-smoke-big', 'a-jump', 'a-glow', 'a-ember', 'a-twinkle', 'a-drip', 'a-fall', 'a-spark']);
 const POSE0: Pose = { op: 1, tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, kx: 0, ky: 0 };
 
 /** Kawałek winiety: obrazek w prostokącie `box` (jednostki pola albo, przy ruchu, własny układ elementu). */

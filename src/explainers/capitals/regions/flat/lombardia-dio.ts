@@ -1,15 +1,16 @@
 // Winiety Lombardii w stylu dioramy (docs/NAKLEJKI.md, zasada 6): bez konturów, szczegół z plam koloru, cień po wschodniej
 // stronie; kolory d-* z flat.css. Treść ta sama co VIG w lombardia.ts.
+import { flakes, glint, smoke } from './kit';
 
 /** sterczyna Duomo: słupek szerokości `w` od `y` do `y1` z iglicą wysokości `h` */
 const pinnacle = (x: number, y: number, y1: number, h: number, w = 4) => `<path class="d-marble" d="M${x - w / 2} ${y1}V${y}L${x} ${y - h}l${w / 2} ${h}V${y1}z"/><path class="d-marble2" d="M${x} ${y - h}l${w / 2} ${h}V${y1}h${-w / 2}z"/>`;
 /** ostrołuk szerokości `w` od `x`, podstawa na `y` */
 const lancet = (x: number, y: number, w: number, h: number) => `M${x} ${y}v${w * 0.7 - h}q.2${-w * 0.5} ${w / 2}${-w * 0.7}q${w / 2 - 0.2} ${w * 0.2} ${w / 2} ${w * 0.7}v${h - w * 0.7}z`;
 /** topola: podstawa na `y` */
-const poplar = (x: number, y: number, h: number) => `<path class="d-wood" d="M${x - 0.9} ${y}v-6h1.8v6z"/><path class="d-leaf" d="M${x} ${y - h}c4 6 5 ${h * 0.5} 3 ${h - 4}h-6c-2-${(h * 0.3).toFixed(1)}-1-${(h * 0.7).toFixed(1)} 3-${h - 4}z"/><path class="d-leaf2" d="M${x} ${y - h}c4 6 5 ${h * 0.5} 3 ${h - 4}h-2.400c1.400-${(h * 0.4).toFixed(1)} 1-${(h * 0.7).toFixed(1)}-.6-${h - 4}z"/>`;
+const poplar = (x: number, y: number, h: number) => `<g class="a-sway" style="animation-delay:${(-x / 25).toFixed(1)}s"><path class="d-wood" d="M${x - 0.9} ${y}v-6h1.8v6z"/><path class="d-leaf" d="M${x} ${y - h}c4 6 5 ${h * 0.5} 3 ${h - 4}h-6c-2-${(h * 0.3).toFixed(1)}-1-${(h * 0.7).toFixed(1)} 3-${h - 4}z"/><path class="d-leaf2" d="M${x} ${y - h}c4 6 5 ${h * 0.5} 3 ${h - 4}h-2.400c1.400-${(h * 0.4).toFixed(1)} 1-${(h * 0.7).toFixed(1)}-.6-${h - 4}z"/></g>`;
 /** wiecha ryżu: źdźbło od (x, y) przewieszone w bok (`f`: -1 w lewo), z dużymi ziarnami */
-const rice = (x: number, y: number, s: number, f: number) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})"><path class="d-reed2" d="M-1.400 0C-2-16-1-28 5-36c4-5 10-5 14-1l-1.200 1.600c-4-3-8-2.600-11 1C1.600-27 .8-15 1.400 0z"/><path class="d-leaf" d="M-1 0C-3-12-8-20-14-24c9 2 14 9 15.600 24zM0 0c0-9 4-15 11-18C6-12 3-7 2 0z"/>
-  ${[[6, -37, 40], [11, -40.6, 70], [16, -40, 105], [20, -36, 140], [21.6, -30.600, 165], [8, -31.600, 150], [12.600, -34, 160], [16, -29, 172], [20.400, -25, 176], [11.400, -27, 170], [15.400, -23, 176], [19, -19.400, 180]].map(([a, b, r], i) => `<ellipse class="${i % 3 === 2 ? 'd-reed' : 'd-fire3'}" cx="${a}" cy="${b}" rx="1.900" ry="3.400" transform="rotate(${r} ${a} ${b})"/>`).join('')}</g>`;
+const rice = (x: number, y: number, s: number, f: number) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})"><g class="a-sway" style="animation-delay:${(-x / 25).toFixed(1)}s"><path class="d-reed2" d="M-1.400 0C-2-16-1-28 5-36c4-5 10-5 14-1l-1.200 1.600c-4-3-8-2.600-11 1C1.600-27 .8-15 1.400 0z"/><path class="d-leaf" d="M-1 0C-3-12-8-20-14-24c9 2 14 9 15.600 24zM0 0c0-9 4-15 11-18C6-12 3-7 2 0z"/>
+  ${[[6, -37, 40], [11, -40.6, 70], [16, -40, 105], [20, -36, 140], [21.6, -30.600, 165], [8, -31.600, 150], [12.600, -34, 160], [16, -29, 172], [20.400, -25, 176], [11.400, -27, 170], [15.400, -23, 176], [19, -19.400, 180]].map(([a, b, r], i) => `<ellipse class="${i % 3 === 2 ? 'd-reed' : 'd-fire3'}" cx="${a}" cy="${b}" rx="1.900" ry="3.400" transform="rotate(${r} ${a} ${b})"/>`).join('')}</g></g>`;
 /** dynia: środek, promienie, kolory ciemny i jasny */
 const pumpkin = (x: number, y: number, rx: number, ry: number, dark: string, mid: string, light: string) => `<ellipse class="${dark}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse class="${mid}" cx="${x - rx * 0.14}" cy="${y}" rx="${rx * 0.8}" ry="${ry}"/><ellipse class="${dark}" cx="${x}" cy="${y}" rx="${rx * 0.54}" ry="${ry}"/><ellipse class="${light}" cx="${x - rx * 0.06}" cy="${y}" rx="${rx * 0.4}" ry="${ry}"/>
   <path class="d-reed2" d="M${x - 2} ${y - ry + 2}c0-4-1-6-3.600-7l3-2.400c4 2 5 5 5 9.400z"/>`;
@@ -32,7 +33,7 @@ export const VIG_DIO: Record<string, string> = {
     ${pinnacle(8, 40, 67, 9)}${pinnacle(22, 34, 67, 10)}${pinnacle(36, 27, 67, 11)}${pinnacle(64, 27, 67, 11)}${pinnacle(78, 34, 67, 10)}${pinnacle(92, 40, 67, 9)}
     <path class="d-marble" d="M2 66h96v4.400H2z"/><path class="d-marble2" d="M2 68.800h96v1.600H2z"/><path class="d-cobalt" d="M0 70h100v10H0z"/><path class="d-reed" d="M0 70h100v1.300H0zM0 78.700h100V80H0z"/>
     <path class="d-reed" d="${[4, 12, 20, 28, 65, 73, 81, 89].map((x) => lancet(x, 78, 7, 6)).join('')}"/><path class="d-cobalt" d="${[4, 12, 20, 28, 65, 73, 81, 89].map((x) => lancet(x + 1.600, 78, 3.800, 4)).join('')}"/>
-    <path class="d-reed" d="M42 68.600h16v6c0 3.400-3.600 5-8 6-4.400-1-8-2.600-8-6z"/><path class="d-wool" d="M43.400 70h13.200v4.600c0 2.600-3 3.900-6.600 4.700-3.600-.8-6.600-2.100-6.600-4.700z"/><path class="d-shirt" d="M48.700 70h2.600v9l-1.300.3-1.300-.3zM43.400 72.600h13.200V75H43.400z"/>`,
+    <path class="d-reed" d="M42 68.600h16v6c0 3.400-3.600 5-8 6-4.400-1-8-2.600-8-6z"/><path class="d-wool" d="M43.400 70h13.200v4.600c0 2.600-3 3.900-6.600 4.700-3.600-.8-6.600-2.100-6.600-4.700z"/><path class="d-shirt" d="M48.700 70h2.600v9l-1.300.3-1.300-.3zM43.400 72.600h13.200V75H43.400z"/>${glint(50, 1, 8)}`,
   // Lomellina: mały folwark z wieżą na horyzoncie, zalane pola z groblami i młodym ryżem, z przodu dwie duże wiechy
   risaia: `
     <path class="d-rock" d="M34 27V17h22v10zM58 27V8h8v19z"/><path class="d-rock2" d="M50 17h6v10h-6zM63 8h3v19h-3z"/><path class="d-roof" d="M31 17l5-6h18l5 6zM56 8l6-6 6 6z"/><path class="d-dark" d="M38 27v-5a2.500 2.500 0 015 0v5zM60.500 12h3v4h-3z"/>
@@ -51,7 +52,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-bread2" d="M20 73h76v5H20z"/><path class="d-wood" d="M20 76.400h76V80H20z"/>
     <path class="d-rock2" d="M40 50c10-5 34-5 44 1 6 4 8 8 7 13s-6 9-13 9H40z"/><path class="d-shirt2" d="M40 66c18 2 38 1 50-1-1.600 5-6 8-12 8H40z"/><path class="d-wool" d="M53 48.500h2v24.500h-2zM66 47.800h2V73h-2zM79 49.500h2V72.600h-2z"/>
     <ellipse class="d-dark" cx="40" cy="61.500" rx="9.600" ry="12"/><ellipse class="d-shirt" cx="39.600" cy="61.500" rx="8" ry="10.400"/><path class="d-pink" d="M35 56c3-1 5 0 6 2-3 1-5 0-6-2zM39 65c2-2 4-2 6-1-1 2-4 3-6 1z"/>
-    <ellipse class="d-shirt" cx="26" cy="72" rx="8" ry="2.800"/><path class="d-pink" d="M22 71.400h6v1.200h-6z"/>`,
+    <ellipse class="d-shirt" cx="26" cy="72" rx="8" ry="2.800"/><path class="d-pink" d="M22 71.400h6v1.200h-6z"/>
+    ${flakes([[12, 6], [42, 2], [60, 12], [82, 8], [28, 14]])}`,
   // pod Mantuą: dwór (corte) z portykiem, topole i Pad, z przodu stos dużych dyń
   mantova: `
     ${[7, 17, 27].map((x, i) => poplar(x, 46, 32 - (i % 2) * 4)).join('')}${poplar(93, 46, 30)}
@@ -66,22 +68,22 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-leaf" d="M0 44c30-4 70-4 100 0v36H0z"/><path class="d-water" d="M47 42h4l-22 38H16zM68 42h3l6 38H64zM22 43h4L4 68H0v-4zM90 43h4l6 8v7z"/><path class="d-water2" d="M43 52h2.600l-6 10h-3zM69.600 50h1.600l1.600 12h-2z"/><path class="d-reed2" d="M52 43h14l-3 37H32zM27 44h16L16 74 6 70z"/>
     <path class="d-dark" d="M31 62h4.600v17H31zM42 63h4.600v17H42zM65 63h4.600v17H65zM75 62h4.600v17H75zM81 48c4 4 4 12 2.600 19h-2c.6-7 0-13-3-17z"/>
     <path class="d-wool" d="M27 47c14-4 40-4 52 0 4 3 4 14 1 20-14 4-38 4-50 0-5-5-6-14-3-20z"/><path class="d-dark" d="M39 45c8-1.400 13-1 16 0 1 7-3 12-9 12s-9-6-7-12zM64 45.200c6 .2 11 .8 15 1.800 3 4 3 9 1.600 14-7 1-14-4-16.600-15.800z"/><path class="d-pink" d="M58 68h9c0 4-2 5.600-4.500 5.600S58 72 58 68z"/>
-    <path class="d-bread" d="M12 40l-3-6 6 3zM29 40l3-6-6 3z"/><path class="d-dark" d="M12 41l-7-1c1 4 4 6 8 5.600zM29 41l7-1c-1 4-4 6-8 5.600z"/><path class="d-wool" d="M12 40c4-3 13-3 17 0 1 8-1 14-3 18H15c-2-4-4-10-3-18z"/><path class="d-dark" d="M12 40c2-1.600 4-2 6-2 0 6-1 10-4.600 13-1.400-4-1.800-8-1.400-11zM23.600 45h2.600v3h-2.600z"/><path class="d-pink" d="M14 55c3-3 10-3 13 0 1 4-2 7-6.500 7S13 59 14 55z"/><path class="d-rock2" d="M17 57h2v2h-2zM22 57h2v2h-2z"/>`,
+    <g class="a-graze"><path class="d-bread" d="M12 40l-3-6 6 3zM29 40l3-6-6 3z"/><path class="d-dark" d="M12 41l-7-1c1 4 4 6 8 5.600zM29 41l7-1c-1 4-4 6-8 5.600z"/><path class="d-wool" d="M12 40c4-3 13-3 17 0 1 8-1 14-3 18H15c-2-4-4-10-3-18z"/><path class="d-dark" d="M12 40c2-1.600 4-2 6-2 0 6-1 10-4.600 13-1.400-4-1.800-8-1.400-11zM23.600 45h2.600v3h-2.600z"/><path class="d-pink" d="M14 55c3-3 10-3 13 0 1 4-2 7-6.500 7S13 59 14 55z"/><path class="d-rock2" d="M17 57h2v2h-2zM22 57h2v2h-2z"/></g>`,
   // Brianza: zimowe wzgórza i dom w śniegu, z przodu duża kapusta włoska i świnia
   brianza: `
     <path class="d-granite" d="M0 46c10-14 20-18 30-10 12-16 26-18 38-4 12-8 24-2 32 10v10H0z"/><path class="d-wool" d="M14 33c6-5 11-3 16 3l-6 3-5-3-6 3zM41 25c8-6 16-5 22 2l-7 5-6-4-7 5-6-3z"/>
     <path class="d-wall" d="M60 48V33h24v15z"/><path class="d-wall2" d="M77 33h7v15h-7z"/><path class="d-wool" d="M56 34l7-10h18l7 10z"/><path class="d-roof" d="M56 34l1.400-2h29.200l1.400 2z"/><path class="d-dark" d="M65 48v-8h5v8zM74 37h4v4h-4z"/>
     <path class="d-wool" d="M0 50c30-6 70-6 100 0v30H0z"/><path class="d-water2" d="M0 62c26 4 70 4 100-2v3c-30 6-74 6-100 2z"/>
     <path class="d-pig2" d="M54 66h5v13h-5zM63 67h5v12h-5zM79 67h5v12h-5zM87 66h5v13h-5z"/><path class="d-pig" d="M52 56c8-7 32-8 40 0 5 5 4 12-1 16-10 3-28 3-37 0-6-4-7-11-2-16z"/><path class="d-pig2" d="M88 53c8 4 9 14 3 19-3 1-8 2-12 2 8-5 11-13 9-21zM95 58c4-1 4-6 1-6v-2c6 0 6 9 0 10z"/>
-    <path class="d-pig" d="M44 57c3-6 14-7 18-1 3 6 1 13-5 15s-13-1-14-6z"/><path class="d-pig2" d="M50 55l-3-8c5 0 8 3 9 7zM61 55l3-8c-5 0-8 3-8 7z"/><ellipse class="d-pink2" cx="47" cy="64.500" rx="5" ry="4.600"/><path class="d-dark" d="M44.600 63h1.800v3h-1.800zM48 63h1.800v3H48zM49 57.400h2.400v2.400H49zM56 57.400h2.400v2.400H56z"/>
-    ${cabbage(19.500, 62.500, 1.080)}`,
+    <g class="a-graze"><path class="d-pig" d="M44 57c3-6 14-7 18-1 3 6 1 13-5 15s-13-1-14-6z"/><path class="d-pig2" d="M50 55l-3-8c5 0 8 3 9 7zM61 55l3-8c-5 0-8 3-8 7z"/><ellipse class="d-pink2" cx="47" cy="64.500" rx="5" ry="4.600"/><path class="d-dark" d="M44.600 63h1.800v3h-1.800zM48 63h1.800v3H48zM49 57.400h2.400v2.400H49zM56 57.400h2.400v2.400H56z"/></g>
+    ${cabbage(19.500, 62.500, 1.080)}${flakes([[10, 10], [34, 4], [54, 14], [74, 6], [92, 16]])}`,
   // Novara: ceglana piwnica z kręgami na półkach, z przodu przekrojona gorgonzola z niebieskozielonymi żyłkami i igła
   novara: `
     <path class="d-rock" d="M0 80V38C0 16 22 4 50 4s50 12 50 34v42z"/><path class="d-rock2" d="M50 4c28 0 50 12 50 34v42h-7V40C93 20 74 10 50 10z"/><path class="d-dark" d="M7 80V40c0-18 19-29 43-29s43 11 43 29v40z"/>
     <path class="d-wood" d="M12 37h76v3H12zM9 55h82v3H9z"/><path class="d-bread" d="M18 28h17v9H18zM41 28h17v9H41zM64 28h17v9H64zM12 46h14v9H12zM74 46h14v9H74z"/><path class="d-rind" d="M29 28h6v9h-6zM52 28h6v9h-6zM75 28h6v9h-6zM21 46h5v9h-5zM83 46h5v9h-5z"/>
     <path class="d-wood" d="M3 75h94v5H3z"/><path class="d-rind" d="M20 54c0-9 60-9 60 0v18c0 6-60 6-60 0z"/><ellipse class="d-bread" cx="50" cy="54" rx="30" ry="8"/><path class="d-dark" d="M50 54l-20 6v17.500c7 1.300 14 2 22 1.900L72 76V59.800z"/><path class="d-pasta" d="M50 54l-20 6v16.500l20-5zM50 54l22 5.800V76l-22-4.500z"/><path class="d-wall2" d="M50 54l22 5.800V76l-22-4.500z"/>
     <path class="d-mould" d="M33 62l4 1 1-3 2.400 1-.8 3 3 1.400-1.600 2-3-1.400-2 2.600-2.200-1.200 1.400-2.800-2.600-.4zM44 59l3-1 .6 4-3 2.400-1.600-2zM43 68l4-1.600.6 2.800-4 1.600zM33 71l3-1 .6 2.600-3 1zM54 58l3 .8-.6 3 3 1.400-1.600 2-3.400-1.600zM62 60.600l3 .8.4 3 3 .8-.8 2.200-4-1zM56 67l4 1.400 2-1 1.200 2-3 2-4.800-1.800zM66 71l3 .6-.4 2.400-3-.8z"/>
-    <path class="d-tin" d="M83 22l2 1.200L63 55l-1.400-.8z"/><path class="d-boat" d="M81 21l5-8 4 2.600-5 8z"/>`,
+    <g class="a-bob"><path class="d-tin" d="M83 22l2 1.200L63 55l-1.400-.8z"/><path class="d-boat" d="M81 21l5-8 4 2.600-5 8z"/></g>`,
   // Bergamo: Città Alta z wieżami i kopułą na wzgórzu w murach weneckich, z przodu talerz casoncelli z szałwią
   bergamo: `
     <path class="d-leaf" d="M0 80V52c10-14 26-20 50-20s40 6 50 20v28z"/>
@@ -90,5 +92,5 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-stone" d="M6 52l6-15h76l6 15z"/><path class="d-stone2" d="M12 37h76l1 2.600H11zM30 39.600l4 12.400h-7zM68 39.600L73 52h-7z"/><path class="d-dark" d="M47 52v-6a3 3 0 016 0v6z"/>
     <ellipse class="d-stone2" cx="50" cy="70" rx="47" ry="10"/><ellipse class="d-wool" cx="50" cy="68.400" rx="47" ry="10"/><ellipse class="d-water2" cx="50" cy="68.400" rx="37" ry="7"/>
     ${casoncello(33, 66, 1, -8)}${casoncello(68, 66, 1, 8)}${casoncello(50, 73, 1.150, 0)}
-    <path class="d-leaf2" d="M38 56c2-6 8-8 14-6-2 6-8 8-14 6z"/><path class="d-reed2" d="M38 56c4-3 8-5 14-6-4 3-8 5-14 6zM66 76c4-5 10-5 14-2-4 4-10 5-14 2z"/>`,
+    <path class="d-leaf2" d="M38 56c2-6 8-8 14-6-2 6-8 8-14 6z"/><path class="d-reed2" d="M38 56c4-3 8-5 14-6-4 3-8 5-14 6zM66 76c4-5 10-5 14-2-4 4-10 5-14 2z"/>${smoke(50, 58, 4)}`,
 };

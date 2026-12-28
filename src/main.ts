@@ -430,6 +430,7 @@ function loadSeamless(code: string) {
       R, clip, dio, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
       region: () => gRegions.select<SVGPathElement>(`path[data-region="${code}"]`).node(),
       under: seamlessUnder[code],
+      home: () => frameK(focusFeature(regions.find((r) => r.properties.reg_istat_code === code)!), 9, FOCUS_K),
       // naklejki z winietami (B-086): nad prowincjami, pod nazwami regionów, wioskami, znacznikami warstw i stolicami
       stickersBefore: gLabels.node()!,
       // naklejka miejsca w fokusie tego regionu: sama duża karta (B-137); winieta stolicy i naklejki poza fokusem: plansza

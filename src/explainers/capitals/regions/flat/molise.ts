@@ -14,7 +14,7 @@
 // trabucco i garnek brodetto w Termoli; wieś na wzgórzu i czerwona pampanella w glinianym naczyniu w San Martino.
 import GEO from '../data/molise.flat.json';
 import { compass, scaleBar } from './art';
-import { boat, caciocavallo, cauldron, fir, house, mountain, person, ripples, salame, sea, sheep, smoke, table, tower, tree } from './kit';
+import { boat, caciocavallo, cauldron, fir, house, mountain, person, ripples, salame, sea, sheep, smoke, table, tower, tree, flag } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Molise as a paper map, north at the top: the land cut from stacked sheets of paper, darkest on the Matese in the south-west and on the high pastures of the Alto Molise, and pale on the hills that fall to its short Adriatic coast, with the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are, so where three villages lie close together their pictures fan out around them; Campobasso’s own places are four stamps north of the city. Pick a place to open its big card.';
@@ -32,7 +32,7 @@ const VIG: Record<string, string> = {
     <path class="c-stone2 o" d="M40 34V24h20v10z"/><path class="c-stone2 o" d="M36 34V20h6v14zM58 34V20h6v14z"/><path class="c-stone3 o" d="M35 20h8v-2h-8zM57 20h8v-2h-8z"/>
     ${house(28, 46, 12, 10, 'c-cream', 'c-roof')}${house(42, 44, 12, 12, 'c-stone2', 'c-roof')}${house(56, 46, 12, 10, 'c-cream', 'c-roof')}
     ${house(16, 60, 12, 12, 'c-ochre', 'c-roof')}${house(30, 58, 12, 14, 'c-cream', 'c-roof')}${house(46, 58, 12, 12, 'c-yellow', 'c-roof')}${house(60, 60, 12, 12, 'c-cream', 'c-roof')}${house(74, 60, 12, 10, 'c-ochre', 'c-roof')}
-    <path class="c-stone o" d="M0 80V72h100v8z"/><path class="l" d="M12 76h76M30 72v8M50 72v8M70 72v8"/>`,
+    <path class="c-stone o" d="M0 80V72h100v8z"/><path class="l" d="M12 76h76M30 72v8M50 72v8M70 72v8"/><g transform="translate(50 24) scale(1.8)">${flag(0, 0, 'c-green', 'c-white', 'c-red')}</g>`,
   // Agnone: mleczarnia wśród łąk i lasów, cynowany miedziany kocioł, caciocavallo wiszące parami na drążku
   agnone: `
     <path class="c-green o" d="M0 80V52h100v28z"/>${tree(6, 54, 0.8, 'c-green2', 0)}${tree(94, 54, 0.8, 'c-green2', -1)}
@@ -56,13 +56,13 @@ const VIG: Record<string, string> = {
     ${mountain(10, 46, 80, 40, 'c-rockg', false)}
     <path class="c-green o" d="M0 80V46c20 10 40 14 50 14s30-4 50-14v34z"/>
     ${house(36, 62, 12, 10, 'c-stone2', 'c-roof')}${house(50, 62, 12, 12, 'c-cream', 'c-roof')}
-    <path class="c-wood o" d="M10 80V62h1.4v18zM88 80V62h1.4v18zM8 62h84v1.6H8z"/>${[20, 32, 68, 80].map((x) => signora(x, 63.6)).join('')}`,
+    <path class="c-wood o" d="M10 80V62h1.4v18zM88 80V62h1.4v18zM8 62h84v1.6H8z"/>${[20, 32, 68, 80].map((x, i) => `<g class="a-swing" style="animation-delay:${-i * 0.6}s">${signora(x, 63.6)}</g>`).join('')}`,
   // Montenero di Bisaccia: miasteczko na wzgórzu niedaleko morza i Trigno, ventricina na desce
   montenero: `
     ${sea(40, 70, 100)}<path class="c-green2 o" d="M0 80V52c14-16 30-24 46-24s28 8 40 22l14 2v28z"/>
     ${house(26, 40, 12, 10, 'c-stone2', 'c-roof')}${house(38, 36, 12, 14, 'c-cream', 'c-roof')}${house(50, 38, 12, 12, 'c-stone2', 'c-roof')}${tower(44, 30, 6, 14, 'c-stone', 'pyr')}
     <path class="c-water o" d="M0 70c20-2 40 4 60 2s30-2 40 0v4c-10-2-20-2-40 0s-40-4-60-2z"/>
-    ${table(20, 80, 30)}<g transform="translate(40 68.6) rotate(90)">${salame(0, 0, 'c-salame', 14)}</g>`,
+    ${table(20, 80, 30)}<g transform="translate(40 68.6) rotate(90)">${salame(0, 0, 'c-salame', 14)}</g>${ripples([[6, 73], [58, 73, 9], [80, 72, 9]])}${smoke(32, 27, 3)}`,
   // Termoli: stare miasto w murach na cyplu, port z łodzią, trabucco i garnek brodetto na nabrzeżu
   termoli: `
     ${sea(46)}${ripples([[6, 54], [40, 58, 8], [82, 56]])}
@@ -76,7 +76,7 @@ const VIG: Record<string, string> = {
     <path class="c-green o" d="M0 80V52c20-16 40-22 56-20s30 8 44 18v30z"/>
     ${house(30, 44, 12, 10, 'c-cream', 'c-roof')}${house(42, 40, 12, 14, 'c-stone2', 'c-roof')}${tower(56, 40, 6, 14, 'c-stone', 'pyr')}${house(62, 44, 12, 10, 'c-cream', 'c-roof')}
     ${table(20, 80, 60)}<path class="c-redearth o" d="M30 72c0-3 6-4 20-4s20 1 20 4c0 2-6 3-20 3s-20-1-20-3z"/>
-    <path class="c-vine o" d="M34 70c2-2 5-2 6 0-2 1-4 1-6 0zM60 70c2-2 5-2 6 0-2 1-4 1-6 0z"/>${[40, 46, 52, 58].map((x) => `<path class="c-red o" d="M${x} 70.6c0-2 2-3 3-3s3 1 3 3z"/>`).join('')}`,
+    <path class="c-vine o" d="M34 70c2-2 5-2 6 0-2 1-4 1-6 0zM60 70c2-2 5-2 6 0-2 1-4 1-6 0z"/>${[40, 46, 52, 58].map((x) => `<path class="c-red o" d="M${x} 70.6c0-2 2-3 3-3s3 1 3 3z"/>`).join('')}${smoke(50, 65, 3.6)}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;

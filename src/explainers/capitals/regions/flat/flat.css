@@ -100,6 +100,7 @@
 @keyframes fm-spark { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx, 4px), -36px); opacity: 0; } }
 @keyframes fm-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.25; } }
 @keyframes fm-crank { to { transform: rotate(360deg); } }
+@keyframes fm-fall { 0% { transform: translateY(0); opacity: 0; } 20%, 60% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
 :is(.fm, .fm-card) :is(.a-flame, .a-flame2, .a-flame3) { transform-box: fill-box; transform-origin: 50% 100%; animation: fm-flick 1.1s ease-in-out infinite; }
 :is(.fm, .fm-card) .a-flame2 { animation-duration: 0.8s; animation-direction: reverse; }
 :is(.fm, .fm-card) .a-flame3 { animation-duration: 0.6s; }
@@ -116,17 +117,22 @@
 :is(.fm, .fm-card) .a-spark { animation: fm-spark 2.4s ease-out infinite; }
 :is(.fm, .fm-card) .a-twinkle { animation: fm-twinkle 3s ease-in-out infinite; }
 :is(.fm, .fm-card) .a-crank { transform-box: view-box; transform-origin: 272px 136px; animation: fm-crank 4s linear infinite; }
+/* śmigła: obrót wokół (0, 0) własnego układu, więc grupa z tą klasą leży w grupie z translate() na oś; płatki śniegu, cukier, kakao */
+:is(.fm, .fm-card) .a-turn { transform-origin: 0 0; animation: fm-crank 9s linear infinite; }
+:is(.fm, .fm-card) .a-fall { animation: fm-fall 2.8s linear infinite; }
 /* nieruchoma kopia winiety pod filtrem naklejki (art.ts, sticker): bez ruchu, żeby filtr nie liczył się co klatkę */
 :is(.fm, .fm-card) .still, :is(.fm, .fm-card) .still * { animation: none !important; }
+/* mała nieruchoma winieta w panelu i na karcie dania: bez dymu, śniegu i błysków, które stałyby w miejscu */
+.pg-vig :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-drip, .a-fall, .a-glint) { display: none; }
 /* otwarta duża karta: mapa pod nią stoi */
 .fm-card-open .fm * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   :is(.fm, .fm-card) * { animation: none !important; }
-  :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump) { opacity: 0; }
+  :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-fall) { opacity: 0; }
 }
 /* to samo bez ustawienia w systemie: ?noanim i słaby komputer (src/motion-off.ts) */
 .calm :is(.fm, .fm-card) * { animation: none !important; }
-.calm :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-drip) { opacity: 0; }
+.calm :is(.fm, .fm-card) :is(.a-spark, .a-smoke, .a-smoke-big, .a-jump, .a-drip, .a-fall) { opacity: 0; }
 
 /* ---------- duża karta miejsca: kartka z papieru (B-176, docs/KARTA-PAPIER.md, część 1 bez pop-upu sceny) ----------
    Komputer: okno w body nad całą stroną (panel obok pokazuje ten sam opis, więc zostaje pod przygaszeniem),
@@ -454,6 +460,28 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .place-icons .seamless-sticker { outline: none; }
 .place-icons .pi-art { transition: transform 0.15s; }
 .place-icons .seamless-sticker:is(:hover, :focus-visible, .on) .pi-art { transform: scale(1.35); }
+/* ruch dopiero pod kursorem albo z bliska (.pi-near), a w trakcie gestu nigdy (.seamless-moving): place-icons.ts, splitArt.
+   Najazd to klasa .pi-over (tylko mysz), nie :hover: w Safari na iPhonie :hover, który coś odsłania, zjada pierwsze stuknięcie. Samo display: none nie
+   zatrzymuje animacji w SVG (Chrome liczył je dalej), stąd animation: none */
+.place-icons .pi-art > :is(.pi-base, .vig) { display: none; }
+.place-icons .pi-art:not(.pi-near *, .pi-over *, .seamless-sticker:is(:focus-visible, .on) *) > .vig * { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.calm) .place-icons:not(.seamless-moving) .pi-art:is(.pi-near *, .pi-over *, .seamless-sticker:is(:focus-visible, .on) *) > :is(.pi-base, .vig) { display: inline; }
+  :root:not(.calm) .place-icons:not(.seamless-moving) .pi-art:is(.pi-near *, .pi-over *, .seamless-sticker:is(:focus-visible, .on) *) > .pi-rest:not(:only-child) { display: none; }
+}
+/* mała ikona ma ok. 54 px, więc kołysanie musi być większe niż na dużej karcie */
+@keyframes pi-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes pi-bob { 0%, 100% { transform: translateY(-1px) rotate(1.6deg); } 50% { transform: translateY(2.6px) rotate(-2deg); } }
+@keyframes pi-swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes pi-graze { 0%, 20%, 100% { transform: rotate(-3deg); } 45%, 75% { transform: rotate(11deg); } }
+@keyframes pi-ripple { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(6px); } }
+.place-icons .a-swing { animation-name: pi-swing; }
+.place-icons .a-graze { animation-name: pi-graze; animation-duration: 3.4s; }
+.place-icons .a-ripple { animation-name: pi-ripple; animation-duration: 3s; }
+.place-icons .a-sway { animation: pi-sway 2.8s ease-in-out infinite; }
+.place-icons .a-bob { animation-name: pi-bob; }
+@keyframes pi-smoke { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; } 60% { opacity: 0.8; } 100% { transform: translate(9px, -30px) scale(2.2); opacity: 0; } }
+.place-icons .a-smoke { animation-name: pi-smoke; }
 /* ?pop: winiety leżą w czasie dolotu, potem wstają od podstawy, a dania wyskakują na karteczki */
 .place-icons.pi-flat .pi-art, .place-icons.pi-flat .seamless-puck > * { transform: scaleY(0); transition: none; }
 .place-icons.pi-rise .pi-art { animation: pi-rise 0.62s var(--pi-wait, 0ms) cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }

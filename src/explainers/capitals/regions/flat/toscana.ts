@@ -12,7 +12,7 @@
 // z lardo w Colonnacie. Kopuła i dzwonnica w winiecie Florencji nie są z tekstów tagów (dodane do rysunku).
 import GEO from '../data/toscana.flat.json';
 import { compass, scaleBar, boat as mapBoat } from './art';
-import { boat, cauldron, cheeseShelf, cow, cypress, dome, house, lonlat, mountain, rider, ripples, sea, sheep, table, tower, wheat } from './kit';
+import { boat, cauldron, cheeseShelf, cow, cypress, dome, house, lonlat, mountain, rider, ripples, sea, sheep, table, tower, wheat, flakes, flag } from './kit';
 import type { FlatRegion } from './region';
 
 export const LEDE = 'All of Tuscany as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines, the Apuan Alps and Monte Amiata, with Elba and the smaller islands off the coast and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are. Florence’s own places are four stamps beside the city. Pick a place to open its big card.';
@@ -32,7 +32,7 @@ const VIG: Record<string, string> = {
     ${house(4, 76, 14, 14, 'c-ochre', 'c-roof')}${house(18, 76, 12, 18, 'c-cream', 'c-roof')}${house(72, 76, 12, 16, 'c-yellow', 'c-roof')}${house(84, 76, 13, 12, 'c-cream', 'c-roof')}
     <path class="c-marble o" d="M30 76V50h40v26z"/><path class="c-green2 o" d="M30 56h40v1.4H30zM30 66h40v1.4H30zM40 50v26M60 50v26" /><path class="l" d="M40 50v26M60 50v26"/>
     ${dome(50, 50, 13, 'c-marble', 'c-roof')}<path class="l" d="M44 76v-6a6 6 0 0112 0v6"/>
-    ${tower(64, 76, 8, 46, 'c-marble', 'flat')}<path class="c-pink o" d="M64 40h8v1.6h-8zM64 52h8v1.6h-8zM64 64h8v1.6h-8z"/>`,
+    ${tower(64, 76, 8, 46, 'c-marble', 'flat')}<path class="c-pink o" d="M64 40h8v1.6h-8zM64 52h8v1.6h-8zM64 64h8v1.6h-8z"/><g transform="translate(68 28) scale(1.6)">${flag(0, 0, 'c-red', 'c-white', 'c-red')}</g>`,
   // Val di Chiana: białe wysokie krowy Chianina na pastwisku, dom z cegły, cyprysy
   chianina: `
     <path class="c-green o" d="M0 80V52c20-8 48-10 70-8 14 1 24 4 30 8v28z"/>
@@ -54,7 +54,7 @@ const VIG: Record<string, string> = {
     <path class="c-dark o" d="M24 66v-6a3 3 0 016 0v6zM54 66v-6a3 3 0 016 0v6z"/>
     ${tower(68, 66, 8, 54, 'c-brick', 'flat')}<path class="c-stone o" d="M67 16h10v-4H67z"/><path class="c-stone o" d="M69 12V7h6v5z"/><path class="l" d="M72 7V3"/>
     <path class="c-wood o" d="M80 80V64h1.4v16zM96 80V64h1.4v16z"/><path class="c-red o" d="M78 64h22l-2 4H80z"/><path class="c-wood o" d="M80 72h17v2H80z"/>
-    ${panforte(84.5, 71)}${panforte(92.5, 71)}`,
+    ${panforte(84.5, 71)}${panforte(92.5, 71)}<g transform="translate(24 43) scale(1.8)">${flag(0, 0, 'c-dark', 'c-white', 'c-dark')}</g><g transform="translate(48 43) scale(1.8)">${flag(0, 0, 'c-yellow', 'c-red', 'c-yellow')}</g>`,
   // Livorno: port z łodziami, targ rybny na nabrzeżu, osteria z garnkiem cacciucco
   livorno: `
     ${sea(56)}${ripples([[4, 64], [20, 72, 8], [48, 62], [64, 70]])}
@@ -76,7 +76,7 @@ const VIG: Record<string, string> = {
     <path class="c-green2 o" d="M0 50h100v30H0z"/>
     ${house(6, 64, 14, 12, 'c-marble', 'c-roof')}${house(20, 64, 12, 16, 'c-stone', 'c-roof')}${house(32, 64, 12, 12, 'c-marble', 'c-roof')}
     <path class="c-stone3 o" d="M48 80V58h50v22z"/><path class="c-dark o" d="M50 80V62h46v18z"/>
-    ${[56, 72, 88].map((x) => `<path class="c-marble o" d="M${x - 6} 80v-8h12v8z"/><path class="c-fat o" d="M${x - 5} 72h10v-1.6h-10z"/><path class="c-leaf o" d="M${x - 2} 70.4l1-1.4 1 1.4z"/>`).join('')}`,
+    ${[56, 72, 88].map((x) => `<path class="c-marble o" d="M${x - 6} 80v-8h12v8z"/><path class="c-fat o" d="M${x - 5} 72h10v-1.6h-10z"/><path class="c-leaf o" d="M${x - 2} 70.4l1-1.4 1 1.4z"/>`).join('')}${flakes([[34, 40], [40, 36], [68, 36], [76, 32], [82, 38]], 'c-white', 1.9)}`,
 };
 
 const { poly } = lonlat(GEO.center);

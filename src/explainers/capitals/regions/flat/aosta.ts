@@ -12,7 +12,7 @@
 // (Saint-Rhémy-en-Bosses). Arco di Augusto w winiecie stolicy nie jest z tagów (dodany, jak gondola w Wenecji).
 import GEO from '../data/aosta.flat.json';
 import { compass, scaleBar } from './art';
-import { barrel, cheeseShelf, cow, fir, ham, house, mountain, tower } from './kit';
+import { barrel, cheeseShelf, cow, fir, ham, house, mountain, tower, smoke } from './kit';
 import { VALLE_D_AOSTA as P } from './four-regions';
 import type { FlatRegion } from './region';
 
@@ -37,7 +37,7 @@ const VIG: Record<string, string> = {
     <ellipse class="c-wood o" cx="30" cy="70" rx="24" ry="8"/><path class="c-wood o" d="M6 70v8c0 4 10 6 24 6s24-2 24-6v-8c0 4-10 6-24 6S6 74 6 70z"/>
     <path class="c-fat o" d="M12 68c4-5 12-7 18-7s14 2 18 7c-4 5-12 7-18 7s-14-2-18-7z"/><path class="c-white o" d="M16 66c4-3 9-4 14-4s10 1 14 4c-4 3-9 4-14 4s-10-1-14-4z"/>
     <path class="l" d="M20 66h8M32 65h10M24 69h10"/>
-    <path class="c-green o" d="M8 64c-3-4-2-8 1-10 2 3 2 7-1 10zM14 62c-2-5-1-9 2-11 1 4 1 8-2 11z"/><path class="c-leaf o" d="M48 62c3-3 8-3 10-1-2 3-7 4-10 1z"/>`,
+    <path class="c-green o" d="M8 64c-3-4-2-8 1-10 2 3 2 7-1 10zM14 62c-2-5-1-9 2-11 1 4 1 8-2 11z"/><path class="c-leaf o" d="M48 62c3-3 8-3 10-1-2 3-7 4-10 1z"/>${smoke(60, 44, 3)}`,
   // Valpelline: wejście do starej kopalni w zboczu, regał z kręgami fontiny w środku, krowy valdostana na hali, garnek seupy
   valpelline: `
     ${mountain(30, 46, 70, 38, 'c-rockg', true)}
@@ -55,7 +55,7 @@ const VIG: Record<string, string> = {
     <path class="c-straw o" d="M4 80c0-6 10-9 24-9s24 3 24 9z"/><path class="l" d="M10 76l6-2M20 74l8-2M32 76l8-2M24 78l6-1"/>
     ${ham(22, 54, 0.8)}${ham(36, 56, 0.7)}
     <path class="c-wood o" d="M58 80v-4h38v4z"/><path class="c-wood o" d="M60 76c0-3 4-5 8-5h20c4 0 8 2 8 5z"/>
-    ${[64, 72, 80, 88].map((x) => `<path class="c-ham o" d="M${x} 74c0-3 2-4 4-4s4 1 4 4z"/>`).join('')}<path class="l" d="M66 73h4M74 73h4M82 73h4"/>`,
+    ${[64, 72, 80, 88].map((x) => `<path class="c-ham o" d="M${x} 74c0-3 2-4 4-4s4 1 4 4z"/>`).join('')}<path class="l" d="M66 73h4M74 73h4M82 73h4"/>${smoke(33, 47, 3)}`,
 };
 
 const M = GEO.marks as Record<string, number[]>;
