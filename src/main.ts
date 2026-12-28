@@ -29,7 +29,7 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
-import { DECOR, DECOR_REGIONS, DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
+import { DECOR, DECOR_REGIONS, DIO_REGIONS, DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
 import { illustrationFor } from './illustrations';
 import { cardDish } from './card-dish';
 import type { Fun } from './map/fun';
@@ -85,7 +85,7 @@ let provincesMesh: any = null;
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
 /** Z ?dio=on regiony w stylu dioramy (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-const dioramas = new Set(DIORAMA ? DECOR_REGIONS : []);
+const dioramas = new Set(DIORAMA ? DIO_REGIONS : []);
 /** regiony z ramą i rośliną (DECOR), po wczytaniu mapy: ich własne ramy (R.frames) */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {

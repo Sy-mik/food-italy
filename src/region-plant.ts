@@ -94,22 +94,81 @@ const truffles = () => {
     <g transform="translate(82 168) scale(1.150)"><path d="${BLOB}" fill="#d9bb86"/><ellipse cx="1" cy="3" rx="18" ry="14.500" fill="#f3e6c2"/><ellipse cx="1" cy="3" rx="16" ry="12.500" fill="#b98357"/><path d="M-13 0c6 1 8-2 9-7M-9 9c1-5 5-7 9-6s8-1 9-8M-1 14c0-4 3-6 7-6s6-2 7-5M8-7c1 3 4 4 7 3" fill="none" stroke="#f3e6c2" stroke-width="1.700" stroke-linecap="round"/></g></svg>`;
 };
 
-const PLANTS: Record<string, { art: () => string; id: string; name: string; it: string; season: string; text: string }> = {
+/** bazylia w doniczce: gęsta kopuła wypukłych liści, od tyłu ciemniejsze */
+const basil = () => {
+  const LEAF = 'M0 1C-13-3-17-17-11-29-8-36-3-40 0-44 3-40 8-36 11-29 17-17 13-3 0 1z', VEIN = 'M0-3V-36M0-12l-6-6M0-12l6-6M0-22l-5-5M0-22l5-5';
+  const POT = 'M40 134h84v13h-6l-8 41H54l-8-41h-6z';
+  // [x, y, obrót, skala, odcień]
+  const leaves: [number, number, number, number, number][] = [[82, 88, 0, 1.350, 2], [58, 96, -34, 1.300, 2], [106, 96, 34, 1.300, 2], [44, 120, -72, 1.150, 2], [120, 120, 72, 1.150, 2], [68, 106, -16, 1.250, 0], [98, 106, 18, 1.250, 0],
+    [48, 128, -52, 1.100, 0], [116, 128, 52, 1.100, 0], [82, 116, 2, 1.250, 1], [62, 126, -36, 1.100, 1], [102, 126, 36, 1.100, 1], [72, 136, -14, 1, 0], [94, 136, 16, 1, 0], [83, 140, 0, 0.800, 1]];
+  const at = ([x, y, a, s]: (typeof leaves)[number]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`;
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round">${leaves.map((l) => `<path d="${LEAF}" transform="${at(l)}"/>`).join('')}<path d="${POT}"/></g>
+    <path d="M46 147h72l-8 41H54z" fill="#c2673a"/><path d="M96 147h22l-8 41H92z" fill="#a34f2a"/>${leaves.map((l) => `<g transform="${at(l)}"><path d="${LEAF}" fill="${['#5f9a48', '#7db558', '#467a38'][l[4]]}"/><path d="M0 1C13-3 17-17 11-29 8-36 3-40 0-44 4-28 4-14 0 1z" fill="#2f5a2a" opacity=".22"/><path d="${VEIN}" fill="none" stroke="#d3e6b0" stroke-width="1.300" stroke-linecap="round" opacity=".75"/></g>`).join('')}
+    <path d="M40 134h84v13H40z" fill="#d27a48"/><path d="M96 134h28v13H96z" fill="#b85f33"/><path d="M46 147h72l-.8 4H46.800z" fill="#7a3a1f" opacity=".45"/></svg>`;
+};
+
+/** młoda czereśnia z Vignoli: owoce parami na długich szypułkach */
+const cherries = () => {
+  const LEAF = 'M0 1C-9-4-12-15-8-26-6-33-3-37 0-42 3-37 6-33 8-26 12-15 9-4 0 1z', TREE = 'M80 178C78 150 84 128 81 98M81 134C68 124 52 112 40 92M82 122C98 112 114 102 124 84M81 100C78 84 84 66 82 46', GROUND = 'M6 190c4-14 18-20 34-18 26-8 58-8 84 0 16-2 30 4 34 18z';
+  const leaves = [[82, 50, 0, 1.050], [74, 66, -48, 1], [90, 64, 46, 1], [40, 94, -28, 1.050], [52, 104, -78, 0.900], [58, 108, 8, 1], [124, 86, 26, 1.050], [112, 98, 84, 0.900], [106, 106, -6, 1], [76, 88, -66, 0.950], [88, 92, 62, 0.950], [82, 78, -10, 0.950]].map(([x, y, a, s]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+  // para: punkt zaczepienia szypułek, przesunięcia obu owoców
+  const pairs = [[44, 98, -14, 30, 6, 34], [120, 92, -7, 34, 14, 28], [70, 124, -14, 24, 4, 30], [98, 116, -4, 32, 14, 26], [82, 78, -12, 28, 10, 32]];
+  const stems = pairs.map(([x, y, a, b, c, d]) => `M${x} ${y}q${a * 0.2} ${b * 0.6} ${a} ${b}M${x} ${y}q${c * 0.2} ${d * 0.6} ${c} ${d}`).join('');
+  const fruits = pairs.flatMap(([x, y, a, b, c, d]) => [[x + a, y + b + 8], [x + c, y + d + 8]]);
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${leaves.map((t) => `<path d="${LEAF}" transform="${t}"/>`).join('')}<path d="${TREE}" fill="none" stroke-width="14"/><path d="${stems}" fill="none"/>${fruits.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.500"/>`).join('')}<path d="${GROUND}"/></g>
+    <path d="${TREE}" fill="none" stroke="#7a4f38" stroke-width="7" stroke-linecap="round"/><path d="M82 178C80 150 86 128 83 98" fill="none" stroke="#5c3a29" stroke-width="2.400"/>${leaves.map((t, i) => `<g transform="${t}"><path d="${LEAF}" fill="${[G, G3, G2][i % 3]}"/><path d="M0-2V-34M0-12l-5-5M0-12l5-5M0-21l-4-5M0-21l4-5" fill="none" stroke="${CREAM}" stroke-width="1.200" stroke-linecap="round" opacity=".6"/></g>`).join('')}
+    <path d="${stems}" fill="none" stroke="#5f7a34" stroke-width="2.200" stroke-linecap="round"/>${fruits.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9.500" fill="${i % 3 ? '#b3202f' : '#cf3040'}"/><path d="M${x + 3} ${y - 9}a9.500 9.500 0 0 1-6 18c8-3 10-11 6-18z" fill="#7a1424" opacity=".6"/><ellipse cx="${x - 3.500}" cy="${y - 3}" rx="1.800" ry="3" fill="#fff" opacity=".55" transform="rotate(25 ${x - 3.500} ${y - 3})"/>`).join('')}
+    <path d="${GROUND}" fill="#8a6a45"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#6f5436"/></svg>`;
+};
+
+/** stara oliwka na czerwonej ziemi: skręcony, dziuplasty pień i srebrzysta korona */
+const olive = () => {
+  const TRUNK = 'M48 184c10-8 12-20 8-32-4-14-2-24 6-34-8-6-14-14-20-26l8-3c6 8 14 14 22 15 2-8 1-16-2-26l9-1c4 9 5 17 5 25 8-4 14-9 20-18l7 4c-5 12-12 20-20 26 10 10 13 20 9 34-3 12 0 26 12 36z', GROUND = 'M6 190c4-14 18-20 34-18 26-8 58-8 84 0 16-2 30 4 34 18z';
+  const crown = [[34, 84, 28, 20], [130, 82, 28, 20], [58, 58, 34, 25], [108, 56, 34, 25], [82, 40, 34, 24], [82, 72, 36, 20]], LEAF = 'M0 0C-3.500-4-3.500-11 0-16 3.500-11 3.500-4 0 0z';
+  // [x, y, obrót] listków, potem oliwki
+  const leaves = [[22, 88, -70], [30, 78, -30], [42, 90, 20], [46, 62, -50], [56, 48, -20], [66, 62, 30], [60, 78, -60], [74, 34, -30], [84, 30, 10], [96, 40, 50], [84, 54, -10], [104, 54, 20], [116, 44, 50], [122, 62, 70], [100, 74, 40], [84, 82, 0], [118, 86, -20], [132, 76, 30], [142, 86, 70], [72, 48, -70], [94, 66, -40], [38, 72, 40], [128, 92, 60], [110, 66, -60]];
+  const fruit = [[36, 88], [50, 72], [64, 52], [78, 64], [92, 48], [108, 62], [122, 74], [134, 88], [70, 82], [100, 84], [82, 42], [46, 84]];
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round">${crown.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}<path d="${TRUNK}"/><path d="${GROUND}"/></g>
+    ${crown.slice(0, 5).map(([x, y, rx, ry], i) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${i < 2 ? '#66805a' : '#7d9670'}"/>`).join('')}<path d="${TRUNK}" fill="#8a7560"/><path d="M96 184c-10-12-12-24-8-38 3-12 0-20-8-28l12-4c10 10 13 20 9 34-3 12 0 26 12 36z" fill="#6b5846"/><path d="M60 178c10-10 10-22 7-34-2-9 0-16 5-22M78 182c4-12 0-22-1-32" fill="none" stroke="#5a4838" stroke-width="2.400" stroke-linecap="round"/><path d="M77 134c5-5 9 1 7 8-2 6-8 7-9 1-.6-3 0-6 2-9z" fill="#3f3228"/>
+    <ellipse cx="82" cy="70" rx="36" ry="18" fill="#8fa780"/><ellipse cx="80" cy="34" rx="24" ry="13" fill="#9db48c"/><ellipse cx="54" cy="52" rx="20" ry="12" fill="#8fa780"/><ellipse cx="110" cy="48" rx="20" ry="12" fill="#8fa780"/>
+    ${leaves.map(([x, y, a], i) => `<path d="${LEAF}" transform="translate(${x} ${y}) rotate(${a})" fill="${['#c5d3ae', '#56704a', '#b2c49c'][i % 3]}"/>`).join('')}${fruit.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="3.400" ry="4.400" fill="${i % 3 ? '#4a2f4f' : '#6f8a35'}"/><circle cx="${x - 1}" cy="${y - 1.500}" r=".9" fill="#fff" opacity=".6"/>`).join('')}
+    <path d="${GROUND}" fill="#b0532f"/><path d="M14 190c10-12 40-14 68-13 30-1 58 3 68 13z" fill="#8c3d22"/></svg>`;
+};
+
+/** czerwona cebula z Tropei: trzy główki do połowy w ziemi, ze szczypiorem */
+const onions = () => {
+  const BULB = 'M0-34C4-22 24-18 28 4 31 22 17 34 0 34S-31 22-28 4C-24-18-4-22 0-34z', GROUND = 'M4 190c2-16 18-24 36-22 26-8 58-8 84 0 18-2 34 6 36 22z', TOPS = ['M-2-26C-6-50-20-66-34-74', 'M-1-28C-4-56-8-78-14-100', 'M1-28C4-58 8-80 16-96', 'M2-26C8-48 20-60 36-66'];
+  const heads = [[38, 152, 0.820, -8], [126, 152, 0.820, 8], [82, 146, 1.180, 0]].map(([x, y, s, a]) => `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+  return `<svg viewBox="0 0 164 190" aria-hidden="true"><g fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${heads.map((t) => `<g transform="${t}"><path d="${TOPS.join('')}" fill="none" stroke-width="15"/><path d="${BULB}"/></g>`).join('')}<path d="${GROUND}"/></g>
+    ${heads.map((t) => `<g transform="${t}">${TOPS.map((d, i) => `<path d="${d}" fill="none" stroke="${[G2, G, G3, G][i]}" stroke-width="8" stroke-linecap="round"/>`).join('')}<path d="M-1-28C-4-56-8-78-14-100M2-26C8-48 20-60 36-66" fill="none" stroke="#c3dba0" stroke-width="1.600" stroke-linecap="round" opacity=".7"/><path d="${BULB}" fill="#a02a5c"/><path d="M0-34C4-22 24-18 28 4 31 22 17 34 0 34 14 20 16-10 0-34z" fill="#741a42"/><path d="M0-32C-10-14-16 8-8 32M0-32C-2-12-2 12 1 33M0-32C10-14 15 8 9 31" fill="none" stroke="#dc8fb2" stroke-width="1.600" stroke-linecap="round"/><ellipse cx="-16" cy="2" rx="3.400" ry="9" fill="#fff" opacity=".35" transform="rotate(16 -16 2)"/></g>`).join('')}
+    <path d="${GROUND}" fill="#a98a5f"/><path d="M12 190c10-13 42-15 70-14 30-1 60 3 70 14z" fill="#86693f"/></svg>`;
+};
+
+/** `id`: produkt w Seasons; `dish`: danie, gdy produktu tam nie ma (bazylia rośnie w szklarniach cały rok) */
+const PLANTS: Record<string, { art: () => string; id?: string; dish?: [id: string, link: string]; name: string; it: string; season: string; text: string }> = {
   '01': { art: truffles, id: 'white-truffle', name: 'White truffle', it: 'Tartufo bianco', season: 'October to December, best in November',
     text: 'The most prized truffle, found only wild under oaks, poplars and willows. It is shaved raw over buttered tajarin or fried eggs, never cooked.' },
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
   '05': { art: tardivo, id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', season: 'November to March, best in December and January',
     text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.' },
+  '07': { art: basil, dish: ['pesto-genovese', 'See pesto genovese →'], name: 'Genoese basil', it: 'Basilico Genovese DOP', season: 'all year in greenhouses',
+    text: 'Grown on the sea side of Liguria, in greenhouses or open fields, always in real soil. It is the base of pesto.' },
+  '08': { art: cherries, id: 'cherries', name: 'Vignola cherries', it: 'Ciliegia di Vignola IGP', season: 'May to July, best in June',
+    text: 'Early varieties ripen in late May, the dark firm Moretta and Durone in June.' },
   '09': { art: kale, id: 'cavolo-nero', name: 'Tuscan kale', it: 'Cavolo nero', season: 'November to February, best in January and February',
     text: 'Tuscan cooks say it is only good after the first frost. It is the backbone of ribollita.' },
   '15': { art: tomatoes, id: 'tomato', name: 'San Marzano tomatoes', it: 'Pomodoro San Marzano DOP', season: 'July to September, best in August',
     text: 'Long, thick-fleshed plum tomatoes. Families still bottle a year of passata in August.' },
+  '16': { art: olive, id: 'new-oil', name: 'Olives for new oil', it: 'Olio nuovo', season: 'October to December, best in November',
+    text: 'Freshly pressed oil is green, peppery and bitter.' },
+  '18': { art: onions, id: 'onion', name: 'Tropea red onions', it: 'Cipolla rossa di Tropea IGP', season: 'April to August, best in May and June',
+    text: 'Sweet enough to eat raw. The fresh spring onions come first, the dried bulbs keep into autumn.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
 };
 export function regionPlant(code: string | null | undefined) {
   const p = code ? PLANTS[code] : undefined;
   return p ? `<details class="region-plant"><summary aria-label="${p.name}: about this product" title="${p.name}">${p.art()}</summary>
-    <div class="region-plant-note"><b>${p.name}</b><i>${p.it}</i><p><strong>In season:</strong> ${p.season}.</p><p>${p.text}</p><a href="${import.meta.env.BASE_URL}seasons/#product/${p.id}">See it in Seasons →</a></div></details>` : '';
+    <div class="region-plant-note"><b>${p.name}</b><i>${p.it}</i><p><strong>In season:</strong> ${p.season}.</p><p>${p.text}</p>${p.dish ? `<a href="#dish/${p.dish[0]}">${p.dish[1]}</a>` : `<a href="${import.meta.env.BASE_URL}seasons/#product/${p.id}">See it in Seasons →</a>`}</div></details>` : '';
 }
