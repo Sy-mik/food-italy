@@ -82,6 +82,7 @@ export const REGION: FlatRegion = {
   decor: peak('biancoMonte', 'Monte Bianco', 1.6, 4) + peak('cervino', 'Cervino', 2.2, 3.6) + peak('granParadiso', 'Gran Paradiso', 1.8, 2.2)
     + `<g color="#3b2a1c">${compass(60, 46, 0.8)}</g>${scaleBar(-62, 48, '#3b2a1c')}`,
   frame: [-66, -62, 66, 58],
+  frames: ['cogne', 'rosone'].map((f) => `fm-crest fm-frame-leone-ao fm-frame-${f}`),
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };

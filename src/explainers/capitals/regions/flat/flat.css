@@ -448,7 +448,9 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
    Emilia-Romania: kogut z płócien drukowanych rdzą w Romanii; te płótna (kogut, winogrona, kłosy) albo „garofano” z Faenzy.
    Apulia: pumo z Grottaglie (pąk w liściach akantu, na szczęście); luminarie z Salento albo ceramika z Grottaglie.
    Kalabria: pino laricio z herbu regionu; tkanina w duchu Longobucco (winorośl z gronami) albo bergamotki i peperoncino. Źródła: docs/NAKLEJKI.md */
-.fm-frame-croce-ge::before, .fm-frame-gallo::before, .fm-frame-pumo::before, .fm-frame-pino::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-liguria-croce.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+/* fm-crest: znak 58 × 69 na środku ramy; obraz daje klasa regionu */
+.fm-crest::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+.fm-frame-croce-ge::before { background-image: url('./frame-liguria-croce.svg'); }
 .fm-frame-gallo::before { background-image: url('./frame-emilia-gallo.svg'); }
 .fm-frame-pumo::before { background-image: url('./frame-puglia-pumo.svg'); }
 .fm-frame-pino::before { background-image: url('./frame-calabria-pino.svg'); }
@@ -460,13 +462,42 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-grottaglie { border-image-source: url('./frame-puglia-grottaglie.svg'); }
 .fm-frame-longobucco { border-image-source: url('./frame-calabria-longobucco.svg'); }
 .fm-frame-bergamotto { border-image-source: url('./frame-calabria-bergamotto.svg'); }
+/* Dolina Aosty: lew z pieczęci księstwa; koronki z Cogne albo rzeźbiona rozeta. Trydent-Górna Adyga: cztery orły z herbu; haft stosiną
+   pawiego pióra albo jabłka. Friuli: orzeł z herbu; mozaiki w duchu Akwilei (węzły Salomona albo romby). Umbria: trzy ceri z Gubbio; tovaglie
+   perugine z gryfem albo ceramika z Deruty. Marche: dzięcioł Picenów; koronka z Offidy albo liście dębu z majoliki. Abruzja: presentosa;
+   majolika z Castelli albo filigran. Molise: dzwon z Agnone; koronka z Isernii albo zboże z Jelsi. Basilicata: gwizdek cuccù; stemple do
+   chleba z Matery albo suszone papryki. Źródła: docs/NAKLEJKI.md */
+.fm-frame-leone-ao::before { background-image: url('./frame-aosta-leone.svg'); }
+.fm-frame-aquile::before { background-image: url('./frame-trentino-aquile.svg'); }
+.fm-frame-aquila::before { background-image: url('./frame-friuli-aquila.svg'); }
+.fm-frame-ceri::before { background-image: url('./frame-umbria-ceri.svg'); }
+.fm-frame-picchio::before { background-image: url('./frame-marche-picchio.svg'); }
+.fm-frame-cuori::before { background-image: url('./frame-abruzzo-presentosa-znak.svg'); }
+.fm-frame-campana::before { background-image: url('./frame-molise-campana.svg'); }
+.fm-frame-cuccu::before { background-image: url('./frame-basilicata-cuccu.svg'); }
+.fm-frame-cogne { border-image-source: url('./frame-aosta-cogne.svg'); }
+.fm-frame-rosone { border-image-source: url('./frame-aosta-rosone.svg'); }
+.fm-frame-federkiel { border-image-source: url('./frame-trentino-federkiel.svg'); }
+.fm-frame-mele { border-image-source: url('./frame-trentino-mele.svg'); }
+.fm-frame-nodo { border-image-source: url('./frame-friuli-nodo.svg'); }
+.fm-frame-rombi { border-image-source: url('./frame-friuli-rombi.svg'); }
+.fm-frame-perugine { border-image-source: url('./frame-umbria-perugine.svg'); }
+.fm-frame-deruta { border-image-source: url('./frame-umbria-deruta.svg'); }
+.fm-frame-offida { border-image-source: url('./frame-marche-offida.svg'); }
+.fm-frame-cerquate { border-image-source: url('./frame-marche-cerquate.svg'); }
+.fm-frame-castelli { border-image-source: url('./frame-abruzzo-castelli.svg'); }
+.fm-frame-presentosa { border-image-source: url('./frame-abruzzo-presentosa.svg'); }
+.fm-frame-isernia { border-image-source: url('./frame-molise-isernia.svg'); }
+.fm-frame-grano { border-image-source: url('./frame-molise-grano.svg'); }
+.fm-frame-timbri { border-image-source: url('./frame-basilicata-timbri.svg'); }
+.fm-frame-cruschi { border-image-source: url('./frame-basilicata-cruschi.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-framed .cp-mini { left: 26px; top: 26px; }
 .fm-framed .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
-  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before, .fm-frame-croce::before, .fm-frame-toro::before, .fm-frame-croce-ge::before, .fm-frame-gallo::before, .fm-frame-pumo::before, .fm-frame-pino::before { top: -11px; }
+  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before, .fm-frame-croce::before, .fm-frame-toro::before, .fm-crest::before { top: -11px; }
   .cp:not(.cp-full) .fm-framed .cp-mini { left: 18px; top: 18px; }
 }
 

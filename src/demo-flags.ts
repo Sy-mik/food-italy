@@ -39,10 +39,9 @@ export const HQ = q.has('hq');
 export const PIXEL = q.has('pixel');
 
 // Oprawa z dioramy (B-277): rama i roślina w rogu, a w regionach DIO_REGIONS (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania,
-// Sycylia, Sardynia) także winiety *-dio.ts. Liguria, Emilia-Romania, Apulia i Kalabria mają na razie zwykłe winiety. Teren i morze zostają z płaskiej mapy z papieru. ?dio=off: bez oprawy, jak od 25 do 28 grudnia 2026 (do porównania).
+// Sycylia, Sardynia) także winiety *-dio.ts. Pozostałe dwanaście regionów ma zwykłe winiety. Teren i morze zostają z płaskiej mapy z papieru. ?dio=off: bez oprawy, jak od 25 do 28 grudnia 2026 (do porównania).
 export const DECOR = q.get('dio') !== 'off';
 export const DIO_REGIONS = ['01', '03', '05', '09', '12', '15', '19', '20'];
-export const DECOR_REGIONS = [...DIO_REGIONS, '07', '08', '16', '18'];
 // ?dio=on (do porównania): w DIO_REGIONS także teren i morze malowane jak diorama (docs/NAKLEJKI.md, D-114); jego kod wczytuje się tylko z flagą.
 export const DIORAMA = q.get('dio') === 'on';
 

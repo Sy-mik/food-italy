@@ -29,7 +29,7 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
-import { DECOR, DECOR_REGIONS, DIO_REGIONS, DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
+import { DECOR, DIO_REGIONS, DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
 import { illustrationFor } from './illustrations';
 import { cardDish } from './card-dish';
 import type { Fun } from './map/fun';
@@ -144,7 +144,7 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
 /** mapa regionu; region z oprawą dioramy (DECOR) dostaje jej winiety (dio-vigs.ts), a gdy się nie wczytają, zostaje przy zwykłych */
 async function paperMap(code: string) {
-  const m = await SEAMLESS_REGIONS[code](), decor = DECOR && DECOR_REGIONS.includes(code);
+  const m = await SEAMLESS_REGIONS[code](), decor = DECOR;
   if (!decor) return { ...m, decor };
   const vig = await import('./explainers/capitals/regions/flat/dio-vigs').then((d) => d.withDio(m.R)).then((R) => R.dio?.vig)
     .catch((e) => { console.warn('seamless: diorama pictures failed to load for region', code, e); return undefined; });

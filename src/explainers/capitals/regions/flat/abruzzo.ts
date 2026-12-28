@@ -117,6 +117,7 @@ export const REGION: FlatRegion = {
   decor: peak('cornogrande', 'Corno Grande 2912 m', -2.4, 1, true) + peak('amaro', 'Monte Amaro 2793 m', 2.2, 1)
     + `<g color="#3b2a1c">${compass(-95, 75, 1)}</g>${scaleBar(60, -90, '#fbf4e4')}`,
   frame: [-113, -98, 123, 98],
+  frames: ['castelli', 'presentosa'].map((f) => `fm-crest fm-frame-cuori fm-frame-${f}`),
   // granica lądowa z Marche, Lazio i Molise: bez wybrzeża Adriatyku
   borderClip: poly([[12.8, 41.5], [12.8, 43.2], [13.85, 43.2], [13.88, 42.88], [13.98, 42.7], [14.1, 42.53], [14.2, 42.45], [14.38, 42.35], [14.5, 42.23], [14.68, 42.12],
     [14.75, 42.03], [15.2, 41.7], [15.2, 41.5]]),

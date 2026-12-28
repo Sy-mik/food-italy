@@ -94,7 +94,7 @@ export const REGION: FlatRegion = {
   outAreas: ['Molise', 'Campania', 'Basilicata'], seas: ['Mare Adriatico', 'Mar Ionio'],
   decor: `<g color="#fbf4e4">${compass(150, -120, 1.25)}</g>${scaleBar(120, 140, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(40, -90, 0.4)}${mapBoat(150, 60, 0.36)}</g>`,
   frame: [-170, -150, 185, 150],
-  frames: ['luminarie', 'grottaglie'].map((f) => `fm-frame-pumo fm-frame-${f}`),
+  frames: ['luminarie', 'grottaglie'].map((f) => `fm-crest fm-frame-pumo fm-frame-${f}`),
   // granica lądowa z Molise, Kampanią i Basilicatą: od ujścia Fortore przez Monti Dauni i Murge do ujścia Bradano
   borderClip: poly([[14.7, 42.1], [15.22, 41.98], [15.35, 41.8], [15.7, 41.25], [16.2, 41.0], [16.45, 40.8], [16.8, 40.6], [16.95, 40.48], [16.9, 40.3], [16.5, 40.3], [15.5, 40.7], [14.7, 41.0]]),
 };

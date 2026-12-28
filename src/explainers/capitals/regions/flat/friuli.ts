@@ -92,6 +92,7 @@ export const REGION: FlatRegion = {
   outAreas: ['Veneto', 'Austria', 'Slovenia'], seas: ['Mare Adriatico'],
   decor: `<g color="#3b2a1c">${compass(-98, 62, 1)}</g>${scaleBar(-112, 86, '#3b2a1c')}`,
   frame: [-130, -96, 110, 104],
+  frames: ['nodo', 'rombi'].map((f) => `fm-crest fm-frame-aquila fm-frame-${f}`),
   // granica lądowa z Wenecją Euganejską, Austrią i Słowenią: bez wybrzeża i laguny
   borderClip: poly([[12.0, 45.9], [12.0, 47.0], [14.3, 47.0], [14.3, 45.55], [13.9, 45.55], [13.86, 45.62], [13.7, 45.8], [13.5, 45.9], [13.3, 45.9], [13.05, 45.85], [13.0, 45.85]]),
 };

@@ -93,6 +93,7 @@ export const REGION: FlatRegion = {
   decor: peak('vettore', 'Monte Vettore 2476 m', 2, 0.9)
     + `<g color="#3b2a1c">${compass(-75, 70, 0.8)}</g>${scaleBar(40, 82, '#3b2a1c')}`,
   frame: [-93, -90, 96, 94],
+  frames: ['perugine', 'deruta'].map((f) => `fm-crest fm-frame-ceri fm-frame-${f}`),
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };
