@@ -102,6 +102,7 @@ export const REGION: FlatRegion = {
   decor: peak('pollino', 'Monte Pollino 2248 m', -2, 0.9, true)
     + `<g color="#3b2a1c">${compass(85, -70, 0.8)}</g>${scaleBar(-60, -85, '#3b2a1c')}`,
   frame: [-105, -95, 105, 96],
+  frames: ['timbri', 'cruschi'].map((f) => `fm-crest fm-frame-cuccu fm-frame-${f}`),
   // granica lądowa z Apulią, Kampanią i Kalabrią: bez wybrzeża jońskiego i krótkiego tyrreńskiego przy Maratei
   borderClip: poly([[15.0, 41.4], [17.3, 41.4], [17.3, 40.55], [16.84, 40.5], [16.78, 40.4], [16.72, 40.3], [16.62, 40.2], [16.56, 40.12], [16.4, 39.8], [15.95, 39.7],
     [15.8, 39.92], [15.75, 40.0], [15.7, 40.07], [15.0, 40.1]]),

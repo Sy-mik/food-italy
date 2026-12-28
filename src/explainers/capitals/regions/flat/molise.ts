@@ -112,6 +112,7 @@ export const REGION: FlatRegion = {
   decor: peak('miletto', 'Monte Miletto 2050 m', 2, 0.9)
     + `<g color="#3b2a1c">${compass(85, 54, 0.65)}</g>${scaleBar(-40, -62, '#3b2a1c')}`,
   frame: [-91, -69, 101, 70],
+  frames: ['isernia', 'grano'].map((f) => `fm-crest fm-frame-campana fm-frame-${f}`),
   // granica lądowa z Abruzzo, Lazio, Kampanią i Apulią: bez krótkiego wybrzeża
   borderClip: poly([[13.6, 41.2], [13.6, 42.3], [14.72, 42.3], [14.76, 42.04], [14.9, 42.0], [15.0, 41.98], [15.12, 41.9], [15.5, 41.8], [15.5, 41.2]]),
 };

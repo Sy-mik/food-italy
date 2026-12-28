@@ -100,6 +100,7 @@ export const REGION: FlatRegion = {
   outAreas: ['Emilia-Romagna', 'San Marino', 'Toscana', 'Umbria', 'Lazio', 'Abruzzo'], seas: ['Mare Adriatico'],
   decor: VETTORE + `<g color="#3b2a1c">${compass(-52, 76, 1)}</g>${scaleBar(58, -86, '#fbf4e4')}`,
   frame: [-112, -96, 122, 98],
+  frames: ['offida', 'cerquate'].map((f) => `fm-crest fm-frame-picchio fm-frame-${f}`),
   // granica lądowa z Emilią-Romanią, San Marino, Toskanią, Umbrią, Lazio i Abruzją: bez wybrzeża Adriatyku
   borderClip: poly([[11.9, 42.5], [11.9, 44.2], [12.7, 44.2], [12.74, 43.95], [12.9, 43.88], [13.2, 43.69], [13.35, 43.6], [13.5, 43.56], [13.57, 43.45],
     [13.69, 43.25], [13.74, 43.12], [13.83, 42.98], [13.87, 42.92], [13.91, 42.9], [13.93, 42.5]]),

@@ -764,7 +764,7 @@ a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
 .map-frame { display: none; }
 .map-wrap.dio-frame .map-frame { display: block; }
 /* tarcza z wilczycą na dole: u góry zasłania ją pasek przycisków */
-@media (min-width: 701px) { .map-frame:is(.fm-frame-wolf, .fm-frame-biscione, .fm-frame-marco, .fm-frame-giglio, .fm-frame-ciuccio, .fm-frame-amalfi, .fm-frame-croce, .fm-frame-toro, .fm-frame-croce-ge, .fm-frame-gallo, .fm-frame-pumo, .fm-frame-pino)::before { top: auto; bottom: -16px; } }
+@media (min-width: 701px) { .map-frame:is(.fm-frame-wolf, .fm-frame-biscione, .fm-frame-marco, .fm-frame-giglio, .fm-frame-ciuccio, .fm-frame-amalfi, .fm-frame-croce, .fm-frame-toro, .fm-crest)::before { top: auto; bottom: -16px; } }
 .map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 14px; }
 @media (max-width: 700px) { .map-wrap.dio-frame :is(.controls, .view-bar, .level-badge) { margin: 8px; } }
 /* diorama: czerwony obrys granicy ISTAT biegnie obok wybrzeża dioramy i zasłania jej brzeg, a region w fokusie i tak jest jedyny

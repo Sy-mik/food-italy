@@ -66,7 +66,8 @@ async function framed(city, phone) {
 }
 const PRODUCE = readFileSync('data/seasons/produce.json', 'utf8');
 const DISHES = readdirSync('data/regions').map((f) => readFileSync(`data/regions/${f}`, 'utf8')).join('');
-const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro'];
+const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro',
+  'aosta', 'trento', 'trieste', 'perugia', 'ancona', 'laquila', 'campobasso', 'matera'];
 const only = process.argv[3]?.split(',');
 for (const run of [
   ['torino', '01', [30, 0]],

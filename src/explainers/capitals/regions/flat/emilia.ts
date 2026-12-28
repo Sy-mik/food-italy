@@ -130,7 +130,7 @@ export const REGION: FlatRegion = {
   decor: peak('cimone', 'Monte Cimone 2165 m', -2.4, 1.2, true)
     + `<g color="#3b2a1c">${compass(95, 92, 1.05)}</g>${scaleBar(-160, 95, '#3b2a1c')}<g filter="url(#fm-stickC)">${mapBoat(160, 55, 0.34)}</g>`,
   frame: [-170, -115, 180, 108],
-  frames: ['ruggine', 'garofano'].map((f) => `fm-frame-gallo fm-frame-${f}`),
+  frames: ['ruggine', 'garofano'].map((f) => `fm-crest fm-frame-gallo fm-frame-${f}`),
   // granica lądowa z Lombardią, Wenetem, Toskanią, Ligurią i Marche: wszystko poza wybrzeżem Adriatyku
   borderClip: poly([[9.0, 43.5], [9.0, 45.5], [12.45, 45.5], [12.45, 44.95], [12.2, 44.85], [12.15, 44.6], [12.2, 44.35], [12.35, 44.15], [12.62, 43.98], [12.85, 43.5]]),
 };

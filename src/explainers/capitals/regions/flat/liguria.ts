@@ -74,7 +74,7 @@ export const REGION: FlatRegion = {
   decor: peak('saccarello', 'Monte Saccarello 2200 m', 2.4, 1.2)
     + `<g color="#fbf4e4">${compass(100, 70, 1.1)}</g>${scaleBar(-120, 88, '#fbf4e4')}<g filter="url(#fm-stickC)">${mapBoat(-90, 70, 0.34)}</g>`,
   frame: [-133, -90, 133, 100],
-  frames: ['laggioni', 'albisola'].map((f) => `fm-frame-croce-ge fm-frame-${f}`),
+  frames: ['laggioni', 'albisola'].map((f) => `fm-crest fm-frame-croce-ge fm-frame-${f}`),
   // granica lądowa z Francją, Piemontem, Emilią i Toskanią: wszystko na północ od linii biegnącej tuż w głębi lądu
   borderClip: poly([[7.0, 43.6], [7.0, 45.2], [10.6, 45.2], [10.6, 43.9], [10.0, 44.08], [9.83, 44.14], [9.62, 44.21], [9.42, 44.3], [9.3, 44.36], [9.14, 44.39],
     [8.93, 44.44], [8.75, 44.44], [8.6, 44.4], [8.46, 44.33], [8.3, 44.19], [8.17, 44.05], [8.03, 43.93], [7.78, 43.86], [7.5, 43.82]]),

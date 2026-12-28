@@ -202,7 +202,7 @@ export const CALABRIA_MAP: FlatRegion = {
   decor: peak('dolcedorme', 'Serra Dolcedorme 2267 m', 2, -2) + peak('montalto', 'Montalto 1956 m', 2, 1)
     + `<g color="#fbf4e4">${compass(98, -112, 1)}</g>${scaleBar(80, 118, '#fbf4e4')}<g filter="url(#fm-stickC)">${boat(-80, 70, 0.34)}${boat(96, 40, 0.3)}</g>`,
   frame: [-84, -132, 76, 140],
-  frames: ['longobucco', 'bergamotto'].map((f) => `fm-frame-pino fm-frame-${f}`),
+  frames: ['longobucco', 'bergamotto'].map((f) => `fm-crest fm-frame-pino fm-frame-${f}`),
   // granica z Basilicatą biegnie przez Pollino, na północ od 39,85° (y < -96 km)
   borderBox: [-200, -200, 200, -96],
 };

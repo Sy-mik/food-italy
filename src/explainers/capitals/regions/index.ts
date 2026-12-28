@@ -10,7 +10,7 @@ import { CAGLIARI } from '../cities/cagliari';
 import { CATANZARO } from '../cities/catanzaro';
 import { CITIES } from '../cities';
 import type { FlatRegion } from './flat/region';
-import { DECOR, DECOR_REGIONS, DIO_REGIONS, DIORAMA, PIXEL } from '../../../demo-flags';
+import { DECOR, DIO_REGIONS, DIORAMA, PIXEL } from '../../../demo-flags';
 
 /** map2d: płaska mapa (Sycylia pixel-art, sicilia-2d.ts; Sardynia i Kalabria z papieru, flat/) zamiast makiety 3D: bez obrotu.
  *  card: kliknięte miejsce otwiera dużą kartę nad mapą (Sardynia, flat/); `openDish` otwiera danie z karty, `go` przechodzi
@@ -72,7 +72,7 @@ export async function prepare(cityId: string) {
 function lazyFlat(cityId: string): RegionModel | undefined {
   const f = flatLoaded.get(cityId), base = (CITIES as Record<string, City>)[cityId];
   if (!f || !base) return undefined;
-  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && DIO_REGIONS.includes(f.REGION.code), DECOR && DECOR_REGIONS.includes(f.REGION.code)) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard,
+  return { city: { ...base, label: f.REGION.name.toUpperCase(), lede: f.LEDE, alt: f.ALT }, make: { ...engineFor(base), createBoard: flatBoard(f.REGION, false, DIORAMA && DIO_REGIONS.includes(f.REGION.code), DECOR) }, credit: `${TERRAIN} ${FLAT_CREDIT}`, map2d: true, card: openFlatCard, syncCard: syncFlatCard,
     glyphs: Object.fromEntries(Object.entries(f.REGION.spots).map(([id, s]) => [id, s.glyph])) };
 }
 /** ?render=canvas: mapa z papieru Sardynii na Canvas (flat/canvas.ts, B-056, D-012); domyślnie zostaje SVG */

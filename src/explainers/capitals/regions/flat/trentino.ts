@@ -90,6 +90,7 @@ export const REGION: FlatRegion = {
   decor: peak('ortles', 'Ortles', 2, -2)
     + `<g color="#3b2a1c">${compass(96, 70, 1)}</g>${scaleBar(-112, 98, '#3b2a1c')}`,
   frame: [-118, -100, 120, 102],
+  frames: ['federkiel', 'mele'].map((f) => `fm-crest fm-frame-aquile fm-frame-${f}`),
   // granica ze wszystkich stron: region nie ma wybrzeża
   borderBox: [-400, -400, 400, 400],
 };
