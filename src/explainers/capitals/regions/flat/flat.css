@@ -445,13 +445,13 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-bandera { border-image-source: url('./frame-piemonte-bandera.svg'); }
 .fm-frame-nocciola { border-image-source: url('./frame-piemonte-langhe.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
-.fm-dio-on .cp-mini { left: 26px; top: 26px; }
-.fm-dio-on .cp-controls { margin: 0 14px 14px 0; }
+.fm-framed .cp-mini { left: 26px; top: 26px; }
+.fm-framed .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
   .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before, .fm-frame-croce::before, .fm-frame-toro::before { top: -11px; }
-  .cp:not(.cp-full) .fm-dio-on .cp-mini { left: 18px; top: 18px; }
+  .cp:not(.cp-full) .fm-framed .cp-mini { left: 18px; top: 18px; }
 }
 
 /* src/map/place-icons.ts: małe ikony miejsc o stałym rozmiarze, w px ekranu; mapa kraju i plansza */

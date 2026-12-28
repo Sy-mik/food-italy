@@ -78,8 +78,8 @@ const VIG: Record<string, string> = {
 
 /** próg jak isPhone() w bottom-sheet.ts; tamtego nie można tu wczytać, bo ten plik czyta też Node (scripts/build-pages.ts) */
 const PHONE = typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches;
-/** ?dio=on: lupa i ozdoby morza ustawione pod ramę i roślinę (DIORAMA w demo-flags.ts; tamtego Node nie wczyta) */
-const DIO = typeof location === 'object' && new URLSearchParams(location.search).get('dio') === 'on';
+/** oprawa dioramy (domyślna, bez ?dio=off): lupa i ozdoby morza ustawione pod ramę i roślinę (DECOR w demo-flags.ts; tamtego Node nie wczyta) */
+const DIO = typeof location === 'object' && new URLSearchParams(location.search).get('dio') !== 'off';
 const { poly } = lonlat(GEO.center);
 const M = GEO.marks as Record<string, number[]>;
 const peak = (k: string, label: string, dx: number, dy: number) => { const [x, y] = M[k];

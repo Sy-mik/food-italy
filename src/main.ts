@@ -29,7 +29,7 @@ import { createMapLayers, isLayer, isThread, threadTitle, type Layer } from './m
 import { areaById, spotById, visibleAreas } from './areas';
 import { regionPlant } from './region-plant';
 import { dropFrame, pickFrame } from './explainers/capitals/regions/flat/frame';
-import { DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
+import { DECOR, DECOR_REGIONS, DIORAMA, demo, DISH_CARD, FUN, FUN_PAPER, HOME, mapDesign, PIXEL } from './demo-flags';
 import { illustrationFor } from './illustrations';
 import { cardDish } from './card-dish';
 import type { Fun } from './map/fun';
@@ -85,8 +85,8 @@ let provincesMesh: any = null;
 // Ich granice prowincji idą osobno od reszty, bo gasną razem z regionem pod spodem z papieru.
 const SEAMLESS = demo('seamless');
 /** Z ?dio=on regiony w stylu dioramy (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia); region wypada, gdy jego bitmapa się nie narysuje (loadSeamless), wtedy spód rysują ścieżki SVG */
-const dioramas = new Set(DIORAMA ? ['01', '03', '05', '09', '12', '15', '19', '20'] : []);
-/** ich własne ramy (R.frames) po wczytaniu mapy */
+const dioramas = new Set(DIORAMA ? DECOR_REGIONS : []);
+/** regiony z ramą i rośliną (DECOR), po wczytaniu mapy: ich własne ramy (R.frames) */
 const dioMaps = new Map<string, FlatRegion>();
 const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { rings: number[][] }; dio?: boolean }>> = {
   // Sardynia z ?dio=on w stylu dioramy (D-114), z winietami dioramy i ich wielkością jak na planszy
@@ -142,12 +142,14 @@ const SEAMLESS_REGIONS: Record<string, () => Promise<{ R: FlatRegion; clip?: { r
     .then(([m, c]) => (dioramas.has('19') ? { R: { ...m.REGION, vig: { ...m.REGION.vig, ...m.REGION.dio?.vig } }, dio: true } : { R: m.REGION, clip: c.default })),
 };
 if (PIXEL) delete SEAMLESS_REGIONS['19']; // ?pixel: Sycylia jak przed B-124
-/** mapa regionu; z ?dio=on z winietami dioramy, które bez flagi się nie wczytują (dio-vigs.ts) */
+/** mapa regionu; region z oprawą dioramy (DECOR) dostaje jej winiety (dio-vigs.ts), a gdy się nie wczytają, zostaje przy zwykłych */
 async function paperMap(code: string) {
-  const m = await SEAMLESS_REGIONS[code]();
-  if (!m.dio) return m;
-  const { withDio } = await import('./explainers/capitals/regions/flat/dio-vigs');
-  return { ...m, R: { ...m.R, vig: { ...m.R.vig, ...(await withDio(m.R)).dio?.vig } } };
+  const m = await SEAMLESS_REGIONS[code](), decor = DECOR && DECOR_REGIONS.includes(code);
+  if (!decor) return { ...m, decor };
+  const vig = await import('./explainers/capitals/regions/flat/dio-vigs').then((d) => d.withDio(m.R)).then((R) => R.dio?.vig)
+    .catch((e) => { console.warn('seamless: diorama pictures failed to load for region', code, e); return undefined; });
+  // Sardynia: winiety dioramy w wielkości jak na planszy
+  return { ...m, decor, R: { ...m.R, vig: { ...m.R.vig, ...vig }, ...(vig && code === '20' && { vigW: 29 }) } };
 }
 const SEAMLESS_CODES = SEAMLESS ? Object.keys(SEAMLESS_REGIONS) : [];
 const seamlessProvMesh: Record<string, any> = {};
@@ -424,7 +426,7 @@ function prefetchSeamless(code: string) {
 }
 function loadSeamless(code: string) {
   seamlessLoading.add(code);
-  void Promise.all([import('./map/seamless'), paperMap(code), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip, dio }, tags]) => {
+  void Promise.all([import('./map/seamless'), paperMap(code), import('./map/focus-places').then((m) => m.cityTags(CAPITAL_OF_REGION[code]!))]).then(async ([m, { R, clip, dio, decor }, tags]) => {
     await m.loadExtras();
     const s = m.createSeamless({
       R, clip, dio, tags, after: gRegions.node()!, projection, mode: SEAMLESS_MODE,
@@ -448,7 +450,7 @@ function loadSeamless(code: string) {
     });
     await s.ready;
     seamless.set(code, s);
-    if (dio) dioMaps.set(code, R);
+    if (decor) dioMaps.set(code, R);
     s.focus(code === focusCode);
     frameSync();
     if (code === focusCode) fillPlaces(code);
@@ -707,7 +709,7 @@ function enterFocus(code: string, how: 'push' | 'replace' | 'keep', frame = true
   if (frame) zoomToFocus(code);
   setPanel({ kind: 'region', code });
 }
-/** Rama dioramy wokół mapy: tylko w fokusie regionu, który ma ten styl (dioramas), gdy jego spód jest już wczytany. */
+/** Rama dioramy wokół mapy: tylko w fokusie regionu z oprawą (DECOR), gdy jego spód jest już wczytany. */
 function frameSync() {
   const code = focusCode ?? focusHold, R = code ? dioMaps.get(code) : undefined, frame = document.querySelector<HTMLElement>('.map-frame')!;
   document.getElementById('map-wrap')!.classList.toggle('dio-frame', !!R);

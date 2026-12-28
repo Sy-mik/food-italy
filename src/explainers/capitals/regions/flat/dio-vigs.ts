@@ -1,4 +1,4 @@
-// Winiety dioramy (?dio=on) osobno od map regionów, żeby bez flagi nic z dioramy się nie wczytywało.
+// Winiety dioramy osobno od map regionów: domyślne w regionach z oprawą (DECOR w demo-flags.ts), z ?dio=off się nie wczytują.
 import type { FlatRegion } from './region';
 
 const LOAD: Record<string, () => Promise<{ VIG_DIO: Record<string, string> }>> = {

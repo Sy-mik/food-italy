@@ -60,9 +60,9 @@ const pinHead = (x: number, y: number, k: number, edge = true) => `<g filter="ur
 interface Hit { tag: number; rects: number[][]; circle?: number[]; box: number[] }
 
 /** Mapa SVG i prostokąty miejsc (jednostki mapy, km). */
-function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false) {
-  // diorama: winiety, taśma, szpilki i tytuł dioramy; układ miejsc i karteczki z pieczątkami bez zmian
-  const vigs = dio ? { ...R.vig, ...R.dio?.vig } : R.vig;
+function buildMap(R: FlatRegion, L: FlatLayout, dio = false, icons = false, decor = dio) {
+  // diorama: taśma, szpilki i tytuł dioramy, a w oprawie (`decor`) jej winiety; układ miejsc i karteczki z pieczątkami bez zmian
+  const vigs = decor ? { ...R.vig, ...R.dio?.vig } : R.vig;
   const { VX, VY, VW, VH, VIG_W, VS, VH2 } = metrics(R), GEO = R.geo;
   // k: skala podpisów i pieczątek na większych mapach (Kalabria i Sardynia: 1)
   const k = R.ui ?? 1, sr = 4.3 * k, sd = 9.4 * k;
@@ -150,12 +150,13 @@ export function syncFlatCard(tag: number) { current?.syncCard(tag); }
 
 /** createBoard silnika dla mapy z papieru regionu R (RegionModel.make w regions/index.ts); `canvas`: mapa rysowana na Canvas
  *  w stylu dioramy (canvas.ts, B-056; na razie tylko Sardynia pod ?render=canvas), bez tego SVG jak dotąd;
- *  `dio`: to samo SVG w stylu dioramy (dio-paint.ts; Sardynia, Sycylia, Lacjum, Piemont, Lombardia, Wenecja Euganejska, Toskania i Kampania, tylko z ?dio=on) */
-export const flatBoard = (R: FlatRegion, canvas = false, dio = false) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas);
+ *  `dio`: to samo SVG z terenem i morzem dioramy (dio-paint.ts, tylko z ?dio=on); `decor`: rama, roślina i winiety dioramy, także na płaskiej mapie
+ *  (B-277; oba w regionach DECOR_REGIONS, demo-flags.ts) */
+export const flatBoard = (R: FlatRegion, canvas = false, dio = false, decor = dio) => (cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}) => createFlatBoard(R, cv, city, opts, canvas, dio && !canvas, decor && !canvas);
 
-function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false): Board {
-  // diorama: winiety odrobinę większe, bo są główną ozdobą mapy (jak w canvas.ts, vigSize)
-  const R = dio ? { ...R0, vigW: (R0.vigW ?? 26) * 1.12 } : R0;
+function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false, decor = false): Board {
+  // winiety dioramy odrobinę większe, bo są główną ozdobą mapy (jak w canvas.ts, vigSize)
+  const R = decor ? { ...R0, vigW: (R0.vigW ?? 26) * 1.12 } : R0;
   const { VX, VY, VW, VH } = metrics(R), SPOTS = R.spots, frame = R.frame;
   const W = Math.round(VW * U), H = Math.round(VH * U);
   cv.width = W; cv.height = H;
@@ -164,7 +165,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
   TAGS.forEach((t, i) => { if (t) known[t.id] = i; });
   const T = new Proxy(known, { get: (o, k) => o[k as string] ?? 0 });
   const lay = layoutOf(R, TAGS, known);
-  const { svg, hits } = buildMap(R, lay, dio, SMALL_ICONS && !canvas);
+  const { svg, hits } = buildMap(R, lay, dio, SMALL_ICONS && !canvas, decor);
   const stage = cv.parentElement!, stagewrap = cv.closest<HTMLElement>('.cp-stagewrap'), cp = cv.closest<HTMLElement>('.cp');
   // mapa: na Canvas (canvas.ts) albo SVG nad pustym płótnem planszy (niżej, svgLayer)
   const layer: MapLayer = canvas && stagewrap && createCanvasMap ? createCanvasMap({ R, cv, stage, stagewrap, lay, metrics: metrics(R), night: !!opts.night }) : svgLayer();
@@ -188,8 +189,8 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     // ziarno papieru i nocna zasłona na cały obszar mapy (także morze poza płótnem), pod nazwą miasta i przyciskami
     const paper = document.createElement('div');
     paper.className = 'fm-paper';
-    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${dio ? `<div class="fm-frame ${pickFrame(R)}">${regionPlant(R.code)}</div>` : ''}`;
-    stagewrap?.classList.toggle('fm-dio-on', dio);
+    paper.innerHTML = `<div class="fm-grain" style="background-image:url(${grainUrl()})"></div><div class="fm-veil"></div>${decor ? `<div class="fm-frame ${pickFrame(R)}">${regionPlant(R.code)}</div>` : ''}`;
+    stagewrap?.classList.toggle('fm-dio-on', dio); stagewrap?.classList.toggle('fm-framed', decor);
     stage.after(paper);
     // Przybliżanie zmienia szerokość płótna co klatkę. Nakładka nie zmienia wtedy rozmiaru (to rysowałoby całe SVG
     // z filtrami od nowa w każdej klatce), tylko skaluje się transformacją jak gotowy obraz; ostro, w nowym rozmiarze,
@@ -247,7 +248,7 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
       setNight(v) { paper.classList.toggle('fm-night', v); },
       destroy() {
         ro.disconnect(); clearTimeout(settle); base?.destroy();
-        icons?.destroy(); wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea', 'fm-dio-on');
+        icons?.destroy(); wrap.remove(); paper.remove(); stage.classList.remove('fm-stage'); stagewrap?.classList.remove('fm-sea', 'fm-dio-on', 'fm-framed');
       },
     };
   }
@@ -261,8 +262,8 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     stage.append(el);
     const cam = el.querySelector<SVGGElement>('svg > g')!;
     let k = 0;
-    const edge = dio ? 16 : 0; // karteczki nie wchodzą pod ramę (12 px na telefonie, flat.css)
-    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, dio ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at, home: () => Math.min(stage.clientWidth / VW, stage.clientHeight / VH), laid: (hit) => settleNames(wrap, hit),
+    const edge = decor ? 16 : 0; // karteczki nie wchodzą pod ramę (12 px na telefonie, flat.css)
+    const pi = createPlaceIcons({ before: cam.firstElementChild!, uid: `fm-${R.code}`, R, L: lay, icons: iconsOf(R, lay, decor ? { ...R.vig, ...R.dio?.vig } : R.vig), project: (at) => at, home: () => Math.min(stage.clientWidth / VW, stage.clientHeight / VH), laid: (hit) => settleNames(wrap, hit),
       view: isPhone() ? () => { const r = (stagewrap ?? stage).getBoundingClientRect(), x = VX * k - cv.getBoundingClientRect().left; return [r.left + x + edge, r.right + x - edge]; } : undefined });
     pi.g.style.display = '';
     pi.reproject(); pi.focus(true);
