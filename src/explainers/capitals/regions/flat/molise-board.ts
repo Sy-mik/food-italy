@@ -8,10 +8,12 @@ import { sceneTartufo, HS_TARTUFO } from './scenes/tartufo';
 import { sceneTermoli, HS_TERMOLI } from './scenes/termoli';
 import { sceneConca, sceneMontenero, sceneSanMartino, HS_CONCA, HS_MONTENERO, HS_SANMARTINO } from './scenes/molise-2';
 import type { FlatRegion } from './region';
+import { campobasso } from './scenes/stolice-7';
 
 export { LEDE, ALT };
 export const REGION: FlatRegion = {
   ...MAP,
+  cityScene: campobasso,
   // własne sceny wszystkich miejsc z winietą na mapie i cztery miejsca Campobasso (scenes/campobasso.ts)
   scenes: { agnone: sceneAgnone, capracotta: sceneCapracotta, tartufo: sceneTartufo, termoli: sceneTermoli, conca: sceneConca, montenero: sceneMontenero, sanmartino: sceneSanMartino, ...city.SCENES },
   hotspots: { agnone: HS_AGNONE, capracotta: HS_CAPRACOTTA, tartufo: HS_TARTUFO, termoli: HS_TERMOLI, conca: HS_CONCA, montenero: HS_MONTENERO, sanmartino: HS_SANMARTINO, ...city.PINS },

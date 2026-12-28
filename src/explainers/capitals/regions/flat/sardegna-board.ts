@@ -14,11 +14,13 @@ import { sceneMercato } from './scenes/mercato';
 import { sceneTrattoria } from './scenes/trattoria';
 import { scenePasticceria } from './scenes/pasticceria';
 import type { FlatRegion } from './region';
+import { cagliari } from './scenes/stolice-4';
 
 const M = GEO.marks as Record<string, number[]>;
 
 export const SARDEGNA_FLAT: FlatRegion = {
   ...SARDEGNA_MAP,
+  cityScene: cagliari,
   // własne sceny: ognisko pasterzy (art.ts), laguna Cabras i Gavoi (scenes/, sesja food-italy-35, 12 grudnia 2026);
   // Barbagia, Ogliastra, Gallura i trzy pieczątki w Cagliari (scenes/ z 90ca666, podpięte w B-067, 15 grudnia 2026),
   // które dotąd pokazywały winietę z mapy, a pieczątki winietę samego miasta

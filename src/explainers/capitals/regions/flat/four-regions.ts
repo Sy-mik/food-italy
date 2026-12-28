@@ -73,26 +73,26 @@ export const VALLE_D_AOSTA: RegionPlaces = {
     { id: 'trattoria', name: 'Trattoria · carbonade', text: 'Carbonade, a beef stew typical of the Aosta Valley: the meat and the onions, equal in weight, are stewed slowly under a robust red wine. It usually comes with polenta.', dishes: ['carbonade-valdostana'], more: [
       ['Salted', 'Originally it was made with meat preserved in brine.']],
       src: [['Wikipedia (it): Carbonada', WIKI + 'Carbonada']] },
-    { id: 'arnad', name: 'Arnad · lard', text: 'In Arnad, in the lower Aosta Valley, pork back fat is cured in water boiled with salt and herbs such as pepper, rosemary, bay and sage.', dishes: ['lardo-di-arnad'], more: [
-      ['The tubs', 'It used to cure in chestnut-wood tubs; today the containers are glass.'],
-      ['Time', 'Curing lasts up to a year.'],
+    { id: 'arnad', name: 'Arnad · lard', text: 'In Arnad, in the lower Aosta Valley, pork fat from the back and shoulder is cured in water boiled with salt and herbs such as pepper, rosemary, bay and sage.', dishes: ['lardo-di-arnad'], more: [
+      ['The tubs', 'It cures in wooden tubs called doils. The PDO rules allow chestnut, oak or larch.'],
+      ['Time', 'Curing takes at least 90 days and can last up to a year.'],
       ['The festival', 'The Fêhta dou lar, the lard festival, is held on the last weekend of August.'],
       ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96).']],
-      src: [['Wikipedia (it): Valle d’Aosta Lard d’Arnad', WIKI + 'Valle_d%27Aosta_Lard_d%27Arnad'], ['Wikipedia (it): Arnad', WIKI + 'Arnad']] },
-    { id: 'valpelline', name: 'Valpelline · fontina', text: 'In Valpelline, the fontina visitor centre and its ageing store are in the old copper mines of the hamlet of Frissonière. Fontina is made only in the Aosta Valley, from the raw whole milk of Valdostana cows.', dishes: ['fontina', 'seupa-valpellinentze'], more: [
-      ['One milking', 'Each cheese is made from the milk of a single milking and aged for at least three months.'],
+      src: [['PDO specification: Valle d’Aosta Lard d’Arnad', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F7%252F8%252FD.fc1c0b8e8cc3805edead/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Valle d’Aosta Lard d’Arnad', WIKI + 'Valle_d%27Aosta_Lard_d%27Arnad'], ['Wikipedia (it): Arnad', WIKI + 'Arnad']] },
+    { id: 'valpelline', name: 'Valpelline · fontina', text: 'In Valpelline, the fontina visitor centre and its ageing store are in the old copper mines of the hamlet of Frissonière. Fontina is made only in the Aosta Valley, from the whole milk of Valdostana cows, raw or only gently heated.', dishes: ['fontina', 'seupa-valpellinentze'], more: [
+      ['One milking', 'Each cheese is made from the milk of a single milking and aged for at least 80 days.'],
       ['In the huts', 'Traditionally the arpian, the shepherds of the summer pastures, make fontina in their mountain huts.'],
       ['The name', 'It may come from a summer pasture called Fontin; other versions link it to the village of Fontinaz.'],
       ['Seupa', 'Seupa à la vapelenentse, typical above all of the Valpelline: stale bread, Savoy-cabbage broth, fontina and butter, with cinnamon in the melted butter. Valpelline holds its festival in late July.'],
       ['The label', 'Fontina has been a PDO since 1996.']],
-      src: [['Wikipedia (it): Fontina', WIKI + 'Fontina'], ['Wikipedia (it): Valpelline (comune)', WIKI + 'Valpelline_(comune)'], ['Wikipedia (it): Seupa à la vapelenentse', WIKI + 'Seupa_%C3%A0_la_vapelenentse']] },
-    { id: 'bosses', name: 'Saint-Rhémy · jambon', text: 'Saint-Rhémy-en-Bosses, at about 1,600 m, is the only place where Jambon de Bosses is made. The ham is cured with pepper, sage, rosemary, garlic, juniper, thyme, bay and local herbs.', dishes: ['jambon-de-bosses', 'mocetta'], more: [
+      src: [['PDO specification: Fontina', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F3%252F2%252FD.aa02f9cdb69a4d9a993c/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Wikipedia (it): Fontina', WIKI + 'Fontina'], ['Wikipedia (it): Valpelline (comune)', WIKI + 'Valpelline_(comune)'], ['Wikipedia (it): Seupa à la vapelenentse', WIKI + 'Seupa_%C3%A0_la_vapelenentse']] },
+    { id: 'bosses', name: 'Saint-Rhémy · jambon', text: 'Saint-Rhémy-en-Bosses, at about 1,600 m, is the only place where Jambon de Bosses is made. The ham is cured with salt, garlic, sage, rosemary, coarse pepper and local berries.', dishes: ['jambon-de-bosses', 'mocetta'], more: [
       ['On hay', 'It matures for 12 to 30 months on a bed of hay that is changed regularly.'],
       ['In August', 'On 13 August the village holds the Percorso in rosso, a food and wine trail around the ham, with other local products such as mocetta.'],
       ['Mocetta', 'Lean cured meat, from beef or from sheep, goat, pork or game, flavoured with garlic, bay, rosemary, sage and mountain herbs, dried hanging in an airy room and sliced very thin.'],
       ['The pass', 'In the 11th century the Counts of Savoy gave the people of the village the sole right to guide travellers and their goods from Aosta to the Great St Bernard pass.'],
       ['The label', 'A PDO since 1996 (Regulation (EC) No 1263/96).']],
-      src: [['Wikipedia (it): Valle d’Aosta Jambon de Bosses', WIKI + 'Valle_d%27Aosta_Jambon_de_Bosses'], ['Wikipedia (it): Saint-Rhémy-en-Bosses', WIKI + 'Saint-Rh%C3%A9my-en-Bosses'], ['Wikipedia (it): Motsetta', WIKI + 'Motsetta']] },
+      src: [['PDO specification: Valle d’Aosta Jambon de Bosses', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/0%252Fe%252F7%252FD.d6b97751d7dbc9ff86af/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Valle d’Aosta Jambon de Bosses', WIKI + 'Valle_d%27Aosta_Jambon_de_Bosses'], ['Wikipedia (it): Saint-Rhémy-en-Bosses', WIKI + 'Saint-Rh%C3%A9my-en-Bosses'], ['Wikipedia (it): Motsetta', WIKI + 'Motsetta']] },
   ],
   stamps: { forno: 'Pastry shop', trattoria: 'Trattoria' },
   at: {
@@ -136,11 +136,11 @@ export const TRENTINO_ALTO_ADIGE: RegionPlaces = {
       ['The label', 'A PDO since March 2013.'],
       ['Strudel', 'Apples, pine nuts, raisins and cinnamon rolled in thin strudel pastry. In Italy it is traditionally made in Alto Adige, Trentino, Veneto and Friuli-Venezia Giulia, and Moena counts it among its local foods.']],
       src: [['Wikipedia (it): Puzzone di Moena', WIKI + 'Puzzone_di_Moena'], ['Wikipedia (it): Moena', WIKI + 'Moena'], ['Wikipedia (it): Strudel', WIKI + 'Strudel']] },
-    { id: 'funes', name: 'Val di Funes · speck', text: 'Every autumn the Speckfest is held at Santa Maddalena in the Val di Funes, at the foot of the Odle. Speck Alto Adige is a boned pork leg, dry-salted with spices for three weeks, lightly smoked at under 20 °C and matured for about 22 weeks.', dishes: ['speck-alto-adige', 'schuttelbrot'], more: [
+    { id: 'funes', name: 'Val di Funes · speck', text: 'Every autumn the Speckfest is held at Santa Maddalena in the Val di Funes, at the foot of the Odle. Speck Alto Adige is a boned pork leg, dry-salted with spices for three weeks, lightly smoked at under 20 °C and matured for at least 20 weeks, longer for bigger pieces.', dishes: ['speck-alto-adige', 'schuttelbrot'], more: [
       ['The rule', '“Little salt, little smoke and plenty of fresh air.”'],
       ['The label', 'A PGI since 1997.'],
       ['Schüttelbrot', 'A crisp, long-keeping rye bread of the Valle Isarco, where Funes is one of the communes. The name means “shaken bread”: the dough is shaken to flatten it.']],
-      src: [['Wikipedia (it): Speck Alto Adige', WIKI + 'Speck_Alto_Adige'], ['Wikipedia (it): Funes', WIKI + 'Funes_(Italia)'], ['Wikipedia (it): Schüttelbrot', WIKI + 'Sch%C3%BCttelbrot']] },
+      src: [['PGI specification: Speck Alto Adige', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F0%252Fa%252FD.db486de7a0268ffb9f75/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Speck Alto Adige', WIKI + 'Speck_Alto_Adige'], ['Wikipedia (it): Funes', WIKI + 'Funes_(Italia)'], ['Wikipedia (it): Schüttelbrot', WIKI + 'Sch%C3%BCttelbrot']] },
     { id: 'appiano', name: 'Castel d’Appiano · canederli', text: 'Castel d’Appiano stands on a steep rock above Missiano, looking over the Adige valley. A fresco in its chapel, from around 1180, is an early picture of canederli.', dishes: ['canederli'], more: [
       ['The dumplings', 'Cubes of stale bread with milk, eggs and flour, cooked in broth or salted water and served in the broth or dry.'],
       ['The name', 'Canederli is a borrowing from German; in German they are Semmelknödel.'],
@@ -206,12 +206,12 @@ export const FRIULI_VENEZIA_GIULIA: RegionPlaces = {
       ['Cjarsons', 'Pasta parcels of the Alpine Carnia, sweet and savoury at once: the filling can hold raisins, dark chocolate or cocoa, cinnamon, spinach, chives, ricotta or jam. They are dressed with melted butter and smoked ricotta.']],
       src: [['Wikipedia (it): Prosciutto di Sauris', WIKI + 'Prosciutto_di_Sauris'], ['Wikipedia (it): Sauris', WIKI + 'Sauris'], ['Wikipedia (it): Cjarsons', WIKI + 'Cjarsons']] },
     { id: 'montasio', name: 'Montasio · cheese', text: 'On the Montasio plateau, 1,600 to 1,800 m up on the southern side of the Jôf di Montasio in the Julian Alps, summer pastures and malghe make the cheese named after it.', dishes: ['montasio', 'frico'], more: [
-      ['Since 1200', 'Cheese has been made on the plateau since the 1200s; the first methods were refined at the abbey of San Gallo in Moggio Udinese.'],
-      ['Ages', 'It is sold as fresco, mezzano or stravecchio.'],
+      ['How old', 'Tradition says that the monks of the abbey of San Gallo in Moggio Udinese made it in the 1200s, but the consortium of its makers speaks of the 1600s.'],
+      ['Ages', 'It is sold as fresco from 60 days, mezzano from 120 days, stagionato from 10 months and stravecchio from 18 months.'],
       ['The label', 'A PDO since 1996.'],
       ['Frico', 'The most typical dish of Friulian cooking, from cheese aged 6 to 12 months such as montasio: thin and crisp, of cheese alone, or soft with potatoes and onion and served with polenta.'],
       ['On paper', 'Frico was first described, as “caso in patellecte”, in De Arte Coquinaria in the mid-15th century.']],
-      src: [['Wikipedia (it): Altopiano del Montasio', WIKI + 'Altopiano_del_Montasio'], ['Wikipedia (it): Montasio', WIKI + 'Montasio'], ['Wikipedia (it): Frico', WIKI + 'Frico']] },
+      src: [['PDO specification: Montasio', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/2%252F1%252F1%252FD.9b346d960115c74d8ae6/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Montasio consortium', 'https://www.montasio.com/'], ['Wikipedia (it): Altopiano del Montasio', WIKI + 'Altopiano_del_Montasio'], ['Wikipedia (it): Montasio', WIKI + 'Montasio'], ['Wikipedia (it): Frico', WIKI + 'Frico']] },
     { id: 'natisone', name: 'Natisone valleys · gubana', text: 'Gubana, a typical cake of the Natisone valleys: a snail-shaped spiral filled with walnuts, raisins, pine nuts, sugar, grappa and grated lemon zest. San Pietro al Natisone is commonly considered the main town of the valleys.', dishes: ['gubana'], more: [
       ['When', 'It is made for big feasts, at Christmas and Easter.'],
       ['Old', 'It has been known since the late 16th century.'],
@@ -280,20 +280,20 @@ export const MARCHE: RegionPlaces = {
       ['Old', 'It was already known in the 15th century.'],
       ['The label', 'A PGI pasta: it may only be made in the commune of Campofilone.']],
       src: [['Wikipedia (it): Maccheroncini di Campofilone', WIKI + 'Maccheroncini_di_Campofilone'], ['Wikipedia (it): Campofilone', WIKI + 'Campofilone']] },
-    { id: 'urbino', name: 'Urbino · casciotta', text: 'Casciotta d’Urbino is made only in the province of Pesaro e Urbino, from 70 to 80% sheep’s milk and the rest cow’s milk, and matures for 20 to 30 days.', dishes: ['casciotta-urbino'], more: [
+    { id: 'urbino', name: 'Urbino · casciotta', text: 'Casciotta d’Urbino is made only in the province of Pesaro e Urbino, from 70 to 80% sheep’s milk and the rest cow’s milk, and matures for 15 to 30 days.', dishes: ['casciotta-urbino'], more: [
       ['Fans', 'It was the favourite cheese of Michelangelo and of Pope Clement XIV.'],
       ['The label', 'A designation of origin since 1982 and a PDO since 1996.'],
       ['The town', 'Urbino reached its height under Duke Federico da Montefeltro.']],
-      src: [['Wikipedia (it): Casciotta d’Urbino', WIKI + 'Casciotta_d%27Urbino'], ['Wikipedia (it): Urbino', WIKI + 'Urbino']] },
+      src: [['PDO specification: Casciotta d’Urbino', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/3%252Fb%252F6%252FD.20a6c508c0cfdeb81477/P/BLOB%3AID%3D3340/E/pdf?mode=download'], ['Wikipedia (it): Casciotta d’Urbino', WIKI + 'Casciotta_d%27Urbino'], ['Wikipedia (it): Urbino', WIKI + 'Urbino']] },
     { id: 'macerata', name: 'Macerata · vincisgrassi', text: 'Vincisgrassi alla maceratese, also called “svinci”, are the typical dish of Macerata: baked pasta like lasagne, in the traditional recipes with chicken giblets.', dishes: ['vincisgrassi'], more: [
       ['In 1779', 'Il cuoco maceratese by Antonio Nebbia, from its first editions in 1779, has a “lasagna in princisgrass”, with prosciutto and truffles but no béchamel or giblets.'],
       ['The Sferisterio', 'An open-air theatre in the historic centre of Macerata.']],
       src: [['Wikipedia (it): Vincisgrassi', WIKI + 'Vincisgrassi'], ['Wikipedia (it): Macerata', WIKI + 'Macerata']] },
     { id: 'visso', name: 'Visso · ciauscolo', text: 'Ciauscolo has its origin in Visso, seat of the Monti Sibillini National Park: a pork salami so soft that it spreads like pâté, seasoned with white wine, garlic and pepper.', dishes: ['ciauscolo'], more: [
-      ['The meat', 'Shoulder, belly, ham, loin, lard and other smaller cuts.'],
+      ['The meat', 'Mostly pork belly and shoulder, with trimmings of leg and loin.'],
       ['The label', 'A PGI since 2009, for ciauscolo made in the provinces of Ancona, Macerata, Fermo and Ascoli Piceno.'],
       ['The name', 'Uncertain; most likely from the Latin ci(a)busculum, “small food”, a snack.']],
-      src: [['Wikipedia (it): Ciauscolo', WIKI + 'Ciauscolo'], ['Wikipedia (it): Visso', WIKI + 'Visso']] },
+      src: [['PGI specification', 'https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F7%252Fe%252FD.61916854a9e329929f3f/P/BLOB%3AID%3D3339/E/pdf?mode=download'], ['Wikipedia (it): Ciauscolo', WIKI + 'Ciauscolo'], ['Wikipedia (it): Visso', WIKI + 'Visso']] },
   ],
   stamps: { osteria: 'Osteria', porto: 'Harbour' },
   at: {

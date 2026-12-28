@@ -95,7 +95,7 @@ async function icon(name, ctx, query) {
   if (!query) {
     // objaśnienie z kartki: ✕/Esc i „wstecz” wracają do dania na środku, także za drugim razem; potem Esc zamyka kartkę
     await p.goto('about:blank'); await p.goto(`${B}/${region}`);
-    await p.locator('#panel .dish-row[data-id=carbonara]').click(); const deep = card.locator('.fm-unfold > .panel [data-explainer=roman-pasta]').first();
+    await p.locator('.place-sec h3').first().waitFor(); await p.waitForTimeout(1500); await p.locator('#panel .dish-row[data-id=carbonara]:visible').first().click(); const deep = card.locator('.fm-unfold > .panel [data-explainer=roman-pasta]').first();
     for (const back of [() => p.keyboard.press('Escape'), () => p.goBack()]) {
       await p.waitForFunction(() => !document.querySelector('.fm-folds')); await deep.click(); await p.locator('.xp-overlay').waitFor(); await p.waitForTimeout(500);
       await back(); await p.locator('.xp-overlay').waitFor({ state: 'detached' }); await p.waitForTimeout(900);

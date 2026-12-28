@@ -3,7 +3,7 @@
 // więc główne motywy stoją między 40 a 280.
 // Florencja: zachód słońca; kopuła, dzwonnica i Palazzo Vecchio od południa, a Ponte Vecchio naprawdę leży dalej na lewo.
 // Wenecja: świt, widok z wody: biblioteka, dzwonnica, dwie kolumny, kopuły bazyliki i Pałac Dożów w prawdziwej kolejności.
-// Neapol: lato w południe; Wezuwiusz z grzbietem Sommy po lewej i Castel dell'Ovo na wysepce, a zaułek z praniem w ramie.
+// Neapol: lato w południe; Wezuwiusz z grzbietem Sommy po lewej i Castel dell'Ovo na dawnej wysepce z groblą, a zaułek z praniem w ramie.
 // Umowne: kamienice, ludzie, łodzie, taras z malarzem, skala i odległości.
 import { fx, shell } from './shell';
 import { birds, boat, clouds, cypress, DAY, herb, man, ridge, sail, sky, street, waves } from './figures';
@@ -85,7 +85,7 @@ const vicolo = (O: string, x: number, w: number, c: string, c2: string, shut: st
 
 export function napoli(u: string): string {
   const { L, O, S } = fx(u);
-  return shell(u, 'Paper-cut scene of Naples on a summer day: Vesuvius with the ridge of Monte Somma across the blue bay, the honey-coloured Castel dell’Ovo on its islet with a bridge, fishing boats in the little harbour, and in front two houses of an alley with laundry strung between the balconies and a woman lowering a basket on a rope', [
+  return shell(u, 'Paper-cut scene of Naples on a summer day: Vesuvius with the ridge of Monte Somma across the blue bay, the honey-coloured Castel dell’Ovo on its rock, joined to the shore by a causeway, fishing boats in the little harbour, and in front two houses of an alley with laundry strung between the balconies and a woman lowering a basket on a rope', [
     sky(u, S, ['#5fa3cc', '#7db6d6', '#9fcadd', '#bfdce2', '#dcebe2'], 246, 46) + clouds([92, 46, 0.700], [160, 42, 0.500]),
     `<path ${L} fill="#8b8794" d="M50 126C72 118 92 102 112 84c10-9 18-16 28-13 8 2 12 9 20 12 10-10 22-27 34-41l6-2 8 2 6-2c16 22 44 62 100 84v4z"/><path fill="#75707f" d="M200 40l8 2 6-2c16 22 44 62 100 84v2h-70c-14-30-34-58-44-86z"/><path fill="#98a37c" d="M56 126c30-10 60-14 100-13 50-4 100 0 160 11v4H50z"/><path fill="#f3e6cf" d="${RANGE(30).map((i) => `M${70 + i * 8} 126v-${3 + (i * 7) % 5}h6v7z`).join('')}"/><path ${L} fill="#4f93b4" d="M0 125h320v75H0z"/><path fill="#7fb8cc" d="M60 131h60v1.500H60zM190 134h70v1.500h-70zM150 129h30v1.200h-30z"/>${sail(228, 134, 0.500)}${sail(254, 131, 0.350)}`,
     `<path ${L} fill="#3f84a6" d="M0 146c60-3 110 2 160 0s110-3 160 0v54H0z"/><g ${O}><path fill="#cda560" d="M20 158v-13h62v13z"/><path fill="#3f6f86" d="${[26, 40, 54, 68].map((x) => arch(x, 158, 9, 9)).join('')}"/><path fill="#e9c98a" d="M20 143h62v3H20z"/>${at(78, 156, 1.080, ovo)}</g>${waves(163, [70, 226, 250, 190], '#d9eef0')}`,

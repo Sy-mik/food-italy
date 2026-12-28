@@ -90,7 +90,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Cipolla_rossa_di_Tropea_Calabria",
         "https://www.qualigeo.eu/prodotto-qualigeo/cipolla-rossa-di-tropea-calabria-igp/",
-        "https://greatitalianchefs.com/features/calabria-food-guide-cuisine"
+        "https://greatitalianchefs.com/features/calabria-food-guide-cuisine",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fe%252F3%252FD.709bb228cfde2f8e10da/P/BLOB%3AID%3D3343/E/pdf?mode=download"
       ]
     },
     {
@@ -179,7 +180,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Caciocavallo_silano",
         "https://www.qualigeo.eu/prodotto-qualigeo/caciocavallo-silano-dop/",
-        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/"
+        "https://italysegreta.com/20-foods-you-must-eat-in-calabria/",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Ff%252Fb%252FD.19106c017002ae701daa/P/BLOB%3AID%3D3340/E/pdf?mode=download"
       ]
     },
     {
@@ -219,7 +221,8 @@
       },
       "sources": [
         "https://it.wikipedia.org/wiki/Soppressata_di_Calabria",
-        "https://www.qualigeo.eu/prodotto-qualigeo/soppressata-di-calabria-dop/"
+        "https://www.qualigeo.eu/prodotto-qualigeo/soppressata-di-calabria-dop/",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/b%252Fc%252F4%252FD.273e0cbe8041f47e5a2e/P/BLOB%3AID%3D3339/E/pdf?mode=download"
       ]
     },
     {
@@ -261,7 +264,8 @@
       "sources": [
         "https://it.wikipedia.org/wiki/Liquirizia_di_Calabria",
         "https://www.qualigeo.eu/prodotto-qualigeo/liquirizia-di-calabria-dop/",
-        "https://www.italia.it/en/calabria/cosenza/rossano"
+        "https://www.italia.it/en/calabria/cosenza/rossano",
+        "https://www.masaf.gov.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fe%252F2%252FD.571f582f877db9b6b92d/P/BLOB%3AID%3D3347/E/pdf?mode=download"
       ]
     },
     {
@@ -410,9 +414,6 @@
       ],
       "place": "Pizzo",
       "icon": "granita",
-      "tags": [
-        "IGP"
-      ],
       "canon": true,
       "taste": {
         "sweet": 5,
