@@ -725,4 +725,4 @@ Niesprawdzone: prawdziwy iPhone, Safari, Firefox i słaby komputer (kod pomija t
 
 ## Płaska mapa domyślnie, diorama za flagą (25 grudnia 2026)
 
-Wszystkie regiony mają płaską mapę z papieru, na planszy, w fokusie na mapie kraju i na kartach miejsc. Osiem regionów (`DECOR_REGIONS`) ma na niej ramę, roślinę i winiety dioramy (`*-dio.ts`, dokłada je `flat/dio-vigs.ts`; `?dio=off` wyłącza). Teren i morze dioramy działają tylko z `?dio=on`: `dio-paint.ts` wczytuje się razem z dioramą, `?hq` albo `?render=canvas`.
+Wszystkie regiony mają płaską mapę z papieru, na planszy, w fokusie na mapie kraju i na kartach miejsc. Dwanaście regionów (`DECOR_REGIONS`) ma na niej ramę i roślinę, a osiem z nich (`DIO_REGIONS`) także winiety dioramy (`*-dio.ts`, dokłada je `flat/dio-vigs.ts`; `?dio=off` wyłącza). Teren i morze dioramy działają tylko z `?dio=on`: `dio-paint.ts` wczytuje się razem z dioramą, `?hq` albo `?render=canvas`.

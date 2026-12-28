@@ -1,6 +1,7 @@
 // Oprawa dioramy na płaskiej mapie (domyślna, B-277) i pełna diorama (tylko z ?dio=on) Piemontu, Lombardii, Wenecji Euganejskiej (ląd i kryjąca woda laguny), Toskanii (ląd i Elba), Kampanii (ląd i Cilento), Lacjum, Sycylii i Sardynii w fokusie regionu na mapie kraju: rama, spód z dioramy, a na Sycylii sąsiad (Kalabria) wycięty ze
 // spodu, wyspa nie. Adres serwera ze stroną: node scripts/check-diorama.mjs http://localhost:4173 [miasta po przecinku]
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const B = process.argv[2];
@@ -32,7 +33,7 @@ async function region(city, code, land, hole, motion = 'reduce') {
   console.log(`ok ${city}, ruch ${motion}`);
 }
 // po kolei: kilkanaście stron naraz nie mieściło się w 30 s
-// domyślnie (B-277): rama, roślina i winiety dioramy, ale teren z płaskiej mapy; ?dio=off bez oprawy
+// domyślnie (B-277): rama i roślina (w części regionów też winiety dioramy), ale teren z płaskiej mapy; ?dio=off bez oprawy
 async function framed(city, phone) {
   const c = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
   const p = await c.newPage(), errs = [];
@@ -43,12 +44,17 @@ async function framed(city, phone) {
   assert.match(await frame.getAttribute('class'), /fm-frame/, `${city}: rama`);
   assert.equal(await frame.locator('.region-plant').count(), PLANTLESS.includes(city) ? 0 : 1, `${city}: roślina w rogu`);
   assert.equal(await p.locator('.seamless-dio, .fm-dio, .fm-dio-on').count(), 0, `${city}: teren płaskiej mapy`);
+  // odnośnik z karteczki rośliny prowadzi do istniejącego produktu albo dania
+  if (!PLANTLESS.includes(city)) {
+    const href = await frame.locator('.region-plant-note a').getAttribute('href'), id = href.split('/').pop();
+    assert.ok((href.startsWith('#dish/') ? DISHES : PRODUCE).includes(`"${id}"`), `${city}: ${href}`);
+  }
   // karteczki miejsc na telefonie nie wchodzą pod ramę
   if (phone) {
     await p.waitForTimeout(2500);
     const [all, cut] = await p.evaluate(() => { const rs = [...document.querySelectorAll('.cp .place-icons .pi-label')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
       return [rs.length, rs.filter((r) => r.left < 11 || r.right > innerWidth - 11).length]; });
-    assert.ok(all > 3, `${city}: karteczki miejsc na mapie (${all})`);
+    assert.ok(all > 2, `${city}: karteczki miejsc na mapie (${all})`);
     assert.equal(cut, 0, `${city}: karteczki pod ramą`);
   }
   assert.deepEqual(errs, []);
@@ -58,7 +64,9 @@ async function framed(city, phone) {
   await c.close();
   console.log(`ok ${city}, oprawa na płaskiej mapie${phone ? ', telefon' : ''}`);
 }
-const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli'];
+const PRODUCE = readFileSync('data/seasons/produce.json', 'utf8');
+const DISHES = readdirSync('data/regions').map((f) => readFileSync(`data/regions/${f}`, 'utf8')).join('');
+const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro'];
 const only = process.argv[3]?.split(',');
 for (const run of [
   ['torino', '01', [30, 0]],

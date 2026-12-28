@@ -156,7 +156,7 @@ export const flatBoard = (R: FlatRegion, canvas = false, dio = false, decor = di
 
 function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts: { night?: boolean } = {}, canvas = false, dio = false, decor = false): Board {
   // winiety dioramy odrobinę większe, bo są główną ozdobą mapy (jak w canvas.ts, vigSize)
-  const R = decor ? { ...R0, vigW: (R0.vigW ?? 26) * 1.12 } : R0;
+  const R = decor && R0.dio?.vig ? { ...R0, vigW: (R0.vigW ?? 26) * 1.12 } : R0;
   const { VX, VY, VW, VH } = metrics(R), SPOTS = R.spots, frame = R.frame;
   const W = Math.round(VW * U), H = Math.round(VH * U);
   cv.width = W; cv.height = H;

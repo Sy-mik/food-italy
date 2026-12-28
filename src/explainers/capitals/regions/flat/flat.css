@@ -444,13 +444,29 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-frame-toro::before { background-image: url('./frame-piemonte-toro.svg'); }
 .fm-frame-bandera { border-image-source: url('./frame-piemonte-bandera.svg'); }
 .fm-frame-nocciola { border-image-source: url('./frame-piemonte-langhe.svg'); }
+/* Liguria: krzyż św. Jerzego z herbu Genui; płytki laggioni z gwiazdami (XV–XVI wiek) albo biało-niebieska ceramika Savony i Albisoli.
+   Emilia-Romania: kogut z płócien drukowanych rdzą w Romanii; te płótna (kogut, winogrona, kłosy) albo „garofano” z Faenzy.
+   Apulia: pumo z Grottaglie (pąk w liściach akantu, na szczęście); luminarie z Salento albo ceramika z Grottaglie.
+   Kalabria: pino laricio z herbu regionu; tkanina w duchu Longobucco (winorośl z gronami) albo bergamotki i peperoncino. Źródła: docs/NAKLEJKI.md */
+.fm-frame-croce-ge::before, .fm-frame-gallo::before, .fm-frame-pumo::before, .fm-frame-pino::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -16px; width: 58px; height: 69px; transform: translateX(-50%); background: url('./frame-liguria-croce.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(15, 8, 2, 0.5)); }
+.fm-frame-gallo::before { background-image: url('./frame-emilia-gallo.svg'); }
+.fm-frame-pumo::before { background-image: url('./frame-puglia-pumo.svg'); }
+.fm-frame-pino::before { background-image: url('./frame-calabria-pino.svg'); }
+.fm-frame-laggioni { border-image-source: url('./frame-liguria-laggioni.svg'); }
+.fm-frame-albisola { border-image-source: url('./frame-liguria-albisola.svg'); }
+.fm-frame-ruggine { border-image-source: url('./frame-emilia-ruggine.svg'); }
+.fm-frame-garofano { border-image-source: url('./frame-emilia-garofano.svg'); }
+.fm-frame-luminarie { border-image-source: url('./frame-puglia-luminarie.svg'); }
+.fm-frame-grottaglie { border-image-source: url('./frame-puglia-grottaglie.svg'); }
+.fm-frame-longobucco { border-image-source: url('./frame-calabria-longobucco.svg'); }
+.fm-frame-bergamotto { border-image-source: url('./frame-calabria-bergamotto.svg'); }
 /* minimapa i przyciski stoją wewnątrz ramy */
 .fm-framed .cp-mini { left: 26px; top: 26px; }
 .fm-framed .cp-controls { margin: 0 14px 14px 0; }
 @media (max-width: 700px) {
   .fm-frame { border-width: 12px; --fw: 12px; }
   .fm-frame-maiolica::before { --c: 18px; }
-  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before, .fm-frame-croce::before, .fm-frame-toro::before { top: -11px; }
+  .fm-frame-wolf::before, .fm-frame-biscione::before, .fm-frame-marco::before, .fm-frame-giglio::before, .fm-frame-ciuccio::before, .fm-frame-amalfi::before, .fm-frame-croce::before, .fm-frame-toro::before, .fm-frame-croce-ge::before, .fm-frame-gallo::before, .fm-frame-pumo::before, .fm-frame-pino::before { top: -11px; }
   .cp:not(.cp-full) .fm-framed .cp-mini { left: 18px; top: 18px; }
 }
 
