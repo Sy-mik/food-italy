@@ -42,12 +42,12 @@ async function framed(city, phone) {
   const frame = p.locator(phone ? '.fm-paper .fm-frame' : '#map-wrap.dio-frame .map-frame');
   await frame.waitFor({ state: 'attached' });
   assert.match(await frame.getAttribute('class'), /fm-frame/, `${city}: rama`);
-  assert.equal(await frame.locator('.region-plant').count(), PLANTLESS.includes(city) ? 0 : 1, `${city}: roślina w rogu`);
+  assert.equal(await frame.locator('.region-plant').count(), 1, `${city}: roślina w rogu`);
   assert.equal(await p.locator('.seamless-dio, .fm-dio, .fm-dio-on').count(), 0, `${city}: teren płaskiej mapy`);
-  // odnośnik z karteczki rośliny prowadzi do istniejącego produktu albo dania
-  if (!PLANTLESS.includes(city)) {
+  // odnośnik z karteczki rośliny prowadzi do istniejącego produktu, dania albo trunku
+  {
     const href = await frame.locator('.region-plant-note a').getAttribute('href'), id = href.split('/').pop();
-    assert.ok((href.startsWith('#dish/') ? DISHES : PRODUCE).includes(`"${id}"`), `${city}: ${href}`);
+    assert.ok((href.startsWith('#dish/') ? DISHES : href.includes('drinks/#drink/') ? DRINKS : PRODUCE).includes(`"${id}"`), `${city}: ${href}`);
   }
   // karteczki miejsc na telefonie nie wchodzą pod ramę
   if (phone) {
@@ -65,8 +65,8 @@ async function framed(city, phone) {
   console.log(`ok ${city}, oprawa na płaskiej mapie${phone ? ', telefon' : ''}`);
 }
 const PRODUCE = readFileSync('data/seasons/produce.json', 'utf8');
-const DISHES = readdirSync('data/regions').map((f) => readFileSync(`data/regions/${f}`, 'utf8')).join('');
-const PLANTLESS = ['roma', 'cagliari'], FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro',
+const all = (dir) => readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join(''), DISHES = all('data/regions'), DRINKS = all('data/spirits');
+const FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro',
   'aosta', 'trento', 'trieste', 'perugia', 'ancona', 'laquila', 'campobasso', 'matera'];
 const only = process.argv[3]?.split(',');
 for (const run of [

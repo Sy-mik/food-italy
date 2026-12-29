@@ -2,7 +2,7 @@
 // do Seasons (w Piemoncie trufla przy korzeniach dębu). <details>, więc działa z klawiatury bez skryptu. Bez wpisu w PLANTS ramka zostaje pusta.
 // shortcut: teksty przepisane z data/seasons/produce.json; przy większej liczbie regionów brać je z danych.
 import './region-plant.css';
-import { appleTree, figs, lentils, meadow, redAubergine, saffron, turnips, wheat } from './region-plant-art';
+import { appleTree, artichokes, figs, lentils, meadow, myrtle, redAubergine, saffron, turnips, wheat } from './region-plant-art';
 
 const G = '#6d9a4b', G2 = '#4f7a3a', G3 = '#86b060', CREAM = '#f6efcf';
 /** człon opuncji: środek, promienie, obrót i kąty owoców na górnym brzegu */
@@ -145,47 +145,51 @@ const onions = () => {
     <path d="${GROUND}" fill="#a98a5f"/><path d="M12 190c10-13 42-15 70-14 30-1 60 3 70 14z" fill="#86693f"/></svg>`;
 };
 
-/** `id`: produkt w Seasons; `dish`: danie, gdy produktu tam nie ma (bazylia rośnie w szklarniach cały rok) */
-const PLANTS: Record<string, { art: () => string; id?: string; dish?: [id: string, link: string]; name: string; it: string; season: string; text: string }> = {
+/** `id`: produkt w Seasons; `link`: danie (#dish/…) albo trunek (drinks/…), gdy produktu tam nie ma */
+const PLANTS: Record<string, { art: () => string; id?: string; link?: [path: string, text: string]; name: string; it: string; season: string; text: string }> = {
   '01': { art: truffles, id: 'white-truffle', name: 'White truffle', it: 'Tartufo bianco', season: 'October to December, best in November',
     text: 'The most prized truffle, found only wild under oaks, poplars and willows. It is shaved raw over buttered tajarin or fried eggs, never cooked.' },
-  '02': { art: meadow, dish: ['fontina', 'See fontina →'], name: 'Alpine pasture', it: 'Pascolo d’alpeggio', season: 'summer',
+  '02': { art: meadow, link: ['#dish/fontina', 'See fontina →'], name: 'Alpine pasture', it: 'Pascolo d’alpeggio', season: 'summer',
     text: 'In summer Valdostana cows graze high meadows rich in alpine clover; the rest of the year they eat local hay. Their milk becomes fontina.' },
   '03': { art: pumpkins, id: 'pumpkin', name: 'Mantua pumpkins', it: 'Zucca mantovana', season: 'September to November, best in October',
     text: 'Dense, sweet squash, roasted for the filling of tortelli di zucca.' },
-  '04': { art: appleTree, dish: ['strudel-di-mele', 'See apple strudel →'], name: 'Val di Non apples', it: 'Mela Val di Non DOP', season: 'August to early November',
+  '04': { art: appleTree, link: ['#dish/strudel-di-mele', 'See apple strudel →'], name: 'Val di Non apples', it: 'Mela Val di Non DOP', season: 'August to early November',
     text: 'Golden Delicious, Red Delicious and Renetta Canada, all picked by hand.' },
   '05': { art: tardivo, id: 'radicchio', name: 'Late red radicchio', it: 'Radicchio rosso di Treviso tardivo', season: 'November to March, best in December and January',
     text: 'Harvested after the first frosts, then forced in cold running water until the leaves turn white and crimson.' },
-  '06': { art: turnips, dish: ['brovada-e-muset', 'See brovada e muset →'], name: 'Purple-top turnips', it: 'Rapa da brovada', season: 'September to December',
+  '06': { art: turnips, link: ['#dish/brovada-e-muset', 'See brovada e muset →'], name: 'Purple-top turnips', it: 'Rapa da brovada', season: 'September to December',
     text: 'Left for weeks in vats of grape pomace, they turn sour and become brovada, sold from October to March.' },
-  '07': { art: basil, dish: ['pesto-genovese', 'See pesto genovese →'], name: 'Genoese basil', it: 'Basilico Genovese DOP', season: 'all year in greenhouses',
+  '07': { art: basil, link: ['#dish/pesto-genovese', 'See pesto genovese →'], name: 'Genoese basil', it: 'Basilico Genovese DOP', season: 'all year in greenhouses',
     text: 'Grown on the sea side of Liguria, in greenhouses or open fields, always in real soil. It is the base of pesto.' },
   '08': { art: cherries, id: 'cherries', name: 'Vignola cherries', it: 'Ciliegia di Vignola IGP', season: 'May to July, best in June',
     text: 'Early varieties ripen in late May, the dark firm Moretta and Durone in June.' },
   '09': { art: kale, id: 'cavolo-nero', name: 'Tuscan kale', it: 'Cavolo nero', season: 'November to February, best in January and February',
     text: 'Tuscan cooks say it is only good after the first frost. It is the backbone of ribollita.' },
-  '10': { art: lentils, dish: ['lenticchie-castelluccio', 'See Castelluccio lentils →'], name: 'Castelluccio lentils', it: 'Lenticchia di Castelluccio di Norcia IGP', season: 'fields in flower from late May to early July',
+  '10': { art: lentils, link: ['#dish/lenticchie-castelluccio', 'See Castelluccio lentils →'], name: 'Castelluccio lentils', it: 'Lenticchia di Castelluccio di Norcia IGP', season: 'fields in flower from late May to early July',
     text: 'Poppies and cornflowers bloom among the lentils on the plateau above Norcia. The lentils are tiny and need no soaking.' },
-  '11': { art: figs, dish: ['lonzino-di-fico', 'See lonzino di fico →'], name: 'Figs', it: 'Fichi', season: 'late summer',
+  '11': { art: figs, link: ['#dish/lonzino-di-fico', 'See lonzino di fico →'], name: 'Figs', it: 'Fichi', season: 'late summer',
     text: 'Dried, minced with walnuts, almonds and anise, and wrapped in fig leaves, they become a sweet “salami”.' },
+  '12': { art: artichokes, id: 'artichoke', name: 'Romanesco artichokes', it: 'Carciofo romanesco IGP', season: 'January to May, best in March and April',
+    text: 'Large, round and thornless. Rome fries it whole (alla giudia) or braises it with mint (alla romana).' },
   '13': { art: saffron, id: 'saffron', name: 'Saffron', it: 'Zafferano dell’Aquila DOP', season: 'October and November, best in October',
     text: 'The crocus flowers open for a few weeks in autumn. They are picked at dawn and the red stigmas are toasted over embers.' },
-  '14': { art: wheat, dish: ['cavatelli', 'See cavatelli →'], name: 'Durum wheat', it: 'Grano duro', season: 'harvest in early summer',
+  '14': { art: wheat, link: ['#dish/cavatelli', 'See cavatelli →'], name: 'Durum wheat', it: 'Grano duro', season: 'harvest in early summer',
     text: 'On 26 July the village of Jelsi parades floats made of wheat ears. The semolina goes into cavatelli.' },
   '15': { art: tomatoes, id: 'tomato', name: 'San Marzano tomatoes', it: 'Pomodoro San Marzano DOP', season: 'July to September, best in August',
     text: 'Long, thick-fleshed plum tomatoes. Families still bottle a year of passata in August.' },
   '16': { art: olive, id: 'new-oil', name: 'Olives for new oil', it: 'Olio nuovo', season: 'October to December, best in November',
     text: 'Freshly pressed oil is green, peppery and bitter.' },
-  '17': { art: redAubergine, dish: ['melanzana-rossa-di-rotonda', 'See the red aubergine →'], name: 'Rotonda red aubergine', it: 'Melanzana rossa di Rotonda DOP', season: 'July to November',
+  '17': { art: redAubergine, link: ['#dish/melanzana-rossa-di-rotonda', 'See the red aubergine →'], name: 'Rotonda red aubergine', it: 'Melanzana rossa di Rotonda DOP', season: 'July to November',
     text: 'Small, red-orange and round like a tomato, with a bitter, spicy flavour. Often kept in oil.' },
   '18': { art: onions, id: 'onion', name: 'Tropea red onions', it: 'Cipolla rossa di Tropea IGP', season: 'April to August, best in May and June',
     text: 'Sweet enough to eat raw. The fresh spring onions come first, the dried bulbs keep into autumn.' },
   '19': { art: cactus, id: 'prickly-pear', name: 'Prickly pears', it: 'Ficodindia dell’Etna DOP', season: 'August to November, best in October',
     text: 'Removing the first flowers in spring gives a second, larger crop in autumn, the bastardoni.' },
+  '20': { art: myrtle, link: ['drinks/#drink/mirto-di-sardegna', 'See mirto di Sardegna →'], name: 'Myrtle', it: 'Mirto', season: 'berries ripen from November to January',
+    text: 'The ripe berries are steeped in alcohol to make mirto, the red Sardinian liqueur.' },
 };
 export function regionPlant(code: string | null | undefined) {
   const p = code ? PLANTS[code] : undefined;
   return p ? `<details class="region-plant"><summary aria-label="${p.name}: about this product" title="${p.name}">${p.art()}</summary>
-    <div class="region-plant-note"><b>${p.name}</b><i>${p.it}</i><p><strong>In season:</strong> ${p.season}.</p><p>${p.text}</p>${p.dish ? `<a href="#dish/${p.dish[0]}">${p.dish[1]}</a>` : `<a href="${import.meta.env.BASE_URL}seasons/#product/${p.id}">See it in Seasons →</a>`}</div></details>` : '';
+    <div class="region-plant-note"><b>${p.name}</b><i>${p.it}</i><p><strong>In season:</strong> ${p.season}.</p><p>${p.text}</p>${p.link ? `<a href="${p.link[0].startsWith('#') ? '' : import.meta.env.BASE_URL}${p.link[0]}">${p.link[1]}</a>` : `<a href="${import.meta.env.BASE_URL}seasons/#product/${p.id}">See it in Seasons →</a>`}</div></details>` : '';
 }

@@ -16,3 +16,8 @@
 @media (prefers-reduced-motion: reduce) { .region-plant svg { transition: none; } }
 /* podpowiedź na mapie kraju stoi w tym samym rogu: odsuwa się na prawo od rośliny */
 .map-wrap.dio-frame:has(.region-plant) .level-badge { margin-left: 160px; }
+/* małe okno (tablet, niski laptop): duża roślina wchodziłaby na lupę Rzymu */
+@media (min-width: 701px) and (max-width: 1180px), (min-width: 701px) and (max-height: 760px) {
+  .region-plant { width: 112px; }
+  .map-wrap.dio-frame:has(.region-plant) .level-badge { margin-left: 122px; }
+}
