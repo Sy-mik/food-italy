@@ -1,4 +1,4 @@
-// Rośliny ośmiu ostatnich regionów do region-plant.ts (B-277, 28 grudnia 2026), pole 164 × 190, ziemia na dole.
+// Rośliny dziesięciu regionów do region-plant.ts (B-277, grudzień 2026), pole 164 × 190, ziemia na dole.
 // Biały brzeg wycięcia (NAKLEJKI.md, zasada 6) robi `sticker`: te same kształty z grubą kreską pod spodem.
 const EDGE = '#fffaf0', G = '#6d9a4b', G2 = '#4f7a3a', G3 = '#86b060';
 type Stem = [d: string, color: string, width: number];
@@ -107,4 +107,30 @@ export const redAubergine = () => {
     leaves.map(([x, y, a, s], i) => path(BROAD, [G3, G, G2][i % 3], put(x, y, a, s))).join('') + fruit.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r + 1.500}" ry="${r}" fill="#dd4a26"/>`).join('') + soil,
     leaves.map(([x, y, a, s]) => line('M0-2V-46M0-12l-10-8M0-12l10-8M0-26l-8-7M0-26l8-7', '#dbe8b8', 1.400, put(x, y, a, s))).join('')
     + fruit.map(([x, y, r]) => `<g transform="${put(x, y, 0, r / 14)}"><ellipse rx="15.500" ry="14" fill="#dd4a26"/>${path('M4-13.500C12-12 15.500-6 15.500 0 15.500 8 9 14 0 14 10 8 11-5 4-13.500z', '#a82c17')}${line('M-3-12C-10-6-10 5-4 12M2-12C1-4 1 5 2 13', '#f2913f', 1.800)}<ellipse cx="-8" cy="-3" rx="2.200" ry="4" fill="#fff" opacity=".5"/>${path('M0-10L-9-9-5-13-7-18-1-15 1-21 4-15 9-17 6-12 10-8z', '#5b8a3c')}</g>`).join('') + soil2);
+};
+
+/** Lacjum: karczoch romanesco, okrągły i bez kolców, na grubych łodygach */
+export const artichokes = () => {
+  const [soil, soil2] = ground('#8a6a45', '#6f5436'), JAG = 'M0 0C-5-6-7-12-6-18L-16-22-8-28-18-38-9-42-15-54-6-55-7-66C-5-72-2-76 0-80 2-76 5-72 7-66L6-55 15-54 9-42 18-38 8-28 16-22 6-18C7-12 5-6 0 0z';
+  const SCALE = 'M0 0C-10-2-13-12-9-20-6-25-3-27 0-29 3-27 6-25 9-20 13-12 10-2 0 0z', heads = [[82, 62, 0, 1.150], [36, 96, -14, 0.800], [130, 94, 14, 0.800]];
+  // łuski od tyłu do przodu: x, y, obrót, skala, odcień
+  const scales: [number, number, number, number, number][] = [[0, -16, 0, 1, 0], [-9, -13, -14, 1, 0], [9, -13, 14, 1, 0], [-17, -6, -28, 0.950, 1], [17, -6, 28, 0.950, 1], [-6, -4, -7, 1, 2], [6, -4, 7, 1, 2], [-20, 6, -44, 0.850, 0], [20, 6, 44, 0.850, 0], [-12, 7, -20, 0.950, 1], [12, 7, 20, 0.950, 1], [0, 9, 0, 1, 2], [-13, 16, -40, 0.750, 2], [13, 16, 40, 0.750, 2], [-5, 18, -12, 0.750, 1], [5, 18, 12, 0.750, 1]];
+  const each = (f: (t: string, c: number) => string) => heads.map(([x, y, a, s]) => `<g transform="${put(x, y, a, s)}">${scales.map(([u, v, r, k, c]) => f(put(u, v, r, k), c)).join('')}</g>`).join('');
+  const leaves = [[60, 176, -58, 0.950], [104, 176, 58, 0.950], [70, 176, -28, 1.050], [96, 176, 28, 1.050], [50, 178, -80, 0.700], [114, 178, 80, 0.700]];
+  return sticker([['M82 178V78', '#7f9a68', 9], ['M76 178C70 150 52 130 40 108', '#7f9a68', 7], ['M88 178C94 150 114 130 126 106', '#7f9a68', 7]],
+    leaves.map(([x, y, a, s], i) => path(JAG, ['#7d9a78', '#7d9a78', '#94b08c', '#94b08c', '#67855f', '#67855f'][i], put(x, y, a, s))).join('') + each((t, c) => path(SCALE, ['#6f8f52', '#87a765', '#9dbb78'][c], t)) + soil,
+    leaves.map(([x, y, a, s]) => line('M0-4V-68M0-22l-8-6M0-22l8-6M0-40l-9-6M0-40l9-6', '#d5e0c4', 1.600, put(x, y, a, s))).join('')
+    + heads.map(([x, y, a, s]) => `<g transform="${put(x, y, a, s)}">${scales.map(([u, v, r, k, c]) => path(SCALE, ['#6f8f52', '#87a765', '#9dbb78'][c], put(u, v, r, k)) + path('M-8.500-20.500C-6-25-3-27 0-29 3-27 6-25 8.500-20.500 4-17-4-17-8.500-20.500z', '#8a5a86', put(u, v, r, k)) + line('M-9-20C-13-12-10-2 0 0', '#4f6b3a', 0.900, put(u, v, r, k))).join('')}</g>`).join('') + soil2);
+};
+
+/** Sardynia: krzew mirtu z granatowymi jagodami */
+export const myrtle = () => {
+  const [soil, soil2] = ground('#b39468', '#8f7048'), SMALL = 'M0 0C-6-4-7-13 0-22 7-13 6-4 0 0z';
+  const twigs: [number, number, number][] = [[82, 26, 82], [52, 40, 78], [114, 40, 86], [28, 72, 74], [138, 72, 90], [20, 112, 72], [146, 112, 92], [66, 74, 80], [100, 74, 84]];
+  const at = ([x, y, b]: [number, number, number], t: number) => [b + (x - b) * t ** 1.300, 172 + (y - 172) * t];
+  const leaf = twigs.flatMap((w, n) => [0.350, 0.470, 0.590, 0.710, 0.830, 0.950].flatMap((t, i) => { const [x, y] = at(w, t), lean = (Math.atan2(w[0] - w[2], 172 - w[1]) * 180) / Math.PI * 1.200; return [-52, 52].map((a, j) => ({ t: put(x, y, lean + a, 0.950), c: (i + j + n) % 3 })); })).concat(twigs.map((w, n) => ({ t: put(w[0], w[1] + 2, (Math.atan2(w[0] - w[2], 172 - w[1]) * 180) / Math.PI * 1.200, 1), c: n % 3 })));
+  const berries = [[82, 48], [70, 60], [94, 58], [52, 62], [112, 62], [36, 88], [128, 88], [60, 90], [104, 92], [82, 84], [28, 118], [138, 118], [72, 112], [94, 114], [48, 112], [118, 114]];
+  return sticker(twigs.map((w): Stem => [`M${w[2]} 174Q${w[2]} ${(174 + w[1]) / 2 + 14} ${w[0]} ${w[1]}`, '#7a5a40', 3.400]),
+    leaf.map(({ t, c }) => path(SMALL, ['#3f7247', '#548a55', '#2f5c3c'][c], t)).join('') + berries.map(([x, y]) => dot(x, y, 6, '#2c2f5e')).join('') + soil,
+    leaf.map(({ t }) => line('M0-2V-18', '#9cc295', 0.900, t)).join('') + berries.map(([x, y]) => dot(x, y, 6, '#2c2f5e') + `<path d="M${x + 1.500} ${y - 5.800}a6 6 0 0 1-3 11.600c5-1.500 6-7 3-11.600z" fill="#171936"/>` + dot(x - 2.200, y - 1.800, 1.500, '#8f94cf') + line(`M${x - 1.800} ${y + 4.600}l1.800 2.600 1.800-2.600`, '#6b4a5e', 1.300)).join('') + soil2);
 };

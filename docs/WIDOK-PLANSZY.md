@@ -663,6 +663,7 @@ Szymon (telefon): „Przybliżając na telefonie, część winiet skacze w róż
 
 - **Mapa kraju, strona zostaje:** miejsce stoi po tej samej stronie punktu, dopóki się tam mieści, także gdy zwolni się miejsce nad punktem.
 - **Plansza i fokus, układ rośnie z poprzedniego:** ikony startują z przesunięć z poprzedniego układu, które z każdą zmianą przybliżenia maleją (`FORGET`), a pary trzymają oś rozsuwania, dopóki druga nie jest dwa razy lepsza (`axisOf`). Ostatni układ jest wspólny dla mapy i planszy (`regionLaid`), więc przy przejściu między nimi ikony stoją w miejscu.
+- **Układ od zera (29 grudnia 2026; `settle`):** pierwszy układ regionu próbuje 50 startów, z każdego karteczki podchodzą jak najbliżej swoich punktów, a wygrywa ten z najkrótszymi kreskami. Wcześniej zależał od tego, czy krój pisma zdążył się wczytać (Emilia i Friuli wychodziły raz tak, raz inaczej). W pierwszej sekundzie po otwarciu plansza dobiera przybliżenie, więc każda zmiana liczy układ od nowa; potem rośnie z poprzedniego jak wyżej.
 - **Dosunięcie do kadru (plansza na telefonie):** gdy punkt miejsca wychodzi za krawędź, karteczka wysuwa się za nim stopniowo. Wcześniej dosunięcie włączało się i wyłączało od razu, więc ikona na krawędzi przepychała sąsiadów. Odłożenie go na koniec gestu nie pomogło: każda przerwa w ruchu palców dawała skok tam i z powrotem.
 - **Reszta zmian jest płynna** (ok. 0,2 s, `glide`); przy ograniczonym ruchu i na słabym komputerze od razu.
 
@@ -725,4 +726,4 @@ Niesprawdzone: prawdziwy iPhone, Safari, Firefox i słaby komputer (kod pomija t
 
 ## Płaska mapa domyślnie, diorama za flagą (25 grudnia 2026)
 
-Wszystkie regiony mają płaską mapę z papieru, na planszy, w fokusie na mapie kraju i na kartach miejsc. Każdy region ma na niej ramę i roślinę (bez rośliny Lacjum i Sardynia; flaga `DECOR`), a osiem (`DIO_REGIONS`) także winiety dioramy (`*-dio.ts`, dokłada je `flat/dio-vigs.ts`; `?dio=off` wyłącza). Teren i morze dioramy działają tylko z `?dio=on`: `dio-paint.ts` wczytuje się razem z dioramą, `?hq` albo `?render=canvas`.
+Wszystkie regiony mają płaską mapę z papieru, na planszy, w fokusie na mapie kraju i na kartach miejsc. Każdy region ma na niej ramę i roślinę (flaga `DECOR`), a osiem (`DIO_REGIONS`) także winiety dioramy (`*-dio.ts`, dokłada je `flat/dio-vigs.ts`; `?dio=off` wyłącza). Teren i morze dioramy działają tylko z `?dio=on`: `dio-paint.ts` wczytuje się razem z dioramą, `?hq` albo `?render=canvas`.

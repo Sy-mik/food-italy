@@ -15,6 +15,9 @@ import { compass, scaleBar } from './art';
 import { dome, house, mountain, ripples, sea, sheep, table, tree, wheel, smoke } from './kit';
 import type { FlatRegion } from './region';
 
+const PHONE = typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches;
+const DIO = typeof location === 'object' && new URLSearchParams(location.search).get('dio') !== 'off';
+
 export const LEDE = 'All of Lazio as a paper map, north at the top: the land cut from stacked sheets of paper, darker on the Apennines toward Abruzzo, with the round volcanic lakes of the north cut out in blue, the Tyrrhenian to the west and the neighbours left as one pale sheet. The pictures of the places are drawn much larger than they really are; Rome has six places of its own, and their stamps run from the city out to sea. Pick a place to open its big card.';
 export const ALT = 'Paper-cut map of Lazio with north at the top: the volcanic lakes of Bolsena and Bracciano in the north, Rome on the Tiber near the coast, the Apennines darker in the east with Monte Terminillo marked, and the Tyrrhenian to the west; Tuscany, Umbria, Marche, Abruzzo and Campania are pale. Paper stickers mark the food places: Rome with the Colosseum and the dome of St Peter’s, and a row of six dish stamps running from the city out to sea; a hill town behind a high bridge and a fraschetta with a whole roast pig at Ariccia; sheep under the arches of an ancient aqueduct in the Campagna Romana; artichoke fields by the sea at Ladispoli; and a mountain town under the Monti della Laga with sheep and guanciale curing in the cold air at Amatrice.';
 
@@ -93,7 +96,8 @@ export const REGION: FlatRegion = {
   cityVig: 'roma', cityOff: [12, -28],
   // PROTOTYP lupy Rzymu (21 grudnia 2026): sześć miejsc miasta na planie centrum zamiast łańcuszka w morzu
   inset: {
-    off: [-74, 60], r: 42, center: [12.4765, 41.8890], span: 2.25, title: 'Roma · centro',
+    // na komputerze wyżej: w lewym dolnym rogu ramy stoi karczoch (region-plant.ts)
+    ...(PHONE || !DIO ? { off: [-74, 60], r: 42 } : { off: [-76, 48], r: 40 }), center: [12.4765, 41.8890], span: 2.25, title: 'Roma · centro',
     // punkty lekko rozsunięte względem prawdziwych (cztery miejsca leżą w promieniu 1 km), kierunki zachowane
     at: {
       trattoria: [12.4618, 41.8935], // Trastevere

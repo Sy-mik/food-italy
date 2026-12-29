@@ -51,11 +51,59 @@ export function iconsOf(M: FlatRegion, L: FlatLayout, vigs: Record<string, strin
 }
 
 /** Oś rozsuwania pary (0: poziomo, 1: pionowo): ta, na której brakuje mniej, a raz wybrana zostaje, dopóki druga nie jest
- *  dwa razy lepsza. Bez pamięci mała zmiana przybliżenia odwracała wybór i przestawiała całą okolicę. */
-function axisOf(mem: Map<number, 0 | 1>, key: number, ox: number, oy: number) {
-  const was = mem.get(key), bias = was === undefined ? 1 : was ? 0.5 : 2, a = ox <= oy * bias ? 0 : 1;
+ *  dwa razy lepsza. Bez pamięci mała zmiana przybliżenia odwracała wybór i przestawiała całą okolicę.
+ *  `first`: skłonność przy pierwszym wyborze (powyżej 1: w poziomie). */
+function axisOf(mem: Map<number, 0 | 1>, key: number, ox: number, oy: number, first = 1) {
+  const was = mem.get(key), bias = was === undefined ? first : was ? 0.5 : 2, a = ox <= oy * bias ? 0 : 1;
   mem.set(key, a);
   return a;
+}
+/** blok do ustawienia od zera: punkt miejsca, szerokość, wysokość i zakres środka w poziomie */
+type Fresh = { px: number; py: number; w: number; h: number; lo: number; hi: number };
+/** Układ od zera: z kilku rozsunięć (`starts`: środki dolnych krawędzi) każdy blok podchodzi do najbliższego wolnego miejsca przy
+ *  swoim punkcie, a wygrywa układ o najkrótszych kreskach. Samo rozsuwanie parami potrafiło się zapętlić o krawędź widoku.
+ *  `wall`: pole, na które nie wolno wejść (lupa miasta). */
+function settle(bs: Fresh[], wall: Box | null, starts: number[][][]): number[][] {
+  // po złej stronie sąsiada (na odwrót niż leżą punkty) kreski się krzyżują: kosztuje to tyle px drogi
+  const CROSS = 40;
+  // `EPS`: rozsuwanie kończy się, gdy brakuje najwyżej 0,1 px
+  const EPS = 0.2;
+  const cost = (i: number, at: number[][], x: number, y: number, max = Infinity) => {
+    const b = bs[i];
+    let c = Math.hypot(x - b.px, y - (b.py - LIFT));
+    if (c >= max || (wall && x + b.w / 2 > wall[0] - GAP + EPS && x - b.w / 2 < wall[2] + GAP - EPS && y > wall[1] - GAP + EPS && y - b.h < wall[3] + GAP - EPS)) return Infinity;
+    for (let j = 0; j < bs.length; j++) {
+      if (j === i) continue;
+      const q = at[j], o = bs[j], side = Math.abs(x - q[0]) >= (b.w + o.w) / 2 + GAP - EPS, level = Math.abs(y - q[1]) >= (y > q[1] ? b.h : o.h) + GAP - EPS;
+      if (!side && !level) return Infinity;
+      if (!(side && (x - q[0]) * (b.px - o.px) >= 0) && !(level && (y - q[1]) * (b.py - o.py) >= 0)) c += CROSS;
+    }
+    return c;
+  };
+  let best = starts[0], total = Infinity;
+  for (const start of starts) {
+    const at = start.map((p) => [...p]);
+    for (let round = 0, moved = true; moved && round < 8; round++) {
+      moved = false;
+      bs.forEach((b, i) => {
+        // kandydaci: własny punkt i miejsca tuż przy krawędziach sąsiadów i lupy
+        const hw = b.w / 2, xs = [b.px], ys = [b.py - LIFT];
+        at.forEach((q, j) => { if (j !== i) { const d = hw + bs[j].w / 2 + GAP; xs.push(q[0] - d, q[0] + d); ys.push(q[1] - bs[j].h - GAP, q[1] + b.h + GAP); } });
+        if (wall) { xs.push(wall[0] - GAP - hw, wall[2] + GAP + hw); ys.push(wall[1] - GAP, wall[3] + GAP + b.h); }
+        let min = cost(i, at, at[i][0], at[i][1]) - 0.5, to: number[] | null = null;
+        for (const raw of xs) {
+          const x = Math.max(b.lo, Math.min(b.hi, raw));
+          if (Math.abs(x - b.px) >= min) continue;
+          for (const y of ys) { if (Math.abs(y - b.py + LIFT) >= min) continue; const c = cost(i, at, x, y, min); if (c < min) { min = c; to = [x, y]; } }
+        }
+        if (to) { at[i] = to; moved = true; }
+      });
+    }
+    // najdłuższa kreska liczy się podwójnie
+    const all = at.map(([x, y], i) => cost(i, at, x, y)), sum = all.reduce((s, c) => s + c, Math.max(...all));
+    if (sum < total) { total = sum; best = at; }
+  }
+  return best;
 }
 /** ostatni układ regionu (osie par i przesunięcia ikon od punktów), wspólny dla fokusu na mapie kraju i planszy */
 const regionLaid = new Map<string, { axes: Map<number, 0 | 1>; off?: number[][] }>(), capAxes = new Map<number, 0 | 1>();
@@ -268,7 +316,7 @@ export function createPlaceIcons(o: {
   }));
   /** pola trafienia z ostatniego układu (px od początku mapy), krążki przed ikonami */
   let zones: { b: Box; hit: PlaceHit; art?: boolean }[] = [];
-  let k = 0, laidK = 0, active = false, focused = false;
+  let k = 0, laidK = 0, active = false, focused = false, freshAt = -Infinity, freshKey = '';
   let last = regionLaid.get(o.R.code)!;
   if (!last) regionLaid.set(o.R.code, (last = { axes: new Map() }));
   /** krążki w tym widoku: przy stolicy dania flagowe (mapa kraju) albo miejsca w niej (fokus, plansza) */
@@ -325,16 +373,18 @@ export function createPlaceIcons(o: {
     const lx = cx + (ins?.off[0] ?? 0), ly = cy + (ins?.off[1] ?? 0), lr = (ins?.r ?? 0) + 1.6 * ui;
     const lensBox = ins && focused ? toPx([lx - lr, ly - lr - 5 * ui, lx + lr, ly + lr]) : null;
     const [v0, v1] = o.view?.() ?? [-Infinity, Infinity];
+    // punkt za krawędzią luzuje dosunięcie stopniowo; wyłączone od razu przestawiałoby ikonę i sąsiadów o pół karteczki
+    const lo = pts.map(([x], i) => v0 + bw[i] / 2 - 2 * Math.max(0, v0 - x)), hi = pts.map(([x], i) => v1 - bw[i] / 2 + 2 * Math.max(0, x - v1));
     // pary rozsuwane po osi, na której brakuje mniej, zawsze w stronę, po której leżą ich punkty (nie chwilowe położenie
     // bloków), żeby przy przybliżaniu sąsiednie miejsca nie zamieniały się miejscami
-    for (let step = 0; step < 80; step++) {
+    const spread = (at: number[][], axes: Map<number, 0 | 1>, first = 1, steps = 80, home = pts) => { for (let step = 0; step < steps; step++) {
       let moved = false;
       for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
         const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], w = (bw[i] + bw[j]) / 2;
         // `at` to dolna krawędź, więc w pionie liczy się wysokość tego bloku, który leży niżej
         if (w + GAP - Math.abs(dx) <= 0.1 || (dy < 0 ? bh[i] : bh[j]) + GAP - Math.abs(dy) <= 0.1) continue;
-        const sx = pts[j][0] < pts[i][0] ? -1 : 1, sy = pts[j][1] < pts[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = (sy < 0 ? bh[i] : bh[j]) + GAP - sy * dy;
-        const a = axisOf(last.axes, i * 100 + j, ox, oy), push = a ? (oy / 2) * sy : (ox / 2) * sx;
+        const sx = home[j][0] < home[i][0] ? -1 : 1, sy = home[j][1] < home[i][1] ? -1 : 1, ox = w + GAP - sx * dx, oy = (sy < 0 ? bh[i] : bh[j]) + GAP - sy * dy;
+        const a = axisOf(axes, i * 100 + j, ox, oy, first), push = a ? (oy / 2) * sy : (ox / 2) * sx;
         at[i][a] -= push; at[j][a] += push;
         moved = true;
       }
@@ -346,11 +396,30 @@ export function createPlaceIcons(o: {
             .reduce((m, c) => (Math.abs(c[1]) < Math.abs(m[1]) ? c : m));
           if (p[0] + hw > lensBox[0] && p[0] - hw < lensBox[2] && p[1] > lensBox[1] && p[1] - bh[i] < lensBox[3]) { p[a] += d; moved = true; }
         }
-        // punkt za krawędzią luzuje dosunięcie stopniowo; wyłączone od razu przestawiałoby ikonę i sąsiadów o pół karteczki
-        const x = Math.max(v0 + hw - 2 * Math.max(0, v0 - pts[i][0]), Math.min(v1 - hw + 2 * Math.max(0, pts[i][0] - v1), p[0]));
+        const x = Math.max(lo[i], Math.min(hi[i], p[0]));
         if (Math.abs(x - p[0]) > 0.1) { p[0] = x; moved = true; }
       });
       if (!moved) break;
+    } return at; };
+    // plansza po otwarciu dopiero dobiera przybliżenie: układ z pierwszego nie może być startem następnego
+    const now = performance.now(), key = [k, v0, v1, ...bw].join(), young = !o.open && now - freshAt < 1000 && key !== freshKey;
+    if (last.off && !young) spread(at, last.axes);
+    else {
+      if (now - freshAt >= 1000) freshAt = now;
+      freshKey = key;
+      at.forEach((p, i) => { p[0] = pts[i][0]; p[1] = pts[i][1] - LIFT; });
+      const starts = [1, 2, 0.5, 4, 0.25].flatMap((first) => [12, 80].map((steps) => spread(at.map((p) => [...p]), new Map(), first, steps)));
+      // i czterdzieści z punktami lekko przesuniętymi, zawsze tak samo: przy kilkunastu miejscach (Sycylia) dają dużo krótsze kreski
+      let seed = 11;
+      const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
+      for (let n = 0; n < 40; n++) {
+        const home = pts.map(([x, y]) => [x + rnd() * 80, y + rnd() * 104]);
+        starts.push(spread(home.map(([x, y]) => [x, y - LIFT]), new Map(), [1, 2, 0.5, 4, 0.25][n % 5], n % 2 ? 80 : 12, home));
+      }
+      settle(pts.map(([px, py], i) => ({ px, py, w: bw[i], h: bh[i], lo: lo[i], hi: hi[i] })), lensBox, starts).forEach((p, i) => { at[i] = p; });
+      // następne układy trzymają osie tego
+      last.axes.clear();
+      at.forEach((p, i) => { for (let j = i + 1; j < at.length; j++) last.axes.set(i * 100 + j, Math.abs(at[j][0] - p[0]) >= (bw[i] + bw[j]) / 2 + GAP - 0.2 ? 0 : 1); });
     }
     last.off = at.map(([x, y], i) => [x - pts[i][0], y + LIFT - pts[i][1]]);
     zones = lensBox ? stamps.map((s) => ({ b: toPx(s.b), hit: { key: s.key } })) : [];
@@ -411,8 +480,14 @@ export function createPlaceIcons(o: {
       glideRaf ||= requestAnimationFrame(glide);
     }
   }
-  // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego
-  void document.fonts.load(ctx.font).then(() => { for (const it of items) it.lw = ctx.measureText(it.p.name).width + 14; if (k) layout(); });
+  // szerokość liczona przed wczytaniem kroju pisma byłaby z kroju zastępczego; układ z niej nie może być startem następnego,
+  // bo wynik zależałby od tego, czy krój zdążył się wczytać
+  void document.fonts.load(ctx.font).then(() => {
+    const was = items.map((it) => it.lw);
+    for (const it of items) it.lw = ctx.measureText(it.p.name).width + 14;
+    if (items.some((it, i) => Math.abs(it.lw - was[i]) > 0.5)) last.off = undefined;
+    if (k) layout();
+  });
   const place = () => { for (const it of items) for (const el of [it.lead, it.el]) el.setAttribute('transform', `translate(${it.x} ${it.y}) scale(${1 / k})`); };
 
   function sync() {
