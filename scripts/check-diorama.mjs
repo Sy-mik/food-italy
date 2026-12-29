@@ -72,7 +72,7 @@ const all = (dir) => readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'ut
 const FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro',
   'aosta', 'trento', 'trieste', 'perugia', 'ancona', 'laquila', 'campobasso', 'matera'];
 // obrazek bez ruchu zamienia się w bitmapę i kolorów nie widać, więc bez Turynu i Neapolu (tam żaden się nie rusza)
-const DIO_ART = FRAMED.slice(0, 12).filter((c) => c !== 'torino' && c !== 'napoli');
+const DIO_ART = FRAMED.filter((c) => c !== 'torino' && c !== 'napoli');
 const only = process.argv[3]?.split(',');
 for (const run of [
   ['torino', '01', [30, 0]],
