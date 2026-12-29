@@ -27,8 +27,10 @@ try {
     const box = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD];
     // arkusze gór uproszczone: bez drobnych, bez jednego z pięciu progów i z wygładzonym brzegiem (średnia z 7 punktów);
     // z cieniem i jasnym brzegiem każda dolina Alp byłaby w tej skali szumem
+    // średnia liczy na gęste punkty, a arkusze mają je od B-212 tylko na zakrętach: najpierw punkt co 0,55 jednostki (ok. 1,2 km), jak dawniej
+    const dense = (r) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.55); return Array.from({ length: n }, (_, k) => [0, 1].map((a) => p[a] + ((q[a] - p[a]) * k) / n)); });
     const smooth = (r) => r.map((_, i) => [0, 1].map((a) => [-3, -2, -1, 0, 1, 2, 3].reduce((s, j) => s + r[(i + j + r.length) % r.length][a], 0) / 7));
-    const sheets = [coastRings, ...Object.entries(data.bands).map(([m, b]) => (m === SKIP ? [] : b.map((p) => p.map(ring).filter((r) => area(r) > MIN_AREA).map(smooth))))]
+    const sheets = [coastRings, ...Object.entries(data.bands).map(([m, b]) => (m === SKIP ? [] : b.map((p) => p.map(ring).filter((r) => area(r) > MIN_AREA).map(dense).map(smooth))))]
       .map((polys) => new Path2D(polys.flat().map((r) => `${line(r)}z`).join('')));
     // pasy morza tylko wzdłuż brzegu, bez granicy lądowej; kreska otwartej linii zostawia Alpy bez błękitnej obwódki
     const shore = new Path2D(shoreline().map(({ pts, closed }) => line(pts.map((c) => pr(c))) + (closed ? 'z' : '')).join(''));

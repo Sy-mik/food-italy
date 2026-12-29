@@ -94,9 +94,19 @@ for (let s = 0; s < W * H; s++) if (!land[s]) smooth[s] = -100;
 const ringArea = (r) => { let a = 0; for (let k = 0, m = r.length - 1; k < r.length; m = k++) a += (r[m][0] + r[k][0]) * (r[m][1] - r[k][1]); return a / 2; };
 const chaikin = (r) => { const o = []; for (let k = 0; k < r.length - 1; k++) { const [a, b] = [r[k], r[k + 1]]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(o[0]); return o; };
 const simplify = (r, tol) => { const o = [r[0]]; for (let k = 1; k < r.length - 1; k++) { const p = o[o.length - 1]; if (Math.hypot(r[k][0] - p[0], r[k][1] - p[1]) >= tol) o.push(r[k]); } o.push(r[r.length - 1]); return o; };
+/** Douglas–Peucker (jak w country-rivers.mjs): bez punktów bliżej niż `tol` od linii; pierścień zaczyna się i kończy w tym samym punkcie */
+const thin = (r, tol) => {
+  const [ax, ay] = r[0], ux = r.at(-1)[0] - ax, uy = r.at(-1)[1] - ay, uu = ux * ux + uy * uy || 1;
+  let far = 0, at = 0;
+  for (let k = 1; k < r.length - 1; k++) {
+    const x = r[k][0] - ax, y = r[k][1] - ay, t = Math.max(0, Math.min(1, (x * ux + y * uy) / uu)), d = Math.hypot(x - t * ux, y - t * uy);
+    if (d > far) { far = d; at = k; }
+  }
+  return far > tol ? [...thin(r.slice(0, at + 1), tol).slice(0, -1), ...thin(r.slice(at), tol)] : [r[0], r.at(-1)];
+};
 /** punkt siatki (i, j) → setne stopnia: x = (i·STEP + LON0)/STEP, y = (LAT1 − j·STEP)/STEP */
 const toH = (r) => r.map(([i, j]) => [i + LON0 / STEP, LAT1 / STEP - j]);
-function level(th, minArea, g) {
+function level(th, minArea, g, tol = 0) {
   const [mp] = contours().size([W, H]).thresholds([th])(g);
   const polys = [];
   for (const poly of mp.coordinates) {
@@ -106,6 +116,7 @@ function level(th, minArea, g) {
       if (Math.abs(ringArea(r)) < minArea) continue;
       r = chaikin(simplify(r, TOL));
       r = simplify(r, TOL * 0.7);
+      if (tol) r = thin(r, tol);
       const q = r.map(([x, y]) => [Math.round(x), Math.round(y)]);
       const flat = [q[0][0], q[0][1]];
       let n = 0;
@@ -135,12 +146,15 @@ if (ABROAD) {
   console.log('kB abroad', (json.length / 1024).toFixed(0));
   process.exit();
 }
+// arkusze i szczyty bez punktów zbędnych (B-212): każdy wierzchołek kosztuje przy przesuwaniu mapy, a THIN to tyle, co zaokrąglenie
+// zapisu; wybrzeże zostaje gęste, bo musi pasować do granic regionów, a biorą je też rzeki i linia piany (src/map/fun.ts)
+const THIN = 0.5;
 // próg 4 (pól siatki po ok. 1 km²): z 8 wypadała Linosa (5,4 km²; B-213)
 const out = { coast: level(0.5, 4, grid), bands: {} };
 // białe szczyty tylko w Alpach: Apeniny i Etna leżą na południe od PEAKS_LAT
 const PEAKS = 2200, PEAKS_LAT = 44;
-out.peaks = level(PEAKS, 12, smooth.map((v, s) => (LAT1 - (Math.floor(s / W) + 0.5) * STEP > PEAKS_LAT ? v : -100)));
-for (const th of BANDS) out.bands[th] = level(th, 25, smooth);
+out.peaks = level(PEAKS, 12, smooth.map((v, s) => (LAT1 - (Math.floor(s / W) + 0.5) * STEP > PEAKS_LAT ? v : -100)), THIN);
+for (const th of BANDS) out.bands[th] = level(th, 25, smooth, THIN);
 const json = JSON.stringify(out);
 writeFileSync(`${ROOT}src/map/data/country-relief.json`, json);
 console.log('kB total', (json.length / 1024).toFixed(0), 'coast', (JSON.stringify(out.coast).length / 1024).toFixed(0), 'peaks', out.peaks.length, (JSON.stringify(out.peaks).length / 1024).toFixed(1), Object.entries(out.bands).map(([k, v]) => `${k}:${(JSON.stringify(v).length / 1024).toFixed(0)}`).join(' '));
