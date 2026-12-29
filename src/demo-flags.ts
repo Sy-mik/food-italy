@@ -38,11 +38,11 @@ export const HQ = q.has('hq');
 // płynnego przybliżania Sycylii (SEAMLESS_REGIONS w src/main.ts); jej fokus jest wtedy wektorowy.
 export const PIXEL = q.has('pixel');
 
-// Oprawa z dioramy (B-277): rama i roślina w rogu, a w regionach DIO_REGIONS (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania,
-// Sycylia, Sardynia) także winiety *-dio.ts. Pozostałe dwanaście regionów ma zwykłe winiety. Teren i morze zostają z płaskiej mapy z papieru. ?dio=off: bez oprawy, jak od 25 do 28 grudnia 2026 (do porównania).
+// Oprawa z dioramy (B-277): rama i roślina w rogu we wszystkich regionach, a w dwunastu (lista w dio-vigs.ts) także winiety *-dio.ts;
+// pozostałe osiem ma zwykłe winiety. Teren i morze zostają z płaskiej mapy z papieru. ?dio=off: bez oprawy, jak od 25 do 28 grudnia 2026 (do porównania).
 export const DECOR = q.get('dio') !== 'off';
 export const DIO_REGIONS = ['01', '03', '05', '09', '12', '15', '19', '20'];
-// ?dio=on (do porównania): w DIO_REGIONS także teren i morze malowane jak diorama (docs/NAKLEJKI.md, D-114); jego kod wczytuje się tylko z flagą.
+// ?dio=on (do porównania): w DIO_REGIONS (Piemont, Lombardia, Wenecja Euganejska, Toskania, Lacjum, Kampania, Sycylia, Sardynia) także teren i morze malowane jak diorama (docs/NAKLEJKI.md, D-114); jego kod wczytuje się tylko z flagą.
 export const DIORAMA = q.get('dio') === 'on';
 
 // Danie kliknięte w dużej kartce miejsca rozkłada się na niej jak złożona kartka papieru (B-255, openSheet

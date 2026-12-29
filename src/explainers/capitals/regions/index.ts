@@ -24,7 +24,7 @@ const DEFS: Record<string, () => RegionModel> = {
   // narysowana na Canvas w stylu dioramy (flat/canvas.ts, B-056)
   cagliari: () => ({ city: { ...CAGLIARI, label: 'SARDEGNA', lede: SARDEGNA_FLAT_LEDE, alt: SARDEGNA_FLAT_ALT }, make: { ...engineFor(CAGLIARI), createBoard: flatBoard(sardegna ?? SARDEGNA_FLAT, canvasMap(), DIORAMA, DECOR) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Kalabria: mapa z papieru jak Sardynia (flat/calabria.ts, 12 grudnia 2026); ?board3x3 przywraca planszę Catanzaro
-  catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(CALABRIA, false, false, DECOR) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
+  catanzaro: () => ({ city: { ...CATANZARO, label: 'CALABRIA', lede: CALABRIA_FLAT_LEDE, alt: CALABRIA_FLAT_ALT }, make: { ...engineFor(CATANZARO), createBoard: flatBoard(calabria ?? CALABRIA, false, false, DECOR) }, credit: TERRAIN, map2d: true, card: openFlatCard, syncCard: syncFlatCard }),
   // Sycylia w pixel-arcie (sicilia-2d.ts, 11 grudnia 2026): tylko za flagą ?pixel (B-124, D-050); domyślnie mapa z papieru (FLAT_LAZY)
   ...(PIXEL ? { palermo: () => ({ city: { ...PALERMO, label: 'SICILIA', lede: SICILIA_2D_LEDE, alt: SICILIA_2D_ALT }, make: { ...engineFor(PALERMO), createBoard: createBoard2d }, credit: `${TERRAIN} ${OSM_CREDIT}`, map2d: true }) } : {}),
 };
@@ -56,15 +56,19 @@ const FLAT_LAZY: Record<string, () => Promise<FlatMod>> = {
 const FLAT_CREDIT = 'Region borders: ISTAT via openpolis/geojson-italy (CC BY). Lakes: Natural Earth. Towns and peaks: © OpenStreetMap contributors (ODbL).';
 const flatLoaded = new Map<string, FlatMod | null>();
 /** dane regionu są gotowe (albo region ich nie potrzebuje) */
-export const ready = (cityId: string) => (cityId === 'cagliari' && (DECOR || canvasMap()) ? !!sardegna : !FLAT_LAZY[cityId] || !!DEFS[cityId] || flatLoaded.has(cityId));
-/** Sardynia z winietami dioramy (domyślnie i z ?render=canvas) */
-let sardegna: FlatRegion | undefined;
+export const ready = (cityId: string) => (cityId === 'cagliari' && (DECOR || canvasMap()) ? !!sardegna : cityId === 'catanzaro' && DECOR ? !!calabria : !FLAT_LAZY[cityId] || !!DEFS[cityId] || flatLoaded.has(cityId));
+/** Sardynia (domyślnie i z ?render=canvas) i Kalabria z winietami dioramy */
+let sardegna: FlatRegion | undefined, calabria: FlatRegion | undefined;
 const dio = () => import('./flat/dio-vigs');
 /** ładuje mapę z papieru regionu stolicy; po błędzie zostaje zwykła plansza */
 export async function prepare(cityId: string) {
   if (ready(cityId)) return;
   if (cityId === 'cagliari') {
     try { if (canvasMap()) await loadCanvasMap(); sardegna = await (await dio()).withDio(SARDEGNA_FLAT); } catch (e) { console.warn('regions: diorama pictures failed to load', e); sardegna = SARDEGNA_FLAT; }
+    return;
+  }
+  if (cityId === 'catanzaro') {
+    calabria = await dio().then((d) => d.withDio(CALABRIA)).catch((e) => { console.warn('regions: diorama pictures failed to load', e); return CALABRIA; });
     return;
   }
   try { const m = await FLAT_LAZY[cityId](); flatLoaded.set(cityId, DECOR ? { ...m, REGION: await dio().then((d) => d.withDio(m.REGION)).catch(() => m.REGION) } : m); } catch (e) { console.warn('regions: paper map failed to load for', cityId, e); flatLoaded.set(cityId, null); }
