@@ -96,8 +96,8 @@ export async function openExplainer(id: ExplainerId, trigger?: HTMLElement | nul
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     // okno otwarte nad objaśnieniem (duża karta miejsca na mapie Sardynii, capitals/regions/flat; na komputerze
-    // wisi w body, nad całą stroną) samo zamyka się Escape'em
-    if (document.querySelector('[data-own-escape]')) return;
+    // wisi w body, nad całą stroną) samo zamyka się Escape'em; nieaktywne czeka pod objaśnieniem (B-238)
+    if (document.querySelector('[data-own-escape]:not([inert])')) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     ctx.onUserClose?.();

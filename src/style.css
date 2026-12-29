@@ -672,6 +672,7 @@ a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
   .dish-icon.plate { width: 76px !important; height: 76px !important; }
   .panel[data-kind='dish'] > .meta { margin-block: 10px; }
   /* linki w karcie: pole dotyku ok. 36 px */
+  .mark-region { display: inline-block; padding: 6px 10px 14px 0; margin: -6px -10px -14px 0; }
   .eat-links { margin: 0 0 -6px; row-gap: 0; }
   .eat-links a, .sources a { display: inline-block; padding: 9px 0; }
   .sources li { margin: 0; }

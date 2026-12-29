@@ -687,7 +687,7 @@ Sprawdza to `node scripts/check-country-icons.mjs <adres>` (widok startowy, filt
 
 Danie kliknięte w dużej kartce miejsca nie zamyka jej i nie otwiera panelu, tylko rozkłada się na niej w dół jak kartka złożona na trzy (`openSheet` i `fold` w `regions/flat/card.ts`). `?dishcard=off` przywraca panel.
 
-- **Treść:** ta sama co w panelu (`renderPanel`), przewijana w kartce. Podobne danie rozkłada się w tym samym miejscu; region, objaśnienie i inne linki zamykają kartkę miejsca.
+- **Treść:** ta sama co w panelu (`renderPanel`), przewijana w kartce. Podobne danie rozkłada się w tym samym miejscu; region i inne linki zamykają kartkę miejsca. Po objaśnieniu (i po paszporcie) „wstecz”, ✕ i Esc wracają do tego dania, także w książce stolicy (B-238).
 - **Układ:** na komputerze na kolumnie z tekstem, scena zostaje obok. Na telefonie i w wąskim oknie na całej kartce, pod „Back to the map”.
 - **Adres i „wstecz”:** `#explainer/capitals/<miasto>/<miejsce>/<danie>`, własny wpis w historii (`fmDish`). „Wstecz”, „Fold it up” i Esc składają samo danie, następne „wstecz” zamyka kartkę. Link i przeładowanie otwierają kartkę z daniem. Na planszy na komputerze kartka nie ma wpisu w historii, więc danie też nie.
 - **Panel regionu (B-257, komputer):** miejsca z winietami z mapy, pod każdym jego dania (`placeGroupsHtml` w `src/panel.ts`). Winieta z nazwą otwiera kartkę miejsca, danie kartkę dania na środku (B-261). Stolica stoi pierwsza, z daniami wszystkich swoich miejsc, a jej nagłówek otwiera planszę. Panel obok planszy stolicy i fokus bez mapy z papieru mają dawną listę.

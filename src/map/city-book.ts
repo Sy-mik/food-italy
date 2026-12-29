@@ -6,6 +6,7 @@
 import '../explainers/capitals/regions/flat/flat.css';
 import './city-book.css';
 import { isPhone } from '../bottom-sheet';
+import { cardDish } from '../card-dish';
 import { cutTitle } from '../cut-title';
 import { dishes, type DishEntry } from '../data';
 import type { TagInfo } from '../explainers/capitals/engine';
@@ -13,7 +14,7 @@ import { fold, popUp } from '../explainers/capitals/regions/flat/card';
 import type { FlatRegion } from '../explainers/capitals/regions/flat/region';
 import { unfilter } from '../explainers/capitals/regions/flat/unfilter';
 import { still } from '../motion-off';
-import { dishRowsHtml, refreshMarkDots, refreshMarks, renderPanel, stillVig } from '../panel';
+import { dishRowsHtml, refreshMarkDots, refreshMarks, renderPanel, scrollBack, stillVig } from '../panel';
 import { onProgressChange } from '../progress';
 import { REGION_CAPITALS } from '../region-capitals';
 import { regionFlag } from '../region-flag';
@@ -38,12 +39,14 @@ function placesIn(R: FlatRegion, tags: (TagInfo | null)[]): Place[] {
   });
 }
 
-/** Otwiera książkę; false, gdy stolica nie ma swoich miejsc. `shown`: plansza pod spodem wstrzymuje ruch. */
+/** Otwiera książkę; false, gdy stolica nie ma swoich miejsc. `shown`: plansza pod spodem wstrzymuje ruch. Na wpisie książki (powrót
+ *  z objaśnienia na planszę, B-238) otwiera ją na stronie i daniu z tego wpisu. */
 export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (open: boolean) => void): boolean {
   const places = placesIn(R, tags), n = places.length, city = REGION_CAPITALS[R.code].name;
   if (!n) return false;
   drop?.();
-  const from = document.activeElement as HTMLElement | null, id = Date.now();
+  const was = history.state?.fmBook as Mark | undefined;
+  const from = document.activeElement as HTMLElement | null, id = was?.id ?? Date.now();
 
   /* ---------- strony ---------- */
   // rysunek miasta: własna scena (scenes/stolice.ts) albo winieta z mapy na arkuszach pop-upu (tło jak w sceneVignette, art.ts)
@@ -114,7 +117,7 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
   }
 
   /* ---------- danie rozłożone na książce ---------- */
-  let sheet: HTMLElement | null = null;
+  let sheet: HTMLElement | null = null, top: number = was ? history.state.fmTop ?? 0 : 0;
   function unfold(dish: string) {
     const fresh = !sheet;
     if (!sheet) {
@@ -122,13 +125,13 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
       sheet.innerHTML = '<div class="panel" role="group" tabindex="-1"></div>';
       book.append(sheet); L.inert = Rt.inert = true;
     }
-    const body = sheet.firstElementChild as HTMLElement, go = (h: string) => close(() => { location.hash = h; });
+    const body = sheet.firstElementChild as HTMLElement, go = (h: string) => { if (!cardDish.explain(h)) close(() => { location.hash = h; }); else if (shown) drop?.(); };
     renderPanel(body, { kind: 'dish', id: dish }, {
       activeCats: new Set(), onDish: (d) => openDish(d.id), onReset: () => close(), onRegion: () => close(), onRoute: go,
       onExplainer: (x, _, d) => go(`#explainer/${x}${d ? `/${encodeURIComponent(d)}` : ''}`), backTo: { label: R.name, go: foldUp },
     });
     body.querySelector('[data-back-to]')!.textContent = '↑ Fold it up';
-    body.setAttribute('aria-label', byId(dish)!.name.it); body.scrollTop = 0; body.focus({ preventScroll: true });
+    body.setAttribute('aria-label', byId(dish)!.name.it); scrollBack(body, top); top = 0; body.focus({ preventScroll: true });
     return fresh ? fold(sheet, true) : undefined;
   }
   async function foldAway(dish: string, move: boolean) {
@@ -139,7 +142,7 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
   }
 
   /* ---------- stan: wpis w historii mówi, co widać; ruch dogania go krok po kroku (szybkie klikanie, „wstecz” w trakcie) ---------- */
-  let at: Mark = { id, depth: 0, page: -1 }, page = -1, dish: string | undefined, busy = true;
+  let at: Mark = was ?? { id, depth: 0, page: -1 }, page = at.page, dish: string | undefined, busy = true;
   async function catchUp() {
     if (busy) return;
     busy = true;
@@ -181,6 +184,7 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
     drop?.(); then?.();
   };
   const onKey = (e: KeyboardEvent) => {
+    if (el.inert) return; // nad książką leży objaśnienie
     const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (at.dish) foldUp(); else if (at.page >= 0) goPage(-1); else close(); }
     else if (step && !at.dish && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); goPage(at.page + step); }
@@ -192,7 +196,7 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
     }
   };
   // adres zmieniony pod książką (wpisany, link): książka znika, a resztę robi router
-  const onHash = () => drop?.();
+  const onHash = () => { if (!history.state?.fmBook) drop?.(); };
   // zmiana układu (obrót telefonu): strona rysuje się od nowa
   const phone = matchMedia('(max-width: 800px)'), onLayout = () => { if (!busy) land(page); };
   const offProgress = onProgressChange(() => { refreshMarkDots(L); refreshMarkDots(Rt); if (sheet) refreshMarks(sheet); });
@@ -215,10 +219,10 @@ export function openCityBook(R: FlatRegion, tags: (TagInfo | null)[], shown?: (o
   });
 
   document.body.append(el); shown?.(true);
-  push(-1);
-  labels(-1);
-  const ready = () => { if (!el.isConnected) return; book.classList.remove('cb-shut'); if (still()) land(-1); else { put(L, left(-1)); land(-1, false); } busy = false; void catchUp(); };
-  if (still()) ready();
+  if (!was) push(-1);
+  labels(page);
+  const ready = () => { if (!el.isConnected) return; book.classList.remove('cb-shut'); if (still() || was) land(page); else { put(L, left(-1)); land(-1, false); } busy = false; void catchUp(); };
+  if (still() || was) ready();
   else {
     // okładka w ruchu: duża scena bez cieni, bo zamiana filtrów na kopie (unfilter) opóźniałaby otwarcie
     put(Rt, right(-1)); book.classList.add('cb-shut');

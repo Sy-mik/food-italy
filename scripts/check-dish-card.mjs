@@ -93,15 +93,16 @@ async function icon(name, ctx, query) {
     if (await board.count()) { await board.click(); await p.locator('.xp-overlay').waitFor(); assert.equal(await card.count(), 0, name); await p.goBack(); await p.locator('.xp-overlay').waitFor({ state: 'detached' }); await p.locator('.dc .dish-name, #panel h2.dish-name').first().waitFor(); }
   }
   if (!query) {
-    // objaśnienie z kartki: ✕/Esc i „wstecz” wracają do dania na środku, także za drugim razem; potem Esc zamyka kartkę
+    // objaśnienie z kartki: ✕/Esc i „wstecz” wracają do dania na środku, także za drugim razem; potem „wstecz” zamyka kartkę
     await p.goto('about:blank'); await p.goto(`${B}/${region}`);
     await p.locator('.place-sec h3').first().waitFor(); await p.waitForTimeout(1500); await p.locator('#panel .dish-row[data-id=carbonara]:visible').first().click(); const deep = card.locator('.fm-unfold > .panel [data-explainer=roman-pasta]').first();
-    for (const back of [() => p.keyboard.press('Escape'), () => p.goBack()]) {
+    for (const back of [() => p.keyboard.press('Escape'), () => p.goBack(), () => p.locator('.xp-overlay .xp-x').first().click()]) {
       await p.waitForFunction(() => !document.querySelector('.fm-folds')); await deep.click(); await p.locator('.xp-overlay').waitFor(); await p.waitForTimeout(500);
       await back(); await p.locator('.xp-overlay').waitFor({ state: 'detached' }); await p.waitForTimeout(900);
       assert.equal(await card.count(), 1, `${name}: danie po objaśnieniu`); assert.equal(await hash(), '#dish/carbonara', name);
     }
-    await p.keyboard.press('Escape'); await card.waitFor({ state: 'detached' }); await p.waitForFunction((h) => location.hash === h, region);
+    // jedno „wstecz” zdejmuje danie: ✕ objaśnienia nie zostawia po sobie martwego wpisu (B-238)
+    await p.goBack(); await card.waitFor({ state: 'detached' }); await p.waitForFunction((h) => location.hash === h, region);
   }
   assert.deepEqual(errs, [], name);
   console.log(`ok ${name}`);
