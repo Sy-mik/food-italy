@@ -44,9 +44,9 @@ async function framed(city, phone) {
   assert.match(await frame.getAttribute('class'), /fm-frame/, `${city}: rama`);
   assert.equal(await frame.locator('.region-plant').count(), 1, `${city}: roślina w rogu`);
   assert.equal(await p.locator('.seamless-dio, .fm-dio, .fm-dio-on').count(), 0, `${city}: teren płaskiej mapy`);
-  // obrazki miejsc w stylu dioramy (kolory d-*), na mapie i na planszy
+  // obrazki miejsc w stylu dioramy (kolory d-*), na mapie i na planszy; obrazek bez ruchu zamienia się w bitmapę i kolorów nie widać
   const art = (sel) => p.waitForFunction((s) => document.querySelector(s), `${phone ? '.cp' : '#map'} .place-icons .pi-art ${sel}`, { timeout: 8000 }).then(() => true, () => false);
-  if (DIO_ART.includes(city)) assert.ok(await art('[class^="d-"]'), `${city}: obrazki miejsc w stylu dioramy`);
+  assert.ok(await art('[class^="d-"]'), `${city}: obrazki miejsc w stylu dioramy`);
   // odnośnik z karteczki rośliny prowadzi do istniejącego produktu, dania albo trunku
   {
     const href = await frame.locator('.region-plant-note a').getAttribute('href'), id = href.split('/').pop();
@@ -71,8 +71,6 @@ const PRODUCE = readFileSync('data/seasons/produce.json', 'utf8');
 const all = (dir) => readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join(''), DISHES = all('data/regions'), DRINKS = all('data/spirits');
 const FRAMED = ['torino', 'palermo', 'roma', 'cagliari', 'milano', 'venezia', 'firenze', 'napoli', 'genova', 'bologna', 'bari', 'catanzaro',
   'aosta', 'trento', 'trieste', 'perugia', 'ancona', 'laquila', 'campobasso', 'matera'];
-// obrazek bez ruchu zamienia się w bitmapę i kolorów nie widać, więc bez Turynu i Neapolu (tam żaden się nie rusza)
-const DIO_ART = FRAMED.filter((c) => c !== 'torino' && c !== 'napoli');
 const only = process.argv[3]?.split(',');
 for (const run of [
   ['torino', '01', [30, 0]],

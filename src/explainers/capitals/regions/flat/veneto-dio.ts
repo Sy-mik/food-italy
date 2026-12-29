@@ -46,14 +46,14 @@ export const VIG_DIO: Record<string, string> = {
   tiramisu: `
     <path class="d-wall" d="M4 60V20h92v40z"/><path class="d-wall2" d="M84 20h12v40H84z"/><path class="d-roof" d="M1 20l5-7h88l5 7z"/><path class="d-dark" d="${[9, 30, 51, 72].map((x) => arch(x, 60, 17, 30)).join('')}"/><path class="d-bread2" d="${[13, 34, 55, 76].map((x) => arch(x, 60, 9, 20)).join('')}"/>
     <path class="d-wood" d="M0 68h100v12H0z"/><path class="d-boat" d="M0 76h100v4H0z"/><ellipse class="d-wool" cx="50" cy="71" rx="40" ry="6"/><ellipse class="d-fish" cx="50" cy="71.600" rx="32" ry="3.800"/>
-    <path class="d-pasta" d="M22 71V41h48v30z"/><path class="d-bread" d="M70 71V41l10-6v29z"/><path class="d-wood" d="M22 41l10-6h48l-10 6z"/><path class="d-dark" d="M36 37h4v1.200h-4zM48 38.600h5v1.200h-5zM62 36.400h5v1.200h-5zM30 39h3v1h-3z"/>
-    <path class="d-bread2" d="M22 47h48v7H22zM22 60h48v7H22z"/><path class="d-meat" d="M22 51.600h48V54H22zM22 64.600h48V67H22z"/><path class="d-boat" d="M70 47l10-6v7l-10 6zM70 60l10-6v6.600L70 67z"/>${flakes([[34, 18], [48, 12], [62, 20], [74, 14]], 'd-cork')}`,
+    <g class="a-bob"><path class="d-pasta" d="M22 71V41h48v30z"/><path class="d-bread" d="M70 71V41l10-6v29z"/><path class="d-wood" d="M22 41l10-6h48l-10 6z"/><path class="d-dark" d="M36 37h4v1.200h-4zM48 38.600h5v1.200h-5zM62 36.400h5v1.200h-5zM30 39h3v1h-3z"/>
+    <path class="d-bread2" d="M22 47h48v7H22zM22 60h48v7H22z"/><path class="d-meat" d="M22 51.600h48V54H22zM22 64.600h48V67H22z"/><path class="d-boat" d="M70 47l10-6v7l-10 6zM70 60l10-6v6.600L70 67z"/></g>${flakes([[34, 18], [48, 12], [62, 20], [74, 14]], 'd-cork')}`,
   // Werona: łuki Areny w tle, z przodu wysokie pandoro w cukrze pudrze
   pandoro: `
     <path class="d-skin" d="M2 70V24c20-8 50-9 70-3v6l8 2v7l10 2v32z"/><path class="d-meat" d="M80 29v7l10 2v32H78V29z"/><path class="d-wall" d="M2 24c20-8 50-9 70-3v2.600c-20-6-50-5-70 3zM2 46c24-5 60-5 88 0v2.400c-28-5-64-5-88 0z"/>
     <path class="d-dark" d="${[6, 18, 30, 42, 54, 66].map((x, i) => arch(x, 43 - [0, 1, 1.4, 1.4, 1, 0][i], 7.400, 12)).join('')}${[6, 18, 30, 42, 54, 66, 78].map((x) => arch(x, 70, 7.400, 16)).join('')}"/>
     <path class="d-wood" d="M0 70h100v10H0z"/><path class="d-boat" d="M0 76.600h100V80H0z"/><ellipse class="d-wool" cx="56" cy="73" rx="33" ry="4.600"/>
-    ${[0, 1, 2, 3, 4].map(rib).join('')}<path class="d-wool" d="M42 22l5-5 5 2.400 6-3.400 6 3.400 5-2.400 5 5-4 3H46z"/>${flakes([[44, 0], [56, -6], [68, 2], [50, 6], [74, -4]])}`,
+    <g class="a-bob">${[0, 1, 2, 3, 4].map(rib).join('')}<path class="d-wool" d="M42 22l5-5 5 2.400 6-3.400 6 3.400 5-2.400 5 5-4 3H46z"/></g>${flakes([[44, 0], [56, -6], [68, 2], [50, 6], [74, -4]])}`,
   // Asiago: góry i malga na łące, z przodu duży krąg sera z wyciętym klinem i krowa
   asiago: `
     <path class="d-granite" d="M0 50L20 18l12 14L54 8l46 42z"/><path class="d-granite2" d="M20 18l12 14-4 18h-4zM54 8l46 42H66z"/><path class="d-wool" d="M20 18l7 8.200-4 4-3-3-5 4-2-2zM54 8l12 11-5 5-5-5-7 6-5-5z"/>
@@ -67,7 +67,7 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-dark" d="${[10, 26.400, 42.800, 59.200, 75.600].map((x) => arch(x + 2.600, 45.600, 9, 11) + arch(x + 2.600, 64, 9, 13)).join('')}"/><path class="d-dark" d="${[10, 26.400, 42.800, 59.200, 75.600].map((x) => `M${x} 38h1.400v7.600H${x}zM${x + 12.800} 38h1.400v7.600h-1.400z`).join('')}"/>
     <path class="d-wood" d="M0 68h100v12H0z"/><path class="d-boat" d="M0 76.600h100V80H0z"/>
     <path class="d-rock" d="M10 54h58c0 14-6 22-14 23H24c-8-1-14-9-14-23z"/><path class="d-rock2" d="M56 54h12c0 14-6 22-14 23h-7c6-4 9-12 9-23z"/><path class="d-rock" d="M4 55h8v5H8c-3 0-4-2-4-5zM66 55h8c0 3-1 5-4 5h-4z"/><ellipse class="d-cork" cx="39" cy="54" rx="30" ry="6.600"/><ellipse class="d-pasta" cx="39" cy="54" rx="26" ry="4.900"/>
-    <path class="d-wool" d="M20 53c3-5 12-6 17-2-3 4-12 5-17 2zM38 55c4-4 13-5 18-1-4 3.600-13 4-18 1z"/><path class="d-fish" d="M26 53.600c4 .8 8 0 11-2.600-3 4-9 5-13 3.600zM46 57c4 0 8-1 10-3-2 3-7 4.400-12 4z"/><path class="d-leaf" d="M33 55.600h2.400v1.200H33zM44 51h2.400v1.200H44zM17.500 54.800h2v1h-2z"/>
+    <g class="a-bob"><path class="d-wool" d="M20 53c3-5 12-6 17-2-3 4-12 5-17 2zM38 55c4-4 13-5 18-1-4 3.600-13 4-18 1z"/><path class="d-fish" d="M26 53.600c4 .8 8 0 11-2.600-3 4-9 5-13 3.600zM46 57c4 0 8-1 10-3-2 3-7 4.400-12 4z"/><path class="d-leaf" d="M33 55.600h2.400v1.200H33zM44 51h2.400v1.200H44zM17.500 54.800h2v1h-2z"/></g>
     <path class="d-fire2" d="M70 74V63l22-3v14z"/><path class="d-fire3" d="M70 63l5-4 21-2-4 3z"/><path class="d-roe2" d="M92 60l4-3v13l-4 4z"/>${smoke(39, 48, 4)}`,
   // laguna: kolorowe domy Burano nad kanałem, z przodu zielony krab (moeca) i fioletowe karczochy Sant’Erasmo
   laguna: `
