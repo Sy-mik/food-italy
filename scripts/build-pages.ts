@@ -26,6 +26,8 @@ const read = (dir: string): unknown[] => readdirSync(join(root, 'data', dir)).fi
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const list = (xs: string[]) => (xs.length ? `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
 
+const text = (title: string, t?: string) => (t ? `<h2>${title}</h2><p>${esc(t)}</p>` : '');
+
 const regions = read('regions').map((r) => RegionFileSchema.parse(r));
 const cuisine = new Map(read('cuisine').map((c) => CuisineFileSchema.parse(c)).map((c) => [c.region, c]));
 const eat = read('places').flatMap((p) => PlacesFileSchema.parse(p).places).filter((p) => p.status === 'open');
@@ -129,11 +131,12 @@ for (const r of regions) {
 <div class="head">${img ? `<img src="${BASE}assets/${img}" alt="${esc(d.name.it)}" width="160" height="160">` : ''}<div><h1>${esc(d.name.it)}</h1>${en ? `<p class="sub">${esc(en)}</p>` : ''}
 <p class="meta">${[CATEGORIES[d.category], from(d, code), ...(d.tags ?? [])].map(esc).join(' · ')}</p></div></div>
 <p class="lede">${esc(about(d))}</p>
-<p><a class="cta" href="${BASE}#dish/${d.id}">See it on the map of Italy</a></p>
+<p class="ctas">${served.length ? `<a class="cta" href="${BASE}#plan//${d.id}">Plan a trip with this dish</a> <a href="${BASE}#dish/${d.id}">See it on the map of Italy</a>` : `<a class="cta" href="${BASE}#dish/${d.id}">See it on the map of Italy</a>`}</p>
 ${d.guide ? `${d.guide.ingredients ? `<p><strong>Made with</strong> ${esc(d.guide.ingredients.join(', '))}</p>` : ''}
-${([['How to order it', d.guide.order], ['How to spot a good one', d.guide.good], ['History', d.guide.history]] as const).map(([h, t]) => (t ? `<h2>${h}</h2><p>${esc(t)}</p>` : '')).join('')}` : ''}
-${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3><a href="${BASE}place/${c.id}/${t.id}/">${esc(t.name)}</a></h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
+${text('How to order it', d.guide.order)}` : ''}
 ${served.length ? `<h2>Where to eat it</h2>${list(served)}` : ''}
+${text('How to spot a good one', d.guide?.good)}${text('History', d.guide?.history)}
+${places.map((c) => `<h2>On the ${esc(cityName(c.name))} food board</h2><p>What the illustrated board shows for this dish. <a href="${BASE}#explainer/capitals/${c.id}">Open the board</a></p>${c.tags.map((t) => `<section><h3><a href="${BASE}place/${c.id}/${t.id}/">${esc(t.name)}</a></h3><p>${esc(t.text)}</p>${t.facts.length ? `<dl>${t.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</section>`).join('')}`).join('')}
 ${pour.length ? `<h2>Drink with it</h2>${list(pour.map((w) => `<a href="${BASE}drinks/#drink/${w.id}">${esc(w.name.it)}</a>`))}` : ''}
 <h2>More dishes from ${esc(name)}</h2>${list(r.dishes.filter((x) => x !== d).map(dishLink))}
 <h2>Sources</h2>${list(d.sources.map((s) => `<a href="${esc(s)}" rel="noopener">${esc(decodeURI(s).replace(/^https?:\/\/(www\.)?/, ''))}</a>`))}

@@ -81,6 +81,8 @@ html.plan-open, html.plan-open body { overflow: hidden; }
   display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--radius); background: var(--ink); color: var(--paper-light);
   font: 600 13px var(--font-ui); vertical-align: 3px;
 }
+.plan-picks { margin: 0; }
+.plan-picks .plan-try { margin: 6px 0 4px; }
 .plan-try { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; }
 .plan-dish { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
 .plan-dish strong { display: block; font: 700 15px var(--font-display); }
@@ -119,7 +121,7 @@ html.plan-open, html.plan-open body { overflow: hidden; }
   html.plan-open body > :not(.plan-root) { display: none !important; }
   .plan-root { position: static; overflow: visible; background: #fff; font-size: 11pt; }
   .plan-bar { position: static; padding: 0 0 6pt; border-bottom-width: 1pt; background: none; }
-  .plan-actions, .plan-legs, .plan-add, .plan-total, .plan-lede, .plan-empty, .plan-root .eat-aff, .plan-root .eat-links a { display: none !important; }
+  .plan-actions, .plan-legs, .plan-add, .plan-total, .plan-lede, .plan-empty, .plan-link, .plan-root .eat-aff, .plan-root .eat-links a { display: none !important; }
   .plan-body { display: block; padding: 0; max-width: none; }
   .plan-setup { position: static; display: block; }
   .plan-map { width: 9cm; margin: 8pt 0; break-inside: avoid; }

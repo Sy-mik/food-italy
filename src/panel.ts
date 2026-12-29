@@ -107,12 +107,16 @@ function progressHtml(list: DishEntry[], what: string, from?: string) {
   </div>`;
 }
 const regionTally = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${t.tried} of ${t.total} tried`; };
+/** Ile dań z „Want to try” ma lokal, czyli może stanąć w planie wyjazdu (#plan). */
+const plannable = () => wanted(dishes).filter((d) => placesFor(d.id).length).length;
+const planLabel = (n: number) => `Plan a trip with ${n} ${n === 1 ? 'dish' : 'dishes'} from your list`;
 function markRowHtml(d: DishEntry) {
   const m = markOf(d.id);
   return `<div class="mark-row" role="group" aria-label="Your list" data-dish="${esc(d.id)}">
     <button type="button" class="mark-btn mark-tried" data-mark="tried" aria-pressed="${m === 'tried'}"><span aria-hidden="true">✓</span> Tried it</button>
     <button type="button" class="mark-btn mark-want" data-mark="want" aria-pressed="${m === 'want'}"><span aria-hidden="true">☆</span> Want to try</button>
     ${shareHtml(`dish/${d.id}/`, d.name.it)}
+    <a class="ql mark-plan" href="#plan"${m === 'want' && plannable() ? '' : ' hidden'}>${planLabel(plannable())}</a>
     <span class="mark-note"><a class="mark-region" data-route href="${passportHref(d.region)}" title="Open ${esc(regionName(d.region))} in your passport">${esc(regionName(d.region))}</a> · <span data-tally>${regionTally(d)}</span></span>
   </div>`;
 }
@@ -134,6 +138,9 @@ export function refreshMarks(el: HTMLElement) {
     const m = markOf(d.id);
     row.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mark === m)));
     row.querySelector('[data-tally]')!.textContent = regionTally(d);
+    const plan = row.querySelector<HTMLElement>('.mark-plan')!, n = plannable();
+    plan.hidden = m !== 'want' || !n;
+    plan.textContent = planLabel(n);
   });
 }
 
@@ -194,12 +201,14 @@ function deeperHtml(d: DishEntry, board?: string) {
 }
 
 /* ---------- przewodnik po daniu z danych (`guide` w data/regions, B-244): składniki, historia, jak zamówić, dobra wersja ---------- */
+/** Lokale stoją zaraz po „How to order it”: to odpowiedź, po którą turysta otwiera kartę. */
 function guideHtml(d: DishEntry) {
-  const g = d.guide;
-  if (!g) return '';
+  const g = d.guide, eat = whereToEatHtml(d);
+  if (!g) return eat;
   const part = (title: string, text?: string) => (text ? `<h3>${title}</h3><p>${esc(text)}</p>` : '');
   return `<section class="guide">${g.ingredients ? `<p class="made-with"><b>Made with</b> ${g.ingredients.map(esc).join(', ')}</p>` : ''}
-    ${part('How to order it', g.order)}${part('How to spot a good one', g.good)}${part('History', g.history)}</section>`;
+    ${part('How to order it', g.order)}</section>${eat}
+    ${g.good || g.history ? `<section class="guide">${part('How to spot a good one', g.good)}${part('History', g.history)}</section>` : ''}`;
 }
 
 /* ---------- „Place and story”: miejsce z planszy regionu i ciekawostki o daniu (src/dish-places.ts) ---------- */
@@ -222,10 +231,14 @@ async function storyHtml(d: DishEntry, board?: string) {
 }
 
 /* ---------- „Where to eat”: miejsca z data/places (docs/PLAN-ROZWOJU.md, sekcja 2) ---------- */
+const EAT_SHOWN = 3;
 export function whereToEatHtml(d: Pick<DishEntry, 'id' | 'region'>) {
   const hits = placesFor(d.id);
   if (!hits.length) return '';
-  return `<section class="eat"><h3>Where to eat it</h3><ul class="eat-list">${hits.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>${toursHtml(hits.map((h) => h.place), d.region)}
+  // jeden ukryty lokal zajmuje tyle co przycisk, więc zwijamy dopiero od dwóch (jak ciekawostki wyżej)
+  const n = hits.length > EAT_SHOWN + 1 ? EAT_SHOWN : hits.length, more = hits.slice(n);
+  const items = (xs: typeof hits) => `<ul class="eat-list">${xs.map(({ place: p, note }) => placeItemHtml(p, note)).join('')}</ul>`;
+  return `<section class="eat"><h3>Where to eat it</h3>${items(hits.slice(0, n))}${more.length ? `<details class="list-more"><summary>${more.length} more places</summary>${items(more)}</details>` : ''}${toursHtml(hits.map((h) => h.place), d.region)}
     <p class="eat-foot muted">Picked by hand from the guides and reviews linked on each entry. Places change, so check before you go.</p></section>`;
 }
 
@@ -368,9 +381,9 @@ export function shortcutsHtml() {
 function planEntryHtml(code?: string) {
   const r = code ? placeRegions.find((x) => x.code === code) : undefined;
   if (code && !r) return '';
-  const href = r ? `#plan/${r.slug}:2` : '#plan';
+  const href = r ? `#plan/${r.slug}:2` : '#plan', n = r ? 0 : plannable();
   return `<p class="plan-entry"><a class="ql" href="${href}">Plan a food trip${r ? ` in ${esc(regionName(r.code))}` : ''}</a>
-    <span class="muted">${r ? 'Day by day, with places to eat' : `Day by day, with places to eat in ${placeRegions.length} regions`}</span></p>`;
+    <span class="muted">${r ? 'Day by day, with places to eat' : n ? `Starts with ${n} ${n === 1 ? 'dish' : 'dishes'} from your list` : `Day by day, with places to eat in ${placeRegions.length} regions`}</span></p>`;
 }
 
 /** „Start with a dish” w panelu startowym (B-230): kilka dań, które zna prawie każdy. */
@@ -451,7 +464,6 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
       ${pixelStageHtml(d)}
       ${tasteHtml(d, p.vs)}
       ${d.category === 'formaggio' || d.category === 'salume' ? `<section class="nutrition" data-nutrition="${esc(d.id)}" hidden></section>` : ''}
-      ${whereToEatHtml(d)}
       ${deeperHtml(d, ctx.backTo?.label)}
       <section class="drink-with" data-drink-with="${esc(d.id)}" hidden></section>
       ${nextHtml(d)}
@@ -492,6 +504,8 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   el.querySelectorAll<HTMLButtonElement>('.mark-row [data-mark]').forEach((b) => (b.onclick = () => {
     const id = b.closest<HTMLElement>('.mark-row')!.dataset.dish!;
     toggleMark(id, b.dataset.mark as Mark);
+    // na telefonie link do planu wyskakuje pod krawędzią panelu, więc podjeżdża w kadr
+    b.closest('.mark-row')?.querySelector('.mark-plan:not([hidden])')?.scrollIntoView({ block: 'nearest' });
   }));
   wireLinks(el, ctx.onRoute);
   wireShare(el);

@@ -2,14 +2,15 @@
 // (import() w main.ts), więc nie trafia do paczki startowej. Historię i adres prowadzi main.ts; tu tylko widok,
 // a każda zmiana trasy wraca przez `onChange` jako nowy adres (#plan/liguria:2,lazio:3).
 import './planner.css';
-import { placeRegions, mapsHref } from '../places';
+import { placeRegions, mapsHref, placesFor } from '../places';
 import { cityName, regionName } from '../strings';
 import { dishStamp } from '../stamp';
 import { BORDERS_CREDIT } from '../panel';
 import { gygHref, affiliateOn } from '../monetize';
 import { dishes, type DishEntry } from '../data';
+import { markOf, toggleMark, wanted } from '../progress';
 import type { Place } from '../schema';
-import { buildPlan, clampDays, parsePlan, planHash, DEFAULT_DAYS, MAX_DAYS, MIN_DAYS, type Leg, type RegionPlan } from './plan';
+import { buildPlan, clampDays, legsFor, parsePlan, planDishes, planHash, DEFAULT_DAYS, MAX_DAYS, MIN_DAYS, type Day, type Leg, type RegionPlan } from './plan';
 import { anyApprox, drawRoute, type Stop } from './map';
 
 interface Opts {
@@ -26,13 +27,15 @@ const checked = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString(
 const dishById = new Map(dishes.map((d) => [d.id, d]));
 const dayWord = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
-let active: { root: HTMLElement; legs: Leg[]; opts: Opts; close: () => void } | null = null;
+/** `shared`: dania z adresu (plan z linku); puste, gdy plan układa się wokół własnej listy „Want to try”. */
+let active: { root: HTMLElement; legs: Leg[]; shared: string[]; opts: Opts; close: () => void } | null = null;
+const wantIds = () => (active?.shared.length ? active.shared : wanted(dishes).map((d) => d.id));
 
 export const isPlannerOpen = () => !!active;
 
 /** Otwiera planer z adresu albo, gdy już jest otwarty, przestawia go na trasę z adresu. */
 export function openPlanner(hash: string, opts: Opts) {
-  if (active) { active.legs = parsePlan(hash); render(); return; }
+  if (active) { load(hash); return; }
   const trigger = document.activeElement as HTMLElement | null;
   const root = document.createElement('div');
   root.className = 'plan-root';
@@ -62,18 +65,26 @@ export function openPlanner(hash: string, opts: Opts) {
     trigger?.focus();
     opts.onClose();
   };
-  active = { root, legs: parsePlan(hash), opts, close };
-  render();
+  active = { root, legs: [], shared: [], opts, close };
+  load(hash);
   root.querySelector<HTMLElement>('#plan-title')?.focus();
 }
 
 /** Zamyka planer (np. adres wyszedł z #plan). */
 export const closePlanner = () => active?.close();
 
+/** Trasa i dania z adresu; adres bez regionów dostaje te, w których są lokale dla wybranych dań. */
+function load(hash: string) {
+  if (!active) return;
+  active.shared = planDishes(hash);
+  const legs = parsePlan(hash);
+  setLegs(legs.length ? legs : legsFor(wantIds()));
+}
+
 function setLegs(legs: Leg[]) {
   if (!active) return;
   active.legs = legs;
-  active.opts.onChange(planHash(legs));
+  active.opts.onChange(planHash(legs, active.shared));
   render();
 }
 
@@ -101,7 +112,23 @@ function addHtml(legs: Leg[]) {
     <div class="plan-add-list">${free.map((r) => `<button type="button" class="plan-chip" data-act="add" data-code="${r.code}"><span aria-hidden="true">+</span> ${esc(regionName(r.code))}</button>`).join('')}</div></div>`;
 }
 
-const dishLink = (d: DishEntry) => `<a class="plan-dish" href="#dish/${encodeURIComponent(d.id)}">${dishStamp(d, 30)}<span><strong>${esc(d.name.it)}</strong>${alt(d) ? `<small>${esc(alt(d)!)}</small>` : ''}</span></a>`;
+const dishLink = (d: DishEntry, sub = alt(d)) => `<a class="plan-dish" href="#dish/${encodeURIComponent(d.id)}">${dishStamp(d, 30)}<span><strong>${esc(d.name.it)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span></a>`;
+const dishLinks = (list: DishEntry[]) => `<div class="plan-try">${list.map((d) => dishLink(d)).join('')}</div>`;
+
+/** Wybrane dania i to, gdzie każde stoi w planie, a gdy nie stoi, dlaczego. */
+function picksHtml(want: string[], plan: RegionPlan[]) {
+  if (!want.length) return `<p class="plan-empty">Mark dishes “Want to try” on the map and the plan is built around them.</p>`;
+  const where = (d: DishEntry) => {
+    const day = plan.flatMap((r) => r.days).find((x) => x.picks.includes(d));
+    if (day) return `Day ${day.n} · ${cityName(day.town)}`;
+    if (!placesFor(d.id).length) return `${regionName(d.region)} · no place on our list yet`;
+    return plan.some((r) => r.leg.code === d.region) ? `Add a day in ${regionName(d.region)} to fit it in` : `Add ${regionName(d.region)} to eat it there`;
+  };
+  const shared = !!active?.shared.length;
+  return `<details class="want-list plan-picks"${want.length <= 6 ? ' open' : ''}><summary>${shared ? 'Dishes in this plan' : 'Want to try'} <b>${want.length}</b></summary>
+    <div class="plan-try">${want.map((id) => dishById.get(id)!).map((d) => dishLink(d, where(d))).join('')}</div>
+    ${shared && want.some((id) => !markOf(id)) ? `<button type="button" class="plan-link" data-keep>Add these dishes to my list</button>` : ''}</details>`;
+}
 
 function placeHtml(p: Place) {
   const dishName = (id: string) => dishById.get(id)?.name.it ?? id;
@@ -123,6 +150,8 @@ function toursHtml(town: string) {
     <span class="paid-label">Affiliate link · we may earn a commission</span></p>`;
 }
 
+const rest = (d: Day) => d.dishes.filter((x) => !d.picks.includes(x));
+
 function regionHtml(r: RegionPlan) {
   const first = r.days[0]?.n, last = r.days[r.days.length - 1]?.n;
   const towns = [...new Set(r.days.map((d) => d.town))];
@@ -130,12 +159,13 @@ function regionHtml(r: RegionPlan) {
     <h2>${esc(regionName(r.leg.code))} <small>${first === last ? `Day ${first}` : `Days ${first}–${last}`}</small></h2>
     ${r.days.map((d) => `<article class="plan-day">
       <h3><span class="plan-day-no">Day ${d.n}</span> ${esc(cityName(d.town))}</h3>
-      ${d.places.length ? `<p class="plan-try-head">Try today</p><div class="plan-try">${d.dishes.map(dishLink).join('')}</div>
+      ${d.places.length ? `${d.picks.length ? `<p class="plan-try-head">${active?.shared.length ? 'Picked for this plan' : '☆ From your list'}</p>${dishLinks(d.picks)}` : ''}
+      ${rest(d).length ? `<p class="plan-try-head">${d.picks.length ? 'Also served here' : 'Try today'}</p>${dishLinks(rest(d))}` : ''}
       <p class="plan-try-head">Where to eat</p><ul class="eat-list plan-places">${d.places.map(placeHtml).join('')}</ul>`
         : `<p class="muted">No more places on our list in ${esc(cityName(d.town))}. A free day: go back to a favourite.</p>`}
     </article>`).join('')}
     ${r.skipped.length ? `<p class="plan-skip muted">Not on this plan: ${r.skipped.map((t) => esc(cityName(t))).join(', ')}. Add a day in ${esc(regionName(r.leg.code))} to include ${r.skipped.length === 1 ? 'it' : 'them'}.</p>` : ''}
-    ${r.more.length ? `<div class="plan-more"><p class="plan-try-head">Also worth trying in ${esc(regionName(r.leg.code))}</p><div class="plan-try">${r.more.map(dishLink).join('')}</div></div>` : ''}
+    ${r.more.length ? `<div class="plan-more"><p class="plan-try-head">Also worth trying in ${esc(regionName(r.leg.code))}</p>${dishLinks(r.more)}</div>` : ''}
     ${towns.map(toursHtml).join('')}
   </section>`;
 }
@@ -146,7 +176,7 @@ function render() {
   // fokus wraca na ten sam przycisk po przerysowaniu (stepper, strzałki)
   const f = document.activeElement as HTMLElement | null;
   const keep = f && root.contains(f) && f.dataset.act ? `[data-act="${f.dataset.act}"][data-code="${f.dataset.code}"]` : '';
-  const plan = buildPlan(legs);
+  const want = wantIds(), plan = buildPlan(legs, want);
   const total = legs.reduce((k, l) => k + l.days, 0);
   const stops: Stop[] = [];
   for (const r of plan) for (const d of r.days) {
@@ -163,6 +193,7 @@ function render() {
     <div class="plan-body">
       <section class="plan-setup" aria-label="Your route">
         <p class="plan-lede">Pick the regions you are visiting and the days you have in each. You get what to eat day by day, with places from our list.</p>
+        ${picksHtml(want, plan)}
         ${legsHtml(legs)}
         ${addHtml(legs)}
         ${legs.length ? `<p class="plan-total"><b>${dayWord(total)}</b> in ${legs.length === 1 ? '1 region' : `${legs.length} regions`} · <button type="button" class="plan-link" data-copy>Copy link to this plan</button><span class="plan-copied" role="status"></span></p>` : ''}
@@ -188,8 +219,19 @@ function wire(root: HTMLElement) {
   if (copy) copy.onclick = () => {
     const out = root.querySelector('.plan-copied')!;
     const say = (t: string) => { out.textContent = t; };
-    if (!navigator.clipboard) return say(' Copy the address from the address bar');
-    navigator.clipboard.writeText(location.href).then(() => say(' Copied'), () => say(' Copy the address from the address bar'));
+    if (!active) return;
+    // link niesie dania, żeby odbiorca bez tej listy zobaczył ten sam plan; bez schowka trafia do paska adresu
+    const hash = planHash(active.legs, wantIds()), byHand = () => { active?.opts.onChange(hash); say(' Copy the address from the address bar'); };
+    if (!navigator.clipboard) return byHand();
+    navigator.clipboard.writeText(location.href.split('#')[0] + hash).then(() => say(' Copied'), byHand);
+  };
+  const keepList = root.querySelector<HTMLButtonElement>('[data-keep]');
+  if (keepList) keepList.onclick = () => {
+    if (!active) return;
+    for (const id of active.shared) if (!markOf(id)) toggleMark(id, 'want');
+    active.shared = [];
+    setLegs(active.legs);
+    root.querySelector<HTMLElement>('.plan-picks summary')?.focus();
   };
   root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => (b.onclick = () => {
     if (!active) return;
