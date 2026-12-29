@@ -1,6 +1,8 @@
 // Winiety Lombardii w stylu dioramy (docs/NAKLEJKI.md, zasada 6): bez konturów, szczegół z plam koloru, cień po wschodniej
 // stronie; kolory d-* z flat.css. Treść ta sama co VIG w lombardia.ts.
+// Dodane dla ruchu, też spoza tekstów: chorągiewki na wieży w Bergamo.
 import { flakes, glint, smoke } from './kit';
+import { flag } from './dio-kit';
 
 /** sterczyna Duomo: słupek szerokości `w` od `y` do `y1` z iglicą wysokości `h` */
 const pinnacle = (x: number, y: number, y1: number, h: number, w = 4) => `<path class="d-marble" d="M${x - w / 2} ${y1}V${y}L${x} ${y - h}l${w / 2} ${h}V${y1}z"/><path class="d-marble2" d="M${x} ${y - h}l${w / 2} ${h}V${y1}h${-w / 2}z"/>`;
@@ -33,7 +35,7 @@ export const VIG_DIO: Record<string, string> = {
     ${pinnacle(8, 40, 67, 9)}${pinnacle(22, 34, 67, 10)}${pinnacle(36, 27, 67, 11)}${pinnacle(64, 27, 67, 11)}${pinnacle(78, 34, 67, 10)}${pinnacle(92, 40, 67, 9)}
     <path class="d-marble" d="M2 66h96v4.400H2z"/><path class="d-marble2" d="M2 68.800h96v1.600H2z"/><path class="d-cobalt" d="M0 70h100v10H0z"/><path class="d-reed" d="M0 70h100v1.300H0zM0 78.700h100V80H0z"/>
     <path class="d-reed" d="${[4, 12, 20, 28, 65, 73, 81, 89].map((x) => lancet(x, 78, 7, 6)).join('')}"/><path class="d-cobalt" d="${[4, 12, 20, 28, 65, 73, 81, 89].map((x) => lancet(x + 1.600, 78, 3.800, 4)).join('')}"/>
-    <path class="d-reed" d="M42 68.600h16v6c0 3.400-3.600 5-8 6-4.400-1-8-2.600-8-6z"/><path class="d-wool" d="M43.400 70h13.200v4.600c0 2.600-3 3.900-6.600 4.700-3.600-.8-6.600-2.100-6.600-4.700z"/><path class="d-shirt" d="M48.700 70h2.600v9l-1.300.3-1.300-.3zM43.400 72.600h13.200V75H43.400z"/>${glint(50, 1, 8)}`,
+    <g class="a-bob"><path class="d-reed" d="M42 68.600h16v6c0 3.400-3.600 5-8 6-4.400-1-8-2.600-8-6z"/><path class="d-wool" d="M43.400 70h13.200v4.600c0 2.600-3 3.900-6.600 4.700-3.600-.8-6.600-2.100-6.600-4.700z"/><path class="d-shirt" d="M48.700 70h2.600v9l-1.300.3-1.300-.3zM43.400 72.600h13.200V75H43.400z"/></g>${glint(50, 1, 8)}`,
   // Lomellina: mały folwark z wieżą na horyzoncie, zalane pola z groblami i młodym ryżem, z przodu dwie duże wiechy
   risaia: `
     <path class="d-rock" d="M34 27V17h22v10zM58 27V8h8v19z"/><path class="d-rock2" d="M50 17h6v10h-6zM63 8h3v19h-3z"/><path class="d-roof" d="M31 17l5-6h18l5 6zM56 8l6-6 6 6z"/><path class="d-dark" d="M38 27v-5a2.500 2.500 0 015 0v5zM60.500 12h3v4h-3z"/>
@@ -50,8 +52,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-pink" d="M0 56.600c20-2.600 48-2.600 100 1.400v5H0z"/><path class="d-wool" d="${[4, 13, 22, 31, 40, 49, 58, 67, 76, 85, 94].map((x, i) => `M${x} ${58 + (i % 2) * 1.600}h4v2h-4z`).join('')}"/>
     <path class="d-ground" d="M0 63h100v17H0z"/>
     <path class="d-bread2" d="M20 73h76v5H20z"/><path class="d-wood" d="M20 76.400h76V80H20z"/>
-    <path class="d-rock2" d="M40 50c10-5 34-5 44 1 6 4 8 8 7 13s-6 9-13 9H40z"/><path class="d-shirt2" d="M40 66c18 2 38 1 50-1-1.600 5-6 8-12 8H40z"/><path class="d-wool" d="M53 48.500h2v24.500h-2zM66 47.800h2V73h-2zM79 49.500h2V72.600h-2z"/>
-    <ellipse class="d-dark" cx="40" cy="61.500" rx="9.600" ry="12"/><ellipse class="d-shirt" cx="39.600" cy="61.500" rx="8" ry="10.400"/><path class="d-pink" d="M35 56c3-1 5 0 6 2-3 1-5 0-6-2zM39 65c2-2 4-2 6-1-1 2-4 3-6 1z"/>
+    <g class="a-bob"><path class="d-rock2" d="M40 50c10-5 34-5 44 1 6 4 8 8 7 13s-6 9-13 9H40z"/><path class="d-shirt2" d="M40 66c18 2 38 1 50-1-1.600 5-6 8-12 8H40z"/><path class="d-wool" d="M53 48.500h2v24.500h-2zM66 47.800h2V73h-2zM79 49.500h2V72.600h-2z"/>
+    <ellipse class="d-dark" cx="40" cy="61.500" rx="9.600" ry="12"/><ellipse class="d-shirt" cx="39.600" cy="61.500" rx="8" ry="10.400"/><path class="d-pink" d="M35 56c3-1 5 0 6 2-3 1-5 0-6-2zM39 65c2-2 4-2 6-1-1 2-4 3-6 1z"/></g>
     <ellipse class="d-shirt" cx="26" cy="72" rx="8" ry="2.800"/><path class="d-pink" d="M22 71.400h6v1.200h-6z"/>
     ${flakes([[12, 6], [42, 2], [60, 12], [82, 8], [28, 14]])}`,
   // pod Mantuą: dwór (corte) z portykiem, topole i Pad, z przodu stos dużych dyń
@@ -87,10 +89,10 @@ export const VIG_DIO: Record<string, string> = {
   // Bergamo: Città Alta z wieżami i kopułą na wzgórzu w murach weneckich, z przodu talerz casoncelli z szałwią
   bergamo: `
     <path class="d-leaf" d="M0 80V52c10-14 26-20 50-20s40 6 50 20v28z"/>
-    <path class="d-wall" d="M20 38V24h13v14zM66 38V25h14v13z"/><path class="d-wall2" d="M28 24h5v14h-5zM75 25h5v13h-5z"/><path class="d-roof" d="M18 24l8.500-6 8.500 6zM64 25l9-6 9 6z"/><path class="d-stone" d="M35 38V6h8v32z"/><path class="d-stone2" d="M40 6h3v32h-3z"/><path class="d-stone" d="M34 4h2.400v3H34zM38 4h2.400v3H38zM42 4h2.400v3H42zM34 6.400h10.400V9H34z"/>
+    <path class="d-wall" d="M20 38V24h13v14zM66 38V25h14v13z"/><path class="d-wall2" d="M28 24h5v14h-5zM75 25h5v13h-5z"/><path class="d-roof" d="M18 24l8.500-6 8.500 6zM64 25l9-6 9 6z"/>${flag(38.600, -9, 16)}<path class="d-stone" d="M35 38V6h8v32z"/><path class="d-stone2" d="M40 6h3v32h-3z"/><path class="d-stone" d="M34 4h2.400v3H34zM38 4h2.400v3H38zM42 4h2.400v3H42zM34 6.400h10.400V9H34z"/>
     <path class="d-wall" d="M46 38V25h16v13z"/><path class="d-water" d="M46 25c0-13 16-13 16 0z"/><path class="d-wall" d="M52.600 15v-5h2.800v5z"/><path class="d-dark" d="M37.600 13h2.400v4h-2.400zM52 38v-6a2 2 0 014 0v6zM23 29h3v4h-3zM69 30h3v4h-3z"/><path class="d-rock" d="M83 38V20h6v18z"/><path class="d-roof" d="M81.600 20L86 12l4.400 8z"/>
     <path class="d-stone" d="M6 52l6-15h76l6 15z"/><path class="d-stone2" d="M12 37h76l1 2.600H11zM30 39.600l4 12.400h-7zM68 39.600L73 52h-7z"/><path class="d-dark" d="M47 52v-6a3 3 0 016 0v6z"/>
     <ellipse class="d-stone2" cx="50" cy="70" rx="47" ry="10"/><ellipse class="d-wool" cx="50" cy="68.400" rx="47" ry="10"/><ellipse class="d-water2" cx="50" cy="68.400" rx="37" ry="7"/>
-    ${casoncello(33, 66, 1, -8)}${casoncello(68, 66, 1, 8)}${casoncello(50, 73, 1.150, 0)}
+    ${casoncello(33, 66, 1, -8)}${casoncello(68, 66, 1, 8)}<g class="a-bob">${casoncello(50, 73, 1.150, 0)}</g>
     <path class="d-leaf2" d="M38 56c2-6 8-8 14-6-2 6-8 8-14 6z"/><path class="d-reed2" d="M38 56c4-3 8-5 14-6-4 3-8 5-14 6zM66 76c4-5 10-5 14-2-4 4-10 5-14 2z"/>${smoke(50, 58, 4)}`,
 };

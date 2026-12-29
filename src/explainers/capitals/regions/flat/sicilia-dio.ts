@@ -55,7 +55,7 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-lava" d="M2 64V51h15v13zM19 64V47h15v17zM36 64V50h14v14zM52 64V46h16v18zM70 64V49h14v15zM86 64V52h13v12z"/><path class="d-lava2" d="M12 51h5v13h-5zM29 47h5v17h-5zM45 50h5v14h-5zM63 46h5v18h-5zM79 49h5v15h-5zM94 52h5v12h-5z"/><path class="d-roof" d="M0.4 51l3.6-4h11l3.6 4zM17.4 47l3.6-4h11l3.6 4zM34.4 50l3.6-4h10l3.6 4zM50.4 46l3.6-4h12l3.6 4zM68.4 49l3.6-4h10l3.6 4zM84.4 52l3.6-4h9l3.6 4z"/><path class="d-wool" d="M5 54h4v5h-4zM22 50h4v5h-4zM39 53h4v5h-4zM55 49h4v5h-4zM73 52h4v5h-4zM89 55h4v5h-4z"/>
     <path class="d-ground" d="M0 60c30-3 70-3 100 0v20H0z"/>
     ${aubergine(13, 63, 0.84, -34)}${aubergine(30, 61, 0.88, 4)}${aubergine(47, 63, 0.84, 36)}<path class="d-boat" d="M2 69h56v11H2z"/><path class="d-wood" d="M2 73.4h56v2H2zM50 69h8v11h-8z"/>
-    <path class="d-wool" d="M61 69h39v11H61z"/><path class="d-water2" d="M61 74h39v6H61z"/>${fish(80, 63, 1.06)}${fish(81, 71, 1)}${[0, -1.2, -2.4].map((d) => `<g transform="translate(44 16) scale(-1.4 1.4)"><circle class="d-smoke a-smoke" style="animation-delay:${d}s" r="4"/></g>`).join('')}`,
+    <path class="d-wool" d="M61 69h39v11H61z"/><path class="d-water2" d="M61 74h39v6H61z"/><g class="a-bob">${fish(80, 63, 1.06)}</g>${fish(81, 71, 1)}${[0, -1.2, -2.4].map((d) => `<g transform="translate(44 16) scale(-1.4 1.4)"><circle class="d-smoke a-smoke" style="animation-delay:${d}s" r="4"/></g>`).join('')}`,
   // Acireale: kiosk z żółtą markizą nad morzem, z przodu szklanka cytrynowej granity i brioche
   granita: `
     <path class="d-water" d="M0 26c30-3 70-3 100 0v26H0z"/><path class="d-water2 a-ripple" d="M2 32h9v1.6H2zM88 36h10v1.6H88zM3 41h7v1.6H3z"/>
@@ -108,7 +108,7 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-water" d="M0 38h100v42H0z"/><path class="d-water2" d="M60 44h12v1.6H60zM84 48h11v1.6H84z"/>
     <path class="d-leaf" d="M0 80V20c12-5 24-3 32 4 10 8 18 18 34 24 12 4 24 8 34 10v22z"/>
     <path class="d-stone" d="M0 29h38l4 4.6H0zM0 42h50l7 4.6H0z"/><path class="d-stone2" d="M0 31.8h40.6l1.4 1.8H0zM0 44.8h54.4l2.6 1.8H0z"/><path class="d-leaf2" d="M4 29c-1-5 8-5 8 0zM18 29c-1-5 8-5 8 0zM8 42c-1-5 9-5 9 0zM24 42c-1-5 9-5 9 0zM38 42c-1-4 7-4 7 0z"/>
-    <path class="d-granite" d="M-1 57h102v23H-1z"/><path class="d-stone" d="M2 59h15v5H2zM30 58.6h17v4.4H30zM62 59h13v5H62zM86 59h14v5H86zM10 67h16v5H10zM44 74h15v5H44zM72 67h16v5H72zM0 75h13v4H0zM86 75h14v4H86z"/>${caper(50, 60, 1.06)}${smoke(74, 6, 5)}`,
+    <path class="d-granite" d="M-1 57h102v23H-1z"/><path class="d-stone" d="M2 59h15v5H2zM30 58.6h17v4.4H30zM62 59h13v5H62zM86 59h14v5H86zM10 67h16v5H10zM44 74h15v5H44zM72 67h16v5H72zM0 75h13v4H0zM86 75h14v4H86z"/><g class="a-sway">${caper(50, 60, 1.06)}</g>${smoke(74, 6, 5)}`,
   // Mondello: Monte Pellegrino nad zatoką, stragan z niebieską markizą, z przodu ośmiornica z cytryną na talerzu
   mondello: `
     <path class="d-stone" d="M0 42V24L8 10l16-6 14 3 12 8 6 13 14 14z"/><path class="d-stone2" d="M38 7l12 8 6 13 14 14H46c0-14-2-26-8-35zM16 8l5 1-3 14-5 3z"/><path class="d-leaf" d="M0 42V32c10-3 20 2 30 1s16 2 24 1l16 8z"/>
@@ -128,8 +128,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-wool" d="M36 46h28l6 16H30z"/><path class="d-stone" d="M35 49h30l.8 2H34.2zM33.6 53h32.8l.8 2H32.8zM32 57h36l.8 2H31.2z"/>
     <path class="d-ground2" d="M0 58c30-3 70-3 100 0v22H0z"/>
     <path class="d-reed" d="M2 62l9-7h30L30 80H4z"/><path class="d-wall" d="M11 55h30l-3 7H6z"/>
-    <path class="d-lava2" d="M12 74.6h84V80H12z"/><path class="d-dark" d="M22 52h70l4 23H12z"/><path class="d-wood" d="${[0, 1, 2, 3].map((i) => [0, 1].map((r) => { const t = r ? 64.6 : 54, b = r ? 73 : 62.4, at = (u: number, y: number) => (22 - ((y - 52) / 23) * 10 + u * (70 + ((y - 52) / 23) * 14)).toFixed(1); return `M${at(0.03 + i * 0.245, t)} ${t}H${at(0.225 + i * 0.245, t)}L${at(0.225 + i * 0.245, b)} ${b}H${at(0.03 + i * 0.245, b)}z`; }).join('')).join('')}"/>
-    <path class="d-wool" d="${[[28, 57], [37, 60], [47, 56], [55, 60], [65, 57], [73, 60], [83, 56], [88, 60], [22, 68], [30, 71], [41, 67], [48, 71], [60, 68], [69, 71], [80, 67], [89, 71]].map(([x, y]) => `M${x} ${y}h2v2h-2z`).join('')}"/>${flakes([[34, 34], [50, 28], [66, 36], [80, 32]])}`,
+    <g class="a-bob"><path class="d-lava2" d="M12 74.6h84V80H12z"/><path class="d-dark" d="M22 52h70l4 23H12z"/><path class="d-wood" d="${[0, 1, 2, 3].map((i) => [0, 1].map((r) => { const t = r ? 64.6 : 54, b = r ? 73 : 62.4, at = (u: number, y: number) => (22 - ((y - 52) / 23) * 10 + u * (70 + ((y - 52) / 23) * 14)).toFixed(1); return `M${at(0.03 + i * 0.245, t)} ${t}H${at(0.225 + i * 0.245, t)}L${at(0.225 + i * 0.245, b)} ${b}H${at(0.03 + i * 0.245, b)}z`; }).join('')).join('')}"/>
+    <path class="d-wool" d="${[[28, 57], [37, 60], [47, 56], [55, 60], [65, 57], [73, 60], [83, 56], [88, 60], [22, 68], [30, 71], [41, 67], [48, 71], [60, 68], [69, 71], [80, 67], [89, 71]].map(([x, y]) => `M${x} ${y}h2v2h-2z`).join('')}"/></g>${flakes([[34, 34], [50, 28], [66, 36], [80, 32]])}`,
   // Ragusa: krowa między murkami z kamienia na sucho, z przodu bloki Ragusano wiszące parami na belce
   ragusano: `
     <path class="d-ground" d="M0 38c30-6 70-6 100 0v42H0z"/><path class="d-reed2" d="M0 52c30-3 70-3 100 0v28H0z"/>

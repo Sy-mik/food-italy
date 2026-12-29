@@ -40,8 +40,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-wall" d="M4 44V28h13v16zM80 44V31h14v13z"/><path class="d-wall2" d="M13 28h4v16h-4zM90 31h4v13h-4z"/><path class="d-roof" d="M2 28l8.5-7 8.5 7z"/><path class="d-water" d="M80 31c0-12 14-12 14 0z"/><path class="d-dark" d="M7 33h3v4.4H7zM85.4 37h3v7h-3z"/>
     <path class="d-wall" d="M0 43h100v5H0zM16 48h68v24H16z"/><path class="d-wall2" d="M0 46.6h100V48H0z"/><path class="d-leaf" d="M20 72V57a5.5 5.5 0 0111 0v15zM36.5 72V57a5.5 5.5 0 0111 0v15zM53 72V57a5.5 5.5 0 0111 0v15zM69.5 72V57a5.5 5.5 0 0111 0v15z"/>
     <path class="d-wood" d="M4 73h92v7H4z"/><path class="d-boat" d="M4 77.6h92V80H4z"/>
-    <path class="d-boat" d="M14 65c0-8 7-11 15-11h32c7 0 11 4 11 10s-4 10-11 10H27c-8 0-13-3-13-9z"/><path class="d-meat" d="M19 60c3-4 8-4.6 13-4.6h28l-2 3.6H31c-5 0-8 .4-12 3z"/>
-    <path class="d-bread" d="M29 54h2.2v20H29zM39 54h2.2v20H39zM49 54h2.2v20H49z"/><ellipse class="d-pasta" cx="62" cy="64" rx="9" ry="10"/><ellipse class="d-meat" cx="62" cy="64" rx="6.6" ry="7.6"/><ellipse class="d-leaf2" cx="62" cy="64" rx="3.4" ry="4.2"/><ellipse class="d-pasta" cx="62" cy="64" rx="1.8" ry="2.4"/>
+    <g class="a-bob"><path class="d-boat" d="M14 65c0-8 7-11 15-11h32c7 0 11 4 11 10s-4 10-11 10H27c-8 0-13-3-13-9z"/><path class="d-meat" d="M19 60c3-4 8-4.6 13-4.6h28l-2 3.6H31c-5 0-8 .4-12 3z"/>
+    <path class="d-bread" d="M29 54h2.2v20H29zM39 54h2.2v20H39zM49 54h2.2v20H49z"/><ellipse class="d-pasta" cx="62" cy="64" rx="9" ry="10"/><ellipse class="d-meat" cx="62" cy="64" rx="6.6" ry="7.6"/><ellipse class="d-leaf2" cx="62" cy="64" rx="3.4" ry="4.2"/><ellipse class="d-pasta" cx="62" cy="64" rx="1.8" ry="2.4"/></g>
     <path class="d-bread" d="M76 73c0-6 4-8 9-8s9 2 9 8z"/><path class="d-bread2" d="M80 68.4l3-2 1.4 1.2-3 2zM86 68.4l3-2 1.4 1.2-3 2z"/>${smoke(45, 50, 4)}`,
   // Campagna Romana: owce pod łukami starego akweduktu, z przodu krąg pecorino romano z wyciętym klinem
   campagna: `

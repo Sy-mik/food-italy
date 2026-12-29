@@ -2,7 +2,9 @@
 // stronie; kolory d-* z flat.css. Treść ta sama co VIG w toscana.ts: jeden znak miejsca i duży produkt z przodu.
 // Spoza tekstów miejsc: katedra i dzwonnica we Florencji, latarnia (Fanale) w Livorno, pinie w Maremmie.
 // Sylwetki Livorno i Val di Chiana są niskie po wschodniej stronie, żeby nie zasłaniały Pizy i Arezzo.
+// Dodane dla ruchu, też spoza tekstów: chorągiewki na Palazzo Pubblico w Sienie.
 import { flakes, glint, smoke } from './kit';
+import { flag } from './dio-kit';
 
 /** łuk szerokości `w` od `x`, podstawa na `y` */
 const arch = (x: number, y: number, w: number, h: number) => `M${x} ${y}v${w / 2 - h}a${w / 2} ${w / 2} 0 01${w} 0v${h - w / 2}z`;
@@ -48,7 +50,7 @@ export const VIG_DIO: Record<string, string> = {
   // Siena: Torre del Mangia nad ceglanym Palazzo Pubblico, z przodu krąg panforte z wyciętym kawałkiem
   siena: `
     <path class="d-rock" d="M62 62V-2h9v64z"/><path class="d-rock2" d="M68-2h3v64h-3z"/><path class="d-wool" d="M59.600-2v-8h2.400v2.400h2.400V-10h4.200v2.400H71V-10h2.400v8zM61.600-2h9.800l-1 3h-7.800z"/><path class="d-wall2" d="M69.600-7.600H71V-10h2.400v8l-2 3h-1.800z"/><path class="d-dark" d="${arch(65, -3, 3, 4)}"/><path class="d-wool" d="M63.600-10v-6h5.800v6z"/><path class="d-tin" d="M65-16h3l-1.500-4z"/>
-    <path class="d-rock" d="M6 62V30h56v32z"/><path class="d-rock" d="M20 30V20h28v10z"/><path class="d-rock2" d="M44 20h4v10h-4zM57 30h5v32h-5z"/><path class="d-rock" d="${[20, 26.400, 32.800, 39.200].map((x) => `M${x} 20v-3h3.600v3z`).join('')}${[6, 12.200, 51, 57.400].map((x) => `M${x} 30v-3h3.600v3z`).join('')}M44.400 20v-3H48v3z"/><path class="d-wall" d="M6 47h56v15H6z"/><path class="d-wall2" d="M57 47h5v15h-5z"/>
+    <path class="d-rock" d="M6 62V30h56v32z"/>${flag(33.400, 3, 15)}<path class="d-rock" d="M20 30V20h28v10z"/><path class="d-rock2" d="M44 20h4v10h-4zM57 30h5v32h-5z"/><path class="d-rock" d="${[20, 26.400, 32.800, 39.200].map((x) => `M${x} 20v-3h3.600v3z`).join('')}${[6, 12.200, 51, 57.400].map((x) => `M${x} 30v-3h3.600v3z`).join('')}M44.400 20v-3H48v3z"/><path class="d-wall" d="M6 47h56v15H6z"/><path class="d-wall2" d="M57 47h5v15h-5z"/>
     <path class="d-wool" d="${[10, 19, 28, 37, 46].map((x) => arch(x, 43, 6.400, 10)).join('')}"/><path class="d-dark" d="${[11, 20, 29, 38, 47].map((x) => arch(x, 43, 1.900, 7) + arch(x + 2.500, 43, 1.900, 7)).join('')}${[9, 19, 29, 39, 49].map((x) => arch(x, 62, 6, 10)).join('')}"/><circle class="d-reed" cx="34" cy="25" r="3"/>
     <path class="d-rock2" d="M0 80V64c30-4 70-4 100 0v16z"/><path class="d-wood" d="M20 74h80v6H20z"/>
     <path class="d-boat" d="M28 60c0-10 66-10 66 0v10c0 10-66 10-66 0z"/><path class="d-wood" d="M80 53.600c9 1.400 14 3.600 14 6.400v10c0 4-10 6.400-22 7.200z"/><ellipse class="d-wool" cx="61" cy="60" rx="33" ry="7.600"/><path class="d-smoke" d="M76 53.300c11 1.200 18 3.700 18 6.700 0 3.600-10 6.300-23 7.300z"/>
@@ -58,8 +60,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-water" d="M0 80V40c30 0 66 4 100 14v26z"/><path class="d-water2" d="M30 45h8v1.200h-8zM84 55h9v1.200h-9zM88 60h8v1.200h-8z"/>
     <path class="d-granite" d="M0 50h27v14H0z"/><path class="d-granite2" d="M20 50h7v14h-7z"/><path class="d-wool" d="M6 50V26h16v24z"/><path class="d-wall2" d="M17 26h5v24h-5z"/><path class="d-wool" d="M4 26v-5h3v2h3v-2h3v2h3v-2h3v2h2.400v-2H24v5zM9 21V4h10v17z"/><path class="d-wall2" d="M15.600 4H19v17h-3.400z"/><path class="d-wool" d="M7.400 4V0h2.400v1.600h2.600V0h3.200v1.600h2.600V0h2.400v4z"/><path class="d-fire3" d="M11 0v-6h6v6z"/><path class="d-tin" d="M10-6l4-5 4 5z"/><path class="d-dark" d="M12.600 10h2.600v4h-2.600zM11 32h3v5h-3zM11 41h3v5h-3z"/>
     <path class="d-granite" d="M0 72h100v8H0z"/><path class="d-rock" d="M20 58h62c0 13-7 20-15 21H35c-8-1-15-8-15-21z"/><path class="d-rock2" d="M68 58h14c0 13-7 20-15 21h-9c7-4 10-11 10-21z"/><path class="d-rock" d="M12 59h9v5h-5c-3 0-4-2-4-5zM81 59h9c0 3-1 5-4 5h-5z"/><ellipse class="d-rock2" cx="51" cy="58" rx="32" ry="7"/><ellipse class="d-shirt" cx="51" cy="58" rx="28" ry="5.400"/>
-    <path class="d-fish" d="M27 58c3-9 9-12 16-11l-2-6 6 3 4-5 1 8c-1 7-6 11-14 12z"/><path class="d-tin" d="M43 47l8-8 1 8c-1 7-6 11-14 12 5-3 6-7 5-12z"/>
-    <path class="d-fire2" d="M54 58c-3-9 2-17 10-17 7 0 11 5 10 12h-4c0-4-2-7-6-7-4 .4-6 5-4 11z"/><path class="d-fire" d="M57 47l5 2-.6 1.600-5.400-1.600zM63 41v5.400h-1.700V41zM69 43l-3 4-1.300-1 3-4z"/><path class="d-fire" d="M70 53h4.400l3 5-3-1-2 2z"/>
+    <g class="a-bob"><path class="d-fish" d="M27 58c3-9 9-12 16-11l-2-6 6 3 4-5 1 8c-1 7-6 11-14 12z"/><path class="d-tin" d="M43 47l8-8 1 8c-1 7-6 11-14 12 5-3 6-7 5-12z"/>
+    <path class="d-fire2" d="M54 58c-3-9 2-17 10-17 7 0 11 5 10 12h-4c0-4-2-7-6-7-4 .4-6 5-4 11z"/><path class="d-fire" d="M57 47l5 2-.6 1.600-5.400-1.600zM63 41v5.400h-1.700V41zM69 43l-3 4-1.300-1 3-4z"/><path class="d-fire" d="M70 53h4.400l3 5-3-1-2 2z"/></g>
     <path class="d-dark" d="M36 60c0-5 5-8 9-6 1 4-4 8-9 6zM62 61c-2-4 1-8 6-8 2 4-1 8-6 8z"/><path class="d-roe2" d="M38.500 58.700c.6-2.600 3-3.700 5-3.200-.4 2-2.600 3.500-5 3.200zM63.600 59.400c-.6-2.400 1-4.300 3.400-4.600.6 2.200-1 4.300-3.400 4.600z"/><path class="d-leaf" d="M50 58h3v1.600h-3zM30 59h3v1.400h-3zM74 60h3v1.400h-3z"/>${glint(14, -3, 9)}${smoke(51, 46, 4)}`,
   // Maremma: szara krowa maremmana z rogami w kształcie liry, pinie, z przodu kręgi pecorino
   maremma: `
@@ -77,5 +79,5 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-leaf2" d="M0 54c10-5 22-5 32-2 20-5 46-5 68 2v14H0z"/><path class="d-wall" d="M4 58V46h10v12zM15 58V42h9v16zM80 58V47h11v11z"/><path class="d-roof" d="M3 47l6-4.600 6 4.600zM14 43l5.500-4.400L25 43zM79 48l6.500-4.600L92 48z"/><path class="d-dark" d="M7.600 50h2.600v3.400H7.600zM18.400 47H21v3.400h-2.600zM84 51h2.600v3.400H84z"/>
     <path class="d-stone2" d="M0 72h100v8H0z"/><path class="d-wool" d="M12 56h76l-4 23H16z"/><path class="d-granite" d="M76 56h12l-4 23H73z"/><path class="d-fish" d="M20 66c8 5 16-3 24 2s14 3 20-1l.5 1.600c-7 4.400-13 6-21 1.400-8-4-15 4-23-2.400z"/><path class="d-wool" d="M8 51h84v6H8z"/><path class="d-granite" d="M8 55.400h84V57H8zM80 51h12v6H80z"/><path class="d-stone2" d="M14 51h72v2.600H14z"/>
     <path class="d-pasta" d="M18 52V40c0-3 2-4 5-4h26c3 0 4 1 4 4v12z"/><path class="d-lardo" d="M18 46.600h35v2.600H18z"/><path class="d-rind" d="M18 50h35v2.400H18z"/><path class="d-pasta" d="M47 52l3-14c.6-3 2-4 5-3.400l23 4c3 .6 4 2 3.400 5L80 52z"/><path class="d-lardo" d="M48.200 46.400l32.600 2-.5 2.600-32.700-2z"/>
-    ${rosemary(35, 36.500, -6)}${rosemary(66, 38.400, 12)}<path class="d-dark" d="M25 39h1.600v1.600H25zM44 41h1.600v1.600H44zM55 42h1.600v1.600H55zM74 44h1.600v1.600H74zM30 42.400h1.600V44H30z"/>${glint(62, 14, 9)}`,
+    <g class="a-sway">${rosemary(35, 36.500, -6)}</g><g class="a-sway">${rosemary(66, 38.400, 12)}</g><path class="d-dark" d="M25 39h1.600v1.600H25zM44 41h1.600v1.600H44zM55 42h1.600v1.600H55zM74 44h1.600v1.600H74zM30 42.400h1.600V44H30z"/>${glint(62, 14, 9)}`,
 };

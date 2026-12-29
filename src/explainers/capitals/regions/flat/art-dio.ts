@@ -131,8 +131,8 @@ export const VIG_DIO: Record<string, string> = {
     <path class="d-wall" d="M33 74V58h25v16z"/><path class="d-wall2" d="M52 58h6v16h-6z"/><path class="d-roof" d="M30.6 59L45.5 49.6 60.4 59z"/>
     <path class="d-dark" d="M42.6 74v-8h5v8zM36 62.6h3.4V66H36z"/>
     <path class="d-cork" d="M17 76c2-8 2-16 0-24h5c-1 8-1 16 1 24z"/><path class="d-wood" d="M17.6 52c0-3 1-6 1.4-12h4c0 6 1 9 1.4 12z"/>
-    <path class="d-leaf2" d="M5 40c0 6 7 9 15 8 7 1 14-2 15-8z"/>
-    <path class="d-leaf" d="M4.4 40a8 8 0 0116 0 8 8 0 01-16 0zM12 33a10 10 0 0120 0 10 10 0 01-20 0zM24 40a7 7 0 0114 0 7 7 0 01-14 0z"/>
+    <g class="a-sway"><path class="d-leaf2" d="M5 40c0 6 7 9 15 8 7 1 14-2 15-8z"/>
+    <path class="d-leaf" d="M4.4 40a8 8 0 0116 0 8 8 0 01-16 0zM12 33a10 10 0 0120 0 10 10 0 01-20 0zM24 40a7 7 0 0114 0 7 7 0 01-14 0z"/></g>
     <path class="d-wood" d="M58 74h2.2v6H58zM86 74h2.2v6H86z"/><path class="d-wood" d="M54 71.6h38V74H54z"/>
     <path class="d-tin" d="M58 65h30l-1.6 6.6H59.6z"/><path class="d-stone2" d="M84 65h4l-1.6 6.6H83z"/>
     <path class="d-bread2" d="M57.6 62.4h30.8V66H57.6z"/><path class="d-bread" d="M60.6 63h6v2h-6zM70 63h7v2h-7zM80.4 63h5v2h-5z"/>`,
