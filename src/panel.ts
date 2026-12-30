@@ -514,6 +514,14 @@ export function renderPanel(el: HTMLElement, p: PanelState, ctx: Ctx) {
   });
 }
 
+/** Przewinięcie dania po powrocie z objaśnienia (B-238). Scena 8-bit i wartości odżywcze dochodzą po chwili, więc przez
+ *  najwyżej 1,5 s ponawia, aż treść będzie dość długa. */
+export function scrollBack(el: HTMLElement, top: number) {
+  const until = performance.now() + 1500;
+  const go = () => { el.scrollTop = top; if (el.scrollTop < top - 1 && el.isConnected && performance.now() < until) requestAnimationFrame(go); };
+  go();
+}
+
 /** Linki #… obsługujemy bez przeładowania; z klawiszem (nowa karta) działają normalnie. */
 export function wireLinks(root: HTMLElement, onRoute: (href: string) => void) {
   root.querySelectorAll<HTMLAnchorElement>('a.ql, a.ql-item, a[data-route]').forEach((a) => (a.onclick = (e) => {

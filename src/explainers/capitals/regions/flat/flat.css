@@ -141,7 +141,8 @@
    Czcionki i kolory wpisane wprost, bo w body nie ma zmiennych --cp-* z .cp. */
 .fm-card { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 38px 24px 24px; background: rgba(29, 18, 8, 0.5);
   font: 400 15px/1.5 var(--font-ui, 'Libre Franklin', system-ui, sans-serif); color: #2a1c12; }
-.fm-card button { font: inherit; color: inherit; cursor: pointer; }
+.fm-card button:not(:where(.fm-unfold *)) { font: inherit; color: inherit; cursor: pointer; }
+.fm-card-over[inert] { visibility: hidden; } /* czeka pod objaśnieniem (B-238) */
 .fm-card a { color: #b8321f; }
 .fm-card :focus-visible { outline: 3px solid #b8321f; outline-offset: 2px; }
 .fm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -551,7 +552,9 @@ body:has(.fm-card) .pp-toast { visibility: hidden; }
 .fm-unfold { position: absolute; z-index: 4; top: 62px; right: 14px; bottom: 14px; width: calc(40% - 14px); }
 .fm-unfold-full { left: 8px; right: 8px; bottom: 8px; width: auto; } /* nad kartką zostaje pasek z „Back to the map” */
 .fm-unfold > .panel { box-sizing: border-box; height: 100%; padding: 14px 22px 28px; background: #fffaf0; outline: none; overscroll-behavior: contain; box-shadow: 3px 5px 10px rgba(25, 18, 10, 0.35); }
-.fm-unfold .back { min-height: 40px; font-weight: 600; }
+/* kolory i linie jak w panelu: na planszy nadpisuje je .xp-overlay */
+.fm-unfold { --ink: #2a1c12; --paper: #f6ead2; --accent: #b8321f; --line: 1.5px solid var(--ink); }
+.fm-unfold .back { min-height: 40px; font-weight: 600; color: inherit; }
 /* ślady po zgięciach w jednej i dwóch trzecich kartki */
 .fm-unfold::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(transparent 82%, rgba(42, 28, 18, 0.07)) 0 0 / 100% 33.333%; mask: linear-gradient(#000 66.8%, transparent 0); }

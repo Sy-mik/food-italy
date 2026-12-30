@@ -1,5 +1,5 @@
 // Objaśnienie otwarte z dania przy planszy stolicy: ✕, Esc i „wstecz” wracają do planszy z tym samym daniem, a następny
-// „wstecz” do samej planszy. Adres serwera z gotową stroną: node scripts/check-board-explainer.mjs http://localhost:4173
+// „wstecz” do samej planszy. To samo z dania na kartce miejsca i w książce stolicy (B-238). Adres serwera z gotową stroną: node scripts/check-board-explainer.mjs http://localhost:4173
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
@@ -38,9 +38,44 @@ async function run(name, opts) {
   await p.goBack(); await is(p, 'na koniec plansza', { board: true, dish: '' });
   assert.deepEqual(bad, []); console.log(`ok ${name}`);
 }
+/** B-238: objaśnienie z dania na kartce miejsca (`book`: w książce stolicy) wraca do tego dania, przewiniętego jak przed nim,
+ *  a następny „wstecz” zdejmuje samo danie */
+async function card(name, opts, book) {
+  const p = await (await browser.newContext(opts)).newPage(), bad = [], body = p.locator('.fm-unfold > .panel'), xp = p.locator('.xp-overlay:not(:has(.cp-stage))');
+  p.setDefaultTimeout(20000); p.on('pageerror', (e) => bad.push(e.message));
+  await p.goto(`${B}/${CITY}${book ? '' : '/campagna'}`);
+  if (book) {
+    const icon = p.locator(opts.hasTouch ? '.cp .fm [data-key="roma"] .pi-icon' : '.pi-capital .seamless-sticker[data-key="roma"][tabindex="0"] .pi-icon .seamless-hit').first();
+    await icon.waitFor({ state: 'attached' }); await p.waitForTimeout(2500);
+    const b = await icon.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await (opts.hasTouch ? p.touchscreen.tap(...b) : p.mouse.click(...b));
+    await p.locator('.cb-line .dish-row').first().click();
+  } else await p.locator('.fm-card-dish .dish-row').first().click();
+  const ready = async () => { await xp.waitFor({ state: 'detached' }); await body.locator('.dish-name').waitFor(); await p.waitForFunction(() => !document.querySelector('.fm-folds, .cb-leaf, .xp-leaving')); await p.waitForTimeout(700); };
+  const now = () => body.evaluate((e) => ({ dish: e.querySelector('.dish-name').textContent, hash: location.hash, page: history.state.fmBook?.page, hidden: getComputedStyle(e).visibility, inert: !!e.closest('[inert]') }));
+  await ready(); await p.waitForTimeout(1000);
+  // style planszy nie wchodzą w danie: nagłówki mają odstęp, a przyciski na scenie 8-bit jasny napis
+  assert.notEqual(await body.locator('h3').first().evaluate((e) => getComputedStyle(e).marginTop), '0px', `${name}: odstęp nagłówka`);
+  const act = body.locator('.pixel-act'); if (await act.count()) assert.equal(await act.first().evaluate((e) => getComputedStyle(e).color), 'rgb(255, 248, 230)', `${name}: napis na scenie`);
+  const link = body.locator(`[data-explainer=${book ? 'roman-pasta' : 'aging'}]`).first(); await link.scrollIntoViewIfNeeded();
+  const want = await now();
+  for (const [how, back] of [['wstecz', () => p.goBack()], ['✕', () => xp.locator('.xp-x').first().click()], ['Esc', () => p.keyboard.press('Escape')]]) {
+    await link.click(); await xp.locator('.xp-x').first().waitFor(); await p.waitForTimeout(500);
+    await back(); await ready(); assert.deepEqual(await now(), want, `${name}: ${how}`);
+    assert.ok(await link.evaluate((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), `${name}: ${how}: przewinięcie`);
+  }
+  // „dalej” na objaśnienie i ✕: danie otwiera się znowu ze swojego wpisu
+  await p.goForward(); await xp.locator('.xp-x').first().waitFor(); await p.waitForTimeout(900); await xp.locator('.xp-x').first().click(); await ready(); assert.deepEqual(await now(), want, `${name}: dalej i ✕`);
+  // odnośnik do paszportu w daniu tak samo
+  await body.locator('.mark-region').click(); await xp.locator('.xp-x').first().waitFor(); await p.waitForTimeout(500); await p.goBack(); await ready(); assert.equal((await now()).dish, want.dish, `${name}: paszport`);
+  await p.goBack(); await body.waitFor({ state: 'detached' }); assert.equal(await p.locator(book ? '.cb' : '.fm-card').count(), 1, `${name}: zostaje to, na czym leżało danie`);
+  assert.deepEqual(bad, []); console.log(`ok ${name}`);
+}
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, desk = { viewport: { width: 1440, height: 900 } };
 let failed = false;
 for (const [n, o] of [['komputer', desk], ['komputer, ograniczony ruch', { ...desk, reducedMotion: 'reduce' }], ['telefon', phone]])
   await run(n, o).catch((e) => { failed = true; console.error(`BŁĄD ${n}: ${e.message}`); });
+for (const [n, o, book] of [['kartka, komputer', desk], ['kartka, telefon', phone], ['książka, komputer', desk, true], ['książka, telefon', phone, true]])
+  await card(n, o, book).catch((e) => { failed = true; console.error(`BŁĄD ${n}: ${e.message}`); });
 await browser.close();
 process.exit(failed ? 1 : 0);

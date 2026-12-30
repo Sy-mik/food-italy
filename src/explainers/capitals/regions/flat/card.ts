@@ -7,7 +7,7 @@ import { regionFlag } from '../../../../region-flag';
 import './flat.css';
 import type { TagInfo } from '../../engine';
 import { dishes, dishesByRegion, type DishEntry } from '../../../../data';
-import { dishRowsHtml, refreshMarks as refreshPanelMarks, renderPanel } from '../../../../panel';
+import { dishRowsHtml, refreshMarks as refreshPanelMarks, renderPanel, scrollBack } from '../../../../panel';
 import { cardDish as urlDish } from '../../../../card-dish';
 import { DISH_CARD } from '../../../../demo-flags';
 import { markOf, onProgressChange, toggleMark, type Mark } from '../../../../progress';
@@ -236,11 +236,11 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     if (sheet) sheet.remove(); else sheetRow = id;
     // szeroka karta: kartka leży na kolumnie z tekstem, a scena zostaje obok; telefon i wąskie okno: na całej karcie
     const full = card.classList.contains('fm-card-phone') || matchMedia('(max-width: 860px)').matches;
-    const el = document.createElement('div'), go = (h: string) => closeCard(() => { location.hash = h; });
+    const el = document.createElement('div'), go = (h: string) => { if (!host.hasEntry?.() || !urlDish.explain(h)) closeCard(() => { location.hash = h; }); };
     el.className = `fm-unfold${full ? ' fm-unfold-full' : ''}`;
     el.innerHTML = `<div class="panel" role="group" tabindex="-1" aria-label="${esc(d.name.it)}"></div>`;
     const body = el.firstElementChild as HTMLElement;
-    // ta sama treść co w panelu; danie z niej rozkłada się tutaj, a reszta (region, objaśnienie, miejsce) zamyka kartę
+    // ta sama treść co w panelu; danie z niej rozkłada się tutaj, objaśnienie wraca do niego (B-238), a reszta (region, miejsce) zamyka kartę
     renderPanel(body, { kind: 'dish', id }, {
       activeCats: new Set(), onDish: (x) => openSheet(x.id), onReset: () => closeCard(), onRegion: () => closeCard(), onRoute: go,
       onExplainer: (x, _, dish) => go(`#explainer/${x}${dish ? `/${encodeURIComponent(dish)}` : ''}`),
@@ -253,6 +253,7 @@ export function createFlatCard(R: FlatRegion, TAGS: (TagInfo | null)[], host: Ca
     const url = `#explainer/capitals/${R.city}/${encodeURIComponent(TAGS[cardTag]!.id)}/${encodeURIComponent(id)}`;
     if (history.state?.fmDish) history.replaceState(history.state, '', url);
     else if (host.hasEntry?.()) history.pushState({ ...history.state, fmDish: 1 }, '', url);
+    if (!move) scrollBack(body, history.state?.fmTop ?? 0); // powrót z objaśnienia na planszę
     body.focus({ preventScroll: true });
     if (move) void fold(el, true);
   }

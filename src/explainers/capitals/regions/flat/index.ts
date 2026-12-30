@@ -380,6 +380,8 @@ function createFlatBoard(R0: FlatRegion, cv: HTMLCanvasElement, city: City, opts
     },
     hasEntry: () => !!histTok,
   });
+  // „wstecz” z objaśnienia otwartego w książce stolicy (B-238): plansza stoi na wpisie książki, więc książka wraca
+  if (history.state?.fmBook && location.hash.split('/')[2] === R.city) openCityBook(R, TAGS, shown);
   const me = { openCard: card.open, syncCard: (tag: number) => { if (card.isOpen() && tag !== card.tag()) card.drop(); } };
   current = me;
 

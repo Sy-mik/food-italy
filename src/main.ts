@@ -10,7 +10,7 @@ import { CATEGORIES, type Category } from './categories';
 import { dishes, dishesByRegion, regionsMeta, ICONS, iconFor, catVars, type DishEntry } from './data';
 import { regionName } from './strings';
 import { REGION_CAPITALS } from './region-capitals';
-import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, shortcutsHtml, STARTERS, wireLinks, type PanelState, type PlaceGroupRow } from './panel';
+import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPanel, scrollBack, shortcutsHtml, STARTERS, wireLinks, type PanelState, type PlaceGroupRow } from './panel';
 import { createSheet, isPhone, type SheetState } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
@@ -1623,7 +1623,21 @@ function syncHash() {
 /** Danie do otwarcia przy planszy, do której wracamy z objaśnienia. */
 let boardDish: string | null = null;
 /** Panel mapy spod planszy, z której danie otworzyło objaśnienie: wraca pod nią razem z planszą. */
-let boardUnder: { panel: PanelState; region: string | null; sheet: SheetState } | null = null;
+let boardUnder: { panel: PanelState; region: string | null; sheet: SheetState; dishTop: number; dishSheet: SheetState } | null = null;
+// kartka miejsca i książka stolicy (B-238): nad mapą kraju zostają otwarte pod objaśnieniem, a plansza się zamyka i router
+// otwiera ją znowu z ich wpisu; fmFromCard (też danie na środku): ✕ i Esc cofają o wpis, fmTop: przewinięcie dania
+cardDish.explain = (h) => {
+  const [kind, id, ...key] = h.replace(/^#/, '').split('/').map(decodeURIComponent), trigger = document.activeElement as HTMLElement | null;
+  if (kind !== 'explainer' || !isExplainerId(id) || id === 'capitals') return false;
+  const open = () => { showExplainer(id, trigger, key.join('/') || undefined); if (id !== 'seasons') markFromCard(); };
+  if (!explainerOpen || id === 'seasons') { open(); return true; }
+  const st = { ...history.state, fmTop: document.querySelector('.fm-unfold > .panel')?.scrollTop }, at = location.hash;
+  // zamknięcie planszy wpisuje w jej wpis adres panelu (onClose, syncHash)
+  pendingExplainer = () => { history.replaceState(st, '', at); open(); };
+  closeExplainer();
+  return true;
+};
+const markFromCard = () => history.replaceState({ ...history.state, fmFromCard: 1 }, '');
 const markFromBoard = () => history.replaceState({ ...history.state, fmFromBoard: 1 }, '');
 
 function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: string, free = false) {
@@ -1634,7 +1648,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     if (id === 'capitals' && cityOf(dishId) === openCity) { backToCity(); if (dishId) insetCtx?.focus?.(dishId); return; }
     // danie z wpisem nad planszą: po objaśnieniu wraca plansza z tym daniem (fmFromBoard: w hashchange i onClose)
     const back = !!boardPanel && id !== 'capitals';
-    if (back) { boardUnder = boardPanel; history.replaceState({ fmBoardDish: 1, fmFromBoard: 1 }, ''); }
+    if (back) { boardUnder = { ...boardPanel!, dishTop: panelEl.scrollTop, dishSheet: sheet.state }; history.replaceState({ fmBoardDish: 1, fmFromBoard: 1 }, ''); }
     pendingExplainer = () => { showExplainer(id, trigger, dishId, free); if (back) markFromBoard(); };
     return closeExplainer();
   }
@@ -1646,7 +1660,9 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
     // pomijamy tylko ten sam adres albo adres samego miasta planszy (bez miejsca); inne miejsce tego miasta przechodzi przez zamknięcie i otwarcie
     if (hash === openHash || (sameBoard(hash) && !hash.slice('#explainer/capitals/'.length).includes('/'))) return;
     const replace = free || location.hash === hash;
-    pendingExplainer = () => showExplainer(id, trigger, dishId, replace);
+    // „wstecz” na danie na kartce miejsca albo w książce i „dalej” na jego objaśnienie (B-238): onClose (syncHash) nadpisałby ten wpis
+    const st = (history.state?.fmDish || history.state?.fmBook || history.state?.fmFromCard) && history.state, at = location.hash;
+    pendingExplainer = () => { if (st) history.replaceState(st, '', at); showExplainer(id, trigger, dishId, replace); };
     return closeExplainer();
   }
   explainerOpen = true;
@@ -1676,14 +1692,15 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   const inFocus = id === 'capitals' && !!focusCode, fromFocus = inFocus && !history.state?.fmFocusDish && !history.state?.fmBoard;
   const here = !fromFocus && (free || location.hash === hash), own = here ? !!history.state?.fmOwn : true;
   const fromRegion = fromFocus ? focusCode! : here ? history.state?.fmRegion as string | undefined : undefined;
-  const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }), ...(fromRegion && { fmRegion: fromRegion }) } : { fmXp: 1 };
+  const mark = id === 'capitals' ? { fmBoard: 1, ...(own && { fmOwn: 1 }), ...(fromRegion && { fmRegion: fromRegion }) } : { fmXp: 1, ...(fcMod?.dishBody() && { fmFromCard: 1 }) };
   boardOwn = id === 'capitals' && own;
   if (focusCode && inFocus && focusUnder) dishUnder = { ...focusUnder, code: focusCode };
   // plansza zajmuje panel, a jej zamknięcie narysuje w nim danie z kartki
   if (inFocus && fcMod?.dishBody()) { fcMod.dropDishCard(); cardFrom = null; panelStale = true; }
   const morph = inFocus ? boardMorph(cityOf(dishId)) : undefined;
   if (inFocus) dropFocus();
-  if (here) { setHash(hash); history.replaceState({ ...(history.state ?? {}), ...mark }, ''); }
+  // wpis dania na kartce miejsca (fmDish) ma dłuższy adres niż plansza, a jego stan jest potrzebny do otwarcia kartki
+  if (here) { const st = history.state?.fmDish && history.state; setHash(hash); history.replaceState({ ...(st || history.state), ...mark }, ''); }
   else {
     keepMapUnder();
     history.pushState(mark, '', hash);
@@ -1694,25 +1711,29 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   // mapa pod planszą się nie rusza: po zamknięciu wracasz do tego samego widoku
   const ctx: ExplainerContext = { dishId, host, morph, from: fromRegion && regionName(fromRegion), side: host ? panelEl : undefined, onClose: () => {
       const pop = userClosing && boardOwn && !pendingExplainer && !!history.state?.fmBoard && location.hash.startsWith('#explainer/capitals/');
-      // objaśnienie zamknięte nad kartką dania (B-261): jego wpis znika, a pod nim jest wpis dania
-      const popXp = userClosing && !pendingExplainer && !!history.state?.fmXp && !!fcMod?.dishBody();
       boardOwn = userClosing = false;
       if (focusHold) { focusHold = null; focusSync(); }
       explainerOpen = false; insetOpen = false; insetCtx = null; openCity = undefined; openHash = ''; boardPanel = null;
       if (sheetEl.classList.contains('over-board')) liftSheet(false);
       // ✕ albo Esc w objaśnieniu otwartym z dania przy planszy: dwa wpisy wstecz jest plansza. Dopiero po bieżącym zdarzeniu,
       // bo przejście z objaśnienia do dania (closeTo) i router też tu trafiają, ale od razu zmieniają adres
+      // tak samo z dania na kartce (B-261, B-238): wpis wstecz jest to danie
       const xp = history.state?.fmFromBoard && state.panel.kind === 'dish' ? state.panel.id : null, at = location.hash;
       if (xp && at.startsWith('#explainer/') && !pendingExplainer && !planOpen) {
         panelStale = false;
         window.setTimeout(() => { if (!explainerOpen && location.hash === at) { boardDish = xp; history.go(-2); } });
         return;
       }
+      if (history.state?.fmFromCard && at.startsWith('#explainer/') && !pendingExplainer && !planOpen) {
+        if (panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; panelStale = false; } }
+        window.setTimeout(() => { if (!explainerOpen && location.hash === at) history.back(); });
+        return;
+      }
       // karta dania otwarta z miasta zostaje, ale jej „← Milano” prowadzi już donikąd: zwykła karta z „← region”
       const fromCity = !!cityBack;
       cityBack = cityPanel = null;
       if (pop && history.state?.fmRegion) { regionPop = true; history.back(); }
-      else if (pop || popXp) {
+      else if (pop) {
         popBoard();
         // postęp zmieniony przy otwartej planszy; adres ustawia popBoard
         if (panelStale) { focusRestoring = true; try { setPanel(state.panel); } finally { focusRestoring = false; } }
@@ -1736,7 +1757,7 @@ function showExplainer(id: ExplainerId, trigger?: HTMLElement | null, dishId?: s
   };
   if (insetOpen) insetCtx = ctx;
   const dish = id === 'capitals' ? boardDish : null, opened = openExplainer(id, trigger, ctx);
-  if (dish) void opened.then(() => { if (insetCtx === ctx) ctx.openDish?.(dish); });
+  if (dish) void opened.then(() => { if (insetCtx !== ctx) return; ctx.openDish?.(dish); if (boardUnder) { sheet.set(boardUnder.dishSheet); scrollBack(panelEl, boardUnder.dishTop); } });
 }
 
 /** Adres na stronie Seasons: danie z produktem sezonowym → karta produktu, inne (sagra, święto) → kalendarz z tą pozycją. */
@@ -1846,7 +1867,11 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     // (B-158): otwiera go ostatnia gałąź, jak wpis planszy z miejscem (B-137)
     const code = focusOfCity(extra)!, how = boot || location.hash === focusHash(code) ? 'replace' : 'push';
     // powrót do wpisu fokusu z planszy (np. naklejka otworzyła miejsce) zamyka planszę, a kadr zostaje
-    const go = () => enterFocus(code, how, focusCode !== code, typed);
+    const go = () => {
+      enterFocus(code, how, focusCode !== code, typed);
+      // „dalej” na objaśnienie z książki zdjęło ją, a powrót stoi na jej wpisie (B-238)
+      if (history.state?.fmBook) void loadFc().then((m) => { if (history.state?.fmBook && focusCode === code) void m.openCapital(code); });
+    };
     if (explainerOpen) { pendingExplainer = go; closeExplainer(); } else go();
   } else if (kind === 'explainer' && id === 'capitals' && extra && vs !== undefined && focusOfCity(extra) && !isPhone() && !(explainerOpen && openCity === extra)
     && !history.state?.fmCard && !history.state?.fmBoard && !(boot && (bootCard || bootBoard))) {
@@ -1895,7 +1920,7 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     // „wstecz” albo „dalej” na wpis objaśnienia (znacznik fmXp, B-142): objaśnienie przejmuje ten wpis jak przy starcie.
     // Bez tego karta dania niżej wpisałaby w niego swój adres, a objaśnienie dodało nowy wpis i skasowało „dalej”.
     // Adres wpisany ręcznie (wpis bez znacznika) działa jak dotąd: karta dania czeka pod objaśnieniem we własnym wpisie
-    const own = boot || (!!history.state?.fmXp && location.hash === hash), fromBoard = own && !!history.state?.fmFromBoard;
+    const own = boot || (!!(history.state?.fmXp || history.state?.fmDish) && location.hash === hash), fromBoard = own && !!history.state?.fmFromBoard, fromCard = own && !!history.state?.fmFromCard;
     if (d) openDish(d); // karta dania czeka pod objaśnieniem
     // paszport przyjmuje też kod regionu (#explainer/passport/12), granice smaku id zakładki (#explainer/borders/fat),
     // strange-pizzas: id pizzy (#explainer/strange-pizzas/diavola), capitals: id miasta (#explainer/capitals/milano),
@@ -1904,6 +1929,7 @@ function route(hash = location.hash, boot = false, from?: string, typed = false)
     const key = (id === 'areas' || id === 'capitals') && extra ? (vs ? `${extra}/${vs}` : extra) : undefined;
     showExplainer(id, document.activeElement as HTMLElement | null, key ?? d?.id ?? ((id === 'passport' || id === 'borders' || id === 'strange-pizzas' || id === 'capitals') && extra ? extra : undefined), own);
     if (fromBoard) markFromBoard();
+    if (fromCard) markFromCard();
   }
 }
 // B-186: ostatnia nawigacja to nowy wpis z adresu (wpisany, link, location.hash), nie pushState aplikacji ani „wstecz”/„dalej”,
@@ -1963,6 +1989,12 @@ window.addEventListener('hashchange', (e) => {
     const skip = focusSkip;
     focusSkip = null;
     if (Date.now() - skip.t < 1000 && new URL(e.newURL).hash === skip.h) return;
+  }
+  // powrót z objaśnienia, pod którym czekała kartka miejsca, książka stolicy albo danie na środku (B-238): zostają, jak były
+  if (/^#explainer\/(?!capitals)/.test(was.join('/')) && !planOpen && (fcOpen() ? history.state?.fmFocusCard === fcTok
+    : history.state?.fmBook ? document.querySelector('.cb') : history.state?.fmFocusDish && fcMod?.dishBody() && location.hash === panelHash())) {
+    if (explainerOpen) closeExplainer();
+    return;
   }
   // „wstecz” z fokusu regionu (B-131): adres wyszedł z wpisu fokusu, więc wraca mapa sprzed niego; adres miejsca tego
   // fokusu („dalej” na wpis karty, wpisany adres, B-137) fokusu nie zdejmuje, kartę otwiera router
