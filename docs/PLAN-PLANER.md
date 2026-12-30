@@ -2,6 +2,23 @@
 
 *15 grudnia 2026. Pozycja B-083 z backlogu produktu (decyzja D-028): MVP planera dla regionów z lokalami. Bez analityki.*
 
+## „My trip”: papierowa mapa i plan każdego regionu (30 grudnia 2026)
+
+Odkrywanie (mapa, plansze) i podróż (co i gdzie zjem) to dwie osobne drogi; ta sekcja ma pierwszeństwo przed opisem MVP niżej.
+
+- **Wejście:** „My trip” w dolnym pasku telefonu (Map · Dishes · My trip · More) i w nagłówku na komputerze. Paszport na telefonie przeszedł do More. Na telefonie pasek zostaje widoczny nad planem; inna karta zamyka plan.
+- **Każdy z 20 regionów** ma plan. Region z lokalami układa się wokół nich, a region bez lokali z miejsc na planszy stolicy: miejscowość, scena, dania i zdanie „We have not checked a place in … yet. Ask for these by name.”.
+- **Mapa regionu** (`paper.ts`, dane z `board.ts`): płaski papier, bez ramy i dioramy, z naklejkami z planszy. Naklejka jest przyciskiem: dodaje dzień w tym miejscu albo go zabiera. To samo robią przyciski „Add a day in”, bo podpis naklejki bez wolnego miejsca znika.
+- **Adres:** miejsca wybrane na mapie po `+`, np. `#plan/lazio:3+roma+ariccia`. `#plan/+12` dopisuje region (kod ISTAT) do własnej podróży; tak prowadzi karta regionu.
+- **Zapis:** podróż zostaje w przeglądarce (`flavours-of-italy:trip:v1`) po każdej zmianie trasy. Plan z cudzego linku z daniami jej nie nadpisuje.
+- **Trasa z samej listy** ma najwyżej trzy regiony, te z największą liczbą dań.
+- **Dzień:** scena miejsca, dania z listy, dwa lokale; reszta dań i lokali jest zwinięta, a na wydruku rozwinięta.
+- **Kolejność dni** w regionie: od pierwszej miejscowości zawsze do najbliższej w linii prostej. To nie jest czas dojazdu.
+
+Nie ma jeszcze: planu dla jednego miasta poza stolicą bez regionu, miesiąca wyjazdu ani sezonów w planie.
+
+Test: `node scripts/check-plan.mjs <adres serwera>`.
+
 ## Co robi MVP
 
 - **Adres:** `#plan`, a z trasą `#plan/liguria:2,emilia-romagna:3` (krótka nazwa regionu z nazwy pliku w `data/places/`, po dwukropku liczba dni). Takim linkiem można podzielić się planem; po przeładowaniu plan wraca. Nieznane regiony i powtórzenia są pomijane, dni przycinane do 1–7, a brak liczby (`#plan/lazio`) to 2 dni.
@@ -34,7 +51,7 @@ Dni jednego miasta stoją obok siebie, regiony w kolejności wybranej przez uży
 Lokale mają `coords` (B-092, 19 grudnia 2026): [lon, lat] z OpenStreetMap (Nominatim, najwyżej 1 zapytanie na sekundę, wyniki zapisane w repo; dane © współtwórcy OpenStreetMap, ODbL). Adres lokalu albo jego nazwa z gminą. Pole `coordsApprox: true` oznacza punkt przybliżony: środek ulicy (OSM nie ma numeru) albo środek miasta (Trattoria Casalinga da Aldo, brak adresu). Miasto stawiamy po kolei:
 
 1. w środku dokładnych `coords` otwartych lokali tej gminy (bez `coordsApprox`);
-2. w stolicy regionu (`src/region-capitals.ts`), gdy gmina nią jest;
+2. w punkcie miejsca z planszy, a potem w stolicy regionu (`src/region-capitals.ts`), gdy gmina nią jest;
 3. w miejscu dania z tego regionu, które ma `place` równe gminie i `coords`;
 4. w punkcie najgłębiej wewnątrz prowincji lokalu (granice prowincji ISTAT). To przybliżenie, a podpis pod mapą o tym mówi; przy dzisiejszych danych każde miasto ma lokal z dokładnym punktem, więc krok 4 się nie zdarza.
 

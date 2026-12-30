@@ -120,6 +120,9 @@ body.filters-open .view-bar, body.filters-open .list-view { z-index: 80; }
 }
 @media (max-width: 980px) {
   .quicklinks { gap: 6px; }
+  .topbar { column-gap: 10px; }
+  .brand h1 { font-size: 22px; }
+  .search { min-width: 96px; }
   .quicklinks .ql-drop small, .quicklinks .pp-link b { display: none; }
   .lv-select span { display: none; }
   .search input { padding-left: 34px; }
@@ -821,7 +824,9 @@ a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
 .map-layer .layer-spot.on text.count { fill: #fff; }
 .map-layer .layer-spot:hover path, .map-layer .layer-spot:focus-visible path, .map-layer .layer-spot:hover circle.count, .map-layer .layer-spot:focus-visible circle.count { stroke-width: 3; }
 
-/* ---------- dolny pasek na telefonie: Map · List · Explore · Passport (docs/PLAN-UX.md, krok 7) ---------- */
+/* ---------- dolny pasek na telefonie: Map · Dishes · My trip · More (docs/PLAN-UX.md, krok 7) ---------- */
+/* na komputerze paszport stoi w nagłówku, w menu tylko na telefonie */
+@media (min-width: 801px) { .ql-item.xm-passport { display: none; } }
 .tabbar { display: none; }
 @media (max-width: 800px) {
   :root { --tabbar-h: calc(58px + env(safe-area-inset-bottom)); }
@@ -838,12 +843,14 @@ a.share-btn.mark-btn { color: var(--ink); text-decoration: none; }
   .tab-ico { font-size: 19px; line-height: 1; }
   .tab-label { white-space: nowrap; }
   .tab b { font-weight: 600; font-size: 10.5px; }
-  .tab[aria-pressed='true'], .tab[aria-expanded='true'] { color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+  /* otwarta podróż leży nad mapą albo listą, więc zaznaczona jest tylko ona */
+  html.plan-open .tab[aria-pressed='true'] { color: var(--ink-muted); box-shadow: none; }
+  .tab[aria-pressed='true'], .tab[aria-expanded='true'], .tab[aria-current] { color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
   /* Map | List przejmuje pasek, więc przełączniki nad mapą i w nagłówku listy znikają */
   .view-toggle:not(.layer-toggle) { display: none !important; }
   /* menu Explore z nagłówka otwiera się nad paskiem, na całą szerokość */
   .quicklinks { display: contents !important; }
-  .quicklinks > .pp-link, .xm-menu > summary { display: none; }
+  .quicklinks > .pp-link, .quicklinks > .trip-link, .xm-menu > summary { display: none; }
   /* samo menu bez przycisku nie zajmuje miejsca w nagłówku (inaczej odstęp przesuwa lupę) */
   .quicklinks > .xm-menu { position: absolute; }
   .ql-pop.xm-pop {

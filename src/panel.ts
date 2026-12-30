@@ -22,7 +22,7 @@ import { shareHtml, wireShare } from './share';
 import { dishStamp, hasIllustration } from './stamp';
 import { markOf, tally, toggleMark, wanted, type Mark } from './progress';
 import { passportHref, stampCount } from './passport/toast';
-import { places, placesFor, mapsHref, placeRegions } from './places';
+import { places, placesFor, mapsHref } from './places';
 import { gygHref, donateHref, affiliateOn } from './monetize';
 import { areaById, spotById, spotMapsHref, KIND_LABEL, type AreaEntry } from './areas';
 import type { Place } from './schema';
@@ -108,7 +108,7 @@ function progressHtml(list: DishEntry[], what: string, from?: string) {
 }
 const regionTally = (d: DishEntry) => { const t = tally(dishesByRegion(d.region)); return `${t.tried} of ${t.total} tried`; };
 /** Ile dań z „Want to try” ma lokal, czyli może stanąć w planie wyjazdu (#plan). */
-const plannable = () => wanted(dishes).filter((d) => placesFor(d.id).length).length;
+const plannable = () => wanted(dishes).length;
 const planLabel = (n: number) => `Plan a trip with ${n} ${n === 1 ? 'dish' : 'dishes'} from your list`;
 function markRowHtml(d: DishEntry) {
   const m = markOf(d.id);
@@ -373,17 +373,16 @@ export function shortcutsHtml() {
       ${xs.length ? `<p class="xm-head">Boards and diagrams</p>${xs.map((m) => `<a class="ql-item xm-item" href="${esc(m.href)}" title="${esc(m.sub)}"><span class="xm-glyph" aria-hidden="true">${m.glyph}</span><span class="xm-text">${esc(m.title)}<small>${esc(m.sub)}</small></span></a>`).join('')}` : ''}
       ${menus.length ? `<details class="xm-scenes"><summary>Dishes by 8-bit scene <small>${n}</small></summary>
         <div class="xm-scene-grid">${menus.map((m) => `<div class="ql-group"><p class="ql-head">${esc(sceneName(m.id))}</p>${m.list.map((d, i) => item(d, i === 0)).join('')}</div>`).join('')}</div></details>` : ''}
-    </div></details>${passportLink()}`;
+      <a class="ql-item xm-item xm-passport" href="${passportHref()}"><span class="xm-glyph" aria-hidden="true">✦</span><span class="xm-text"><b>Passport</b><small>Your stamps and badges, <span data-pp-count>${stampCount()}</span></small></span></a>
+    </div></details><a class="ql trip-link" href="#plan">My trip</a>${passportLink()}`;
 }
 
-/** Wejście do planera wyjazdu (#plan, B-083, docs/PLAN-PLANER.md): w panelu startowym i w karcie regionu z lokalami.
+/** Wejście do podróży (#plan, B-083, docs/PLAN-PLANER.md): w panelu startowym i w karcie regionu, gdzie dopisuje region.
  *  Sam planer jest w osobnym module (src/planner), tu tylko link. */
 function planEntryHtml(code?: string) {
-  const r = code ? placeRegions.find((x) => x.code === code) : undefined;
-  if (code && !r) return '';
-  const href = r ? `#plan/${r.slug}:2` : '#plan', n = r ? 0 : plannable();
-  return `<p class="plan-entry"><a class="ql" href="${href}">Plan a food trip${r ? ` in ${esc(regionName(r.code))}` : ''}</a>
-    <span class="muted">${r ? 'Day by day, with places to eat' : n ? `Starts with ${n} ${n === 1 ? 'dish' : 'dishes'} from your list` : `Day by day, with places to eat in ${placeRegions.length} regions`}</span></p>`;
+  const n = code ? 0 : plannable();
+  return `<p class="plan-entry"><a class="ql" href="#plan${code ? `/+${code}` : ''}">${code ? `Add ${esc(regionName(code))} to my trip` : 'My trip'}</a>
+    <span class="muted">${n ? `Starts with ${n} ${n === 1 ? 'dish' : 'dishes'} from your list` : 'Day by day, on a paper map of the region'}</span></p>`;
 }
 
 /** „Start with a dish” w panelu startowym (B-230): kilka dań, które zna prawie każdy. */

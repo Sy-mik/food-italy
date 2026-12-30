@@ -30,6 +30,8 @@
 
 ---
 
+> 30 grudnia 2026: dolny pasek telefonu to teraz Map · Dishes · My trip · More; paszport jest w More (`docs/PLAN-PLANER.md`, „My trip”).
+
 ## Krok 0. Wycięcie monet (zrobić najpierw, bo upraszcza wszystko dalej)
 
 **Usunąć pliki:** `src/coins.ts`, `src/coins-ui.ts`, `src/coins.css`, `src/posts.ts`, `src/posts-data.ts`, `src/explainers/lock.ts`.
