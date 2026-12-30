@@ -14,10 +14,10 @@ import { placeGroupsHtml, placeRowsHtml, refreshMarks, refreshMarkDots, renderPa
 import { createSheet, isPhone, type SheetState } from './bottom-sheet';
 import { initSearch } from './search';
 import { renderList, type GroupBy } from './listview';
-import { markOf, onProgressChange } from './progress';
+import { markOf, onProgressChange, wanted } from './progress';
 import { closeExplainer, openExplainer } from './explainers';
 import { watchMotion } from './motion-off';
-import { initPassportToast, stampCount } from './passport/toast';
+import { initPassportToast } from './passport/toast';
 import { onVisitedChange } from './visited';
 import { refreshThreadBoxes } from './threads';
 import { EXPLAINER_META, isExplainerId, type ExplainerId } from './explainers/ids';
@@ -1762,14 +1762,15 @@ function showPlanner(hash: string, boot: boolean) {
   if (location.hash !== hash) { if (boot) setHashRaw(hash); else { keepMapUnder(); history.pushState(null, '', hash); } }
   if (!planOpen && explainerOpen) { planOpen = true; closeExplainer(); }
   planOpen = true;
+  syncTripTab();
   void import('./planner').then((m) => {
     planner = m;
     if (!planOpen) return;
     m.openPlanner(location.hash.startsWith('#plan') ? location.hash : hash, {
-      onClose: () => { if (!planOpen) return; planOpen = false; syncHash(); loadRelief(); },
+      onClose: () => { syncTripTab(); if (!planOpen) return; planOpen = false; syncTripTab(); syncHash(); loadRelief(); },
       onChange: (h) => setHashRaw(h),
     });
-  }, (err) => { console.error(err); planOpen = false; syncHash(); loadRelief(); });
+  }, (err) => { console.error(err); planOpen = false; syncTripTab(); syncHash(); loadRelief(); });
 }
 /** Adres bez wpisu w historii, także gdy planer jest otwarty (setHash pomija się przy otwartym planerze). */
 const setHashRaw = (h: string) => { if (location.hash !== h) history.replaceState(null, '', h); };
@@ -1794,6 +1795,8 @@ function loadRelief() {
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */
 function route(hash = location.hash, boot = false, from?: string, typed = false) {
+  // ucięty albo zepsuty link („%” bez kodu) otwiera zwykłą mapę zamiast zatrzymać start strony
+  try { decodeURIComponent(hash); } catch { hash = ''; }
   const [kind, id, extra, vs, onCard] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   // danie rozłożone na kartce miejsca (B-255) otworzy sama karta
   cardDish.want = id === 'capitals' && onCard ? `${extra}/${vs}/${onCard}` : '';
@@ -2112,7 +2115,21 @@ wireLinks(quicklinks, (h) => route(h));
 // dolny pasek na telefonie: Map i List obsługuje wspólny nasłuch [data-view], Explore otwiera to samo menu co w nagłówku
 const tabbar = document.getElementById('tabbar')!;
 wireLinks(tabbar, (h) => route(h));
-tabbar.querySelector<HTMLElement>('[data-pp-count]')!.textContent = stampCount();
+/** „My trip”: ile dań czeka na liście „Want to try” i czy to jest otwarta karta paska */
+const tripTab = tabbar.querySelector<HTMLAnchorElement>('[href="#plan"]')!;
+const syncTripTab = () => {
+  tripTab.querySelector('b')!.textContent = String(wanted(dishes).length || '');
+  if (planOpen) tripTab.setAttribute('aria-current', 'page'); else tripTab.removeAttribute('aria-current');
+};
+syncTripTab();
+onProgressChange(syncTripTab);
+// inna karta paska najpierw zamyka podróż, która na telefonie leży nad mapą; druga „My trip” wraca na jej górę
+tabbar.addEventListener('click', (e) => {
+  if (!planOpen) return;
+  if (!tripTab.contains(e.target as Node)) return planner?.closePlanner();
+  e.preventDefault(); e.stopPropagation();
+  document.querySelector('.plan-root')?.scrollTo({ top: 0 });
+}, true);
 const exploreMenu = quicklinks.querySelector<HTMLDetailsElement>('details.xm-menu')!;
 const exploreTab = tabbar.querySelector<HTMLButtonElement>('[data-tab-explore]')!;
 exploreTab.onclick = () => { exploreMenu.open = !exploreMenu.open; };

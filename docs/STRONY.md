@@ -12,7 +12,7 @@ Treść pochodzi tylko z `data/` i z opisów miejsc na planszach stolic (`src/ex
 
 Rysunek dania na stronie i na obrazku podglądu jest ten sam co w aplikacji: w stylu okładek (`src/illustrations/cover/`), a gdy danie go nie ma, zwykła ilustracja.
 
-Przycisk na stronie otwiera danie na mapie (`#dish/<id>`). Adresy w aplikacji się nie zmieniły.
+Przycisk na stronie dania, które ma lokal, otwiera planer z tym daniem (`#plan//<id>`), a obok stoi link do mapy (`#dish/<id>`). U pozostałych dań przycisk prowadzi na mapę. Adresy w aplikacji się nie zmieniły.
 
 **„Share”** (B-262, `src/share.ts`) na karcie dania, regionu i miejsca, a na telefonie też na karcie regionu w pasku pod planszą, wysyła adres tej strony, nie adres z `#`: część po `#` nie trafia na serwer, więc komunikator nie miałby podglądu. Ekran dotykowy otwiera systemowe udostępnianie, komputer kopiuje link. Nazwę w adresie regionu liczy `regionSlug` (`src/strings.ts`), wspólny dla przycisku i generatora. Test na buildzie: `scripts/check-share.mjs`.
 

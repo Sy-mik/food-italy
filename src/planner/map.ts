@@ -5,11 +5,13 @@ import type { Feature } from 'geojson';
 import { createInterior, createProjection, loadProvinces, loadRegions, type Geo, type ProvProps, type RegionProps } from '../map/geo';
 import { REGION_CAPITALS } from '../region-capitals';
 import { dishesByRegion } from '../data';
-import { cityName, regionName } from '../strings';
-import { placeRegions, places } from '../places';
+import { cityName } from '../strings';
+import { places } from '../places';
 
 /** Przystanek trasy: miasto i pierwszy dzień w nim (numer w kółku, jak na liście dni). */
-export interface Stop { town: string; code: string; province: string; day: number }
+export interface Stop { town: string; code: string; province: string; day: number;
+  /** punkt miejsca z planszy regionu (bez lokali) */
+  coords?: [number, number] }
 
 const W = 400, H = 300, PAD = 28;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -20,11 +22,16 @@ const regionsGeo = () => (regionsP ??= loadRegions().then((r) => r.regions));
 // granice prowincji pobiera już mapa główna, więc zwykle są w pamięci przeglądarki
 const provincesGeo = () => (provincesP ??= loadProvinces().then((p) => p.provinces));
 
+/** Środek dokładnych punktów lokali gminy (bez coordsApprox). */
+export function cityCoords(town: string, province: string): [number, number] | null {
+  const at = places.filter((p) => p.status === 'open' && p.comune === town && p.province === province && p.coords && !p.coordsApprox).map((p) => p.coords!);
+  return at.length ? [at.reduce((a, c) => a + c[0], 0) / at.length, at.reduce((a, c) => a + c[1], 0) / at.length] : null;
+}
+
 /** [lon, lat] miasta z danych w repo, albo null, gdy trzeba sięgnąć po środek prowincji. */
 function townCoords(s: Stop): [number, number] | null {
-  // lokale z dokładnymi coords (bez coordsApprox): środek ich punktów
-  const at = places.filter((p) => p.status === 'open' && p.comune === s.town && p.province === s.province && p.coords && !p.coordsApprox).map((p) => p.coords!);
-  if (at.length) return [at.reduce((a, c) => a + c[0], 0) / at.length, at.reduce((a, c) => a + c[1], 0) / at.length];
+  const at = s.coords ?? cityCoords(s.town, s.province);
+  if (at) return at;
   const cap = REGION_CAPITALS[s.code];
   if (cap && cap.name === s.town) return cap.coords;
   const d = dishesByRegion(s.code).find((x) => x.place === s.town && x.coords);
@@ -41,7 +48,6 @@ export async function drawRoute(host: HTMLElement, codes: string[], stops: Stop[
   const provinces = need ? await provincesGeo().catch(() => [] as Geo<ProvProps>[]) : [];
   if (!host.isConnected) return;
   const chosen = new Set(codes);
-  const offered = new Set(placeRegions.map((r) => r.code));
   const focus = codes.length ? regions.filter((r) => chosen.has(r.properties.reg_istat_code)) : regions;
   const projection = createProjection().fitExtent([[PAD, PAD], [W - PAD, H - PAD]], { type: 'FeatureCollection', features: focus } as any);
   const path = geoPath(projection);
@@ -54,7 +60,7 @@ export async function drawRoute(host: HTMLElement, codes: string[], stops: Stop[
   };
   const cls = (r: Geo<RegionProps>) => {
     const c = r.properties.reg_istat_code;
-    return chosen.has(c) ? 'pm-land pm-chosen' : !codes.length && offered.has(c) ? 'pm-land pm-offered' : 'pm-land';
+    return chosen.has(c) ? 'pm-land pm-chosen' : codes.length ? 'pm-land' : 'pm-land pm-offered';
   };
   // przystanki z miejscem na mapie (kolejne dni w jednym mieście index.ts scala już w jeden przystanek)
   const pts = stops.map((s) => ({ s, p: pt(s) })).filter((x): x is { s: Stop; p: [number, number] } => !!x.p);
@@ -113,7 +119,7 @@ export async function drawRoute(host: HTMLElement, codes: string[], stops: Stop[
     return `<text class="pm-town" x="${(p[0] + ok[1]).toFixed(1)}" y="${(p[1] + ok[2]).toFixed(1)}" dy="0.35em" text-anchor="${ok[3]}">${esc(town)}</text>`;
   }).join('');
   const marks = centers.map((p, i) => `<g class="pm-stop" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><circle r="9"/><text class="pm-no" dy="0.35em">${pts[i].s.day}</text></g>`).join('');
-  const label = codes.length ? `Route map: ${stops.map((s) => cityName(s.town)).join(', then ')}` : `Map of Italy with the regions you can plan: ${[...offered].map(regionName).join(', ')}`;
+  const label = codes.length ? `Route map: ${stops.map((s) => cityName(s.town)).join(', then ')}` : 'Map of Italy: every region can be planned';
   host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <rect class="pm-sea" width="${W}" height="${H}"/>
     ${regions.map((r) => `<path class="${cls(r)}" d="${path(r as Feature) ?? ''}"/>`).join('')}

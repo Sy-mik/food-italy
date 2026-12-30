@@ -30,6 +30,8 @@
 
 ---
 
+> 30 grudnia 2026: dolny pasek telefonu to teraz Map · Dishes · My trip · More; paszport jest w More (`docs/PLAN-PLANER.md`, „My trip”).
+
 ## Krok 0. Wycięcie monet (zrobić najpierw, bo upraszcza wszystko dalej)
 
 **Usunąć pliki:** `src/coins.ts`, `src/coins-ui.ts`, `src/coins.css`, `src/posts.ts`, `src/posts-data.ts`, `src/explainers/lock.ts`.
@@ -153,6 +155,8 @@ Nowa kolejność w `renderPanel` (`src/panel.ts`, gałąź `dish`, ok. linii 255
 - Scena 8-bit w proporcji 3:1 (`object-fit: cover`, kadr przesunięty w dół, `object-position: 50% 75%`). Stoi pod opisem. Plakietka nitki nad nazwą zniknęła razem z kodem (`threadChipsHtml`).
 - „Go deeper”: jedna funkcja `deeperHtml`, kafle 2×N z glifem i krótką nazwą, opis w `title`.
 - Na telefonie zniknęło przestawianie kolejności przez CSS (`order`), bo nazwa jest już pierwsza w kodzie.
+
+**Lokale wyżej (30 grudnia 2026).** „Where to eat it” stoi zaraz po „How to order it”, na karcie i na stronie dania (wcześniej na telefonie zaczynało się ok. 1550 px od góry karty). Powyżej czterech lokali widać trzy, reszta jest zwinięta.
 
 **Pełniejsza karta (22 grudnia 2026).** Między opisem a sceną stoi „Place and story” (`storyHtml` w `src/panel.ts`): miejsce z planszy stolicy regionu, do 3 ciekawostek, reszta zwinięta, i link do karty miejsca na mapie. Teksty są w `cities/<miasto>.ts`, wczytywane przy karcie (`cityTags`). Które miejsca i fakty dotyczą dania, rozstrzyga `src/dish-places.ts`, wspólny ze stronami dań (`docs/STRONY.md`); przykłady pilnuje `npm run check`. 12 dań nie ma miejsca na planszy i karta jest u nich bez tej sekcji. Wykres smaku jest o ok. 1/3 niższy; przy porównaniu dwóch dań wraca do pełnej szerokości.
 
