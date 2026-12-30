@@ -32,7 +32,8 @@ const dishById = new Map(dishes.map((d) => [d.id, d]));
 const dayWord = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 /** `shared`: dania z adresu (plan z linku); puste, gdy plan układa się wokół własnej listy „Want to try”. */
-let active: { root: HTMLElement; legs: Leg[]; shared: string[]; plan: RegionPlan[]; opts: Opts; close: () => void } | null = null;
+/** `foreign`: plan spoza zapisanej podróży (czyjś link, dawna zakładka); zmiany w nim jej nie nadpisują. */
+let active: { root: HTMLElement; legs: Leg[]; shared: string[]; foreign: boolean; plan: RegionPlan[]; opts: Opts; close: () => void } | null = null;
 const boards = new Map<string, Board | undefined>();
 
 /** Własna podróż w tej przeglądarce (adres planu bez dań): zapisuje ją dopiero zmiana trasy, nie otwarcie cudzego linku. */
@@ -81,7 +82,7 @@ export function openPlanner(hash: string, opts: Opts) {
     trigger?.focus();
     opts.onClose();
   };
-  active = { root, legs: [], shared: [], plan: [], opts, close };
+  active = { root, legs: [], shared: [], foreign: false, plan: [], opts, close };
   load(hash);
   root.querySelector<HTMLElement>('#plan-title')?.focus();
 }
@@ -98,7 +99,8 @@ function load(hash: string) {
     if (!legs.some((l) => l.code === add)) legs.push(newLeg(add));
     saveTrip(legs);
   }
-  const own = legs.length || active.shared.length ? legs : savedTrip();
+  const saved = savedTrip(), own = legs.length || active.shared.length ? legs : saved;
+  active.foreign = !!active.shared.length || (!!saved.length && planHash(own) !== planHash(saved));
   setLegs(own.length ? own : legsFor(wantIds()));
 }
 
@@ -108,7 +110,7 @@ function setLegs(legs: Leg[]) {
   active.opts.onChange(planHash(legs, active.shared));
   render();
   const missing = legs.filter((l) => !boards.has(l.code));
-  if (missing.length) void Promise.all(missing.map(async (l) => { const b = await loadBoard(l.code); if (b) boards.set(l.code, b); return b; })).then((got) => { if (active && got.some(Boolean)) render(); });
+  if (missing.length) void Promise.all(missing.map(async (l) => { boards.set(l.code, await loadBoard(l.code)); })).then(() => { if (active) render(); });
 }
 
 /* ---------- widok ---------- */
@@ -209,7 +211,9 @@ function regionHtml(r: RegionPlan, i: number, all: number) {
   const towns = [...new Set(r.days.map((d) => d.town))];
   return `<section class="plan-region" aria-label="${esc(name)}">
     <header class="plan-region-head"><h2 class="fm-cut" aria-label="${esc(name)}">${cutTitle(name)}</h2>${legHtml(r.leg, i, all)}</header>
-    ${b ? regionMap(b, r, full) : ''}
+    ${b ? regionMap(b, r, full) : boards.has(code)
+      ? `<p class="plan-ask" role="alert">The map and towns of ${esc(name)} did not load. Check your connection. <button type="button" class="plan-link" data-act="retry" data-code="${code}">Try again</button></p>`
+      : `<p class="plan-ask" role="status">Loading the map of ${esc(name)}…</p>`}
     ${r.other.length ? `<div class="plan-stops"><p class="plan-try-head">${full ? `${MAX_DAYS} days is the most for one region. Remove a day to swap a place.` : 'Add a day in'}</p>
       <div class="plan-add-list">${r.other.map((t) => `<button type="button" class="plan-chip" data-act="stop" data-code="${code}" data-stop="${esc(t.id)}"${full ? ' disabled' : ''}><span aria-hidden="true">+</span> ${esc(cityName(t.town))}</button>`).join('')}</div></div>` : ''}
     ${r.days.map((d) => dayHtml(d, b, used)).join('')}
@@ -233,13 +237,14 @@ function render() {
     if (!prev || prev.town !== d.town || prev.code !== r.leg.code) stops.push({ town: d.town, code: r.leg.code, province: d.province, day: d.n, coords: pt ? b!.lonlat(pt) : undefined });
   }
   root.innerHTML = `<header class="plan-bar">
-      <div class="plan-titles"><p class="plan-kicker">Flavours of Italy</p><h1 id="plan-title" tabindex="-1">${active.shared.length ? 'A shared trip' : 'My trip'}</h1></div>
+      <div class="plan-titles"><p class="plan-kicker">Flavours of Italy</p><h1 id="plan-title" tabindex="-1">${active.foreign ? 'A shared trip' : 'My trip'}</h1></div>
       <div class="plan-actions">
         ${legs.length ? `<button type="button" class="plan-btn" data-print>Print<span> / Save as PDF</span></button>` : ''}
         <button type="button" class="plan-btn plan-close" data-close>✕ <span>Back to the map</span></button>
       </div>
     </header>
     <div class="plan-body${legs.length ? '' : ' plan-new'}">
+      ${active.foreign ? `<p class="plan-foreign">This plan came from a link. Changes here do not touch your own trip. <button type="button" class="plan-link" data-own>${savedTrip().length ? 'Replace my trip with this one' : 'Use it as my trip'}</button></p>` : ''}
       <section class="plan-setup" aria-label="Your route">
         ${legs.length ? '' : '<p class="plan-lede">Pick a region and the days you have. You get what to eat day by day, on a paper map of the region.</p>'}
         ${picksHtml(want, plan)}
@@ -279,13 +284,22 @@ function wire(root: HTMLElement) {
   if (keepList) keepList.onclick = () => {
     if (!active) return;
     for (const id of active.shared) if (!markOf(id)) toggleMark(id, 'want');
-    active.shared = [];
+    render();
+    root.querySelector<HTMLElement>('.plan-picks summary')?.focus();
+  };
+  const own = root.querySelector<HTMLButtonElement>('[data-own]');
+  if (own) own.onclick = () => {
+    if (!active) return;
+    // podróż układa się wokół własnej listy, więc dania z linku najpierw na nią trafiają
+    for (const id of active.shared) if (!markOf(id)) toggleMark(id, 'want');
+    active.shared = []; active.foreign = false;
     saveTrip(active.legs);
     setLegs(active.legs);
-    root.querySelector<HTMLElement>('.plan-picks summary')?.focus();
+    root.querySelector<HTMLElement>('#plan-title')?.focus();
   };
   root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => (b.onclick = () => {
     if (!active) return;
+    if (b.dataset.act === 'retry') { boards.delete(b.dataset.code!); return setLegs(active.legs); }
     const legs = active.legs.map((l) => ({ ...l }));
     const i = legs.findIndex((l) => l.code === b.dataset.code);
     switch (b.dataset.act) {
@@ -305,7 +319,7 @@ function wire(root: HTMLElement) {
       case 'down': if (i < legs.length - 1) [legs[i + 1], legs[i]] = [legs[i], legs[i + 1]]; break;
       case 'remove': legs.splice(i, 1); break;
     }
-    if (!active.shared.length) saveTrip(legs);
+    if (!active.foreign) saveTrip(legs);
     setLegs(legs);
   }));
 }

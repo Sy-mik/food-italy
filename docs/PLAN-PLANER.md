@@ -10,12 +10,12 @@ Odkrywanie (mapa, plansze) i podróż (co i gdzie zjem) to dwie osobne drogi; ta
 - **Każdy z 20 regionów** ma plan. Region z lokalami układa się wokół nich, a region bez lokali z miejsc na planszy stolicy: miejscowość, scena, dania i zdanie „We have not checked a place in … yet. Ask for these by name.”.
 - **Mapa regionu** (`paper.ts`, dane z `board.ts`): płaski papier, bez ramy i dioramy, z naklejkami z planszy. Naklejka jest przyciskiem: dodaje dzień w tym miejscu albo go zabiera. To samo robią przyciski „Add a day in”, bo podpis naklejki bez wolnego miejsca znika.
 - **Adres:** miejsca wybrane na mapie po `+`, np. `#plan/lazio:3+roma+ariccia`. `#plan/+12` dopisuje region (kod ISTAT) do własnej podróży; tak prowadzi karta regionu.
-- **Zapis:** podróż zostaje w przeglądarce (`flavours-of-italy:trip:v1`) po każdej zmianie trasy. Plan z cudzego linku z daniami jej nie nadpisuje.
+- **Zapis:** podróż zostaje w przeglądarce (`flavours-of-italy:trip:v1`) po każdej zmianie trasy. Plan spoza niej (z cudzego linku) ma tytuł „A shared trip” i jej nie nadpisuje, dopóki ktoś nie kliknie „Replace my trip with this one”.
 - **Trasa z samej listy** ma najwyżej trzy regiony, te z największą liczbą dań.
 - **Dzień:** scena miejsca, dania z listy, dwa lokale; reszta dań i lokali jest zwinięta, a na wydruku rozwinięta.
 - **Kolejność dni** w regionie: od pierwszej miejscowości zawsze do najbliższej w linii prostej. To nie jest czas dojazdu.
 
-Nie ma jeszcze: planu dla jednego miasta poza stolicą bez regionu, miesiąca wyjazdu ani sezonów w planie.
+Nie ma jeszcze: dodawania do podróży z planszy regionu ani z kartki miejsca, planu dla jednego miasta poza stolicą bez regionu, miesiąca wyjazdu ani sezonów w planie.
 
 Test: `node scripts/check-plan.mjs <adres serwera>`.
 

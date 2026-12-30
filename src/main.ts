@@ -1795,6 +1795,8 @@ function loadRelief() {
 
 /** `boot`: adres, z którym otwarto stronę (objaśnienie nie dodaje wtedy własnego wpisu w historii). `typed`: enterFocus. */
 function route(hash = location.hash, boot = false, from?: string, typed = false) {
+  // ucięty albo zepsuty link („%” bez kodu) otwiera zwykłą mapę zamiast zatrzymać start strony
+  try { decodeURIComponent(hash); } catch { hash = ''; }
   const [kind, id, extra, vs, onCard] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
   // danie rozłożone na kartce miejsca (B-255) otworzy sama karta
   cardDish.want = id === 'capitals' && onCard ? `${extra}/${vs}/${onCard}` : '';

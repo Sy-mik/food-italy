@@ -70,7 +70,9 @@ async function list() {
   await q.locator('[data-act=more][data-code="12"]').click();
   assert.match(await hash(q), /^#plan\/toscana:2,lazio:3,sicilia:2\/\w/, 'zmiana dni nie gubi dań z linku');
   await q.locator('[data-keep]').click();
-  assert.deepEqual(await saved(), [...want].sort()); assert.equal(await hash(q), '#plan/toscana:2,lazio:3,sicilia:2');
+  assert.deepEqual(await saved(), [...want].sort()); assert.match(await hash(q), /sicilia:2\/\w/, 'dodanie dań do listy nie przejmuje planu');
+  await q.locator('[data-own]').click();
+  assert.equal(await hash(q), '#plan/toscana:2,lazio:3,sicilia:2');
 }
 
 async function edges() {
@@ -110,10 +112,28 @@ async function trip() {
   assert.equal(await p.locator('#tabbar [aria-current=page]').textContent(), '☆My trip ');
   await p.goto('about:blank'); await p.goto(`${B}/#plan/molise:1/pampanella`); await p.locator('.plan-paper').waitFor();
   await p.locator('[data-act=more]').click();
+  // link bez dań też jest cudzy: zmiana w nim nie rusza zapisanej podróży, dopiero „Replace my trip”
+  const trip = () => p.evaluate(() => localStorage.getItem('flavours-of-italy:trip:v1'));
+  await p.goto('about:blank'); await p.goto(`${B}/#plan/molise:1`); await p.locator('.plan-foreign').waitFor();
+  await p.locator('[data-act=more]').click();
+  assert.equal(await hash(p), '#plan/molise:2'); assert.equal(await trip(), '#plan/lazio:3+roma+ariccia');
   await p.goto('about:blank'); await p.goto(`${B}/#plan/+20`); await p.locator('.plan-paper').nth(1).waitFor();
   assert.equal(await hash(p), '#plan/lazio:3+roma+ariccia,sardegna:2');
   await p.locator('#tabbar [data-tab-explore]').click(); await p.locator('.plan-root').waitFor({ state: 'detached' });
   assert.ok(await p.locator('.xm-passport').isVisible(), 'More: menu z paszportem');
+}
+
+/** Zepsuty link otwiera mapę, a plansza, która się nie wczytała, mówi o tym i daje spróbować jeszcze raz. */
+async function broken() {
+  const p = await open({ viewport: { width: 390, height: 844 } });
+  await p.goto(`${B}/#plan/%`); await p.locator('#tabbar [href="#plan"]').waitFor();
+  await p.locator('#tabbar [href="#plan"]').click(); await p.locator('.plan-root .plan-chip').first().waitFor();
+  const q = await open({ viewport: { width: 390, height: 844 } });
+  await q.route(/toscana-board/, (x) => x.abort());
+  await q.goto(`${B}/#plan/toscana:2`); await q.locator('.plan-ask[role=alert]').waitFor();
+  await q.unroute(/toscana-board/);
+  await q.locator('[data-act=retry]').click(); await q.locator('.plan-paper').waitFor();
+  assert.equal((await days(q)).length, 2);
 }
 
 /** Każdy region ma mapę, komplet dni bez powtórzeń i nic nie wystaje poza ekran telefonu. */
@@ -132,7 +152,7 @@ async function regions(slugs) {
   }
 }
 
-const res = await Promise.allSettled([journey('komputer', { viewport: { width: 1440, height: 900 } }).then(() => journey('telefon', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })), list().then(edges).then(trip), regions(NORTH), regions(SOUTH)]);
+const res = await Promise.allSettled([journey('komputer', { viewport: { width: 1440, height: 900 } }).then(() => journey('telefon', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })), list().then(edges).then(trip), broken(), regions(NORTH), regions(SOUTH)]);
 await browser.close();
 for (const r of res) if (r.status === 'rejected') { console.error(r.reason.message); process.exitCode = 1; }
 if (errs.length) { console.error('błędy strony:', errs); process.exitCode = 1; }
